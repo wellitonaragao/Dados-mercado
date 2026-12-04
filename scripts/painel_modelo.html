@@ -27,6 +27,7 @@ h2{color:var(--azul-900);font-size:18px;margin:0 0 4px;font-weight:700}
 select,button{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:6px;background:#fff;padding:5px 8px}
 #sel-base{font-weight:600;color:var(--azul-900);border-color:var(--azul-900)}
 button{cursor:pointer}
+button.destaque{border-color:var(--azul-900);color:var(--azul-900);font-weight:600}
 button:hover,select:hover{border-color:var(--azul-600)}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
 .cartao{border:1px solid var(--cinza-200);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
@@ -52,7 +53,8 @@ button:hover,select:hover{border-color:var(--azul-600)}
 .atalhos button{font-size:13px;padding:3px 10px}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pick{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--cinza-200);border-radius:999px;font-size:13px;color:var(--cinza-600);cursor:pointer;user-select:none}
-.pick.on{color:var(--cinza-900);border-color:var(--cinza-400)}
+.pick.on{font-weight:600}
+.pick.on input{accent-color:#fff}
 .pick input{margin:0}
 .vazio{color:var(--cinza-600);font-size:14px;padding:40px 0;text-align:center}
 .tabela-wrap{overflow-x:auto;margin-top:10px}
@@ -252,7 +254,11 @@ function seletorVertices(s, itens, estado, atalhos, aoMudar) {
       const cb = el("input", {type: "checkbox"}); cb.checked = on;
       cb.onchange = () => { cb.checked ? estado.sel.add(i.id) : estado.sel.delete(i.id); desenhar(); aoMudar(); };
       const lab = el("label", {class: "pick" + (on ? " on" : "")}, cb);
-      if (on) { const st = estilo(ordem.indexOf(i.id)); const a = el("i", {class: "amostra" + (st.tracejada ? " tracejada" : "")}); a.style.borderTopColor = st.cor; lab.appendChild(a); }
+      if (on) {
+        const st = estilo(ordem.indexOf(i.id));
+        if (st.tracejada) { lab.style.border = `2px dashed ${st.cor}`; lab.style.color = st.cor; lab.style.background = "#fff"; }
+        else { lab.style.background = st.cor; lab.style.borderColor = st.cor; lab.style.color = d3.hsl(st.cor).l > 0.6 ? "#00345B" : "#fff"; }
+      }
       lab.append(i.rotulo); box.appendChild(lab);
     });
   }
@@ -722,9 +728,14 @@ function visaoIndices(d) {
   const inDe = el("input", {type: "date", min: todasDatas[0], max: d}), inAte = el("input", {type: "date", min: todasDatas[0], max: d});
   inDe.value = est.de; inAte.value = est.ate;
   const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte));
-  [["No mês", () => d.slice(0, 8) + "01"], ["No ano", () => d.slice(0, 5) + "01-01"], ["12 meses", () => menos(1)], ["24 meses", () => menos(2)],
+  [["Período ótimo", () => {
+      const inicios = [...est.sel].map((n) => (serieIndice(n)[0] || {}).data).filter(Boolean);
+      return inicios.length ? inicios.sort().pop() : est.de;
+    }], ["No mês", () => d.slice(0, 8) + "01"], ["No ano", () => d.slice(0, 5) + "01-01"], ["12 meses", () => menos(1)], ["24 meses", () => menos(2)],
    ["5 anos", () => menos(5)], ["10 anos", () => menos(10)], ["Tudo", () => todasDatas[0]]].forEach(([t, f]) => {
-    const b = el("button", {text: t}); b.onclick = () => { est.de = f(); inDe.value = est.de; redesenhar(); }; ctrl.appendChild(b);
+    const b = el("button", {text: t});
+    if (t === "Período ótimo") { b.className = "destaque"; b.title = "Começa na data em que todos os índices marcados já têm dados"; }
+    b.onclick = () => { est.de = f(); if (est.de > est.ate) est.de = est.ate; inDe.value = est.de; redesenhar(); }; ctrl.appendChild(b);
   });
   inDe.onchange = () => { if (inDe.value) { est.de = inDe.value; redesenhar(); } };
   inAte.onchange = () => { if (inAte.value) { est.ate = inAte.value; redesenhar(); } };
