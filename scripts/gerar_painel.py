@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import macro_painel
+
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
 MODELO = RAIZ / "scripts" / "painel_modelo.html"
@@ -129,6 +131,7 @@ def main(n: int) -> None:
         "ima_carteira": carteiras_ima(A / "ima_carteira"),
         "ida": ima_compacto(A / "ida_resumo.csv", COLS_IDA),
         "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
+        "macro": macro_painel.montar(),
     }
     html = MODELO.read_text(encoding="utf-8").replace(
         "/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
