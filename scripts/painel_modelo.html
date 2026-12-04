@@ -27,7 +27,10 @@ h2{color:var(--azul-900);font-size:18px;margin:0 0 4px;font-weight:700}
 select,button{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:6px;background:#fff;padding:5px 8px}
 #sel-base{font-weight:600;color:var(--azul-900);border-color:var(--azul-900)}
 button{cursor:pointer}
-button.destaque{border-color:var(--azul-900);color:var(--azul-900);font-weight:600}
+button.alternar{border-color:var(--azul-900);color:var(--azul-900);font-weight:600}
+button.alternar[aria-pressed=true]{background:var(--azul-900);color:#fff}
+button.alternar[aria-pressed=true]::before{content:"✓ "}
+select:disabled,input:disabled{background:var(--cinza-50);color:var(--cinza-600)}
 button:hover,select:hover{border-color:var(--azul-600)}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
 .cartao{border:1px solid var(--cinza-200);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
@@ -240,6 +243,17 @@ function linhas(g, cfg) {
     .on("pointerleave", () => { tip.hidden = true; guia.attr("visibility", "hidden"); marcas.selectAll("circle").remove(); });
 }
 
+// Botão liga/desliga do "Período ótimo": quando ligado, o início do período acompanha a data
+// em que todas as séries marcadas passam a ter dados.
+function botaoOtimo(est, aoMudar, dica) {
+  const b = el("button", {class: "alternar", text: "Período ótimo", title: dica});
+  const pintar = () => b.setAttribute("aria-pressed", est.otimo ? "true" : "false");
+  b.onclick = () => { est.otimo = !est.otimo; if (!est.otimo && est.deAntes) est.de = est.deAntes; if (est.otimo) est.deAntes = est.de; pintar(); aoMudar(); };
+  b.desligar = () => { est.otimo = false; pintar(); };
+  pintar();
+  return b;
+}
+
 // Seleção de vértices com caixas de marcar.
 function seletorVertices(s, itens, estado, atalhos, aoMudar) {
   const at = el("div", {class: "atalhos"}, el("span", {text: "Atalhos:"}));
@@ -314,20 +328,28 @@ function movimentoPeriodo(s, base, nome, est, dFim, lista) {
   [...ds].reverse().forEach((x) => { selDe.add(new Option(fd(x), x)); selAte.add(new Option(fd(x), x)); });
   [["bps", "Variação (bps)"], ["taxa", "Taxa (% a.a.)"]].forEach(([v, t]) => selModo.add(new Option(t, v)));
   selDe.value = est.de; selAte.value = est.ate; selModo.value = est.modo;
+  const bOt = botaoOtimo(est, () => desenhar(), "Começa no primeiro pregão em que todos os contratos marcados já tinham negócios");
   const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", selDe),
-    el("label", {class: "controle"}, "até", selAte), el("label", {class: "controle"}, "Mostrar", selModo));
+    el("label", {class: "controle"}, "até", selAte), el("label", {class: "controle"}, "Mostrar", selModo), bOt);
   [["Só o dia", 0], ["5 pregões", 4], ["20 pregões", 19], ["60 pregões", 59], ["Tudo", 1e6]].forEach(([t, k]) => {
     const b = el("button", {text: t});
-    b.onclick = () => { const i = ds.indexOf(est.ate); est.de = ds[Math.max(0, i - k)]; selDe.value = est.de; desenhar(); };
+    b.onclick = () => { bOt.desligar(); const i = ds.indexOf(est.ate); est.de = ds[Math.max(0, i - k)]; selDe.value = est.de; desenhar(); };
     ctrl.appendChild(b);
   });
   const nota = el("p", {class: "sub nota"}), g = el("div", {class: "grafico"});
   s.append(ctrl, nota, g);
-  selDe.onchange = () => { est.de = selDe.value; if (est.de > est.ate) { est.ate = est.de; selAte.value = est.ate; } desenhar(); };
+  selDe.onchange = () => { bOt.desligar(); est.de = selDe.value; if (est.de > est.ate) { est.ate = est.de; selAte.value = est.ate; } desenhar(); };
   selAte.onchange = () => { est.ate = selAte.value; if (est.de > est.ate) { est.de = est.ate; selDe.value = est.de; } desenhar(); };
   selModo.onchange = () => { est.modo = selModo.value; desenhar(); };
 
   function desenhar() {
+    if (est.otimo) {
+      const marcados = lista.filter((x) => est.sel.has(x.contrato)).map((x) => x.contrato);
+      const inicios = marcados.map((c) => ds.find((z) => z <= est.ate && doDia(base, z).some((o) => o.contrato === c))).filter(Boolean);
+      est.de = inicios.length ? inicios.sort().pop() : est.ate;
+    }
+    selDe.value = est.de;
+    selDe.disabled = !!est.otimo;
     const dias = base.datas.filter((x) => x >= est.de && x <= est.ate);
     if (dias.length <= 1) {
       nota.textContent = "Um ponto a cada 5 minutos. A variação é medida sobre o primeiro negócio do dia.";
@@ -719,7 +741,7 @@ function visaoIndices(d) {
   const menos = (anos, meses = 0) => { const t = pData(d); t.setUTCFullYear(t.getUTCFullYear() - anos); t.setUTCMonth(t.getUTCMonth() - meses); return d3.utcFormat("%Y-%m-%d")(t); };
   if (!est.ate || est.ate > d || est.dataRef !== d) { est.ate = d; est.de = est.de && est.de < d ? est.de : menos(1); est.dataRef = d; }
 
-  const s1 = secao("Desempenho acumulado", "Retorno acumulado no período (%), a partir do número-índice. O IMA tem série desde 2001; o IDA só a partir de 26/11/2026, porque a ANBIMA não publica o histórico do IDA no site.");
+  const s1 = secao("Desempenho acumulado", "Retorno acumulado no período (%), a partir do número-índice. O IMA tem série desde 2001; o IDA desde 2009 (IDA-IPCA Infraestrutura e ex-Infraestrutura desde 2015, IDA LIQ desde 2018). Ligue o Período ótimo para começar na data em que todos os índices marcados têm dados.");
   let redesenhar = () => {};
   seletorVertices(s1, [...nomesIMA, ...nomesIDA].map((n) => ({id: n, rotulo: n})), est, [
     ["Família IMA", () => new Set(nomesIMA)], ["Família IDA", () => new Set(nomesIDA)],
@@ -728,16 +750,14 @@ function visaoIndices(d) {
   const inDe = el("input", {type: "date", min: todasDatas[0], max: d}), inAte = el("input", {type: "date", min: todasDatas[0], max: d});
   inDe.value = est.de; inAte.value = est.ate;
   const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte));
-  [["Período ótimo", () => {
-      const inicios = [...est.sel].map((n) => (serieIndice(n)[0] || {}).data).filter(Boolean);
-      return inicios.length ? inicios.sort().pop() : est.de;
-    }], ["No mês", () => d.slice(0, 8) + "01"], ["No ano", () => d.slice(0, 5) + "01-01"], ["12 meses", () => menos(1)], ["24 meses", () => menos(2)],
+  const bOt = botaoOtimo(est, () => redesenhar(), "Começa na data em que todos os índices marcados já têm dados");
+  ctrl.appendChild(bOt);
+  [["No mês", () => d.slice(0, 8) + "01"], ["No ano", () => d.slice(0, 5) + "01-01"], ["12 meses", () => menos(1)], ["24 meses", () => menos(2)],
    ["5 anos", () => menos(5)], ["10 anos", () => menos(10)], ["Tudo", () => todasDatas[0]]].forEach(([t, f]) => {
     const b = el("button", {text: t});
-    if (t === "Período ótimo") { b.className = "destaque"; b.title = "Começa na data em que todos os índices marcados já têm dados"; }
-    b.onclick = () => { est.de = f(); if (est.de > est.ate) est.de = est.ate; inDe.value = est.de; redesenhar(); }; ctrl.appendChild(b);
+    b.onclick = () => { bOt.desligar(); est.de = f(); if (est.de > est.ate) est.de = est.ate; inDe.value = est.de; redesenhar(); }; ctrl.appendChild(b);
   });
-  inDe.onchange = () => { if (inDe.value) { est.de = inDe.value; redesenhar(); } };
+  inDe.onchange = () => { if (inDe.value) { bOt.desligar(); est.de = inDe.value; redesenhar(); } };
   inAte.onchange = () => { if (inAte.value) { est.ate = inAte.value; redesenhar(); } };
   const g1 = el("div", {class: "grafico"});
   s1.append(ctrl, g1);
@@ -754,6 +774,13 @@ function visaoIndices(d) {
     return rows;
   };
   redesenhar = () => {
+    if (est.otimo) {
+      const inicios = [...est.sel].map((n) => (serieIndice(n)[0] || {}).data).filter(Boolean);
+      est.de = inicios.length ? inicios.sort().pop() : est.de;
+      if (est.de > est.ate) est.de = est.ate;
+    }
+    inDe.value = est.de;
+    inDe.disabled = !!est.otimo;
     const nomes = [...nomesIMA, ...nomesIDA].filter((n) => est.sel.has(n));
     const dados = nomes.map((n, i) => ({n, st: estilo(i), rows: pontosPeriodo(n)}));
     const nDatas = d3.max(dados, (x) => x.rows.length) || 1;
@@ -793,7 +820,7 @@ function visaoIndices(d) {
   const rD = doDia(B.ida, dD);
   if (rD.length) tabela(s4, ["Índice", "Nº índice", "Dia", "Mês", "Ano", "12 meses", "24 meses", "Duration", "Peso", "Valor de mercado"],
     rD.map((r) => [r.indice, L.format(",.2f")(r.numero_indice), fPct4(r.var_dia), fPct(r.var_mes), fPct(r.var_ano), fPct(r.var_12m), fPct(r.var_24m),
-      fInt(r.duration_du), f2(r.peso) + "%", fBi(r.valor_mercado_mi / 1e3)]));
+      r.duration_du != null ? fInt(r.duration_du) : "–", r.peso != null ? f2(r.peso) + "%" : "–", r.valor_mercado_mi != null ? fBi(r.valor_mercado_mi / 1e3) : "–"]));
   else s4.appendChild(el("div", {class: "vazio", text: "Sem dados do IDA para esta data."}));
 
   const dR = ultimoAte(B.idaRat, d);
@@ -833,7 +860,7 @@ const VISOES = {
   indices: {titulo: "Índices ANBIMA – IMA e IDA",
     cobertura: () => `IMA desde ${fd(B.ima.datas[0])} · IDA desde ${B.ida.datas.length ? fd(B.ida.datas[0]) : "–"} · dados até ${fd(B.ima.datas[B.ima.datas.length - 1])} · página gerada em ${D.gerado}`,
     datas: () => Array.from(new Set([...B.ima.datas, ...B.ida.datas])).sort(), maxDatas: 260, desenhar: visaoIndices,
-    rodape: "Fonte: ANBIMA. IMA: quadro resumo diário (série histórica pública desde 2001; na página, diário nos últimos 3 anos e semanal antes disso) e carteiras teóricas. IDA e IDA LIQ: quadro resumo, composição por rating e carteira diária, disponíveis no site só para os últimos dias; a base começa em 26/11/2026."},
+    rodape: "Fonte: ANBIMA. IMA: quadro resumo diário (série histórica pública desde 2001; na página, diário nos últimos 3 anos e semanal antes disso) e carteiras teóricas. IDA e IDA LIQ: quadro resumo, composição por rating e carteira diária a partir de 26/11/2026; antes disso, número-índice reconstruído a partir dos retornos diários exportados do Quantum Axis e ancorado no número-índice da ANBIMA (sem duration, peso e valor de mercado)."},
 };
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 let base = (location.hash || "").replace("#", "");

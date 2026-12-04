@@ -14,7 +14,7 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Curvas de crédito | ANBIMA (AAA, AA, A) | 26/11/2026 | spread por prazo e histórico |
 | IMA (IRF-M, IMA-B, IMA-S, IMA-Geral e subíndices) | ANBIMA, quadro resumo | 2001 | desempenho acumulado, yield, duration, retorno diário, quadro resumo |
 | Carteiras teóricas do IMA | ANBIMA | 26/11/2026 | composição título a título |
-| IDA e IDA LIQ | ANBIMA, quadro resumo | 26/11/2026 | desempenho, retorno diário, quadro resumo |
+| IDA e IDA LIQ | ANBIMA, quadro resumo (antes de 26/11/2026: retornos do Quantum Axis) | 2009 (IDA-IPCA Infra/ex-Infra 2015, IDA LIQ 2018) | desempenho, retorno diário, quadro resumo |
 | IDA por rating e carteira diária do IDA | ANBIMA | 26/11/2026 | participação por rating (a carteira fica só nos arquivos) |
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
@@ -32,7 +32,8 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/anbima/curvas_credito.csv` | Spread de crédito (% a.a.) por prazo em anos e rating |
 | `dados/anbima/ima_resumo.csv` | Quadro resumo diário de cada IMA: número-índice, variações, peso, duration, carteira a mercado, negócios, PMR, convexidade, yield e redemption yield |
 | `dados/anbima/ima_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira teórica de cada IMA, título a título |
-| `dados/anbima/ida_resumo.csv` | Quadro resumo diário do IDA e do IDA LIQ |
+| `dados/anbima/ida_resumo.csv` | Quadro resumo diário do IDA e do IDA LIQ. A coluna `fonte` diz de onde veio a linha: `ANBIMA` (coleta diária, desde 26/11/2026) ou `Quantum Axis (retorno diário)` (histórico importado: número-índice reconstruído de trás para frente a partir do da ANBIMA, sem duration, peso e valor de mercado) |
+| `dados/anbima/importados/ida_retornos_quantum_axis.csv` | Retornos diários do IDA e do IDA LIQ como vieram da planilha importada |
 | `dados/anbima/ida_rating.csv` | Participação de cada rating em cada IDA |
 | `dados/anbima/ida_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira diária do IDA-GERAL, debênture a debênture (taxa, PU, peso, duration) |
 | Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
@@ -54,6 +55,7 @@ python scripts/rotina.py                                # hoje + dias faltantes
 python scripts/rotina.py 2026-11-26 2026-12-03          # intervalo, todas as bases
 python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap  # só algumas bases
 python scripts/gerar_painel.py                          # refaz docs/index.html
+python scripts/importar_ida_historico.py planilha.xlsx  # reimporta o histórico do IDA (exportação do Quantum Axis)
 ```
 
 Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`.
