@@ -87,6 +87,7 @@ def titulos(d: date) -> bool:
     if "desvio_padrao" in df:
         df["desvio_padrao"] = pd.to_numeric(df.desvio_padrao.str.replace(",", ".", regex=False), errors="coerce")
     df = df[["data"] + [c for c in df.columns if c != "data"]]
+    df["fonte"] = "ANBIMA"
     gravar_csv(PASTA / "titulos_publicos.csv", df, chaves=["data"], ordem=["data", "titulo", "vencimento"])
     print(f"  ANBIMA títulos {d}: {len(df)} títulos ({(df.titulo == 'NTN-B').sum()} NTN-B)")
     return True
