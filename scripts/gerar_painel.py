@@ -63,6 +63,32 @@ def futuro(prod: str, n: int) -> dict:
     return {**t, "grade": grade}
 
 
+def ima_compacto(caminho: Path) -> dict:
+    """Quadro resumo do IMA: diário nos últimos 3 anos e semanal (último dia da semana) antes disso."""
+    cols = ["data", "indice", "numero_indice", "var_dia", "var_mes", "var_ano", "var_12m", "var_24m", "duration_du",
+            "yield", "carteira_mercado_mil", "pmr"]
+    if not caminho.exists():
+        return {"colunas": cols, "linhas": []}
+    df = pd.read_csv(caminho, dtype={"data": str})
+    dt = pd.to_datetime(df.data)
+    corte = dt.max() - pd.DateOffset(years=3)
+    antigo = df[dt < corte].copy()
+    semana = pd.to_datetime(antigo.data).dt.to_period("W")
+    ultimo_da_semana = antigo.groupby(semana).data.transform("max")
+    df = pd.concat([antigo[antigo.data == ultimo_da_semana], df[dt >= corte]]).sort_values(["data", "indice"])
+    return {"colunas": cols, "linhas": [[limpo(v) for v in r] for r in df[cols].itertuples(index=False)]}
+
+
+def carteiras_ima(pasta: Path, n: int = 5) -> dict:
+    cols = ["data", "indice", "titulo", "vencimento", "taxa_indicativa", "pu", "quantidade_mil", "carteira_mercado_mil",
+            "peso", "prazo_du", "duration_du"]
+    arqs = sorted(pasta.glob("*/*.csv.gz"))[-n:]
+    if not arqs:
+        return {"colunas": cols, "linhas": []}
+    df = pd.concat([pd.read_csv(a, dtype={"data": str}) for a in arqs])
+    return {"colunas": cols, "linhas": [[limpo(v) for v in r] for r in df[cols].itertuples(index=False)]}
+
+
 def main(n: int) -> None:
     A = DADOS / "anbima"
     dados = {
@@ -75,6 +101,11 @@ def main(n: int) -> None:
         "ettj": tabela(A / "ettj.csv", ["data", "dias_uteis", "real", "nominal", "implicita"]),
         "ettj12": tabela(A / "ettj_12h.csv", ["data", "curva", "dias_uteis", "fechamento_anterior", "taxa_12h"]),
         "credito": tabela(A / "curvas_credito.csv", ["data", "prazo_anos", "aaa", "aa", "a"]),
+        "ima": ima_compacto(A / "ima_resumo.csv"),
+        "ima_carteira": carteiras_ima(A / "ima_carteira"),
+        "ida": tabela(A / "ida_resumo.csv", ["data", "familia", "indice", "numero_indice", "var_dia", "var_mes", "var_ano",
+                                              "var_12m", "var_24m", "duration_du", "peso", "valor_mercado_mi"]),
+        "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
     }
     html = MODELO.read_text(encoding="utf-8").replace(
         "/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
