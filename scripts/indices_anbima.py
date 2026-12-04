@@ -139,6 +139,7 @@ def ida_resumo(d: date) -> bool:
     if not partes:
         return False
     df = pd.concat(partes, ignore_index=True)
+    df["fonte"] = "ANBIMA"
     gravar_csv(PASTA / "ida_resumo.csv", df, chaves=["data"], ordem=["data", "familia", "indice"])
     print(f"  IDA resumo {d}: {len(df)} índices")
     return True
