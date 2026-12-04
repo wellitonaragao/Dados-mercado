@@ -63,10 +63,14 @@ def futuro(prod: str, n: int) -> dict:
     return {**t, "grade": grade}
 
 
-def ima_compacto(caminho: Path) -> dict:
-    """Quadro resumo do IMA: diário nos últimos 3 anos e semanal (último dia da semana) antes disso."""
-    cols = ["data", "indice", "numero_indice", "var_dia", "var_mes", "var_ano", "var_12m", "var_24m", "duration_du",
+COLS_IMA = ["data", "indice", "numero_indice", "var_dia", "var_mes", "var_ano", "var_12m", "var_24m", "duration_du",
             "yield", "carteira_mercado_mil", "pmr"]
+COLS_IDA = ["data", "familia", "indice", "numero_indice", "var_dia", "var_mes", "var_ano", "var_12m", "var_24m",
+            "duration_du", "peso", "valor_mercado_mi", "fonte"]
+
+
+def ima_compacto(caminho: Path, cols: list[str] = COLS_IMA) -> dict:
+    """Séries de índices: diário nos últimos 3 anos e semanal (último dia da semana) antes disso."""
     if not caminho.exists():
         return {"colunas": cols, "linhas": []}
     df = pd.read_csv(caminho, dtype={"data": str})
@@ -103,8 +107,7 @@ def main(n: int) -> None:
         "credito": tabela(A / "curvas_credito.csv", ["data", "prazo_anos", "aaa", "aa", "a"]),
         "ima": ima_compacto(A / "ima_resumo.csv"),
         "ima_carteira": carteiras_ima(A / "ima_carteira"),
-        "ida": tabela(A / "ida_resumo.csv", ["data", "familia", "indice", "numero_indice", "var_dia", "var_mes", "var_ano",
-                                              "var_12m", "var_24m", "duration_du", "peso", "valor_mercado_mi"]),
+        "ida": ima_compacto(A / "ida_resumo.csv", COLS_IDA),
         "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
     }
     html = MODELO.read_text(encoding="utf-8").replace(
