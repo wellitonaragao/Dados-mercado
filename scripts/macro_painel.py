@@ -399,6 +399,35 @@ def meta_atuarial(s: pd.DataFrame) -> dict:
     return {**tab(df, cols), "series_meta": series_meta, "defasagem": lag, "planos": cfg.get("planos", [])}
 
 
+def externo_series() -> dict:
+    e = ler("externo_fred.csv")
+    out = {}
+    if e.empty:
+        return out
+    for cod, g in e.dropna(subset=["valor"]).groupby("codigo"):
+        g = g.sort_values("data")
+        if cod in ("DFEDTARU", "DFEDTARL"):  # meta do Fed: só as mudanças
+            g = g[(g.valor != g.valor.shift()) | (g.data == g.data.max())]
+        else:
+            g = semanal_antes(g)
+        out[cod] = {"n": g.serie.iloc[0], "d": g.data.tolist(), "v": [limpo(v) for v in g.valor]}
+    return out
+
+
+def focus_mensal_tab() -> dict:
+    """Projeções mensais do Focus (última pesquisa de cada semana desde 2024, próximos 8 meses)."""
+    m = ler("focus_mensais.csv")
+    if m.empty:
+        return {"colunas": [], "linhas": []}
+    m = m[m.data >= "2024-01-01"].copy()
+    m["sem"] = pd.to_datetime(m.data).dt.to_period("W-FRI")
+    m = m[m.data == m.groupby(["indicador", "sem"]).data.transform("max")]
+    ini = (pd.to_datetime(m.data) - pd.DateOffset(months=2)).dt.strftime("%Y-%m-01")
+    fim = (pd.to_datetime(m.data) + pd.DateOffset(months=8)).dt.strftime("%Y-%m-01")
+    m = m[(m.mes >= ini) & (m.mes <= fim)]
+    return tab(m.sort_values(["data", "indicador", "mes"]), ["data", "indicador", "mes", "mediana"])
+
+
 def montar() -> dict:
     s = ler("bcb_sgs.csv")
     if s.empty:
@@ -418,12 +447,20 @@ def montar() -> dict:
         derivadas[f"{cod}_12m"] = {"n": nome or (s[s.codigo == cod].serie.iloc[0] + " – 12 meses"), "d": list(a.index), "v": [limpo(v) for v in a.values]}
     nuc = pd.concat([serie(s, n).pipe(acum12) for n in [11427, 27839, 4466, 16122]], axis=1).dropna().mean(axis=1)
     derivadas["nucleos_media_12m"] = {"n": "Média dos núcleos EX0, EX3, MS e DP – 12 meses", "d": list(nuc.index), "v": [limpo(v) for v in nuc.values]}
+    # juro real ex-post: CDI acumulado em 12 meses deflacionado pelo IPCA realizado em 12 meses
+    cdi12 = acum12(serie(s, 4391)).dropna()
+    ipc12 = serie(s, 13522)
+    jx = ((1 + cdi12 / 100) / (1 + ipc12.reindex(cdi12.index) / 100) - 1) * 100
+    jx = jx.dropna()
+    derivadas["juro_real_expost"] = {"n": "Juro real ex-post (CDI 12 meses ÷ IPCA 12 meses)", "d": list(jx.index), "v": [limpo(v) for v in jx.values]}
     pib = ler("pib_ibge.csv")
     copom, focus_reun = copom_tabelas(s)
     cam, sel_anos = selic_implicita(focus_a)
     i12, ianos = inflacao_implicita(s, focus_a)
     return {
         "sgs": {**series_sgs(s), **derivadas},
+        "externo": externo_series(),
+        "focus_mensal": focus_mensal_tab(),
         "meta_inflacao": [[a, c, b] for a, (c, b) in META_INFLACAO.items()],
         "focus": focus_tabelas(hoje),
         "focus_reunioes": focus_reun,

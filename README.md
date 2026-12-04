@@ -21,7 +21,9 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Decisões do Copom | Banco Central | 2000 | tabela de decisões |
 | PIB (acumulado em 4 trimestres) | IBGE (SIDRA 5932) | 1996 | atividade |
 | Leilões de títulos públicos | Tesouro Nacional | 2000 | leilões de NTN-B com a taxa ANBIMA do dia |
-| Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante, meta atuarial × CDI e IMA |
+| Focus mensal (IPCA e IGP-M) | Banco Central (API Olinda) | 2020 | projeção nas colunas com * da inflação mensal |
+| Cenário externo: Treasury 2 e 10 anos, TIPS 10 anos, Fed Funds e meta do Fed, dólar global (índice amplo do Fed), VIX, Brent | FRED (Fed de St. Louis) | 2000 | aba Macro: cenário externo e diferencial Brasil – EUA |
+| Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta atuarial × CDI e IMA |
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
 
@@ -45,6 +47,8 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/anbima/ida_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira diária do IDA-GERAL, debênture a debênture (taxa, PU, peso, duration) |
 | `dados/macro/bcb_sgs.csv` | Séries do SGS do Banco Central (código, nome, data, valor) |
 | `dados/macro/focus_*.csv` | Focus: anual (mediana, média e respondentes), Top 5 anual, inflação dos 12 meses seguintes, Selic por reunião e Top 5 da Selic por reunião (tipo C = curto, L = longo prazo) |
+| `dados/macro/focus_mensais.csv` | Focus: projeções mensais de IPCA e IGP-M (mediana e média) |
+| `dados/macro/externo_fred.csv` | Séries do FRED (código, nome, data, valor) |
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
 | `dados/macro/pib_ibge.csv` | PIB, taxa acumulada em 4 trimestres |
 | `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
