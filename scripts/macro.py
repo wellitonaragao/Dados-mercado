@@ -14,6 +14,8 @@ Saídas em dados/macro/:
     copom.csv                 decisões do Copom (reunião, data, título, Selic)
     pib_ibge.csv              PIB: taxa acumulada em 4 trimestres (IBGE, SIDRA 5932)
     leiloes_tesouro.csv       resultado de todos os leilões de títulos públicos (Tesouro Nacional)
+    focus_mensais.csv         Focus: projeções mensais de IPCA e IGP-M (mediana)
+    externo_fred.csv          cenário externo pelo FRED (Fed de St. Louis): Treasuries, Fed Funds, dólar global, VIX e Brent
 """
 from __future__ import annotations
 
@@ -57,12 +59,23 @@ SGS = {  # código: (nome, periodicidade)
 }
 OLINDA = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
 INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M"]
+FRED = {
+    "DGS10": "Treasury 10 anos (% a.a.)",
+    "DGS2": "Treasury 2 anos (% a.a.)",
+    "DFII10": "Treasury 10 anos real – TIPS (% a.a.)",
+    "DFF": "Fed Funds efetiva (% a.a.)",
+    "DFEDTARU": "Fed Funds – limite superior da meta (% a.a.)",
+    "DFEDTARL": "Fed Funds – limite inferior da meta (% a.a.)",
+    "DTWEXBGS": "Dólar global – índice amplo do Fed (jan/2006 = 100)",
+    "VIXCLS": "VIX (volatilidade implícita do S&P 500)",
+    "DCOILBRENTEU": "Petróleo Brent (US$/barril)",
+}
 
 
-def _get(url: str, **kw) -> requests.Response:
+def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
     for tentativa in range(5):
         try:
-            r = requests.get(url, headers=CAB, timeout=120, **kw)
+            r = requests.get(url, headers=CAB if cab is None else cab, timeout=120, **kw)
             if r.status_code == 200:
                 return r
         except requests.RequestException:
@@ -221,12 +234,47 @@ def leiloes() -> None:
     print(f"  Leilões: {len(df)} linhas, de {df.data.min()} a {df.data.max()}")
 
 
+# ---------------------------------------------------------------- Focus mensal
+def focus_mensal(desde: date) -> None:
+    linhas = []
+    for ind in ["IPCA", "IGP-M"]:
+        m = _olinda("ExpectativaMercadoMensais", f"Indicador eq '{ind}' and Data ge '{desde.isoformat()}' and baseCalculo eq 0",
+                    "Indicador,Data,DataReferencia,Mediana,Media")
+        if len(m):
+            m["mes"] = m.DataReferencia.str[3:] + "-" + m.DataReferencia.str[:2] + "-01"
+            linhas.append(m.rename(columns={"Indicador": "indicador", "Data": "data", "Mediana": "mediana", "Media": "media"}))
+    if linhas:
+        df = pd.concat(linhas)
+        _upsert("focus_mensais.csv", df[["data", "indicador", "mes", "mediana", "media"]], ["data", "indicador", "mes"], ["indicador", "data", "mes"])
+        print("  Focus mensal: atualizado")
+
+
+# ---------------------------------------------------------------- cenário externo (FRED)
+def externo(desde: date) -> None:
+    partes = []
+    for cod, nome in FRED.items():
+        # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
+        txt = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}&cosd={desde.isoformat()}", cab={}).text
+        df = pd.read_csv(io.StringIO(txt))
+        df.columns = ["data", "valor"]
+        df["valor"] = pd.to_numeric(df.valor, errors="coerce")  # "." = sem cotação no dia
+        df = df.dropna()
+        df.insert(0, "codigo", cod)
+        df.insert(1, "serie", nome)
+        partes.append(df)
+    novo = pd.concat(partes, ignore_index=True)
+    _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
+    print(f"  Externo (FRED): {len(FRED)} séries, {len(novo)} linhas novas ou revistas")
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
     tarefas = [
         ("SGS", lambda: sgs(date(2000, 1, 1) if historico else hoje - timedelta(days=120))),
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
+        ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
+        ("Externo", lambda: externo(date(2000, 1, 1) if historico else hoje - timedelta(days=60))),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
     ]
     for nome, f in tarefas:
