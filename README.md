@@ -16,6 +16,12 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Carteiras teóricas do IMA | ANBIMA | 26/11/2026 | composição título a título |
 | IDA e IDA LIQ | ANBIMA, quadro resumo (antes de 26/11/2026: retornos do Quantum Axis) | 2009 (IDA-IPCA Infra/ex-Infra 2015, IDA LIQ 2018) | desempenho, retorno diário, quadro resumo |
 | IDA por rating e carteira diária do IDA | ANBIMA | 26/11/2026 | participação por rating (a carteira fica só nos arquivos) |
+| Macro: Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, primário, PTAX, reservas | Banco Central (SGS) | 2000 | aba Macro: inflação × meta, atividade e contas públicas, câmbio |
+| Focus (anual, Top 5, IPCA 12 meses, Selic por reunião) | Banco Central (API Olinda) | 2015 (IPCA 12 meses: 2001; Top 5 da Selic: 2022) | expectativas e quadro das últimas 4 semanas |
+| Decisões do Copom | Banco Central | 2000 | tabela de decisões |
+| PIB (acumulado em 4 trimestres) | IBGE (SIDRA 5932) | 1996 | atividade |
+| Leilões de títulos públicos | Tesouro Nacional | 2000 | leilões de NTN-B com a taxa ANBIMA do dia |
+| Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante, meta atuarial × CDI e IMA |
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
 
@@ -37,6 +43,12 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/anbima/importados/ida_retornos_quantum_axis.csv` | Retornos diários do IDA e do IDA LIQ como vieram da planilha importada |
 | `dados/anbima/ida_rating.csv` | Participação de cada rating em cada IDA |
 | `dados/anbima/ida_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira diária do IDA-GERAL, debênture a debênture (taxa, PU, peso, duration) |
+| `dados/macro/bcb_sgs.csv` | Séries do SGS do Banco Central (código, nome, data, valor) |
+| `dados/macro/focus_*.csv` | Focus: anual (mediana, média e respondentes), Top 5 anual, inflação dos 12 meses seguintes, Selic por reunião e Top 5 da Selic por reunião (tipo C = curto, L = longo prazo) |
+| `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
+| `dados/macro/pib_ibge.csv` | PIB, taxa acumulada em 4 trimestres |
+| `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
+| `config/metas_atuariais.json` | Taxas das metas atuariais dos planos usadas na aba Macro (vigente, proposta e, se quiser, a taxa de cada ano) |
 | Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
 
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
@@ -60,7 +72,14 @@ python scripts/importar_ida_historico.py planilha.xlsx  # reimporta o histórico
 python scripts/importar_ntnb_historico.py planilha.xlsx # reimporta o histórico das NTN-B (exportação do Quantum Axis)
 ```
 
-Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`.
+Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`, `macro`.
+A base `macro` atualiza as últimas semanas do Banco Central, Focus, Copom, IBGE e Tesouro em toda execução; `python scripts/macro.py historico` baixa tudo de novo.
+
+### Publicação da página
+
+A página é publicada pelo próprio workflow (Settings → Pages → Source = **GitHub Actions**) e não é gravada no repositório,
+para o histórico do git não crescer a cada dia. Enquanto o Source estiver em "Deploy from a branch", o workflow continua
+gravando `docs/index.html` como antes; ele detecta sozinho qual dos dois modos está ativo.
 
 ## Ler os dados em Python
 

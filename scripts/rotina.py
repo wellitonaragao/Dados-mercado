@@ -6,7 +6,8 @@ Uso:
     python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap   só algumas bases
 
 Bases: di1, dap, titulos_publicos, ettj, ettj_12h, curvas_credito,
-       ima_resumo, ima_carteira, ida_resumo, ida_rating, ida_carteira
+       ima_resumo, ima_carteira, ida_resumo, ida_rating, ida_carteira, macro
+       (macro = BCB, Focus, Copom, IBGE e leilões do Tesouro; atualiza as últimas semanas)
 """
 from __future__ import annotations
 
@@ -16,10 +17,11 @@ from datetime import date, datetime, timedelta, timezone
 import anbima
 import b3_futuros
 import indices_anbima
+import macro
 from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia
 
 COLETORES = {**anbima.COLETORES, **indices_anbima.COLETORES}
-BASES = ["di1", "dap", *COLETORES]
+BASES = ["di1", "dap", *COLETORES, "macro"]
 ARQUIVO_ANBIMA = {nome: DADOS / "anbima" / f"{nome}.csv" for nome in COLETORES}
 
 
@@ -56,6 +58,10 @@ def main(args: list[str]) -> int:
     erros = []
     for base in bases:
         print(f"[{base}]")
+        if base == "macro":  # séries mensais e semanais: não seguem o calendário de pregões
+            if macro.atualizar():
+                erros.append("macro: ao menos uma fonte falhou (ver acima)")
+            continue
         if base == "ima_resumo" and not so_faltantes and len(datas) > 30:
             indices_anbima.ima_resumo_lote(datas)  # série histórica: em paralelo
             continue
