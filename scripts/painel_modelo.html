@@ -782,10 +782,10 @@ function visaoIndices(d) {
   const g1 = el("div", {class: "grafico"});
   s1.append(ctrl, g1);
 
-  const s2 = secao("Taxa e duration", "Yield (% a.a.), duration (anos) ou carteira a mercado (R$ bilhões) dos índices marcados acima, no mesmo período. A ANBIMA publica o yield do IMA desde 2017; o IDA não tem yield.");
+  const s2 = secao("Yield, duration, PMR e convexidade", "Medidas dos índices marcados acima, no mesmo período. Duration e PMR (prazo médio de repactuação) em anos (dias úteis ÷ 252). A ANBIMA publica yield, PMR e convexidade do IMA desde 2017; o IDA só tem duration.");
   const g2 = el("div", {class: "grafico"});
   if (!est.metrica) est.metrica = "yield";
-  selectEm(s2, "Mostrar", [["yield", "Yield (% a.a.)"], ["duration", "Duration (anos)"], ["carteira", "Carteira a mercado (R$ bi)"]], est.metrica, (v) => { est.metrica = v; redesenhar(); });
+  selectEm(s2, "Mostrar", [["yield", "Yield (% a.a.)"], ["duration", "Duration (anos)"], ["pmr", "PMR (anos)"], ["convexidade", "Convexidade"], ["carteira", "Carteira (R$ bi)"]], est.metrica, (v) => { est.metrica = v; redesenhar(); });
   s2.appendChild(g2);
 
   const pontosPeriodo = (nome) => {
@@ -815,6 +815,8 @@ function visaoIndices(d) {
         return {nome: n, ...st, pts: rows.map((o) => ({x: pData(o.data), y: (o.numero_indice / b0 - 1) * 100, ni: o.numero_indice}))}; }),
       fTip: (v, p) => `${fPct(v)}% · ${L.format(",.2f")(p.ni)}`, tituloTip: (xv) => fData(new Date(xv))});
     const met = {yield: ["yield", (v) => v, f2, (v) => f2(v) + "%"], duration: ["duration_du", (v) => v / 252, (v) => L.format(",.1f")(v), (v) => L.format(",.2f")(v) + " anos"],
+      pmr: ["pmr", (v) => v / 252, (v) => L.format(",.1f")(v), (v) => L.format(",.2f")(v) + " anos"],
+      convexidade: ["convexidade", (v) => v, (v) => L.format(",.0f")(v), (v) => L.format(",.2f")(v)],
       carteira: ["carteira_mercado_mil", (v) => v / 1e6, (v) => fBi(v), (v) => "R$ " + fBi(v) + " bi"]}[est.metrica];
     linhas(g2, {fx: fxP, nx: nxP, fy: met[2], H: 320,
       aria: "Yield, duration ou carteira dos índices ANBIMA", vazio: "Sem dados desta medida para os índices marcados.",
@@ -831,12 +833,13 @@ function visaoIndices(d) {
     {altaBoa: true, fmt: (v) => L.format("+.2f")(v), legenda: "Verde: alta do índice. Vermelho: queda."});
 
   // quadros resumo
-  const s3 = secao(`IMA – quadro resumo${dI ? " – " + fd(dI) : ""}`, "Variações em %. Duration em dias úteis; yield em % a.a.; carteira a mercado em R$ bilhões.");
+  const s3 = secao(`IMA – quadro resumo${dI ? " – " + fd(dI) : ""}`, "Variações em %. Duration e PMR em dias úteis; yield em % a.a.; carteira a mercado em R$ bilhões.");
   const ordemIMA = ["IRF-M 1", "IRF-M 1+", "IRF-M", "IMA-B 5", "IMA-B 5+", "IMA-B", "IMA-S", "IMA-GERAL ex-C", "IMA-GERAL"];
   const rI = doDia(B.ima, dI).slice().sort((a, b) => ordemIMA.indexOf(a.indice) - ordemIMA.indexOf(b.indice));
-  tabela(s3, ["Índice", "Nº índice", "Dia", "Mês", "Ano", "12 meses", "24 meses", "Duration", "Yield", "PMR", "Carteira"],
+  tabela(s3, ["Índice", "Nº índice", "Dia", "Mês", "Ano", "12 meses", "24 meses", "Duration", "Yield", "PMR", "Convexidade", "Carteira"],
     rI.map((r) => [r.indice, L.format(",.2f")(r.numero_indice), fPct4(r.var_dia), fPct(r.var_mes), fPct(r.var_ano), fPct(r.var_12m), fPct(r.var_24m),
       r.duration_du != null ? fInt(r.duration_du) : "–", r.yield != null ? f2(r.yield) : "–", r.pmr != null ? fInt(r.pmr) : "–",
+      r.convexidade != null ? f2(r.convexidade) : "–",
       r.carteira_mercado_mil != null ? fBi(r.carteira_mercado_mil / 1e6) : "–"]));
 
   const s4 = secao(`IDA e IDA LIQ – quadro resumo${dD ? " – " + fd(dD) : ""}`, "Variações em %. Duration em dias úteis; valor de mercado em R$ bilhões.");
