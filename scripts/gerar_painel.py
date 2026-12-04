@@ -1,62 +1,86 @@
-"""Gera docs/index.html, uma página autocontida com os dados embutidos.
+"""Gera docs/index.html, uma página autocontida com todas as bases embutidas.
 
-Lê dados/resumo_diario.csv (todo o histórico) e as barras de 1 minuto dos últimos
-N pregões, que são reduzidas a uma grade de 5 minutos para os gráficos intradiários.
+Bases: DI1 e DAP (B3, com intradiário em grade de 5 minutos dos últimos N pregões),
+NTN-B (ANBIMA), ETTJ de fechamento e das 12h (ANBIMA) e curvas de crédito (ANBIMA).
 
 Uso:  python scripts/gerar_painel.py [N_PREGOES_INTRADIA]   (padrão: 60)
 """
 from __future__ import annotations
 
 import json
+import math
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parent.parent
-DADOS = RAIZ / "dados" / "di1"
+DADOS = RAIZ / "dados"
 MODELO = RAIZ / "scripts" / "painel_modelo.html"
 SAIDA = RAIZ / "docs" / "index.html"
+
+
+def limpo(v):
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return None
+    if isinstance(v, float):
+        return round(v, 6)
+    if hasattr(v, "item"):
+        return limpo(v.item())
+    return v
+
+
+def tabela(caminho: Path, colunas: list[str], filtro=None) -> dict:
+    if not caminho.exists():
+        return {"colunas": colunas, "linhas": []}
+    df = pd.read_csv(caminho, dtype={"data": str})
+    if filtro is not None:
+        df = filtro(df)
+    return {"colunas": colunas, "linhas": [[limpo(v) for v in r] for r in df[colunas].itertuples(index=False)]}
 
 
 def grade_5min(arquivo: Path) -> dict:
     b = pd.read_csv(arquivo)
     b["t"] = pd.to_datetime(b.hora, format="%H:%M")
     b["bloco"] = (b.t.dt.floor("5min") + pd.Timedelta(minutes=5)).dt.strftime("%H:%M")
-    ult = b.sort_values("t").groupby(["contrato", "bloco"]).fechamento.last().unstack(0).sort_index()
-    ult = ult.ffill()  # repete o último negócio; antes do 1º negócio fica vazio
-    return {
-        "t": list(ult.index),
-        "c": {c: [None if pd.isna(v) else round(float(v), 3) for v in ult[c]] for c in ult.columns},
-    }
+    ult = b.sort_values("t").groupby(["contrato", "bloco"]).fechamento.last().unstack(0).sort_index().ffill()
+    return {"t": list(ult.index),
+            "c": {c: [None if pd.isna(v) else round(float(v), 3) for v in ult[c]] for c in ult.columns}}
+
+
+def futuro(prod: str, n: int) -> dict:
+    pasta = DADOS / prod
+    cols = ["data", "contrato", "vencimento", "abertura", "minima", "maxima", "ultimo", "var_bps", "vwap",
+            "negocios", "contratos"]
+    t = tabela(pasta / "resumo_diario.csv", cols)
+    datas = sorted({r[0] for r in t["linhas"]})
+    grade = {}
+    for d in datas[-n:]:
+        arq = pasta / "barras_1min" / d[:4] / f"{d}.csv.gz"
+        if arq.exists():
+            grade[d] = grade_5min(arq)
+    return {**t, "grade": grade}
 
 
 def main(n: int) -> None:
-    r = pd.read_csv(DADOS / "resumo_diario.csv", dtype={"data": str})
-    datas = sorted(r.data.unique())
-    resumo = [
-        [x.data, x.contrato, x.vencimento, x.abertura, x.minima, x.maxima, x.ultimo, x.var_bps, x.vwap,
-         int(x.negocios), int(x.contratos)]
-        for x in r.itertuples(index=False)
-    ]
-    grade = {}
-    for d in datas[-n:]:
-        arq = DADOS / "barras_1min" / d[:4] / f"{d}.csv.gz"
-        if arq.exists():
-            grade[d] = grade_5min(arq)
+    A = DADOS / "anbima"
     dados = {
-        "datas": datas,
-        "colunas": ["data", "contrato", "vencimento", "abertura", "minima", "maxima", "ultimo", "var_bps",
-                    "vwap", "negocios", "contratos"],
-        "resumo": resumo,
-        "grade": grade,
+        "gerado": datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M"),
+        "di1": futuro("di1", n),
+        "dap": futuro("dap", n),
+        "ntnb": tabela(A / "titulos_publicos.csv",
+                       ["data", "vencimento", "tx_compra", "tx_venda", "tx_indicativa", "pu", "int_inf_d0", "int_sup_d0"],
+                       lambda df: df[df.titulo == "NTN-B"]),
+        "ettj": tabela(A / "ettj.csv", ["data", "dias_uteis", "real", "nominal", "implicita"]),
+        "ettj12": tabela(A / "ettj_12h.csv", ["data", "curva", "dias_uteis", "fechamento_anterior", "taxa_12h"]),
+        "credito": tabela(A / "curvas_credito.csv", ["data", "prazo_anos", "aaa", "aa", "a"]),
     }
     html = MODELO.read_text(encoding="utf-8").replace(
         "/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
     SAIDA.parent.mkdir(exist_ok=True)
     SAIDA.write_text(html, encoding="utf-8")
-    print(f"Painel gerado: {SAIDA.relative_to(RAIZ)} ({len(datas)} pregões, {len(grade)} com intradiário, "
-          f"{SAIDA.stat().st_size / 1e6:.1f} MB)")
+    print(f"Página gerada: {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
