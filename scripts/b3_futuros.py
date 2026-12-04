@@ -1,58 +1,51 @@
-"""Coleta os negócios intradiários de todos os contratos DI1 de um pregão da B3.
+"""Negócios intradiários de contratos futuros de juros da B3 (DI1 e DAP).
 
 Fonte: arquivo público DD-MM-AAAA_NEGOCIOSAVISTA da B3, um por contrato:
     https://arquivos.b3.com.br/rapinegocios/tickercsv/<CONTRATO>/<AAAA-MM-DD>
 A B3 mantém só os ~20 pregões mais recentes nesse endereço.
 
-Saídas (por pregão):
-    dados/di1/barras_1min/AAAA/AAAA-MM-DD.csv.gz   barras de 1 minuto por contrato
-    dados/di1/resumo_diario.csv                     uma linha por contrato e pregão (acumulado)
-    brutos/di1/AAAA-MM-DD/*.zip                     arquivos originais da B3 (vão para a Release do GitHub)
+Produtos:
+    DI1  Futuro de DI de um dia (taxa pré). Vence no 1º dia útil do mês.
+    DAP  Futuro de cupom de IPCA (taxa real, equivalente listado da NTN-B). Vence no dia 15 do mês.
 
-Uso:
-    python scripts/coletar.py                   pregão de hoje (horário de Brasília)
-    python scripts/coletar.py 2026-12-03        um pregão
-    python scripts/coletar.py 2026-11-06 2026-12-03   todos os dias úteis do intervalo
+Saídas, por produto (di1 ou dap) e pregão:
+    dados/<produto>/barras_1min/AAAA/AAAA-MM-DD.csv.gz   barras de 1 minuto por contrato
+    dados/<produto>/resumo_diario.csv                     uma linha por contrato e pregão (acumulado)
+    brutos/<produto>/AAAA-MM-DD/*.zip                     arquivos originais (vão para a Release do GitHub)
 """
 from __future__ import annotations
 
 import io
-import sys
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
+from datetime import date
 
 import pandas as pd
 import requests
 
-RAIZ = Path(__file__).resolve().parent.parent
-DADOS = RAIZ / "dados" / "di1"
-BRUTOS = RAIZ / "brutos" / "di1"
-RESUMO = DADOS / "resumo_diario.csv"
+from comum import BRUTOS, DADOS, gravar_csv
+
 URL = "https://arquivos.b3.com.br/rapinegocios/tickercsv/{ticker}/{data}"
 MESES = "FGHJKMNQUVXZ"  # jan..dez
-ANOS_A_FRENTE = 16
-
+PRODUTOS = {
+    "DI1": {"dia": 1, "anos": 16},
+    "DAP": {"dia": 15, "anos": 40},
+}
 COLUNAS_RESUMO = ["data", "contrato", "vencimento", "abertura", "minima", "maxima", "ultimo",
                   "var_bps", "vwap", "negocios", "contratos"]
 
 
-def hoje_brasilia() -> date:
-    return datetime.now(timezone(timedelta(hours=-3))).date()
-
-
 def vencimento(ticker: str) -> date:
-    """Mês de vencimento do DI1 (vence no 1º dia útil do mês; aqui guardamos o dia 1)."""
-    return date(2000 + int(ticker[4:6]), MESES.index(ticker[3]) + 1, 1)
+    prod = ticker[:3]
+    return date(2000 + int(ticker[4:6]), MESES.index(ticker[3]) + 1, PRODUTOS[prod]["dia"])
 
 
-def contratos_possiveis(d: date) -> list[str]:
+def contratos_possiveis(prod: str, d: date) -> list[str]:
     out = []
-    for ano in range(d.year, d.year + ANOS_A_FRENTE):
-        for i, m in enumerate(MESES):
-            t = f"DI1{m}{ano % 100:02d}"
+    for ano in range(d.year, d.year + PRODUTOS[prod]["anos"]):
+        for m in MESES:
+            t = f"{prod}{m}{ano % 100:02d}"
             if vencimento(t) > d:
                 out.append(t)
     return out
@@ -75,26 +68,25 @@ def baixar(sessao: requests.Session, ticker: str, d: date) -> tuple[str, bytes |
 
 def ler_zip(conteudo: bytes) -> pd.DataFrame:
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z:
-        nome = z.namelist()[0]
-        texto = z.read(nome).decode("latin-1")
+        texto = z.read(z.namelist()[0]).decode("latin-1")
     if not texto.strip():
         return pd.DataFrame()
     return pd.read_csv(io.StringIO(texto), sep=";", dtype=str)
 
 
 def limpar(df: pd.DataFrame, d: date) -> pd.DataFrame:
-    # Negócios cancelados aparecem com AcaoAtualizacao = 2 e o mesmo identificador do negócio original.
+    # Cancelamentos vêm com AcaoAtualizacao = 2 e o mesmo identificador do negócio original.
     cancelados = set(df.loc[df.AcaoAtualizacao == "2", ["CodigoInstrumento", "CodigoIdentificadorNegocio"]]
                      .itertuples(index=False, name=None))
     df = df[df.AcaoAtualizacao == "0"].copy()
     if cancelados:
-        chave = list(zip(df.CodigoInstrumento, df.CodigoIdentificadorNegocio))
-        df = df[[k not in cancelados for k in chave]]
+        df = df[[k not in cancelados for k in zip(df.CodigoInstrumento, df.CodigoIdentificadorNegocio)]]
     df["taxa"] = df.PrecoNegocio.str.replace(".", "", regex=False).str.replace(",", ".", regex=False).astype(float)
     df["qtd"] = df.QuantidadeNegociada.str.replace(".", "", regex=False).astype(int)
-    hora = df.HoraFechamento.str.zfill(9)  # HHMMSSmmm, horário de Brasília (UTC-3)
+    hora = df.HoraFechamento.str.zfill(9)  # HHMMSSmmm, horário de Brasília
     df["hora"] = pd.to_datetime(d.isoformat() + " " + hora.str[:6] + "." + hora.str[6:], format="%Y-%m-%d %H%M%S.%f")
-    return df[["CodigoInstrumento", "hora", "taxa", "qtd"]].rename(columns={"CodigoInstrumento": "contrato"}).sort_values(["contrato", "hora"])
+    return (df[["CodigoInstrumento", "hora", "taxa", "qtd"]]
+            .rename(columns={"CodigoInstrumento": "contrato"}).sort_values(["contrato", "hora"]))
 
 
 def barras_1min(df: pd.DataFrame) -> pd.DataFrame:
@@ -121,12 +113,17 @@ def resumo(df: pd.DataFrame, d: date) -> pd.DataFrame:
     return r.sort_values("vencimento")[COLUNAS_RESUMO]
 
 
-def coletar(d: date) -> bool:
-    tickers = contratos_possiveis(d)
+def ja_coletado(prod: str, d: date) -> bool:
+    return (DADOS / prod.lower() / "barras_1min" / str(d.year) / f"{d.isoformat()}.csv.gz").exists()
+
+
+def coletar(prod: str, d: date) -> bool:
+    """Baixa e grava um pregão. Devolve False se não houve negócios."""
+    tickers = contratos_possiveis(prod, d)
     with requests.Session() as s, ThreadPoolExecutor(max_workers=12) as ex:
         resultados = list(ex.map(lambda t: baixar(s, t, d), tickers))
 
-    pasta_bruta = BRUTOS / d.isoformat()
+    pasta_bruta = BRUTOS / prod.lower() / d.isoformat()
     partes = []
     for ticker, conteudo in resultados:
         if not conteudo:
@@ -137,50 +134,16 @@ def coletar(d: date) -> bool:
         pasta_bruta.mkdir(parents=True, exist_ok=True)
         (pasta_bruta / f"{ticker}_{d.isoformat()}.zip").write_bytes(conteudo)
         partes.append(df)
-
     if not partes:
-        print(f"{d}: sem negócios (feriado, fim de semana ou fora da janela da B3)")
         return False
-
     df = limpar(pd.concat(partes, ignore_index=True), d)
     if df.empty:
-        print(f"{d}: só negócios cancelados")
         return False
 
-    destino = DADOS / "barras_1min" / str(d.year) / f"{d.isoformat()}.csv.gz"
+    base = DADOS / prod.lower()
+    destino = base / "barras_1min" / str(d.year) / f"{d.isoformat()}.csv.gz"
     destino.parent.mkdir(parents=True, exist_ok=True)
     barras_1min(df).to_csv(destino, index=False, compression={"method": "gzip", "mtime": 0})
-
-    novo = resumo(df, d)
-    if RESUMO.exists():
-        antigo = pd.read_csv(RESUMO, dtype={"data": str})
-        antigo = antigo[antigo.data != d.isoformat()]
-        novo = pd.concat([antigo, novo], ignore_index=True)
-    novo.sort_values(["data", "vencimento"]).to_csv(RESUMO, index=False)
-
-    print(f"{d}: {df.contrato.nunique()} contratos, {len(df):,} negócios, {df.qtd.sum():,} contratos negociados")
+    gravar_csv(base / "resumo_diario.csv", resumo(df, d), chaves=["data"], ordem=["data", "vencimento"])
+    print(f"  {prod} {d}: {df.contrato.nunique()} contratos, {len(df):,} negócios")
     return True
-
-
-def dias_uteis(ini: date, fim: date):
-    d = ini
-    while d <= fim:
-        if d.weekday() < 5:
-            yield d
-        d += timedelta(days=1)
-
-
-def main(args: list[str]) -> int:
-    if not args:
-        datas = [hoje_brasilia()]
-    elif len(args) == 1:
-        datas = [date.fromisoformat(args[0])]
-    else:
-        datas = list(dias_uteis(date.fromisoformat(args[0]), date.fromisoformat(args[1])))
-    coletados = [d for d in datas if coletar(d)]
-    print(f"Pregões gravados: {len(coletados)} de {len(datas)} datas")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

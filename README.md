@@ -2,54 +2,60 @@
 
 Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub Actions.
 
-## DI1 (futuro de DI da B3)
+**Página:** https://wellitonaragao.github.io/Dados-mercado/ (seletor de base no canto superior).
 
-Todos os negócios de todos os vencimentos de DI1, a partir de 06/11/2026.
+| Base | Fonte | Desde | Na página |
+|---|---|---|---|
+| DI1 – juros futuros | B3, negócios intradiários | 06/11/2026 | curva em 5 momentos, movimento intradiário, comparação entre pregões, histórico, resumo |
+| DAP – cupom de IPCA | B3, negócios intradiários | 06/11/2026 | junto da NTN-B: movimento intradiário e comparação com a taxa indicativa |
+| NTN-B (e demais títulos públicos) | ANBIMA, mercado secundário | 26/11/2026 | curva com intervalo indicativo, histórico por título, tabela |
+| ETTJ de fechamento | ANBIMA | 26/11/2026 | curvas real, nominal e implícita; comparação entre datas; vértices |
+| ETTJ das 12h | ANBIMA | 26/11/2026 | curva das 12h × fechamento anterior |
+| Curvas de crédito | ANBIMA (AAA, AA, A) | 26/11/2026 | spread por prazo e histórico |
 
-**Página:** `docs/index.html`, publicada pelo GitHub Pages. Mostra, para cada pregão:
-- a curva em cinco momentos do dia (abertura, 12h, 14h, 16h e último negócio);
-- o movimento intradiário dos vértices escolhidos (padrão: último vencimento de cada ano);
-- a curva de fechamento comparada com 1, 5 e 20 pregões antes;
-- o histórico diário de um vértice;
-- o resumo do pregão por contrato.
+A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas. Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
 
-### Fonte
-
-Arquivo público `DD-MM-AAAA_NEGOCIOSAVISTA` da B3, um por contrato:
-`https://arquivos.b3.com.br/rapinegocios/tickercsv/<CONTRATO>/<AAAA-MM-DD>`.
-A B3 mantém só os ~20 pregões mais recentes nesse endereço, por isso a coleta é diária.
-Horários em Brasília. Negócios cancelados são excluídos.
-O "último" é o último negócio do dia, **não** a taxa de ajuste da B3.
-
-### Arquivos
+## Arquivos
 
 | Caminho | Conteúdo |
 |---|---|
-| `dados/di1/resumo_diario.csv` | Uma linha por contrato e pregão: abertura, mínima, máxima, último, variação no dia (bps), preço médio ponderado, negócios e contratos |
-| `dados/di1/barras_1min/AAAA/AAAA-MM-DD.csv.gz` | Barras de 1 minuto por contrato: abertura, máxima, mínima, fechamento, contratos e negócios |
-| Releases `di1-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
+| `dados/di1/resumo_diario.csv`, `dados/dap/resumo_diario.csv` | Uma linha por contrato e pregão: abertura, mínima, máxima, último, variação no dia (bps), preço médio ponderado, negócios e contratos |
+| `dados/di1/barras_1min/AAAA/AAAA-MM-DD.csv.gz`, `dados/dap/barras_1min/...` | Barras de 1 minuto por contrato |
+| `dados/anbima/titulos_publicos.csv` | Taxas de compra, venda e indicativa, PU, desvio e intervalos indicativos de todos os títulos públicos |
+| `dados/anbima/ettj.csv` | ETTJ de fechamento por dias úteis: real (IPCA), nominal (pré) e inflação implícita |
+| `dados/anbima/ettj_parametros.csv` | Parâmetros de Svensson da ETTJ |
+| `dados/anbima/ettj_12h.csv` | ETTJ intradiária das 12h (pré e IPCA) e o fechamento do dia anterior |
+| `dados/anbima/curvas_credito.csv` | Spread de crédito (% a.a.) por prazo em anos e rating |
+| Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
 
-Taxas em % a.a. O vencimento é o mês do contrato (DI1 vence no 1º dia útil do mês).
+Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
+O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste da B3.
 
-### Rotina
+## Rotina
 
-`.github/workflows/coleta-di1.yml` roda de segunda a sexta às 19h30 de Brasília, com nova tentativa às 21h30.
-Para rodar à mão ou recuperar dias: aba **Actions** → *Coleta diária DI1 (B3)* → **Run workflow**, informando as datas.
+`.github/workflows/coleta-diaria.yml` roda de segunda a sexta às 19h30 de Brasília, com nova tentativa às 21h30.
+Em cada execução, coleta o dia e completa os dias úteis dos últimos 10 dias que ainda faltarem.
+Para rodar à mão ou recuperar um intervalo: aba **Actions** → *Coleta diária de dados de mercado* → **Run workflow**.
 
 Localmente:
 
 ```bash
 pip install -r requirements.txt
-python scripts/coletar.py 2026-12-03              # um pregão
-python scripts/coletar.py 2026-11-06 2026-12-03   # intervalo
-python scripts/gerar_painel.py                    # refaz docs/index.html
+python scripts/rotina.py                                # hoje + dias faltantes
+python scripts/rotina.py 2026-11-26 2026-12-03          # intervalo, todas as bases
+python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap  # só algumas bases
+python scripts/gerar_painel.py                          # refaz docs/index.html
 ```
 
-### Ler os dados em Python
+Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`.
+
+## Ler os dados em Python
 
 ```python
 import pandas as pd
-base = "https://raw.githubusercontent.com/wellitonaragao/dados-mercado/main/dados/di1"
-resumo = pd.read_csv(f"{base}/resumo_diario.csv")
-barras = pd.read_csv(f"{base}/barras_1min/2026/2026-12-03.csv.gz")
+base = "https://raw.githubusercontent.com/wellitonaragao/Dados-mercado/main/dados"
+di1 = pd.read_csv(f"{base}/di1/resumo_diario.csv")
+ntnb = pd.read_csv(f"{base}/anbima/titulos_publicos.csv").query("titulo == 'NTN-B'")
+ettj = pd.read_csv(f"{base}/anbima/ettj.csv")
+credito = pd.read_csv(f"{base}/anbima/curvas_credito.csv")
 ```

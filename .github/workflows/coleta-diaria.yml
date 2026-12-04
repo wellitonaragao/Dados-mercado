@@ -1,31 +1,31 @@
-name: Coleta diária DI1 (B3)
+name: Coleta diária de dados de mercado
 
 on:
   schedule:
-    # 19h30 de Brasília (22h30 UTC), de segunda a sexta, depois do fim do pregão às 18h.
+    # 19h30 de Brasília (22h30 UTC), de segunda a sexta, depois do fim do pregão.
     - cron: "30 22 * * 1-5"
-    # Segunda tentativa às 21h30 de Brasília, caso a B3 atrase a publicação.
+    # Segunda tentativa às 21h30 de Brasília, para o que a ANBIMA ou a B3 publicarem mais tarde.
     - cron: "30 0 * * 2-6"
   workflow_dispatch:
     inputs:
       data_inicio:
-        description: "Primeiro pregão (AAAA-MM-DD). Vazio = hoje"
+        description: "Primeira data (AAAA-MM-DD). Vazio = hoje e os dias que faltarem"
         required: false
       data_fim:
-        description: "Último pregão (AAAA-MM-DD). Vazio = igual ao primeiro"
+        description: "Última data (AAAA-MM-DD). Vazio = igual à primeira"
         required: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: coleta-di1
+  group: coleta-diaria
   cancel-in-progress: false
 
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -37,23 +37,22 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
-      - name: Definir datas
-        id: datas
+      - name: Coletar DI1, DAP e ANBIMA
         run: |
           INICIO="${{ github.event.inputs.data_inicio }}"
           FIM="${{ github.event.inputs.data_fim }}"
-          if [ -z "$INICIO" ]; then INICIO=$(TZ=America/Sao_Paulo date +%F); fi
-          if [ -z "$FIM" ]; then FIM="$INICIO"; fi
-          echo "inicio=$INICIO" >> "$GITHUB_OUTPUT"
-          echo "fim=$FIM" >> "$GITHUB_OUTPUT"
-
-      - name: Coletar negócios da B3
-        run: python scripts/coletar.py "${{ steps.datas.outputs.inicio }}" "${{ steps.datas.outputs.fim }}"
+          if [ -n "$INICIO" ]; then
+            python scripts/rotina.py "$INICIO" "${FIM:-$INICIO}"
+          else
+            python scripts/rotina.py
+          fi
 
       - name: Gerar página
+        if: always()
         run: python scripts/gerar_painel.py
 
       - name: Gravar no repositório
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -61,25 +60,28 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nada novo para gravar."
           else
-            git commit -m "DI1: pregões de ${{ steps.datas.outputs.inicio }} a ${{ steps.datas.outputs.fim }}"
+            git commit -m "Dados de mercado: coleta de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
             git push
           fi
 
-      - name: Guardar arquivos brutos da B3 como Release
+      - name: Guardar arquivos brutos da B3 como Releases
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           shopt -s nullglob
-          for pasta in brutos/di1/*/; do
+          for pasta in brutos/*/*/; do
+            produto=$(basename "$(dirname "$pasta")")
             dia=$(basename "$pasta")
-            tag="di1-$dia"
+            tag="$produto-$dia"
             arquivos=("$pasta"*.zip)
             [ ${#arquivos[@]} -eq 0 ] && continue
+            nome=$(echo "$produto" | tr '[:lower:]' '[:upper:]')
             if gh release view "$tag" >/dev/null 2>&1; then
               gh release upload "$tag" "${arquivos[@]}" --clobber
             else
               gh release create "$tag" "${arquivos[@]}" \
-                --title "DI1 – negócios brutos de $dia" \
-                --notes "Arquivos originais da B3 (DD-MM-AAAA_NEGOCIOSAVISTA), um por contrato DI1, pregão de $dia."
+                --title "$nome – negócios brutos de $dia" \
+                --notes "Arquivos originais da B3 (DD-MM-AAAA_NEGOCIOSAVISTA), um por contrato $nome, pregão de $dia."
             fi
           done
