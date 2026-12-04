@@ -83,6 +83,28 @@ def ima_compacto(caminho: Path, cols: list[str] = COLS_IMA) -> dict:
     return {"colunas": cols, "linhas": [[limpo(v) for v in r] for r in df[cols].itertuples(index=False)]}
 
 
+def ntnb(A: Path) -> dict:
+    """NTN-B: taxas ANBIMA (e histórico importado), com duration; diário nos últimos 3 anos e semanal antes."""
+    cols = ["data", "vencimento", "tx_compra", "tx_venda", "tx_indicativa", "pu", "int_inf_d0", "int_sup_d0", "duration_anos"]
+    df = pd.read_csv(A / "titulos_publicos.csv", dtype={"data": str})
+    df = df[df.titulo == "NTN-B"].copy()
+    if "duration_anos" not in df:
+        df["duration_anos"] = None
+    # duration das datas sem ela: a da carteira do IMA-B (dias úteis / 252)
+    arqs = sorted((A / "ima_carteira").glob("*/*.csv.gz"))
+    if arqs:
+        c = pd.concat([pd.read_csv(a, dtype={"data": str}) for a in arqs])
+        c = c[(c.indice == "IMA-B") & (c.titulo == "NTN-B")][["data", "vencimento", "duration_du"]]
+        df = df.merge(c, on=["data", "vencimento"], how="left")
+        df["duration_anos"] = df.duration_anos.fillna(df.duration_du / 252)
+    dt = pd.to_datetime(df.data)
+    corte = dt.max() - pd.DateOffset(years=3)
+    antigo = df[dt < corte]
+    ultimo = antigo.groupby(pd.to_datetime(antigo.data).dt.to_period("W")).data.transform("max")
+    df = pd.concat([antigo[antigo.data == ultimo], df[dt >= corte]]).sort_values(["data", "vencimento"])
+    return {"colunas": cols, "linhas": [[limpo(v) for v in r] for r in df[cols].itertuples(index=False)]}
+
+
 def carteiras_ima(pasta: Path, n: int = 5) -> dict:
     cols = ["data", "indice", "titulo", "vencimento", "taxa_indicativa", "pu", "quantidade_mil", "carteira_mercado_mil",
             "peso", "prazo_du", "duration_du"]
@@ -99,9 +121,7 @@ def main(n: int) -> None:
         "gerado": datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M"),
         "di1": futuro("di1", n),
         "dap": futuro("dap", n),
-        "ntnb": tabela(A / "titulos_publicos.csv",
-                       ["data", "vencimento", "tx_compra", "tx_venda", "tx_indicativa", "pu", "int_inf_d0", "int_sup_d0"],
-                       lambda df: df[df.titulo == "NTN-B"]),
+        "ntnb": ntnb(A),
         "ettj": tabela(A / "ettj.csv", ["data", "dias_uteis", "real", "nominal", "implicita"]),
         "ettj12": tabela(A / "ettj_12h.csv", ["data", "curva", "dias_uteis", "fechamento_anterior", "taxa_12h"]),
         "credito": tabela(A / "curvas_credito.csv", ["data", "prazo_anos", "aaa", "aa", "a"]),

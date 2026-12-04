@@ -8,7 +8,7 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 |---|---|---|---|
 | DI1 – juros futuros | B3, negócios intradiários | 06/11/2026 | curva em 5 momentos, movimento intradiário, comparação entre pregões, histórico, resumo |
 | DAP – cupom de IPCA | B3, negócios intradiários | 06/11/2026 | junto da NTN-B: movimento intradiário e comparação com a taxa indicativa |
-| NTN-B (e demais títulos públicos) | ANBIMA, mercado secundário | 26/11/2026 | curva com intervalo indicativo, histórico por título, tabela |
+| NTN-B (e demais títulos públicos) | ANBIMA, mercado secundário (NTN-B antes de 26/11/2026: Quantum Axis) | NTN-B desde 2009; demais títulos desde 26/11/2026 | curva com intervalo indicativo, histórico de várias NTN-B (taxa, PU, duration), mapa de calor, tabela |
 | ETTJ de fechamento | ANBIMA | 26/11/2026 | curvas real, nominal e implícita; comparação entre datas; vértices |
 | ETTJ das 12h | ANBIMA | 26/11/2026 | curva das 12h × fechamento anterior |
 | Curvas de crédito | ANBIMA (AAA, AA, A) | 26/11/2026 | spread por prazo e histórico |
@@ -25,7 +25,8 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 |---|---|
 | `dados/di1/resumo_diario.csv`, `dados/dap/resumo_diario.csv` | Uma linha por contrato e pregão: abertura, mínima, máxima, último, variação no dia (bps), preço médio ponderado, negócios e contratos |
 | `dados/di1/barras_1min/AAAA/AAAA-MM-DD.csv.gz`, `dados/dap/barras_1min/...` | Barras de 1 minuto por contrato |
-| `dados/anbima/titulos_publicos.csv` | Taxas de compra, venda e indicativa, PU, desvio e intervalos indicativos de todos os títulos públicos |
+| `dados/anbima/titulos_publicos.csv` | Taxas de compra, venda e indicativa, PU, desvio e intervalos indicativos de todos os títulos públicos. Coluna `fonte`: `ANBIMA` (coleta diária) ou `Quantum Axis` (histórico das NTN-B importado, com PU, taxa indicativa e duration) |
+| `dados/anbima/importados/ntnb_quantum_axis.csv` | PU, taxa indicativa e duration das NTN-B como vieram da planilha importada |
 | `dados/anbima/ettj.csv` | ETTJ de fechamento por dias úteis: real (IPCA), nominal (pré) e inflação implícita |
 | `dados/anbima/ettj_parametros.csv` | Parâmetros de Svensson da ETTJ |
 | `dados/anbima/ettj_12h.csv` | ETTJ intradiária das 12h (pré e IPCA) e o fechamento do dia anterior |
@@ -56,6 +57,7 @@ python scripts/rotina.py 2026-11-26 2026-12-03          # intervalo, todas as ba
 python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap  # só algumas bases
 python scripts/gerar_painel.py                          # refaz docs/index.html
 python scripts/importar_ida_historico.py planilha.xlsx  # reimporta o histórico do IDA (exportação do Quantum Axis)
+python scripts/importar_ntnb_historico.py planilha.xlsx # reimporta o histórico das NTN-B (exportação do Quantum Axis)
 ```
 
 Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`.

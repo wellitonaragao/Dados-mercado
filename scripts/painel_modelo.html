@@ -273,6 +273,37 @@ function botaoOtimo(est, aoMudar, dica) {
   return b;
 }
 
+// Barra de período reutilizável: Período ótimo (liga/desliga), atalhos e datas De/até.
+// inicioComum() devolve a data em que todas as séries marcadas já têm dados.
+function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica) {
+  const primeiro = datas[0] || d;
+  const menos = (anos) => { const t = pData(d); t.setUTCFullYear(t.getUTCFullYear() - anos); return d3.utcFormat("%Y-%m-%d")(t); };
+  const PRESETS = {"No mês": () => d.slice(0, 8) + "01", "No ano": () => d.slice(0, 5) + "01-01", "12 meses": () => menos(1), "24 meses": () => menos(2),
+    "5 anos": () => menos(5), "10 anos": () => menos(10), "Tudo": () => primeiro};
+  if (est.preset === undefined) est.preset = "12 meses";
+  if (est.dataRef !== d) { est.ate = d; est.dataRef = d; if (!est.de || est.de > d) est.de = menos(1); }
+  const inDe = el("input", {type: "date", min: primeiro, max: d}), inAte = el("input", {type: "date", min: primeiro, max: d});
+  const bOt = botaoOtimo(est, aoMudar, dica);
+  const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte), bOt);
+  const botoes = Object.keys(PRESETS).map((t) => {
+    const b = el("button", {class: "opcao", text: t});
+    b.onclick = () => { bOt.desligar(); est.preset = t; aoMudar(); }; ctrl.appendChild(b); return [b, t];
+  });
+  inDe.onchange = () => { if (inDe.value) { bOt.desligar(); est.preset = null; est.de = inDe.value; aoMudar(); } };
+  inAte.onchange = () => { if (inAte.value) { est.ate = inAte.value; aoMudar(); } };
+  s.appendChild(ctrl);
+  return {
+    aplicar() {
+      if (est.otimo) { const ini = inicioComum(); if (ini) est.de = ini; }
+      else if (est.preset && PRESETS[est.preset]) est.de = PRESETS[est.preset]();
+      if (est.de > est.ate) est.de = est.ate;
+      if (est.de < primeiro) est.de = primeiro;
+      botoes.forEach(([b, t]) => b.setAttribute("aria-pressed", !est.otimo && est.preset === t ? "true" : "false"));
+      inDe.value = est.de; inAte.value = est.ate; inDe.disabled = !!est.otimo;
+    },
+  };
+}
+
 // Seleção de vértices com caixas de marcar.
 function seletorVertices(s, itens, estado, atalhos, aoMudar) {
   const at = el("div", {class: "atalhos"}, el("span", {text: "Atalhos:"}));
@@ -314,7 +345,7 @@ const B = {
 };
 Object.values(B).forEach((b) => { b.datas = datasDe(b.rows); b.porData = d3.group(b.rows, (r) => r.data); });
 const doDia = (b, d) => (b.porData.get(d) || []);
-const ESTADO = {di1mov: {}, dapmov: {}, idx: {}};
+const ESTADO = {di1mov: {}, dapmov: {}, idx: {}, ntnbHist: {}};
 const futDia = (b, d) => doDia(b, d).slice().sort((a, c) => a.vencimento < c.vencimento ? -1 : 1);
 
 // Gráfico intradiário de futuros (DI1 ou DAP) num único pregão.
@@ -569,7 +600,7 @@ function visaoNTNB(d) {
     vazio: "Sem taxas da ANBIMA para esta data (a ANBIMA só tem dados a partir de 26/11/2026).",
     banda: tit.map((x) => ({x: pData(x.vencimento), lo: x.int_inf_d0, hi: x.int_sup_d0})), series: tit.length ? ser1 : [],
     tituloTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? rotNTNB(x.vencimento) : fData(new Date(xv)); },
-    extraTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? [["Intervalo", `${f2(x.int_inf_d0)} – ${f2(x.int_sup_d0)}`], ["PU", "R$ " + f6(x.pu)]] : []; }});
+    extraTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? [...(x.int_inf_d0 != null ? [["Intervalo", `${f2(x.int_inf_d0)} – ${f2(x.int_sup_d0)}`]] : []), ["PU", "R$ " + f6(x.pu)], ...(x.duration_anos != null ? [["Duration", L.format(",.2f")(x.duration_anos) + " anos"]] : [])] : []; }});
 
   // DAP intradiário
   const s2 = secao("Movimento do DAP (cupom de IPCA)", "O DAP é o equivalente negociado em bolsa da NTN-B e vence no dia 15 do mês, como ela. Escolha os contratos e o período; contratos com 20 negócios ou mais na data.");
@@ -588,27 +619,50 @@ function visaoNTNB(d) {
     const a = doDia(n, diasN[i]).find((o) => o.vencimento === x.vencimento), c = doDia(n, z).find((o) => o.vencimento === x.vencimento);
     return [z, a && c ? bps(c.tx_indicativa, a.tx_indicativa) : null]; }))})), diasN.slice(1), {legenda: "Vermelho: alta de taxa. Verde: queda de taxa."});
 
-  // histórico de uma NTN-B
-  const s3 = secao("Histórico de uma NTN-B", "Taxa indicativa ANBIMA de cada dia (linha), intervalo indicativo (faixa) e último negócio do DAP de mesmo vencimento (tracejado).");
-  const vencs = Array.from(new Set(n.rows.map((x) => x.vencimento))).sort();
-  const padrao = d3.least(vencs, (v) => Math.abs(+v.slice(0, 4) - (ano + 10)));
-  const g3 = el("div", {class: "grafico"});
-  const hist = (v) => {
-    const pts = n.rows.filter((x) => x.vencimento === v).map((x) => ({x: pData(x.data), y: x.tx_indicativa, lo: x.int_inf_d0, hi: x.int_sup_d0}));
-    const dp = p.rows.filter((x) => x.vencimento === v && x.negocios >= 10).map((x) => ({x: pData(x.data), y: x.ultimo}));
-    linhas(g3, {fx: d3.utcFormat("%d/%m"), fy: f2, H: 320, destaque: pData(d), aria: `Histórico da ${rotNTNB(v)}`, fTip: (y) => f4(y) + "%",
-      nx: (W) => Math.min(Math.max(pts.length, dp.length), W < 600 ? 5 : 10), banda: pts.map((q) => ({x: q.x, lo: q.lo, hi: q.hi})),
-      series: [{nome: "Indicativa ANBIMA", cor: COR[0], pontos: true, pts}, {nome: "DAP – último", cor: COR[1], tracejada: true, pontos: true, pts: dp}],
-      tituloTip: (xv) => `${rotNTNB(v)} · ${fData(new Date(xv))}`});
+  // histórico das NTN-B
+  const s3 = secao("Histórico das NTN-B", "Taxa indicativa, PU ou duration de cada título ao longo do tempo. Desde 26/11/2026, dados da ANBIMA; antes disso, série importada do Quantum Axis (diária nos últimos 3 anos e semanal antes, na página).");
+  const estH = ESTADO.ntnbHist;
+  const vencsDia = Array.from(new Set(tit.map((x) => x.vencimento))).sort();
+  const vencs = vencsDia.length ? vencsDia : Array.from(new Set(n.rows.filter((x) => x.data <= d).map((x) => x.vencimento))).sort();
+  const perto = (k) => d3.least(vencs, (v) => Math.abs(+v.slice(0, 4) - (ano + k)));
+  const padraoH = () => new Set([perto(3), perto(10), perto(20), perto(30)].filter(Boolean));
+  if (!estH.sel) estH.sel = padraoH();
+  let redesH = () => {};
+  seletorVertices(s3, vencs.map((v) => ({id: v, rotulo: rotNTNB(v)})), estH, [
+    ["Padrão", padraoH], ["Até 5 anos", () => new Set(vencs.filter((v) => +v.slice(0, 4) <= ano + 5))],
+    ["Mais de 10 anos", () => new Set(vencs.filter((v) => +v.slice(0, 4) > ano + 10))], ["Todas", () => new Set(vencs)], ["Limpar", () => new Set()],
+  ], () => redesH());
+  const serieN = (v) => n.rows.filter((x) => x.vencimento === v);
+  const bar = barraPeriodo(s3, estH, n.datas, d, () => redesH(),
+    () => { const ini = [...estH.sel].map((v) => (serieN(v)[0] || {}).data).filter(Boolean); return ini.length ? ini.sort().pop() : null; },
+    "Começa na data em que todas as NTN-B marcadas já tinham taxa");
+  if (!estH.metrica) estH.metrica = "tx_indicativa";
+  const MET = {tx_indicativa: ["Taxa indicativa (% a.a.)", f2, (v) => f4(v) + "%"], pu: ["PU (R$)", (v) => L.format(",.0f")(v), (v) => "R$ " + f6(v)],
+    duration_anos: ["Duration (anos)", (v) => L.format(",.1f")(v), (v) => L.format(",.2f")(v) + " anos"]};
+  s3.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}),
+    grupoOpcoes(Object.entries(MET).map(([k, v]) => [k, v[0]]), estH.metrica, (v) => { estH.metrica = v; redesH(); })));
+  const g3 = el("div", {class: "grafico"}); s3.appendChild(g3);
+  redesH = () => {
+    bar.aplicar();
+    const m = MET[estH.metrica];
+    const dados = vencs.filter((v) => estH.sel.has(v)).map((v, i) => {
+      let rows = serieN(v).filter((x) => x.data >= estH.de && x.data <= estH.ate && x[estH.metrica] != null);
+      if (rows.length > 700) { const sem = d3.group(rows, (o) => +d3.utcMonday.floor(pData(o.data))); rows = Array.from(sem.values()).map((z) => z[z.length - 1]); }
+      return {nome: rotNTNB(v), ...estilo(i), largura: 1.8, pts: rows.map((x) => ({x: pData(x.data), y: x[estH.metrica]}))};
+    });
+    const nMax = d3.max(dados, (s) => s.pts.length) || 1;
+    linhas(g3, {fx: estH.ate.slice(0, 4) - estH.de.slice(0, 4) >= 2 ? d3.utcFormat("%Y") : d3.utcFormat("%d/%m/%y"), nx: (W) => Math.min(nMax, W < 600 ? 5 : 8),
+      fy: m[1], fTip: m[2], H: 340, series: dados, aria: "Histórico das NTN-B selecionadas", vazio: "Marque ao menos um título ou escolha um período com dados.",
+      tituloTip: (xv) => fData(new Date(xv))});
   };
-  if (vencs.length) { selectEm(s3, "Título", vencs.map((v) => [v, rotNTNB(v)]), padrao, hist); s3.appendChild(g3); hist(padrao); }
-  else { s3.appendChild(g3); vazio(g3, "Sem dados."); }
+  redesH();
 
   // tabelas
   const s4 = secao("NTN-B – taxas ANBIMA", `Taxas em % a.a. Var. = taxa indicativa − taxa indicativa de ${dAntN ? fd(dAntN) : "–"}. DAP − NTN-B = último negócio do DAP − taxa indicativa.`);
-  if (tit.length) tabela(s4, ["Vencimento", "Tx. compra", "Tx. venda", "Tx. indicativa", "PU (R$)", "Intervalo mín.", "Intervalo máx.", "Var. (bps)", "DAP último", "DAP − NTN-B (bps)"],
+  if (tit.length) tabela(s4, ["Vencimento", "Tx. compra", "Tx. venda", "Tx. indicativa", "PU (R$)", "Duration (anos)", "Intervalo mín.", "Intervalo máx.", "Var. (bps)", "DAP último", "DAP − NTN-B (bps)"],
     tit.map((x) => { const dd = dapV.get(x.vencimento), a = antN.get(x.vencimento);
-      return [fd(x.vencimento), f4(x.tx_compra), f4(x.tx_venda), f4(x.tx_indicativa), f6(x.pu), f4(x.int_inf_d0), f4(x.int_sup_d0),
+      const nz = (f, v) => v == null ? "–" : f(v);
+      return [fd(x.vencimento), nz(f4, x.tx_compra), nz(f4, x.tx_venda), f4(x.tx_indicativa), f6(x.pu), nz((v) => L.format(",.2f")(v), x.duration_anos), nz(f4, x.int_inf_d0), nz(f4, x.int_sup_d0),
         fmtBps(a ? bps(x.tx_indicativa, a.tx_indicativa) : null), dd ? f3(dd.ultimo) : "–", fmtBps(dd ? bps(dd.ultimo, x.tx_indicativa) : null)]; }));
   else s4.appendChild(el("div", {class: "vazio", text: "Sem taxas da ANBIMA para esta data."}));
 
@@ -904,8 +958,8 @@ function visaoIndices(d) {
 const VISOES = {
   di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
     rodape: "Fonte: B3, arquivos públicos de negócios intradiários (DD-MM-AAAA_NEGOCIOSAVISTA), horário de Brasília. Negócios cancelados excluídos. O \"último\" é o último negócio do dia, não a taxa de ajuste. Contratos pouco líquidos repetem o último preço até haver novo negócio."},
-  ntnb: {titulo: "NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), desenhar: visaoNTNB,
-    rodape: "Fontes: ANBIMA, taxas indicativas do mercado secundário de títulos públicos (arquivo diário ms); B3, negócios intradiários do futuro de cupom de IPCA (DAP). A ANBIMA só disponibiliza os últimos dias; a base começa em 26/11/2026."},
+  ntnb: {titulo: "NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), maxDatas: 260, desenhar: visaoNTNB,
+    rodape: "Fontes: ANBIMA, taxas indicativas do mercado secundário de títulos públicos (arquivo diário ms); B3, negócios intradiários do futuro de cupom de IPCA (DAP). A ANBIMA só disponibiliza os últimos dias no site; a coleta começa em 26/11/2026 e o histórico anterior das NTN-B (PU, taxa indicativa e duration, desde 2009) foi importado do Quantum Axis."},
   ettj: {titulo: "Estrutura a termo – ETTJ ANBIMA", datas: () => Array.from(new Set([...B.ettj.datas, ...B.ettj12.datas])).sort(), desenhar: visaoETTJ,
     rodape: "Fonte: ANBIMA, Estrutura a Termo das Taxas de Juros (fechamento) e ETTJ intradiária das 12h. Taxas em % a.a., base 252. A base começa em 26/11/2026."},
   credito: {titulo: "Curvas de crédito – ANBIMA", datas: () => B.credito.datas, desenhar: visaoCredito,
