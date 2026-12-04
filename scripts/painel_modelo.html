@@ -36,6 +36,8 @@ button:hover,select:hover{border-color:var(--azul-600)}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
 .cartao{border:1px solid var(--cinza-200);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
 .cartao .spark{flex:none}
+.lado-a-lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:18px}.lado-a-lado>.bloco{min-width:0;margin-top:0;margin-bottom:0}
+@media (max-width:900px){.lado-a-lado{grid-template-columns:1fr}}
 @media (max-width:600px){.cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cartao{flex-direction:column;align-items:flex-start;padding:10px}.cartao .val{font-size:22px}}
 .cartao .rot{font-size:13px;color:var(--cinza-600)}
 .cartao .val{font-size:26px;color:var(--azul-900);font-weight:600;font-variant-numeric:tabular-nums}
@@ -469,7 +471,9 @@ function movimentoPeriodo(s, base, nome, est, dFim, lista) {
 
 // Mapa de calor: variação por linha (vértice, título, índice) e por data.
 function mapaCalor(s, linhasHM, datas, opts = {}) {
-  const vals = linhasHM.flatMap((l) => datas.map((d) => l.v[d])).filter((v) => v != null && isFinite(v));
+  // opts.cor: valores usados só para colorir (ex.: tabela de níveis colorida pela variação do dia)
+  const corDe = (l, d) => (l.cor ? l.cor[d] : l.v[d]);
+  const vals = linhasHM.flatMap((l) => datas.map((d) => corDe(l, d))).filter((v) => v != null && isFinite(v));
   if (!vals.length) { s.appendChild(el("div", {class: "vazio", text: "Sem dados suficientes para o mapa."})); return; }
   const absol = vals.map(Math.abs).sort((a, b) => a - b);
   const m = Math.max(absol[Math.floor(absol.length * 0.95)] || 0, 1e-9);
@@ -481,7 +485,9 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
     const tr = el("tr", {}, el("td", {class: "rot", text: l.rot}));
     datas.forEach((d) => {
       const v = l.v[d], td = el("td", {text: v == null ? "" : fmt(v)});
-      if (v != null) { td.style.background = escala(v); if (Math.abs(v) > 0.65 * m) td.style.color = "#fff"; td.title = `${l.rot} · ${(opts.fTit || fd)(d)}: ${fmt(v)}`; }
+      const vc = corDe(l, d);
+      if (v != null && vc != null) { td.style.background = escala(vc); if (Math.abs(vc) > 0.65 * m) td.style.color = "#fff"; }
+      if (v != null) { td.title = `${l.rot} · ${(opts.fTit || fd)(d)}: ${fmt(v)}`; }
       tr.appendChild(td);
     });
     tb.appendChild(tr);
@@ -731,12 +737,18 @@ function visaoETTJ(d) {
 
   // mapa de calor
   const sCal = secao("Variação diária por vértice (bps)", "Fechamento do dia menos o do dia anterior.");
+  const sNiv = secao("Taxa de fechamento por vértice (% a.a.)", "Taxa final de cada dia na ETTJ da ANBIMA. Cores iguais às da tabela de variação.");
+  const par = el("div", {class: "lado-a-lado"}); conteudo.insertBefore(par, sCal); par.append(sCal, sNiv);
   const diasE = e.datas.filter((z) => z <= (dRef || d)).slice(-16);
-  const linhasE = [["Real", "real", [252, 504, 756, 1260, 2520, 5040, 7560]], ["Nominal", "nominal", [252, 504, 756, 1260, 2520]], ["Implícita", "implicita", [252, 756, 1260, 2520]]]
-    .flatMap(([nome, k, dus]) => dus.map((du) => ({rot: `${nome} ${fAnos(du / 252)}a`, v: Object.fromEntries(diasE.slice(1).map((z, i) => {
-      const a = doDia(e, diasE[i]).find((o) => o.dias_uteis === du), c = doDia(e, z).find((o) => o.dias_uteis === du);
-      return [z, a && c && a[k] != null && c[k] != null ? bps(c[k], a[k]) : null]; }))})));
+  const defsE = [["Real", "real", [252, 504, 756, 1260, 2520, 5040, 7560]], ["Nominal", "nominal", [252, 504, 756, 1260, 2520]], ["Implícita", "implicita", [252, 756, 1260, 2520]]]
+    .flatMap(([nome, k, dus]) => dus.map((du) => ({nome, k, du})));
+  const valE = (z, du, k) => { const o = doDia(e, z).find((x) => x.dias_uteis === du); return o && o[k] != null ? o[k] : null; };
+  const varE = (i, z, du, k) => { const a = valE(diasE[i], du, k), c = valE(z, du, k); return a != null && c != null ? bps(c, a) : null; };
+  const linhasE = defsE.map(({nome, k, du}) => ({rot: `${nome} ${fAnos(du / 252)}a`, v: Object.fromEntries(diasE.slice(1).map((z, i) => [z, varE(i, z, du, k)]))}));
   mapaCalor(sCal, linhasE, diasE.slice(1), {legenda: "Vermelho: alta de taxa. Verde: queda de taxa."});
+  const linhasN = defsE.map(({nome, k, du}) => ({rot: `${nome} ${fAnos(du / 252)}a`,
+    v: Object.fromEntries(diasE.slice(1).map((z) => [z, valE(z, du, k)])), cor: Object.fromEntries(diasE.slice(1).map((z, i) => [z, varE(i, z, du, k)]))}));
+  mapaCalor(sNiv, linhasN, diasE.slice(1), {fmt: (v) => f2(v), legenda: "Vermelho: a taxa subiu no dia. Verde: caiu."});
 
   // tabela
   const s4 = secao(`Vértices${dRef ? " – " + fd(dRef) : ""}`, `Taxas em % a.a. Var. = fechamento − fechamento de ${dAnt ? fd(dAnt) : "–"}. As colunas 12h são de ${fd(d)}.` + aviso);
