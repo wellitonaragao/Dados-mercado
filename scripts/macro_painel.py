@@ -1,0 +1,447 @@
+"""Monta o bloco "macro" da página: séries do BCB, Focus, Copom, PIB, leilões de NTN-B e os cruzamentos
+com o mercado (Selic implícita na curva DI, inflação implícita na ETTJ, juro real ex-ante e meta atuarial)."""
+from __future__ import annotations
+
+import json
+import math
+from datetime import date, timedelta
+
+import numpy as np
+import pandas as pd
+
+from comum import DADOS, RAIZ
+
+M = DADOS / "macro"
+CONFIG = RAIZ / "config" / "metas_atuariais.json"
+
+# Meta de inflação (centro e intervalo de tolerância, em p.p.) definida pelo CMN para cada ano.
+META_INFLACAO = {2000: (6.0, 2.0), 2001: (4.0, 2.0), 2002: (3.5, 2.0), 2003: (4.0, 2.5), 2004: (5.5, 2.5), 2005: (4.5, 2.5),
+                 **{a: (4.5, 2.0) for a in range(2006, 2017)}, 2017: (4.5, 1.5), 2018: (4.5, 1.5), 2019: (4.25, 1.5),
+                 2020: (4.0, 1.5), 2021: (3.75, 1.5), 2022: (3.5, 1.5), 2023: (3.25, 1.5),
+                 **{a: (3.0, 1.5) for a in range(2024, 2036)}}
+NUCLEOS = [11427, 27839, 4466, 16122, 16121, 27838, 11426]  # EX0, EX3, MS, DP, EX1, EX2, MA
+INDICES_META = ["IMA-B", "IMA-B 5", "IMA-B 5+", "IMA-S", "IRF-M", "IMA-GERAL"]
+
+
+def limpo(v):
+    if v is None:
+        return None
+    if isinstance(v, (np.floating, float)):
+        return None if not math.isfinite(float(v)) else round(float(v), 6)
+    if isinstance(v, np.integer):
+        return int(v)
+    return v
+
+
+def tab(df: pd.DataFrame, cols: list[str]) -> dict:
+    return {"colunas": cols, "linhas": [[limpo(v) for v in r] for r in df[cols].itertuples(index=False)]}
+
+
+def ler(nome: str, **kw) -> pd.DataFrame:
+    caminho = M / nome
+    return pd.read_csv(caminho, dtype={"data": str, "ano": str}, **kw) if caminho.exists() else pd.DataFrame()
+
+
+# ------------------------------------------------------------------ calendário ANBIMA (feriados nacionais)
+def pascoa(a: int) -> date:
+    b, c = divmod(a, 100)
+    d, e = divmod(b, 4)
+    g = (8 * b + 13) // 25
+    h = (19 * (a % 19) + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a % 19 + 11 * h + 22 * l) // 451
+    mes, dia = divmod(h + l - 7 * m + 114, 31)
+    return date(a, mes, dia + 1)
+
+
+def _feriados(a0: int = 1999, a1: int = 2080) -> np.ndarray:
+    dias = []
+    for a in range(a0, a1 + 1):
+        p = pascoa(a)
+        dias += [date(a, 1, 1), date(a, 4, 21), date(a, 5, 1), date(a, 9, 7), date(a, 10, 12), date(a, 11, 2), date(a, 11, 15),
+                 date(a, 12, 25), p - timedelta(days=48), p - timedelta(days=47), p - timedelta(days=2), p + timedelta(days=60)]
+        if a >= 2024:
+            dias.append(date(a, 11, 20))  # Consciência Negra, feriado nacional desde 2024
+    return np.array(sorted(set(dias)), dtype="datetime64[D]")
+
+
+FERIADOS = _feriados()
+
+
+def du(a, b) -> np.ndarray:
+    """Dias úteis entre a (inclusive) e b (exclusive)."""
+    return np.busday_count(np.asarray(a, dtype="datetime64[D]"), np.asarray(b, dtype="datetime64[D]"), holidays=FERIADOS)
+
+
+def primeiro_du(ano: int, mes: int = 1) -> np.datetime64:
+    return np.busday_offset(np.datetime64(f"{ano}-{mes:02d}-01"), 0, roll="forward", holidays=FERIADOS)
+
+
+def asof(serie: pd.Series, datas, max_dias: int | None = None) -> np.ndarray:
+    """Último valor da série (índice = data ISO ordenada) em cada data pedida; NaN se mais velho que max_dias."""
+    if serie.empty:
+        return np.full(len(datas), np.nan)
+    datas = np.asarray(datas)
+    pos = np.searchsorted(serie.index.values, datas, side="right") - 1
+    v = serie.values.astype(float)
+    out = np.where(pos >= 0, v[np.clip(pos, 0, None)], np.nan)
+    if max_dias is not None:
+        ref = pd.to_datetime(serie.index.values[np.clip(pos, 0, None)])
+        velho = (pd.to_datetime(datas) - ref).days > max_dias
+        out = np.where(velho, np.nan, out)
+    return out
+
+
+def semanal_antes(df: pd.DataFrame, anos: int = 3, chave: list[str] | None = None) -> pd.DataFrame:
+    """Diário nos últimos `anos` anos; antes disso, só a última data de cada semana."""
+    if df.empty:
+        return df
+    dt = pd.to_datetime(df.data)
+    corte = dt.max() - pd.DateOffset(years=anos)
+    antigo = df[dt < corte].copy()
+    sem = pd.to_datetime(antigo.data).dt.to_period("W")
+    grupos = [sem] + [antigo[c] for c in (chave or [])]
+    antigo = antigo[antigo.data == antigo.groupby(grupos).data.transform("max")]
+    return pd.concat([antigo, df[dt >= corte]])
+
+
+# ------------------------------------------------------------------ séries
+def series_sgs(s: pd.DataFrame) -> dict:
+    out = {}
+    for cod, g in s.dropna(subset=["valor"]).groupby("codigo"):
+        g = g.sort_values("data")
+        if cod == 4389:
+            continue
+        if cod == 432:  # Selic meta: só as datas de mudança (e a última)
+            g = g[(g.valor != g.valor.shift()) | (g.data == g.data.max())]
+        elif cod in (1, 13621):
+            g = semanal_antes(g)
+        out[str(cod)] = {"n": g.serie.iloc[0], "d": g.data.tolist(), "v": [limpo(v) for v in g.valor]}
+    return out
+
+
+def acum12(mensal: pd.Series) -> pd.Series:
+    return ((1 + mensal / 100).rolling(12).apply(np.prod, raw=True) - 1) * 100
+
+
+def serie(s: pd.DataFrame, cod: int) -> pd.Series:
+    g = s[s.codigo == cod].dropna(subset=["valor"]).sort_values("data")
+    return pd.Series(g.valor.values, index=g.data.values)
+
+
+def focus_tabelas(hoje: str) -> dict:
+    a, t = ler("focus_anuais.csv"), ler("focus_top5.csv")
+    out = {}
+    if len(a):
+        a = a.drop_duplicates(["data", "indicador", "ano"], keep="last")
+        a = a[(a.ano.astype(int) >= a.data.str[:4].astype(int)) & (a.ano.astype(int) <= a.data.str[:4].astype(int) + 4)].copy()
+        a["sem"] = pd.to_datetime(a.data).dt.to_period("W-FRI")
+        a = a[a.data == a.groupby(["indicador", "ano", "sem"]).data.transform("max")]
+        corte = (pd.to_datetime(a.data.max()) - pd.DateOffset(years=3)).strftime("%Y-%m-%d")
+        velho = a.data < corte  # antes dos últimos 3 anos, só a última pesquisa de cada mês
+        mes = a.data.str[:7]
+        a = a[~velho | (a.data == a.groupby(["indicador", "ano", mes]).data.transform("max"))]
+        if len(t):
+            t = t.drop_duplicates(["data", "indicador", "ano"], keep="last").copy()
+            t["sem"] = pd.to_datetime(t.data).dt.to_period("W-FRI")
+            t = t.sort_values("data").groupby(["indicador", "ano", "sem"], as_index=False).mediana.last().rename(columns={"mediana": "top5"})
+            a = a.merge(t, on=["indicador", "ano", "sem"], how="left")
+        else:
+            a["top5"] = np.nan
+        a["ano"] = a.ano.astype(int)
+        out["anuais"] = tab(a.sort_values(["indicador", "ano", "data"]), ["data", "indicador", "ano", "mediana", "top5"])
+    i = ler("focus_inflacao_12m.csv")
+    if len(i):
+        i = i[i.indicador == "IPCA"].drop_duplicates("data", keep="last").sort_values("data")
+        i["sem"] = pd.to_datetime(i.data).dt.to_period("W-FRI")
+        i = i[i.data == i.groupby("sem").data.transform("max")]
+        out["ipca12"] = tab(i, ["data", "mediana"])
+    return out
+
+
+def reunioes(copom: pd.DataFrame) -> dict[tuple[int, int], str]:
+    """(ano, k) -> data da k-ésima reunião do ano. Reuniões futuras: estimadas pela do ano anterior + 52 semanas."""
+    c = copom.sort_values("data").copy()
+    c["ano"] = c.data.str[:4].astype(int)
+    c["k"] = c.groupby("ano").cumcount() + 1
+    return {(r.ano, r.k): r.data for r in c.itertuples()}
+
+
+def data_reuniao(conhecidas: dict, k: int, ano: int) -> tuple[str | None, bool]:
+    if (ano, k) in conhecidas:
+        return conhecidas[(ano, k)], False
+    if ano < 2007:
+        return None, True
+    ant, _ = data_reuniao(conhecidas, k, ano - 1)
+    if ant is None:
+        return None, True
+    return (date.fromisoformat(ant) + timedelta(weeks=52)).isoformat(), True
+
+
+def copom_tabelas(s: pd.DataFrame) -> tuple[dict, dict]:
+    c = ler("copom.csv")
+    if c.empty:
+        return {"colunas": [], "linhas": []}, {}
+    c = c.sort_values("data").reset_index(drop=True)
+    selic = serie(s, 432)
+    # quando o título não traz a taxa: Selic meta em vigor no dia seguinte à reunião
+    dia_seg = (pd.to_datetime(c.data) + pd.Timedelta(days=1)).dt.strftime("%Y-%m-%d")
+    c["selic"] = c.selic.fillna(pd.Series(asof(selic, dia_seg)))
+    c["var_bps"] = (c.selic - c.selic.shift()) * 100
+    c["decisao"] = c.decisao.fillna("")
+    c.loc[c.decisao.eq("") & c.var_bps.gt(0), "decisao"] = "eleva"
+    c.loc[c.decisao.eq("") & c.var_bps.lt(0), "decisao"] = "reduz"
+    c.loc[c.decisao.eq("") & c.var_bps.eq(0), "decisao"] = "mantém"
+    conhecidas = reunioes(c)
+    # Focus por reunião: última pesquisa e a de 4 semanas antes
+    f = ler("focus_selic_reunioes.csv")
+    fr = {"colunas": [], "linhas": []}
+    if len(f):
+        datas = sorted(f.data.unique())
+        ult = datas[-1]
+        alvo = (date.fromisoformat(ult) - timedelta(days=28)).isoformat()
+        ant = max([d for d in datas if d <= alvo], default=None)
+        linhas = []
+        for d in [x for x in (ant, ult) if x]:
+            for r in f[f.data == d].itertuples():
+                k, ano = r.reuniao[1:].split("/")
+                dr, est = data_reuniao(conhecidas, int(k), int(ano))
+                if dr:
+                    linhas.append({"data": d, "reuniao": r.reuniao, "data_reuniao": dr, "estimada": est, "mediana": r.mediana})
+        fr = tab(pd.DataFrame(linhas).sort_values(["data", "data_reuniao"]), ["data", "reuniao", "data_reuniao", "estimada", "mediana"])
+    return tab(c, ["reuniao", "data", "decisao", "selic", "var_bps"]), fr
+
+
+def leiloes_ntnb() -> dict:
+    l = ler("leiloes_tesouro.csv")
+    cols = ["data", "vencimento", "oferta", "vendido", "taxa_media", "taxa_corte", "financeiro", "voltas", "anbima", "dif_bps"]
+    if l.empty:
+        return {"colunas": cols, "linhas": []}
+    l = l[(l.titulo == "NTN-B") & (l.tipo == "Venda") & (l.data >= "2012-01-01")].copy()
+    l["primeira"] = l.volta.str.startswith("1")
+    g = l.groupby(["data", "vencimento"])
+    r = pd.DataFrame({
+        "oferta": g.apply(lambda x: x.loc[x.primeira, "oferta"].sum(), include_groups=False),
+        "vendido": g.quantidade_aceita.sum(),
+        "taxa_media": g.apply(lambda x: x.loc[x.primeira, "taxa_media"].max(), include_groups=False),
+        "taxa_corte": g.apply(lambda x: x.loc[x.primeira, "taxa_corte"].max(), include_groups=False),
+        "financeiro": g.financeiro.sum(),
+        "voltas": g.size(),
+    }).reset_index()
+    for c in ("taxa_media", "taxa_corte"):  # sem venda, o Tesouro publica taxa zero
+        r.loc[(r[c] <= 0) | (r.vendido <= 0), c] = np.nan
+    t = pd.read_csv(DADOS / "anbima" / "titulos_publicos.csv", dtype={"data": str}, usecols=["data", "titulo", "vencimento", "tx_indicativa"])
+    t = t[t.titulo == "NTN-B"].drop(columns="titulo").rename(columns={"tx_indicativa": "anbima"})
+    r = r.merge(t, on=["data", "vencimento"], how="left")
+    r["dif_bps"] = (r.taxa_corte - r.anbima) * 100
+    return tab(r.sort_values(["data", "vencimento"]), cols)
+
+
+# ------------------------------------------------------------------ cruzamentos
+def _fator(r, dias):
+    return (1 + np.asarray(r, float) / 100) ** (np.asarray(dias, float) / 252)
+
+
+def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
+    """Forwards entre vencimentos consecutivos do DI1 (+0,10 p.p. = Selic) e Selic implícita no fim de cada ano."""
+    di = pd.read_csv(DADOS / "di1" / "resumo_diario.csv", dtype={"data": str})
+    di = di.dropna(subset=["ultimo"]).sort_values(["data", "vencimento"])
+    fs = {}
+    if len(focus_a):
+        sel = focus_a[focus_a.indicador == "Selic"].drop_duplicates(["data", "ano"], keep="last")
+        for ano, g in sel.groupby(sel.ano.astype(int)):
+            g = g.sort_values("data")
+            fs[ano] = pd.Series(g.mediana.values, index=g.data.values)
+    t5 = ler("focus_top5_selic_reunioes.csv")  # Top 5 da Selic: por reunião desde 2022 (R8 = fim do ano)
+    ft = {"C": {}, "L": {}}
+    if len(t5):
+        t5 = t5[t5.reuniao.str.startswith("R8/") & t5.tipo.isin(["C", "L"])]
+        for (reun, tipo), g in t5.groupby(["reuniao", "tipo"]):
+            g = g.sort_values("data")
+            ft[tipo][int(reun[3:])] = pd.Series(g.mediana.values, index=g.data.values)
+    caminho, anos = [], []
+    datas = sorted(di.data.unique())
+    for d in datas:
+        x = di[di.data == d].copy()
+        x["du"] = du(d, x.vencimento.values)
+        x = x[x.du > 0].sort_values("du").reset_index(drop=True)
+        # vencimentos líquidos: o primeiro, os de jan/abr/jul/out e o de fevereiro seguinte a um janeiro, se negociado
+        mes = x.vencimento.str[5:7]
+        liquido = (x.index == 0) | (mes.isin(["01", "04", "07", "10"]) & (x.negocios >= 50)) | ((mes == "02") & (x.negocios >= 100))
+        x = x[liquido].reset_index(drop=True)
+        if len(x) < 2:
+            continue
+        fat = _fator(x.ultimo.values, x.du.values)
+        dus, vencs = x.du.values, x.vencimento.values
+        fwd = (fat[1:] / fat[:-1]) ** (252 / (dus[1:] - dus[:-1])) - 1
+        for i in range(len(x)):
+            ini = d if i == 0 else vencs[i - 1]
+            taxa = x.ultimo.values[0] if i == 0 else fwd[i - 1] * 100
+            caminho.append({"data": d, "de": ini, "ate": vencs[i], "cdi": taxa, "selic": taxa + 0.10})
+        a0 = int(d[:4])
+        for ano in range(a0, a0 + 5):
+            idx = np.where(vencs == f"{ano + 1}-01-01")[0]
+            if not len(idx) or idx[0] + 1 >= len(vencs):
+                continue
+            j = idx[0]
+            if vencs[j + 1][5:7] != "02" and j == 0:
+                continue
+            if vencs[j + 1][5:7] == "02":  # jan -> fev: taxa do mês seguinte à última reunião do ano
+                impl, metodo = fwd[j] * 100, "jan-fev"
+            else:  # média das taxas a termo antes e depois de janeiro
+                impl, metodo = (fwd[j - 1] + fwd[j]) * 50, "out-jan-abr"
+            fo = asof(fs[ano], [d], 30)[0] if ano in fs else np.nan
+            t5c = asof(ft["C"][ano], [d], 30)[0] if ano in ft["C"] else np.nan
+            t5l = asof(ft["L"][ano], [d], 30)[0] if ano in ft["L"] else np.nan
+            anos.append({"data": d, "ano": ano, "di": impl + 0.10, "focus": fo, "top5_curto": t5c, "top5_longo": t5l, "metodo": metodo})
+    cam = pd.DataFrame(caminho)
+    if len(cam):  # só os 3 primeiros anos de cada curva (depois disso os vencimentos são pouco líquidos)
+        cam = cam[cam.ate <= (pd.to_datetime(cam.data) + pd.DateOffset(years=3)).dt.strftime("%Y-%m-%d")]
+    return (tab(cam, ["data", "de", "ate", "cdi", "selic"]) if len(cam) else {"colunas": [], "linhas": []},
+            tab(pd.DataFrame(anos), ["data", "ano", "di", "focus", "top5_curto", "top5_longo", "metodo"]) if anos else {"colunas": [], "linhas": []})
+
+
+def _curva_acum(dus: np.ndarray, taxas: np.ndarray, alvo: np.ndarray) -> np.ndarray:
+    """Log do fator acumulado em `alvo` dias úteis (interpolação flat-forward; antes do 1º vértice, taxa do 1º vértice)."""
+    lf = np.log(1 + taxas / 100) * dus / 252
+    out = np.interp(alvo, dus, lf)
+    curto = alvo < dus[0]
+    out[curto] = np.log(1 + taxas[0] / 100) * alvo[curto] / 252
+    longo = alvo > dus[-1]
+    out[longo] = lf[-1] + (lf[-1] - lf[-2]) / (dus[-1] - dus[-2]) * (alvo[longo] - dus[-1])
+    return out
+
+
+def inflacao_implicita(s: pd.DataFrame, focus_a: pd.DataFrame) -> tuple[dict, dict]:
+    e = pd.read_csv(DADOS / "anbima" / "ettj.csv", dtype={"data": str}).dropna(subset=["real", "nominal"])
+    i12 = ler("focus_inflacao_12m.csv")
+    f12 = pd.Series(dtype=float)
+    if len(i12):
+        i12 = i12[i12.indicador == "IPCA"].drop_duplicates("data", keep="last").sort_values("data")
+        f12 = pd.Series(i12.mediana.values, index=i12.data.values)
+    fi = {}
+    if len(focus_a):
+        ip = focus_a[focus_a.indicador == "IPCA"].drop_duplicates(["data", "ano"], keep="last")
+        for ano, g in ip.groupby(ip.ano.astype(int)):
+            g = g.sort_values("data")
+            fi[ano] = pd.Series(g.mediana.values, index=g.data.values)
+    l12, lanos = [], []
+    for d, g in e.groupby("data"):
+        g = g.sort_values("dias_uteis")
+        v = g[g.dias_uteis == 252]
+        if len(v):
+            v = v.iloc[0]
+            l12.append({"data": d, "implicita": v.implicita, "focus": asof(f12, [d], 30)[0], "real": v.real, "nominal": v.nominal})
+        dus = g.dias_uteis.values.astype(float)
+        a0 = int(d[:4])
+        for ano in range(a0 + 1, a0 + 6):
+            a, b = du(d, primeiro_du(ano)), du(d, primeiro_du(ano + 1))
+            alvo = np.array([a, b], float)
+            ln = _curva_acum(dus, g.nominal.values, alvo)
+            lr = _curva_acum(dus, g.real.values, alvo)
+            n = math.exp((ln[1] - ln[0]) * 252 / (b - a)) - 1
+            r = math.exp((lr[1] - lr[0]) * 252 / (b - a)) - 1
+            lanos.append({"data": d, "ano": ano, "implicita": ((1 + n) / (1 + r) - 1) * 100, "nominal": n * 100, "real": r * 100,
+                          "focus": asof(fi[ano], [d], 30)[0] if ano in fi else np.nan})
+    return (tab(pd.DataFrame(l12), ["data", "implicita", "focus", "real", "nominal"]) if l12 else {"colunas": [], "linhas": []},
+            tab(pd.DataFrame(lanos), ["data", "ano", "implicita", "focus", "nominal", "real"]) if lanos else {"colunas": [], "linhas": []})
+
+
+def juro_real(s: pd.DataFrame) -> dict:
+    i12 = ler("focus_inflacao_12m.csv")
+    if i12.empty:
+        return {"colunas": [], "linhas": []}
+    i12 = i12[i12.indicador == "IPCA"].drop_duplicates("data", keep="last").sort_values("data")
+    i12["sem"] = pd.to_datetime(i12.data).dt.to_period("W-FRI")
+    i12 = i12[i12.data == i12.groupby("sem").data.transform("max")].copy()
+    i12["selic"] = asof(serie(s, 432), i12.data.values)
+    i12["real"] = ((1 + i12.selic / 100) / (1 + i12.mediana / 100) - 1) * 100
+    return tab(i12.rename(columns={"mediana": "focus"}), ["data", "selic", "focus", "real"])
+
+
+def meta_atuarial(s: pd.DataFrame) -> dict:
+    cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {"planos": [], "defasagem_ipca_meses": 0}
+    lag = int(cfg.get("defasagem_ipca_meses", 0))
+    ipca = serie(s, 433)
+    ipca.index = pd.PeriodIndex(pd.to_datetime(ipca.index), freq="M")
+    cdi = serie(s, 4391)
+    cdi.index = pd.PeriodIndex(pd.to_datetime(cdi.index), freq="M")
+    ima = pd.read_csv(DADOS / "anbima" / "ima_resumo.csv", usecols=["data", "indice", "numero_indice"], dtype={"data": str})
+    ima = ima[ima.indice.isin(INDICES_META)].dropna()
+    ima["mes"] = pd.PeriodIndex(pd.to_datetime(ima.data), freq="M")
+    fim = ima.sort_values("data").groupby(["indice", "mes"]).numero_indice.last().unstack(0)
+    ret = (fim / fim.shift() - 1) * 100
+    mes_atual = pd.Period(ima.data.max(), freq="M")
+    ret = ret[ret.index < mes_atual]  # só meses completos
+    meses = ret.index[ret.index >= pd.Period("2002-01", freq="M")]
+    df = pd.DataFrame(index=meses)
+    df["ipca"] = [ipca.get(m - lag, np.nan) for m in meses]
+    series_meta = []
+    for p in cfg.get("planos", []):
+        def taxa(m, p=p, chave="taxa"):
+            return float(p.get("por_ano", {}).get(str(m.year), p[chave])) if chave == "taxa" else float(p[chave])
+        col = f"meta_{p['id']}"
+        df[col] = [((1 + i / 100) * (1 + taxa(m) / 100) ** (1 / 12) - 1) * 100 for m, i in zip(meses, df.ipca)]
+        series_meta.append({"id": col, "nome": f"Meta {p['id']} (IPCA + {p['taxa']:.2f}%)".replace(".", ","), "taxa": p["taxa"], "plano": p["id"]})
+        if p.get("proposta") is not None and abs(float(p["proposta"]) - float(p["taxa"])) > 1e-9:
+            colp = f"meta_{p['id']}_proposta"
+            df[colp] = [((1 + i / 100) * (1 + float(p["proposta"]) / 100) ** (1 / 12) - 1) * 100 for i in df.ipca]
+            series_meta.append({"id": colp, "nome": f"Meta {p['id']} proposta (IPCA + {p['proposta']:.2f}%)".replace(".", ","),
+                                "taxa": p["proposta"], "plano": p["id"], "proposta": True})
+    df["CDI"] = [cdi.get(m, np.nan) for m in meses]
+    for idx in INDICES_META:
+        if idx in ret:
+            df[idx] = ret[idx].reindex(meses).values
+    df = df[df.ipca.notna()]
+    df.insert(0, "mes", [f"{m}-01" for m in df.index])
+    cols = list(df.columns)
+    return {**tab(df, cols), "series_meta": series_meta, "defasagem": lag, "planos": cfg.get("planos", [])}
+
+
+def montar() -> dict:
+    s = ler("bcb_sgs.csv")
+    if s.empty:
+        return {}
+    s = s.astype({"codigo": int})
+    focus_a = ler("focus_anuais.csv")
+    hoje = s.data.max()
+    # séries mensais derivadas (acumulado em 12 meses)
+    derivadas = {}
+    for cod, nome in [(7478, "IPCA-15 12 meses (%)"), (188, "INPC 12 meses (%)"), (189, "IGP-M 12 meses (%)"),
+                      *[(n, None) for n in NUCLEOS], (24364, "IBC-Br var. 12 meses (%)")]:
+        x = serie(s, cod)
+        if x.empty:
+            continue
+        a = acum12(x) if cod != 24364 else (x.rolling(12).sum() / x.shift(12).rolling(12).sum() - 1) * 100
+        a = a.dropna()
+        derivadas[f"{cod}_12m"] = {"n": nome or (s[s.codigo == cod].serie.iloc[0] + " – 12 meses"), "d": list(a.index), "v": [limpo(v) for v in a.values]}
+    nuc = pd.concat([serie(s, n).pipe(acum12) for n in [11427, 27839, 4466, 16122]], axis=1).dropna().mean(axis=1)
+    derivadas["nucleos_media_12m"] = {"n": "Média dos núcleos EX0, EX3, MS e DP – 12 meses", "d": list(nuc.index), "v": [limpo(v) for v in nuc.values]}
+    pib = ler("pib_ibge.csv")
+    copom, focus_reun = copom_tabelas(s)
+    cam, sel_anos = selic_implicita(focus_a)
+    i12, ianos = inflacao_implicita(s, focus_a)
+    return {
+        "sgs": {**series_sgs(s), **derivadas},
+        "meta_inflacao": [[a, c, b] for a, (c, b) in META_INFLACAO.items()],
+        "focus": focus_tabelas(hoje),
+        "focus_reunioes": focus_reun,
+        "copom": copom,
+        "pib": tab(pib, ["data", "rotulo", "pib_4tri"]) if len(pib) else {"colunas": [], "linhas": []},
+        "leiloes_ntnb": leiloes_ntnb(),
+        "selic_caminho": cam,
+        "selic_anos": sel_anos,
+        "infl_12m": i12,
+        "infl_anos": ianos,
+        "juro_real": juro_real(s),
+        "meta_atuarial": meta_atuarial(s),
+    }
+
+
+if __name__ == "__main__":
+    m = montar()
+    txt = json.dumps(m, ensure_ascii=False, separators=(",", ":"))
+    print(f"bloco macro: {len(txt) / 1e6:.2f} MB")
+    for k, v in m.items():
+        print(f"  {k}: {len(json.dumps(v, ensure_ascii=False)) / 1e3:.0f} KB")

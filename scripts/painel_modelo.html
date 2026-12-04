@@ -100,6 +100,7 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
           <option value="ettj">ETTJ ANBIMA</option>
           <option value="credito">Curvas de crédito ANBIMA</option>
           <option value="indices">Índices ANBIMA – IMA e IDA</option>
+          <option value="macro">Macro – BCB, Focus e cruzamentos</option>
         </select>
       </label>
       <label class="controle">Data <select id="sel-data"></select></label>
@@ -480,13 +481,13 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
     const tr = el("tr", {}, el("td", {class: "rot", text: l.rot}));
     datas.forEach((d) => {
       const v = l.v[d], td = el("td", {text: v == null ? "" : fmt(v)});
-      if (v != null) { td.style.background = escala(v); if (Math.abs(v) > 0.65 * m) td.style.color = "#fff"; td.title = `${l.rot} · ${fd(d)}: ${fmt(v)}`; }
+      if (v != null) { td.style.background = escala(v); if (Math.abs(v) > 0.65 * m) td.style.color = "#fff"; td.title = `${l.rot} · ${(opts.fTit || fd)(d)}: ${fmt(v)}`; }
       tr.appendChild(td);
     });
     tb.appendChild(tr);
   });
   s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "calor"},
-    el("thead", {}, el("tr", {}, el("th", {text: ""}), datas.map((d) => el("th", {text: fdc(d)})))), tb)));
+    el("thead", {}, el("tr", {}, el("th", {text: ""}), datas.map((d) => el("th", {text: (opts.fCab || fdc)(d)})))), tb)));
   s.appendChild(el("p", {class: "sub nota", text: opts.legenda || ""}));
 }
 
@@ -954,6 +955,341 @@ function visaoIndices(d) {
   else s6.appendChild(el("div", {class: "vazio", text: "Sem carteira para esta data."}));
 }
 
+// ============================================================ visão Macro
+const MC = D.macro || {};
+const SG = MC.sgs || {};
+const tabObj = (t) => (t && t.colunas && t.colunas.length) ? objetos(t) : [];
+const MACRO = {
+  focus: tabObj(MC.focus && MC.focus.anuais), ipca12f: tabObj(MC.focus && MC.focus.ipca12), focusReun: tabObj(MC.focus_reunioes),
+  copom: tabObj(MC.copom), pib: tabObj(MC.pib), leiloes: tabObj(MC.leiloes_ntnb), caminho: tabObj(MC.selic_caminho),
+  selicAnos: tabObj(MC.selic_anos), infl12: tabObj(MC.infl_12m), inflAnos: tabObj(MC.infl_anos), juroReal: tabObj(MC.juro_real),
+  meta: tabObj(MC.meta_atuarial),
+};
+const FOCUS_G = d3.group(MACRO.focus, (r) => r.indicador, (r) => r.ano);
+const serieSG = (cod, f = (v) => v) => { const s = SG[cod]; return s ? s.d.map((x, i) => ({data: x, v: s.v[i] == null ? null : f(s.v[i])})) : []; };
+const ateData = (rows, d, campo = "data") => { let r = null; for (const o of rows) { if (o[campo] <= d) r = o; else break; } return r; };
+const mesAno = (s) => `${MES[+s.slice(5, 7) - 1]}/${s.slice(2, 4)}`;
+const fMesAnoT = (t) => `${MES[t.getUTCMonth()]}/${String(t.getUTCFullYear()).slice(2)}`;
+const fPP = L.format("+.2f"), f1 = L.format(",.1f");
+const menosDias = (d, n) => d3.utcFormat("%Y-%m-%d")(d3.utcDay.offset(pData(d), -n));
+const fimDoMes = (m) => d3.utcFormat("%Y-%m-%d")(d3.utcDay.offset(d3.utcMonth.offset(pData(m), 1), -1));
+const META_INF = new Map((MC.meta_inflacao || []).map(([a, c, b]) => [a, {c, b}]));
+ESTADO.macro = {focus: {}, infl: {}, inflImp: {}, real: {}, ativ: {}, cambio: {}, selicEvo: {}, meta: {}, leiloes: {}};
+const fdcMacro = (xv) => fData(new Date(xv));
+const fdMes = (xv) => fMesAnoT(new Date(xv));
+// marcas do eixo x em anos inteiros quando o período passa de 2 anos (evita "2025 2025 2025")
+const ticksAnos = (de, ate) => { const n = ate.slice(0, 4) - de.slice(0, 4); if (n < 2) return null;
+  const passo = Math.max(1, Math.ceil(n / 8)); return d3.utcYear.range(d3.utcYear.ceil(pData(de)), d3.utcDay.offset(pData(ate), 1)).filter((t) => t.getUTCFullYear() % passo === 0); };
+
+// Gráfico de séries no tempo com opções ("Mostrar") e barra de período (atalhos, De/até e Período ótimo).
+function blocoSeries(s, est, opcoes, d, cfg) {
+  if (!est.op || !opcoes.some((o) => o[0] === est.op)) est.op = opcoes[0][0];
+  if (est.preset === undefined) est.preset = cfg.preset || "5 anos";
+  let redes = () => {};
+  if (opcoes.length > 1) s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}),
+    grupoOpcoes(opcoes.map((o) => [o[0], o[1]]), est.op, (v) => { est.op = v; redes(); })));
+  const doOp = (id) => opcoes.find((o) => o[0] === id)[2]().map((x) => ({...x, rows: x.rows.filter((r) => r.v != null && r.data <= d)}));
+  const atual = () => doOp(est.op);
+  const primeiro = d3.min(opcoes.flatMap((o) => doOp(o[0]).map((x) => x.rows.length ? x.rows[0].data : null)).filter(Boolean)) || d;
+  const bar = barraPeriodo(s, est, [primeiro], d, () => redes(),
+    () => { const ini = atual().filter((x) => !x.referencia).map((x) => x.rows.length ? x.rows[0].data : null).filter(Boolean); return ini.length ? ini.sort().pop() : null; },
+    cfg.dicaOtimo || "Começa na data em que todas as séries do gráfico têm dados");
+  const g = el("div", {class: "grafico"}), leg = el("div");
+  s.append(g, leg);
+  redes = () => {
+    bar.aplicar();
+    const ser = atual();
+    let iCor = 0;
+    const series = ser.map((x) => {
+      let rows = x.rows.filter((r) => r.data >= est.de && r.data <= est.ate);
+      if (rows.length > 700) { const sem = d3.group(rows, (o) => +d3.utcMonday.floor(pData(o.data))); rows = Array.from(sem.values()).map((z) => z[z.length - 1]); }
+      const cor = x.cor || COR[iCor++ % COR.length];
+      return {nome: x.nome, cor, tracejada: !!x.tracejada, largura: x.largura || 2, pontos: x.pontos, soPontos: x.soPontos, pts: rows.map((r) => ({x: pData(r.data), y: r.v}))};
+    });
+    const banda = cfg.banda ? cfg.banda().filter((b) => b.data >= est.de && b.data <= est.ate).map((b) => ({x: pData(b.data), lo: b.lo, hi: b.hi})) : null;
+    const anos = est.ate.slice(0, 4) - est.de.slice(0, 4);
+    const nMax = d3.max(series, (z) => z.pts.length) || 1;
+    linhas(g, {fx: anos >= 2 ? d3.utcFormat("%Y") : (cfg.mensal ? fMesAnoT : d3.utcFormat("%d/%m/%y")), nx: (W) => Math.min(nMax, W < 600 ? 5 : 8),
+      ticks: ticksAnos(est.de, est.ate), fy: cfg.fy, fTip: cfg.fTip || cfg.fy, H: cfg.H || 320, zero: cfg.zero, banda: banda && banda.length ? banda : null, series,
+      aria: cfg.aria || "", vazio: cfg.vazio || "Sem dados no período escolhido.", tituloTip: cfg.mensal ? fdMes : fdcMacro});
+    leg.replaceChildren();
+    if (series.length > 1 || banda) legenda(leg, [...series.filter((z) => z.pts.length).map((z) => [z.nome, z]), ...(banda && banda.length ? [[cfg.rotBanda || "Intervalo", {faixa: true}]] : [])]);
+  };
+  redes();
+}
+
+function visaoMacro(d) {
+  const ano = +d.slice(0, 4);
+  const EM = ESTADO.macro;
+  const selic = serieSG("432").filter((o) => o.data <= d);
+  const ipca12 = serieSG("13522").filter((o) => o.data <= d), ipcaM = serieSG("433").filter((o) => o.data <= d);
+  const ptax = serieSG("1").filter((o) => o.data <= d);
+  const focusAte = (ind, a, dd = d) => ateData(((FOCUS_G.get(ind) || new Map()).get(a)) || [], dd);
+  const dDI = ateData(MACRO.selicAnos, d), dataDI = dDI ? dDI.data : null;
+  const selAnos = MACRO.selicAnos.filter((r) => r.data === dataDI);
+  const jr = ateData(MACRO.juroReal, d);
+  const ult = (a) => a.length ? a[a.length - 1] : null;
+
+  // ---------------- cartões
+  const cs = [];
+  const sU = ult(selic);
+  if (sU) { const mud = selic.filter((o, i) => i === 0 || o.v !== selic[i - 1].v); const desde = ult(mud.filter((o) => o.v === sU.v && o.data <= sU.data));
+    cs.push({rot: "Selic meta", val: f2(sU.v) + "%", var: desde ? `desde ${fd(desde.data)}` : "", serie: mud.slice(-16).map((o) => o.v)}); }
+  const i12 = ult(ipca12), im = ult(ipcaM);
+  if (i12) cs.push({rot: `IPCA 12 meses – ${mesAno(i12.data)}`, val: f2(i12.v) + "%", var: im ? `no mês: ${fPct(im.v)}%` : "", serie: ipca12.slice(-24).map((o) => o.v)});
+  const fI0 = focusAte("IPCA", ano), fI1 = focusAte("IPCA", ano + 1);
+  if (fI0) cs.push({rot: `Focus IPCA ${ano}`, val: f2(fI0.mediana) + "%", var: fI1 ? `${ano + 1}: ${f2(fI1.mediana)}%` : "",
+    serie: ((FOCUS_G.get("IPCA") || new Map()).get(ano) || []).filter((r) => r.data <= d).slice(-20).map((r) => r.mediana)});
+  const fS1 = focusAte("Selic", ano + 1), di1 = selAnos.find((r) => r.ano === ano + 1);
+  if (fS1) cs.push({rot: `Selic fim de ${ano + 1} – Focus`, val: f2(fS1.mediana) + "%", var: di1 ? `curva DI: ${f2(di1.di)}%` : "",
+    serie: ((FOCUS_G.get("Selic") || new Map()).get(ano + 1) || []).filter((r) => r.data <= d).slice(-20).map((r) => r.mediana)});
+  if (jr) cs.push({rot: "Juro real ex-ante", val: f2(jr.real) + "%", var: "Selic ÷ Focus IPCA 12 meses", serie: MACRO.juroReal.filter((r) => r.data <= d).slice(-52).map((r) => r.real)});
+  const pU = ult(ptax);
+  if (pU) { const p12 = ateData(ptax, menosDias(pU.data, 365));
+    cs.push({rot: "Dólar PTAX (R$)", val: f4(pU.v), var: p12 ? `12 meses: ${fPct((pU.v / p12.v - 1) * 100)}%` : "", serie: ptax.slice(-60).map((o) => o.v)}); }
+  const pib = ateData(MACRO.pib, d);
+  if (pib) cs.push({rot: "PIB – 4 trimestres", val: fPct(pib.pib_4tri) + "%", var: pib.rotulo, serie: MACRO.pib.filter((r) => r.data <= d).slice(-12).map((r) => r.pib_4tri)});
+  cartoes(cs);
+
+  // ---------------- 1. Selic: Copom, Focus e curva DI
+  const s1 = secao("Selic: Copom, Focus e curva de juros",
+    `Selic meta até a data escolhida; à frente, a Selic implícita na curva de DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões futuras são estimadas pelo calendário do ano anterior.`);
+  const gS = areaGrafico(s1);
+  (() => {
+    const ini = menosDias(d, 730);
+    const cam = MACRO.caminho.filter((r) => r.data === dataDI);
+    const datasFR = Array.from(new Set(MACRO.focusReun.map((r) => r.data))).sort();
+    const dFR = datasFR.filter((x) => x <= d).pop();
+    const fr = MACRO.focusReun.filter((r) => r.data === dFR).sort((a, b) => a.data_reuniao < b.data_reuniao ? -1 : 1);
+    const fimCam = cam.length ? cam[cam.length - 1].ate : d;
+    const fim = d3.max([fimCam, fr.length ? fr[fr.length - 1].data_reuniao : d, `${ano + 3}-12-31`]);
+    const grade = []; for (let t = pData(d); t >= pData(ini); t = d3.utcDay.offset(t, -7)) grade.unshift(t);
+    for (let t = d3.utcDay.offset(pData(d), 7); t <= pData(fim); t = d3.utcDay.offset(t, 7)) grade.push(t);
+    const iso = d3.utcFormat("%Y-%m-%d");
+    const vSelic = (t) => { const x = iso(t); if (x > d) return null; const o = ateData(selic, x); return o ? o.v : null; };
+    const vDI = (t) => { const x = iso(t); if (!dataDI || x < dataDI) return null; const c = cam.find((r) => r.de <= x && x < r.ate); return c ? c.selic : null; };
+    const vFR = (t) => { const x = iso(t); if (!fr.length || x < fr[0].data_reuniao) return null; const o = ateData(fr, x, "data_reuniao");
+      return o && x <= iso(d3.utcDay.offset(pData(fr[fr.length - 1].data_reuniao), 45)) ? o.mediana : null; };
+    const pontosAno = [];
+    for (let a = ano; a <= ano + 3; a++) { const f = focusAte("Selic", a); if (!f) continue;
+      const alvo = pData(`${a}-12-31`); const xv = d3.least(grade, (t) => Math.abs(t - alvo)); if (xv) pontosAno.push({x: xv, y: f.mediana}); }
+    const series = [
+      {nome: "Selic meta", cor: COR[0], pts: grade.map((t) => ({x: t, y: vSelic(t)}))},
+      {nome: "Curva DI – Selic implícita", cor: COR[2], pts: grade.map((t) => ({x: t, y: vDI(t)}))},
+      {nome: `Focus – por reunião${dFR ? " (" + fdc(dFR) + ")" : ""}`, cor: COR[1], tracejada: true, pts: grade.map((t) => ({x: t, y: vFR(t)}))},
+      {nome: "Focus – fim de ano", cor: COR[1], soPontos: true, pts: pontosAno},
+    ].filter((z) => z.pts.some((p) => p.y != null));
+    linhas(gS, {fx: d3.utcFormat("%Y"), nx: (W) => (W < 600 ? 4 : 7), fy: f2, fTip: (v) => f2(v) + "%", H: 340, series, destaque: pData(d),
+      aria: "Selic meta, Selic implícita na curva DI e Focus", tituloTip: fdcMacro, vazio: "Sem dados de Selic para esta data."});
+    legenda(s1, series.map((z) => [z.nome, z]));
+  })();
+  if (selAnos.length) {
+    s1.appendChild(el("h3", {class: "resumo-tit", text: `Selic no fim de cada ano – curva DI de ${fd(dataDI)} × Focus`}));
+    tabela(s1, ["Ano", "Focus – mediana", "Top 5 curto prazo", "Top 5 longo prazo", "Curva DI (implícita)", "DI − Focus (bps)"],
+      selAnos.map((r) => [String(r.ano), r.focus != null ? f2(r.focus) : "–", r.top5_curto != null ? f2(r.top5_curto) : "–", r.top5_longo != null ? f2(r.top5_longo) : "–",
+        f2(r.di) + (r.metodo === "jan-fev" ? "" : "*"), fmtBps(bps(r.di, r.focus))]));
+    s1.appendChild(el("p", {class: "sub nota", text: "Curva DI: taxa a termo entre o DI1 de janeiro e o de fevereiro do ano seguinte, + 0,10 p.p. (*) Quando não há DI1 de fevereiro líquido, média das taxas a termo antes e depois de janeiro (out → jan e jan → abr). Nos prazos longos a curva embute prêmio de risco, então a diferença para o Focus não é só expectativa."}));
+  }
+  const s1b = secao("Selic no fim do ano – curva DI × Focus ao longo do tempo", "Evolução diária da Selic implícita na curva DI e da mediana do Focus para o fim do ano escolhido. A curva DI começa em 06/11/2026, início da coleta da B3.");
+  const anosOp = Array.from(new Set(MACRO.selicAnos.map((r) => r.ano))).sort().filter((a) => a >= ano && a <= ano + 3);
+  if (anosOp.length) {
+    if (!EM.selicEvo.op && anosOp.includes(ano + 1)) EM.selicEvo.op = String(ano + 1);
+    blocoSeries(s1b, EM.selicEvo, anosOp.map((a) => [String(a), `Fim de ${a}`, () => {
+      const rows = MACRO.selicAnos.filter((r) => r.ano === a);
+      const fs = ((FOCUS_G.get("Selic") || new Map()).get(a) || []);
+      return [{nome: "Curva DI – implícita", rows: rows.map((r) => ({data: r.data, v: r.di}))},
+        {nome: "Focus – mediana", rows: fs.map((r) => ({data: r.data, v: r.mediana}))},
+        {nome: "Focus Top 5 – longo prazo", tracejada: true, rows: rows.map((r) => ({data: r.data, v: r.top5_longo}))}];
+    }]), d, {preset: "No ano", fy: f2, fTip: (v) => f2(v) + "%", H: 280,
+      dicaOtimo: "Começa na data em que a curva DI e o Focus têm dados", aria: "Selic implícita na curva DI e Focus ao longo do tempo"});
+  } else s1b.appendChild(el("div", {class: "vazio", text: "Sem curva DI gravada até esta data."}));
+
+  const s1c = secao("Decisões do Copom", "Últimas reuniões até a data escolhida. Selic meta em % a.a.");
+  const cop = MACRO.copom.filter((r) => r.data <= d).slice(-12).reverse();
+  if (cop.length) tabela(s1c, ["Reunião", "Data", "Decisão", "Selic", "Variação (bps)"],
+    cop.map((r) => [`${r.reuniao}ª`, fd(r.data), r.decisao, r.selic != null ? f2(r.selic) + "%" : "–", r.var_bps != null ? fBps(r.var_bps) : "–"]));
+  else s1c.appendChild(el("div", {class: "vazio", text: "Sem decisões até esta data."}));
+
+  // ---------------- 2. Focus
+  const s2 = secao("Expectativas de mercado – Focus", "Mediana das projeções para o ano de referência (linha cheia) e mediana do Top 5 de médio prazo (tracejada; para a Selic, o Top 5 passou a ser por reunião em 2022 e aparece no quadro acima). Pesquisa semanal do Banco Central.");
+  const IND = [["IPCA", "IPCA (%)"], ["Selic", "Selic (% a.a.)"], ["Câmbio", "Câmbio (R$/US$)"], ["PIB Total", "PIB (%)"], ["IGP-M", "IGP-M (%)"]];
+  blocoSeries(s2, EM.focus, IND.map(([ind, rot]) => [ind, rot, () => {
+    const out = [];
+    for (let a = ano; a <= ano + 3; a++) {
+      const rows = (FOCUS_G.get(ind) || new Map()).get(a) || [];
+      if (!rows.length) continue;
+      const cor = COR[(a - ano) % COR.length];
+      out.push({nome: `${a} – mediana`, cor, rows: rows.map((r) => ({data: r.data, v: r.mediana}))});
+      if (rows.some((r) => r.top5 != null)) out.push({nome: `${a} – Top 5`, cor, tracejada: true, largura: 1.5, rows: rows.map((r) => ({data: r.data, v: r.top5}))});
+    }
+    return out;
+  }]), d, {preset: "24 meses", fy: (v) => f2(v), fTip: (v) => f2(v), H: 320, aria: "Expectativas Focus ao longo do tempo"});
+  const dF = (FOCUS_G.get("IPCA") && ateData((FOCUS_G.get("IPCA").get(ano) || []), d)) || null;
+  if (dF) {
+    const d4 = menosDias(dF.data, 28);
+    s2.appendChild(el("h3", {class: "resumo-tit", text: `Focus de ${fd(dF.data)} – mediana e variação em 4 semanas`}));
+    tabela(s2, ["Indicador", ...[0, 1, 2, 3, 4].map((k) => String(ano + k))], IND.map(([ind, rot]) => [rot, ...[0, 1, 2, 3, 4].map((k) => {
+      const a = focusAte(ind, ano + k), b = focusAte(ind, ano + k, d4);
+      return a ? `${f2(a.mediana)}${b ? " (" + fPP(a.mediana - b.mediana) + ")" : ""}` : "–"; })]));
+  }
+
+  // ---------------- 3. Inflação
+  const s3 = secao("Inflação", "Variação acumulada em 12 meses (%), com a meta de inflação (centro e intervalo de tolerância). Média dos núcleos = média simples de EX0, EX3, MS e DP, acumulados em 12 meses. Em \"Expectativa\", o IPCA realizado em 12 meses e a mediana do Focus para os 12 meses seguintes.");
+  const metaCentro = () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return {data: o.data, v: m ? m.c : null}; });
+  const ref = {nome: "Meta (centro)", cor: CINZA, tracejada: true, largura: 1.5, referencia: true};
+  blocoSeries(s3, EM.infl, [
+    ["cheios", "Índices", () => [{nome: "IPCA", rows: serieSG("13522")}, {nome: "IPCA-15", rows: serieSG("7478_12m")}, {nome: "INPC", rows: serieSG("188_12m")},
+      {nome: "IGP-M", rows: serieSG("189_12m")}, {...ref, rows: metaCentro()}]],
+    ["nucleos", "Núcleos", () => [{nome: "IPCA", rows: serieSG("13522")}, {nome: "Média dos núcleos", rows: serieSG("nucleos_media_12m")},
+      {nome: "EX0", rows: serieSG("11427_12m")}, {nome: "EX3", rows: serieSG("27839_12m")}, {nome: "MS", rows: serieSG("4466_12m")}, {nome: "DP", rows: serieSG("16122_12m")},
+      {...ref, rows: metaCentro()}]],
+    ["expect", "Expectativa", () => [{nome: "IPCA 12 meses (realizado)", rows: serieSG("13522")},
+      {nome: "Focus – IPCA dos próximos 12 meses", rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))}, {...ref, rows: metaCentro()}]],
+  ], d, {preset: "5 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", H: 320, rotBanda: "Intervalo de tolerância da meta",
+    banda: () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return m ? {data: o.data, lo: m.c - m.b, hi: m.c + m.b} : null; }).filter(Boolean),
+    aria: "Inflação acumulada em 12 meses e meta"});
+  const mesesCal = serieSG("433").filter((o) => o.data <= d).slice(-12).map((o) => o.data);
+  if (mesesCal.length) {
+    const s3b = secao("Inflação mensal (%)", "Variação no mês dos últimos 12 meses divulgados.");
+    const lin = (rot, cod) => { const m = new Map(serieSG(cod).map((o) => [o.data, o.v])); return {rot, v: Object.fromEntries(mesesCal.map((x) => [x, m.has(x) ? m.get(x) : null]))}; };
+    mapaCalor(s3b, [lin("IPCA", "433"), lin("IPCA-15", "7478"), lin("INPC", "188"), lin("IGP-M", "189"), lin("Núcleo EX0", "11427"), lin("Núcleo EX3", "27839"),
+      lin("Núcleo MS", "4466"), lin("Núcleo DP", "16122")], mesesCal,
+      {fmt: (v) => L.format("+.2f")(v), fCab: mesAno, fTit: mesAno, legenda: "Vermelho: inflação mais alta; verde: mais baixa ou deflação."});
+  }
+
+  // ---------------- 4. Inflação implícita × Focus
+  const s4 = secao("Inflação implícita (ETTJ ANBIMA) × Focus",
+    "Inflação implícita = (1 + taxa prefixada) ÷ (1 + taxa real) − 1, da ETTJ da ANBIMA. A diferença para o Focus é o prêmio de risco de inflação (mais eventuais diferenças de expectativa). O trecho curto da curva real é sensível à sazonalidade do IPCA. A ETTJ começa em 26/11/2026.");
+  blocoSeries(s4, EM.inflImp, [["um", "1 ano", () => [
+    {nome: "Implícita 1 ano (ETTJ, 252 d.u.)", rows: MACRO.infl12.map((r) => ({data: r.data, v: r.implicita}))},
+    {nome: "Focus – IPCA dos próximos 12 meses", rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))}]]],
+    d, {preset: "No ano", fy: f2, fTip: (v) => f2(v) + "%", H: 260, aria: "Inflação implícita e Focus"});
+  const dIA = ateData(MACRO.inflAnos, d);
+  const ia = dIA ? MACRO.inflAnos.filter((r) => r.data === dIA.data) : [];
+  if (ia.length) {
+    s4.appendChild(el("h3", {class: "resumo-tit", text: `Inflação de cada ano – ETTJ de ${fd(dIA.data)} × Focus`}));
+    tabela(s4, ["Ano", "Focus IPCA", "Implícita na ETTJ", "Implícita − Focus (p.p.)", "Pré a termo", "Real a termo"],
+      ia.map((r) => [String(r.ano), r.focus != null ? f2(r.focus) : "–", f2(r.implicita), r.focus != null ? fPP(r.implicita - r.focus) : "–", f2(r.nominal), f2(r.real)]));
+    s4.appendChild(el("p", {class: "sub nota", text: "Taxas a termo entre o primeiro dia útil de cada ano e o do ano seguinte, com interpolação flat-forward entre os vértices da ETTJ."}));
+  }
+
+  // ---------------- 5. Juro real ex-ante
+  const s5 = secao("Juro real ex-ante", "Selic meta deflacionada pela mediana do Focus para o IPCA dos 12 meses seguintes: (1 + Selic) ÷ (1 + IPCA esperado) − 1. Para comparação, a taxa real de 1 ano da ETTJ da ANBIMA (desde 26/11/2026).");
+  blocoSeries(s5, EM.real, [["real", "Juro real", () => [
+    {nome: "Juro real ex-ante (Selic ÷ Focus 12 meses)", rows: MACRO.juroReal.map((r) => ({data: r.data, v: r.real}))},
+    {nome: "Taxa real 1 ano (ETTJ)", pontos: true, rows: MACRO.infl12.map((r) => ({data: r.data, v: r.real}))}]]],
+    d, {preset: "10 anos", fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Juro real ex-ante"});
+
+  // ---------------- 6. Meta atuarial × benchmarks
+  visaoMetaAtuarial(d);
+
+  // ---------------- 7. Atividade e fiscal
+  const s7 = secao("Atividade e contas públicas", "IBC-Br: variação da média de 12 meses sobre os 12 meses anteriores. PIB: taxa acumulada em 4 trimestres (IBGE). Dívida e resultado primário em % do PIB (Banco Central); resultado primário acumulado em 12 meses, positivo = superávit.");
+  blocoSeries(s7, EM.ativ, [
+    ["ativ", "Atividade", () => [{nome: "IBC-Br – 12 meses", rows: serieSG("24364_12m")}, {nome: "PIB – 4 trimestres", pontos: true, rows: MACRO.pib.map((r) => ({data: r.data, v: r.pib_4tri}))}]],
+    ["divida", "Dívida", () => [{nome: "Dívida bruta do governo geral", rows: serieSG("13762")}, {nome: "Dívida líquida do setor público", rows: serieSG("4513")}]],
+    ["primario", "Resultado primário", () => [{nome: "Resultado primário 12 meses", rows: serieSG("5793", (v) => -v)}]],
+  ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Atividade e contas públicas"});
+
+  // ---------------- 8. Câmbio e reservas
+  const s8 = secao("Câmbio e reservas", "Dólar PTAX de venda (Banco Central) e reservas internacionais (conceito liquidez), em US$ bilhões.");
+  blocoSeries(s8, EM.cambio, [
+    ["ptax", "Dólar PTAX", () => [{nome: "PTAX venda (R$)", rows: serieSG("1")}]],
+    ["reservas", "Reservas", () => [{nome: "Reservas (US$ bi)", rows: serieSG("13621", (v) => v / 1000)}]],
+  ], d, {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f4(v), H: 280, aria: "Dólar e reservas"});
+
+  // ---------------- 9. Leilões de NTN-B
+  const s9 = secao("Leilões de NTN-B do Tesouro", "Leilões de venda (1ª e 2ª voltas somadas). Taxas em % a.a. Corte − ANBIMA = taxa de corte − taxa indicativa da ANBIMA no dia do leilão; negativo = Tesouro vendeu mais caro que o mercado secundário.");
+  const lei = MACRO.leiloes.filter((r) => r.data <= d);
+  if (lei.length) {
+    const ultData = lei[lei.length - 1].data;
+    const somaFin = (f) => d3.sum(lei.filter(f), (r) => r.financeiro) / 1e9;
+    s9.appendChild(el("div", {class: "mini"}, [
+      ["Último leilão", fd(ultData), `${lei.filter((r) => r.data === ultData).length} vencimento(s)`],
+      [`Vendido em ${mesAno(d)}`, "R$ " + f1(somaFin((r) => r.data.slice(0, 7) === d.slice(0, 7))) + " bi", "financeiro de NTN-B"],
+      [`Vendido em ${ano}`, "R$ " + f1(somaFin((r) => r.data.slice(0, 4) === d.slice(0, 4))) + " bi", "financeiro de NTN-B"],
+    ].map(([a, b, c]) => el("div", {}, el("span", {class: "rot", text: a}), el("strong", {text: b}), el("span", {class: "var", text: c})))));
+    if (!EM.leiloes.n) EM.leiloes.n = "20";
+    const box = el("div");
+    const desenhaLei = () => { box.replaceChildren(); tabela(box, ["Data", "Vencimento", "Oferta", "Vendido", "% da oferta", "Taxa média", "Taxa de corte", "ANBIMA no dia", "Corte − ANBIMA (bps)", "Financeiro (R$ mi)"],
+      lei.slice(-(+EM.leiloes.n)).reverse().map((r) => [fd(r.data), rotNTNB(r.vencimento).replace("NTN-B ", ""), fInt(r.oferta), fInt(r.vendido),
+        r.oferta ? L.format(".0f")(r.vendido / r.oferta * 100) + "%" : "–", r.taxa_media != null ? f4(r.taxa_media) : "–", r.taxa_corte != null ? f4(r.taxa_corte) : "–",
+        r.anbima != null ? f4(r.anbima) : "–", fmtBps(r.dif_bps), fInt(Math.round(r.financeiro / 1e6))])); };
+    s9.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["20", "Últimos 20"], ["50", "Últimos 50"], ["150", "Últimos 150"]], EM.leiloes.n, (v) => { EM.leiloes.n = v; desenhaLei(); })));
+    s9.appendChild(box); desenhaLei();
+  } else s9.appendChild(el("div", {class: "vazio", text: "Sem leilões de NTN-B até esta data."}));
+}
+
+// Meta atuarial dos planos × CDI e IMA: retornos mensais acumulados no período.
+function visaoMetaAtuarial(d) {
+  const MA = MC.meta_atuarial || {};
+  const rows = MACRO.meta.filter((r) => r.mes <= d);
+  const s = secao("Meta atuarial × benchmarks",
+    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, com a taxa vigente em 2026 aplicada a todo o período${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}. As metas "proposta" usam a taxa proposta para a avaliação de 31/12/2026. Retornos dos índices pelo número-índice do último dia útil de cada mês. Para usar a taxa de cada ano, preencha config/metas_atuariais.json.`);
+  if (!rows.length) { s.appendChild(el("div", {class: "vazio", text: "Sem dados mensais até esta data."})); return; }
+  const est = ESTADO.macro.meta;
+  const metas = MA.series_meta || [];
+  const nome = (id) => (metas.find((m) => m.id === id) || {}).nome || id;
+  const ids = [...metas.map((m) => m.id), ...["CDI", "IMA-B", "IMA-B 5", "IMA-B 5+", "IMA-S", "IRF-M", "IMA-GERAL"].filter((c) => MACRO.meta[0] && c in MACRO.meta[0])];
+  const padrao = () => new Set([...metas.filter((m) => !m.proposta).map((m) => m.id), "CDI", "IMA-B", "IMA-B 5"]);
+  if (!est.sel) est.sel = padrao();
+  if (!est.ref) est.ref = metas.length ? metas[0].id : null;
+  if (est.preset === undefined) est.preset = "No ano";
+  let redes = () => {};
+  seletorVertices(s, ids.map((id) => ({id, rotulo: nome(id).replace(/ \(IPCA.*\)/, "").replace("Meta ", "Meta ")})), est, [
+    ["Padrão", padrao], ["Metas", () => new Set(metas.map((m) => m.id))], ["Índices IMA", () => new Set(ids.filter((i) => /^IMA|^IRF/.test(i)))],
+    ["Tudo", () => new Set(ids)], ["Limpar", () => new Set()],
+  ], () => redes());
+  const dRef = fimDoMes(rows[rows.length - 1].mes);
+  const bar = barraPeriodo(s, est, [rows[0].mes], dRef, () => redes(),
+    () => { const ini = [...est.sel].map((id) => (rows.find((r) => r[id] != null) || {}).mes).filter(Boolean); return ini.length ? ini.sort().pop() : null; },
+    "Começa no mês em que todas as séries marcadas têm dados");
+  if (metas.length) s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Comparar com:"}),
+    grupoOpcoes(metas.map((m) => [m.id, nome(m.id).replace(/ \(IPCA.*\)/, "")]), est.ref, (v) => { est.ref = v; redes(); })));
+  const g = el("div", {class: "grafico"}), leg = el("div"), tb = el("div");
+  s.append(g, leg, tb);
+  const acum = (lista, id) => (!lista.length || lista.some((r) => r[id] == null)) ? null : (lista.reduce((p, r) => p * (1 + r[id] / 100), 1) - 1) * 100;
+  redes = () => {
+    bar.aplicar();
+    const per = rows.filter((r) => fimDoMes(r.mes) > est.de && r.mes <= est.ate);
+    const sel = ids.filter((id) => est.sel.has(id));
+    const series = sel.map((id, i) => {
+      const st = estilo(i), pts = [];
+      if (per.length) { let f = 1; pts.push({x: pData(per[0].mes), y: 0});
+        for (const r of per) { if (r[id] == null) { pts.push({x: pData(fimDoMes(r.mes)), y: null}); continue; } f *= 1 + r[id] / 100; pts.push({x: pData(fimDoMes(r.mes)), y: (f - 1) * 100}); } }
+      return {nome: nome(id), ...st, pts};
+    });
+    const anos = est.ate.slice(0, 4) - est.de.slice(0, 4);
+    linhas(g, {fx: anos >= 2 ? d3.utcFormat("%Y") : fMesAnoT, ticks: ticksAnos(est.de, est.ate), nx: (W) => Math.min(per.length + 1, W < 600 ? 5 : 8), fy: (v) => L.format("+.1f")(v) + "%",
+      fTip: (v) => fPct(v) + "%", zero: true, H: 340, series, aria: "Meta atuarial e benchmarks acumulados", vazio: "Marque ao menos uma série.",
+      tituloTip: (xv) => fMesAnoT(new Date(xv))});
+    leg.replaceChildren(); if (series.length) legenda(leg, series.map((z) => [z.nome, z]));
+    // quadro: janelas que terminam no último mês do período
+    tb.replaceChildren();
+    const fimP = per.length ? per[per.length - 1].mes : null;
+    if (!fimP) return;
+    const ateFim = rows.filter((r) => r.mes <= fimP);
+    const jan = (n) => ateFim.length >= n ? ateFim.slice(-n) : null;
+    const JAN = [["No ano", ateFim.filter((r) => r.mes.slice(0, 4) === fimP.slice(0, 4))], ["12 meses", jan(12)], ["24 meses", jan(24)], ["36 meses", jan(36)], ["60 meses", jan(60)], ["Período", per]];
+    tb.appendChild(el("h3", {class: "resumo-tit", text: `Retorno acumulado até ${mesAno(fimP)} (%) – verde: acima da ${nome(est.ref).replace(/ \(IPCA.*\)/, "")}; vermelho: abaixo`}));
+    const tbody = el("tbody");
+    sel.forEach((id) => {
+      const tr = el("tr", {}, el("td", {text: nome(id)}));
+      JAN.forEach(([, lista]) => {
+        const v = lista ? acum(lista, id) : null, m = lista && est.ref ? acum(lista, est.ref) : null;
+        const td = el("td", {text: v == null ? "–" : fPct(v)});
+        if (v != null && m != null && !id.startsWith("meta_")) { const acima = v >= m; td.style.background = acima ? "#D9F3E3" : "#FFE4E1"; td.style.color = acima ? "#137E4B" : "#B43938"; td.title = `${fPP(v - m)} p.p. sobre a meta`; }
+        tr.appendChild(td);
+      });
+      const vP = acum(per, id), mP = est.ref ? acum(per, est.ref) : null;
+      tr.appendChild(el("td", {text: vP != null && mP != null && !id.startsWith("meta_") ? fPP(vP - mP) : "–"}));
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(el("div", {class: "tabela-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, ["Série", ...JAN.map((j) => j[0]), "Período − meta (p.p.)"].map((c) => el("th", {text: c})))), tbody)));
+  };
+  redes();
+}
+
 // ============================================================ navegação
 const VISOES = {
   di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
@@ -964,6 +1300,11 @@ const VISOES = {
     rodape: "Fonte: ANBIMA, Estrutura a Termo das Taxas de Juros (fechamento) e ETTJ intradiária das 12h. Taxas em % a.a., base 252. A base começa em 26/11/2026."},
   credito: {titulo: "Curvas de crédito – ANBIMA", datas: () => B.credito.datas, desenhar: visaoCredito,
     rodape: "Fonte: ANBIMA, Sistema Curvas de Crédito: spreads zero-cupom sobre a curva soberana, por rating (AAA, AA e A), estimados a partir de debêntures precificadas pela ANBIMA. A base começa em 26/11/2026."},
+  macro: {titulo: "Macro – BCB, Focus e cruzamentos com o mercado",
+    datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: visaoMacro,
+    cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
+      return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
+    rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = IPCA + taxa do plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
   indices: {titulo: "Índices ANBIMA – IMA e IDA",
     cobertura: () => `IMA desde ${fd(B.ima.datas[0])} · IDA desde ${B.ida.datas.length ? fd(B.ida.datas[0]) : "–"} · dados até ${fd(B.ima.datas[B.ima.datas.length - 1])} · página gerada em ${D.gerado}`,
     datas: () => Array.from(new Set([...B.ima.datas, ...B.ida.datas])).sort(), maxDatas: 260, desenhar: visaoIndices,

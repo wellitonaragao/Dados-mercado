@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: coleta-diaria
@@ -26,6 +28,8 @@ jobs:
   coletar:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      modo_pages: ${{ steps.pages.outputs.modo }}
     steps:
       - uses: actions/checkout@v4
 
@@ -51,12 +55,36 @@ jobs:
         if: always()
         run: python scripts/gerar_painel.py
 
+      # Como o GitHub Pages publica a página: "workflow" (Settings > Pages > Source = GitHub Actions)
+      # ou "legacy" (a partir da pasta docs do repositório). No modo workflow a página não é gravada
+      # no repositório, o que evita que o histórico do git cresça a cada dia.
+      - name: Ver a origem do GitHub Pages
+        id: pages
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          modo=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo legacy)
+          echo "modo=$modo" >> "$GITHUB_OUTPUT"
+          echo "GitHub Pages: $modo"
+
+      - name: Preparar a página para publicação
+        if: always() && steps.pages.outputs.modo == 'workflow'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
       - name: Gravar no repositório
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados docs
+          git add dados config
+          if [ "${{ steps.pages.outputs.modo }}" = "workflow" ]; then
+            git rm -r -q --cached docs 2>/dev/null || true   # a página sai do repositório
+          else
+            git add -f docs
+          fi
           if git diff --cached --quiet; then
             echo "Nada novo para gravar."
           else
@@ -85,3 +113,15 @@ jobs:
                 --notes "Arquivos originais da B3 (DD-MM-AAAA_NEGOCIOSAVISTA), um por contrato $nome, pregão de $dia."
             fi
           done
+
+  publicar:
+    needs: coletar
+    if: always() && needs.coletar.outputs.modo_pages == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
