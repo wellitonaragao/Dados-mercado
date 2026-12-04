@@ -3,17 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Curva DI1 – B3</title>
+<title>Dados de mercado</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <style>
 :root{
-  --azul-900:#00345B;--azul-100:#DDEDFF;--azul-300:#98BFE7;--azul-600:#276EAA;
-  --verde-700:#006940;--verde-400:#69B186;--verde-200:#BAE1C9;
-  --petroleo-700:#006070;--petroleo-500:#3291A4;
+  --azul-900:#00345B;--azul-100:#DDEDFF;--azul-600:#276EAA;
+  --verde-700:#006940;--petroleo-700:#006070;
   --cinza-50:#F0F8FF;--cinza-200:#CCD7E3;--cinza-300:#AEBDCB;--cinza-400:#8FA1B2;--cinza-600:#586D81;--cinza-900:#242F3A;
-  --amarelo-400:#F0B21B;
   --fonte:"Source Sans 3",Tahoma,Verdana,sans-serif;
 }
 *{box-sizing:border-box}
@@ -24,8 +22,10 @@ header.topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spa
 h1{color:var(--azul-900);font-size:26px;margin:0 0 4px;font-weight:700}
 h2{color:var(--azul-900);font-size:18px;margin:0 0 4px;font-weight:700}
 .sub{color:var(--cinza-600);font-size:13px;margin:0}
+.seletores{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .controle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--cinza-600)}
 select,button{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:6px;background:#fff;padding:5px 8px}
+#sel-base{font-weight:600;color:var(--azul-900);border-color:var(--azul-900)}
 button{cursor:pointer}
 button:hover,select:hover{border-color:var(--azul-600)}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
@@ -34,7 +34,7 @@ button:hover,select:hover{border-color:var(--azul-600)}
 .cartao .val{font-size:26px;color:var(--azul-900);font-weight:600;font-variant-numeric:tabular-nums}
 .cartao .var{font-size:13px;color:var(--cinza-600);font-variant-numeric:tabular-nums}
 .bloco{border:1px solid var(--cinza-200);border-radius:8px;padding:16px;margin-bottom:18px}
-.grafico{position:relative;width:100%;min-height:340px;margin-top:10px}
+.grafico{position:relative;width:100%;min-height:300px;margin-top:10px}
 .grafico svg{display:block;overflow:visible}
 .grafico .tick text{fill:var(--cinza-600);font-size:12px;font-family:var(--fonte)}
 .grafico .domain,.grafico .tick line{stroke:var(--cinza-300)}
@@ -42,6 +42,7 @@ button:hover,select:hover{border-color:var(--azul-600)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
 .amostra{display:inline-block;width:16px;height:0;border-top:3px solid}
 .amostra.tracejada{border-top-style:dashed}
+.amostra.faixa-leg{height:10px;border:none;background:var(--azul-100)}
 .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--cinza-200);box-shadow:0 2px 8px rgba(0,52,91,.15);border-radius:6px;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:3}
 .tip .th{font-weight:700;color:var(--azul-900);margin-bottom:4px}
 .tip .tr{display:flex;justify-content:space-between;gap:16px}
@@ -66,360 +67,490 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
 <div class="pagina">
   <header class="topo">
     <div>
-      <h1>Curva de juros DI1 – B3</h1>
+      <h1 id="titulo">Dados de mercado</h1>
       <p class="sub" id="cobertura"></p>
     </div>
-    <label class="controle">Pregão <select id="sel-data"></select></label>
+    <div class="seletores">
+      <label class="controle">Base
+        <select id="sel-base">
+          <option value="di1">Juros futuros – DI1</option>
+          <option value="ntnb">NTN-B e DAP</option>
+          <option value="ettj">ETTJ ANBIMA</option>
+          <option value="credito">Curvas de crédito ANBIMA</option>
+        </select>
+      </label>
+      <label class="controle">Data <select id="sel-data"></select></label>
+    </div>
   </header>
-
-  <section class="cartoes" id="cartoes"></section>
-
-  <section class="bloco">
-    <h2>Curva do dia em cinco momentos</h2>
-    <p class="sub">Taxa (% a.a.) por vencimento, contratos com 500 negócios ou mais no pregão. Cada ponto é o último negócio até o horário.</p>
-    <div class="legenda" id="leg-momentos"></div>
-    <div class="grafico" id="g-momentos"></div>
-  </section>
-
-  <section class="bloco">
-    <h2>Movimento dos vértices durante o pregão</h2>
-    <p class="sub">Variação em pontos-base sobre o primeiro negócio do contrato, a cada 5 minutos. Contratos com 100 negócios ou mais.</p>
-    <div class="atalhos">
-      <span>Atalhos:</span>
-      <button data-preset="ano">Último de cada ano</button>
-      <button data-preset="jan">Janeiros</button>
-      <button data-preset="todos">Todos</button>
-      <button data-preset="limpar">Limpar</button>
-    </div>
-    <div class="picks" id="picks"></div>
-    <div class="grafico" id="g-intradia"></div>
-  </section>
-
-  <section class="bloco">
-    <h2>Curva de fechamento: comparação entre pregões</h2>
-    <p class="sub">Último negócio de cada contrato com 500 negócios ou mais, no pregão escolhido e em pregões anteriores.</p>
-    <div class="legenda" id="leg-comparacao"></div>
-    <div class="grafico" id="g-comparacao"></div>
-  </section>
-
-  <section class="bloco">
-    <h2>Histórico de um vértice</h2>
-    <p class="sub">Último negócio de cada pregão (linha) e faixa entre a mínima e a máxima do dia.</p>
-    <div class="atalhos"><label class="controle">Contrato <select id="sel-vertice"></select></label></div>
-    <div class="grafico" id="g-historico"></div>
-  </section>
-
-  <section class="bloco">
-    <h2>Resumo do pregão por contrato</h2>
-    <p class="sub">Taxas em % a.a. Variação no dia = último − primeiro negócio. Variação vs. anterior = último do pregão − último do pregão anterior.</p>
-    <div class="tabela-wrap">
-      <table>
-        <thead><tr><th>Contrato</th><th>Vencimento</th><th>Abertura</th><th>Mínima</th><th>Máxima</th><th>Último</th><th>Var. no dia (bps)</th><th>Var. vs. anterior (bps)</th><th>Preço médio</th><th>Negócios</th><th>Contratos</th></tr></thead>
-        <tbody id="tabela"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <p class="rodape">
-    Fonte: B3, arquivos públicos de negócios intradiários (DD-MM-AAAA_NEGOCIOSAVISTA), horário de Brasília. Negócios cancelados excluídos.
-    O "último" é o último negócio do dia, não a taxa de ajuste da B3. Contratos pouco líquidos repetem o último preço até haver novo negócio.
-    <span id="gerado"></span>
-  </p>
+  <main id="conteudo"></main>
+  <p class="rodape" id="rodape"></p>
 </div>
 
 <script>
-const DADOS = /*__DADOS__*/null;
+const D = /*__DADOS__*/null;
 
+// ============================================================ utilidades
 const COR = ["#00345B", "#006940", "#3291A4", "#98BFE7", "#69B186", "#586D81", "#BAE1C9", "#F0B21B"];
+const CINZA = "#586D81";
 const L = d3.formatLocale({decimal: ",", thousands: ".", grouping: [3], currency: ["R$ ", ""]});
-const fTx = L.format(".3f"), fTx2 = L.format(".2f"), fBps = L.format("+.1f"), fInt = L.format(",d");
+const f2 = L.format(".2f"), f3 = L.format(".3f"), f4 = L.format(".4f"), f6 = L.format(",.6f");
+const _fBps = L.format("+.1f"), fInt = L.format(",d");
+const fBps = (v) => { const r = Math.round(v * 10) / 10; return _fBps(r === 0 ? 0 : r); };
+const fAnos = (v) => L.format(",.1~f")(v);
 const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const pData = d3.utcParse("%Y-%m-%d"), fData = d3.utcFormat("%d/%m/%Y"), fDataC = d3.utcFormat("%d/%m");
 const pHora = d3.timeParse("%H:%M");
-const rotulo = (c, v) => `${c} (${MES[+v.slice(5, 7) - 1]}/${v.slice(2, 4)})`;
+const fd = (s) => fData(pData(s)), fdc = (s) => fDataC(pData(s));
+const rotFut = (c, v) => `${c} (${MES[+v.slice(5, 7) - 1]}/${v.slice(2, 4)})`;
+const rotNTNB = (v) => `NTN-B ${MES[+v.slice(5, 7) - 1]}/${v.slice(0, 4)}`;
 const estilo = (i) => ({cor: COR[i % COR.length], tracejada: i >= COR.length});
+const bps = (a, b) => (a == null || b == null) ? null : (a - b) * 100;
+const fmtBps = (v) => v == null ? "–" : fBps(v);
 
-// ---------- dados ----------
-const col = DADOS.colunas;
-const linhas = DADOS.resumo.map((r) => Object.fromEntries(col.map((k, i) => [k, r[i]])));
-const porData = d3.group(linhas, (r) => r.data);
-const datas = DADOS.datas;
-let dataSel = datas[datas.length - 1];
-let picks = null;
-
-document.getElementById("cobertura").textContent =
-  `${datas.length} pregões gravados, de ${fData(pData(datas[0]))} a ${fData(pData(datas[datas.length - 1]))}`;
-document.getElementById("gerado").textContent = `Última atualização dos dados: pregão de ${fData(pData(datas[datas.length - 1]))}.`;
-
-const selData = document.getElementById("sel-data");
-[...datas].reverse().forEach((d) => selData.add(new Option(fData(pData(d)), d)));
-selData.value = dataSel;
-selData.onchange = () => { dataSel = selData.value; picks = null; desenharTudo(); };
-
-function anterior(d, k = 1) { const i = datas.indexOf(d); return i - k >= 0 ? datas[i - k] : null; }
-function resumoDe(d) { return (porData.get(d) || []).slice().sort((a, b) => a.vencimento < b.vencimento ? -1 : 1); }
-
-// ---------- utilidades de gráfico ----------
-function base(el, H, m, rotuloAria) {
-  el.replaceChildren();
-  const W = Math.max(300, el.clientWidth);
-  const svg = d3.select(el).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", rotuloAria);
-  return {svg, W};
+function objetos(t) { return t.linhas.map((r) => Object.fromEntries(t.colunas.map((k, i) => [k, r[i]]))); }
+function datasDe(rows) { return Array.from(new Set(rows.map((r) => r.data))).sort(); }
+function anteriorEm(lista, d, k = 1) { const i = lista.indexOf(d); return i - k >= 0 ? lista[i - k] : null; }
+function el(tag, props = {}, ...filhos) {
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k, v]) => { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); });
+  filhos.flat().forEach((f) => f != null && e.append(f));
+  return e;
 }
-function eixos(svg, x, y, W, H, m, fx, fy, nx) {
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nx).tickFormat(fx).tickSizeOuter(0));
-  const gy = svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(fy).tickSizeOuter(0));
-  return gy;
+
+const conteudo = document.getElementById("conteudo");
+function secao(titulo, sub) {
+  const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null);
+  conteudo.appendChild(s); return s;
 }
-function tip(el) {
-  let t = el.querySelector(".tip");
-  if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; el.appendChild(t); }
-  return t;
-}
-function mostrarTip(el, t, titulo, linhasTip, px, py) {
-  t.replaceChildren();
-  const h = document.createElement("div"); h.className = "th"; h.textContent = titulo; t.appendChild(h);
-  linhasTip.forEach(([a, b, cor]) => {
-    const r = document.createElement("div"); r.className = "tr";
-    const sa = document.createElement("span"); sa.textContent = a; if (cor) sa.style.color = cor;
-    const sb = document.createElement("span"); sb.textContent = b;
-    r.append(sa, sb); t.appendChild(r);
-  });
-  t.hidden = false;
-  const w = t.offsetWidth, W = el.clientWidth;
-  let left = px + 14; if (left + w > W) left = px - w - 14; if (left < 0) left = 0;
-  t.style.left = left + "px"; t.style.top = Math.max(0, py - 10) + "px";
-}
-function vazio(el, msg) { el.replaceChildren(); const d = document.createElement("div"); d.className = "vazio"; d.textContent = msg; el.appendChild(d); }
-function legenda(el, itens) {
-  el.replaceChildren();
+function areaGrafico(s) { const g = el("div", {class: "grafico"}); s.appendChild(g); return g; }
+function legenda(s, itens) {
+  const box = el("div", {class: "legenda"});
   itens.forEach(([nome, st]) => {
-    const s = document.createElement("span");
-    const a = document.createElement("i"); a.className = "amostra" + (st.tracejada ? " tracejada" : ""); a.style.borderTopColor = st.cor;
-    s.append(a, document.createTextNode(nome)); el.appendChild(s);
+    const a = el("i", {class: "amostra" + (st.tracejada ? " tracejada" : "") + (st.faixa ? " faixa-leg" : "")});
+    if (!st.faixa) a.style.borderTopColor = st.cor;
+    box.appendChild(el("span", {}, a, nome));
   });
+  s.appendChild(box); return box;
 }
-
-// ---------- cartões ----------
-function cartoes() {
-  const el = document.getElementById("cartoes"); el.replaceChildren();
-  const r = resumoDe(dataSel), ant = new Map(resumoDe(anterior(dataSel)).map((x) => [x.contrato, x]));
-  const ano = +dataSel.slice(0, 4);
-  [1, 2, 3, 5, 10].forEach((k) => {
-    const c = `DI1F${String((ano + k) % 100).padStart(2, "0")}`;
-    const x = r.find((o) => o.contrato === c); if (!x) return;
-    const a = ant.get(c);
-    const div = document.createElement("div"); div.className = "cartao";
-    const rot = document.createElement("div"); rot.className = "rot"; rot.textContent = rotulo(c, x.vencimento);
-    const val = document.createElement("div"); val.className = "val"; val.textContent = fTx2(x.ultimo) + "%";
-    const v = document.createElement("div"); v.className = "var";
-    v.textContent = a ? `${fBps((x.ultimo - a.ultimo) * 100)} bps vs. pregão anterior` : `${fBps(x.var_bps)} bps no dia`;
-    div.append(rot, val, v); el.appendChild(div);
-  });
+function cartoes(itens) {
+  const box = el("section", {class: "cartoes"});
+  itens.forEach((c) => box.appendChild(el("div", {class: "cartao"}, el("div", {class: "rot", text: c.rot}), el("div", {class: "val", text: c.val}), el("div", {class: "var", text: c.var}))));
+  conteudo.appendChild(box);
 }
+function tabela(s, cab, linhas) {
+  const tb = el("tbody");
+  linhas.forEach((r) => tb.appendChild(el("tr", {}, r.map((v) => el("td", {text: v})))));
+  s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), tb)));
+}
+function selectEm(s, rotulo, opcoes, valor, aoMudar) {
+  const sel = el("select");
+  opcoes.forEach(([v, t]) => sel.add(new Option(t, v)));
+  sel.value = valor; sel.onchange = () => aoMudar(sel.value);
+  s.appendChild(el("div", {class: "atalhos"}, el("label", {class: "controle"}, rotulo, sel)));
+  return sel;
+}
+function vazio(g, msg) { g.replaceChildren(el("div", {class: "vazio", text: msg})); }
 
-// ---------- 1. curva em momentos ----------
-const MOMENTOS = [["Abertura", null], ["12:00", "12:00"], ["14:00", "14:00"], ["16:00", "16:00"], ["Fechamento", null]];
-function gMomentos() {
-  const el = document.getElementById("g-momentos");
-  const g = DADOS.grade[dataSel];
-  const r = resumoDe(dataSel).filter((x) => x.negocios >= 500);
-  legenda(document.getElementById("leg-momentos"), MOMENTOS.map(([n], i) => [n, estilo(i)]));
-  if (!r.length) return vazio(el, "Sem contratos líquidos neste pregão.");
-  const series = MOMENTOS.map(([nome, hora], i) => {
-    const pts = r.map((x) => {
-      let t = null;
-      if (nome === "Abertura") t = x.abertura;
-      else if (nome === "Fechamento") t = x.ultimo;
-      else if (g && g.c[x.contrato]) { const k = g.t.indexOf(hora); if (k >= 0) t = g.c[x.contrato][k]; }
-      return {c: x.contrato, v: pData(x.vencimento), venc: x.vencimento, t};
-    }).filter((p) => p.t !== null);
-    return {nome, st: estilo(i), pts};
-  }).filter((s) => s.pts.length);
-  const H = 360, m = {t: 10, r: 16, b: 28, l: 52};
-  const {svg, W} = base(el, H, m, `Curva DI1 em cinco momentos do pregão de ${fData(pData(dataSel))}`);
+// Gráfico de linhas genérico, com dica ao passar o mouse.
+function linhas(g, cfg) {
+  const series = cfg.series.filter((s) => s.pts.length);
+  if (!series.length) return vazio(g, cfg.vazio || "Sem dados para esta data.");
+  g.replaceChildren();
+  const H = cfg.H || 360, m = {t: 10, r: 16, b: 28, l: 56};
+  const W = Math.max(300, g.clientWidth);
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
   const todos = series.flatMap((s) => s.pts);
-  const x = d3.scaleUtc(d3.extent(todos, (p) => p.v), [m.l, W - m.r]);
-  const y = d3.scaleLinear(d3.extent(todos, (p) => p.t), [H - m.b, m.t]).nice();
-  eixos(svg, x, y, W, H, m, d3.utcFormat("%Y"), fTx2, W < 600 ? 5 : 10);
-  const linha = d3.line((p) => x(p.v), (p) => y(p.t));
+  const xs = todos.map((p) => p.x);
+  const x = (cfg.tipoX === "linear" ? d3.scaleLinear() : cfg.tipoX === "time" ? d3.scaleTime() : d3.scaleUtc())
+    .domain(d3.extent(xs)).range([m.l, W - m.r]);
+  let ys = todos.map((p) => p.y);
+  if (cfg.banda) cfg.banda.forEach((b) => ys.push(b.lo, b.hi));
+  if (cfg.zero) ys.push(0);
+  const y = d3.scaleLinear(d3.extent(ys.filter((v) => v != null)), [H - m.b, m.t]).nice();
+  const nx = cfg.nx ? cfg.nx(W) : (W < 600 ? 5 : 10);
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nx).tickFormat(cfg.fx).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
+  if (cfg.zero && y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
+  if (cfg.banda && cfg.banda.length) {
+    const b = cfg.banda.slice().sort((a, c) => a.x - c.x);
+    svg.append("path").attr("fill", "#DDEDFF").attr("d", d3.area((p) => x(p.x), (p) => y(p.lo), (p) => y(p.hi)).defined((p) => p.lo != null && p.hi != null)(b));
+  }
+  const linha = d3.line((p) => x(p.x), (p) => y(p.y)).defined((p) => p.y != null);
   series.forEach((s) => {
-    svg.append("path").attr("fill", "none").attr("stroke", s.st.cor).attr("stroke-width", 2).attr("d", linha(s.pts));
-    svg.append("g").selectAll("circle").data(s.pts).join("circle").attr("cx", (p) => x(p.v)).attr("cy", (p) => y(p.t)).attr("r", 2.5).attr("fill", s.st.cor);
+    const pts = s.pts.slice().sort((a, b) => a.x - b.x);
+    if (!s.soPontos) svg.append("path").attr("fill", "none").attr("stroke", s.cor).attr("stroke-width", s.largura || 2)
+      .attr("stroke-dasharray", s.tracejada ? "5 3" : null).attr("d", linha(pts));
+    if (s.pontos || s.soPontos) svg.append("g").selectAll("circle").data(pts.filter((p) => p.y != null)).join("circle")
+      .attr("cx", (p) => x(p.x)).attr("cy", (p) => y(p.y)).attr("r", s.soPontos ? 4 : 2.5).attr("fill", s.soPontos ? "#fff" : s.cor)
+      .attr("stroke", s.cor).attr("stroke-width", s.soPontos ? 2 : 0);
   });
-  const contratos = r.map((o) => ({c: o.contrato, v: pData(o.vencimento), venc: o.vencimento}));
+  if (cfg.destaque != null) {
+    svg.append("line").attr("x1", x(cfg.destaque)).attr("x2", x(cfg.destaque)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("stroke-dasharray", "2 3");
+  }
+  // dica
+  const xsU = Array.from(new Set(xs.map((v) => +v))).sort((a, b) => a - b);
   const guia = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("visibility", "hidden");
-  const t = tip(el);
+  const marcas = svg.append("g");
+  const tip = el("div", {class: "tip"}); tip.hidden = true; g.appendChild(tip);
   svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent")
     .on("pointermove", (ev) => {
-      const [px, py] = d3.pointer(ev, el);
-      const k = d3.least(contratos, (o) => Math.abs(o.v - x.invert(px))); if (!k) return;
-      guia.attr("x1", x(k.v)).attr("x2", x(k.v)).attr("visibility", "visible");
-      const ls = series.map((s) => { const p = s.pts.find((q) => q.c === k.c); return p ? [s.nome, fTx(p.t) + "%", s.st.cor] : null; }).filter(Boolean);
-      mostrarTip(el, t, rotulo(k.c, k.venc), ls, px, py);
+      const [px, py] = d3.pointer(ev, g);
+      const alvo = +x.invert(px);
+      const xv = d3.least(xsU, (v) => Math.abs(v - alvo)); if (xv === undefined) return;
+      guia.attr("x1", x(xv)).attr("x2", x(xv)).attr("visibility", "visible");
+      const aqui = series.map((s) => ({s, p: s.pts.find((p) => +p.x === xv)})).filter((o) => o.p && o.p.y != null);
+      marcas.selectAll("circle").data(aqui).join("circle").attr("r", 3.5).attr("cx", (o) => x(o.p.x)).attr("cy", (o) => y(o.p.y)).attr("fill", (o) => o.s.cor);
+      tip.replaceChildren(el("div", {class: "th", text: cfg.tituloTip(xv, aqui)}));
+      aqui.forEach((o) => {
+        const a = el("span", {text: o.s.nome}); a.style.color = o.s.cor;
+        tip.appendChild(el("div", {class: "tr"}, a, el("span", {text: (cfg.fTip || cfg.fy)(o.p.y, o.p)})));
+      });
+      (cfg.extraTip ? cfg.extraTip(xv) : []).forEach(([a, b]) => tip.appendChild(el("div", {class: "tr"}, el("span", {text: a}), el("span", {text: b}))));
+      tip.hidden = false;
+      const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; if (left < 0) left = 0;
+      tip.style.left = left + "px"; tip.style.top = Math.max(0, py - 10) + "px";
     })
-    .on("pointerleave", () => { t.hidden = true; guia.attr("visibility", "hidden"); });
+    .on("pointerleave", () => { tip.hidden = true; guia.attr("visibility", "hidden"); marcas.selectAll("circle").remove(); });
 }
 
-// ---------- 2. movimento intradiário ----------
-function liquidos(d) { return resumoDe(d).filter((x) => x.negocios >= 100); }
-function preset(nome) {
-  const cs = liquidos(dataSel);
-  if (nome === "todos") return new Set(cs.map((x) => x.contrato));
-  if (nome === "limpar") return new Set();
-  if (nome === "jan") return new Set(cs.filter((x) => x.vencimento.slice(5, 7) === "01").map((x) => x.contrato));
-  const ult = new Map(); cs.forEach((x) => ult.set(x.vencimento.slice(0, 4), x.contrato));
-  return new Set(ult.values());
-}
-document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { picks = preset(b.dataset.preset); gPicks(); gIntradia(); }));
-
-function gPicks() {
-  const box = document.getElementById("picks"); box.replaceChildren();
-  if (!picks) picks = preset("ano");
-  const cs = liquidos(dataSel);
-  const ordem = cs.filter((x) => picks.has(x.contrato)).map((x) => x.contrato);
-  cs.forEach((x) => {
-    const on = picks.has(x.contrato);
-    const lab = document.createElement("label"); lab.className = "pick" + (on ? " on" : "");
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = on;
-    cb.addEventListener("change", () => { cb.checked ? picks.add(x.contrato) : picks.delete(x.contrato); gPicks(); gIntradia(); });
-    lab.appendChild(cb);
-    if (on) { const st = estilo(ordem.indexOf(x.contrato)); const a = document.createElement("i"); a.className = "amostra" + (st.tracejada ? " tracejada" : ""); a.style.borderTopColor = st.cor; lab.appendChild(a); }
-    lab.appendChild(document.createTextNode(rotulo(x.contrato, x.vencimento)));
-    box.appendChild(lab);
-  });
-}
-
-function gIntradia() {
-  const el = document.getElementById("g-intradia");
-  const g = DADOS.grade[dataSel];
-  if (!g) return vazio(el, "O intradiário deste pregão não está na página (ela traz só os pregões mais recentes). Os dados completos estão no repositório.");
-  const cs = liquidos(dataSel).filter((x) => picks.has(x.contrato));
-  if (!cs.length) return vazio(el, "Marque ao menos um vértice acima.");
-  const horas = g.t.map((h) => pHora(h));
-  const series = cs.map((x, i) => ({
-    c: x.contrato, venc: x.vencimento, st: estilo(i),
-    pts: (g.c[x.contrato] || []).map((v, k) => v === null ? null : {h: horas[k], t: v, b: (v - x.abertura) * 100}).filter(Boolean),
-  }));
-  const H = 380, m = {t: 10, r: 16, b: 28, l: 52};
-  const {svg, W} = base(el, H, m, `Variação intradiária dos vértices DI1 selecionados, ${fData(pData(dataSel))}`);
-  const todos = series.flatMap((s) => s.pts);
-  const x = d3.scaleTime(d3.extent(horas), [m.l, W - m.r]);
-  const y = d3.scaleLinear(d3.extent([0, ...todos.map((p) => p.b)]), [H - m.b, m.t]).nice();
-  eixos(svg, x, y, W, H, m, d3.timeFormat("%Hh"), (v) => fBps(v).replace(",0", ""), d3.timeHour.every(W < 600 ? 2 : 1));
-  if (y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
-  const linha = d3.line((p) => x(p.h), (p) => y(p.b));
-  series.forEach((s) => svg.append("path").attr("fill", "none").attr("stroke", s.st.cor).attr("stroke-width", 1.8)
-    .attr("stroke-dasharray", s.st.tracejada ? "5 3" : null).attr("d", linha(s.pts)));
-  const guia = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("visibility", "hidden");
-  const pontos = svg.append("g");
-  const t = tip(el);
-  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent")
-    .on("pointermove", (ev) => {
-      const [px, py] = d3.pointer(ev, el);
-      const hv = x.invert(px);
-      const k = d3.leastIndex(horas, (h) => Math.abs(h - hv)); if (k === undefined) return;
-      guia.attr("x1", x(horas[k])).attr("x2", x(horas[k])).attr("visibility", "visible");
-      const at = series.map((s) => ({s, p: s.pts.find((p) => +p.h === +horas[k])})).filter((o) => o.p);
-      pontos.selectAll("circle").data(at).join("circle").attr("r", 3.5).attr("cx", (o) => x(o.p.h)).attr("cy", (o) => y(o.p.b)).attr("fill", (o) => o.s.st.cor);
-      mostrarTip(el, t, g.t[k], at.map((o) => [rotulo(o.s.c, o.s.venc), `${fBps(o.p.b)} bps · ${fTx(o.p.t)}%`, o.s.st.cor]), px, py);
-    })
-    .on("pointerleave", () => { t.hidden = true; guia.attr("visibility", "hidden"); pontos.selectAll("circle").remove(); });
-}
-
-// ---------- 3. comparação entre pregões ----------
-function gComparacao() {
-  const el = document.getElementById("g-comparacao");
-  const alvo = [[dataSel, 0], [anterior(dataSel, 1), 1], [anterior(dataSel, 5), 5], [anterior(dataSel, 20), 20]].filter(([d]) => d);
-  const nomes = {0: "Pregão escolhido", 1: "1 pregão antes", 5: "5 pregões antes", 20: "20 pregões antes"};
-  const estilos = [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: COR[5], tracejada: true}];
-  const series = alvo.map(([d, k], i) => ({
-    nome: `${nomes[k]} (${fDataC(pData(d))})`, d, st: estilos[i],
-    pts: resumoDe(d).filter((x) => x.negocios >= 500).map((x) => ({c: x.contrato, venc: x.vencimento, v: pData(x.vencimento), t: x.ultimo})),
-  })).filter((s) => s.pts.length);
-  legenda(document.getElementById("leg-comparacao"), series.map((s) => [s.nome, s.st]));
-  if (!series.length) return vazio(el, "Sem dados.");
-  const H = 360, m = {t: 10, r: 16, b: 28, l: 52};
-  const {svg, W} = base(el, H, m, "Curva DI1 de fechamento no pregão escolhido e em pregões anteriores");
-  const todos = series.flatMap((s) => s.pts);
-  const x = d3.scaleUtc(d3.extent(todos, (p) => p.v), [m.l, W - m.r]);
-  const y = d3.scaleLinear(d3.extent(todos, (p) => p.t), [H - m.b, m.t]).nice();
-  eixos(svg, x, y, W, H, m, d3.utcFormat("%Y"), fTx2, W < 600 ? 5 : 10);
-  const linha = d3.line((p) => x(p.v), (p) => y(p.t));
-  series.forEach((s) => {
-    svg.append("path").attr("fill", "none").attr("stroke", s.st.cor).attr("stroke-width", 2).attr("stroke-dasharray", s.st.tracejada ? "5 3" : null).attr("d", linha(s.pts));
-    svg.append("g").selectAll("circle").data(s.pts).join("circle").attr("cx", (p) => x(p.v)).attr("cy", (p) => y(p.t)).attr("r", 2.5).attr("fill", s.st.cor);
-  });
-  const contratos = Array.from(d3.group(todos, (p) => p.c), ([c, v]) => ({c, v: v[0].v, venc: v[0].venc}));
-  const guia = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("visibility", "hidden");
-  const t = tip(el);
-  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent")
-    .on("pointermove", (ev) => {
-      const [px, py] = d3.pointer(ev, el);
-      const k = d3.least(contratos, (o) => Math.abs(o.v - x.invert(px))); if (!k) return;
-      guia.attr("x1", x(k.v)).attr("x2", x(k.v)).attr("visibility", "visible");
-      const ls = series.map((s) => { const p = s.pts.find((q) => q.c === k.c); return p ? [s.nome, fTx(p.t) + "%", s.st.cor] : null; }).filter(Boolean);
-      mostrarTip(el, t, rotulo(k.c, k.venc), ls, px, py);
-    })
-    .on("pointerleave", () => { t.hidden = true; guia.attr("visibility", "hidden"); });
-}
-
-// ---------- 4. histórico de um vértice ----------
-const selVert = document.getElementById("sel-vertice");
-function opcoesVertice() {
-  const ativos = resumoDe(dataSel).filter((x) => x.negocios >= 100);
-  const atual = selVert.value;
-  selVert.replaceChildren(...ativos.map((x) => new Option(rotulo(x.contrato, x.vencimento), x.contrato)));
-  const padrao = `DI1F${String((+dataSel.slice(0, 4) + 3) % 100).padStart(2, "0")}`;
-  selVert.value = ativos.some((x) => x.contrato === atual) ? atual : (ativos.some((x) => x.contrato === padrao) ? padrao : (ativos[0] || {}).contrato);
-}
-selVert.onchange = () => gHistorico();
-function gHistorico() {
-  const el = document.getElementById("g-historico");
-  const c = selVert.value;
-  const pts = linhas.filter((x) => x.contrato === c).sort((a, b) => a.data < b.data ? -1 : 1).map((x) => ({d: pData(x.data), ds: x.data, u: x.ultimo, mi: x.minima, ma: x.maxima, n: x.negocios}));
-  if (!pts.length) return vazio(el, "Sem dados para este contrato.");
-  const H = 320, m = {t: 10, r: 16, b: 28, l: 52};
-  const {svg, W} = base(el, H, m, `Histórico diário do ${c}`);
-  const x = d3.scaleUtc(d3.extent(pts, (p) => p.d), [m.l, W - m.r]);
-  const y = d3.scaleLinear([d3.min(pts, (p) => p.mi), d3.max(pts, (p) => p.ma)], [H - m.b, m.t]).nice();
-  eixos(svg, x, y, W, H, m, d3.utcFormat("%d/%m"), fTx2, Math.min(pts.length, W < 600 ? 5 : 10));
-  svg.append("path").attr("fill", "#DDEDFF").attr("d", d3.area((p) => x(p.d), (p) => y(p.mi), (p) => y(p.ma))(pts));
-  svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 2).attr("d", d3.line((p) => x(p.d), (p) => y(p.u))(pts));
-  svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", (p) => x(p.d)).attr("cy", (p) => y(p.u)).attr("r", (p) => p.ds === dataSel ? 5 : 2.5).attr("fill", (p) => p.ds === dataSel ? COR[1] : COR[0]);
-  const guia = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("visibility", "hidden");
-  const t = tip(el);
-  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent")
-    .on("pointermove", (ev) => {
-      const [px, py] = d3.pointer(ev, el);
-      const p = d3.least(pts, (o) => Math.abs(o.d - x.invert(px))); if (!p) return;
-      guia.attr("x1", x(p.d)).attr("x2", x(p.d)).attr("visibility", "visible");
-      mostrarTip(el, t, `${c} · ${fData(p.d)}`, [["Último", fTx(p.u) + "%"], ["Mínima", fTx(p.mi) + "%"], ["Máxima", fTx(p.ma) + "%"], ["Negócios", fInt(p.n)]], px, py);
-    })
-    .on("pointerleave", () => { t.hidden = true; guia.attr("visibility", "hidden"); });
-}
-
-// ---------- 5. tabela ----------
-function tabela() {
-  const tb = document.getElementById("tabela"); tb.replaceChildren();
-  const ant = new Map(resumoDe(anterior(dataSel)).map((x) => [x.contrato, x]));
-  resumoDe(dataSel).forEach((x) => {
-    const a = ant.get(x.contrato);
-    const tr = document.createElement("tr");
-    [x.contrato, fData(pData(x.vencimento)), fTx(x.abertura), fTx(x.minima), fTx(x.maxima), fTx(x.ultimo), fBps(x.var_bps),
-     a ? fBps((x.ultimo - a.ultimo) * 100) : "–", fTx(x.vwap), fInt(x.negocios), fInt(x.contratos)].forEach((v) => {
-      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+// Seleção de vértices com caixas de marcar.
+function seletorVertices(s, itens, estado, atalhos, aoMudar) {
+  const at = el("div", {class: "atalhos"}, el("span", {text: "Atalhos:"}));
+  atalhos.forEach(([nome, fn]) => { const b = el("button", {text: nome}); b.onclick = () => { estado.sel = fn(); desenhar(); aoMudar(); }; at.appendChild(b); });
+  const box = el("div", {class: "picks"});
+  s.append(at, box);
+  function desenhar() {
+    box.replaceChildren();
+    const ordem = itens.filter((i) => estado.sel.has(i.id)).map((i) => i.id);
+    itens.forEach((i) => {
+      const on = estado.sel.has(i.id);
+      const cb = el("input", {type: "checkbox"}); cb.checked = on;
+      cb.onchange = () => { cb.checked ? estado.sel.add(i.id) : estado.sel.delete(i.id); desenhar(); aoMudar(); };
+      const lab = el("label", {class: "pick" + (on ? " on" : "")}, cb);
+      if (on) { const st = estilo(ordem.indexOf(i.id)); const a = el("i", {class: "amostra" + (st.tracejada ? " tracejada" : "")}); a.style.borderTopColor = st.cor; lab.appendChild(a); }
+      lab.append(i.rotulo); box.appendChild(lab);
     });
-    tb.appendChild(tr);
+  }
+  desenhar();
+}
+
+// ============================================================ bases
+const B = {
+  di1: {rows: objetos(D.di1), grade: D.di1.grade},
+  dap: {rows: objetos(D.dap), grade: D.dap.grade},
+  ntnb: {rows: objetos(D.ntnb)},
+  ettj: {rows: objetos(D.ettj)},
+  ettj12: {rows: objetos(D.ettj12)},
+  credito: {rows: objetos(D.credito)},
+};
+Object.values(B).forEach((b) => { b.datas = datasDe(b.rows); b.porData = d3.group(b.rows, (r) => r.data); });
+const doDia = (b, d) => (b.porData.get(d) || []);
+const futDia = (b, d) => doDia(b, d).slice().sort((a, c) => a.vencimento < c.vencimento ? -1 : 1);
+
+// Gráfico intradiário de futuros (DI1 ou DAP).
+function intradiario(g, base, d, sel, nome) {
+  const gr = base.grade[d];
+  if (!gr) return vazio(g, "O intradiário desta data não está na página (ela traz só os pregões mais recentes). Os dados completos estão no repositório.");
+  const cs = futDia(base, d).filter((x) => sel.has(x.contrato));
+  if (!cs.length) return vazio(g, "Marque ao menos um contrato acima.");
+  const horas = gr.t.map((h) => pHora(h));
+  linhas(g, {
+    tipoX: "time", fx: d3.timeFormat("%Hh"), fy: (v) => fBps(v).replace(",0", ""), zero: true, H: 380,
+    nx: (W) => d3.timeHour.every(W < 600 ? 2 : 1),
+    aria: `Variação intradiária dos contratos ${nome} selecionados em ${fd(d)}`,
+    series: cs.map((x, i) => ({
+      nome: rotFut(x.contrato, x.vencimento), ...estilo(i), largura: 1.8,
+      pts: (gr.c[x.contrato] || []).map((v, k) => v == null ? null : {x: horas[k], y: (v - x.abertura) * 100, t: v}).filter(Boolean),
+    })),
+    tituloTip: (xv) => d3.timeFormat("%H:%M")(new Date(xv)),
+    fTip: (v, p) => `${fBps(v)} bps · ${f3(p.t)}%`,
   });
 }
 
-function desenharTudo() {
-  cartoes(); gMomentos(); gPicks(); gIntradia(); gComparacao(); opcoesVertice(); gHistorico(); tabela();
+// ============================================================ visão DI1
+function visaoDI1(d) {
+  const b = B.di1, r = futDia(b, d), ant = new Map(futDia(b, anteriorEm(b.datas, d)).map((x) => [x.contrato, x]));
+  const ano = +d.slice(0, 4);
+  cartoes([1, 2, 3, 5, 10].map((k) => r.find((x) => x.contrato === `DI1F${String((ano + k) % 100).padStart(2, "0")}`)).filter(Boolean).map((x) => ({
+    rot: rotFut(x.contrato, x.vencimento), val: f2(x.ultimo) + "%",
+    var: ant.get(x.contrato) ? `${fBps(bps(x.ultimo, ant.get(x.contrato).ultimo))} bps vs. pregão anterior` : `${fBps(x.var_bps)} bps no dia`,
+  })));
+
+  // curva em cinco momentos
+  const s1 = secao("Curva do dia em cinco momentos", "Taxa (% a.a.) por vencimento, contratos com 500 negócios ou mais. Cada ponto é o último negócio até o horário.");
+  const MOM = [["Abertura", null], ["12:00", "12:00"], ["14:00", "14:00"], ["16:00", "16:00"], ["Fechamento", null]];
+  legenda(s1, MOM.map(([n], i) => [n, estilo(i)]));
+  const gr = b.grade[d], liq = r.filter((x) => x.negocios >= 500);
+  linhas(areaGrafico(s1), {
+    fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: `Curva DI1 em cinco momentos de ${fd(d)}`,
+    series: MOM.map(([nome, h], i) => ({nome, ...estilo(i), pontos: true, pts: liq.map((x) => {
+      let t = nome === "Abertura" ? x.abertura : nome === "Fechamento" ? x.ultimo : null;
+      if (h && gr && gr.c[x.contrato]) { const k = gr.t.indexOf(h); if (k >= 0) t = gr.c[x.contrato][k]; }
+      return t == null ? null : {x: pData(x.vencimento), y: t, c: x.contrato};
+    }).filter(Boolean)})),
+    tituloTip: (xv) => { const x = liq.find((o) => +pData(o.vencimento) === xv); return x ? rotFut(x.contrato, x.vencimento) : ""; },
+  });
+
+  // movimento intradiário
+  const s2 = secao("Movimento dos vértices durante o pregão", "Variação em pontos-base sobre o primeiro negócio do contrato, a cada 5 minutos. Contratos com 100 negócios ou mais.");
+  const cs = r.filter((x) => x.negocios >= 100);
+  const ultAno = () => { const m = new Map(); cs.forEach((x) => m.set(x.vencimento.slice(0, 4), x.contrato)); return new Set(m.values()); };
+  const est = {sel: ultAno()};
+  const g2 = el("div", {class: "grafico"});
+  seletorVertices(s2, cs.map((x) => ({id: x.contrato, rotulo: rotFut(x.contrato, x.vencimento)})), est, [
+    ["Último de cada ano", ultAno], ["Janeiros", () => new Set(cs.filter((x) => x.vencimento.slice(5, 7) === "01").map((x) => x.contrato))],
+    ["Todos", () => new Set(cs.map((x) => x.contrato))], ["Limpar", () => new Set()],
+  ], () => intradiario(g2, b, d, est.sel, "DI1"));
+  s2.appendChild(g2); intradiario(g2, b, d, est.sel, "DI1");
+
+  // comparação entre pregões
+  const s3 = secao("Curva de fechamento: comparação entre pregões", "Último negócio de cada contrato com 500 negócios ou mais.");
+  const alvos = [[d, 0], [anteriorEm(b.datas, d, 1), 1], [anteriorEm(b.datas, d, 5), 5], [anteriorEm(b.datas, d, 20), 20]].filter(([x]) => x);
+  const nomes = {0: "Data escolhida", 1: "1 pregão antes", 5: "5 pregões antes", 20: "20 pregões antes"};
+  const est3 = [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: CINZA, tracejada: true}];
+  const ser3 = alvos.map(([x, k], i) => ({nome: `${nomes[k]} (${fdc(x)})`, ...est3[i], pontos: true,
+    pts: futDia(b, x).filter((o) => o.negocios >= 500).map((o) => ({x: pData(o.vencimento), y: o.ultimo, c: o.contrato, v: o.vencimento}))}));
+  legenda(s3, ser3.map((s) => [s.nome, s]));
+  linhas(areaGrafico(s3), {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva DI1 de fechamento em várias datas", series: ser3,
+    tituloTip: (xv, aqui) => aqui.length ? rotFut(aqui[0].p.c, aqui[0].p.v) : ""});
+
+  // histórico
+  const s4 = secao("Histórico de um vértice", "Último negócio de cada pregão (linha) e faixa entre a mínima e a máxima do dia.");
+  const padrao = `DI1F${String((ano + 3) % 100).padStart(2, "0")}`;
+  const ops = cs.map((x) => [x.contrato, rotFut(x.contrato, x.vencimento)]);
+  const g4 = el("div", {class: "grafico"});
+  const hist = (c) => {
+    const pts = b.rows.filter((x) => x.contrato === c).map((x) => ({x: pData(x.data), y: x.ultimo, lo: x.minima, hi: x.maxima, n: x.negocios}));
+    linhas(g4, {fx: d3.utcFormat("%d/%m"), fy: f2, H: 320, destaque: pData(d), aria: `Histórico diário do ${c}`,
+      nx: (W) => Math.min(pts.length, W < 600 ? 5 : 10), banda: pts.map((p) => ({x: p.x, lo: p.lo, hi: p.hi})),
+      series: [{nome: "Último", cor: COR[0], pontos: true, pts}], fTip: (v) => f3(v) + "%",
+      tituloTip: (xv) => `${c} · ${fData(new Date(xv))}`,
+      extraTip: (xv) => { const p = pts.find((o) => +o.x === xv); return p ? [["Mínima", f3(p.lo) + "%"], ["Máxima", f3(p.hi) + "%"], ["Negócios", fInt(p.n)]] : []; }});
+  };
+  selectEm(s4, "Contrato", ops, ops.some(([c]) => c === padrao) ? padrao : (ops[0] || [""])[0], hist);
+  s4.appendChild(g4); if (ops.length) hist(ops.some(([c]) => c === padrao) ? padrao : ops[0][0]);
+
+  // tabela
+  const s5 = secao("Resumo do pregão por contrato", "Taxas em % a.a. Var. no dia = último − primeiro negócio. Var. vs. anterior = último do pregão − último do pregão anterior.");
+  tabela(s5, ["Contrato", "Vencimento", "Abertura", "Mínima", "Máxima", "Último", "Var. no dia (bps)", "Var. vs. anterior (bps)", "Preço médio", "Negócios", "Contratos"],
+    r.map((x) => [x.contrato, fd(x.vencimento), f3(x.abertura), f3(x.minima), f3(x.maxima), f3(x.ultimo), fBps(x.var_bps),
+      fmtBps(ant.get(x.contrato) ? bps(x.ultimo, ant.get(x.contrato).ultimo) : null), f3(x.vwap), fInt(x.negocios), fInt(x.contratos)]));
 }
-desenharTudo();
+
+// ============================================================ visão NTN-B e DAP
+function visaoNTNB(d) {
+  const n = B.ntnb, p = B.dap;
+  const tit = doDia(n, d).slice().sort((a, b) => a.vencimento < b.vencimento ? -1 : 1);
+  const dAntN = anteriorEm(n.datas, d) || (n.datas.filter((x) => x < d).pop() || null);
+  const antN = new Map(doDia(n, dAntN).map((x) => [x.vencimento, x]));
+  const dap = futDia(p, d), dapV = new Map(dap.map((x) => [x.vencimento, x]));
+  const ano = +d.slice(0, 4);
+
+  if (tit.length) {
+    const escolhidos = [3, 5, 10, 20, 30].map((k) => d3.least(tit, (x) => Math.abs(+x.vencimento.slice(0, 4) - (ano + k))))
+      .filter((x, i, a) => x && a.indexOf(x) === i);
+    cartoes(escolhidos.map((x) => ({rot: rotNTNB(x.vencimento), val: f2(x.tx_indicativa) + "%",
+      var: antN.get(x.vencimento) ? `${fBps(bps(x.tx_indicativa, antN.get(x.vencimento).tx_indicativa))} bps vs. ${fdc(dAntN)}` : "taxa indicativa ANBIMA"})));
+  }
+
+  // curva NTN-B
+  const s1 = secao("Curva de NTN-B: taxa indicativa ANBIMA", "Taxa indicativa (% a.a.) por vencimento, intervalo indicativo da ANBIMA (faixa) e o último negócio do DAP com o mesmo vencimento (pontos).");
+  const dAnt5 = anteriorEm(n.datas, d, 5);
+  const ser1 = [
+    {nome: `Indicativa (${fdc(d)})`, cor: COR[0], pontos: true, pts: tit.map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))},
+    dAntN ? {nome: `Indicativa (${fdc(dAntN)})`, cor: COR[2], pts: doDia(n, dAntN).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))} : null,
+    dAnt5 ? {nome: `Indicativa (${fdc(dAnt5)})`, cor: CINZA, tracejada: true, pts: doDia(n, dAnt5).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))} : null,
+    {nome: "DAP – último negócio", cor: COR[1], soPontos: true, pts: tit.filter((x) => dapV.has(x.vencimento) && dapV.get(x.vencimento).negocios >= 10).map((x) => ({x: pData(x.vencimento), y: dapV.get(x.vencimento).ultimo, v: x.vencimento}))},
+  ].filter(Boolean);
+  legenda(s1, [...ser1.map((s) => [s.nome, s]), ["Intervalo indicativo", {faixa: true}]]);
+  linhas(areaGrafico(s1), {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curva de NTN-B em ${fd(d)}`,
+    vazio: "Sem taxas da ANBIMA para esta data (a ANBIMA só tem dados a partir de 26/11/2026).",
+    banda: tit.map((x) => ({x: pData(x.vencimento), lo: x.int_inf_d0, hi: x.int_sup_d0})), series: tit.length ? ser1 : [],
+    tituloTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? rotNTNB(x.vencimento) : fData(new Date(xv)); },
+    extraTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? [["Intervalo", `${f2(x.int_inf_d0)} – ${f2(x.int_sup_d0)}`], ["PU", "R$ " + f6(x.pu)]] : []; }});
+
+  // DAP intradiário
+  const s2 = secao("DAP (cupom de IPCA) durante o pregão", "Variação em pontos-base sobre o primeiro negócio do contrato, a cada 5 minutos. O DAP é o equivalente negociado em bolsa da NTN-B: vence no dia 15 do mês, como ela.");
+  const cs = dap.filter((x) => x.negocios >= 20);
+  const est = {sel: new Set(cs.map((x) => x.contrato))};
+  const g2 = el("div", {class: "grafico"});
+  seletorVertices(s2, cs.map((x) => ({id: x.contrato, rotulo: rotFut(x.contrato, x.vencimento)})), est,
+    [["Todos", () => new Set(cs.map((x) => x.contrato))], ["Limpar", () => new Set()]], () => intradiario(g2, p, d, est.sel, "DAP"));
+  s2.appendChild(g2);
+  if (cs.length) intradiario(g2, p, d, est.sel, "DAP"); else vazio(g2, "Sem negócios de DAP nesta data.");
+
+  // histórico de uma NTN-B
+  const s3 = secao("Histórico de uma NTN-B", "Taxa indicativa ANBIMA de cada dia (linha), intervalo indicativo (faixa) e último negócio do DAP de mesmo vencimento (tracejado).");
+  const vencs = Array.from(new Set(n.rows.map((x) => x.vencimento))).sort();
+  const padrao = d3.least(vencs, (v) => Math.abs(+v.slice(0, 4) - (ano + 10)));
+  const g3 = el("div", {class: "grafico"});
+  const hist = (v) => {
+    const pts = n.rows.filter((x) => x.vencimento === v).map((x) => ({x: pData(x.data), y: x.tx_indicativa, lo: x.int_inf_d0, hi: x.int_sup_d0}));
+    const dp = p.rows.filter((x) => x.vencimento === v && x.negocios >= 10).map((x) => ({x: pData(x.data), y: x.ultimo}));
+    linhas(g3, {fx: d3.utcFormat("%d/%m"), fy: f2, H: 320, destaque: pData(d), aria: `Histórico da ${rotNTNB(v)}`, fTip: (y) => f4(y) + "%",
+      nx: (W) => Math.min(Math.max(pts.length, dp.length), W < 600 ? 5 : 10), banda: pts.map((q) => ({x: q.x, lo: q.lo, hi: q.hi})),
+      series: [{nome: "Indicativa ANBIMA", cor: COR[0], pontos: true, pts}, {nome: "DAP – último", cor: COR[1], tracejada: true, pontos: true, pts: dp}],
+      tituloTip: (xv) => `${rotNTNB(v)} · ${fData(new Date(xv))}`});
+  };
+  if (vencs.length) { selectEm(s3, "Título", vencs.map((v) => [v, rotNTNB(v)]), padrao, hist); s3.appendChild(g3); hist(padrao); }
+  else { s3.appendChild(g3); vazio(g3, "Sem dados."); }
+
+  // tabelas
+  const s4 = secao("NTN-B – taxas ANBIMA", `Taxas em % a.a. Var. = taxa indicativa − taxa indicativa de ${dAntN ? fd(dAntN) : "–"}. DAP − NTN-B = último negócio do DAP − taxa indicativa.`);
+  if (tit.length) tabela(s4, ["Vencimento", "Tx. compra", "Tx. venda", "Tx. indicativa", "PU (R$)", "Intervalo mín.", "Intervalo máx.", "Var. (bps)", "DAP último", "DAP − NTN-B (bps)"],
+    tit.map((x) => { const dd = dapV.get(x.vencimento), a = antN.get(x.vencimento);
+      return [fd(x.vencimento), f4(x.tx_compra), f4(x.tx_venda), f4(x.tx_indicativa), f6(x.pu), f4(x.int_inf_d0), f4(x.int_sup_d0),
+        fmtBps(a ? bps(x.tx_indicativa, a.tx_indicativa) : null), dd ? f3(dd.ultimo) : "–", fmtBps(dd ? bps(dd.ultimo, x.tx_indicativa) : null)]; }));
+  else s4.appendChild(el("div", {class: "vazio", text: "Sem taxas da ANBIMA para esta data."}));
+
+  const s5 = secao("DAP – resumo do pregão", "Taxas em % a.a. Var. no dia = último − primeiro negócio.");
+  if (dap.length) tabela(s5, ["Contrato", "Vencimento", "Abertura", "Mínima", "Máxima", "Último", "Var. no dia (bps)", "Preço médio", "Negócios", "Contratos"],
+    dap.map((x) => [x.contrato, fd(x.vencimento), f3(x.abertura), f3(x.minima), f3(x.maxima), f3(x.ultimo), fBps(x.var_bps), f3(x.vwap), fInt(x.negocios), fInt(x.contratos)]));
+  else s5.appendChild(el("div", {class: "vazio", text: "Sem negócios de DAP nesta data."}));
+}
+
+// ============================================================ visão ETTJ
+function visaoETTJ(d) {
+  const e = B.ettj, h = B.ettj12;
+  const dRef = e.datas.filter((x) => x <= d).pop() || null;  // último fechamento publicado até a data
+  const curva = doDia(e, dRef).slice().sort((a, b) => a.dias_uteis - b.dias_uteis);
+  const dAnt = dRef ? anteriorEm(e.datas, dRef) : null;
+  const aviso = dRef && dRef !== d ? ` O fechamento de ${fd(d)} ainda não foi publicado; mostrando o de ${fd(dRef)}.` : "";
+  const ant = new Map(doDia(e, dAnt).map((x) => [x.dias_uteis, x]));
+  const ponto = (du) => curva.find((x) => x.dias_uteis === du);
+  const itens = [["Real 3 anos", 756, "real"], ["Real 5 anos", 1260, "real"], ["Real 10 anos", 2520, "real"], ["Nominal 5 anos", 1260, "nominal"], ["Implícita 5 anos", 1260, "implicita"]];
+  if (curva.length) cartoes(itens.map(([rot, du, k]) => { const x = ponto(du), a = ant.get(du);
+    return x && x[k] != null ? {rot, val: f2(x[k]) + "%", var: a ? `${fBps(bps(x[k], a[k]))} bps vs. ${fdc(dAnt)}` : ""} : null; }).filter(Boolean));
+
+  const anos = (du) => du / 252;
+  const s1 = secao(`Curvas de fechamento${dRef ? " – " + fd(dRef) : ""}`, "Taxas zero-cupom (% a.a., base 252) por prazo em anos. A ANBIMA publica a curva nominal e a inflação implícita até 10 anos." + aviso);
+  const ser1 = [["Real (IPCA)", "real", 0], ["Nominal (pré)", "nominal", 1], ["Inflação implícita", "implicita", 2]].map(([nome, k, i]) => ({nome, cor: COR[i],
+    pts: curva.filter((x) => x[k] != null).map((x) => ({x: anos(x.dias_uteis), y: x[k]}))}));
+  legenda(s1, ser1.map((s) => [s.nome, s]));
+  linhas(areaGrafico(s1), {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: `ETTJ ANBIMA de ${dRef ? fd(dRef) : ""}`,
+    vazio: "A ETTJ de fechamento desta data ainda não foi publicada (a ANBIMA divulga à noite).", series: ser1,
+    tituloTip: (xv) => `${fAnos(xv)} anos (${fInt(Math.round(xv * 252))} d.u.)`});
+
+  // 12h
+  const s2 = secao("Curva das 12h", "ETTJ intradiária publicada pela ANBIMA às 12h, comparada com o fechamento do dia anterior e, quando já publicado, com o fechamento do dia.");
+  const g2 = el("div", {class: "grafico"});
+  const leg2 = el("div");
+  const des12 = (c) => {
+    const rows = doDia(h, d).filter((x) => x.curva === c).sort((a, b) => a.dias_uteis - b.dias_uteis);
+    const k = c === "pre" ? "nominal" : "real";
+    const ser = [
+      {nome: "Fechamento anterior", cor: CINZA, tracejada: true, pts: rows.map((x) => ({x: anos(x.dias_uteis), y: x.fechamento_anterior}))},
+      {nome: "12h", cor: COR[1], pontos: true, pts: rows.map((x) => ({x: anos(x.dias_uteis), y: x.taxa_12h}))},
+      {nome: "Fechamento do dia", cor: COR[0], pts: dRef === d ? curva.filter((x) => x[k] != null).map((x) => ({x: anos(x.dias_uteis), y: x[k]})) : []},
+    ];
+    leg2.replaceChildren(); legenda(leg2, ser.filter((s) => s.pts.length).map((s) => [s.nome, s]));
+    linhas(g2, {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: "ETTJ das 12h", series: ser,
+      vazio: "Sem curva das 12h para esta data.", tituloTip: (xv) => `${fAnos(xv)} anos`,
+      extraTip: (xv) => { const r = rows.find((x) => anos(x.dias_uteis) === xv); return r ? [["12h − fech. anterior", fBps(bps(r.taxa_12h, r.fechamento_anterior)) + " bps"]] : []; }});
+  };
+  selectEm(s2, "Curva", [["ipca", "Real (IPCA)"], ["pre", "Nominal (pré)"]], "ipca", des12);
+  s2.append(leg2, g2); des12("ipca");
+
+  // comparação entre datas
+  const s3 = secao("Comparação entre datas", "Curva de fechamento na data escolhida e em datas anteriores." + aviso);
+  const g3 = el("div", {class: "grafico"}), leg3 = el("div");
+  const comp = (k) => {
+    const alvos = dRef ? [[dRef, 0], [anteriorEm(e.datas, dRef, 1), 1], [anteriorEm(e.datas, dRef, 5), 5], [anteriorEm(e.datas, dRef, 20), 20]].filter(([x]) => x) : [];
+    const est = [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: CINZA, tracejada: true}];
+    const ser = alvos.map(([x], i) => ({nome: fd(x), ...est[i], pts: doDia(e, x).filter((o) => o[k] != null).map((o) => ({x: anos(o.dias_uteis), y: o[k]}))}));
+    leg3.replaceChildren(); legenda(leg3, ser.map((s) => [s.nome, s]));
+    linhas(g3, {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: "ETTJ em várias datas", series: ser, tituloTip: (xv) => `${fAnos(xv)} anos`});
+  };
+  selectEm(s3, "Curva", [["real", "Real (IPCA)"], ["nominal", "Nominal (pré)"], ["implicita", "Inflação implícita"]], "real", comp);
+  s3.append(leg3, g3); comp("real");
+
+  // tabela
+  const s4 = secao(`Vértices${dRef ? " – " + fd(dRef) : ""}`, `Taxas em % a.a. Var. = fechamento − fechamento de ${dAnt ? fd(dAnt) : "–"}. As colunas 12h são de ${fd(d)}.` + aviso);
+  const r12 = new Map(doDia(h, d).map((x) => [x.curva + x.dias_uteis, x]));
+  const dus = [126, 252, 504, 756, 1260, 1764, 2520, 3780, 5040, 7560].filter((du) => ponto(du));
+  if (dus.length) tabela(s4, ["Prazo (anos)", "Dias úteis", "Real", "Var. real (bps)", "Nominal", "Var. nominal (bps)", "Implícita", "Real 12h", "Nominal 12h"],
+    dus.map((du) => { const x = ponto(du), a = ant.get(du), ri = r12.get("ipca" + du), rp = r12.get("pre" + du);
+      return [fAnos(anos(du)), fInt(du), f4(x.real), fmtBps(a ? bps(x.real, a.real) : null), x.nominal != null ? f4(x.nominal) : "–",
+        fmtBps(a && x.nominal != null ? bps(x.nominal, a.nominal) : null), x.implicita != null ? f4(x.implicita) : "–", ri ? f4(ri.taxa_12h) : "–", rp ? f4(rp.taxa_12h) : "–"]; }));
+  else s4.appendChild(el("div", {class: "vazio", text: "Sem curva de fechamento para esta data."}));
+}
+
+// ============================================================ visão crédito
+function visaoCredito(d) {
+  const c = B.credito;
+  const rows = doDia(c, d).slice().sort((a, b) => a.prazo_anos - b.prazo_anos);
+  const dAnt = anteriorEm(c.datas, d);
+  const ant = new Map(doDia(c, dAnt).map((x) => [x.prazo_anos, x]));
+  const RAT = [["AAA", "aaa", 0], ["AA", "aa", 1], ["A", "a", 2]];
+  const x5 = rows.find((x) => x.prazo_anos === 5), a5 = ant.get(5);
+  if (x5) cartoes(RAT.map(([nome, k]) => ({rot: `Spread ${nome} – 5 anos`, val: f2(x5[k]) + "%", var: a5 ? `${fBps(bps(x5[k], a5[k]))} bps vs. ${fdc(dAnt)}` : ""})));
+
+  const s1 = secao("Spread de crédito por prazo", "Spread zero-cupom sobre a curva soberana (% a.a.), por rating, estimado pela ANBIMA a partir das debêntures que ela precifica. Tracejado: data anterior.");
+  const ser1 = [
+    ...RAT.map(([nome, k, i]) => ({nome, cor: COR[i], pontos: true, pts: rows.map((x) => ({x: x.prazo_anos, y: x[k]}))})),
+    ...(dAnt ? RAT.map(([nome, k, i]) => ({nome: `${nome} (${fdc(dAnt)})`, cor: COR[i], tracejada: true, largura: 1.2, pts: doDia(c, dAnt).map((x) => ({x: x.prazo_anos, y: x[k]}))})) : []),
+  ];
+  legenda(s1, [...RAT.map(([n, , i]) => [n, {cor: COR[i]}]), ...(dAnt ? [[`Data anterior (${fdc(dAnt)})`, {cor: CINZA, tracejada: true}]] : [])]);
+  linhas(areaGrafico(s1), {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curvas de crédito ANBIMA em ${fd(d)}`, series: ser1,
+    vazio: "A curva de crédito desta data ainda não foi publicada.", tituloTip: (xv) => `${fAnos(xv)} anos`});
+
+  const s2 = secao("Histórico do spread", "Spread (% a.a.) de cada rating no prazo escolhido, dia a dia.");
+  const prazos = Array.from(new Set(c.rows.map((x) => x.prazo_anos))).sort((a, b) => a - b);
+  const g2 = el("div", {class: "grafico"});
+  const hist = (pz) => {
+    pz = +pz;
+    linhas(g2, {fx: d3.utcFormat("%d/%m"), fy: f2, fTip: (v) => f4(v) + "%", H: 320, destaque: pData(d), aria: `Histórico do spread de crédito em ${pz} anos`,
+      nx: (W) => Math.min(c.datas.length, W < 600 ? 5 : 10),
+      series: RAT.map(([nome, k, i]) => ({nome, cor: COR[i], pontos: true, pts: c.rows.filter((x) => x.prazo_anos === pz).map((x) => ({x: pData(x.data), y: x[k]}))})),
+      tituloTip: (xv) => `${fAnos(pz)} anos · ${fData(new Date(xv))}`});
+  };
+  if (prazos.length) { selectEm(s2, "Prazo (anos)", prazos.map((v) => [String(v), fAnos(v)]), prazos.includes(5) ? "5" : String(prazos[0]), hist); s2.appendChild(g2); hist(prazos.includes(5) ? 5 : prazos[0]); }
+
+  const s3 = secao("Tabela", `Spreads em % a.a. Var. = spread − spread de ${dAnt ? fd(dAnt) : "–"}.`);
+  if (rows.length) tabela(s3, ["Prazo (anos)", "AAA", "AA", "A", "Var. AAA (bps)", "Var. AA (bps)", "Var. A (bps)"],
+    rows.map((x) => { const a = ant.get(x.prazo_anos);
+      return [fAnos(x.prazo_anos), f4(x.aaa), f4(x.aa), f4(x.a), fmtBps(a ? bps(x.aaa, a.aaa) : null), fmtBps(a ? bps(x.aa, a.aa) : null), fmtBps(a ? bps(x.a, a.a) : null)]; }));
+  else s3.appendChild(el("div", {class: "vazio", text: "Sem curva de crédito para esta data."}));
+}
+
+// ============================================================ navegação
+const VISOES = {
+  di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
+    rodape: "Fonte: B3, arquivos públicos de negócios intradiários (DD-MM-AAAA_NEGOCIOSAVISTA), horário de Brasília. Negócios cancelados excluídos. O \"último\" é o último negócio do dia, não a taxa de ajuste. Contratos pouco líquidos repetem o último preço até haver novo negócio."},
+  ntnb: {titulo: "NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), desenhar: visaoNTNB,
+    rodape: "Fontes: ANBIMA, taxas indicativas do mercado secundário de títulos públicos (arquivo diário ms); B3, negócios intradiários do futuro de cupom de IPCA (DAP). A ANBIMA só disponibiliza os últimos dias; a base começa em 26/11/2026."},
+  ettj: {titulo: "Estrutura a termo – ETTJ ANBIMA", datas: () => Array.from(new Set([...B.ettj.datas, ...B.ettj12.datas])).sort(), desenhar: visaoETTJ,
+    rodape: "Fonte: ANBIMA, Estrutura a Termo das Taxas de Juros (fechamento) e ETTJ intradiária das 12h. Taxas em % a.a., base 252. A base começa em 26/11/2026."},
+  credito: {titulo: "Curvas de crédito – ANBIMA", datas: () => B.credito.datas, desenhar: visaoCredito,
+    rodape: "Fonte: ANBIMA, Sistema Curvas de Crédito: spreads zero-cupom sobre a curva soberana, por rating (AAA, AA e A), estimados a partir de debêntures precificadas pela ANBIMA. A base começa em 26/11/2026."},
+};
+const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
+let base = (location.hash || "").replace("#", "");
+if (!VISOES[base]) base = "di1";
+let dataSel = null;
+
+function montarDatas() {
+  const ds = VISOES[base].datas();
+  selData.replaceChildren(...[...ds].reverse().map((x) => new Option(fd(x), x)));
+  if (!ds.includes(dataSel)) dataSel = ds[ds.length - 1];
+  selData.value = dataSel;
+  document.getElementById("cobertura").textContent = ds.length ? `${ds.length} datas gravadas, de ${fd(ds[0])} a ${fd(ds[ds.length - 1])} · página gerada em ${D.gerado}` : "Sem dados ainda.";
+}
+function render() {
+  const v = VISOES[base];
+  document.getElementById("titulo").textContent = v.titulo;
+  document.getElementById("rodape").textContent = v.rodape;
+  document.title = `${v.titulo} – Dados de mercado`;
+  conteudo.replaceChildren();
+  if (dataSel) v.desenhar(dataSel);
+}
+selBase.value = base;
+selBase.onchange = () => { base = selBase.value; history.replaceState(null, "", "#" + base); montarDatas(); render(); };
+selData.onchange = () => { dataSel = selData.value; render(); };
+window.addEventListener("hashchange", () => { const b = location.hash.replace("#", ""); if (VISOES[b] && b !== base) { base = b; selBase.value = b; montarDatas(); render(); } });
+montarDatas(); render();
 let largura = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; desenharTudo(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; render(); } });
 </script>
 </body>
 </html>
