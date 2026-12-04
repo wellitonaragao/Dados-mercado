@@ -12,8 +12,12 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | ETTJ de fechamento | ANBIMA | 26/11/2026 | curvas real, nominal e implícita; comparação entre datas; vértices |
 | ETTJ das 12h | ANBIMA | 26/11/2026 | curva das 12h × fechamento anterior |
 | Curvas de crédito | ANBIMA (AAA, AA, A) | 26/11/2026 | spread por prazo e histórico |
+| IMA (IRF-M, IMA-B, IMA-S, IMA-Geral e subíndices) | ANBIMA, quadro resumo | 2001 | desempenho acumulado, yield, duration, retorno diário, quadro resumo |
+| Carteiras teóricas do IMA | ANBIMA | 26/11/2026 | composição título a título |
+| IDA e IDA LIQ | ANBIMA, quadro resumo | 26/11/2026 | desempenho, retorno diário, quadro resumo |
+| IDA por rating e carteira diária do IDA | ANBIMA | 26/11/2026 | participação por rating (a carteira fica só nos arquivos) |
 
-A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas. Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
+A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
 
 ## Arquivos
 
@@ -26,6 +30,11 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/anbima/ettj_parametros.csv` | Parâmetros de Svensson da ETTJ |
 | `dados/anbima/ettj_12h.csv` | ETTJ intradiária das 12h (pré e IPCA) e o fechamento do dia anterior |
 | `dados/anbima/curvas_credito.csv` | Spread de crédito (% a.a.) por prazo em anos e rating |
+| `dados/anbima/ima_resumo.csv` | Quadro resumo diário de cada IMA: número-índice, variações, peso, duration, carteira a mercado, negócios, PMR, convexidade, yield e redemption yield |
+| `dados/anbima/ima_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira teórica de cada IMA, título a título |
+| `dados/anbima/ida_resumo.csv` | Quadro resumo diário do IDA e do IDA LIQ |
+| `dados/anbima/ida_rating.csv` | Participação de cada rating em cada IDA |
+| `dados/anbima/ida_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira diária do IDA-GERAL, debênture a debênture (taxa, PU, peso, duration) |
 | Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
 
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
@@ -47,7 +56,7 @@ python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap  # só algumas bases
 python scripts/gerar_painel.py                          # refaz docs/index.html
 ```
 
-Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`.
+Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`.
 
 ## Ler os dados em Python
 
@@ -58,4 +67,5 @@ di1 = pd.read_csv(f"{base}/di1/resumo_diario.csv")
 ntnb = pd.read_csv(f"{base}/anbima/titulos_publicos.csv").query("titulo == 'NTN-B'")
 ettj = pd.read_csv(f"{base}/anbima/ettj.csv")
 credito = pd.read_csv(f"{base}/anbima/curvas_credito.csv")
+ima = pd.read_csv(f"{base}/anbima/ima_resumo.csv")
 ```

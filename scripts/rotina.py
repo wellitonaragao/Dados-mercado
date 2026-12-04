@@ -5,7 +5,8 @@ Uso:
     python scripts/rotina.py 2026-11-06 2026-12-03    um intervalo de datas
     python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap   só algumas bases
 
-Bases: di1, dap, titulos_publicos, ettj, ettj_12h, curvas_credito
+Bases: di1, dap, titulos_publicos, ettj, ettj_12h, curvas_credito,
+       ima_resumo, ima_carteira, ida_resumo, ida_rating, ida_carteira
 """
 from __future__ import annotations
 
@@ -14,10 +15,12 @@ from datetime import date, datetime, timedelta, timezone
 
 import anbima
 import b3_futuros
+import indices_anbima
 from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia
 
-BASES = ["di1", "dap", *anbima.COLETORES]
-ARQUIVO_ANBIMA = {nome: DADOS / "anbima" / f"{nome}.csv" for nome in anbima.COLETORES}
+COLETORES = {**anbima.COLETORES, **indices_anbima.COLETORES}
+BASES = ["di1", "dap", *COLETORES]
+ARQUIVO_ANBIMA = {nome: DADOS / "anbima" / f"{nome}.csv" for nome in COLETORES}
 
 
 def agora_brasilia() -> tuple[int, int]:
@@ -28,13 +31,15 @@ def agora_brasilia() -> tuple[int, int]:
 def ja_tem(base: str, d: date) -> bool:
     if base in ("di1", "dap"):
         return b3_futuros.ja_coletado(base.upper(), d)
+    if base in indices_anbima.ARQUIVOS_DIA:
+        return (DADOS / "anbima" / indices_anbima.ARQUIVOS_DIA[base] / str(d.year) / f"{d.isoformat()}.csv.gz").exists()
     return d.isoformat() in datas_no_csv(ARQUIVO_ANBIMA[base])
 
 
 def coletar(base: str, d: date) -> bool:
     if base in ("di1", "dap"):
         return b3_futuros.coletar(base.upper(), d)
-    return anbima.COLETORES[base](d)
+    return COLETORES[base](d)
 
 
 def main(args: list[str]) -> int:
@@ -51,6 +56,9 @@ def main(args: list[str]) -> int:
     erros = []
     for base in bases:
         print(f"[{base}]")
+        if base == "ima_resumo" and not so_faltantes and len(datas) > 30:
+            indices_anbima.ima_resumo_lote(datas)  # série histórica: em paralelo
+            continue
         gravados = 0
         for d in datas:
             if so_faltantes and ja_tem(base, d):
