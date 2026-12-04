@@ -72,6 +72,12 @@ table.calor td{padding:4px 6px;text-align:center;border:none;border-radius:3px;m
 table.calor td.rot{text-align:left;min-width:0;padding-right:10px;color:var(--cinza-900)}
 table.calor tbody tr:nth-child(even){background:none}
 .nota{margin-top:6px}
+.resumo-tit{color:var(--azul-900);font-size:15px;margin:16px 0 0;font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px;max-width:900px}
+.mini>div{border:1px solid var(--cinza-200);border-top:3px solid var(--petroleo-700);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.mini .rot{font-size:12px;color:var(--cinza-600)}
+.mini strong{font-size:18px;color:var(--azul-900);font-weight:600;font-variant-numeric:tabular-nums}
+.mini .var{font-size:12px;color:var(--cinza-600)}
 input[type=date]{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:6px;padding:4px 6px}
 th:first-child,td:first-child{text-align:left}
 tbody tr:nth-child(even){background:var(--cinza-50)}
@@ -866,6 +872,27 @@ function visaoIndices(d) {
     const rows = doDia(B.imaCart, dC).filter((r) => r.indice === idx).sort((a, b) => a.vencimento < b.vencimento ? -1 : 1);
     tabela(gC, ["Título", "Vencimento", "Taxa indicativa", "PU (R$)", "Peso", "Duration (d.u.)", "Carteira (R$ mi)"],
       rows.map((r) => [r.titulo, fd(r.vencimento), r.taxa_indicativa != null ? f4(r.taxa_indicativa) : "–", f6(r.pu), f2(r.peso) + "%", fInt(r.duration_du), fInt(Math.round(r.carteira_mercado_mil / 1e3))]));
+    // resumo do índice na mesma data
+    const res = doDia(B.ima, dC).find((r) => r.indice.toUpperCase() === idx.toUpperCase());
+    const somaPeso = d3.sum(rows, (r) => r.peso) || 0;
+    const taxaMedia = somaPeso && rows.every((r) => r.taxa_indicativa != null) ? d3.sum(rows, (r) => r.taxa_indicativa * r.peso) / somaPeso : null;
+    const real = /^IMA-B/i.test(idx), pos = /^IMA-S/i.test(idx);
+    const itens = [];
+    if (res && res.yield != null) {
+      const carrego = (Math.pow(1 + res.yield / 100, 1 / 252) - 1) * 100;
+      itens.push([`Yield do ${idx}`, f2(res.yield) + "% a.a.", real ? "taxa real (IPCA +)" : "taxa nominal (pré)"]);
+      itens.push(["Carrego do dia", L.format(".4f")(carrego) + "%", real ? "real, por dia útil, sem o IPCA" : "por dia útil"]);
+    } else if (pos) {
+      itens.push([`Yield do ${idx}`, "–", "índice de LFT: rende a Selic do dia"]);
+    }
+    if (taxaMedia != null && /^(IRF-M|IMA-B)/i.test(idx)) itens.push(["Taxa média ponderada", f4(taxaMedia) + "% a.a.", "média das taxas indicativas pelo peso"]);
+    if (res && res.duration_du != null) itens.push(["Duration", `${fInt(res.duration_du)} d.u.`, `${L.format(",.2f")(res.duration_du / 252)} anos`]);
+    if (res && res.pmr != null) itens.push(["PMR", `${fInt(res.pmr)} d.u.`, `${L.format(",.2f")(res.pmr / 252)} anos`]);
+    if (res && res.convexidade != null) itens.push(["Convexidade", f2(res.convexidade), ""]);
+    itens.push(["Carteira a mercado", "R$ " + fBi(d3.sum(rows, (r) => r.carteira_mercado_mil) / 1e6) + " bi", `${rows.length} títulos`]);
+    if (res) itens.push(["Retorno", fPct(res.var_dia) + "% no dia", `mês ${fPct(res.var_mes)}% · ano ${fPct(res.var_ano)}%`]);
+    gC.appendChild(el("h3", {class: "resumo-tit", text: `Resumo do ${idx} – ${fd(dC)}`}));
+    gC.appendChild(el("div", {class: "mini"}, itens.map(([a, b, c]) => el("div", {}, el("span", {class: "rot", text: a}), el("strong", {text: b}), c ? el("span", {class: "var", text: c}) : null))));
   };
   const idxCart = Array.from(new Set(doDia(B.imaCart, dC).map((r) => r.indice)));
   if (idxCart.length) { const ini = idxCart.includes(est.carteira) ? est.carteira : (idxCart.includes("IMA-B") ? "IMA-B" : idxCart[0]);
