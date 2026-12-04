@@ -28,8 +28,9 @@ select,button{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);bor
 #sel-base{font-weight:600;color:var(--azul-900);border-color:var(--azul-900)}
 button{cursor:pointer}
 button.alternar{border-color:var(--azul-900);color:var(--azul-900);font-weight:600}
-button.alternar[aria-pressed=true]{background:var(--azul-900);color:#fff}
-button.alternar[aria-pressed=true]::before{content:"✓ "}
+button.alternar[aria-pressed=true],button.opcao[aria-pressed=true]{background:var(--azul-900);color:#fff;border-color:var(--azul-900);font-weight:600}
+button.alternar[aria-pressed=true]::before,button.opcao[aria-pressed=true]::before{content:"✓ "}
+.grupo{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 select:disabled,input:disabled{background:var(--cinza-50);color:var(--cinza-600)}
 button:hover,select:hover{border-color:var(--azul-600)}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
@@ -170,7 +171,19 @@ function tabela(s, cab, linhas) {
   linhas.forEach((r) => tb.appendChild(el("tr", {}, r.map((v) => el("td", {text: v})))));
   s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), tb)));
 }
+function grupoOpcoes(opcoes, valor, aoMudar) {
+  const box = el("span", {class: "grupo"});
+  const botoes = opcoes.map(([v, t]) => { const b = el("button", {class: "opcao", text: t}); b.dataset.v = v; return b; });
+  const pintar = (atual) => botoes.forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === String(atual) ? "true" : "false"));
+  botoes.forEach((b) => { b.onclick = () => { pintar(b.dataset.v); aoMudar(b.dataset.v); }; box.appendChild(b); });
+  pintar(valor);
+  return box;
+}
 function selectEm(s, rotulo, opcoes, valor, aoMudar) {
+  if (opcoes.length <= 5) {
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: rotulo + ":"}), grupoOpcoes(opcoes, valor, aoMudar)));
+    return null;
+  }
   const sel = el("select");
   opcoes.forEach(([v, t]) => sel.add(new Option(t, v)));
   sel.value = valor; sel.onchange = () => aoMudar(sel.value);
@@ -257,11 +270,12 @@ function botaoOtimo(est, aoMudar, dica) {
 // Seleção de vértices com caixas de marcar.
 function seletorVertices(s, itens, estado, atalhos, aoMudar) {
   const at = el("div", {class: "atalhos"}, el("span", {text: "Atalhos:"}));
-  atalhos.forEach(([nome, fn]) => { const b = el("button", {text: nome}); b.onclick = () => { estado.sel = fn(); desenhar(); aoMudar(); }; at.appendChild(b); });
+  const botoesAt = atalhos.map(([nome, fn]) => { const b = el("button", {class: "opcao", text: nome}); b.onclick = () => { estado.sel = fn(); desenhar(); aoMudar(); }; at.appendChild(b); return [b, fn]; });
   const box = el("div", {class: "picks"});
   s.append(at, box);
   function desenhar() {
     box.replaceChildren();
+    botoesAt.forEach(([b, fn]) => { const alvo = fn(); b.setAttribute("aria-pressed", alvo.size === estado.sel.size && [...alvo].every((x) => estado.sel.has(x)) ? "true" : "false"); });
     const ordem = itens.filter((i) => estado.sel.has(i.id)).map((i) => i.id);
     itens.forEach((i) => {
       const on = estado.sel.has(i.id);
@@ -324,30 +338,34 @@ function movimentoPeriodo(s, base, nome, est, dFim, lista) {
   const ds = base.datas.filter((x) => x <= dFim);
   if (!est.de || !ds.includes(est.de) || est.de > dFim) est.de = dFim;
   est.ate = dFim; est.modo = est.modo || "bps";
-  const selDe = el("select"), selAte = el("select"), selModo = el("select");
+  if (est.preset === undefined) est.preset = 0;
+  const selDe = el("select"), selAte = el("select");
   [...ds].reverse().forEach((x) => { selDe.add(new Option(fd(x), x)); selAte.add(new Option(fd(x), x)); });
-  [["bps", "Variação (bps)"], ["taxa", "Taxa (% a.a.)"]].forEach(([v, t]) => selModo.add(new Option(t, v)));
-  selDe.value = est.de; selAte.value = est.ate; selModo.value = est.modo;
+  const selModo = grupoOpcoes([["bps", "Variação (bps)"], ["taxa", "Taxa (% a.a.)"]], est.modo, (v) => { est.modo = v; desenhar(); });
+  selDe.value = est.de; selAte.value = est.ate;
   const bOt = botaoOtimo(est, () => desenhar(), "Começa no primeiro pregão em que todos os contratos marcados já tinham negócios");
   const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", selDe),
-    el("label", {class: "controle"}, "até", selAte), el("label", {class: "controle"}, "Mostrar", selModo), bOt);
-  [["Só o dia", 0], ["5 pregões", 4], ["20 pregões", 19], ["60 pregões", 59], ["Tudo", 1e6]].forEach(([t, k]) => {
-    const b = el("button", {text: t});
-    b.onclick = () => { bOt.desligar(); const i = ds.indexOf(est.ate); est.de = ds[Math.max(0, i - k)]; selDe.value = est.de; desenhar(); };
-    ctrl.appendChild(b);
+    el("label", {class: "controle"}, "até", selAte), bOt);
+  const presets = [["Só o dia", 0], ["5 pregões", 4], ["20 pregões", 19], ["60 pregões", 59], ["Tudo", 1e6]].map(([t, k]) => {
+    const b = el("button", {class: "opcao", text: t});
+    b.onclick = () => { bOt.desligar(); est.preset = k; desenhar(); };
+    ctrl.appendChild(b); return [b, k];
   });
+  const ctrlModo = el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), selModo);
   const nota = el("p", {class: "sub nota"}), g = el("div", {class: "grafico"});
-  s.append(ctrl, nota, g);
-  selDe.onchange = () => { bOt.desligar(); est.de = selDe.value; if (est.de > est.ate) { est.ate = est.de; selAte.value = est.ate; } desenhar(); };
+  s.append(ctrl, ctrlModo, nota, g);
+  selDe.onchange = () => { bOt.desligar(); est.preset = null; est.de = selDe.value; if (est.de > est.ate) { est.ate = est.de; selAte.value = est.ate; } desenhar(); };
   selAte.onchange = () => { est.ate = selAte.value; if (est.de > est.ate) { est.de = est.ate; selDe.value = est.de; } desenhar(); };
-  selModo.onchange = () => { est.modo = selModo.value; desenhar(); };
 
   function desenhar() {
     if (est.otimo) {
       const marcados = lista.filter((x) => est.sel.has(x.contrato)).map((x) => x.contrato);
       const inicios = marcados.map((c) => ds.find((z) => z <= est.ate && doDia(base, z).some((o) => o.contrato === c))).filter(Boolean);
       est.de = inicios.length ? inicios.sort().pop() : est.ate;
+    } else if (est.preset != null) {
+      const i = ds.indexOf(est.ate); est.de = ds[Math.max(0, i - est.preset)];
     }
+    presets.forEach(([b, k]) => b.setAttribute("aria-pressed", !est.otimo && est.preset === k ? "true" : "false"));
     selDe.value = est.de;
     selDe.disabled = !!est.otimo;
     const dias = base.datas.filter((x) => x >= est.de && x <= est.ate);
@@ -740,6 +758,7 @@ function visaoIndices(d) {
   const todasDatas = Array.from(new Set([...B.ima.datas, ...B.ida.datas])).sort();
   const menos = (anos, meses = 0) => { const t = pData(d); t.setUTCFullYear(t.getUTCFullYear() - anos); t.setUTCMonth(t.getUTCMonth() - meses); return d3.utcFormat("%Y-%m-%d")(t); };
   if (!est.ate || est.ate > d || est.dataRef !== d) { est.ate = d; est.de = est.de && est.de < d ? est.de : menos(1); est.dataRef = d; }
+  if (est.preset === undefined) est.preset = "12 meses";
 
   const s1 = secao("Desempenho acumulado", "Retorno acumulado no período (%), a partir do número-índice. O IMA tem série desde 2001; o IDA desde 2009 (IDA-IPCA Infraestrutura e ex-Infraestrutura desde 2015, IDA LIQ desde 2018). Ligue o Período ótimo para começar na data em que todos os índices marcados têm dados.");
   let redesenhar = () => {};
@@ -752,12 +771,13 @@ function visaoIndices(d) {
   const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte));
   const bOt = botaoOtimo(est, () => redesenhar(), "Começa na data em que todos os índices marcados já têm dados");
   ctrl.appendChild(bOt);
-  [["No mês", () => d.slice(0, 8) + "01"], ["No ano", () => d.slice(0, 5) + "01-01"], ["12 meses", () => menos(1)], ["24 meses", () => menos(2)],
-   ["5 anos", () => menos(5)], ["10 anos", () => menos(10)], ["Tudo", () => todasDatas[0]]].forEach(([t, f]) => {
-    const b = el("button", {text: t});
-    b.onclick = () => { bOt.desligar(); est.de = f(); if (est.de > est.ate) est.de = est.ate; inDe.value = est.de; redesenhar(); }; ctrl.appendChild(b);
+  const PRESETS = {"No mês": () => d.slice(0, 8) + "01", "No ano": () => d.slice(0, 5) + "01-01", "12 meses": () => menos(1), "24 meses": () => menos(2),
+    "5 anos": () => menos(5), "10 anos": () => menos(10), "Tudo": () => todasDatas[0]};
+  const presets = Object.keys(PRESETS).map((t) => {
+    const b = el("button", {class: "opcao", text: t});
+    b.onclick = () => { bOt.desligar(); est.preset = t; redesenhar(); }; ctrl.appendChild(b); return [b, t];
   });
-  inDe.onchange = () => { if (inDe.value) { bOt.desligar(); est.de = inDe.value; redesenhar(); } };
+  inDe.onchange = () => { if (inDe.value) { bOt.desligar(); est.preset = null; est.de = inDe.value; redesenhar(); } };
   inAte.onchange = () => { if (inAte.value) { est.ate = inAte.value; redesenhar(); } };
   const g1 = el("div", {class: "grafico"});
   s1.append(ctrl, g1);
@@ -777,8 +797,11 @@ function visaoIndices(d) {
     if (est.otimo) {
       const inicios = [...est.sel].map((n) => (serieIndice(n)[0] || {}).data).filter(Boolean);
       est.de = inicios.length ? inicios.sort().pop() : est.de;
-      if (est.de > est.ate) est.de = est.ate;
+    } else if (est.preset && PRESETS[est.preset]) {
+      est.de = PRESETS[est.preset]();
     }
+    if (est.de > est.ate) est.de = est.ate;
+    presets.forEach(([b, t]) => b.setAttribute("aria-pressed", !est.otimo && est.preset === t ? "true" : "false"));
     inDe.value = est.de;
     inDe.disabled = !!est.otimo;
     const nomes = [...nomesIMA, ...nomesIDA].filter((n) => est.sel.has(n));
