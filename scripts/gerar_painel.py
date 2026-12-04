@@ -64,7 +64,7 @@ def futuro(prod: str, n: int) -> dict:
 
 
 COLS_IMA = ["data", "indice", "numero_indice", "var_dia", "var_mes", "var_ano", "var_12m", "var_24m", "duration_du",
-            "yield", "carteira_mercado_mil", "pmr"]
+            "yield", "carteira_mercado_mil", "pmr", "convexidade"]
 COLS_IDA = ["data", "familia", "indice", "numero_indice", "var_dia", "var_mes", "var_ano", "var_12m", "var_24m",
             "duration_du", "peso", "valor_mercado_mi", "fonte"]
 
