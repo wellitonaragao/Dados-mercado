@@ -2,7 +2,10 @@
 
 Fonte: https://www.b3.com.br/pesquisapregao/download?filelist=SPRDAAMMDD.zip (BVBG.187, um registro por contrato).
 Grava dados/b3/ajustes.csv com: data, contrato, vencimento, taxa_ajuste, pu_ajuste, taxa_ajuste_anterior,
-contratos_abertos, negocios, ultimo, minima, maxima, media.
+contratos_abertos, negocios, ultimo, minima, maxima, media, fonte.
+O arquivo SPRD só existe desde 16/11/2021. De 02/01/2015 a 15/11/2021, o histórico (só PU de ajuste, com a taxa
+calculada por (100000/PU)^(252/du) - 1) veio da página de ajustes da B3, capturada no repositório público
+github.com/zanyev/web_screaping_b3; no período em comum, 99,8% dos PUs batem exatamente com o arquivo oficial.
 
 Uso: python scripts/b3_ajustes.py AAAA-MM-DD [AAAA-MM-DD]   (intervalo de datas, em paralelo)
 """
@@ -60,6 +63,7 @@ def ler(d: date) -> pd.DataFrame:
         for tag, nome in CAMPOS.items():
             m = re.search(rf"<{tag}[^>]*>([-\d.]+)</{tag}>", corpo)
             o[nome] = float(m.group(1)) if m else None
+        o["fonte"] = "B3 – preços referenciais (SPRD)"
         linhas.append(o)
     return pd.DataFrame(linhas)
 
