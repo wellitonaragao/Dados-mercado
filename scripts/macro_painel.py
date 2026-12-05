@@ -13,6 +13,7 @@ from comum import DADOS, RAIZ
 
 M = DADOS / "macro"
 CONFIG = RAIZ / "config" / "metas_atuariais.json"
+REFERENCIAS = RAIZ / "config" / "referencias.json"
 
 # Meta de inflação (centro e intervalo de tolerância, em p.p.) definida pelo CMN para cada ano.
 META_INFLACAO = {2000: (6.0, 2.0), 2001: (4.0, 2.0), 2002: (3.5, 2.0), 2003: (4.0, 2.5), 2004: (5.5, 2.5), 2005: (4.5, 2.5),
@@ -245,8 +246,10 @@ def _fator(r, dias):
 
 def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
     """Forwards entre vencimentos consecutivos do DI1 (+0,10 p.p. = Selic) e Selic implícita no fim de cada ano."""
-    di = pd.read_csv(DADOS / "di1" / "resumo_diario.csv", dtype={"data": str})
-    di = di.dropna(subset=["ultimo"]).sort_values(["data", "vencimento"])
+    # taxas de ajuste da B3 (desde 16/11/2021); a taxa de ajuste é a referência oficial de fechamento
+    di = pd.read_csv(DADOS / "b3" / "ajustes.csv", dtype={"data": str})
+    di = di[di.contrato.str.startswith("DI1")].dropna(subset=["taxa_ajuste"]).drop(columns="ultimo").rename(columns={"taxa_ajuste": "ultimo"})
+    di = di.sort_values(["data", "vencimento"])
     fs = {}
     if len(focus_a):
         sel = focus_a[focus_a.indicador == "Selic"].drop_duplicates(["data", "ano"], keep="last")
@@ -268,7 +271,8 @@ def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
         x = x[x.du > 0].sort_values("du").reset_index(drop=True)
         # vencimentos líquidos: o primeiro, os de jan/abr/jul/out e o de fevereiro seguinte a um janeiro, se negociado
         mes = x.vencimento.str[5:7]
-        liquido = (x.index == 0) | (mes.isin(["01", "04", "07", "10"]) & (x.negocios >= 50)) | ((mes == "02") & (x.negocios >= 100))
+        oi = x.contratos_abertos.fillna(0)
+        liquido = (x.index == 0) | (mes.isin(["01", "04", "07", "10"]) & (oi >= 20000)) | ((mes == "02") & (oi >= 5000))
         x = x[liquido].reset_index(drop=True)
         if len(x) < 2:
             continue
@@ -280,7 +284,9 @@ def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
             taxa = x.ultimo.values[0] if i == 0 else fwd[i - 1] * 100
             caminho.append({"data": d, "de": ini, "ate": vencs[i], "cdi": taxa, "selic": taxa + 0.10})
         a0 = int(d[:4])
-        for ano in range(a0, a0 + 5):
+        for ano in range(a0, a0 + 3):
+            if (date(ano, 12, 31) - date.fromisoformat(d)).days > 760:  # só até ~2 anos à frente: depois disso o prêmio de prazo domina
+                continue
             idx = np.where(vencs == f"{ano + 1}-01-01")[0]
             if not len(idx) or idx[0] + 1 >= len(vencs):
                 continue
@@ -296,8 +302,9 @@ def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
             t5l = asof(ft["L"][ano], [d], 30)[0] if ano in ft["L"] else np.nan
             anos.append({"data": d, "ano": ano, "di": impl + 0.10, "focus": fo, "top5_curto": t5c, "top5_longo": t5l, "metodo": metodo})
     cam = pd.DataFrame(caminho)
-    if len(cam):  # só os 3 primeiros anos de cada curva (depois disso os vencimentos são pouco líquidos)
+    if len(cam):  # 3 anos de cada curva, só nas últimas 260 datas (as que a página deixa escolher)
         cam = cam[cam.ate <= (pd.to_datetime(cam.data) + pd.DateOffset(years=3)).dt.strftime("%Y-%m-%d")]
+        cam = cam[cam.data.isin(sorted(cam.data.unique())[-260:])]
     return (tab(cam, ["data", "de", "ate", "cdi", "selic"]) if len(cam) else {"colunas": [], "linhas": []},
             tab(pd.DataFrame(anos), ["data", "ano", "di", "focus", "top5_curto", "top5_longo", "metodo"]) if anos else {"colunas": [], "linhas": []})
 
@@ -313,6 +320,14 @@ def _curva_acum(dus: np.ndarray, taxas: np.ndarray, alvo: np.ndarray) -> np.ndar
     return out
 
 
+def svensson(r, du_: np.ndarray) -> np.ndarray:
+    """Taxa (% a.a., base 252) da curva de Svensson da ANBIMA; lambdas multiplicam o prazo em anos."""
+    t = np.maximum(np.asarray(du_, float), 1) / 252
+    a, b = t * r.lambda1, t * r.lambda2
+    f1 = (1 - np.exp(-a)) / a
+    return (r.beta1 + r.beta2 * f1 + r.beta3 * (f1 - np.exp(-a)) + r.beta4 * ((1 - np.exp(-b)) / b - np.exp(-b))) * 100
+
+
 def inflacao_implicita(s: pd.DataFrame, focus_a: pd.DataFrame) -> tuple[dict, dict]:
     e = pd.read_csv(DADOS / "anbima" / "ettj.csv", dtype={"data": str}).dropna(subset=["real", "nominal"])
     i12 = ler("focus_inflacao_12m.csv")
@@ -326,6 +341,7 @@ def inflacao_implicita(s: pd.DataFrame, focus_a: pd.DataFrame) -> tuple[dict, di
         for ano, g in ip.groupby(ip.ano.astype(int)):
             g = g.sort_values("data")
             fi[ano] = pd.Series(g.mediana.values, index=g.data.values)
+    par = pd.read_csv(DADOS / "anbima" / "ettj_parametros.csv", dtype={"data": str}) if (DADOS / "anbima" / "ettj_parametros.csv").exists() else pd.DataFrame()
     l12, lanos = [], []
     for d, g in e.groupby("data"):
         g = g.sort_values("dias_uteis")
@@ -338,8 +354,14 @@ def inflacao_implicita(s: pd.DataFrame, focus_a: pd.DataFrame) -> tuple[dict, di
         for ano in range(a0 + 1, a0 + 6):
             a, b = du(d, primeiro_du(ano)), du(d, primeiro_du(ano + 1))
             alvo = np.array([a, b], float)
-            ln = _curva_acum(dus, g.nominal.values, alvo)
-            lr = _curva_acum(dus, g.real.values, alvo)
+            pp = par[par.data == d] if len(par) else par
+            if len(pp) == 2:  # curva de Svensson da própria ANBIMA: taxas a termo suaves e iguais às do modelo oficial
+                rp, ri = pp[pp.curva == "pre"].iloc[0], pp[pp.curva == "ipca"].iloc[0]
+                ln = np.log(1 + svensson(rp, alvo) / 100) * alvo / 252
+                lr = np.log(1 + svensson(ri, alvo) / 100) * alvo / 252
+            else:
+                ln = _curva_acum(dus, g.nominal.values, alvo)
+                lr = _curva_acum(dus, g.real.values, alvo)
             n = math.exp((ln[1] - ln[0]) * 252 / (b - a)) - 1
             r = math.exp((lr[1] - lr[0]) * 252 / (b - a)) - 1
             lanos.append({"data": d, "ano": ano, "implicita": ((1 + n) / (1 + r) - 1) * 100, "nominal": n * 100, "real": r * 100,
@@ -428,6 +450,24 @@ def focus_mensal_tab() -> dict:
     return tab(m.sort_values(["data", "indicador", "mes"]), ["data", "indicador", "mes", "mediana"])
 
 
+def diferencial_real() -> dict:
+    """NTN-B de prazo mais próximo de 10 anos (taxa indicativa) menos o TIPS de 10 anos (FRED)."""
+    t = pd.read_csv(DADOS / "anbima" / "titulos_publicos.csv", usecols=["data", "titulo", "vencimento", "tx_indicativa"], dtype={"data": str})
+    t = t[(t.titulo == "NTN-B")].dropna(subset=["tx_indicativa"]).copy()
+    t["anos"] = (pd.to_datetime(t.vencimento) - pd.to_datetime(t.data)).dt.days / 365.25
+    t["dist"] = (t.anos - 10).abs()
+    t = t.sort_values(["data", "dist"]).drop_duplicates("data")
+    e = ler("externo_fred.csv")
+    tips = e[e.codigo == "DFII10"].sort_values("data") if len(e) else pd.DataFrame()
+    if tips.empty:
+        return {"colunas": [], "linhas": []}
+    ts = pd.Series(tips.valor.values, index=tips.data.values)
+    t["tips"] = asof(ts, t.data.values, 7)
+    t["dif"] = t.tx_indicativa - t.tips
+    t = semanal_antes(t.dropna(subset=["dif"]))
+    return tab(t.sort_values("data"), ["data", "vencimento", "tx_indicativa", "tips", "dif"])
+
+
 def montar() -> dict:
     s = ler("bcb_sgs.csv")
     if s.empty:
@@ -438,6 +478,8 @@ def montar() -> dict:
     # séries mensais derivadas (acumulado em 12 meses)
     derivadas = {}
     for cod, nome in [(7478, "IPCA-15 12 meses (%)"), (188, "INPC 12 meses (%)"), (189, "IGP-M 12 meses (%)"),
+                      (10844, "IPCA serviços 12 meses (%)"), (11428, "IPCA livres 12 meses (%)"), (4449, "IPCA monitorados 12 meses (%)"),
+                      (4447, "IPCA comercializáveis 12 meses (%)"), (4448, "IPCA não comercializáveis 12 meses (%)"),
                       *[(n, None) for n in NUCLEOS], (24364, "IBC-Br var. 12 meses (%)")]:
         x = serie(s, cod)
         if x.empty:
@@ -453,6 +495,20 @@ def montar() -> dict:
     jx = ((1 + cdi12 / 100) / (1 + ipc12.reindex(cdi12.index) / 100) - 1) * 100
     jx = jx.dropna()
     derivadas["juro_real_expost"] = {"n": "Juro real ex-post (CDI 12 meses ÷ IPCA 12 meses)", "d": list(jx.index), "v": [limpo(v) for v in jx.values]}
+    # crédito: variação do saldo em 12 meses
+    cr = serie(s, 20539)
+    if len(cr):
+        v = ((cr / cr.shift(12) - 1) * 100).dropna()
+        derivadas["credito_12m"] = {"n": "Saldo de crédito – variação em 12 meses (%)", "d": list(v.index), "v": [limpo(x) for x in v.values]}
+    # credibilidade: Focus IPCA para o ano seguinte e para 2 anos à frente, semana a semana
+    if len(focus_a):
+        ip = focus_a[focus_a.indicador == "IPCA"].drop_duplicates(["data", "ano"], keep="last").copy()
+        ip["k"] = ip.ano.astype(int) - ip.data.str[:4].astype(int)
+        ip["sem"] = pd.to_datetime(ip.data).dt.to_period("W-FRI")
+        for k, nome in [(1, "Focus IPCA – ano seguinte"), (2, "Focus IPCA – 2 anos à frente")]:
+            g = ip[ip.k == k].sort_values("data")
+            g = g[g.data == g.groupby("sem").data.transform("max")]
+            derivadas[f"focus_ipca_a{k}"] = {"n": nome, "d": g.data.tolist(), "v": [limpo(x) for x in g.mediana]}
     pib = ler("pib_ibge.csv")
     copom, focus_reun = copom_tabelas(s)
     cam, sel_anos = selic_implicita(focus_a)
@@ -473,6 +529,8 @@ def montar() -> dict:
         "infl_anos": ianos,
         "juro_real": juro_real(s),
         "meta_atuarial": meta_atuarial(s),
+        "diferencial_real": diferencial_real(),
+        "referencias": json.loads(REFERENCIAS.read_text(encoding="utf-8")) if REFERENCIAS.exists() else {},
     }
 
 

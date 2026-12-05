@@ -1073,7 +1073,7 @@ function visaoMacro(d) {
 
   // ---------------- 1. Selic: Copom, Focus e curva DI
   const s1 = secao("Selic: Copom, Focus e curva de juros",
-    `Selic meta até a data escolhida; à frente, a Selic implícita na curva de DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões futuras são estimadas pelo calendário do ano anterior.`);
+    `Selic meta até a data escolhida; à frente, a Selic implícita nas taxas de ajuste do DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões futuras são estimadas pelo calendário do ano anterior.`);
   explica(s1, "a linha azul é a Selic definida pelo Copom até a data escolhida (linha vertical). Dali para a frente, a linha petróleo é a Selic que o mercado de juros futuros está \"cobrando\" mês a mês, e a verde tracejada é o que os economistas do Focus esperam. Curva DI acima do Focus = o mercado precifica juros mais altos que os economistas (cautela com inflação ou fiscal, ou prêmio de risco).",
     "a Selic define o rendimento do CDI e mexe no preço dos prefixados e das NTN-B. A diferença entre mercado e Focus indica se ainda há espaço para ganho (ou perda) ao alongar prazos.");
   const gS = areaGrafico(s1);
@@ -1110,9 +1110,9 @@ function visaoMacro(d) {
     tabela(s1, ["Ano", "Focus – mediana", "Top 5 curto prazo", "Top 5 longo prazo", "Curva DI (implícita)", "DI − Focus (bps)"],
       selAnos.map((r) => [String(r.ano), r.focus != null ? f2(r.focus) : "–", r.top5_curto != null ? f2(r.top5_curto) : "–", r.top5_longo != null ? f2(r.top5_longo) : "–",
         f2(r.di) + (r.metodo === "jan-fev" ? "" : "*"), fmtBps(bps(r.di, r.focus))]));
-    s1.appendChild(el("p", {class: "sub nota", text: "Curva DI: taxa a termo entre o DI1 de janeiro e o de fevereiro do ano seguinte, + 0,10 p.p. (*) Quando não há DI1 de fevereiro líquido, média das taxas a termo antes e depois de janeiro (out → jan e jan → abr). Nos prazos longos a curva embute prêmio de risco, então a diferença para o Focus não é só expectativa."}));
+    s1.appendChild(el("p", {class: "sub nota", text: "Curva DI: taxa a termo entre o DI1 de janeiro e o de fevereiro do ano seguinte, + 0,10 p.p. (*) Quando não há DI1 de fevereiro líquido, média das taxas a termo antes e depois de janeiro (out → jan e jan → abr). Só aparecem anos até cerca de 2 anos à frente: em prazos maiores a curva embute prêmio de risco e a diferença para o Focus deixa de ser só expectativa."}));
   }
-  const s1b = secao("Selic no fim do ano – curva DI × Focus ao longo do tempo", "Evolução diária da Selic implícita na curva DI e da mediana do Focus para o fim do ano escolhido. A curva DI começa em 06/11/2026, início da coleta da B3.");
+  const s1b = secao("Selic no fim do ano – curva DI × Focus ao longo do tempo", "Evolução diária da Selic implícita nas taxas de ajuste do DI1 (B3, desde 16/11/2021) e da mediana do Focus para o fim do ano escolhido.");
   explica(s1b, "compare, dia a dia, a Selic de fim de ano que a curva DI precifica (linha cheia) com a esperada pelo Focus. Se a distância diminui, mercado e economistas estão convergindo.");
   const anosOp = Array.from(new Set(MACRO.selicAnos.map((r) => r.ano))).sort().filter((a) => a >= ano && a <= ano + 3);
   if (anosOp.length) {
@@ -1172,19 +1172,24 @@ function visaoMacro(d) {
 
   // ---------------- 3. Inflação
   const s3 = secao("Inflação", "Variação acumulada em 12 meses (%), com a meta de inflação (centro e intervalo de tolerância).");
-  explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); fora dela, o Banco Central descumpre a meta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Marque as medidas que quiser comparar; \"Focus 12 meses à frente\" é a inflação que o mercado espera para os 12 meses seguintes.",
+  explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); fora dela, o Banco Central descumpre a meta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais \"teimosa\" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em \"Credibilidade\", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.",
     "as metas atuariais dos planos são IPCA + taxa. Inflação alta aumenta a meta a bater e o passivo dos planos BD; é também o que o Copom olha para decidir a Selic.");
   const metaCentro = () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return {data: o.data, v: m ? m.c : null}; });
   const MEDIDAS = [["ipca", "IPCA", () => serieSG("13522")], ["ipca15", "IPCA-15", () => serieSG("7478_12m")], ["inpc", "INPC", () => serieSG("188_12m")],
     ["igpm", "IGP-M", () => serieSG("189_12m")], ["nucleos", "Média dos núcleos", () => serieSG("nucleos_media_12m")], ["ex0", "Núcleo EX0", () => serieSG("11427_12m")],
     ["ex3", "Núcleo EX3", () => serieSG("27839_12m")], ["ms", "Núcleo MS", () => serieSG("4466_12m")], ["dp", "Núcleo DP", () => serieSG("16122_12m")],
-    ["focus12", "Focus 12 meses à frente", () => MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))]];
+    ["servicos", "Serviços", () => serieSG("10844_12m")], ["livres", "Preços livres", () => serieSG("11428_12m")],
+    ["monitorados", "Monitorados", () => serieSG("4449_12m")], ["comerc", "Comercializáveis", () => serieSG("4447_12m")],
+    ["naocomerc", "Não comercializáveis", () => serieSG("4448_12m")],
+    ["focus12", "Focus 12 meses à frente", () => MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))],
+    ["focusA1", "Focus – ano seguinte", () => serieSG("focus_ipca_a1")], ["focusA2", "Focus – 2 anos à frente", () => serieSG("focus_ipca_a2")]];
   const EI = EM.infl;
   if (!EI.sel) EI.sel = new Set(["ipca", "nucleos", "focus12"]);
   let g3 = null;
   seletorVertices(s3, MEDIDAS.map(([id, rot]) => ({id, rotulo: rot})), EI, [
     ["Padrão", () => new Set(["ipca", "nucleos", "focus12"])], ["Índices cheios", () => new Set(["ipca", "ipca15", "inpc", "igpm"])],
-    ["Núcleos", () => new Set(["ipca", "nucleos", "ex0", "ex3", "ms", "dp"])], ["Limpar", () => new Set()]], () => g3 && g3.redesenhar());
+    ["Núcleos", () => new Set(["ipca", "nucleos", "ex0", "ex3", "ms", "dp"])], ["Grupos", () => new Set(["ipca", "servicos", "livres", "monitorados"])],
+    ["Credibilidade", () => new Set(["ipca", "focus12", "focusA1", "focusA2"])], ["Limpar", () => new Set()]], () => g3 && g3.redesenhar());
   g3 = blocoSeries(s3, EI, [["sel", "Selecionadas", () => {
     const ids = MEDIDAS.filter(([id]) => EI.sel.has(id));
     return [...ids.map(([, rot, f], i) => ({nome: rot, ...estilo(i), rows: f()})), {nome: "Meta (centro)", cor: CINZA, tracejada: true, largura: 1.5, referencia: true, rows: metaCentro()}];
@@ -1205,7 +1210,8 @@ function visaoMacro(d) {
     const lin = (rot, cod, ind) => { const m = new Map(serieSG(cod).map((o) => [o.data, o.v]));
       const pj = new Map(proj.filter((r) => r.indicador === ind).map((r) => [r.mes, r.mediana]));
       return {rot, proj: new Set(todos.filter((x) => !m.has(x) && pj.has(x))), v: Object.fromEntries(todos.map((x) => [x, m.has(x) ? m.get(x) : (pj.has(x) ? pj.get(x) : null)]))}; };
-    mapaCalor(s3b, [lin("IPCA", "433", "IPCA"), lin("IPCA-15", "7478"), lin("INPC", "188"), lin("IGP-M", "189", "IGP-M"), lin("Núcleo EX0", "11427"), lin("Núcleo EX3", "27839"),
+    mapaCalor(s3b, [lin("IPCA", "433", "IPCA"), lin("IPCA – serviços", "10844"), lin("IPCA – livres", "11428"), lin("IPCA – monitorados", "4449"),
+      lin("IPCA-15", "7478"), lin("INPC", "188"), lin("IGP-M", "189", "IGP-M"), lin("Núcleo EX0", "11427"), lin("Núcleo EX3", "27839"),
       lin("Núcleo MS", "4466"), lin("Núcleo DP", "16122")], todos,
       {fmt: (v) => L.format("+.2f")(v), fCab: mesAno, fTit: mesAno, proj: new Set(mesesProj),
        legenda: `Vermelho: inflação mais alta; verde: mais baixa ou deflação. * Projeção: mediana do Focus mensal de ${dFM ? fd(dFM) : "–"}.`});
@@ -1226,17 +1232,19 @@ function visaoMacro(d) {
     s4.appendChild(el("h3", {class: "resumo-tit", text: `Inflação de cada ano – ETTJ de ${fd(dIA.data)} × Focus`}));
     tabela(s4, ["Ano", "Focus IPCA", "Implícita na ETTJ", "Implícita − Focus (p.p.)", "Pré a termo", "Real a termo"],
       ia.map((r) => [String(r.ano), r.focus != null ? f2(r.focus) : "–", f2(r.implicita), r.focus != null ? fPP(r.implicita - r.focus) : "–", f2(r.nominal), f2(r.real)]));
-    s4.appendChild(el("p", {class: "sub nota", text: "Taxas a termo entre o primeiro dia útil de cada ano e o do ano seguinte, com interpolação flat-forward entre os vértices da ETTJ."}));
+    s4.appendChild(el("p", {class: "sub nota", text: "Taxas a termo entre o primeiro dia útil de cada ano e o do ano seguinte, calculadas com a curva de Svensson da própria ANBIMA (os mesmos parâmetros que geram a ETTJ). O desenho irregular entre os anos (ex.: juro real a termo mais alto em 2028) vem da curva de mercado, não do cálculo."}));
   }
 
   // ---------------- 5. Juro real
   const s5 = secao("Juro real – ex-ante e ex-post", "Ex-ante: (1 + Selic meta) ÷ (1 + Focus IPCA 12 meses à frente) − 1. Ex-post (pontilhado): CDI acumulado em 12 meses ÷ IPCA acumulado em 12 meses. Pontos: taxa real de 1 ano da ETTJ (desde 26/11/2026).");
-  explica(s5, "o ex-ante mostra quanto a Selic de hoje paga acima da inflação que o mercado espera: acima de 5% a 6% é considerado juro bem restritivo (freia a economia). O ex-post (pontilhado) é o que o CDI de fato rendeu acima do IPCA nos últimos 12 meses.",
+  explica(s5, "o ex-ante mostra quanto a Selic de hoje paga acima da inflação que o mercado espera: acima da linha cinza (juro neutro, que nem acelera nem freia a economia) a política monetária está restritiva. O ex-post (pontilhado) é o que o CDI de fato rendeu acima do IPCA nos últimos 12 meses.",
     "juro real alto deixa mais fácil bater uma meta atuarial de IPCA + 5% com renda fixa de baixo risco; quando ele cai, os planos precisam de mais risco (prazo, crédito, bolsa) para chegar lá.");
   blocoSeries(s5, EM.real, [["real", "Juro real", () => [
     {nome: "Ex-ante (Selic ÷ Focus 12 meses)", cor: COR[0], rows: MACRO.juroReal.map((r) => ({data: r.data, v: r.real}))},
     {nome: "Ex-post (CDI 12 meses ÷ IPCA 12 meses)", cor: COR[2], pontilhada: true, largura: 2.5, rows: serieSG("juro_real_expost")},
-    {nome: "Taxa real 1 ano (ETTJ)", cor: COR[1], pontos: true, soPontos: true, rows: MACRO.infl12.map((r) => ({data: r.data, v: r.real}))}]]],
+    {nome: "Taxa real 1 ano (ETTJ)", cor: COR[1], pontos: true, soPontos: true, rows: MACRO.infl12.map((r) => ({data: r.data, v: r.real}))},
+    ...((MC.referencias || {}).juro_neutro_real != null ? [{nome: `Juro neutro de referência (${f1(MC.referencias.juro_neutro_real)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true,
+      rows: MACRO.juroReal.map((r) => ({data: r.data, v: MC.referencias.juro_neutro_real}))}] : [])]]],
     d, {preset: "10 anos", fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Juro real ex-ante e ex-post"});
 
   // ---------------- 6. Meta atuarial × benchmarks
@@ -1244,12 +1252,14 @@ function visaoMacro(d) {
 
   // ---------------- 7. Atividade e fiscal
   const s7 = secao("Atividade e contas públicas", "IBC-Br: variação da média de 12 meses sobre os 12 meses anteriores. PIB: taxa acumulada em 4 trimestres (IBGE). Dívida e resultado primário em % do PIB (Banco Central); resultado primário acumulado em 12 meses, positivo = superávit.");
-  explica(s7, "o IBC-Br é uma prévia mensal do PIB feita pelo Banco Central; acima de zero, a economia está crescendo. Em \"Dívida\", quanto o governo deve em relação ao PIB; em \"Resultado primário\", se o governo arrecada mais do que gasta sem contar os juros (positivo = superávit).",
+  explica(s7, "o IBC-Br é uma prévia mensal do PIB feita pelo Banco Central; acima de zero, a economia está crescendo. Em \"Dívida\", quanto o governo deve em relação ao PIB; em \"Resultado primário\", se o governo arrecada mais do que gasta sem contar os juros (positivo = superávit). \"Desemprego\" e \"Crédito\" mostram o ritmo do mercado de trabalho e dos empréstimos: desemprego baixo e crédito crescendo rápido pressionam a inflação.",
     "economia aquecida pressiona a inflação e a Selic. Dívida crescente e déficit aumentam o prêmio de risco pedido nas NTN-B longas, que pesam muito nas carteiras dos planos BD.");
   blocoSeries(s7, EM.ativ, [
     ["ativ", "Atividade", () => [{nome: "IBC-Br – 12 meses", rows: serieSG("24364_12m")}, {nome: "PIB – 4 trimestres", pontos: true, rows: MACRO.pib.map((r) => ({data: r.data, v: r.pib_4tri}))}]],
     ["divida", "Dívida", () => [{nome: "Dívida bruta do governo geral", rows: serieSG("13762")}, {nome: "Dívida líquida do setor público", rows: serieSG("4513")}]],
     ["primario", "Resultado primário", () => [{nome: "Resultado primário 12 meses", rows: serieSG("5793", (v) => -v)}]],
+    ["trabalho", "Desemprego", () => [{nome: "Taxa de desocupação (PNAD Contínua)", rows: serieSG("24369")}]],
+    ["credito", "Crédito", () => [{nome: "Saldo de crédito – variação em 12 meses", rows: serieSG("credito_12m")}, {nome: "Inadimplência (crédito total)", rows: serieSG("21082")}]],
   ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Atividade e contas públicas"});
 
   // ---------------- 8. Câmbio e reservas
@@ -1267,7 +1277,7 @@ function visaoMacro(d) {
   const degrausEX = (cod) => { const r = serieEX(cod), out = [];
     r.forEach((o, i) => { out.push(o); if (i + 1 < r.length) out.push({data: menosDias(r[i + 1].data, 1), v: o.v}); }); return out; };
   const s8b = secao("Cenário externo", "Juros americanos, Fed Funds, dólar global, VIX e petróleo Brent. Fonte: FRED (Fed de St. Louis), com dados do Tesouro americano, do Fed, da Cboe e da EIA. O Brent é publicado com cerca de uma semana de atraso.");
-  explica(s8b, "o Treasury de 10 anos é o juro de referência do mundo; o Fed Funds é a \"Selic\" dos EUA (as linhas cinza tracejadas são os limites da meta do Fed). O dólar global é um índice do dólar contra as principais moedas (substitui o DXY, que não tem fonte pública gratuita). O VIX mede o medo no mercado americano: acima de 30 é estresse. O Brent é a referência do petróleo.",
+  explica(s8b, "o Treasury de 10 anos é o juro de referência do mundo; o Fed Funds é a \"Selic\" dos EUA (as linhas cinza tracejadas são os limites da meta do Fed). O dólar global é um índice do dólar contra as principais moedas (substitui o DXY, que não tem fonte pública gratuita). O VIX mede o medo no mercado americano: acima de 30 é estresse. O Brent é a referência do petróleo. O diferencial real compara a NTN-B de cerca de 10 anos com o título americano indexado à inflação (TIPS) do mesmo prazo: é o prêmio que o investidor ganha para ficar no Brasil.",
     "juros americanos subindo, dólar forte e VIX alto costumam tirar dinheiro de emergentes como o Brasil, o que pressiona o câmbio e as NTN-B longas. O petróleo mexe na inflação via combustíveis.");
   blocoSeries(s8b, EM.externo || (EM.externo = {}), [
     ["juros", "Juros dos EUA", () => [{nome: "Treasury 10 anos", cor: COR[0], rows: serieEX("DGS10")}, {nome: "Treasury 2 anos", cor: COR[2], rows: serieEX("DGS2")},
@@ -1276,6 +1286,10 @@ function visaoMacro(d) {
       {nome: "Meta do Fed – limite inferior", cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: degrausEX("DFEDTARL")}]],
     ["diferencial", "Diferencial Brasil – EUA", () => [{nome: "Selic meta − Fed Funds efetiva (p.p.)", cor: COR[0], rows: (() => { const sel = serieSG("432");
       return serieEX("DFF").map((o) => { const x = ateData(sel, o.data); return {data: o.data, v: x ? x.v - o.v : null}; }); })()}]],
+    ["difreal", "Diferencial real Brasil – EUA", () => { const dr = tabObj(MC.diferencial_real);
+      return [{nome: "NTN-B ~10 anos − TIPS 10 anos (p.p.)", cor: COR[0], rows: dr.map((r) => ({data: r.data, v: r.dif}))},
+        {nome: "NTN-B ~10 anos (taxa ANBIMA)", cor: COR[2], rows: dr.map((r) => ({data: r.data, v: r.tx_indicativa}))},
+        {nome: "TIPS 10 anos", cor: COR[1], rows: dr.map((r) => ({data: r.data, v: r.tips}))}]; }],
     ["dolar", "Dólar global", () => [{nome: "Dólar global – índice amplo do Fed", cor: COR[0], rows: serieEX("DTWEXBGS")}]],
     ["vix", "VIX", () => [{nome: "VIX", cor: COR[0], rows: serieEX("VIXCLS")}, {nome: "Nível de estresse (30)", cor: CINZA, tracejada: true, referencia: true, rows: serieEX("VIXCLS").map((o) => ({data: o.data, v: 30}))}]],
     ["brent", "Brent", () => [{nome: "Brent (US$/barril)", cor: COR[0], rows: serieEX("DCOILBRENTEU")}]],
