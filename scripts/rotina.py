@@ -18,10 +18,11 @@ import anbima
 import b3_futuros
 import indices_anbima
 import macro
+import b3_ajustes
 from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia
 
 COLETORES = {**anbima.COLETORES, **indices_anbima.COLETORES}
-BASES = ["di1", "dap", *COLETORES, "macro"]
+BASES = ["di1", "dap", "ajustes_b3", *COLETORES, "macro"]
 ARQUIVO_ANBIMA = {nome: DADOS / "anbima" / f"{nome}.csv" for nome in COLETORES}
 
 
@@ -33,6 +34,8 @@ def agora_brasilia() -> tuple[int, int]:
 def ja_tem(base: str, d: date) -> bool:
     if base in ("di1", "dap"):
         return b3_futuros.ja_coletado(base.upper(), d)
+    if base == "ajustes_b3":
+        return d.isoformat() in datas_no_csv(b3_ajustes.ARQUIVO)
     if base in indices_anbima.ARQUIVOS_DIA:
         return (DADOS / "anbima" / indices_anbima.ARQUIVOS_DIA[base] / str(d.year) / f"{d.isoformat()}.csv.gz").exists()
     return d.isoformat() in datas_no_csv(ARQUIVO_ANBIMA[base])
@@ -41,6 +44,8 @@ def ja_tem(base: str, d: date) -> bool:
 def coletar(base: str, d: date) -> bool:
     if base in ("di1", "dap"):
         return b3_futuros.coletar(base.upper(), d)
+    if base == "ajustes_b3":
+        return b3_ajustes.ajustes(d)
     return COLETORES[base](d)
 
 
@@ -69,7 +74,7 @@ def main(args: list[str]) -> int:
         for d in datas:
             if so_faltantes and ja_tem(base, d):
                 continue
-            if base in ("di1", "dap") and d == hoje_brasilia() and agora_brasilia() < (18, 30):
+            if base in ("di1", "dap", "ajustes_b3") and d == hoje_brasilia() and agora_brasilia() < (18, 30):
                 print(f"  {d}: pregão ainda aberto, fica para a próxima execução")
                 continue
             try:
