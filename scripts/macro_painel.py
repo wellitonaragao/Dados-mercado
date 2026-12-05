@@ -271,8 +271,8 @@ def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
         x = x[x.du > 0].sort_values("du").reset_index(drop=True)
         # vencimentos líquidos: o primeiro, os de jan/abr/jul/out e o de fevereiro seguinte a um janeiro, se negociado
         mes = x.vencimento.str[5:7]
-        oi = x.contratos_abertos.fillna(0)
-        liquido = (x.index == 0) | (mes.isin(["01", "04", "07", "10"]) & (oi >= 20000)) | ((mes == "02") & (oi >= 5000))
+        oi = x.contratos_abertos  # sem contratos em aberto (histórico antes de 11/2021): aceita jan/abr/jul/out
+        liquido = (x.index == 0) | (mes.isin(["01", "04", "07", "10"]) & (oi.isna() | (oi >= 20000))) | ((mes == "02") & (oi >= 5000))
         x = x[liquido].reset_index(drop=True)
         if len(x) < 2:
             continue

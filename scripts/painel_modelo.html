@@ -1119,7 +1119,7 @@ function visaoMacro(d) {
         f2(r.di) + (r.metodo === "jan-fev" ? "" : "*"), fmtBps(bps(r.di, r.focus))]));
     s1.appendChild(el("p", {class: "sub nota", text: "Curva DI: taxa a termo entre o DI1 de janeiro e o de fevereiro do ano seguinte, + 0,10 p.p. (*) Quando não há DI1 de fevereiro líquido, média das taxas a termo antes e depois de janeiro (out → jan e jan → abr). Só aparecem anos até cerca de 2 anos à frente: em prazos maiores a curva embute prêmio de risco e a diferença para o Focus deixa de ser só expectativa."}));
   }
-  const s1b = secao("Selic no fim do ano – curva DI × Focus ao longo do tempo", "Evolução diária da Selic implícita nas taxas de ajuste do DI1 (B3, desde 16/11/2021) e da mediana do Focus para o fim do ano escolhido.");
+  const s1b = secao("Selic no fim do ano – curva DI × Focus ao longo do tempo", "Evolução diária da Selic implícita nas taxas de ajuste do DI1 (B3, desde 2015) e da mediana do Focus para o fim do ano escolhido.");
   explica(s1b, "compare, dia a dia, a Selic de fim de ano que a curva DI precifica (linha cheia) com a esperada pelo Focus. Se a distância diminui, mercado e economistas estão convergindo.");
   const anosOp = Array.from(new Set(MACRO.selicAnos.map((r) => r.ano))).sort().filter((a) => a >= ano && a <= ano + 3);
   if (anosOp.length) {

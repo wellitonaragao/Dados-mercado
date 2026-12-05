@@ -21,7 +21,7 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Decisões do Copom | Banco Central | 2000 | tabela de decisões |
 | PIB (acumulado em 4 trimestres) | IBGE (SIDRA 5932) | 1996 | atividade |
 | Leilões de títulos públicos | Tesouro Nacional | 2000 | leilões de NTN-B com a taxa ANBIMA do dia |
-| Taxas de ajuste do DI1 e DAP, contratos em aberto | B3 (preços de referência, arquivo SPRD) | 16/11/2021 | Selic implícita na curva DI × Focus |
+| Taxas de ajuste do DI1 e DAP, contratos em aberto | B3 (preços de referência, arquivo SPRD, desde 16/11/2021); antes, página de ajustes da B3 capturada em github.com/zanyev/web_screaping_b3 (só PU, 99,8% idêntico ao oficial no período comum) | 02/01/2015 | Selic implícita na curva DI × Focus |
 | IPCA serviços, livres, monitorados, comercializáveis; desemprego (PNAD); crédito e inadimplência | Banco Central (SGS) | 2000 | inflação por grupo, mercado de trabalho e crédito |
 | Focus mensal (IPCA e IGP-M) | Banco Central (API Olinda) | 2020 | projeção nas colunas com * da inflação mensal |
 | Cenário externo: Treasury 2 e 10 anos, TIPS 10 anos, Fed Funds e meta do Fed, dólar global (índice amplo do Fed), VIX, Brent | FRED (Fed de St. Louis) | 2000 | aba Macro: cenário externo e diferencial Brasil – EUA |
