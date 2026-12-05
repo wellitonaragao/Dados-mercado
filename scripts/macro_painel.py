@@ -450,6 +450,49 @@ def focus_mensal_tab() -> dict:
     return tab(m.sort_values(["data", "indicador", "mes"]), ["data", "indicador", "mes", "mediana"])
 
 
+def filtro_hp(y: np.ndarray, lam: float = 129600.0) -> np.ndarray:
+    """Tendência pelo filtro Hodrick-Prescott (lambda mensal padrão)."""
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    n = len(y)
+    d = sparse.diags([np.ones(n - 2), -2 * np.ones(n - 2), np.ones(n - 2)], [0, 1, 2], shape=(n - 2, n))
+    return spsolve((sparse.eye(n) + lam * d.T @ d).tocsc(), y)
+
+
+def regra_taylor(s: pd.DataFrame) -> dict:
+    """Selic pela regra de Taylor: juro neutro real + inflação esperada + 0,5 x (inflação esperada - meta) + 0,5 x hiato.
+    Inflação esperada = Focus IPCA 12 meses à frente; meta = centro do ano; hiato = desvio do IBC-Br da tendência (filtro HP)."""
+    ref = json.loads(REFERENCIAS.read_text(encoding="utf-8")) if REFERENCIAS.exists() else {}
+    rn = float(ref.get("juro_neutro_real", 5.0))
+    a_inf, a_hiato = float(ref.get("taylor_peso_inflacao", 0.5)), float(ref.get("taylor_peso_hiato", 0.5))
+    ibc = serie(s, 24364)
+    if ibc.empty:
+        return {"colunas": [], "linhas": []}
+    lg = np.log(ibc.values.astype(float))
+    hiato = pd.Series((lg - filtro_hp(lg)) * 100, index=ibc.index)
+    i12 = ler("focus_inflacao_12m.csv")
+    i12 = i12[i12.indicador == "IPCA"].drop_duplicates("data", keep="last").sort_values("data")
+    i12["mes"] = i12.data.str[:7] + "-01"
+    fm = i12.groupby("mes").mediana.last()
+    selic = serie(s, 432)
+    meses = [m for m in fm.index if m >= "2004-01-01"]
+    linhas = []
+    for m in meses:
+        pe = fm[m]
+        meta = META_INFLACAO.get(int(m[:4]), (np.nan, 0))[0]
+        h = hiato.get(m, np.nan)
+        if np.isnan(h):  # IBC-Br sai com 2 meses de atraso: usa o último hiato conhecido
+            h = asof(hiato, [m], 100)[0]
+        base = ((1 + rn / 100) * (1 + pe / 100) - 1) * 100 + a_inf * (pe - meta)
+        fim_mes = (pd.Timestamp(m) + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")
+        linhas.append({"data": m, "selic": asof(selic, [fim_mes])[0], "taylor": base + a_hiato * h if not np.isnan(h) else np.nan,
+                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta})
+    df = pd.DataFrame(linhas)
+    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta"])
+    out["parametros"] = {"juro_neutro_real": rn, "peso_inflacao": a_inf, "peso_hiato": a_hiato}
+    return out
+
+
 def diferencial_real() -> dict:
     """NTN-B de prazo mais próximo de 10 anos (taxa indicativa) menos o TIPS de 10 anos (FRED)."""
     t = pd.read_csv(DADOS / "anbima" / "titulos_publicos.csv", usecols=["data", "titulo", "vencimento", "tx_indicativa"], dtype={"data": str})
@@ -530,6 +573,7 @@ def montar() -> dict:
         "juro_real": juro_real(s),
         "meta_atuarial": meta_atuarial(s),
         "diferencial_real": diferencial_real(),
+        "taylor": regra_taylor(s),
         "referencias": json.loads(REFERENCIAS.read_text(encoding="utf-8")) if REFERENCIAS.exists() else {},
     }
 
