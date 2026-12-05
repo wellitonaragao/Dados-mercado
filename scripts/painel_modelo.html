@@ -36,6 +36,7 @@ button:hover,select:hover{border-color:var(--azul-600)}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
 .cartao{border:1px solid var(--cinza-200);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
 .cartao .spark{flex:none}
+.leitura{background:#EAFCF1;border-left:3px solid #006940;padding:8px 12px;margin:4px 0 12px;font-size:13.5px;line-height:1.45;color:#242F3A;border-radius:0 6px 6px 0}.leitura b{color:#006940}
 .explica{background:var(--cinza-50,#F0F8FF);border-left:3px solid #3291A4;padding:8px 12px;margin:4px 0 12px;font-size:13.5px;line-height:1.45;color:#242F3A;border-radius:0 6px 6px 0}.explica b{color:#00345B}
 table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:1.5px dashed #586D81;outline-offset:-3px;font-style:italic}
 .lado-a-lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:18px}.lado-a-lado>.bloco{min-width:0;margin-top:0;margin-bottom:0}
@@ -1000,6 +1001,9 @@ function explica(s, comoLer, porQue) {
   s.appendChild(el("div", {class: "explica"}, el("b", {text: "Como ler: "}), comoLer, porQue ? el("br") : null, porQue ? el("b", {text: "Por que importa: "}) : null, porQue || null));
 }
 
+// Caixa "Leitura da data": frase montada com os números da data escolhida (muda sozinha a cada dia).
+function leitura(s, texto) { if (texto) s.appendChild(el("div", {class: "leitura"}, el("b", {text: "Leitura da data: "}), texto)); }
+
 // Gráfico de séries no tempo com opções ("Mostrar") e barra de período (atalhos, De/até e Período ótimo).
 function blocoSeries(s, est, opcoes, d, cfg) {
   if (!est.op || !opcoes.some((o) => o[0] === est.op)) est.op = opcoes[0][0];
@@ -1076,6 +1080,9 @@ function visaoMacro(d) {
     `Selic meta até a data escolhida; à frente, a Selic implícita nas taxas de ajuste do DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões futuras são estimadas pelo calendário do ano anterior.`);
   explica(s1, "a linha azul é a Selic definida pelo Copom até a data escolhida (linha vertical). Dali para a frente, a linha petróleo é a Selic que o mercado de juros futuros está \"cobrando\" mês a mês, e a verde tracejada é o que os economistas do Focus esperam. Curva DI acima do Focus = o mercado precifica juros mais altos que os economistas (cautela com inflação ou fiscal, ou prêmio de risco).",
     "a Selic define o rendimento do CDI e mexe no preço dos prefixados e das NTN-B. A diferença entre mercado e Focus indica se ainda há espaço para ganho (ou perda) ao alongar prazos.");
+  { const r1 = selAnos.find((r) => r.ano === ano + 1), sU2 = ult(selic);
+    if (r1 && r1.focus != null && sU2) { const dif = (r1.di - r1.focus) * 100;
+      leitura(s1, `Selic em ${f2(sU2.v)}%. Para o fim de ${ano + 1}, a curva DI precifica ${f2(r1.di)}% e o Focus espera ${f2(r1.focus)}%: o mercado está ${Math.abs(dif) < 15 ? "alinhado com os economistas" : dif > 0 ? `${L.format(".0f")(dif)} bps mais conservador (juros mais altos) que os economistas` : `${L.format(".0f")(-dif)} bps mais otimista (juros mais baixos) que os economistas`}.`); } }
   const gS = areaGrafico(s1);
   (() => {
     const ini = menosDias(d, 730);
@@ -1174,6 +1181,8 @@ function visaoMacro(d) {
   const s3 = secao("Inflação", "Variação acumulada em 12 meses (%), com a meta de inflação (centro e intervalo de tolerância).");
   explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); fora dela, o Banco Central descumpre a meta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais \"teimosa\" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em \"Credibilidade\", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.",
     "as metas atuariais dos planos são IPCA + taxa. Inflação alta aumenta a meta a bater e o passivo dos planos BD; é também o que o Copom olha para decidir a Selic.");
+  { const i12b = ult(ipca12), m = i12b ? META_INF.get(+i12b.data.slice(0, 4)) : null, fa = ult(serieSG("focus_ipca_a1").filter((o) => o.data <= d)), sv = ult(serieSG("10844_12m").filter((o) => o.data <= d));
+    if (i12b && m) leitura(s3, `IPCA de ${f2(i12b.v)}% em 12 meses até ${mesAno(i12b.data)}, ${i12b.v > m.c + m.b ? "acima do teto" : i12b.v < m.c - m.b ? "abaixo do piso" : i12b.v > m.c ? "dentro do intervalo, mas acima do centro" : "dentro do intervalo e abaixo do centro"} da meta (${f1(m.c)}%).${sv ? ` Serviços em ${f2(sv.v)}%.` : ""}${fa ? ` O Focus espera ${f2(fa.v)}% para o ano seguinte${fa.v > m.c + 0.5 ? ", acima da meta: expectativas ainda desancoradas" : fa.v <= m.c + 0.25 ? ", perto da meta: expectativas ancoradas" : ""}.` : ""}`); }
   const metaCentro = () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return {data: o.data, v: m ? m.c : null}; });
   const MEDIDAS = [["ipca", "IPCA", () => serieSG("13522")], ["ipca15", "IPCA-15", () => serieSG("7478_12m")], ["inpc", "INPC", () => serieSG("188_12m")],
     ["igpm", "IGP-M", () => serieSG("189_12m")], ["nucleos", "Média dos núcleos", () => serieSG("nucleos_media_12m")], ["ex0", "Núcleo EX0", () => serieSG("11427_12m")],
@@ -1246,6 +1255,26 @@ function visaoMacro(d) {
     ...((MC.referencias || {}).juro_neutro_real != null ? [{nome: `Juro neutro de referência (${f1(MC.referencias.juro_neutro_real)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true,
       rows: MACRO.juroReal.map((r) => ({data: r.data, v: MC.referencias.juro_neutro_real}))}] : [])]]],
     d, {preset: "10 anos", fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Juro real ex-ante e ex-post"});
+
+  { const jr2 = MACRO.juroReal.filter((r) => r.data <= d).pop(), rn = (MC.referencias || {}).juro_neutro_real;
+    if (jr2 && rn != null) leitura(s5, `Juro real ex-ante de ${f2(jr2.real)}%, ${jr2.real > rn + 1 ? `${f1(jr2.real - rn)} p.p. acima do juro neutro: política monetária bem restritiva` : jr2.real > rn ? "um pouco acima do juro neutro: política restritiva" : "abaixo do juro neutro: política estimulativa"}.`); }
+
+  // ---------------- 5b. Regra de Taylor
+  const TY = tabObj(MC.taylor), PT = (MC.taylor || {}).parametros || {};
+  if (TY.length) {
+    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Parâmetros em config/referencias.json.`);
+    explica(s5b, "a regra de Taylor é uma conta simples de quanto a Selic \"deveria\" estar, dados a inflação esperada e o ritmo da economia. Selic acima da linha da regra = Banco Central mais duro do que a regra pede; abaixo = mais leve. Em \"Hiato\", acima de zero a economia roda acima do potencial (pressiona a inflação).",
+      "ajuda a julgar se há espaço para cortes de juros (bom para prefixados e NTN-B longas) ou risco de alta. É uma referência, não uma previsão: o hiato do filtro HP é revisado quando saem novos dados, e o juro neutro é incerto.");
+    const tU = TY.filter((r) => r.data <= d && r.taylor != null).pop();
+    if (tU) { const gap = tU.selic - tU.taylor;
+      leitura(s5b, `Em ${mesAno(tU.data)}, a regra indica Selic de ${f2(tU.taylor)}% (${f2(tU.taylor_sem_hiato)}% sem o hiato), contra ${f2(tU.selic)}% praticados: o Banco Central está ${Math.abs(gap) < 0.5 ? "alinhado com a regra" : gap > 0 ? `${f1(gap)} p.p. acima da regra (mais duro), o que abre espaço para cortes se as expectativas cederem` : `${f1(-gap)} p.p. abaixo da regra (mais leve)`}.`); }
+    blocoSeries(s5b, EM.taylor || (EM.taylor = {}), [
+      ["regra", "Selic × regra", () => [{nome: "Selic meta", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.selic}))},
+        {nome: "Regra de Taylor", cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))},
+        {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))}]],
+      ["hiato", "Hiato do produto", () => [{nome: "Hiato do IBC-Br (% da tendência)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))}]],
+    ], d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Regra de Taylor"});
+  }
 
   // ---------------- 6. Meta atuarial × benchmarks
   visaoMetaAtuarial(d);
