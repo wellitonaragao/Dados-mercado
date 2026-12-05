@@ -428,7 +428,7 @@ def externo_series() -> dict:
         return out
     for cod, g in e.dropna(subset=["valor"]).groupby("codigo"):
         g = g.sort_values("data")
-        if cod in ("DFEDTARU", "DFEDTARL"):  # meta do Fed: só as mudanças
+        if cod in ("DFEDTARU", "DFEDTARL", "DFEDTAR"):  # meta do Fed: só as mudanças
             g = g[(g.valor != g.valor.shift()) | (g.data == g.data.max())]
         else:
             g = semanal_antes(g)

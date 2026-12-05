@@ -74,6 +74,7 @@ FRED = {
     "DFF": "Fed Funds efetiva (% a.a.)",
     "DFEDTARU": "Fed Funds – limite superior da meta (% a.a.)",
     "DFEDTARL": "Fed Funds – limite inferior da meta (% a.a.)",
+    "DFEDTAR": "Fed Funds – meta única, até 12/2008 (% a.a.)",
     "DTWEXBGS": "Dólar global – índice amplo do Fed (jan/2006 = 100)",
     "VIXCLS": "VIX (volatilidade implícita do S&P 500)",
     "DCOILBRENTEU": "Petróleo Brent (US$/barril)",
@@ -282,7 +283,7 @@ def atualizar(historico: bool = False) -> int:
         ("SGS", lambda: sgs(date(2000, 1, 1) if historico else hoje - timedelta(days=120))),
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
-        ("Externo", lambda: externo(date(2000, 1, 1) if historico else hoje - timedelta(days=60))),
+        ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
     ]
     for nome, f in tarefas:
