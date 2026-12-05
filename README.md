@@ -21,6 +21,8 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Decisões do Copom | Banco Central | 2000 | tabela de decisões |
 | PIB (acumulado em 4 trimestres) | IBGE (SIDRA 5932) | 1996 | atividade |
 | Leilões de títulos públicos | Tesouro Nacional | 2000 | leilões de NTN-B com a taxa ANBIMA do dia |
+| Taxas de ajuste do DI1 e DAP, contratos em aberto | B3 (preços de referência, arquivo SPRD) | 16/11/2021 | Selic implícita na curva DI × Focus |
+| IPCA serviços, livres, monitorados, comercializáveis; desemprego (PNAD); crédito e inadimplência | Banco Central (SGS) | 2000 | inflação por grupo, mercado de trabalho e crédito |
 | Focus mensal (IPCA e IGP-M) | Banco Central (API Olinda) | 2020 | projeção nas colunas com * da inflação mensal |
 | Cenário externo: Treasury 2 e 10 anos, TIPS 10 anos, Fed Funds e meta do Fed, dólar global (índice amplo do Fed), VIX, Brent | FRED (Fed de St. Louis) | 2000 | aba Macro: cenário externo e diferencial Brasil – EUA |
 | Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta atuarial × CDI e IMA |
@@ -47,6 +49,8 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/anbima/ida_carteira/AAAA/AAAA-MM-DD.csv.gz` | Carteira diária do IDA-GERAL, debênture a debênture (taxa, PU, peso, duration) |
 | `dados/macro/bcb_sgs.csv` | Séries do SGS do Banco Central (código, nome, data, valor) |
 | `dados/macro/focus_*.csv` | Focus: anual (mediana, média e respondentes), Top 5 anual, inflação dos 12 meses seguintes, Selic por reunião e Top 5 da Selic por reunião (tipo C = curto, L = longo prazo) |
+| `dados/b3/ajustes.csv` | Taxa e PU de ajuste, contratos em aberto, negócios e preços do DI1 e do DAP por pregão |
+| `config/referencias.json` | Referências dos gráficos (juro real neutro) |
 | `dados/macro/focus_mensais.csv` | Focus: projeções mensais de IPCA e IGP-M (mediana e média) |
 | `dados/macro/externo_fred.csv` | Séries do FRED (código, nome, data, valor) |
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
@@ -76,7 +80,7 @@ python scripts/importar_ida_historico.py planilha.xlsx  # reimporta o histórico
 python scripts/importar_ntnb_historico.py planilha.xlsx # reimporta o histórico das NTN-B (exportação do Quantum Axis)
 ```
 
-Bases aceitas: `di1`, `dap`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`, `macro`.
+Bases aceitas: `di1`, `dap`, `ajustes_b3`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`, `macro`.
 A base `macro` atualiza as últimas semanas do Banco Central, Focus, Copom, IBGE e Tesouro em toda execução; `python scripts/macro.py historico` baixa tudo de novo.
 
 ### Publicação da página
