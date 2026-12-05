@@ -1311,7 +1311,7 @@ function visaoMacro(d) {
   blocoSeries(s8b, EM.externo || (EM.externo = {}), [
     ["juros", "Juros dos EUA", () => [{nome: "Treasury 10 anos", cor: COR[0], rows: serieEX("DGS10")}, {nome: "Treasury 2 anos", cor: COR[2], rows: serieEX("DGS2")},
       {nome: "Treasury 10 anos real (TIPS)", cor: COR[1], rows: serieEX("DFII10")}, {nome: "Fed Funds efetiva", cor: COR[5], rows: serieEX("DFF")},
-      {nome: "Meta do Fed – limite superior", cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: degrausEX("DFEDTARU")},
+      {nome: "Meta do Fed – limite superior", cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: [...degrausEX("DFEDTAR"), ...degrausEX("DFEDTARU")]},
       {nome: "Meta do Fed – limite inferior", cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: degrausEX("DFEDTARL")}]],
     ["diferencial", "Diferencial Brasil – EUA", () => [{nome: "Selic meta − Fed Funds efetiva (p.p.)", cor: COR[0], rows: (() => { const sel = serieSG("432");
       return serieEX("DFF").map((o) => { const x = ateData(sel, o.data); return {data: o.data, v: x ? x.v - o.v : null}; }); })()}]],
