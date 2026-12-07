@@ -26,10 +26,12 @@ from b3_futuros import vencimento
 from comum import DADOS, dias_uteis, gravar_csv
 
 ARQUIVO = DADOS / "b3" / "ajustes.csv"
+ARQUIVO_COPOM = DADOS / "b3" / "opcoes_copom.csv"  # opções digitais de Copom (CPM): preço ~ probabilidade de cada decisão
 URL = "https://www.b3.com.br/pesquisapregao/download?filelist=SPRD{aammdd}.zip"
 CAMPOS = {"OpnIntrst": "contratos_abertos", "MinPric": "minima", "MaxPric": "maxima", "TradAvrgPric": "media",
           "LastPric": "ultimo", "RglrTxsQty": "negocios", "AdjstdQt": "pu_ajuste", "AdjstdQtTax": "taxa_ajuste",
           "PrvsAdjstdQtTax": "taxa_ajuste_anterior"}
+REG_CPM = re.compile(r"<TckrSymb>(CPM([FGHJKMNQUVXZ])(\d\d)C(\d{6}))</TckrSymb>(.*?)</PricRpt>", re.S)
 REG = re.compile(r"<TckrSymb>((?:DI1|DAP)[FGHJKMNQUVXZ]\d\d)</TckrSymb>(.*?)</PricRpt>", re.S)
 
 
@@ -45,10 +47,10 @@ def _baixar(d: date) -> bytes | None:
     raise RuntimeError(f"falha ao baixar ajustes da B3 de {d}")
 
 
-def ler(d: date) -> pd.DataFrame:
+def ler(d: date, com_copom: bool = False):
     conteudo = _baixar(d)
     if not conteudo:
-        return pd.DataFrame()
+        return (pd.DataFrame(), pd.DataFrame()) if com_copom else pd.DataFrame()
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z:
         nomes = [n for n in z.namelist() if n.lower().endswith(".zip") or n.lower().endswith(".xml")]
         dentro = z.read(sorted(nomes)[-1])
@@ -65,23 +67,41 @@ def ler(d: date) -> pd.DataFrame:
             o[nome] = float(m.group(1)) if m else None
         o["fonte"] = "B3 – preços referenciais (SPRD)"
         linhas.append(o)
-    return pd.DataFrame(linhas)
+    if not com_copom:
+        return pd.DataFrame(linhas)
+    cp = []
+    for tk, mes, aa, strike, corpo in REG_CPM.findall(xml):
+        o = {"data": d.isoformat(), "contrato": tk, "reuniao_mes": f"20{aa}-{'FGHJKMNQUVXZ'.index(mes) + 1:02d}",
+             "variacao_bps": round((int(strike) / 1000 - 100) * 100)}
+        for tag, nome in [("LastPric", "ultimo"), ("TradAvrgPric", "media"), ("OpnIntrst", "contratos_abertos"), ("RglrTxsQty", "negocios"),
+                          ("AdjstdQt", "ajuste")]:
+            m = re.search(rf"<{tag}[^>]*>([-\d.]+)</{tag}>", corpo)
+            o[nome] = float(m.group(1)) if m else None
+        cp.append(o)
+    return pd.DataFrame(linhas), pd.DataFrame(cp)
 
 
 def ajustes(d: date) -> bool:
-    df = ler(d)
+    df, cp = ler(d, com_copom=True)
     if df.empty:
         return False
     gravar_csv(ARQUIVO, df, chaves=["data", "contrato"], ordem=["data", "vencimento"])
+    if len(cp):
+        gravar_csv(ARQUIVO_COPOM, cp, chaves=["data", "contrato"], ordem=["data", "reuniao_mes", "variacao_bps"])
     return True
 
 
 def lote(datas: list[date]) -> None:
     with ThreadPoolExecutor(max_workers=8) as ex:
-        partes = [p for p in ex.map(ler, datas) if len(p)]
+        res = list(ex.map(lambda d: ler(d, com_copom=True), datas))
+    partes = [a for a, _ in res if len(a)]
+    cps = [c for _, c in res if len(c)]
     if partes:
         gravar_csv(ARQUIVO, pd.concat(partes), chaves=["data", "contrato"], ordem=["data", "vencimento"])
         print(f"  ajustes B3: {len(partes)} pregões")
+    if cps:
+        gravar_csv(ARQUIVO_COPOM, pd.concat(cps), chaves=["data", "contrato"], ordem=["data", "reuniao_mes", "variacao_bps"])
+        print(f"  opções de Copom: {len(cps)} pregões")
 
 
 COLETORES = {"ajustes_b3": ajustes}

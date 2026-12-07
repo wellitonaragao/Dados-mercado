@@ -511,6 +511,165 @@ def diferencial_real() -> dict:
     return tab(t.sort_values("data"), ["data", "vencimento", "tx_indicativa", "tips", "dif"])
 
 
+def curva_di_constante() -> dict:
+    """Taxa do DI1 em prazos fixos (1, 2, 3, 5 e 10 anos), pelas taxas de ajuste, e a taxa a termo de 2 para 5 anos."""
+    a = pd.read_csv(DADOS / "b3" / "ajustes.csv", usecols=["data", "contrato", "vencimento", "taxa_ajuste"], dtype={"data": str})
+    a = a[a.contrato.str.startswith("DI1")].dropna(subset=["taxa_ajuste"])
+    alvos = np.array([252, 504, 756, 1260, 2520], float)
+    linhas = []
+    for d, g in a.groupby("data"):
+        g = g.assign(du=du(d, g.vencimento.values)).query("du > 0").sort_values("du")
+        if len(g) < 4:
+            continue
+        dus, tx = g.du.values.astype(float), g.taxa_ajuste.values.astype(float)
+        lf = _curva_acum(dus, tx, alvos.copy())
+        taxas = (np.exp(lf * 252 / alvos) - 1) * 100
+        taxas[alvos > dus[-1]] = np.nan  # sem extrapolar além do último vencimento
+        f25 = (math.exp((lf[3] - lf[1]) * 252 / (alvos[3] - alvos[1])) - 1) * 100 if dus[-1] >= 1260 else np.nan
+        linhas.append({"data": d, "di1": taxas[0], "di2": taxas[1], "di3": taxas[2], "di5": taxas[3], "di10": taxas[4], "fwd2x5": f25})
+    df = pd.DataFrame(linhas)
+    return tab(df, ["data", "di1", "di2", "di3", "di5", "di10", "fwd2x5"]) if len(df) else {"colunas": [], "linhas": []}
+
+
+def surpresas(s: pd.DataFrame) -> dict:
+    """Surpresa = índice divulgado − mediana do Focus mensal da última pesquisa antes da divulgação."""
+    m = ler("focus_mensais.csv")
+    if m.empty:
+        return {"colunas": [], "linhas": []}
+    linhas = []
+    for ind, cod, dia_corte, mes_seg in [("IPCA", 433, 9, 1), ("IGP-M", 189, 27, 0)]:
+        real = serie(s, cod)
+        f = m[m.indicador == ind].sort_values("data")
+        for mes, v in real.items():
+            if mes < "2020-02-01":
+                continue
+            corte = (pd.Timestamp(mes) + pd.DateOffset(months=mes_seg)).replace(day=dia_corte).strftime("%Y-%m-%d")
+            fm = f[(f.mes == mes) & (f.data < corte)]
+            if fm.empty:
+                continue
+            u = fm.iloc[-1]
+            linhas.append({"mes": mes, "indicador": ind, "realizado": v, "esperado": u.mediana, "surpresa": v - u.mediana, "pesquisa": u.data})
+    df = pd.DataFrame(linhas)
+    return tab(df.sort_values(["indicador", "mes"]), ["mes", "indicador", "realizado", "esperado", "surpresa", "pesquisa"]) if len(df) else {"colunas": [], "linhas": []}
+
+
+def copom_probabilidades() -> dict:
+    """Probabilidade de cada decisão nas opções digitais de Copom da B3: último preço negociado de cada opção nos últimos
+    10 pregões, normalizado para somar 100% em cada reunião."""
+    c = ler_b3("opcoes_copom.csv")
+    if c.empty:
+        return {"colunas": [], "linhas": []}
+    c["preco"] = c.media.fillna(c.ultimo)
+    datas = sorted(c.data.unique())
+    pos = {d: i for i, d in enumerate(datas)}
+    c["i"] = c.data.map(pos)
+    neg = c.dropna(subset=["preco"])
+    linhas = []
+    for d in datas[-260:]:
+        i = pos[d]
+        janela = neg[(neg.i <= i) & (neg.i > i - 10) & (neg.reuniao_mes >= d[:7])]
+        if janela.empty:
+            continue
+        ult = janela.sort_values("i").groupby(["reuniao_mes", "variacao_bps"]).tail(1)
+        for reun, g in ult.groupby("reuniao_mes"):
+            tot = g.preco.sum()
+            if tot <= 0:
+                continue
+            for r in g.itertuples():
+                linhas.append({"data": d, "reuniao_mes": reun, "variacao_bps": r.variacao_bps, "prob": r.preco / tot * 100,
+                               "preco": r.preco, "data_preco": datas[r.i]})
+    df = pd.DataFrame(linhas)
+    return tab(df, ["data", "reuniao_mes", "variacao_bps", "prob", "preco", "data_preco"]) if len(df) else {"colunas": [], "linhas": []}
+
+
+def ler_b3(nome: str) -> pd.DataFrame:
+    caminho = DADOS / "b3" / nome
+    return pd.read_csv(caminho, dtype={"data": str}) if caminho.exists() else pd.DataFrame()
+
+
+def extras(s: pd.DataFrame) -> dict:
+    """Séries derivadas para os blocos de risco, atividade, setor externo e EUA."""
+    out = {}
+    def put(k, nome, ser):
+        ser = ser.dropna()
+        out[k] = {"n": nome, "d": list(ser.index), "v": [limpo(v) for v in ser.values]}
+    # fluxo cambial: soma mensal e em 12 meses (US$ bilhões)
+    for cod, nome in [(13961, "Fluxo cambial total"), (13967, "Fluxo cambial comercial"), (13970, "Fluxo cambial financeiro")]:
+        x = serie(s, cod)
+        if x.empty:
+            continue
+        x.index = pd.to_datetime(x.index)
+        mens = x.resample("MS").sum() / 1000
+        mens.index = mens.index.strftime("%Y-%m-%d")
+        put(f"fluxo_{cod}_mes", f"{nome} – no mês (US$ bi)", mens)
+        put(f"fluxo_{cod}_12m", f"{nome} – 12 meses (US$ bi)", mens.rolling(12).sum())
+    for cod, nome in [(22701, "Transações correntes"), (22707, "Balança comercial")]:
+        x = serie(s, cod)
+        if len(x):
+            put(f"bp_{cod}_12m", f"{nome} – 12 meses (US$ bi)", x.rolling(12).sum() / 1000)
+    cg = serie(s, 28763)
+    if len(cg):
+        saldo = cg.diff() / 1000
+        put("caged_mes", "Emprego formal – saldo no mês (mil vagas)", saldo)
+        put("caged_12m", "Emprego formal – saldo em 12 meses (mil vagas)", saldo.rolling(12).sum())
+    rr = serie(s, 24382)
+    if len(rr):
+        put("renda_real_12m", "Rendimento médio real – variação em 12 meses (%)", (rr / rr.shift(12) - 1) * 100)
+    # atividade IBGE
+    at = ler("atividade_ibge.csv")
+    for nome, g in at.groupby("pesquisa") if len(at) else []:
+        x = pd.Series(g.indice_sa.values, index=g.data.values).sort_index()
+        put(f"ibge_{nome[-4:-1]}_12m", f"{nome} – média de 12 meses sobre 12 meses anteriores (%)", (x.rolling(12).sum() / x.shift(12).rolling(12).sum() - 1) * 100)
+        put(f"ibge_{nome[-4:-1]}_mm", f"{nome} – variação no mês, com ajuste (%)", (x / x.shift(1) - 1) * 100)
+    # EUA
+    e = ler("externo_fred.csv")
+    def fred(c):
+        g = e[e.codigo == c].sort_values("data") if len(e) else pd.DataFrame()
+        return pd.Series(g.valor.values, index=g.data.values) if len(g) else pd.Series(dtype=float)
+    for c, nome in [("CPIAUCSL", "CPI EUA – 12 meses (%)"), ("CPILFESL", "Núcleo do CPI EUA – 12 meses (%)")]:
+        x = fred(c)
+        if len(x):
+            put(f"us_{c}_12m", nome, (x / x.shift(12) - 1) * 100)
+    pe = fred("PAYEMS")
+    if len(pe):
+        put("us_payroll", "Payroll – vagas criadas no mês (mil)", pe.diff())
+    cl = fred("ICSA")
+    if len(cl):
+        put("us_claims_4s", "Pedidos de seguro-desemprego – média de 4 semanas (mil)", cl.rolling(4).mean() / 1000)
+    wa = fred("WALCL")
+    if len(wa):
+        put("us_balanco_fed", "Balanço do Fed (US$ trilhões)", wa / 1e6)
+    emb = ler("embi_ipeadata.csv")
+    if len(emb):
+        em = emb.sort_values("data")
+        em = semanal_antes(em)
+        put("embi", "EMBI+ Brasil (pontos-base; série encerrada em 07/2024)", pd.Series(em.embi.values, index=em.data.values))
+    acm = ler("premio_prazo_acm.csv")
+    if len(acm):
+        acm = semanal_antes(acm.sort_values("data"))
+        put("acm_premio", "Prêmio de prazo do Treasury 10 anos – ACM (p.p.)", pd.Series(acm.premio_10a.values, index=acm.data.values))
+        put("acm_esperado", "Juro médio esperado em 10 anos – ACM (%)", pd.Series(acm.juro_esperado_10a.values, index=acm.data.values))
+    return out
+
+
+def calendario_tab(copom: pd.DataFrame) -> dict:
+    cal = ler("calendario.csv")
+    linhas = cal.to_dict("records") if len(cal) else []
+    hoje = date.today().isoformat()
+    conhecidas = reunioes(copom) if len(copom) else {}
+    ano = date.today().year
+    for a in (ano, ano + 1):
+        for k in range(1, 9):
+            d, est = data_reuniao(conhecidas, k, a)
+            if d and d >= hoje:
+                linhas.append({"data": d, "evento": f"Decisão do Copom ({k}ª reunião de {a}){' – data estimada' if est else ''}", "pais": "Brasil", "fonte": "Banco Central"})
+    df = pd.DataFrame(linhas)
+    if df.empty:
+        return {"colunas": [], "linhas": []}
+    df = df.sort_values("data").drop_duplicates(["data", "evento"])
+    return tab(df[df.data <= (date.today() + timedelta(days=150)).isoformat()], ["data", "evento", "pais", "fonte"])
+
+
 def montar() -> dict:
     s = ler("bcb_sgs.csv")
     if s.empty:
@@ -523,6 +682,7 @@ def montar() -> dict:
     for cod, nome in [(7478, "IPCA-15 12 meses (%)"), (188, "INPC 12 meses (%)"), (189, "IGP-M 12 meses (%)"),
                       (10844, "IPCA serviços 12 meses (%)"), (11428, "IPCA livres 12 meses (%)"), (4449, "IPCA monitorados 12 meses (%)"),
                       (4447, "IPCA comercializáveis 12 meses (%)"), (4448, "IPCA não comercializáveis 12 meses (%)"),
+                      (27863, "IPCA industriais 12 meses (%)"), (27864, "IPCA alimentação no domicílio 12 meses (%)"),
                       *[(n, None) for n in NUCLEOS], (24364, "IBC-Br var. 12 meses (%)")]:
         x = serie(s, cod)
         if x.empty:
@@ -574,6 +734,11 @@ def montar() -> dict:
         "meta_atuarial": meta_atuarial(s),
         "diferencial_real": diferencial_real(),
         "taylor": regra_taylor(s),
+        "curva_di": curva_di_constante(),
+        "surpresas": surpresas(s),
+        "copom_prob": copom_probabilidades(),
+        "extras": extras(s),
+        "calendario": calendario_tab(ler("copom.csv")),
         "referencias": json.loads(REFERENCIAS.read_text(encoding="utf-8")) if REFERENCIAS.exists() else {},
     }
 

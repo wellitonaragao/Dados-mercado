@@ -1083,6 +1083,14 @@ function visaoMacro(d) {
   if (pib) cs.push({rot: "PIB – 4 trimestres", val: fPct(pib.pib_4tri) + "%", var: pib.rotulo, serie: MACRO.pib.filter((r) => r.data <= d).slice(-12).map((r) => r.pib_4tri)});
   cartoes(cs);
 
+  // ---------------- Agenda
+  { const CAL = tabObj(MC.calendario).filter((r) => r.data >= d).slice(0, 12);
+    if (CAL.length) {
+      const sA = secao("Agenda – próximas divulgações", "Reuniões do Copom e do Fed e divulgações do IBGE. Fontes: Banco Central, Federal Reserve e calendário do IBGE.");
+      explica(sA, "os eventos que mais mexem com juros e câmbio nas próximas semanas. As datas do Copom marcadas como estimadas seguem o calendário do ano anterior até o Banco Central publicar o novo.");
+      tabela(sA, ["Data", "Evento", "País"], CAL.map((r) => [fd(r.data), r.evento, r.pais]));
+    } }
+
   // ---------------- 1. Selic: Copom, Focus e curva DI
   const s1 = secao("Selic: Copom, Focus e curva de juros",
     `Selic meta até a data escolhida; à frente, a Selic implícita nas taxas de ajuste do DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões futuras são estimadas pelo calendário do ano anterior.`);
@@ -1149,6 +1157,71 @@ function visaoMacro(d) {
     cop.map((r) => [`${r.reuniao}ª`, fd(r.data), r.decisao, r.selic != null ? f2(r.selic) + "%" : "–", r.var_bps != null ? fBps(r.var_bps) : "–"]));
   else s1c.appendChild(el("div", {class: "vazio", text: "Sem decisões até esta data."}));
 
+  // ---------------- Probabilidades do Copom (opções da B3)
+  { const CP = tabObj(MC.copom_prob);
+    const datasCP = Array.from(new Set(CP.map((r) => r.data))).sort();
+    const dCP = datasCP.filter((x) => x <= d).pop();
+    const sP = secao("Copom: probabilidades nas opções da B3", "Opções digitais de Copom da B3: cada uma paga se a Selic mudar exatamente aquele valor na reunião. O preço de cada opção (de 0 a 100) é lido como a probabilidade daquela decisão; usamos o último preço negociado nos últimos 10 pregões e ajustamos para somar 100%.");
+    explica(sP, "cada linha é uma reunião do Copom e cada coluna uma decisão possível (em pontos-base: −25 = corte de 0,25 ponto). A última coluna é a variação esperada, a média das decisões pesada pelas probabilidades.",
+      "mostra o que o mercado aposta para cada reunião, de forma mais direta que a curva DI. Opções pouco negociadas podem ter preço velho: veja a data do preço passando o mouse.");
+    if (dCP) {
+      const linhasP = CP.filter((r) => r.data === dCP);
+      const reunioesP = Array.from(new Set(linhasP.map((r) => r.reuniao_mes))).sort().slice(0, 4);
+      const cols = [-50, -25, 0, 25, 50];
+      const nomeReun = (m) => `${MES[+m.slice(5, 7) - 1]}/${m.slice(2, 4)}`;
+      const esp = (g) => d3.sum(g, (r) => r.prob * r.variacao_bps) / 100;
+      { const r0 = linhasP.filter((r) => r.reuniao_mes === reunioesP[0]); const top = d3.greatest(r0, (r) => r.prob);
+        if (top) leitura(sP, `Para a reunião de ${nomeReun(reunioesP[0])}, as opções dão ${f1(top.prob)}% de chance de ${top.variacao_bps === 0 ? "manutenção da Selic" : (top.variacao_bps > 0 ? "alta" : "corte") + " de " + Math.abs(top.variacao_bps) + " bps"}; variação esperada de ${L.format("+.1f")(esp(r0))} bps.`); }
+      tabela(sP, ["Reunião", "≤ −50", "−25", "Manutenção", "+25", "≥ +50", "Variação esperada (bps)"], reunioesP.map((m) => {
+        const g = linhasP.filter((r) => r.reuniao_mes === m);
+        const p = (f) => d3.sum(g.filter(f), (r) => r.prob);
+        return [nomeReun(m), ...[[(r) => r.variacao_bps <= -50], [(r) => r.variacao_bps === -25], [(r) => r.variacao_bps === 0], [(r) => r.variacao_bps === 25], [(r) => r.variacao_bps >= 50]]
+          .map(([f]) => { const v = p(f); return v ? f1(v) + "%" : "–"; }), L.format("+.1f")(esp(g))];
+      }));
+      const sP2 = el("div"); sP.appendChild(sP2);
+      blocoSeries(sP, ESTADO.macro.copomProb || (ESTADO.macro.copomProb = {}), reunioesP.map((m) => [m, `Reunião de ${nomeReun(m)}`, () => {
+        const porData = d3.group(CP.filter((r) => r.reuniao_mes === m), (r) => r.data);
+        const rows = Array.from(porData, ([dd, g]) => ({data: dd, v: esp(g)})).sort((a, b) => a.data < b.data ? -1 : 1);
+        const man = Array.from(porData, ([dd, g]) => ({data: dd, v: d3.sum(g.filter((r) => r.variacao_bps === 0), (r) => r.prob)})).sort((a, b) => a.data < b.data ? -1 : 1);
+        return [{nome: "Variação esperada (bps)", cor: COR[0], rows}, {nome: "Probabilidade de manutenção (%)", cor: COR[2], tracejada: true, rows: man}];
+      }]), d, {preset: "12 meses", fy: (v) => f1(v), fTip: (v) => f1(v), zero: true, H: 260, aria: "Probabilidades do Copom ao longo do tempo"});
+    } else sP.appendChild(el("div", {class: "vazio", text: "Sem preços de opções de Copom até esta data."}));
+  }
+
+  // ---------------- Curva de juros: inclinação e taxas a termo
+  { const CD = tabObj(MC.curva_di);
+    const sC = secao("Curva de juros: inclinação e taxas a termo", "Taxas do DI1 em prazos fixos (1, 2, 3, 5 e 10 anos), interpoladas nas taxas de ajuste da B3 desde 2015. Termo 2 → 5 anos = juro que a curva embute para o período entre 2 e 5 anos à frente.");
+    explica(sC, "a inclinação (10 anos − 1 ano) mostra o formato da curva: positiva e subindo = o mercado cobra mais para emprestar no longo prazo (risco fiscal, inflação futura); negativa = o mercado espera cortes de juros. A taxa a termo 2 → 5 anos isola o juro de médio prazo, sem a influência das próximas reuniões do Copom.",
+      "é a principal leitura de um gestor de renda fixa para decidir prazo: curva muito inclinada favorece alongar (mais prêmio), curva invertida favorece prazos curtos.");
+    const cU = CD.filter((r) => r.data <= d).pop();
+    if (cU && cU.di10 != null) { const incl = (cU.di10 - cU.di1) * 100;
+      leitura(sC, `Em ${fd(cU.data)}: DI 1 ano em ${f2(cU.di1)}%, 5 anos em ${f2(cU.di5)}% e 10 anos em ${f2(cU.di10)}%. Inclinação de ${L.format("+.0f")(incl)} bps entre 10 e 1 ano: curva ${incl > 50 ? "positivamente inclinada (o mercado cobra prêmio no longo prazo)" : incl < -50 ? "invertida (o mercado espera cortes)" : "quase plana"}.`); }
+    blocoSeries(sC, ESTADO.macro.curvaDI || (ESTADO.macro.curvaDI = {}), [
+      ["prazos", "Prazos fixos", () => [["di1", "DI 1 ano"], ["di2", "DI 2 anos"], ["di5", "DI 5 anos"], ["di10", "DI 10 anos"]].map(([k, n], i) => ({nome: n, cor: COR[i], rows: CD.map((r) => ({data: r.data, v: r[k]}))}))],
+      ["inclinacao", "Inclinação", () => [{nome: "10 anos − 1 ano (p.p.)", cor: COR[0], rows: CD.map((r) => ({data: r.data, v: r.di10 != null ? r.di10 - r.di1 : null}))},
+        {nome: "5 anos − 2 anos (p.p.)", cor: COR[2], rows: CD.map((r) => ({data: r.data, v: r.di5 != null ? r.di5 - r.di2 : null}))}]],
+      ["termo", "Termo 2 → 5 anos", () => [{nome: "Termo 2 → 5 anos", cor: COR[0], rows: CD.map((r) => ({data: r.data, v: r.fwd2x5}))},
+        {nome: "DI 2 anos", cor: COR[2], tracejada: true, rows: CD.map((r) => ({data: r.data, v: r.di2}))}]],
+    ], d, {preset: "5 anos", fy: f1, fTip: (v) => f2(v), zero: true, H: 300, aria: "Curva de juros: prazos, inclinação e termo"});
+  }
+
+  // ---------------- Surpresas de inflação
+  { const SU = tabObj(MC.surpresas);
+    if (SU.length) {
+      const sS = secao("Surpresas de inflação", "Surpresa = índice divulgado menos a mediana do Focus da última pesquisa antes da divulgação (p.p.). Focus mensal desde 2020.");
+      explica(sS, "acima de zero, a inflação veio maior que o mercado esperava; abaixo, menor. Surpresas seguidas para o mesmo lado costumam mudar as apostas para a Selic e mexer nas NTN-B curtas.",
+        "o mercado reage à surpresa, não ao número em si. Uma sequência de surpresas para cima é sinal de que as expectativas e a Selic podem subir.");
+      const ip = SU.filter((r) => r.indicador === "IPCA" && r.mes <= d);
+      const u6 = ip.slice(-6);
+      if (u6.length) leitura(sS, `Últimos 6 IPCAs: surpresa acumulada de ${L.format("+.2f")(d3.sum(u6, (r) => r.surpresa))} p.p.; ${u6.filter((r) => r.surpresa > 0.02).length} vieram acima, ${u6.filter((r) => r.surpresa < -0.02).length} abaixo do Focus. Último (${mesAno(u6[u6.length - 1].mes)}): ${f2(u6[u6.length - 1].realizado)}% contra ${f2(u6[u6.length - 1].esperado)}% esperados.`);
+      blocoSeries(sS, ESTADO.macro.surpresa || (ESTADO.macro.surpresa = {}), [
+        ["ipca", "IPCA", () => [{nome: "Surpresa do IPCA (p.p.)", cor: COR[0], pontos: true, rows: SU.filter((r) => r.indicador === "IPCA").map((r) => ({data: r.mes, v: r.surpresa}))}]],
+        ["igpm", "IGP-M", () => [{nome: "Surpresa do IGP-M (p.p.)", cor: COR[0], pontos: true, rows: SU.filter((r) => r.indicador === "IGP-M").map((r) => ({data: r.mes, v: r.surpresa}))}]],
+      ], d, {preset: "24 meses", mensal: true, fy: (v) => L.format("+.2f")(v), fTip: (v) => L.format("+.2f")(v) + " p.p.", zero: true, H: 240, aria: "Surpresas de inflação"});
+      tabela(sS, ["Mês", "Índice", "Divulgado (%)", "Esperado – Focus (%)", "Surpresa (p.p.)", "Pesquisa Focus"],
+        SU.filter((r) => r.mes <= d).slice(-200).sort((a, b) => a.mes < b.mes ? 1 : -1).slice(0, 8).map((r) => [mesAno(r.mes), r.indicador, f2(r.realizado), f2(r.esperado), L.format("+.2f")(r.surpresa), fd(r.pesquisa)]));
+    } }
+
   // ---------------- 2. Focus
   const s2 = secao("Expectativas de mercado – Focus", "Mediana das projeções das instituições que respondem à pesquisa semanal do Banco Central, para o ano escolhido.");
   explica(s2, "cada ponto é a mediana das projeções de cerca de 100 bancos, gestoras e consultorias naquela semana. Linha subindo = o mercado está revisando a projeção para cima. Escolha o indicador e o ano; o Top 5 (tracejado) é a mediana das 5 instituições que mais acertaram, e pode ser ligado ou desligado.",
@@ -1198,6 +1271,7 @@ function visaoMacro(d) {
     ["servicos", "Serviços", () => serieSG("10844_12m")], ["livres", "Preços livres", () => serieSG("11428_12m")],
     ["monitorados", "Monitorados", () => serieSG("4449_12m")], ["comerc", "Comercializáveis", () => serieSG("4447_12m")],
     ["naocomerc", "Não comercializáveis", () => serieSG("4448_12m")],
+    ["industriais", "Bens industriais", () => serieSG("27863_12m")], ["alimdom", "Alimentação no domicílio", () => serieSG("27864_12m")],
     ["focus12", "Focus 12 meses à frente", () => MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))],
     ["focusA1", "Focus – ano seguinte", () => serieSG("focus_ipca_a1")], ["focusA2", "Focus – 2 anos à frente", () => serieSG("focus_ipca_a2")]];
   const EI = EM.infl;
@@ -1205,7 +1279,7 @@ function visaoMacro(d) {
   let g3 = null;
   seletorVertices(s3, MEDIDAS.map(([id, rot]) => ({id, rotulo: rot})), EI, [
     ["Padrão", () => new Set(["ipca", "nucleos", "focus12"])], ["Índices cheios", () => new Set(["ipca", "ipca15", "inpc", "igpm"])],
-    ["Núcleos", () => new Set(["ipca", "nucleos", "ex0", "ex3", "ms", "dp"])], ["Grupos", () => new Set(["ipca", "servicos", "livres", "monitorados"])],
+    ["Núcleos", () => new Set(["ipca", "nucleos", "ex0", "ex3", "ms", "dp"])], ["Grupos", () => new Set(["ipca", "servicos", "industriais", "alimdom", "monitorados"])],
     ["Credibilidade", () => new Set(["ipca", "focus12", "focusA1", "focusA2"])], ["Limpar", () => new Set()]], () => g3 && g3.redesenhar());
   g3 = blocoSeries(s3, EI, [["sel", "Selecionadas", () => {
     const ids = MEDIDAS.filter(([id]) => EI.sel.has(id));
@@ -1227,11 +1301,15 @@ function visaoMacro(d) {
     const lin = (rot, cod, ind) => { const m = new Map(serieSG(cod).map((o) => [o.data, o.v]));
       const pj = new Map(proj.filter((r) => r.indicador === ind).map((r) => [r.mes, r.mediana]));
       return {rot, proj: new Set(todos.filter((x) => !m.has(x) && pj.has(x))), v: Object.fromEntries(todos.map((x) => [x, m.has(x) ? m.get(x) : (pj.has(x) ? pj.get(x) : null)]))}; };
-    mapaCalor(s3b, [lin("IPCA", "433", "IPCA"), lin("IPCA – serviços", "10844"), lin("IPCA – livres", "11428"), lin("IPCA – monitorados", "4449"),
+    mapaCalor(s3b, [lin("IPCA", "433", "IPCA"), lin("IPCA – serviços", "10844"), lin("IPCA – livres", "11428"), lin("IPCA – monitorados", "4449"), lin("IPCA – industriais", "27863"), lin("IPCA – alimentação no domicílio", "27864"),
       lin("IPCA-15", "7478"), lin("INPC", "188"), lin("IGP-M", "189", "IGP-M"), lin("Núcleo EX0", "11427"), lin("Núcleo EX3", "27839"),
       lin("Núcleo MS", "4466"), lin("Núcleo DP", "16122")], todos,
       {fmt: (v) => L.format("+.2f")(v), fCab: mesAno, fTit: mesAno, proj: new Set(mesesProj),
        legenda: `Vermelho: inflação mais alta; verde: mais baixa ou deflação. * Projeção: mediana do Focus mensal de ${dFM ? fd(dFM) : "–"}.`});
+    s3b.appendChild(el("h3", {class: "resumo-tit", text: "Difusão do IPCA: % dos itens com alta no mês"}));
+    blocoSeries(s3b, ESTADO.macro.difusao || (ESTADO.macro.difusao = {}), [["dif", "Difusão", () => [{nome: "Índice de difusão (%)", rows: serieSG("21379")},
+      {nome: "Média em 12 meses", tracejada: true, rows: (() => { const r = serieSG("21379"); return r.map((o, i) => ({data: o.data, v: i >= 11 ? d3.mean(r.slice(i - 11, i + 1), (z) => z.v) : null})); })()}]]],
+      d, {preset: "5 anos", mensal: true, fy: f1, fTip: (v) => f1(v) + "%", H: 220, aria: "Difusão do IPCA"});
   }
 
   // ---------------- 4. Inflação implícita × Focus
@@ -1289,13 +1367,21 @@ function visaoMacro(d) {
 
   // ---------------- 7. Atividade e fiscal
   const s7 = secao("Atividade e contas públicas", "IBC-Br: variação da média de 12 meses sobre os 12 meses anteriores. PIB: taxa acumulada em 4 trimestres (IBGE). Dívida e resultado primário em % do PIB (Banco Central); resultado primário acumulado em 12 meses, positivo = superávit.");
-  explica(s7, "o IBC-Br é uma prévia mensal do PIB feita pelo Banco Central; acima de zero, a economia está crescendo. Em \"Dívida\", quanto o governo deve em relação ao PIB; em \"Resultado primário\", se o governo arrecada mais do que gasta sem contar os juros (positivo = superávit). \"Desemprego\" e \"Crédito\" mostram o ritmo do mercado de trabalho e dos empréstimos: desemprego baixo e crédito crescendo rápido pressionam a inflação.",
+  explica(s7, "o IBC-Br é uma prévia mensal do PIB feita pelo Banco Central; acima de zero, a economia está crescendo. Em \"Dívida\", quanto o governo deve em relação ao PIB; em \"Resultado primário\", se o governo arrecada mais do que gasta sem contar os juros (positivo = superávit). \"Indústria, varejo e serviços\" (IBGE) antecipam o PIB; \"Desemprego\", \"Emprego formal\" (Novo Caged), \"Renda real\" e \"Crédito\" mostram o ritmo do mercado de trabalho e dos empréstimos: desemprego baixo, renda subindo e crédito crescendo rápido pressionam a inflação.",
     "economia aquecida pressiona a inflação e a Selic. Dívida crescente e déficit aumentam o prêmio de risco pedido nas NTN-B longas, que pesam muito nas carteiras dos planos BD.");
   blocoSeries(s7, EM.ativ, [
     ["ativ", "Atividade", () => [{nome: "IBC-Br – 12 meses", rows: serieSG("24364_12m")}, {nome: "PIB – 4 trimestres", pontos: true, rows: MACRO.pib.map((r) => ({data: r.data, v: r.pib_4tri}))}]],
     ["divida", "Dívida", () => [{nome: "Dívida bruta do governo geral", rows: serieSG("13762")}, {nome: "Dívida líquida do setor público", rows: serieSG("4513")}]],
     ["primario", "Resultado primário", () => [{nome: "Resultado primário 12 meses", rows: serieSG("5793", (v) => -v)}]],
+    ["ibge", "Indústria, varejo e serviços", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
+      return [{nome: "Produção industrial (PIM)", rows: g("ibge_PIM_12m")}, {nome: "Varejo (PMC)", rows: g("ibge_PMC_12m")}, {nome: "Serviços (PMS)", rows: g("ibge_PMS_12m")}]; }],
+    ["ibgemm", "Mês a mês", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
+      return [{nome: "Produção industrial (PIM)", pontos: true, rows: g("ibge_PIM_mm")}, {nome: "Varejo (PMC)", pontos: true, rows: g("ibge_PMC_mm")}, {nome: "Serviços (PMS)", pontos: true, rows: g("ibge_PMS_mm")}]; }],
     ["trabalho", "Desemprego", () => [{nome: "Taxa de desocupação (PNAD Contínua)", rows: serieSG("24369")}]],
+    ["caged", "Emprego formal", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
+      return [{nome: "Saldo de vagas em 12 meses (mil)", rows: g("caged_12m")}, {nome: "Saldo no mês (mil)", pontos: true, rows: g("caged_mes")}]; }],
+    ["renda", "Renda real", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
+      return [{nome: "Rendimento médio real – variação em 12 meses", rows: g("renda_real_12m")}]; }],
     ["credito", "Crédito", () => [{nome: "Saldo de crédito – variação em 12 meses", rows: serieSG("credito_12m")}, {nome: "Inadimplência (crédito total)", rows: serieSG("21082")}]],
   ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Atividade e contas públicas"});
 
@@ -1331,6 +1417,64 @@ function visaoMacro(d) {
     ["vix", "VIX", () => [{nome: "VIX", cor: COR[0], rows: serieEX("VIXCLS")}, {nome: "Nível de estresse (30)", cor: CINZA, tracejada: true, referencia: true, rows: serieEX("VIXCLS").map((o) => ({data: o.data, v: 30}))}]],
     ["brent", "Brent", () => [{nome: "Brent (US$/barril)", cor: COR[0], rows: serieEX("DCOILBRENTEU")}]],
   ], d, {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f2(v), H: 300, zero: false, aria: "Cenário externo"});
+
+  // ---------------- Risco e condições financeiras
+  { const EXT2 = MC.externo || {}, XT = MC.extras || {};
+    const sx = (cod, f = (v) => v) => { const x = EXT2[cod]; return x ? x.d.map((dd, i) => ({data: dd, v: x.v[i] == null ? null : f(x.v[i])})) : []; };
+    const xt = (k) => { const x = XT[k]; return x ? x.d.map((dd, i) => ({data: dd, v: x.v[i]})) : []; };
+    const sR = secao("Risco e condições financeiras", "Spreads de crédito (ICE BofA), condições financeiras do Fed de Chicago (NFCI), prêmio de prazo do Treasury (modelo ACM do Fed de Nova York), inflação implícita americana, inclinação da curva dos EUA, balanço do Fed (FRED) e EMBI+ Brasil (JP Morgan via Ipeadata, série encerrada em 07/2024).");
+    explica(sR, "spreads de crédito são o juro extra que empresas pagam acima do governo americano: subindo, o mercado está com medo. O NFCI acima de zero indica condições financeiras mais apertadas que a média. O prêmio de prazo é a parte do Treasury de 10 anos que paga o risco de prazo, além do juro esperado. Curva americana 10 − 2 anos negativa historicamente antecede recessões.",
+      "aperto financeiro lá fora costuma tirar dinheiro de emergentes, pressionando câmbio e juros longos no Brasil. Para o risco-país atual não há fonte pública gratuita (CDS e EMBI+ são pagos); o diferencial real na seção de cenário externo é a melhor aproximação.");
+    { const hy = sx("BAMLH0A0HYM2").filter((o) => o.data <= d).pop(), nf = sx("NFCI").filter((o) => o.data <= d).pop();
+      if (hy && nf) leitura(sR, `Spread high yield dos EUA em ${f2(hy.v)} p.p. e NFCI em ${f2(nf.v)}: condições financeiras ${nf.v > 0 ? "mais apertadas que a média histórica" : "mais folgadas que a média histórica"}${hy.v < 3.5 ? ", com pouco prêmio de risco no crédito" : hy.v > 5 ? ", com estresse no crédito" : ""}.`); }
+    blocoSeries(sR, ESTADO.macro.risco || (ESTADO.macro.risco = {}), [
+      ["spreads", "Spreads de crédito", () => [{nome: "High yield EUA", rows: sx("BAMLH0A0HYM2")}, {nome: "Grau de investimento EUA", rows: sx("BAMLC0A0CM")},
+        {nome: "Corporativo emergentes", rows: sx("BAMLEMCBPIOAS")}, {nome: "Corporativo América Latina", rows: sx("BAMLEMRLCRPILAOAS")}]],
+      ["nfci", "Condições financeiras", () => [{nome: "NFCI – Fed de Chicago", rows: sx("NFCI")}]],
+      ["premio", "Prêmio de prazo EUA", () => [{nome: "Treasury 10 anos", rows: sx("DGS10")}, {nome: "Juro médio esperado em 10 anos (ACM)", rows: xt("acm_esperado")},
+        {nome: "Prêmio de prazo 10 anos (ACM)", rows: xt("acm_premio")}]],
+      ["breakeven", "Inflação implícita EUA", () => [{nome: "10 anos", rows: sx("T10YIE")}, {nome: "5 anos daqui a 5 anos", rows: sx("T5YIFR")}]],
+      ["curva", "Curva EUA 10 − 2 anos", () => [{nome: "Treasury 10 anos − 2 anos (p.p.)", rows: sx("T10Y2Y")}]],
+      ["balanco", "Balanço do Fed", () => [{nome: "Ativos do Fed (US$ trilhões)", rows: xt("us_balanco_fed")}]],
+      ["embi", "EMBI+ Brasil (até 2024)", () => [{nome: "EMBI+ Brasil (bps)", rows: xt("embi")}]],
+    ], d, {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f2(v), zero: true, H: 300, aria: "Risco e condições financeiras"});
+
+    // ---------------- Commodities
+    const sK = secao("Commodities", "Índice de Commodities – Brasil (IC-Br, Banco Central, em reais), minério de ferro, cobre e soja (FMI, mensais, via FRED) e petróleo Brent (EIA, diário).");
+    explica(sK, "o IC-Br mede, em reais, os preços das commodities que o Brasil produz. Minério e cobre refletem principalmente a demanda da China; soja e petróleo pesam na balança comercial e na inflação.",
+      "commodities em alta melhoram as contas externas e tendem a valorizar o real, mas pressionam a inflação de alimentos e combustíveis.");
+    blocoSeries(sK, ESTADO.macro.commod || (ESTADO.macro.commod = {}), [
+      ["icbr", "IC-Br", () => [{nome: "IC-Br (índice)", rows: serieSG("27574")}]],
+      ["minerio", "Minério de ferro", () => [{nome: "Minério de ferro (US$/t)", rows: sx("PIORECRUSDM")}]],
+      ["cobre", "Cobre", () => [{nome: "Cobre (US$/t)", rows: sx("PCOPPUSDM")}]],
+      ["soja", "Soja", () => [{nome: "Soja (US$/t)", rows: sx("PSOYBUSDM")}]],
+      ["brent", "Petróleo Brent", () => [{nome: "Brent (US$/barril)", rows: sx("DCOILBRENTEU")}]],
+    ], d, {preset: "5 anos", fy: (v) => L.format(",.0f")(v), fTip: (v) => f2(v), H: 260, aria: "Commodities"});
+
+    // ---------------- Setor externo e fluxo cambial
+    const sF = secao("Fluxo cambial e setor externo", "Fluxo cambial contratado (Banco Central, diário, somado por mês): comercial = exportações menos importações; financeiro = investimentos, remessas e empréstimos. Balança comercial e transações correntes acumuladas em 12 meses.");
+    explica(sF, "fluxo positivo = entraram mais dólares do que saíram. O comercial costuma ser positivo (o Brasil exporta mais do que importa); o financeiro mostra se o investidor está trazendo ou levando dinheiro.",
+      "saída financeira forte e persistente pressiona o real. A posição dos estrangeiros em dólar futuro e DI na B3 não tem arquivo público aberto; o fluxo financeiro é o sinal mais próximo disponível.");
+    { const f12 = xt("fluxo_13970_12m").filter((o) => o.data <= d).pop(), c12 = xt("fluxo_13967_12m").filter((o) => o.data <= d).pop();
+      if (f12 && c12) leitura(sF, `Em 12 meses até ${mesAno(f12.data)}: fluxo comercial de US$ ${f1(c12.v)} bi e financeiro de US$ ${f1(f12.v)} bi — ${f12.v < 0 ? "saída de recursos pela conta financeira" : "entrada de recursos pela conta financeira"}.`); }
+    blocoSeries(sF, ESTADO.macro.fluxo || (ESTADO.macro.fluxo = {}), [
+      ["f12", "Fluxo em 12 meses", () => [{nome: "Total", rows: xt("fluxo_13961_12m")}, {nome: "Comercial", rows: xt("fluxo_13967_12m")}, {nome: "Financeiro", rows: xt("fluxo_13970_12m")}]],
+      ["fm", "Fluxo no mês", () => [{nome: "Total", pontos: true, rows: xt("fluxo_13961_mes")}, {nome: "Comercial", rows: xt("fluxo_13967_mes")}, {nome: "Financeiro", rows: xt("fluxo_13970_mes")}]],
+      ["bp", "Balança e transações correntes", () => [{nome: "Balança comercial – 12 meses", rows: xt("bp_22707_12m")}, {nome: "Transações correntes – 12 meses", rows: xt("bp_22701_12m")}]],
+    ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.0f")(v), fTip: (v) => "US$ " + f1(v) + " bi", zero: true, H: 280, aria: "Fluxo cambial e setor externo"});
+
+    // ---------------- Economia americana
+    const sU = secao("Economia americana", "Inflação ao consumidor (CPI) e núcleo em 12 meses, desemprego, vagas criadas no mês (payroll) e pedidos semanais de seguro-desemprego (média de 4 semanas). Fonte: BLS e Departamento do Trabalho, via FRED.");
+    explica(sU, "inflação e emprego são o duplo mandato do Fed. Inflação acima de 2% e mercado de trabalho apertado (desemprego baixo, muitas vagas) levam o Fed a manter juros altos; pedidos de seguro-desemprego subindo são o primeiro sinal de enfraquecimento.",
+      "juros altos nos EUA por mais tempo encarecem o dólar e limitam o espaço para o Copom cortar a Selic.");
+    blocoSeries(sU, ESTADO.macro.eua || (ESTADO.macro.eua = {}), [
+      ["infl", "Inflação", () => [{nome: "CPI – 12 meses", rows: xt("us_CPIAUCSL_12m")}, {nome: "Núcleo do CPI – 12 meses", rows: xt("us_CPILFESL_12m")},
+        {nome: "Meta do Fed (2%)", cor: CINZA, tracejada: true, referencia: true, rows: xt("us_CPIAUCSL_12m").map((o) => ({data: o.data, v: 2}))}]],
+      ["desemprego", "Desemprego", () => [{nome: "Taxa de desemprego (%)", rows: sx("UNRATE")}]],
+      ["payroll", "Payroll", () => [{nome: "Vagas criadas no mês (mil)", pontos: true, rows: xt("us_payroll")}]],
+      ["claims", "Seguro-desemprego", () => [{nome: "Pedidos semanais – média de 4 semanas (mil)", rows: xt("us_claims_4s")}]],
+    ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f2(v), zero: true, H: 260, aria: "Economia americana"});
+  }
 
   // ---------------- 9. Leilões de NTN-B
   const s9 = secao("Leilões de NTN-B do Tesouro", "Leilões de venda (1ª e 2ª voltas somadas). Taxas em % a.a. Corte − ANBIMA = taxa de corte − taxa indicativa da ANBIMA no dia do leilão; negativo = Tesouro vendeu mais caro que o mercado secundário.");
