@@ -253,7 +253,15 @@ function linhas(g, cfg) {
       const alvo = +x.invert(px);
       const xv = d3.least(xsU, (v) => Math.abs(v - alvo)); if (xv === undefined) return;
       guia.attr("x1", x(xv)).attr("x2", x(xv)).attr("visibility", "visible");
-      const aqui = series.map((s) => ({s, p: s.pts.find((p) => +p.x === xv)})).filter((o) => o.p && o.p.y != null);
+      // ponto de cada série mais próximo da data do mouse; séries de frequência diferente (mensal x semanal)
+      // entram se o ponto estiver a menos de ~meio intervalo da própria série
+      const aqui = series.map((s) => {
+        const exato = s.pts.find((p) => +p.x === xv && p.y != null); if (exato) return {s, p: exato};
+        const vs = s.pts.filter((p) => p.y != null); if (vs.length < 2 || s.soPontos && vs.length < 2) return {s, p: null};
+        const p = d3.least(vs, (q) => Math.abs(+q.x - xv));
+        const passo = s._passo || (s._passo = d3.median(d3.pairs(vs, (a2, b2) => +b2.x - +a2.x)) || 0);
+        return {s, p: p && Math.abs(+p.x - xv) <= passo * 0.6 ? p : null};
+      }).filter((o) => o.p && o.p.y != null);
       marcas.selectAll("circle").data(aqui).join("circle").attr("r", 3.5).attr("cx", (o) => x(o.p.x)).attr("cy", (o) => y(o.p.y)).attr("fill", (o) => o.s.cor);
       tip.replaceChildren(el("div", {class: "th", text: cfg.tituloTip(xv, aqui)}));
       aqui.forEach((o) => {
