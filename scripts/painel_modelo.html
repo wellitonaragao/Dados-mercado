@@ -1463,7 +1463,7 @@ function render() {
   if (dataSel) v.desenhar(dataSel);
 }
 selBase.value = base;
-selBase.onchange = () => { base = selBase.value; history.replaceState(null, "", "#" + base); montarDatas(); render(); };
+selBase.onchange = () => { base = selBase.value; try { history.replaceState(null, "", "#" + base); } catch (e) { /* visualizadores que bloqueiam o histórico */ } montarDatas(); render(); };
 selData.onchange = () => { dataSel = selData.value; render(); };
 window.addEventListener("hashchange", () => { const b = location.hash.replace("#", ""); if (VISOES[b] && b !== base) { base = b; selBase.value = b; montarDatas(); render(); } });
 montarDatas(); render();
