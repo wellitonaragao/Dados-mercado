@@ -25,6 +25,13 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | IPCA serviços, livres, monitorados, comercializáveis; desemprego (PNAD); crédito e inadimplência | Banco Central (SGS) | 2000 | inflação por grupo, mercado de trabalho e crédito |
 | Focus mensal (IPCA e IGP-M) | Banco Central (API Olinda) | 2020 | projeção nas colunas com * da inflação mensal |
 | Cenário externo: Treasury 2 e 10 anos, TIPS 10 anos, Fed Funds e meta do Fed, dólar global (índice amplo do Fed), VIX, Brent | FRED (Fed de St. Louis) | 1990 (TIPS: 2003; dólar global: 2006) | aba Macro: cenário externo e diferencial Brasil – EUA |
+| Opções digitais de Copom (preço ≈ probabilidade de cada decisão) | B3 (arquivo SPRD) | 16/11/2021 | probabilidades do Copom |
+| IPCA industriais, alimentação no domicílio e difusão; IC-Br; fluxo cambial (diário); balança e transações correntes; Novo Caged; rendimento real; primário do governo federal | Banco Central (SGS) | 1991 a 2008, conforme a série | inflação, commodities, setor externo e atividade |
+| Produção industrial, varejo e serviços (com ajuste sazonal) | IBGE (SIDRA 8888, 8880 e 5906) | 2002 a 2011, conforme a pesquisa | atividade mensal |
+| Spreads de crédito (high yield, grau de investimento, emergentes, América Latina), NFCI, inflação implícita e curva dos EUA, balanço do Fed, minério, cobre, soja, CPI, payroll, desemprego e seguro-desemprego dos EUA | FRED | 1990 ou o início de cada série | risco, commodities e economia americana |
+| Prêmio de prazo do Treasury 10 anos (modelo ACM) | Fed de Nova York | 1961 | risco e condições financeiras |
+| EMBI+ Brasil | JP Morgan via Ipeadata | 1994 (encerrada em 07/2024) | risco-país histórico |
+| Calendário de divulgações | IBGE (API de calendário), Federal Reserve, Copom (estimado) | próximos 150 dias | agenda |
 | Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta atuarial × CDI e IMA |
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
@@ -51,6 +58,8 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/macro/focus_*.csv` | Focus: anual (mediana, média e respondentes), Top 5 anual, inflação dos 12 meses seguintes, Selic por reunião e Top 5 da Selic por reunião (tipo C = curto, L = longo prazo) |
 | `dados/b3/ajustes.csv` | Taxa e PU de ajuste, contratos em aberto, negócios e preços do DI1 e do DAP por pregão |
 | `config/referencias.json` | Referências dos gráficos (juro real neutro) |
+| `dados/b3/opcoes_copom.csv` | Opções de Copom: reunião, variação da Selic (bps), último preço, preço médio, contratos em aberto e negócios |
+| `dados/macro/atividade_ibge.csv`, `embi_ipeadata.csv`, `premio_prazo_acm.csv`, `calendario.csv` | Atividade do IBGE, EMBI+, prêmio de prazo ACM e agenda de divulgações |
 | `dados/macro/focus_mensais.csv` | Focus: projeções mensais de IPCA e IGP-M (mediana e média) |
 | `dados/macro/externo_fred.csv` | Séries do FRED (código, nome, data, valor) |
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |

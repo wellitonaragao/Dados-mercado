@@ -62,6 +62,18 @@ SGS = {  # código: (nome, periodicidade)
     24369: ("Taxa de desocupação – PNAD Contínua (%)", "M"),
     20539: ("Saldo de crédito total (R$ milhões)", "M"),
     21082: ("Inadimplência do crédito total (%)", "M"),
+    27863: ("IPCA bens industriais (% no mês)", "M"),
+    27864: ("IPCA alimentação no domicílio (% no mês)", "M"),
+    21379: ("IPCA índice de difusão (%)", "M"),
+    27574: ("Índice de Commodities – Brasil (IC-Br)", "M"),
+    13961: ("Fluxo cambial contratado – saldo total (US$ milhões)", "D"),
+    13967: ("Fluxo cambial contratado – comercial, saldo (US$ milhões)", "D"),
+    13970: ("Fluxo cambial contratado – financeiro, saldo (US$ milhões)", "D"),
+    22701: ("Transações correntes – saldo mensal (US$ milhões)", "M"),
+    22707: ("Balança comercial – saldo mensal (US$ milhões)", "M"),
+    28763: ("Estoque de empregos formais – Novo Caged", "M"),
+    24382: ("Rendimento médio real habitual – PNAD (R$)", "M"),
+    5783: ("Resultado primário do governo federal 12 meses (% PIB; positivo = déficit)", "M"),
     1: ("Dólar PTAX venda (R$)", "D"),
     13621: ("Reservas internacionais (US$ milhões)", "D"),
 }
@@ -78,6 +90,23 @@ FRED = {
     "DTWEXBGS": "Dólar global – índice amplo do Fed (jan/2006 = 100)",
     "VIXCLS": "VIX (volatilidade implícita do S&P 500)",
     "DCOILBRENTEU": "Petróleo Brent (US$/barril)",
+    "T10Y2Y": "Treasury 10 anos − 2 anos (p.p.)",
+    "T10YIE": "Inflação implícita EUA 10 anos (%)",
+    "T5YIFR": "Inflação implícita EUA 5 anos daqui a 5 anos (%)",
+    "BAMLH0A0HYM2": "Spread high yield EUA (p.p.)",
+    "BAMLC0A0CM": "Spread grau de investimento EUA (p.p.)",
+    "BAMLEMCBPIOAS": "Spread crédito corporativo emergentes (p.p.)",
+    "BAMLEMRLCRPILAOAS": "Spread crédito corporativo América Latina (p.p.)",
+    "NFCI": "Condições financeiras – Fed de Chicago (NFCI)",
+    "WALCL": "Balanço do Fed – ativos totais (US$ milhões)",
+    "PIORECRUSDM": "Minério de ferro (US$/t)",
+    "PCOPPUSDM": "Cobre (US$/t)",
+    "PSOYBUSDM": "Soja (US$/t)",
+    "CPIAUCSL": "CPI EUA (índice)",
+    "CPILFESL": "Núcleo do CPI EUA (índice)",
+    "PAYEMS": "Emprego não agrícola EUA – payroll (mil)",
+    "UNRATE": "Desemprego EUA (%)",
+    "ICSA": "Pedidos de seguro-desemprego EUA (semanal)",
 }
 
 
@@ -276,6 +305,84 @@ def externo(desde: date) -> None:
     print(f"  Externo (FRED): {len(FRED)} séries, {len(novo)} linhas novas ou revistas")
 
 
+# ---------------------------------------------------------------- risco-país, prêmio de prazo, atividade e calendário
+def embi() -> None:
+    """EMBI+ Brasil (JP Morgan) pelo Ipeadata. O JP Morgan parou de enviar a série em 07/2024."""
+    js = _get("https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='JPM366_EMBI366')").json()["value"]
+    df = pd.DataFrame({"data": [v["VALDATA"][:10] for v in js], "embi": [v["VALVALOR"] for v in js]}).dropna()
+    PASTA.mkdir(parents=True, exist_ok=True)
+    df.to_csv(PASTA / "embi_ipeadata.csv", index=False)
+    print(f"  EMBI+: {len(df)} dias, até {df.data.max()}")
+
+
+def premio_prazo() -> None:
+    """Prêmio de prazo do Treasury 10 anos (modelo ACM, Fed de Nova York)."""
+    x = pd.read_excel(io.BytesIO(_get("https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls").content),
+                      sheet_name="ACM Daily")
+    df = pd.DataFrame({"data": pd.to_datetime(x.DATE, format="%d-%b-%Y").dt.strftime("%Y-%m-%d"),
+                       "premio_10a": x.ACMTP10, "juro_esperado_10a": x.ACMRNY10, "treasury_10a_ajustado": x.ACMY10})
+    df.to_csv(PASTA / "premio_prazo_acm.csv", index=False)
+    print(f"  ACM: até {df.data.max()}")
+
+
+ATIVIDADE_IBGE = {  # pesquisa: (tabela, variável do índice com ajuste sazonal, classificação)
+    "Produção industrial (PIM)": (8888, 12607, "c544/129314"),
+    "Vendas no varejo (PMC)": (8880, 7170, "c11046/56734"),
+    "Volume de serviços (PMS)": (5906, 7168, "c11046/56726"),
+}
+
+
+def atividade_ibge() -> None:
+    partes = []
+    for nome, (t, v, c) in ATIVIDADE_IBGE.items():
+        js = _get(f"https://apisidra.ibge.gov.br/values/t/{t}/n1/all/v/{v}/p/all/{c}").json()
+        df = pd.DataFrame(js[1:])
+        partes.append(pd.DataFrame({"pesquisa": nome, "data": df.D3C.str[:4] + "-" + df.D3C.str[4:6] + "-01",
+                                    "indice_sa": pd.to_numeric(df.V, errors="coerce")}))
+    df = pd.concat(partes).dropna()
+    df.to_csv(PASTA / "atividade_ibge.csv", index=False)
+    print(f"  IBGE atividade: {len(df)} linhas")
+
+
+def calendario() -> None:
+    """Próximas divulgações: IBGE (API de calendário), reuniões do Fed (página do Fed). As do Copom saem do painel."""
+    hoje = hoje_brasilia()
+    fim = hoje + timedelta(days=150)
+    js = _get(f"https://servicodados.ibge.gov.br/api/v3/calendario/?qtd=500&de={hoje:%m-%d-%Y}&ate={fim:%m-%d-%Y}").json()
+    nomes = {"Índice Nacional de Preços ao Consumidor Amplo": "IPCA", "Índice Nacional de Preços ao Consumidor Amplo 15": "IPCA-15",
+             "Índice Nacional de Preços ao Consumidor": "INPC", "Pesquisa Industrial Mensal: Produção Física - Brasil": "Produção industrial (PIM)",
+             "Pesquisa Mensal de Comércio": "Varejo (PMC)", "Pesquisa Mensal de Serviços": "Serviços (PMS)",
+             "Sistema de Contas Nacionais Trimestrais": "PIB trimestral",
+             "Pesquisa Nacional por Amostra de Domicílios Contínua Mensal": "Desemprego (PNAD Contínua)"}
+    linhas = []
+    for it in js.get("items", []):
+        t = it["titulo"].strip()
+        if t in nomes:
+            d = it["data_divulgacao"][:10]
+            linhas.append({"data": f"{d[6:10]}-{d[3:5]}-{d[0:2]}", "evento": nomes[t], "pais": "Brasil", "fonte": "IBGE"})
+    try:
+        txt = _get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm").text
+        meses = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                                             "October", "November", "December"], 1)}
+        for ano in (hoje.year, hoje.year + 1):
+            i = txt.find(f"{ano} FOMC Meetings")
+            if i < 0:
+                continue
+            seg = txt[i:i + 8000]
+            for mes, dias in re.findall(r"fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<", seg, re.S):
+                m = meses.get(mes.split("/")[-1].strip())
+                dia = re.findall(r"\d+", dias)
+                if m and dia:
+                    linhas.append({"data": f"{ano}-{m:02d}-{int(dia[-1]):02d}", "evento": "Decisão do Fed (FOMC)", "pais": "EUA",
+                                   "fonte": "Federal Reserve"})
+    except Exception as e:
+        print(f"  calendário do Fed: {e}")
+    df = pd.DataFrame(linhas)
+    df = df[(df.data >= hoje.isoformat())].drop_duplicates().sort_values("data")
+    df.to_csv(PASTA / "calendario.csv", index=False)
+    print(f"  Calendário: {len(df)} eventos")
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
@@ -285,6 +392,7 @@ def atualizar(historico: bool = False) -> int:
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
+        ("EMBI+", embi), ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
     ]
     for nome, f in tarefas:
         try:
