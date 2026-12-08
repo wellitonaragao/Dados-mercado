@@ -393,6 +393,7 @@ def atualizar(historico: bool = False) -> int:
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
         ("EMBI+", embi), ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
+        ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
     ]
     for nome, f in tarefas:
         try:

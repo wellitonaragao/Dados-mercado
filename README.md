@@ -32,6 +32,7 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Prêmio de prazo do Treasury 10 anos (modelo ACM) | Fed de Nova York | 1961 | risco e condições financeiras |
 | EMBI+ Brasil | JP Morgan via Ipeadata | 1994 (encerrada em 07/2024) | risco-país histórico |
 | Calendário de divulgações | IBGE (API de calendário), Federal Reserve, Copom (estimado) | próximos 150 dias | agenda |
+| Captação líquida e patrimônio dos fundos por classe (sem fundos de cotas) | CVM (informe diário e cadastro RCVM 175) | 2021 | fluxo da indústria de fundos |
 | Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta atuarial × CDI e IMA |
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
@@ -60,6 +61,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `config/referencias.json` | Referências dos gráficos (juro real neutro) |
 | `dados/b3/opcoes_copom.csv` | Opções de Copom: reunião, variação da Selic (bps), último preço, preço médio, contratos em aberto e negócios |
 | `dados/macro/atividade_ibge.csv`, `embi_ipeadata.csv`, `premio_prazo_acm.csv`, `calendario.csv` | Atividade do IBGE, EMBI+, prêmio de prazo ACM e agenda de divulgações |
+| `dados/macro/cvm_fluxo_fundos.csv` | Fundos por dia e classe: captação, resgate, líquida e PL (R$ milhões) |
 | `dados/macro/focus_mensais.csv` | Focus: projeções mensais de IPCA e IGP-M (mediana e média) |
 | `dados/macro/externo_fred.csv` | Séries do FRED (código, nome, data, valor) |
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
