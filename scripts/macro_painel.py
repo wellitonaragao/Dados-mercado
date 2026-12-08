@@ -748,6 +748,15 @@ def fluxo_fundos() -> dict:
     return tab(m.sort_values(["grupo", "mes"]), ["mes", "grupo", "liquida", "pl", "dias"])
 
 
+def global_painel(s: pd.DataFrame) -> dict:
+    import global_dados
+    try:
+        return global_dados.painel(serie(s, 1), serie(s, 4389))
+    except Exception as e:  # o cenário global não derruba o resto da aba
+        print(f"  ERRO painel global: {e}")
+        return {}
+
+
 def montar() -> dict:
     s = ler("bcb_sgs.csv")
     if s.empty:
@@ -798,6 +807,7 @@ def montar() -> dict:
     return {
         "sgs": {**series_sgs(s), **derivadas},
         "externo": externo_series(),
+        "global": global_painel(s),
         "focus_mensal": focus_mensal_tab(),
         "meta_inflacao": [[a, c, b] for a, (c, b) in META_INFLACAO.items()],
         "focus": focus_tabelas(hoje),
