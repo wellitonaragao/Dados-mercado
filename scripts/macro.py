@@ -82,6 +82,9 @@ INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M"]
 FRED = {
     "DGS10": "Treasury 10 anos (% a.a.)",
     "DGS2": "Treasury 2 anos (% a.a.)",
+    "DGS3MO": "Treasury 3 meses (% a.a.)",
+    "DGS5": "Treasury 5 anos (% a.a.)",
+    "DGS30": "Treasury 30 anos (% a.a.)",
     "DFII10": "Treasury 10 anos real – TIPS (% a.a.)",
     "DFF": "Fed Funds efetiva (% a.a.)",
     "DFEDTARU": "Fed Funds – limite superior da meta (% a.a.)",
@@ -383,6 +386,12 @@ def calendario() -> None:
     print(f"  Calendário: {len(df)} eventos")
 
 
+def _global() -> None:
+    import global_dados
+    if global_dados.atualizar():
+        raise RuntimeError("uma ou mais fontes do cenário global falharam (ver acima)")
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
@@ -394,6 +403,7 @@ def atualizar(historico: bool = False) -> int:
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
         ("EMBI+", embi), ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
+        ("Cenário global", _global),
     ]
     for nome, f in tarefas:
         try:
