@@ -670,6 +670,84 @@ def calendario_tab(copom: pd.DataFrame) -> dict:
     return tab(df[df.data <= (date.today() + timedelta(days=150)).isoformat()], ["data", "evento", "pais", "fonte"])
 
 
+def duration_ntnb(d: str, venc: str, taxa: float) -> float:
+    """Duration de Macaulay (anos, base 252) de uma NTN-B: cupom de 6% a.a. pago a cada 6 meses e principal no vencimento."""
+    v = pd.Timestamp(venc)
+    datas = [v]
+    while True:
+        prox = datas[-1] - pd.DateOffset(months=6)
+        if prox.strftime("%Y-%m-%d") <= d:
+            break
+        datas.append(prox)
+    datas = sorted(datas)
+    t = du(d, [x.strftime("%Y-%m-%d") for x in datas]) / 252
+    cf = np.full(len(datas), 1.06 ** 0.5 - 1)
+    cf[-1] += 1
+    pv = cf / (1 + taxa / 100) ** t
+    return float((t * pv).sum() / pv.sum())
+
+
+def implicita_ntnb_di() -> tuple[dict, dict]:
+    """Inflação implícita por vencimento: DI1 do mesmo prazo (taxas de ajuste da B3, flat-forward) contra a taxa
+    indicativa da NTN-B (ANBIMA). Série em prazos fixos de 2, 5 e 10 anos desde 2015 e quadro por vencimento."""
+    t = pd.read_csv(DADOS / "anbima" / "titulos_publicos.csv", dtype={"data": str},
+                    usecols=["data", "titulo", "vencimento", "tx_indicativa", "pu", "duration_anos"])
+    t = t[(t.titulo == "NTN-B") & (t.data >= "2015-01-01")].dropna(subset=["tx_indicativa"])
+    a = pd.read_csv(DADOS / "b3" / "ajustes.csv", usecols=["data", "contrato", "vencimento", "taxa_ajuste"], dtype={"data": str})
+    a = a[a.contrato.str.startswith("DI1")].dropna(subset=["taxa_ajuste"])
+    di = {d: g for d, g in a.groupby("data")}
+    serie_l, quadro = [], []
+    datas = sorted(set(t.data) & set(di))
+    ult = datas[-1] if datas else None
+    for d in datas:
+        g = di[d].assign(du=lambda x: du(d, x.vencimento.values)).query("du > 0").sort_values("du")
+        if len(g) < 4:
+            continue
+        x = t[t.data == d].copy()
+        x["du"] = du(d, x.vencimento.values)
+        todos = x[x.du >= 126].copy()
+        x = todos[todos.du <= g.du.max()].copy()
+        if x.empty:
+            continue
+        lf = _curva_acum(g.du.values.astype(float), g.taxa_ajuste.values.astype(float), x.du.values.astype(float))
+        x["di"] = (np.exp(lf * 252 / x.du.values) - 1) * 100
+        x["implicita"] = ((1 + x.di / 100) / (1 + x.tx_indicativa / 100) - 1) * 100
+        o = {"data": d}
+        for anos in (2, 5, 10):
+            alvo = anos * 252
+            if x.du.min() <= alvo <= x.du.max():
+                o[f"be{anos}"] = float(np.interp(alvo, x.du.values, x.implicita.values))
+                o[f"real{anos}"] = float(np.interp(alvo, x.du.values, x.tx_indicativa.values))
+        serie_l.append(o)
+        if d == ult:
+            todos = todos.merge(x[["vencimento", "di", "implicita"]], on="vencimento", how="left")
+            for r in todos.itertuples():
+                dur = duration_ntnb(d, r.vencimento, r.tx_indicativa)
+                dv01 = r.pu * dur / (1 + r.tx_indicativa / 100) * 0.0001 if pd.notna(dur) else np.nan
+                quadro.append({"data": d, "vencimento": r.vencimento, "taxa_ntnb": r.tx_indicativa, "di": r.di, "implicita": r.implicita,
+                               "pu": r.pu, "duration": dur, "dv01": dv01})
+    sl = pd.DataFrame(serie_l)
+    cols = ["data", "be2", "be5", "be10", "real2", "real5", "real10"]
+    for c in cols:
+        if c not in sl:
+            sl[c] = np.nan
+    return (tab(sl, cols) if len(sl) else {"colunas": [], "linhas": []},
+            tab(pd.DataFrame(quadro), ["data", "vencimento", "taxa_ntnb", "di", "implicita", "pu", "duration", "dv01"]) if quadro else {"colunas": [], "linhas": []})
+
+
+def fluxo_fundos() -> dict:
+    f = ler("cvm_fluxo_fundos.csv")
+    if f.empty:
+        return {"colunas": [], "linhas": []}
+    f["mes"] = f.data.str[:7] + "-01"
+    m = f.groupby(["mes", "grupo"]).agg(liquida=("liquida", "sum"), dias=("data", "nunique")).reset_index()
+    pl = f.sort_values("data").groupby(["mes", "grupo"]).pl.last().reset_index()
+    m = m.merge(pl, on=["mes", "grupo"])
+    m["liquida"] = (m.liquida / 1000).round(2)  # R$ bilhões
+    m["pl"] = (m.pl / 1e6).round(3)  # R$ trilhões
+    return tab(m.sort_values(["grupo", "mes"]), ["mes", "grupo", "liquida", "pl", "dias"])
+
+
 def montar() -> dict:
     s = ler("bcb_sgs.csv")
     if s.empty:
@@ -716,6 +794,7 @@ def montar() -> dict:
     copom, focus_reun = copom_tabelas(s)
     cam, sel_anos = selic_implicita(focus_a)
     i12, ianos = inflacao_implicita(s, focus_a)
+    be_serie, be_quadro = implicita_ntnb_di()
     return {
         "sgs": {**series_sgs(s), **derivadas},
         "externo": externo_series(),
@@ -730,11 +809,14 @@ def montar() -> dict:
         "selic_anos": sel_anos,
         "infl_12m": i12,
         "infl_anos": ianos,
+        "implicita_di": be_serie,
+        "implicita_quadro": be_quadro,
         "juro_real": juro_real(s),
         "meta_atuarial": meta_atuarial(s),
         "diferencial_real": diferencial_real(),
         "taylor": regra_taylor(s),
         "curva_di": curva_di_constante(),
+        "fluxo_fundos": fluxo_fundos(),
         "surpresas": surpresas(s),
         "copom_prob": copom_probabilidades(),
         "extras": extras(s),
