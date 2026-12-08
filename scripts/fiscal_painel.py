@@ -24,6 +24,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
 CFG = json.loads((RAIZ / "config" / "fiscal.json").read_text(encoding="utf-8"))
 REF = json.loads((RAIZ / "config" / "referencias.json").read_text(encoding="utf-8"))
+META = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
 
 
 def _r(v, n=4):
@@ -67,7 +68,7 @@ def fundamentos() -> pd.DataFrame:
     f["prim_gc12"] = -m[5783]              # governo federal (central), superávit positivo
     f["nominal12"] = -m[5727]
     f["juros12"] = m[5727] - m[5793]       # juros nominais em 12 meses, % PIB
-    pib12 = m[4382]
+    pib12 = m[4382].copy()
     i = f.juros12 / 100 * pib12 / m[4478].shift(12)
     g = pib12 / pib12.shift(12) - 1
     f["i_impl"] = i * 100
@@ -107,6 +108,24 @@ def fundamentos() -> pd.DataFrame:
         if c in d:
             f[c] = d[c].reindex(f.index)
     f["lft_var12"] = f.pct_lft - f.pct_lft.shift(12)
+    # decomposição da variação da dívida bruta em 12 meses (p.p. do PIB): juros + crescimento + primário + resto
+    f["dec_juros"] = f.juros12
+    f["dec_crescimento"] = -(f.g_nom / 100) / (1 + f.g_nom / 100) * f.dbgg.shift(12)
+    f["dec_primario"] = -f.prim12
+    f["dec_resto"] = f.dbgg_var12 - f.dec_juros - f.dec_crescimento - f.dec_primario
+    # qualidade do primário do governo central (valores correntes, 12 meses, % do PIB)
+    rc = pd.read_csv(DADOS / "fiscal" / "rtn.csv")
+    rc = rc[rc.tipo == "corrente"].pivot_table(index="mes", columns="item", values="valor").sort_index().rolling(12).sum()
+    pibm = pib12.reindex(f.index).ffill(limit=2)
+    extra = sum(rc[k] for k in ("concessoes", "dividendos", "recursos_naturais") if k in rc)
+    f["extra_pib"] = (extra.reindex(f.index) / pibm * 100) if not isinstance(extra, int) else np.nan
+    f["prim_rtn_pib"] = rc["primario"].reindex(f.index) / pibm * 100
+    f["prim_sem_extra"] = f.prim_rtn_pib - f.extra_pib
+    if "discricionarias" in s12:
+        f["discr_pct"] = (s12["discricionarias"] / s12["despesa_total"] * 100).reindex(f.index)
+    # custo de 1 p.p. de Selic sobre a dívida em LFT, em % do PIB por ano
+    f["custo_selic_lft"] = f.pct_lft / 100 * f.total_bi * 1000 / pibm
+    f["custo_selic_lft_bi"] = f.pct_lft / 100 * f.total_bi * 0.01
     f["vence_var12"] = f.vence_12m_pct - f.vence_12m_pct.shift(12)
     f.index.name = "mes"
     return f.reset_index()
@@ -162,6 +181,96 @@ def mercado(macro: dict) -> pd.DataFrame:
         x[f"{c}_med5a"] = v.rolling("1826D", min_periods=500).mean().values
     x.index.name = "data"
     return x.reset_index()
+
+
+# ------------------------------------------------------------------ prêmio fiscal dentro da NTN-B de 10 anos
+def premio_ntnb(mk: pd.DataFrame, fo: pd.DataFrame) -> pd.DataFrame:
+    """Juro real esperado para os próximos 10 anos = média da Selic real projetada pelo Focus nos 4 anos seguintes
+    ((1 + Selic) ÷ (1 + IPCA) − 1 de cada ano), repetindo o último ano até completar 10. Prêmio = NTN-B 10 anos − esse valor."""
+    sel = fo[fo.indicador == "Selic"].pivot_table(index="data", columns="ano", values="mediana")
+    ipc = fo[fo.indicador == "IPCA"].pivot_table(index="data", columns="ano", values="mediana")
+    r10 = mk.set_index("data").real10.dropna()
+    linhas = []
+    for d in sel.index.intersection(ipc.index):
+        a = int(d[:4])
+        reais = []
+        for y in range(a + 1, a + 5):
+            if y in sel.columns and y in ipc.columns and pd.notna(sel.at[d, y]) and pd.notna(ipc.at[d, y]):
+                reais.append(((1 + sel.at[d, y] / 100) / (1 + ipc.at[d, y] / 100) - 1) * 100)
+        if len(reais) < 3:
+            continue
+        esp = (sum(reais) + reais[-1] * (10 - len(reais))) / 10
+        rr = r10[r10.index <= d]
+        if not len(rr) or (pd.Timestamp(d) - pd.Timestamp(rr.index[-1])).days > 7:
+            continue
+        linhas.append({"data": d, "real10": rr.iloc[-1], "real_esperado": esp, "premio_ntnb": rr.iloc[-1] - esp})
+    return pd.DataFrame(linhas)
+
+
+# ------------------------------------------------------------------ reação do mercado a eventos fiscais
+def eventos(mk: pd.DataFrame) -> list:
+    m = mk.set_index("data")[["di10", "real10", "ptax"]].dropna(how="all")
+    dias = m.index
+    ev = []
+    for a in range(2016, int(dias[-1][:4]) + 1):
+        for mes in (3, 5, 7, 9, 11):
+            ev.append((f"{a}-{mes:02d}-22", "Relatório bimestral de receitas e despesas"))
+        ev.append((f"{a}-04-15", "Projeto de LDO (metas fiscais)"))
+        ev.append((f"{a}-08-31", "Projeto de Orçamento (PLOA)"))
+    for e in CFG.get("eventos_fiscais", []):
+        ev.append((e["data"], e["nome"]))
+    out = []
+    for d, nome in sorted(ev):
+        antes = dias[dias < d]
+        depois = dias[dias >= d]
+        if not len(antes) or len(depois) < 5:
+            continue
+        b, f5 = antes[-1], depois[4]
+        x0, x1 = m.loc[b], m.loc[f5]
+        out.append({"data": d, "evento": nome, "de": b, "ate": f5,
+                    "ddi10": _r((x1.di10 - x0.di10) * 100, 1), "dreal10": _r((x1.real10 - x0.real10) * 100, 1),
+                    "dptax": _r((x1.ptax / x0.ptax - 1) * 100, 2)})
+    return out
+
+
+def lft() -> pd.DataFrame:
+    """Taxa de venda (recompra pelo Tesouro) da LFT mais longa e média das LFT no Tesouro Direto; positiva = deságio."""
+    c = DADOS / "fiscal" / "lft_tesouro_direto.csv"
+    if not c.exists():
+        return pd.DataFrame()
+    t = pd.read_csv(c)
+    g = t.sort_values("vencimento").groupby("data")
+    out = pd.DataFrame({"lft_longa": g.taxa_venda.last(), "lft_media": g.taxa_venda.mean()})
+    out.index.name = "data"
+    return out.reset_index()
+
+
+def pares() -> list:
+    c = DADOS / "fiscal" / "fmi_pares.csv"
+    if not c.exists():
+        return []
+    import fiscal as _f
+    t = pd.read_csv(c)
+    return [[_f.PARES.get(r.pais, r.pais), r.pais, r.indicador, int(r.ano), r.valor] for r in t.itertuples()]
+
+
+def ifi_ref() -> dict:
+    """Último número publicado pela IFI (lido dos relatórios em PDF); se não houver, o do config/fiscal.json."""
+    ref = dict(CFG.get("referencia_ifi", {}))
+    c = DADOS / "fiscal" / "ifi.csv"
+    if c.exists():
+        t = pd.read_csv(c)
+        u = t.dropna(subset=["primario_estabiliza"]).tail(1)
+        if len(u):
+            r = u.iloc[0]
+            alto = t[(t.raf <= r.raf)].dropna(subset=["juros_altos"]).tail(1)
+            mes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][int(r.mes[5:7]) - 1]
+            ref.update({"primario_estabiliza": float(r.primario_estabiliza), "desde": r.mes,
+                        "juros_altos_raf": int(alto.raf.iloc[0]) if len(alto) else None,
+                        "primario_estabiliza_juros_altos": float(alto.juros_altos.iloc[0]) if len(alto) else ref.get("primario_estabiliza_juros_altos"),
+                        "fonte": f"IFI (Senado), Relatório de Acompanhamento Fiscal nº {int(r.raf)} ({mes}/{r.mes[:4]}), lido automaticamente do PDF: “{str(r.trecho).strip()}”",
+                        "url": r.url, "automatico": True, "ultimo_raf": int(t.raf.max())})
+    return ref
 
 
 # ------------------------------------------------------------------ índices 0–100: fundamentos e mercado
@@ -243,6 +352,8 @@ def montar(macro: dict) -> dict:
     colsm = ["real10", "be10", "di1", "di2", "di10", "tips10", "premio_real", "premio_real_med5a", "be10_med5a", "real10_neutro",
              "inclinacao", "ptax", "spread_latam", "corr_di1_dolar", "corr_di10_dolar", "cambio_residuo"]
     mk_c = semanal_antes(mk[["data", *colsm]]) if len(mk) else mk
+    pr = premio_ntnb(mk, focus()) if len(mk) else pd.DataFrame()
+    lf = lft()
     return {
         "mensal": tab(fm, ["mes", *colsf]),
         "diario": tab(mk_c, ["data", *colsm]) if len(mk) else {"colunas": [], "linhas": []},
@@ -250,7 +361,12 @@ def montar(macro: dict) -> dict:
         "focus": tab(focus(), ["data", "indicador", "ano", "mediana"], 3),
         "leiloes": tab(leiloes(), ["mes", "lft", "pre", "ntnb", "pct_lft_12m", "aceite_pct"], 2),
         "noticias": noticias(mk) if len(mk) else [],
-        "cfg": {**CFG, "juro_neutro_real": REF.get("juro_neutro_real", 5.0)},
+        "premio_ntnb": tab(pr, ["data", "real10", "real_esperado", "premio_ntnb"]) if len(pr) else {"colunas": [], "linhas": []},
+        "eventos": eventos(mk) if len(mk) else [],
+        "lft": tab(semanal_antes(lf), ["data", "lft_longa", "lft_media"]) if len(lf) else {"colunas": [], "linhas": []},
+        "pares": pares(),
+        "cfg": {**CFG, "juro_neutro_real": REF.get("juro_neutro_real", 5.0), "referencia_ifi": ifi_ref(),
+                "metas_atuariais": [{"id": p["id"], "nome": p["nome"], "taxa": p["taxa"]} for p in META["planos"]]},
     }
 
 

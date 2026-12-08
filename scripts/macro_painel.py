@@ -626,7 +626,8 @@ def extras(s: pd.DataFrame) -> dict:
     def fred(c):
         g = e[e.codigo == c].sort_values("data") if len(e) else pd.DataFrame()
         return pd.Series(g.valor.values, index=g.data.values) if len(g) else pd.Series(dtype=float)
-    for c, nome in [("CPIAUCSL", "CPI EUA – 12 meses (%)"), ("CPILFESL", "Núcleo do CPI EUA – 12 meses (%)")]:
+    for c, nome in [("CPIAUCSL", "CPI EUA – 12 meses (%)"), ("CPILFESL", "Núcleo do CPI EUA – 12 meses (%)"),
+                    ("PCEPI", "PCE EUA – 12 meses (%)"), ("PCEPILFE", "Núcleo do PCE EUA – 12 meses (%)")]:
         x = fred(c)
         if len(x):
             put(f"us_{c}_12m", nome, (x / x.shift(12) - 1) * 100)
