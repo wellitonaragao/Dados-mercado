@@ -271,10 +271,64 @@ def fmi_pares() -> None:
     print(f"  FMI (dívida de emergentes): {df.pais.nunique()} países, até {df.ano.max()}")
 
 
+# ---------------------------------------------------------------- FGV IBRE: séries históricas anuais
+FGV_OBS = "https://observatorio-politica-fiscal.ibre.fgv.br"
+
+
+def _fgv_ultima_planilha(serie: str) -> str:
+    """URL da planilha mais recente publicada na série do Observatório de Política Fiscal."""
+    h = _get(f"{FGV_OBS}/series-historicas/{serie}").text
+    achados = []
+    for p in sorted(set(re.findall(rf'href="(/series-historicas/{serie}/[^"]+)"', h))):
+        for x in re.findall(r'href="([^"]+\.xlsx?)"', _get(FGV_OBS + p).text):
+            anos = [int(a) for a in re.findall(r"(19\d\d|20\d\d)", x)]
+            achados.append((max(anos) if anos else 0, x))
+    if not achados:
+        raise RuntimeError(f"nenhuma planilha em {serie}")
+    x = sorted(achados)[-1][1]
+    return x if x.startswith("http") else FGV_OBS + x
+
+
+def fgv() -> None:
+    """Carga tributária, investimento público e despesa primária federal (% do PIB, anual) da FGV IBRE."""
+    linhas = []
+    # carga tributária bruta
+    u = _fgv_ultima_planilha("carga-tributaria")
+    d = pd.read_excel(io.BytesIO(_get(u).content), sheet_name="CTB (% do PIB)", header=None)
+    anos = d.iloc[2, 1:].tolist()
+    for rot, chave in (("Total da Receita Tributária", "carga_total"), ("Tributos do Governo Federal", "carga_federal"),
+                       ("Tributos do Governo Estadual", "carga_estadual"), ("Tributos do Governo Municipal", "carga_municipal")):
+        lin = d[d[0].astype(str).str.strip() == rot]
+        if len(lin):
+            linhas += [(int(a), chave, float(v) * 100, u) for a, v in zip(anos, lin.iloc[0, 1:]) if pd.notna(a) and isinstance(v, (int, float)) and pd.notna(v)]
+    # investimento público
+    u = _fgv_ultima_planilha("investimentos-publicos")
+    d = pd.read_excel(io.BytesIO(_get(u).content), sheet_name="Em % do PIB", header=None)
+    anos = d.iloc[0, 1:].tolist()
+    for rot, chave in (("GC", "inv_federal"), ("GE", "inv_estados"), ("GM", "inv_municipios"), ("GG", "inv_governo_geral"),
+                       ("EPU", "inv_estatais"), ("SP (GG+EPU)", "inv_setor_publico")):
+        lin = d.iloc[:9][d.iloc[:9, 0].astype(str).str.strip() == rot]
+        if len(lin):
+            linhas += [(int(a), chave, float(v), u) for a, v in zip(anos, lin.iloc[0, 1:]) if pd.notna(a) and isinstance(v, (int, float)) and pd.notna(v)]
+    # despesa primária do governo federal
+    u = _fgv_ultima_planilha("despesas-primarias")
+    d = pd.read_excel(io.BytesIO(_get(u).content), sheet_name="Despesa Primária % do PIB", header=None)
+    cols = {1: "desp_pessoal", 2: "desp_previdencia", 3: "desp_loas", 5: "desp_custeio_invest", 6: "desp_investimento", 8: "desp_total"}
+    for _, r in d.iloc[2:].iterrows():
+        try:
+            a = int(r[0])
+        except (TypeError, ValueError):
+            continue
+        linhas += [(a, k, float(r[c]) * 100, u) for c, k in cols.items() if isinstance(r[c], (int, float)) and pd.notna(r[c])]
+    out = pd.DataFrame(linhas, columns=["ano", "serie", "valor", "fonte"])
+    out.sort_values(["serie", "ano"]).to_csv(PASTA / "fgv_series.csv", index=False)
+    print(f"  FGV IBRE: {out.serie.nunique()} séries, até {out.groupby('serie').ano.max().to_dict()}")
+
+
 def atualizar() -> int:
     PASTA.mkdir(parents=True, exist_ok=True)
     erros = 0
-    for nome, f in (("RTN", rtn), ("DPF", dpf), ("Notícias", noticias), ("IFI", ifi), ("LFT Tesouro Direto", lft_td), ("FMI emergentes", fmi_pares)):
+    for nome, f in (("RTN", rtn), ("DPF", dpf), ("Notícias", noticias), ("IFI", ifi), ("LFT Tesouro Direto", lft_td), ("FMI emergentes", fmi_pares), ("FGV IBRE", fgv)):
         try:
             f()
         except Exception as e:

@@ -9,6 +9,7 @@ Séries:
   (retorno total, como coletado no dia) e dividendos na data ex.
 - PTAX venda (BCB SGS 1) e CDI diário (BCB SGS 12, % ao dia).
 - SOFR e Fed Funds efetivo (FRED, fredgraph.csv, sem chave).
+- Cupom cambial limpo e taxa pré de 30 dias (B3, arquivo TaxaSwap, desde 2015): custo real do hedge cambial.
 
 Validações das linhas novas (se falhar, nada é salvo e o script sai com código 2):
 - data repetida;
@@ -51,6 +52,8 @@ SERIES = {
     "ptax_venda": ("BCB SGS 1", 1e-9),
     "cdi_diario": ("BCB SGS 12", 1e-9),
     "sofr": ("FRED SOFR", 1e-9),
+    "cupom_limpo_30d": ("B3 TaxaSwap, curva DCP (cupom cambial limpo), 30 dias corridos, % a.a. linear 360", 1e-9),
+    "pre_30d": ("B3 TaxaSwap, curva PRE (DI × pré), 30 dias corridos, % a.a. base 252", 1e-9),
     "fed_funds": ("FRED DFF", 1e-9),
 }
 SALTO_MAX = {"etf_acwi_ajustado": 0.08, "etf_agg_ajustado": 0.03}
@@ -105,6 +108,48 @@ def sgs(codigo: int, desde: str) -> pd.Series:
     s = pd.concat(partes)
     s.index = pd.to_datetime(s.index).strftime("%Y-%m-%d")
     return s[~s.index.duplicated(keep="last")].dropna()
+
+
+def _taxaswap(d: date):
+    """Curvas DCP (cupom cambial limpo) e PRE do arquivo TaxaSwap da B3 do dia d, interpoladas em 30 dias corridos."""
+    import zipfile
+    url = f"https://www.b3.com.br/pesquisapregao/download?filelist=TS{d:%y%m%d}.ex_"
+    r = requests.get(url, timeout=60)
+    if r.status_code != 200 or len(r.content) < 1000:
+        return None
+    try:
+        z1 = zipfile.ZipFile(io.BytesIO(r.content))
+        z2 = zipfile.ZipFile(io.BytesIO(z1.read(z1.namelist()[0])))
+        txt = z2.read(z2.namelist()[0]).decode("latin1")
+    except Exception:
+        return None
+    curvas = {"DCP": [], "DOC": [], "PRE": []}  # DCP só existe desde 04/2022; antes, DOC (DI × dólar, cupom limpo), igual no prazo de 30 dias
+    for x in txt.splitlines():
+        k = x[21:26].strip()
+        if k in curvas and len(x) >= 66:
+            dc = int(x[41:46])
+            tx = int(x[52:66]) / 1e7 * (-1 if x[51] == "-" else 1)
+            curvas[k].append((dc, tx))
+    out = {}
+    for k, v in curvas.items():
+        v = sorted(t for t in v if t[0] >= 7)
+        if len(v) >= 3:
+            out[k] = float(np.interp(30, [a for a, _ in v], [b for _, b in v]))
+    cupom = out.get("DCP", out.get("DOC"))
+    if cupom is None or "PRE" not in out:
+        return None
+    return d.isoformat(), cupom, out["PRE"]
+
+
+def b3_hedge(desde: str) -> tuple[pd.Series, pd.Series]:
+    from concurrent.futures import ThreadPoolExecutor
+    dias = [x.date() for x in pd.bdate_range(desde, HOJE - timedelta(days=1))]
+    with ThreadPoolExecutor(8) as ex:
+        res = [r for r in ex.map(lambda d: tentar(_taxaswap, d, n=2, espera=5), dias) if r]
+    if not res:
+        raise RuntimeError("B3 não devolveu nenhum arquivo TaxaSwap")
+    idx = [a for a, _, _ in res]
+    return pd.Series([b for _, b, _ in res], index=idx).round(4), pd.Series([c for _, _, c in res], index=idx).round(4)
 
 
 def fred(codigo: str, desde: str) -> pd.Series:
@@ -185,6 +230,8 @@ def main() -> int:
         dados["cdi_diario"] = sgs(12, desde("cdi_diario"))
         dados["sofr"] = fred("SOFR", desde("sofr"))
         dados["fed_funds"] = fred("DFF", desde("fed_funds"))
+        ini_b3 = min(desde("cupom_limpo_30d", folga=7), desde("pre_30d", folga=7))
+        dados["cupom_limpo_30d"], dados["pre_30d"] = b3_hedge(max(ini_b3, "2015-01-02"))
     except Exception as e:
         print(f"ERRO na coleta: {e}")
         Path(RAIZ / "erro_coleta.txt").write_text(f"Falha ao baixar dados em {COLETA}: {e}\n", encoding="utf-8")
