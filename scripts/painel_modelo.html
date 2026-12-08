@@ -15,10 +15,31 @@
   --fonte:"Source Sans 3",Tahoma,Verdana,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--fonte);color:var(--cinza-900);background:#fff;font-size:15px}
-.faixa{height:6px;background:linear-gradient(90deg,var(--azul-900) 0%,var(--petroleo-700) 50%,var(--verde-700) 100%)}
-.pagina{max-width:1200px;margin:0 auto;padding:20px 20px 48px}
-header.topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+body{margin:0;font-family:var(--fonte);color:var(--cinza-900);background:var(--cinza-50);font-size:15px}
+.faixa{height:4px;background:linear-gradient(90deg,var(--azul-900) 0%,var(--petroleo-700) 50%,var(--verde-700) 100%)}
+.banda{background:var(--azul-900);color:#fff}
+.banda-in{max-width:1280px;margin:0 auto;padding:18px 24px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.banda .rotulo{font-size:12px;letter-spacing:.4px;color:#98BFE7;text-transform:uppercase;font-weight:600}
+.banda h1{color:#fff;font-size:28px;margin:2px 0 4px;font-weight:700}
+.banda .sub{color:#BED9F6}
+.banda .controle{color:#BED9F6}
+.banda select{background:#15446A;color:#fff;border-color:#276EAA}
+.banda #sel-base{color:#fff;border-color:#70A3D6;font-weight:600}
+nav.abas{position:sticky;top:0;z-index:20;background:var(--azul-900);border-top:1px solid #15446A}
+nav.abas .in{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.abas a{color:#BED9F6;text-decoration:none;padding:10px 14px;font-size:14.5px;font-weight:600;white-space:nowrap;border-radius:8px 8px 0 0;margin-top:6px}
+nav.abas a:hover{color:#fff;background:#15446A}
+nav.abas a.ativa{background:var(--cinza-50);color:var(--azul-900)}
+.pagina{max-width:1280px;margin:0 auto;padding:22px 24px 56px}
+.corpo{display:block}
+.corpo.com-indice{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
+aside.indice{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;font-size:13.5px;padding:4px 0}
+aside.indice .tit{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--cinza-600);font-weight:600;margin:0 0 6px 10px}
+aside.indice a{display:block;color:var(--cinza-600);text-decoration:none;padding:5px 10px;border-left:2px solid var(--cinza-200);line-height:1.3}
+aside.indice a:hover{color:var(--azul-900);border-left-color:var(--azul-600)}
+aside.indice a.atual{color:var(--azul-900);border-left-color:var(--azul-900);font-weight:600}
+@media (max-width:1100px){.corpo.com-indice{display:block}aside.indice{display:none}}
+header.topo{display:none}
 h1{color:var(--azul-900);font-size:26px;margin:0 0 4px;font-weight:700}
 h2{color:var(--azul-900);font-size:18px;margin:0 0 4px;font-weight:700}
 .sub{color:var(--cinza-600);font-size:13px;margin:0}
@@ -33,22 +54,33 @@ button.alternar[aria-pressed=true]::before,button.opcao[aria-pressed=true]::befo
 .grupo{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 select:disabled,input:disabled{background:var(--cinza-50);color:var(--cinza-600)}
 button:hover,select:hover{border-color:var(--azul-600)}
-.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
-.cartao{border:1px solid var(--cinza-200);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:18px}
+.cartao{flex-direction:column;align-items:stretch!important;justify-content:space-between!important}.cartao .texto{align-self:flex-start}.cartao .spark{align-self:flex-end;margin-top:4px}
+.cartao{background:#fff;border:1px solid var(--cinza-200);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
 .cartao .spark{flex:none}
 .leitura{background:#EAFCF1;border-left:3px solid #006940;padding:8px 12px;margin:4px 0 12px;font-size:13.5px;line-height:1.45;color:#242F3A;border-radius:0 6px 6px 0}.leitura b{color:#006940}
-.explica{background:var(--cinza-50,#F0F8FF);border-left:3px solid #3291A4;padding:8px 12px;margin:4px 0 12px;font-size:13.5px;line-height:1.45;color:#242F3A;border-radius:0 6px 6px 0}.explica b{color:#00345B}
+.explica{background:var(--cinza-50,#F0F8FF);border-left:3px solid #3291A4;padding:6px 12px;margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:#242F3A}.explica b{color:#00345B}
+.explica summary{cursor:pointer;color:#006070;font-weight:600;font-size:13px;list-style:none}.explica summary::-webkit-details-marker{display:none}
+.explica summary::before{content:"ⓘ  "}.explica[open] summary{margin-bottom:4px}
+details>summary{cursor:pointer}
 table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:1.5px dashed #586D81;outline-offset:-3px;font-style:italic}
 .lado-a-lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:18px}.lado-a-lado>.bloco{min-width:0;margin-top:0;margin-bottom:0}
 @media (max-width:900px){.lado-a-lado{grid-template-columns:1fr}}
 @media (max-width:600px){.cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cartao{flex-direction:column;align-items:flex-start;padding:10px}.cartao .val{font-size:22px}}
 .cartao .rot{font-size:13px;color:var(--cinza-600)}
-.cartao .val{font-size:26px;color:var(--azul-900);font-weight:600;font-variant-numeric:tabular-nums}
+.cartao .val{font-size:24px;color:var(--azul-900);font-weight:600;font-variant-numeric:tabular-nums}
 .cartao .var{font-size:13px;color:var(--cinza-600);font-variant-numeric:tabular-nums}
-.regiao-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
-.regiao-num div{background:var(--cinza-50,#F0F8FF);border-radius:6px;padding:8px 10px}.regiao-num .rot{display:block;font-size:12px;color:#586D81}.regiao-num strong{display:block;font-size:18px;color:#00345B;font-variant-numeric:tabular-nums}.regiao-num .var{display:block;font-size:12px;color:#586D81}
-.tema{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--cinza-200);font-size:14px;line-height:1.5}
-.tema .nome{font-weight:600;color:#00345B}.tema .dir{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;margin-top:4px;background:#E3ECF6;color:#354350}
+.regiao-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 8px}
+.regiao-num div{background:var(--cinza-50,#F0F8FF);border-radius:8px;padding:9px 11px}.regiao-num .rot{display:block;font-size:12px;color:#586D81}.regiao-num strong{display:block;font-size:21px;color:#00345B;font-variant-numeric:tabular-nums;line-height:1.3}.regiao-num .var{display:block;font-size:12px;color:#586D81}
+.tema{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid #E3ECF6;font-size:14.5px;line-height:1.55}
+.tema .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.tema .ic.alta{background:#DDEDFF;color:#00345B}.tema .ic.baixa{background:#D7F1F7;color:#004A56}.tema .ic.estavel,.tema .ic.misto,.tema .ic.sem{background:#E3ECF6;color:#465768}
+.tema .nome{font-weight:700;color:#00345B}.tema .dir{font-size:12px;color:#586D81;margin-left:8px;font-weight:600}
+.regioes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.regioes>.bloco{margin-bottom:0}
+@media (max-width:1000px){.regioes{grid-template-columns:1fr}}
+.bloco.regiao{border-top:4px solid var(--cor-reg,#00345B);border-radius:0 0 12px 12px}
+.bloco.regiao>h2:first-child{color:var(--cor-reg,#00345B);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.frase{background:#fff;border-left:4px solid #006940;padding:14px 18px;font-size:16.5px;line-height:1.55;margin-bottom:18px;color:#242F3A}.frase b{color:#006940}
 .tema .fontes{font-size:12px;color:#586D81;margin-top:4px}.tema .fontes a{color:#276EAA;margin-right:10px}
 @media (max-width:600px){.tema{grid-template-columns:1fr}}
 .manchete{font-size:16px;line-height:1.5;color:#242F3A;margin:6px 0 4px}
@@ -57,7 +89,8 @@ table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:
 .pill.verde{background:#D9F3E3;color:#137E4B}.pill.amarelo{background:#FFE5D8;color:#A94A00}.pill.vermelho{background:#FFE4E1;color:#B43938}.pill.neutro{background:#F0F8FF;color:#586D81}
 .gt{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:14px;padding:9px 0;border-top:1px solid var(--cinza-200)}
 .gt .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}.gt .val{font-variant-numeric:tabular-nums;font-weight:600;color:#242F3A;text-align:right}.gt .mut{display:block;color:#586D81;font-size:12px}
-.bloco{border:1px solid var(--cinza-200);border-radius:8px;padding:16px;margin-bottom:18px}
+.bloco{background:#fff;border:1px solid var(--cinza-200);border-radius:12px;padding:20px 22px;margin-bottom:18px;scroll-margin-top:64px}
+.bloco>h2:first-child{font-size:19px}
 .grafico{position:relative;width:100%;min-height:300px;margin-top:10px}
 .grafico svg{display:block;overflow:visible}
 .grafico .tick text{fill:var(--cinza-600);font-size:12px;font-family:var(--fonte)}
@@ -102,15 +135,15 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
 </style>
 </head>
 <body>
-<div class="faixa"></div>
-<div class="pagina">
-  <header class="topo">
+<header class="banda">
+  <div class="banda-in">
     <div>
+      <div class="rotulo">Dados de mercado</div>
       <h1 id="titulo">Dados de mercado</h1>
       <p class="sub" id="cobertura"></p>
     </div>
     <div class="seletores">
-      <label class="controle">Página
+      <label class="controle" id="ctl-base">Ver
         <select id="sel-base">
           <optgroup label="Resumo">
           <option value="cenario">Cenário – Brasil, EUA, China e mundo</option>
@@ -133,8 +166,13 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
       </label>
       <label class="controle">Data <select id="sel-data"></select></label>
     </div>
-  </header>
-  <main id="conteudo"></main>
+  </div>
+  <nav class="abas" aria-label="Páginas"><div class="in" id="abas"></div></nav>
+</header>
+<div class="faixa"></div>
+<div class="pagina">
+  <div class="corpo" id="corpo"><aside class="indice" id="indice" aria-label="Nesta página"></aside>
+  <main id="conteudo"></main></div>
   <p class="rodape" id="rodape"></p>
 </div>
 
@@ -1039,7 +1077,7 @@ const ticksAnos = (de, ate) => { const n = ate.slice(0, 4) - de.slice(0, 4); if 
 
 // Caixa "Como ler" com explicação simples do gráfico.
 function explica(s, comoLer, porQue) {
-  s.appendChild(el("div", {class: "explica"}, el("b", {text: "Como ler: "}), comoLer, porQue ? el("br") : null, porQue ? el("b", {text: "Por que importa: "}) : null, porQue || null));
+  s.appendChild(el("details", {class: "explica"}, el("summary", {text: "Como ler e por que importa"}), el("b", {text: "Como ler: "}), comoLer, porQue ? el("br") : null, porQue ? el("b", {text: "Por que importa: "}) : null, porQue || null));
 }
 
 // Caixa "Leitura da data": frase montada com os números da data escolhida (muda sozinha a cada dia).
@@ -2230,35 +2268,41 @@ const HOJE_PAG = (D.gerado || "").replace(/^(\d\d)\/(\d\d)\/(\d{4}).*/, "$3-$2-$
 const CEN = D.cenario || {};
 const REGIOES = [["brasil", "Brasil"], ["eua", "Estados Unidos"], ["china", "China"], ["mundo", "Resto do mundo"]];
 const FOCO_LEIT = {brasil: "Brasil", eua: "EUA", china: "China", mundo: "Resto do mundo"};
-const DIRECAO = {alta: "↑ subindo", baixa: "↓ caindo", estavel: "→ estável", misto: "↕ misto"};
+const DIRECAO = {alta: "↑ subindo", baixa: "↓ caindo", estavel: "→ estável", misto: "↕ misto"};  // texto ao lado do ícone
 function linkExt(href, texto) { return el("a", {href, target: "_blank", rel: "noopener", text: texto}); }
 function visaoCenario() {
   const R = CEN.resumo || {}, N = CEN.numeros || {}, LT = CEN.leituras || [];
-  const topo = el("section", {class: "bloco"});
-  conteudo.appendChild(topo);
-  topo.appendChild(el("h2", {text: R.atualizado_em ? `Resumo do cenário – ${fd(R.atualizado_em)}` : "Resumo do cenário"}));
-  if (R.resumo_geral) topo.appendChild(el("p", {class: "manchete", text: R.resumo_geral}));
-  else topo.appendChild(el("div", {class: "vazio", text: "O resumo escrito ainda não foi gerado. Os números e as leituras abaixo já são atualizados todo dia."}));
-  if ((R.mudancas || []).length) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "O que mudou: "}), el("ul", {style: "margin:4px 0 0 18px;padding:0"}, R.mudancas.map((m) => el("li", {text: m})))));
-  topo.appendChild(el("p", {class: "sub", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes listadas em cada ponto, junto com os números deste site. Cada afirmação traz o link da fonte. Não é recomendação de investimento."}));
+  if (R.resumo_geral) conteudo.appendChild(el("div", {class: "frase"}, el("b", {text: "Em resumo: "}), R.resumo_geral));
+  else conteudo.appendChild(el("div", {class: "frase", text: "O resumo escrito ainda não foi gerado. Os números e as publicações abaixo já são atualizados todo dia."}));
+  if ((R.mudancas || []).length) { const m = el("section", {class: "bloco"}); conteudo.appendChild(m);
+    m.appendChild(el("h2", {text: R.atualizado_em ? `O que mudou – ${fd(R.atualizado_em)}` : "O que mudou"}));
+    m.appendChild(el("ul", {style: "margin:6px 0 0 18px;padding:0;line-height:1.6;font-size:14.5px"}, R.mudancas.map((x) => el("li", {text: x}))));
+    m.appendChild(el("p", {class: "sub", style: "margin-top:8px", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})); }
+  const grade = el("div", {class: "regioes"}); conteudo.appendChild(grade);
+  const CORES = {brasil: "#00345B", eua: "#006940", china: "#006070", mundo: "#586D81"};
+  const SETA = {alta: "↑", baixa: "↓", estavel: "→", misto: "↕"};
+  const SINAIS = {brasil: (N.brasil || []).find((n) => n.rot === "Sinais de recessão"), eua: (N.eua || []).find((n) => n.rot === "Sinais de recessão")};
   REGIOES.forEach(([id, nome]) => {
     const f = (R.focos || []).find((x) => x.id === id) || {};
-    const sec = el("section", {class: "bloco", id: "regiao-" + id});
-    conteudo.appendChild(sec);
-    sec.appendChild(el("h2", {text: nome}));
+    const sec = el("section", {class: "bloco regiao", id: "regiao-" + id, style: `--cor-reg:${CORES[id]}`});
+    grade.appendChild(sec);
+    const sn = SINAIS[id];
+    sec.appendChild(el("h2", {}, el("span", {text: nome}), sn ? el("span", {class: "pill " + (+sn.val[0] >= 3 ? "amarelo" : "verde"), text: `recessão: ${sn.val} sinais`}) : null));
     if (f.manchete) sec.appendChild(el("p", {class: "manchete", text: f.manchete}));
-    const nums = N[id] || [];
+    const nums = (N[id] || []).filter((n) => n.rot !== "Sinais de recessão");
     if (nums.length) sec.appendChild(el("div", {class: "regiao-num"}, nums.map((n) => el("div", {}, el("span", {class: "rot", text: n.rot}), el("strong", {text: n.val}),
       el("span", {class: "var", text: [n.var, n.data ? fd(n.data.length === 7 ? n.data + "-01" : n.data) : "", n.fonte].filter(Boolean).join(" · ")})))));
     (f.temas || []).forEach((t) => {
-      const esq = el("div", {}, el("div", {class: "nome", text: t.tema}), t.direcao && DIRECAO[t.direcao] ? el("span", {class: "dir", text: DIRECAO[t.direcao]}) : null);
-      const dir = el("div", {}, el("div", {text: t.texto}), (t.fontes || []).length ? el("div", {class: "fontes"}, "Fontes: ", t.fontes.map((x) => linkExt(x.link, x.nome || x.titulo))) : null);
-      sec.appendChild(el("div", {class: "tema"}, esq, dir));
+      const ic = el("span", {class: "ic " + (SETA[t.direcao] ? t.direcao : "sem"), text: SETA[t.direcao] || "•", title: DIRECAO[t.direcao] || ""});
+      const dir = el("div", {}, el("div", {}, el("span", {class: "nome", text: t.tema}), DIRECAO[t.direcao] ? el("span", {class: "dir", text: DIRECAO[t.direcao].replace(/^\S+ /, "")}) : null),
+        el("div", {text: t.texto}), (t.fontes || []).length ? el("div", {class: "fontes"}, "Fontes: ", t.fontes.map((x) => linkExt(x.link, x.nome || x.titulo))) : null);
+      sec.appendChild(el("div", {class: "tema"}, ic, dir));
     });
     const lr = LT.filter((r) => r[2] === FOCO_LEIT[id]).slice(0, 6);
-    if (lr.length) sec.appendChild(el("details", {}, el("summary", {text: `Últimas publicações (${lr.length})`}),
+    if (lr.length) sec.appendChild(el("details", {style: "margin-top:6px"}, el("summary", {style: "color:#006070;font-weight:600;font-size:13.5px", text: `Últimas publicações (${lr.length})`}),
       el("ul", {class: "lista-leituras"}, lr.map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]}`}), linkExt(r[4], r[3]))))));
   });
+  conteudo.appendChild(el("div", {style: "height:18px"}));
   if ((R.riscos || []).length || (R.implicacoes || []).length) {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
     if ((R.riscos || []).length) { sec.appendChild(el("h2", {text: "Riscos a acompanhar"}));
@@ -2389,8 +2433,39 @@ function render() {
   document.getElementById("titulo").textContent = v.titulo;
   document.getElementById("rodape").textContent = v.rodape;
   document.title = `${v.titulo} – Dados de mercado`;
+  const corpo = document.getElementById("corpo"), antes = corpo.classList.contains("com-indice");
+  PARTE = null;
   conteudo.replaceChildren();
   if (dataSel) v.desenhar(dataSel);
+  montarAbas(); montarIndice();
+  // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
+  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); v.desenhar(dataSel); montarIndice(); }
+}
+// Abas das páginas e índice lateral das seções
+const ABAS = [["cenario", "Resumo"], ["posicionamento", "Posicionamento"], ["di1", "Juros e títulos"], ["brasil", "Brasil"], ["atividade", "Atividade"], ["fiscal", "Fiscal"], ["exterior", "Exterior"]];
+function montarAbas() {
+  const box = document.getElementById("abas");
+  box.replaceChildren(...ABAS.map(([v, t]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v, text: t});
+    if (ARQUIVO[v] === arquivoAtual && (ARQUIVO[v] !== "juros.html" || ARQUIVO[base] === "juros.html")) a.className = "ativa";
+    if (ARQUIVO[v] === arquivoAtual) a.onclick = (e) => { e.preventDefault(); if (v !== base && arquivoAtual !== "juros.html") { base = v; selBase.value = v; montarDatas(); render(); } window.scrollTo({top: 0}); };
+    return a; }));
+  const opcoes = [...selBase.options].filter((o) => ARQUIVO[o.value] === arquivoAtual);
+  document.getElementById("ctl-base").style.display = opcoes.length > 1 ? "" : "none";
+  [...selBase.querySelectorAll("optgroup")].forEach((g) => { g.style.display = [...g.children].some((o) => ARQUIVO[o.value] === arquivoAtual) ? "" : "none"; });
+}
+let observador = null;
+function montarIndice() {
+  const ind = document.getElementById("indice"), corpo = document.getElementById("corpo");
+  const secs = [...conteudo.querySelectorAll(":scope section.bloco, :scope .regioes > section.bloco")].filter((x) => x.querySelector("h2"));
+  if (observador) observador.disconnect();
+  if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); return; }
+  corpo.classList.add("com-indice");
+  const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
+    return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
+  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); secs[i].scrollIntoView({behavior: "smooth"}); });
+  ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), ...links);
+  observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: "-70px 0px -70% 0px"});
+  secs.forEach((x) => observador.observe(x));
 }
 selBase.value = base;
 selBase.onchange = () => { if (ARQUIVO[selBase.value] !== arquivoAtual) { location.href = ARQUIVO[selBase.value] + "#" + selBase.value; return; }
