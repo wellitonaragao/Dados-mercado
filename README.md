@@ -29,6 +29,10 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | IPCA industriais, alimentação no domicílio e difusão; IC-Br; fluxo cambial (diário); balança e transações correntes; Novo Caged; rendimento real; primário do governo federal | Banco Central (SGS) | 1991 a 2008, conforme a série | inflação, commodities, setor externo e atividade |
 | Produção industrial, varejo e serviços (com ajuste sazonal) | IBGE (SIDRA 8888, 8880 e 5906) | 2002 a 2011, conforme a pesquisa | atividade mensal |
 | Spreads de crédito (high yield, grau de investimento, emergentes, América Latina), NFCI, inflação implícita e curva dos EUA, balanço do Fed, minério, cobre, soja, CPI, payroll, desemprego e seguro-desemprego dos EUA | FRED | 1990 ou o início de cada série | risco, commodities e economia americana |
+| Bolsas globais (S&P 500, Nasdaq, Euro Stoxx, DAX, FTSE, Nikkei, Hang Seng, Xangai, Ibovespa), MSCI ACWI, World e Emergentes (ETFs), Global Aggregate com e sem hedge, US Aggregate, Treasuries, TIPS, dívida emergente, high yield (ETFs), ouro, IVVB11 | Yahoo Finance (fonte não oficial); câmbio pela PTAX | 2000 ou o início de cada ativo | aba Macro: bolsas e benchmarks globais em moeda original e em reais, contra o CDI |
+| Juros básicos de 17 bancos centrais | BIS | 2000 | aba Macro: juros no mundo |
+| Zona do Euro: taxa de depósito do BCE, juros de 2 e 10 anos (curva AAA) e inflação HICP cheia e núcleo | BCE e Eurostat | 1999 (curva: 2004; HICP: 1997) | aba Macro: juros e inflação no mundo |
+| Projeções do FMI (PIB e inflação no fim do ano) para mundo, avançados, emergentes, EUA, Zona do Euro, China, Japão, Brasil, México e Índia | FMI – World Economic Outlook (DataMapper) | 2015; cada nova edição fica guardada | aba Macro: projeções do FMI × Focus |
 | Prêmio de prazo do Treasury 10 anos (modelo ACM) | Fed de Nova York | 1961 | risco e condições financeiras |
 | EMBI+ Brasil | JP Morgan via Ipeadata | 1994 (encerrada em 07/2024) | risco-país histórico |
 | Calendário de divulgações | IBGE (API de calendário), Federal Reserve, Copom (estimado) | próximos 150 dias | agenda |
@@ -64,6 +68,11 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `dados/macro/cvm_fluxo_fundos.csv` | Fundos por dia e classe: captação, resgate, líquida e PL (R$ milhões) |
 | `dados/macro/focus_mensais.csv` | Focus: projeções mensais de IPCA e IGP-M (mediana e média) |
 | `dados/macro/externo_fred.csv` | Séries do FRED (código, nome, data, valor) |
+| `dados/macro/mercados_globais.csv` | Fechamento diário dos índices, ETFs e câmbios do Yahoo (uma coluna por ticker; sem ajuste de dividendos) |
+| `dados/macro/mercados_globais_dividendos.csv` | Dividendos dos ETFs na data ex (para o retorno total) |
+| `dados/macro/juros_bancos_centrais.csv` | Juro básico mensal por país (BIS) |
+| `dados/macro/zona_euro_bce.csv` | Taxa de depósito do BCE, curva AAA 2 e 10 anos e inflação HICP |
+| `dados/macro/fmi_weo.csv` | Projeções do FMI por indicador, país e ano; `versao` = data em que a edição foi vista pela primeira vez |
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
 | `dados/macro/pib_ibge.csv` | PIB, taxa acumulada em 4 trimestres |
 | `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
