@@ -160,18 +160,62 @@ def main(n: int) -> None:
         "macro": macro_seguro(),
     }
     modelo = MODELO.read_text(encoding="utf-8")
-    html = modelo.replace("/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
-    SAIDA.parent.mkdir(exist_ok=True)
-    SAIDA.write_text(html, encoding="utf-8")
-    print(f"Página gerada: {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
-
-    # Página Fiscal: mesmo modelo, só com os dados fiscais (as outras bases vão vazias)
     vazio = {"colunas": [], "linhas": [], "grade": []}
-    df = {"gerado": dados["gerado"], "pagina": "fiscal", "fiscal": fiscal_seguro(dados["macro"]),
-          **{k: vazio for k in ("di1", "dap", "ntnb", "ettj", "ettj12", "credito", "ima", "ima_carteira", "ida", "ida_rating")}, "macro": {}}
-    saida_f = SAIDA.parent / "fiscal.html"
-    saida_f.write_text(modelo.replace("/*__DADOS__*/null", json.dumps(df, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
-    print(f"Página gerada: {saida_f.relative_to(RAIZ)} ({saida_f.stat().st_size / 1e6:.1f} MB)")
+    bases = ("di1", "dap", "ntnb", "ettj", "ettj12", "credito", "ima", "ima_carteira", "ida", "ida_rating")
+    macro = dados["macro"] or {}
+    tira = lambda *ks: {k: v for k, v in macro.items() if k not in ks}
+    so_brasil = ("selic_anos", "copom_prob", "selic_caminho", "focus_mensal", "implicita_quadro", "surpresas", "focus_reunioes",
+                 "taylor", "meta_atuarial", "leiloes_ntnb", "juro_real", "implicita_di", "curva_di", "infl_anos", "infl_12m", "copom")
+    paginas = {
+        "index": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
+        "brasil": {"macro": tira("global")},
+        "atividade": {"macro": tira("global", *so_brasil)},
+        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": indice8020(macro)}},
+        "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fiscal_seguro(macro)},
+    }
+    SAIDA.parent.mkdir(exist_ok=True)
+    for nome, conteudo in paginas.items():
+        d = {"gerado": dados["gerado"], "pagina": "juros" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
+        saida = SAIDA.parent / f"{nome}.html"
+        saida.write_text(modelo.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
+        print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
+
+
+def indice8020(macro: dict) -> dict:
+    """Índice Fachesf 80/20 (data/indice_8020_a.csv) para a página Exterior: série, estatísticas e retorno por ano contra o CDI."""
+    import numpy as np
+    import pandas as pd
+    c = RAIZ / "data" / "indice_8020_a.csv"
+    if not c.exists():
+        return {}
+    try:
+        s = pd.read_csv(c, dtype={"data": str}).set_index("data").valor.astype(float).sort_index()
+        cdi = (macro.get("global") or {}).get("cdi") or {}
+        cd = pd.Series(cdi.get("v", []), index=cdi.get("d", []), dtype=float).sort_index()
+        r = s.pct_change().dropna()
+        anos = (pd.Timestamp(s.index[-1]) - pd.Timestamp(s.index[0])).days / 365.25
+        cagr = (s.iloc[-1] / s.iloc[0]) ** (1 / anos) - 1
+        dd = s / s.cummax() - 1
+        st = {"retorno_aa": cagr * 100, "vol_aa": r.std() * np.sqrt(252) * 100, "max_dd": dd.min() * 100}
+        fim_dd = dd.idxmin()
+        fim = s.groupby(pd.to_datetime(s.index).year).last()
+        fim_c = cd.groupby(pd.to_datetime(cd.index).year).last() if len(cd) else pd.Series(dtype=float)
+        anos_l = []
+        prev, prev_c = s.iloc[0], (cd[cd.index <= s.index[0]].iloc[-1] if len(cd[cd.index <= s.index[0]]) else None)
+        for a, v in fim.items():
+            vc = fim_c.get(a)
+            anos_l.append([int(a), (v / prev - 1) * 100, (vc / prev_c - 1) * 100 if vc is not None and prev_c else None])
+            prev, prev_c = v, vc
+        dt = pd.to_datetime(pd.Series(s.index))
+        manter = ((dt >= dt.max() - pd.DateOffset(years=3)) | (pd.Series(s.index) == pd.Series(s.index).groupby(dt.dt.to_period("W")).transform("max"))).values
+        s2 = s[manter]
+        st = {k: round(float(v), 4) for k, v in st.items()}
+        st.update({"max_dd_de": s[:fim_dd].idxmax(), "max_dd_ate": fim_dd})
+        return {"d": list(s2.index), "v": [round(float(x), 4) for x in s2.values], "inicio": s.index[0], "stats": st,
+                "anos": [[a, round(x, 4), (round(y, 4) if y is not None else None)] for a, x, y in anos_l]}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"índice 80/20: {e}")
+        return {}
 
 
 if __name__ == "__main__":
