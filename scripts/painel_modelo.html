@@ -1313,14 +1313,22 @@ function visaoMacro(d) {
   }
 
   // ---------------- 4. Inflação implícita × Focus
-  const s4 = secao("Inflação implícita (ETTJ ANBIMA) × Focus",
-    "Inflação implícita = (1 + taxa prefixada) ÷ (1 + taxa real) − 1, da ETTJ da ANBIMA. A ETTJ começa em 26/11/2026.");
+  const s4 = secao("Inflação implícita × Focus",
+    "Inflação implícita = (1 + taxa prefixada) ÷ (1 + taxa real) − 1. \"NTN-B × DI\" usa a taxa indicativa de cada NTN-B (ANBIMA) e o DI1 do mesmo prazo (taxas de ajuste da B3), desde 2018; \"ETTJ 1 ano\" usa a curva da ANBIMA, desde 26/11/2026.");
   explica(s4, "a inflação implícita é a inflação que faz um título prefixado e uma NTN-B do mesmo prazo renderem o mesmo. Se ela está acima do Focus, o mercado cobra um prêmio para correr o risco de inflação.",
     "com implícita acima do esperado, os prefixados tendem a render mais que as NTN-B se a inflação vier igual ao Focus; com implícita abaixo, a NTN-B (que protege a meta atuarial) fica relativamente barata. O trecho curto da curva real é sensível à sazonalidade do IPCA.");
-  blocoSeries(s4, EM.inflImp, [["um", "1 ano", () => [
+  const BE = tabObj(MC.implicita_di);
+  if (!EM.inflImp.op) EM.inflImp.op = "ntnbdi";
+  blocoSeries(s4, EM.inflImp, [
+    ["ntnbdi", "NTN-B × DI: 2, 5 e 10 anos", () => [{nome: "Implícita 2 anos", rows: BE.map((r) => ({data: r.data, v: r.be2}))},
+      {nome: "Implícita 5 anos", rows: BE.map((r) => ({data: r.data, v: r.be5}))}, {nome: "Implícita 10 anos", rows: BE.map((r) => ({data: r.data, v: r.be10}))},
+      {nome: "Focus – IPCA dos próximos 12 meses", tracejada: true, rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))}]],
+    ["real", "Juro real NTN-B: 2, 5 e 10 anos", () => [{nome: "NTN-B 2 anos", rows: BE.map((r) => ({data: r.data, v: r.real2}))},
+      {nome: "NTN-B 5 anos", rows: BE.map((r) => ({data: r.data, v: r.real5}))}, {nome: "NTN-B 10 anos", rows: BE.map((r) => ({data: r.data, v: r.real10}))}]],
+    ["um", "ETTJ 1 ano", () => [
     {nome: "Implícita 1 ano (ETTJ, 252 d.u.)", rows: MACRO.infl12.map((r) => ({data: r.data, v: r.implicita}))},
     {nome: "Focus – IPCA dos próximos 12 meses", rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))}]]],
-    d, {preset: "No ano", fy: f2, fTip: (v) => f2(v) + "%", H: 260, aria: "Inflação implícita e Focus"});
+    d, {preset: "5 anos", fy: f2, fTip: (v) => f2(v) + "%", H: 260, aria: "Inflação implícita e Focus"});
   const dIA = ateData(MACRO.inflAnos, d);
   const ia = dIA ? MACRO.inflAnos.filter((r) => r.data === dIA.data) : [];
   if (ia.length) {
@@ -1329,6 +1337,16 @@ function visaoMacro(d) {
       ia.map((r) => [String(r.ano), r.focus != null ? f2(r.focus) : "–", f2(r.implicita), r.focus != null ? fPP(r.implicita - r.focus) : "–", f2(r.nominal), f2(r.real)]));
     s4.appendChild(el("p", {class: "sub nota", text: "Taxas a termo entre o primeiro dia útil de cada ano e o do ano seguinte, calculadas com a curva de Svensson da própria ANBIMA (os mesmos parâmetros que geram a ETTJ). O desenho irregular entre os anos (ex.: juro real a termo mais alto em 2028) vem da curva de mercado, não do cálculo."}));
   }
+
+  { const Q = tabObj(MC.implicita_quadro);
+    if (Q.length) {
+      const PL = (MC.meta_atuarial || {}).planos || [];
+      s4.appendChild(el("h3", {class: "resumo-tit", text: `NTN-B por vencimento em ${fd(Q[0].data)}: taxa, inflação implícita, risco (DV01) e folga sobre a meta atuarial`}));
+      tabela(s4, ["Vencimento", "Taxa NTN-B", "DI mesmo prazo", "Implícita", "Duration (anos)", "DV01 por título (R$)", ...PL.map((p) => `− meta ${p.id} (${f2(p.proposta != null ? p.proposta : p.taxa)}%)`)],
+        Q.map((r) => [fd(r.vencimento), f4(r.taxa_ntnb), r.di != null ? f2(r.di) : "–", r.implicita != null ? f2(r.implicita) : "–", r.duration != null ? f2(r.duration) : "–",
+          r.dv01 != null ? f2(r.dv01) : "–", ...PL.map((p) => fPP(r.taxa_ntnb - (p.proposta != null ? p.proposta : p.taxa)))]));
+      s4.appendChild(el("p", {class: "sub nota", text: "Implícita = (1 + DI do mesmo prazo) ÷ (1 + taxa da NTN-B) − 1, com o DI interpolado nas taxas de ajuste da B3 (sem DI além de 2040). DV01 = quanto o preço de um título muda com 0,01 ponto na taxa. As últimas colunas mostram a taxa da NTN-B menos a meta atuarial proposta de cada plano: é o ganho real por ano acima da meta ao comprar e levar até o vencimento (marcado na curva)."}));
+    } }
 
   // ---------------- 5. Juro real
   const s5 = secao("Juro real – ex-ante e ex-post", "Ex-ante: (1 + Selic meta) ÷ (1 + Focus IPCA 12 meses à frente) − 1. Ex-post (pontilhado): CDI acumulado em 12 meses ÷ IPCA acumulado em 12 meses. Pontos: taxa real de 1 ano da ETTJ (desde 26/11/2026).");
@@ -1462,6 +1480,26 @@ function visaoMacro(d) {
       ["fm", "Fluxo no mês", () => [{nome: "Total", pontos: true, rows: xt("fluxo_13961_mes")}, {nome: "Comercial", rows: xt("fluxo_13967_mes")}, {nome: "Financeiro", rows: xt("fluxo_13970_mes")}]],
       ["bp", "Balança e transações correntes", () => [{nome: "Balança comercial – 12 meses", rows: xt("bp_22707_12m")}, {nome: "Transações correntes – 12 meses", rows: xt("bp_22701_12m")}]],
     ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.0f")(v), fTip: (v) => "US$ " + f1(v) + " bi", zero: true, H: 280, aria: "Fluxo cambial e setor externo"});
+
+    // ---------------- Fluxo da indústria de fundos (CVM)
+    const FF = tabObj(MC.fluxo_fundos);
+    if (FF.length) {
+      const sFF = secao("Fluxo da indústria de fundos (CVM)", "Captação líquida (aplicações − resgates) e patrimônio dos fundos brasileiros por classe, somados a partir do informe diário da CVM. Fundos de cotas ficam de fora para não contar o mesmo dinheiro duas vezes. Desde 2021.");
+      explica(sFF, "mostra para onde o investidor local está levando o dinheiro: resgates seguidos em multimercados e ações e entrada em renda fixa indicam aversão a risco ou atração do CDI alto.",
+        "é a principal leitura de posicionamento do investidor brasileiro, um complemento ao fluxo cambial (estrangeiro). Fluxo forte para renda fixa ajuda a sustentar a demanda por títulos públicos e crédito privado.");
+      const GR = ["Renda fixa", "Multimercado", "Ações", "Previdência", "Cambial", "FIDC"];
+      const porG = (g, k) => FF.filter((r) => r.grupo === g).map((r) => ({data: r.mes, v: r[k]}));
+      const acum12 = (g) => { const r = porG(g, "liquida"); return r.map((o, i) => ({data: o.data, v: i >= 11 ? d3.sum(r.slice(i - 11, i + 1), (z) => z.v) : null})); };
+      { const u = (g) => acum12(g).filter((o) => o.data < d.slice(0, 7) + "-01" && o.v != null).pop();
+        const rf = u("Renda fixa"), mm = u("Multimercado"), ac = u("Ações");
+        if (rf && mm && ac) leitura(sFF, `Em 12 meses até ${mesAno(rf.data)}: renda fixa ${rf.v >= 0 ? "captou" : "perdeu"} R$ ${f1(Math.abs(rf.v))} bi, multimercados ${mm.v >= 0 ? "captaram" : "perderam"} R$ ${f1(Math.abs(mm.v))} bi e fundos de ações ${ac.v >= 0 ? "captaram" : "perderam"} R$ ${f1(Math.abs(ac.v))} bi.`); }
+      blocoSeries(sFF, ESTADO.macro.fundos || (ESTADO.macro.fundos = {}), [
+        ["mes", "Captação líquida no mês", () => GR.map((g) => ({nome: g, rows: porG(g, "liquida")}))],
+        ["12m", "Captação em 12 meses", () => GR.map((g) => ({nome: g, rows: acum12(g)}))],
+        ["pl", "Patrimônio", () => GR.map((g) => ({nome: g, rows: porG(g, "pl")}))],
+      ], d, {preset: "24 meses", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f1(v), zero: true, H: 280, aria: "Fluxo da indústria de fundos"});
+      sFF.appendChild(el("p", {class: "sub nota", text: "Captação em R$ bilhões; patrimônio em R$ trilhões. O mês corrente é parcial. Fonte: CVM, informe diário e cadastro de classes (dados abertos)."}));
+    }
 
     // ---------------- Economia americana
     const sU = secao("Economia americana", "Inflação ao consumidor (CPI) e núcleo em 12 meses, desemprego, vagas criadas no mês (payroll) e pedidos semanais de seguro-desemprego (média de 4 semanas). Fonte: BLS e Departamento do Trabalho, via FRED.");
