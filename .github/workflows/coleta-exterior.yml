@@ -1,0 +1,77 @@
+name: Coleta exterior – índice Fachesf 80/20
+
+on:
+  schedule:
+    # 7h de Brasília (10h UTC), de segunda a sexta: fechamento de ontem nos EUA e CDI/SOFR publicados.
+    - cron: "0 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      aceitar_saltos:
+        description: "Gravar mesmo com salto diário acima do limite (só depois de conferir que o dado está certo)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: coleta-exterior
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Coletar e validar
+        id: coleta
+        run: |
+          if [ "${{ github.event.inputs.aceitar_saltos }}" = "true" ]; then
+            python scripts/coletar.py --aceitar-saltos
+          else
+            python scripts/coletar.py
+          fi
+
+      - name: Calcular o índice 80/20
+        run: python scripts/indice_8020.py
+
+      - name: Gravar só se houver linha nova
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Nenhuma linha nova."
+            exit 0
+          fi
+          git commit -m "dados: coleta $(TZ=America/Sao_Paulo date +%F)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1
+
+      - name: Abrir issue se a coleta falhar
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "A coleta do índice 80/20 de $(TZ=America/Sao_Paulo date +%d/%m/%Y) falhou e nada foi salvo."
+            echo
+            [ -f erro_coleta.txt ] && cat erro_coleta.txt
+            echo
+            echo "Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > corpo.md
+          gh issue create --title "Coleta exterior falhou em $(TZ=America/Sao_Paulo date +%d/%m/%Y)" --body-file corpo.md

@@ -82,6 +82,10 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
 O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste da B3.
 
+## Índice Fachesf 80/20 (exterior)
+
+Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOFR, Fed Funds e o índice 80/20 (80% ACWI em US$ + 20% AGG com hedge para R$). Coleta às 7h nos dias úteis pelo workflow `coleta-exterior.yml`. Fórmulas e regras em [docs/METODOLOGIA.md](docs/METODOLOGIA.md).
+
 ## Rotina
 
 `.github/workflows/coleta-diaria.yml` roda de segunda a sexta às 19h30 de Brasília, com nova tentativa às 21h30.
