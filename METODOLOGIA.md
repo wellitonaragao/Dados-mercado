@@ -1,6 +1,6 @@
 # Metodologia
 
-## Índice Fachesf 80/20 (exterior)
+## Índice 80/20 (exterior)
 
 Carteira de referência do segmento exterior.
 
@@ -76,7 +76,7 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 
 - **Lista de publicações** (`dados/cenario/leituras.csv`, só acrescenta): todo dia o robô lê as fontes e grava título, link, data, fonte e um trecho. A região (Brasil, EUA, China, resto do mundo) vem da fonte ou de palavras-chave no título.
   - Fontes: Blog do IBRE (FGV) por categoria; atas e comunicados do Copom; Fed (decisões e discursos); Liberty Street Economics (Fed de Nova York); BCE; discursos de bancos centrais reunidos pelo BIS, só os de economia e mercados.
-- **Resumo escrito** (`config/cenario.json`): uma tarefa agendada do Claude, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo.
+- **Resumo escrito** (`config/cenario.json`): uma tarefa agendada, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo.
   - Cada ponto tem o link da fonte.
   - O envio do arquivo para o GitHub dispara o workflow `pagina.yml`, que refaz a página na hora.
 - **Números-chave:** saem dos dados do próprio site.
