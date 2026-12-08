@@ -131,6 +131,18 @@ def macro_seguro() -> dict:
         return {}
 
 
+def fiscal_seguro(macro: dict) -> dict:
+    """A página Fiscal também não derruba as outras."""
+    try:
+        import fiscal_painel
+        return fiscal_painel.montar(macro)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"página Fiscal: {e}")
+        return {}
+
+
 def main(n: int) -> None:
     A = DADOS / "anbima"
     dados = {
@@ -147,11 +159,19 @@ def main(n: int) -> None:
         "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
         "macro": macro_seguro(),
     }
-    html = MODELO.read_text(encoding="utf-8").replace(
-        "/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
+    modelo = MODELO.read_text(encoding="utf-8")
+    html = modelo.replace("/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
     SAIDA.parent.mkdir(exist_ok=True)
     SAIDA.write_text(html, encoding="utf-8")
     print(f"Página gerada: {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
+
+    # Página Fiscal: mesmo modelo, só com os dados fiscais (as outras bases vão vazias)
+    vazio = {"colunas": [], "linhas": [], "grade": []}
+    df = {"gerado": dados["gerado"], "pagina": "fiscal", "fiscal": fiscal_seguro(dados["macro"]),
+          **{k: vazio for k in ("di1", "dap", "ntnb", "ettj", "ettj12", "credito", "ima", "ima_carteira", "ida", "ida_rating")}, "macro": {}}
+    saida_f = SAIDA.parent / "fiscal.html"
+    saida_f.write_text(modelo.replace("/*__DADOS__*/null", json.dumps(df, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
+    print(f"Página gerada: {saida_f.relative_to(RAIZ)} ({saida_f.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

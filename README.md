@@ -82,6 +82,27 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
 O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste da B3.
 
+## Página Fiscal (`fiscal.html`)
+
+"O Brasil está no bom caminho?" em uma página própria (link no seletor "Base" da página principal):
+
+- **Termômetro**: 12 indicadores com verde, amarelo ou vermelho por regras fixas, separados em fundamentos (a conta fecha?) e mercado (o mercado acredita?).
+- **Fundamentos × mercado**: dois índices de 0 a 100 pela posição de cada indicador no histórico desde 2010.
+- **A conta fecha?**: dívida bruta e líquida, primário de 12 meses contra o primário que estabiliza a dívida [(i − g) ÷ (1 + g) × dívida], juro implícito, crescimento real da despesa e da receita do governo central, meta do ano.
+- **Focus fiscal**: primário, nominal, dívida bruta e líquida projetados.
+- **Mercado**: juro real de 10 anos Brasil × TIPS (prêmio), inflação implícita de 10 anos, inclinação do DI, câmbio contra fundamentos (resíduo de regressão móvel), teste de dominância fiscal (correlação DI 1 ano × dólar).
+- **Qualidade da dívida e leilões**: composição da DPF por indexador, prazo médio, vencimentos em 12 meses; vendas do Tesouro por tipo e aceite.
+- **Notícias fiscais** (Agência Brasil, Senado e Câmara) com a variação do DI, da NTN-B e do dólar no pregão; agenda fiscal; simulador da dívida; comparação com 2015, 2020 e dez/2024.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `dados/fiscal/rtn.csv` | Resultado do Tesouro Nacional, mensal, valores correntes e constantes (IPCA) |
+| `dados/fiscal/dpf.csv` | Dívida Pública Federal em mercado: total, prazo médio até o vencimento (aproximado), % vencendo em 12 meses e composição |
+| `dados/fiscal/noticias.csv` | Manchetes fiscais guardadas a cada dia (título, fonte, data, link, tema) |
+| `config/fiscal.json` | Metas de primário do governo central, banda, limites do arcabouço e episódios de comparação |
+
+Séries do BCB usadas (SGS): 13762 e 13761 (dívida bruta), 4513 e 4478 (dívida líquida), 5793 e 5727 (NFSP primário e nominal em 12 meses), 5783 (primário do governo federal), 4382 (PIB em 12 meses). Focus: resultado primário, nominal, dívida bruta e líquida.
+
 ## Índice Fachesf 80/20 (exterior)
 
 Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOFR, Fed Funds e o índice 80/20 (80% ACWI em US$ + 20% AGG com hedge para R$). Coleta às 7h nos dias úteis pelo workflow `coleta-exterior.yml`. Fórmulas e regras em [docs/METODOLOGIA.md](docs/METODOLOGIA.md).

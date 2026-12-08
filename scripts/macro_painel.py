@@ -713,11 +713,17 @@ def implicita_ntnb_di() -> tuple[dict, dict]:
         x["di"] = (np.exp(lf * 252 / x.du.values) - 1) * 100
         x["implicita"] = ((1 + x.di / 100) / (1 + x.tx_indicativa / 100) - 1) * 100
         o = {"data": d}
+        tt = todos.sort_values("du")
         for anos in (2, 5, 10):
             alvo = anos * 252
-            if x.du.min() <= alvo <= x.du.max():
-                o[f"be{anos}"] = float(np.interp(alvo, x.du.values, x.implicita.values))
-                o[f"real{anos}"] = float(np.interp(alvo, x.du.values, x.tx_indicativa.values))
+            # juro real: todas as NTN-B (não só as que vencem dentro da curva DI); implícita: DI no mesmo prazo
+            if tt.du.min() <= alvo <= tt.du.max():
+                real = float(np.interp(alvo, tt.du.values, tt.tx_indicativa.values))
+                o[f"real{anos}"] = real
+                if alvo <= g.du.max():
+                    lfa = _curva_acum(g.du.values.astype(float), g.taxa_ajuste.values.astype(float), np.array([float(alvo)]))
+                    di_a = (math.exp(lfa[0] * 252 / alvo) - 1) * 100
+                    o[f"be{anos}"] = ((1 + di_a / 100) / (1 + real / 100) - 1) * 100
         serie_l.append(o)
         if d == ult:
             todos = todos.merge(x[["vencimento", "di", "implicita"]], on="vencimento", how="left")
