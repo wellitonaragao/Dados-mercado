@@ -72,13 +72,15 @@ CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; +https://github.com/wellitonar
 
 
 def _get(url: str, **kw) -> requests.Response:
-    for _ in range(4):
+    import time
+    for i in range(5):
         try:
             r = requests.get(url, headers=CAB, timeout=120, **kw)
             if r.status_code == 200:
                 return r
         except requests.RequestException:
             pass
+        time.sleep(10 * (i + 1))  # instabilidade passageira (BCE, BIS, FMI): espera crescente
     raise RuntimeError(f"falha ao acessar {url}")
 
 
