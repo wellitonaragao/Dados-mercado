@@ -117,6 +117,8 @@ FRED = {
     "PAYEMS": "Emprego não agrícola EUA – payroll (mil)",
     "UNRATE": "Desemprego EUA (%)",
     "ICSA": "Pedidos de seguro-desemprego EUA (semanal)",
+    "SAHMREALTIME": "Regra de Sahm EUA, tempo real (p.p.)",
+    "RECPROUSM156N": "Probabilidade de recessão EUA, modelo de Chauvet e Piger (%)",
 }
 
 
@@ -405,6 +407,30 @@ def _fiscal() -> None:
         raise RuntimeError("uma ou mais fontes fiscais falharam (ver acima)")
 
 
+def _anbima_projecoes() -> None:
+    """Projeções do IPCA e do IGP-M do mês pelo Comitê Macroeconômico da ANBIMA (acumula a cada coleta)."""
+    from pyield.anbima import projecoes as pj
+    linhas = []
+    for ind, f in (("IPCA", pj.ipca_taxa_projetada), ("IGP-M", pj.igpm_taxa_projetada)):
+        p = f()
+        if p is None:
+            continue
+        linhas.append({"indicador": ind, "mes": p.competencia.isoformat(), "projecao": round(float(p.valor_projetado) * 100, 4),
+                       "data_coleta_anbima": p.data_coleta.isoformat(), "data_validade": p.data_validade.isoformat()})
+    c = PASTA / "projecoes_anbima.csv"
+    novo = pd.DataFrame(linhas, columns=["indicador", "mes", "projecao", "data_coleta_anbima", "data_validade"])
+    if c.exists():
+        novo = pd.concat([pd.read_csv(c, dtype=str), novo.astype(str)])
+    novo = novo.drop_duplicates(["indicador", "mes", "data_coleta_anbima"], keep="first").sort_values(["mes", "indicador", "data_coleta_anbima"])
+    novo.to_csv(c, index=False)
+    print(f"  Projeções ANBIMA: {len(linhas)} no dia, {len(novo)} guardadas")
+
+
+def _leituras() -> None:
+    import leituras
+    leituras.atualizar()
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
@@ -418,6 +444,8 @@ def atualizar(historico: bool = False) -> int:
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
         ("Cenário global", _global),
         ("Fiscal", _fiscal),
+        ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
+        ("Leituras do cenário", _leituras),
     ]
     for nome, f in tarefas:
         try:
