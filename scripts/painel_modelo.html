@@ -98,15 +98,21 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
       <p class="sub" id="cobertura"></p>
     </div>
     <div class="seletores">
-      <label class="controle">Base
+      <label class="controle">Página
         <select id="sel-base">
+          <optgroup label="Juros e títulos">
           <option value="di1">Juros futuros – DI1</option>
-          <option value="ntnb">NTN-B e DAP</option>
-          <option value="ettj">ETTJ ANBIMA</option>
+          <option value="ntnb">Juro real – NTN-B e DAP</option>
+          <option value="ettj">Curva de juros ANBIMA (ETTJ)</option>
           <option value="credito">Curvas de crédito ANBIMA</option>
           <option value="indices">Índices ANBIMA – IMA e IDA</option>
-          <option value="macro">Macro – BCB, Focus e cruzamentos</option>
+          </optgroup>
+          <optgroup label="Cenário">
+          <option value="brasil">Brasil – juros e inflação</option>
+          <option value="atividade">Brasil – atividade e setor externo</option>
           <option value="fiscal">Fiscal – o Brasil está no bom caminho?</option>
+          <option value="exterior">Exterior – mercados e economia global</option>
+          </optgroup>
         </select>
       </label>
       <label class="controle">Data <select id="sel-data"></select></label>
@@ -149,9 +155,19 @@ function el(tag, props = {}, ...filhos) {
 }
 
 const conteudo = document.getElementById("conteudo");
+// Em qual página fica cada seção da antiga aba Macro (pelo começo do título).
+const SECOES_PAGINA = [
+  ["brasil", ["Agenda", "Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial"]],
+  ["atividade", ["Atividade", "Câmbio e reservas", "Fluxo cambial", "Fluxo da indústria de fundos"]],
+  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Índice Fachesf 80/20"]],
+  ["fiscal", ["Leilões de NTN-B"]],
+];
+let PARTE = null;  // página da aba Macro sendo desenhada (null = todas)
+const daParte = (titulo) => { if (!PARTE) return true; const g = SECOES_PAGINA.find(([, ts]) => ts.some((t) => titulo.startsWith(t))); return g ? g[0] === PARTE : false; };
 function secao(titulo, sub) {
   const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null);
-  conteudo.appendChild(s); return s;
+  if (daParte(titulo)) conteudo.appendChild(s);  // seção de outra página: desenhada fora da tela e descartada
+  return s;
 }
 function areaGrafico(s) { const g = el("div", {class: "grafico"}); s.appendChild(g); return g; }
 function legenda(s, itens) {
@@ -1052,7 +1068,8 @@ function blocoSeries(s, est, opcoes, d, cfg) {
   return {redesenhar: () => redes()};
 }
 
-function visaoMacro(d) {
+function visaoMacro(d, parte = null) {
+  PARTE = parte;
   const ano = +d.slice(0, 4);
   const EM = ESTADO.macro;
   const selic = serieSG("432").filter((o) => o.data <= d);
@@ -1083,7 +1100,7 @@ function visaoMacro(d) {
     cs.push({rot: "Dólar PTAX (R$)", val: f4(pU.v), var: p12 ? `12 meses: ${fPct((pU.v / p12.v - 1) * 100)}%` : "", serie: ptax.slice(-60).map((o) => o.v)}); }
   const pib = ateData(MACRO.pib, d);
   if (pib) cs.push({rot: "PIB – 4 trimestres", val: fPct(pib.pib_4tri) + "%", var: pib.rotulo, serie: MACRO.pib.filter((r) => r.data <= d).slice(-12).map((r) => r.pib_4tri)});
-  cartoes(cs);
+  if (!PARTE || PARTE === "brasil") cartoes(cs);
 
   // ---------------- Agenda
   { const CAL = tabObj(MC.calendario).filter((r) => r.data >= d).slice(0, 12);
@@ -1386,13 +1403,11 @@ function visaoMacro(d) {
   visaoMetaAtuarial(d);
 
   // ---------------- 7. Atividade e fiscal
-  const s7 = secao("Atividade e contas públicas", "IBC-Br: variação da média de 12 meses sobre os 12 meses anteriores. PIB: taxa acumulada em 4 trimestres (IBGE). Dívida e resultado primário em % do PIB (Banco Central); resultado primário acumulado em 12 meses, positivo = superávit.");
-  explica(s7, "o IBC-Br é uma prévia mensal do PIB feita pelo Banco Central; acima de zero, a economia está crescendo. Em \"Dívida\", quanto o governo deve em relação ao PIB; em \"Resultado primário\", se o governo arrecada mais do que gasta sem contar os juros (positivo = superávit). \"Indústria, varejo e serviços\" (IBGE) antecipam o PIB; \"Desemprego\", \"Emprego formal\" (Novo Caged), \"Renda real\" e \"Crédito\" mostram o ritmo do mercado de trabalho e dos empréstimos: desemprego baixo, renda subindo e crédito crescendo rápido pressionam a inflação.",
-    "economia aquecida pressiona a inflação e a Selic. Dívida crescente e déficit aumentam o prêmio de risco pedido nas NTN-B longas, que pesam muito nas carteiras dos planos BD.");
+  const s7 = secao("Atividade, emprego e crédito", "IBC-Br: variação da média de 12 meses sobre os 12 meses anteriores. PIB: taxa acumulada em 4 trimestres (IBGE). Emprego, renda e crédito: IBGE e Banco Central. Dívida e resultado primário estão na página Fiscal.");
+  explica(s7, "o IBC-Br é uma prévia mensal do PIB feita pelo Banco Central; acima de zero, a economia está crescendo. \"Indústria, varejo e serviços\" (IBGE) antecipam o PIB; \"Desemprego\", \"Emprego formal\" (Novo Caged), \"Renda real\" e \"Crédito\" mostram o ritmo do mercado de trabalho e dos empréstimos: desemprego baixo, renda subindo e crédito crescendo rápido pressionam a inflação.",
+    "economia aquecida pressiona a inflação e a Selic; economia esfriando abre espaço para cortes, o que favorece os títulos prefixados e as NTN-B longas.");
   blocoSeries(s7, EM.ativ, [
     ["ativ", "Atividade", () => [{nome: "IBC-Br – 12 meses", rows: serieSG("24364_12m")}, {nome: "PIB – 4 trimestres", pontos: true, rows: MACRO.pib.map((r) => ({data: r.data, v: r.pib_4tri}))}]],
-    ["divida", "Dívida", () => [{nome: "Dívida bruta do governo geral", rows: serieSG("13762")}, {nome: "Dívida líquida do setor público", rows: serieSG("4513")}]],
-    ["primario", "Resultado primário", () => [{nome: "Resultado primário 12 meses", rows: serieSG("5793", (v) => -v)}]],
     ["ibge", "Indústria, varejo e serviços", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
       return [{nome: "Produção industrial (PIM)", rows: g("ibge_PIM_12m")}, {nome: "Varejo (PMC)", rows: g("ibge_PMC_12m")}, {nome: "Serviços (PMS)", rows: g("ibge_PMS_12m")}]; }],
     ["ibgemm", "Mês a mês", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
@@ -1604,6 +1619,28 @@ function visaoMacro(d) {
       ["payroll", "Payroll", () => [{nome: "Vagas criadas no mês (mil)", pontos: true, rows: xt("us_payroll")}]],
       ["claims", "Seguro-desemprego", () => [{nome: "Pedidos semanais – média de 4 semanas (mil)", rows: xt("us_claims_4s")}]],
     ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f2(v), zero: true, H: 260, aria: "Economia americana"});
+  }
+
+  // ---------------- Índice Fachesf 80/20 (exterior)
+  { const IX = MC.indice8020 || {};
+    if (IX.d && IX.d.length) {
+      const s8 = secao("Índice Fachesf 80/20 – referência do segmento exterior", "80% MSCI ACWI pelo ETF ACWI, em dólar, sem conversão; 20% Bloomberg US Aggregate pelo ETF AGG, com hedge para o real (carrego = CDI − SOFR). Rebalanceamento mensal, base 100 em 04/01/2010. Fonte: Yahoo Finance (fonte não oficial), BCB e FRED; coleta própria diária às 7h, só por acréscimo (metodologia em docs/METODOLOGIA.md). Comparações em R$: ETF ACWI convertido pela PTAX e CDI.");
+      explica(s8, "a linha do índice mostra quanto rendeu a carteira de referência do exterior desde o início do período escolhido. As ações entram em dólar, então o índice não sobe nem cai com o câmbio; a renda fixa com hedge rende o AGG mais a diferença entre CDI e juro americano.",
+        "é a régua para avaliar os investimentos no exterior dos planos: um fundo do segmento pode ser comparado a ele, ao CDI e à meta atuarial.");
+      const serI = IX.d.map((x, i) => ({data: x, v: IX.v[i]}));
+      const u = ateData(serI, d), ini = ateData(serI, `${ano - 1}-12-31`), a12 = ateData(serI, menosDias(d, 365));
+      if (u && ini) leitura(s8, `No ano até ${fd(u.data)}, o índice 80/20 rende ${fPct((u.v / ini.v - 1) * 100)}%` + (a12 ? ` e ${fPct((u.v / a12.v - 1) * 100)}% em 12 meses` : "") + ".");
+      const st = IX.stats || {};
+      if (st.retorno_aa != null) s8.appendChild(el("div", {class: "mini"}, ...[["Retorno ao ano", fPct(st.retorno_aa) + "%"], ["Volatilidade ao ano", f2(st.vol_aa) + "%"], ["Maior queda", f2(st.max_dd) + (st.max_dd_de ? `% (${mesAno(st.max_dd_de)} a ${mesAno(st.max_dd_ate)})` : "%")]]
+        .map(([r, v]) => el("div", {}, el("span", {class: "rot", text: r}), el("strong", {text: v}))), el("div", {}, el("span", {class: "rot", text: "Período"}), el("strong", {text: `${fd(IX.inicio || IX.d[0])} a ${fd(IX.d[IX.d.length - 1])}`}))));
+      const AT = (MC.global || {}).ativos || {}, ac = AT.ACWI, cd = (MC.global || {}).cdi;
+      blocoSeries(s8, EM.i8020 || (EM.i8020 = {}), [["i", "Índice × ACWI × CDI", () => [{nome: "Índice Fachesf 80/20", cor: COR[0], largura: 2.5, acum: true, rows: serI},
+        ...(ac ? [{nome: "MSCI ACWI (ETF) em US$", cor: COR[2], acum: true, rows: ac.d.map((x, i) => ({data: x, v: ac.usd[i]}))}, {nome: "MSCI ACWI (ETF) em R$", cor: COR[2], pontilhada: true, acum: true, rows: ac.d.map((x, i) => ({data: x, v: ac.brl[i]}))}] : []),
+        ...(cd && cd.d ? [{nome: "CDI", cor: CINZA, tracejada: true, acum: true, rows: cd.d.map((x, i) => ({data: x, v: cd.v[i]}))}] : [])]]],
+        d, {preset: "No ano", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Índice Fachesf 80/20"});
+      if ((IX.anos || []).length) tabela(s8, ["Ano", "Índice 80/20", "CDI", "Diferença (p.p.)"], IX.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
+        .map(([a, ri, rc]) => [String(a) + (String(a) === IX.d[IX.d.length - 1].slice(0, 4) ? " (parcial)" : ""), fPct(ri) + "%", rc == null ? "–" : fPct(rc) + "%", rc == null ? "–" : L.format("+.1f")(ri - rc)]));
+    }
   }
 
   // ---------------- 9. Leilões de NTN-B
@@ -2112,19 +2149,26 @@ function visaoFiscal(d) {
 const VISOES = {
   di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
     rodape: "Fonte: B3, arquivos públicos de negócios intradiários (DD-MM-AAAA_NEGOCIOSAVISTA), horário de Brasília. Negócios cancelados excluídos. O \"último\" é o último negócio do dia, não a taxa de ajuste. Contratos pouco líquidos repetem o último preço até haver novo negócio."},
-  ntnb: {titulo: "NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), maxDatas: 260, desenhar: visaoNTNB,
+  ntnb: {titulo: "Juro real – NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), maxDatas: 260, desenhar: visaoNTNB,
     rodape: "Fontes: ANBIMA, taxas indicativas do mercado secundário de títulos públicos (arquivo diário ms); B3, negócios intradiários do futuro de cupom de IPCA (DAP). A ANBIMA só disponibiliza os últimos dias no site; a coleta começa em 26/11/2026 e o histórico anterior das NTN-B (PU, taxa indicativa e duration, desde 2009) foi importado do Quantum Axis."},
-  ettj: {titulo: "Estrutura a termo – ETTJ ANBIMA", datas: () => Array.from(new Set([...B.ettj.datas, ...B.ettj12.datas])).sort(), desenhar: visaoETTJ,
+  ettj: {titulo: "Curva de juros ANBIMA (ETTJ)", datas: () => Array.from(new Set([...B.ettj.datas, ...B.ettj12.datas])).sort(), desenhar: visaoETTJ,
     rodape: "Fonte: ANBIMA, Estrutura a Termo das Taxas de Juros (fechamento) e ETTJ intradiária das 12h. Taxas em % a.a., base 252. A base começa em 26/11/2026."},
   credito: {titulo: "Curvas de crédito – ANBIMA", datas: () => B.credito.datas, desenhar: visaoCredito,
     rodape: "Fonte: ANBIMA, Sistema Curvas de Crédito: spreads zero-cupom sobre a curva soberana, por rating (AAA, AA e A), estimados a partir de debêntures precificadas pela ANBIMA. A base começa em 26/11/2026."},
-  macro: {titulo: "Macro – BCB, Focus e cruzamentos com o mercado",
-    datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: visaoMacro,
+  brasil: {titulo: "Brasil – juros e inflação", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "brasil"),
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = IPCA + taxa do plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
+  atividade: {titulo: "Brasil – atividade e setor externo", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "atividade"),
+    cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
+      return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
+    rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = IPCA + taxa do plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
+  exterior: {titulo: "Exterior – mercados e economia global", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "exterior"),
+    cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
+      return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
+    rodape: "Fontes: Yahoo Finance (índices e ETFs, fonte não oficial), FRED (juros, inflação, emprego, crédito e commodities dos EUA), BIS (juros básicos), BCE e Eurostat (Zona do Euro), FMI (World Economic Outlook) e Banco Central (PTAX, CDI). Índice Fachesf 80/20: coleta própria diária (metodologia em docs/METODOLOGIA.md). Séries diárias antigas aparecem semanais."},
   fiscal: {titulo: "Fiscal – o Brasil está no bom caminho?",
-    datas: () => FIS.diario.length ? FIS.diario.map((r) => r.data) : FIS.mensal.map((r) => r.mes), maxDatas: 260, desenhar: visaoFiscal,
+    datas: () => FIS.diario.length ? FIS.diario.map((r) => r.data) : FIS.mensal.map((r) => r.mes), maxDatas: 260, desenhar: (d) => { visaoFiscal(d); if (MC.leiloes_ntnb) visaoMacro(d, "fiscal"); },
     cobertura: () => { const m = [...FIS.mensal].reverse().find((r) => r.dbgg != null), n = (FI.noticias || []).length;
       return [m ? `dados do BCB até ${mesAno(m.mes)}` : null, FIS.diario.length ? `mercado até ${fd(FIS.diario[FIS.diario.length - 1].data)}` : null, `${n} notícias guardadas`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Banco Central (estatísticas fiscais no SGS: dívida bruta e líquida, NFSP primário e nominal, PIB em 12 meses; Focus), Tesouro Nacional (Resultado do Tesouro Nacional e estoque da Dívida Pública Federal no Tesouro Transparente; resultado dos leilões), ANBIMA (NTN-B), B3 (DI1, taxas de ajuste), FRED (TIPS, dólar global, Brent, Fed Funds, spread América Latina), feeds públicos da Agência Brasil, Agência Senado e Agência Câmara. Metas fiscais: LDO 2025 e 2026 e PLDO 2027. Os semáforos usam regras fixas descritas na tabela; não são recomendação de investimento."},
@@ -2134,12 +2178,16 @@ const VISOES = {
     rodape: "Fonte: ANBIMA. IMA: quadro resumo diário (série histórica pública desde 2001; na página, diário nos últimos 3 anos e semanal antes disso) e carteiras teóricas. IDA e IDA LIQ: quadro resumo, composição por rating e carteira diária a partir de 26/11/2026; antes disso, número-índice reconstruído a partir dos retornos diários exportados do Quantum Axis e ancorado no número-índice da ANBIMA (sem duration, peso e valor de mercado)."},
 };
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
-// A visão Fiscal fica numa página própria (fiscal.html); as outras, em index.html.
-const PAGINA_FISCAL = D.pagina === "fiscal";
+// Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
+const ARQUIVO = {di1: "index.html", ntnb: "index.html", ettj: "index.html", credito: "index.html", indices: "index.html",
+  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html"};
+const ALIAS = {macro: "brasil"};  // links antigos
+const PAG = D.pagina || "juros";
+const arquivoAtual = PAG === "juros" ? "index.html" : PAG + ".html";
 let base = (location.hash || "").replace("#", "");
-if (PAGINA_FISCAL) base = "fiscal";
-else if (base === "fiscal") { location.replace("fiscal.html"); }
-if (!VISOES[base]) base = "di1";
+base = ALIAS[base] || base;
+if (ARQUIVO[base] && ARQUIVO[base] !== arquivoAtual) location.replace(ARQUIVO[base] + "#" + base);
+if (!VISOES[base] || ARQUIVO[base] !== arquivoAtual) base = PAG === "juros" ? "di1" : PAG;
 let dataSel = null;
 
 function montarDatas() {
@@ -2160,11 +2208,10 @@ function render() {
   if (dataSel) v.desenhar(dataSel);
 }
 selBase.value = base;
-selBase.onchange = () => { if (selBase.value === "fiscal" && !PAGINA_FISCAL) { location.href = "fiscal.html"; return; }
-  if (PAGINA_FISCAL && selBase.value !== "fiscal") { location.href = "index.html#" + selBase.value; return; }
+selBase.onchange = () => { if (ARQUIVO[selBase.value] !== arquivoAtual) { location.href = ARQUIVO[selBase.value] + "#" + selBase.value; return; }
   base = selBase.value; try { history.replaceState(null, "", "#" + base); } catch (e) { /* visualizadores que bloqueiam o histórico */ } montarDatas(); render(); };
 selData.onchange = () => { dataSel = selData.value; render(); };
-window.addEventListener("hashchange", () => { const b = location.hash.replace("#", ""); if (VISOES[b] && b !== base) { base = b; selBase.value = b; montarDatas(); render(); } });
+window.addEventListener("hashchange", () => { const b = ALIAS[location.hash.replace("#", "")] || location.hash.replace("#", ""); if (ARQUIVO[b] && ARQUIVO[b] !== arquivoAtual) { location.href = ARQUIVO[b] + "#" + b; return; } if (VISOES[b] && b !== base) { base = b; selBase.value = b; montarDatas(); render(); } });
 montarDatas(); render();
 let largura = window.innerWidth;
 window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; render(); } });

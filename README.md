@@ -41,6 +41,18 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
 
+## Páginas do site
+
+| Arquivo | Página | Conteúdo |
+|---|---|---|
+| `index.html` | Juros e títulos | DI1, juro real (NTN-B e DAP), curva de juros ANBIMA (ETTJ), curvas de crédito, índices ANBIMA (IMA e IDA) |
+| `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor, meta atuarial × benchmarks |
+| `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM) |
+| `fiscal.html` | Fiscal | ver abaixo; inclui os leilões de NTN-B |
+| `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, risco, commodities, índice Fachesf 80/20 |
+
+Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` levam para a página nova.
+
 ## Arquivos
 
 | Caminho | Conteúdo |
@@ -120,7 +132,7 @@ pip install -r requirements.txt
 python scripts/rotina.py                                # hoje + dias faltantes
 python scripts/rotina.py 2026-11-26 2026-12-03          # intervalo, todas as bases
 python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap  # só algumas bases
-python scripts/gerar_painel.py                          # refaz docs/index.html
+python scripts/gerar_painel.py                          # refaz as páginas em docs/
 python scripts/importar_ida_historico.py planilha.xlsx  # reimporta o histórico do IDA (exportação do Quantum Axis)
 python scripts/importar_ntnb_historico.py planilha.xlsx # reimporta o histórico das NTN-B (exportação do Quantum Axis)
 ```
