@@ -45,13 +45,15 @@ FRACAS = ["gasto", "despesa", "emenda", "benefício", "bloqueio", "tribut", "imp
 
 
 def _get(url: str) -> requests.Response:
-    for _ in range(3):
+    import time
+    for i in range(4):
         try:
             r = requests.get(url, headers=CAB, timeout=120)
             if r.status_code == 200:
                 return r
         except requests.RequestException:
             pass
+        time.sleep(10 * (i + 1))
     raise RuntimeError(f"falha ao acessar {url}")
 
 
