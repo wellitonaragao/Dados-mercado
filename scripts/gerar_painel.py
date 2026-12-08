@@ -117,6 +117,20 @@ def carteiras_ima(pasta: Path, n: int = 5) -> dict:
     return {"colunas": cols, "linhas": [[limpo(v) for v in r] for r in df[cols].itertuples(index=False)]}
 
 
+FALHAS: list[str] = []
+
+
+def macro_seguro() -> dict:
+    """A aba Macro não pode derrubar as outras: se o bloco falhar, a página sai sem ela e a execução fica marcada como erro."""
+    try:
+        return macro_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"aba Macro: {e}")
+        return {}
+
+
 def main(n: int) -> None:
     A = DADOS / "anbima"
     dados = {
@@ -131,7 +145,7 @@ def main(n: int) -> None:
         "ima_carteira": carteiras_ima(A / "ima_carteira"),
         "ida": ima_compacto(A / "ida_resumo.csv", COLS_IDA),
         "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
-        "macro": macro_painel.montar(),
+        "macro": macro_seguro(),
     }
     html = MODELO.read_text(encoding="utf-8").replace(
         "/*__DADOS__*/null", json.dumps(dados, separators=(",", ":"), ensure_ascii=False))
@@ -142,3 +156,6 @@ def main(n: int) -> None:
 
 if __name__ == "__main__":
     main(int(sys.argv[1]) if len(sys.argv) > 1 else 60)
+    if FALHAS:
+        print("Falhas:", "; ".join(FALHAS))
+        sys.exit(1)
