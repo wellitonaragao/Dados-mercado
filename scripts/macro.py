@@ -54,6 +54,10 @@ SGS = {  # código: (nome, periodicidade)
     13762: ("Dívida bruta do governo geral (% PIB)", "M"),
     4513: ("Dívida líquida do setor público (% PIB)", "M"),
     5793: ("NFSP primário 12 meses (% PIB; positivo = déficit)", "M"),
+    5727: ("NFSP nominal 12 meses (% PIB; positivo = déficit)", "M"),
+    4382: ("PIB acumulado em 12 meses (R$ milhões correntes)", "M"),
+    4478: ("Dívida líquida do setor público (R$ milhões)", "M"),
+    13761: ("Dívida bruta do governo geral (R$ milhões)", "M"),
     10844: ("IPCA serviços (% no mês)", "M"),
     11428: ("IPCA preços livres (% no mês)", "M"),
     4449: ("IPCA preços monitorados (% no mês)", "M"),
@@ -78,7 +82,8 @@ SGS = {  # código: (nome, periodicidade)
     13621: ("Reservas internacionais (US$ milhões)", "D"),
 }
 OLINDA = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
-INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M"]
+INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M",
+                     "Resultado primário", "Resultado nominal", "Dívida bruta do governo geral", "Dívida líquida do setor público"]
 FRED = {
     "DGS10": "Treasury 10 anos (% a.a.)",
     "DGS2": "Treasury 2 anos (% a.a.)",
@@ -392,6 +397,12 @@ def _global() -> None:
         raise RuntimeError("uma ou mais fontes do cenário global falharam (ver acima)")
 
 
+def _fiscal() -> None:
+    import fiscal
+    if fiscal.atualizar():
+        raise RuntimeError("uma ou mais fontes fiscais falharam (ver acima)")
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
@@ -404,6 +415,7 @@ def atualizar(historico: bool = False) -> int:
         ("EMBI+", embi), ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
         ("Cenário global", _global),
+        ("Fiscal", _fiscal),
     ]
     for nome, f in tarefas:
         try:
