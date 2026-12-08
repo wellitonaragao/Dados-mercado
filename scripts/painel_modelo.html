@@ -1598,6 +1598,7 @@ function visaoMacro(d) {
       "juros altos nos EUA por mais tempo encarecem o dólar e limitam o espaço para o Copom cortar a Selic.");
     blocoSeries(sU, ESTADO.macro.eua || (ESTADO.macro.eua = {}), [
       ["infl", "Inflação", () => [{nome: "CPI – 12 meses", rows: xt("us_CPIAUCSL_12m")}, {nome: "Núcleo do CPI – 12 meses", rows: xt("us_CPILFESL_12m")},
+        {nome: "Núcleo do PCE – 12 meses (medida do Fed)", rows: xt("us_PCEPILFE_12m")}, {nome: "PCE – 12 meses", tracejada: true, rows: xt("us_PCEPI_12m")},
         {nome: "Meta do Fed (2%)", cor: CINZA, tracejada: true, referencia: true, rows: xt("us_CPIAUCSL_12m").map((o) => ({data: o.data, v: 2}))}]],
       ["desemprego", "Desemprego", () => [{nome: "Taxa de desemprego (%)", rows: sx("UNRATE")}]],
       ["payroll", "Payroll", () => [{nome: "Vagas criadas no mês (mil)", pontos: true, rows: xt("us_payroll")}]],
@@ -1703,9 +1704,9 @@ function visaoMetaAtuarial(d) {
 
 // ============================================================ visão Fiscal (página fiscal.html)
 const FI = D.fiscal || {};
-const FIS = {mensal: tabObj(FI.mensal), diario: tabObj(FI.diario), indices: tabObj(FI.indices), focus: tabObj(FI.focus), leiloes: tabObj(FI.leiloes)};
+const FIS = {mensal: tabObj(FI.mensal), diario: tabObj(FI.diario), indices: tabObj(FI.indices), focus: tabObj(FI.focus), leiloes: tabObj(FI.leiloes), premio: tabObj(FI.premio_ntnb), lft: tabObj(FI.lft)};
 const FCFG = FI.cfg || {};
-ESTADO.fiscal = {conta: {}, merc: {}, dom: {}, div: {}, leil: {}, idx: {}, focus: {}, sim: {}};
+ESTADO.fiscal = {conta: {}, merc: {}, dom: {}, div: {}, leil: {}, idx: {}, focus: {}, sim: {}, dec: {}, prem: {}, qual: {}, selic: {}};
 // séries {data, v} a partir das tabelas mensal (mes) e diária (data)
 const fM = (c) => FIS.mensal.filter((r) => r[c] != null).map((r) => ({data: r.mes, v: r[c]}));
 const fD = (c) => FIS.diario.filter((r) => r[c] != null).map((r) => ({data: r.data, v: r[c]}));
@@ -1843,7 +1844,8 @@ function visaoFiscal(d) {
       "dívida em alta sem fim leva a juros mais altos por mais tempo e, no limite, a inflação (dominância fiscal). É o principal motor do prêmio dos títulos longos.");
     if (pr && pe) { const db0 = umAnoAntes(fM("dbgg"), db);
       leitura(s, `Em ${mesAno(pr.data)}, o setor público teve ${pr.v >= 0 ? "superávit" : "déficit"} primário de ${f2(Math.abs(pr.v))}% do PIB em 12 meses; para estabilizar a dívida bruta seria preciso ${pe.v >= 0 ? "superávit" : "déficit"} de ${f1(Math.abs(pe.v))}% (juro implícito de ${f1(ultM("i_impl_bruta").v)}% contra PIB nominal crescendo ${f1(ultM("g_nom").v)}%)` + (ultM("p_estab_dlsp") ? `; pela dívida líquida, ${f1(ultM("p_estab_dlsp").v)}%.` : ".") +
-        (IFI.primario_estabiliza != null ? ` É uma conta com os juros e o crescimento de agora; a IFI, que projeta juros mais baixos no longo prazo, estima ${f1(IFI.primario_estabiliza)}% do PIB (${f1(IFI.primario_estabiliza_juros_altos)}% se os juros ficarem mais altos).` : "") +
+        (IFI.primario_estabiliza != null ? ` É uma conta com os juros e o crescimento de agora; a IFI, que projeta juros mais baixos no longo prazo, estima ${f1(IFI.primario_estabiliza)}% do PIB` +
+          (IFI.primario_estabiliza_juros_altos != null ? ` (${f1(IFI.primario_estabiliza_juros_altos)}% se os juros ficarem mais altos)` : "") + (IFI.automatico ? ` – número lido do relatório da IFI de ${mesAno(IFI.desde)}.` : ".") : "") +
         (db && db0 ? ` A dívida bruta foi de ${f1(db0.v)}% para ${f1(db.v)}% do PIB em 12 meses.` : "")); }
     const lim = FCFG.limite_despesa_real || [0.6, 2.5];
     blocoSeries(s, EF.conta, [
@@ -1858,6 +1860,34 @@ function visaoFiscal(d) {
         {nome: `Teto do arcabouço (${f1(lim[1])}%)`, cor: CINZA, tracejada: true, referencia: true, rows: fM("real12_despesa_total").filter((o) => o.data >= "2024-01-01").map((o) => ({data: o.data, v: lim[1]}))}]],
     ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Dívida e primário"});
     s.appendChild(el("p", {class: "sub nota", text: "O limite de 0,6% a 2,5% de crescimento real do arcabouço vale para a despesa sujeita ao teto, não para a despesa total; a comparação é aproximada. Meta: LDO 2025 e 2026 e PLDO 2027 (config/fiscal.json)."}));
+  }
+
+  // ---------------- o que está fazendo a dívida subir
+  if (fM("dec_juros").length) {
+    const s = secao("O que está fazendo a dívida subir", "Variação da dívida bruta em 12 meses, em pontos percentuais do PIB, separada em quatro partes: juros pagos (sobem a dívida), crescimento do PIB nominal (reduz a relação dívida/PIB), primário (déficit sobe, superávit reduz) e o resto (câmbio, ajustes e operações do Banco Central, calculado por diferença). Banco Central.");
+    explica(s, "as quatro linhas somam a variação total. Uma parte acima de zero empurra a dívida para cima; abaixo de zero, para baixo. Hoje o motor é o juro: mesmo um primário perto de zero não segura a dívida enquanto os juros pagos superarem o efeito do crescimento.",
+      "mostra se o problema é o déficit (fiscal) ou o juro (monetário e prêmio de risco). Juro alto por muito tempo alimenta a dívida, que alimenta o prêmio, que mantém o juro alto: é a armadilha que o mercado teme.");
+    const dj = ultM("dec_juros"), dc = ultM("dec_crescimento"), dp = ultM("dec_primario"), dr2 = ultM("dec_resto"), dt = ultM("dbgg_var12");
+    if (dj && dc && dp && dt) leitura(s, `Em 12 meses até ${mesAno(dt.data)}, a dívida bruta variou ${fpp(dt.v)} p.p. do PIB: juros ${fpp(dj.v)}, crescimento do PIB ${fpp(dc.v)}, primário ${fpp(dp.v)} e outros fatores ${fpp(dr2 ? dr2.v : 0)}. ` +
+      (dj.v > Math.abs(dc.v) + Math.abs(dp.v) ? "Os juros, sozinhos, explicam mais do que a soma dos outros fatores." : ""));
+    blocoSeries(s, EF.dec, [["d", "Partes da variação", () => [{nome: "Juros", cor: COR[0], rows: fM("dec_juros")}, {nome: "Crescimento do PIB", cor: COR[1], rows: fM("dec_crescimento")},
+      {nome: "Primário", cor: COR[2], rows: fM("dec_primario")}, {nome: "Outros (câmbio e ajustes)", cor: COR[5], rows: fM("dec_resto")}, {nome: "Variação total", cor: CINZA, tracejada: true, largura: 2.5, rows: fM("dbgg_var12")}]]],
+      d, {preset: "10 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => fpp(v) + " p.p.", zero: true, H: 300, aria: "Decomposição da variação da dívida"});
+  }
+
+  // ---------------- qualidade do primário
+  if (fM("prim_rtn_pib").length) {
+    const s = secao("Qualidade do primário do governo central", "Resultado do Tesouro Nacional, 12 meses, % do PIB. Receitas extraordinárias: concessões e permissões, dividendos e participações de estatais e receitas de exploração de recursos naturais (petróleo e minério), que variam muito de ano a ano. Despesas discricionárias: as que o governo pode cortar (custeio e investimento).");
+    explica(s, "o primário \"sem extraordinárias\" mostra o resultado que se repete todo ano. Distância grande entre as duas linhas = o resultado depende de receitas que podem não voltar. Discricionárias muito baixas na despesa total = pouco espaço para cortar, e pressão para mudar a regra fiscal.",
+      "um primário que só fecha com receita extraordinária não estabiliza a dívida: o mercado desconta isso no prêmio.");
+    const pr2 = ultM("prim_rtn_pib"), ps = ultM("prim_sem_extra"), ex = ultM("extra_pib"), dsc = ultM("discr_pct");
+    if (pr2 && ps && ex) leitura(s, `Em 12 meses até ${mesAno(pr2.data)}, o governo central teve ${pr2.v >= 0 ? "superávit" : "déficit"} de ${f2(Math.abs(pr2.v))}% do PIB, com ${f2(ex.v)}% do PIB de receitas extraordinárias. Sem elas, o ${ps.v >= 0 ? "superávit" : "déficit"} seria de ${f2(Math.abs(ps.v))}% do PIB.` +
+      (dsc ? ` As despesas discricionárias são ${f1(dsc.v)}% da despesa total.` : ""));
+    blocoSeries(s, EF.qual, [
+      ["p", "Primário com e sem extraordinárias", () => [{nome: "Primário do governo central", cor: COR[0], rows: fM("prim_rtn_pib")}, {nome: "Sem receitas extraordinárias", cor: COR[1], rows: fM("prim_sem_extra")},
+        {nome: "Receitas extraordinárias", cor: COR[2], rows: fM("extra_pib")}]],
+      ["d", "Discricionárias na despesa (%)", () => [{nome: "Despesas discricionárias ÷ despesa total (12 meses)", cor: COR[0], rows: fM("discr_pct")}]],
+    ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Qualidade do primário"});
   }
 
   // ---------------- expectativas (Focus)
@@ -1884,14 +1914,33 @@ function visaoFiscal(d) {
     ], d, {preset: "24 meses", fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Projeções fiscais do Focus"});
   }
 
+  // ---------------- Brasil e outros emergentes (FMI)
+  if ((FI.pares || []).length) {
+    const s = secao("Brasil e outros emergentes (FMI)", "Governo geral, % do PIB, pelo World Economic Outlook e Fiscal Monitor do FMI (edição mais recente). Atenção: o FMI inclui na dívida bruta os títulos do Tesouro na carteira do Banco Central, por isso o número do Brasil fica acima do divulgado pelo Banco Central.");
+    explica(s, "compara o tamanho da dívida e do déficit do Brasil com os de países com que ele disputa o investidor estrangeiro. Dívida alta e subindo com déficit nominal grande = prêmio de risco maior.",
+      "explica por que o Brasil paga mais juro real que outros emergentes mesmo com inflação parecida.");
+    const PR = FI.pares, ano0 = ano;
+    const v = (p, i, a) => { const r = PR.find((x) => x[1] === p && x[2] === i && x[3] === a); return r ? r[4] : null; };
+    const paises = Array.from(new Set(PR.map((r) => r[1])));
+    const nomes = Object.fromEntries(PR.map((r) => [r[1], r[0]]));
+    const lin = paises.map((p) => ({p, d0: v(p, "divida_bruta", ano0), d2: v(p, "divida_bruta", ano0 + 3), prim: v(p, "primario", ano0), nom: v(p, "nominal", ano0)})).filter((x) => x.d0 != null).sort((a, b) => b.d0 - a.d0);
+    const br = lin.find((x) => x.p === "BRA"), em = lin.find((x) => x.p === "OEMDC");
+    if (br) leitura(s, `Para ${ano0}, o FMI estima dívida bruta de ${f1(br.d0)}% do PIB no Brasil` + (em ? `, contra ${f1(em.d0)}% na média dos emergentes` : "") + (br.d2 != null ? `, chegando a ${f1(br.d2)}% em ${ano0 + 3}` : "") +
+      (br.nom != null ? `; déficit nominal de ${f1(Math.abs(br.nom))}% do PIB` : "") + ".");
+    tabela(s, ["País", `Dívida bruta ${ano0}`, `Dívida bruta ${ano0 + 3}`, "Variação (p.p.)", `Primário ${ano0}`, `Nominal ${ano0}`],
+      lin.map((x) => [nomes[x.p], f1(x.d0) + "%", x.d2 == null ? "–" : f1(x.d2) + "%", x.d2 == null ? "–" : fpp(x.d2 - x.d0), x.prim == null ? "–" : L.format("+.1f")(x.prim) + "%", x.nom == null ? "–" : L.format("+.1f")(x.nom) + "%"]));
+  }
+
   // ---------------- o mercado acredita?
   if (FIS.diario.length) {
-    const s = secao("O mercado acredita? Prêmio nos juros e no câmbio", "Juro real e inflação implícita de 10 anos: NTN-B (ANBIMA) e DI1 (B3, taxas de ajuste), interpolados no prazo de 10 anos. TIPS de 10 anos: FRED. Câmbio contra fundamentos: regressão semanal de 3 anos do dólar contra o dólar global, o Brent e o diferencial Selic − Fed Funds; o resíduo é a parte do dólar que esses fatores não explicam. Desde 2015; diário nos últimos 3 anos.");
+    const s = secao("O mercado acredita? Prêmio nos juros e no câmbio", "Juro real e inflação implícita de 10 anos: NTN-B (ANBIMA) e DI1 (B3, taxas de ajuste), interpolados no prazo de 10 anos. TIPS de 10 anos: FRED. Câmbio contra fundamentos: regressão semanal de 3 anos do dólar contra o dólar global, o Brent e o diferencial Selic − Fed Funds; o resíduo é a parte do dólar que esses fatores não explicam. LFT: taxa de recompra do Tesouro Direto (desde 2004; fica um pouco acima da taxa do mercado secundário da ANBIMA). Desde 2015; diário nos últimos 3 anos.");
     explica(s, "o prêmio Brasil − EUA é quanto o investidor exige a mais de juro real para ficar no Brasil. Subindo sem mudança nos juros americanos = mais risco Brasil, quase sempre fiscal. Resíduo do câmbio positivo = dólar mais caro do que os fundamentos externos justificam.",
       "é o preço do risco fiscal: entra direto na taxa das NTN-B longas que os planos compram e na marcação a mercado da carteira.");
     if (pm && r10) { const p12 = umAnoAntes(fD("premio_real"), pm);
+      const lu = ateData(FIS.lft.filter((r) => r.lft_longa != null), d);
       leitura(s, `Juro real de 10 anos em ${f2(r10.v)}% contra ${f2(ultD("tips10").v)}% nos EUA: prêmio de ${f2(pm.v)} p.p.` + (p12 ? ` (${fpp(pm.v - p12.v)} em 12 meses)` : "") +
-        (cr ? `. O dólar está ${f1(Math.abs(cr.v))}% ${cr.v >= 0 ? "acima" : "abaixo"} do que dólar global, petróleo e juros explicariam.` : ".")); }
+        (cr ? `. O dólar está ${f1(Math.abs(cr.v))}% ${cr.v >= 0 ? "acima" : "abaixo"} do que dólar global, petróleo e juros explicariam` : "") +
+        (lu ? `. A LFT mais longa paga Selic + ${f2(lu.lft_longa)}% no Tesouro Direto (${fd(lu.data)})${lu.lft_longa > 0.15 ? ": deságio alto, sinal de fuga do risco fiscal." : "."}` : ".")); }
     blocoSeries(s, EF.merc, [
       ["real", "Juro real 10 anos: Brasil × EUA", () => [{nome: "NTN-B 10 anos", cor: COR[0], rows: fD("real10")}, {nome: "TIPS 10 anos (EUA)", cor: COR[1], rows: fD("tips10")},
         {nome: "Prêmio Brasil − EUA", cor: COR[2], rows: fD("premio_real")}, {nome: "Juro neutro (referência)", cor: CINZA, tracejada: true, referencia: true, rows: fD("real10").map((o) => ({data: o.data, v: FCFG.juro_neutro_real || 5}))}]],
@@ -1900,7 +1949,30 @@ function visaoFiscal(d) {
       ["incl", "Inclinação DI 10 − 2 anos", () => [{nome: "DI 10 anos − DI 2 anos (p.p.)", cor: COR[0], rows: fD("inclinacao")}]],
       ["cambio", "Câmbio contra fundamentos", () => [{nome: "Resíduo do dólar (%)", cor: COR[0], rows: fD("cambio_residuo")}]],
       ["latam", "Spread de crédito América Latina", () => [{nome: "Spread de títulos corporativos da América Latina em US$ (p.p.)", cor: COR[0], rows: fD("spread_latam")}]],
+      ["lft", "Deságio da LFT", () => [{nome: "LFT mais longa – taxa sobre a Selic (% a.a.)", cor: COR[0], rows: FIS.lft.filter((r) => r.lft_longa != null).map((r) => ({data: r.data, v: r.lft_longa}))},
+        {nome: "Média das LFT", cor: COR[1], rows: FIS.lft.filter((r) => r.lft_media != null).map((r) => ({data: r.data, v: r.lft_media}))}]],
     ], d, {preset: "5 anos", fy: (v) => f1(v), fTip: (v) => f2(v), zero: true, H: 300, aria: "Prêmio de risco nos juros e no câmbio"});
+  }
+
+  // ---------------- prêmio fiscal dentro da NTN-B e folga sobre a meta atuarial
+  if (FIS.premio.length) {
+    const s = secao("Quanto do juro da NTN-B é prêmio fiscal", "Juro real esperado: média da Selic real projetada pelo Focus para os 4 anos seguintes ((1 + Selic) ÷ (1 + IPCA) − 1 de cada ano), repetindo o último ano até completar 10 anos. Prêmio = juro real da NTN-B de 10 anos − juro real esperado. Semanal (datas do Focus). Metas atuariais: config/metas_atuariais.json.");
+    explica(s, "a taxa da NTN-B tem duas partes: o juro real que o mercado espera que o Banco Central pratique e um prêmio para carregar o risco por 10 anos. Em país com dívida alta, esse prêmio é em boa parte fiscal. Na tabela, a folga de cada plano sobre a meta atuarial é separada nessas duas partes.",
+      "mostra quanto da vantagem das NTN-B longas sobre a meta atuarial é \"pagamento por risco fiscal\": é a parte que pode sumir (se o fiscal melhorar, com ganho de marcação) ou aumentar (se piorar, com perda de marcação).");
+    const P = FIS.premio.filter((r) => r.data <= d), u = P[P.length - 1];
+    if (u) {
+      const a = ateData(P, menosDias(u.data, 365));
+      leitura(s, `Em ${fd(u.data)}, a NTN-B de 10 anos pagava ${f2(u.real10)}% de juro real, contra ${f2(u.real_esperado)}% de Selic real esperada pelo Focus: prêmio de ${f2(u.premio_ntnb)} p.p.` + (a ? ` (${fpp(u.premio_ntnb - a.premio_ntnb)} em 12 meses).` : "."));
+      const metas = FCFG.metas_atuariais || [];
+      if (metas.length) tabela(s, ["Plano", "Meta atuarial (IPCA +)", "NTN-B 10 anos", "Folga", "… vinda do juro esperado", "… vinda do prêmio"],
+        metas.map((m) => [m.nome, f2(m.taxa) + "%", f2(u.real10) + "%", fpp(u.real10 - m.taxa) + " p.p.", fpp(u.real_esperado - m.taxa) + " p.p.", fpp(u.premio_ntnb) + " p.p."]));
+    }
+    const meta0 = (FCFG.metas_atuariais || [])[0];
+    blocoSeries(s, EF.prem, [
+      ["p", "Juro real: NTN-B × esperado", () => [{nome: "NTN-B 10 anos", cor: COR[0], rows: FIS.premio.map((r) => ({data: r.data, v: r.real10}))}, {nome: "Selic real esperada (Focus)", cor: COR[1], rows: FIS.premio.map((r) => ({data: r.data, v: r.real_esperado}))},
+        {nome: "Prêmio", cor: COR[2], rows: FIS.premio.map((r) => ({data: r.data, v: r.premio_ntnb}))},
+        ...(meta0 ? [{nome: `Meta atuarial ${meta0.id} (IPCA + ${f2(meta0.taxa)}%)`, cor: CINZA, tracejada: true, referencia: true, rows: FIS.premio.map((r) => ({data: r.data, v: meta0.taxa}))}] : [])]],
+    ], d, {preset: "5 anos", fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Prêmio fiscal na NTN-B"});
   }
 
   // ---------------- dominância fiscal
@@ -1925,7 +1997,8 @@ function visaoFiscal(d) {
     const l = ultM("pct_lft"), pz = ultM("prazo_medio_anos"), vc = ultM("vence_12m_pct"), lA = umAnoAntes(fM("pct_lft"), l);
     const lei = ateData(FIS.leiloes, d.slice(0, 7) + "-01", "mes");
     if (l) leitura(s, `Em ${mesAno(l.data)}, ${f1(l.v)}% da dívida federal em mercado estava em LFT` + (lA ? ` (${fpp(l.v - lA.v)} p.p. em 12 meses)` : "") + (pz ? `, prazo médio de ${f1(pz.v)} anos` : "") + (vc ? ` e ${f1(vc.v)}% vencendo em 12 meses` : "") +
-      (lei && lei.pct_lft_12m != null ? `. Nos leilões dos últimos 12 meses, ${f1(lei.pct_lft_12m)}% do vendido foi LFT.` : "."));
+      (lei && lei.pct_lft_12m != null ? `. Nos leilões dos últimos 12 meses, ${f1(lei.pct_lft_12m)}% do vendido foi LFT.` : ".") +
+      (ultM("custo_selic_lft_bi") ? ` Cada 1 p.p. a mais de Selic custa cerca de R$ ${f1(ultM("custo_selic_lft_bi").v)} bilhões por ano (${f2(ultM("custo_selic_lft").v)}% do PIB) só na dívida em LFT; as operações compromissadas do Banco Central, também atreladas à Selic, não estão na conta.` : ""));
     const lsr = (k) => FIS.leiloes.filter((r) => r[k] != null).map((r) => ({data: r.mes, v: r[k]}));
     blocoSeries(s, EF.div, [
       ["comp", "Composição (%)", () => [{nome: "Selic (LFT)", cor: COR[0], rows: fM("pct_lft")}, {nome: "Inflação (NTN-B)", cor: COR[1], rows: fM("pct_ntnb")},
@@ -1933,6 +2006,7 @@ function visaoFiscal(d) {
       ["prazo", "Prazo e vencimentos", () => [{nome: "Prazo médio até o vencimento (anos)", cor: COR[0], rows: fM("prazo_medio_anos")}, {nome: "Vence em 12 meses (%)", cor: COR[1], rows: fM("vence_12m_pct")}]],
       ["leil", "Leilões: vendas por mês (R$ bi)", () => [{nome: "LFT", cor: COR[0], rows: lsr("lft")}, {nome: "NTN-B", cor: COR[1], rows: lsr("ntnb")}, {nome: "Prefixados", cor: COR[2], rows: lsr("pre")}]],
       ["leilp", "Leilões: LFT e aceite", () => [{nome: "LFT no total vendido – 12 meses (%)", cor: COR[0], rows: lsr("pct_lft_12m")}, {nome: "Aceito ÷ ofertado na 1ª volta (%)", cor: COR[1], rows: lsr("aceite_pct")}]],
+      ["selic", "Custo de 1 p.p. de Selic", () => [{nome: "Custo anual de 1 p.p. a mais de Selic na dívida em LFT (% do PIB)", cor: COR[0], rows: fM("custo_selic_lft")}]],
     ], d, {preset: "5 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => f2(v), H: 280, aria: "Composição da dívida e leilões"});
   }
 
@@ -1953,6 +2027,20 @@ function visaoFiscal(d) {
         el("td", {text: n.ddi10 == null ? "–" : fBps(n.ddi10)}), el("td", {text: n.dreal10 == null ? "–" : fBps(n.dreal10)}), el("td", {text: n.dptax == null ? "–" : fPct(n.dptax)}))));
       s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, ["Data", "Fonte", "Manchete", "Tema", "DI 10a (bps)", "NTN-B 10a (bps)", "Dólar (%)"].map((c) => el("th", {text: c})))), tb)));
     }
+  }
+
+  // ---------------- reação a eventos fiscais
+  if ((FI.eventos || []).length) {
+    const s = secao("Como o mercado reage a eventos fiscais", "Variação entre o fechamento do pregão anterior ao evento e o 5º pregão a partir dele: DI de 10 anos e NTN-B de 10 anos em pontos-base, dólar (PTAX) em %. Relatórios bimestrais (dia 22 de mar, mai, jul, set e nov), projeto de LDO (15/04) e de Orçamento (31/08) pelas datas legais, que podem diferir alguns dias da divulgação; outros eventos em config/fiscal.json. Desde 2016.");
+    explica(s, "a média mostra se, historicamente, aquele tipo de evento costuma trazer alívio (negativo) ou estresse (positivo). Numa janela de uma semana entram outras notícias, então o número de cada evento isolado é só indicativo; a média de vários eventos do mesmo tipo é mais confiável.",
+      "ajuda a planejar compras e vendas de títulos em torno das datas fiscais do calendário.");
+    const E = FI.eventos.filter((e) => e.ate <= d);
+    const tipos = Array.from(d3.group(E, (e) => e.evento.startsWith("Relatório bimestral") || e.evento.startsWith("Projeto de") ? e.evento : "Eventos especiais"));
+    tabela(s, ["Tipo de evento", "Vezes", "DI 10a – média (bps)", "DI 10a – mediana", "Vezes em que o DI subiu", "NTN-B 10a – média (bps)", "Dólar – média (%)"],
+      tipos.map(([t, g]) => [t, String(g.length), fBps(d3.mean(g, (e) => e.ddi10)), fBps(d3.median(g, (e) => e.ddi10)), `${g.filter((e) => e.ddi10 > 0).length} de ${g.length}`, fBps(d3.mean(g, (e) => e.dreal10)), fPct(d3.mean(g, (e) => e.dptax))]));
+    const ult = E.slice(-8).reverse();
+    s.appendChild(el("p", {class: "resumo-tit", text: "Últimos eventos"}));
+    tabela(s, ["Data", "Evento", "DI 10a (bps)", "NTN-B 10a (bps)", "Dólar (%)"], ult.map((e) => [fd(e.data), e.evento, fBps(e.ddi10), e.dreal10 == null ? "–" : fBps(e.dreal10), e.dptax == null ? "–" : fPct(e.dptax)]));
   }
 
   // ---------------- agenda fiscal

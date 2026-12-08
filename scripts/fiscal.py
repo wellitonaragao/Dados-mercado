@@ -2,6 +2,9 @@
 
 - Tesouro Transparente (CKAN): Resultado do Tesouro Nacional (série histórica mensal, valores constantes pelo IPCA)
   e estoque da Dívida Pública Federal por título e vencimento (composição, prazo e vencimentos em 12 meses).
+- Tesouro Direto: taxa da LFT (Tesouro Selic) desde 2004, para o ágio/deságio.
+- FMI (DataMapper): dívida bruta, primário e nominal do Brasil e de outros emergentes.
+- IFI (Senado): Relatórios de Acompanhamento Fiscal em PDF; lê o primário necessário para estabilizar a dívida.
 - Notícias: feeds RSS públicos da Agência Brasil (Economia, licença Creative Commons), Agência Senado e Agência
   Câmara (Economia), filtrados por palavras-chave fiscais (FORTES e FRACAS abaixo). Guarda só título, fonte, data e link.
 As séries do Banco Central (dívida, primário, juros, PIB) e o Focus fiscal são coletados em macro.py.
@@ -69,7 +72,9 @@ def _recurso(pacote: str, filtro) -> str:
 LINHAS_RTN = {"receita_total": "1. RECEITA TOTAL", "transferencias": "2. TRANSF", "receita_liquida": "3. RECEITA LÍQUIDA",
               "despesa_total": "4. DESPESA TOTAL", "beneficios_previdencia": "4.1  Benefícios Previdenciários",
               "pessoal": "4.2  Pessoal e Encargos", "outras_obrigatorias": "4.3  Outras Despesas Obrigatórias",
-              "discricionarias": "4.4.2 Despesas Discricionárias", "primario": "5. RESULTADO PRIMÁRIO GOVERNO CENTRAL"}
+              "discricionarias": "4.4.2 Despesas Discricionárias", "primario": "5. RESULTADO PRIMÁRIO GOVERNO CENTRAL",
+              # receitas que não se repetem todo ano (qualidade do primário)
+              "concessoes": "1.4.1  Concessões", "dividendos": "1.4.2  Dividendos", "recursos_naturais": "1.4.4  Receitas de Exploração"}
 
 
 def rtn() -> None:
@@ -174,10 +179,102 @@ def noticias() -> None:
         raise RuntimeError("nenhum feed de notícias respondeu")
 
 
+# ---------------------------------------------------------------- IFI: primário que estabiliza a dívida
+MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+RE_IFI = [r"super[aá]vit prim[aá]rio de (\d+,\d+) ?% do PIB[^.]{0,150}?estabiliz",
+          r"necess[aá]ri[ao] (?:a gera[cç][aã]o de )?um super[aá]vit prim[aá]rio de (\d+,\d+) ?%[^.]{0,120}?estabiliz"]
+RE_IFI_ALTO = [r"necess[aá]rio para estabilizar[^.]{0,80}?sobe de \d+,\d+ ?% para (\d+,\d+) ?% do PIB",
+               r"aumenta para (\d+,\d+) ?% do PIB o resultado prim[aá]rio necess[aá]rio"]
+
+
+def _ifi_ler(n: int, mes: int, ano: int):
+    url = f"https://www12.senado.leg.br/ifi/pdf/raf{n}_{MESES[mes - 1]}{ano}.pdf"
+    try:
+        r = requests.get(url, headers=CAB, timeout=120)
+    except requests.RequestException:
+        return None
+    if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+        return None
+    import pypdf
+    t = " ".join((p.extract_text() or "") for p in pypdf.PdfReader(io.BytesIO(r.content)).pages)
+    t = re.sub(r"\s+", " ", t)
+    achar = lambda pads: next((m for p in pads for m in [re.search(p, t)] if m), None)
+    m1, m2 = achar(RE_IFI), achar(RE_IFI_ALTO)
+    v = lambda m: float(m.group(1).replace(",", ".")) if m else None
+    trecho = t[max(0, m1.start() - 60):m1.end() + 40] if m1 else ""
+    return {"raf": n, "mes": f"{ano}-{mes:02d}-01", "url": url, "primario_estabiliza": v(m1), "juros_altos": v(m2), "trecho": trecho,
+            "coletado": datetime.now(BR).strftime("%Y-%m-%d")}
+
+
+def ifi() -> None:
+    """Procura os Relatórios de Acompanhamento Fiscal (RAF) novos da IFI e lê o primário que estabiliza a dívida.
+    Relatório sem o número fica registrado sem valor; a página usa o último número publicado."""
+    c = PASTA / "ifi.csv"
+    ant = pd.read_csv(c) if c.exists() else pd.DataFrame(columns=["raf", "mes", "url", "primario_estabiliza", "juros_altos", "trecho", "coletado"])
+    ult = int(ant.raf.max()) if len(ant) else 112
+    hoje = datetime.now(BR)
+    novos = []
+    n = ult + 1
+    falhas = 0
+    while falhas < 2 and n < ult + 15:
+        achou = None
+        for k in range(0, 14 if not len(ant) else 4):  # mês provável: os mais recentes primeiro
+            mm = (hoje.month - 1 - k) % 12 + 1
+            aa = hoje.year - ((k - hoje.month + 1) > 0) - max(0, (k - hoje.month) // 12)
+            achou = _ifi_ler(n, mm, aa)
+            if achou:
+                break
+        if achou:
+            novos.append(achou)
+            falhas = 0
+        else:
+            falhas += 1
+        n += 1
+    if novos:
+        ant = pd.concat([ant, pd.DataFrame(novos)]).drop_duplicates("raf", keep="last").sort_values("raf")
+        ant.to_csv(c, index=False)
+    u = ant.dropna(subset=["primario_estabiliza"]).tail(1)
+    print(f"  IFI: {len(novos)} relatório(s) novo(s)" + (f"; primário que estabiliza {u.primario_estabiliza.iloc[0]}% (RAF {int(u.raf.iloc[0])})" if len(u) else "; número ainda não encontrado"))
+
+
+# ---------------------------------------------------------------- LFT no Tesouro Direto (ágio/deságio desde 2004)
+def lft_td() -> None:
+    url = _recurso("taxas-dos-titulos-ofertados-pelo-tesouro-direto", lambda r: r["format"].upper() == "CSV")
+    t = pd.read_csv(io.BytesIO(_get(url).content), sep=";", decimal=",")
+    t = t[t["Tipo Titulo"].str.strip() == "Tesouro Selic"]
+    out = pd.DataFrame({"data": pd.to_datetime(t["Data Base"], dayfirst=True).dt.strftime("%Y-%m-%d"),
+                        "vencimento": pd.to_datetime(t["Data Vencimento"], dayfirst=True).dt.strftime("%Y-%m-%d"),
+                        "taxa_compra": t["Taxa Compra Manha"], "taxa_venda": t["Taxa Venda Manha"]}).sort_values(["data", "vencimento"])
+    out.to_csv(PASTA / "lft_tesouro_direto.csv", index=False)
+    print(f"  LFT no Tesouro Direto: {out.data.min()} a {out.data.max()}")
+
+
+# ---------------------------------------------------------------- FMI: Brasil e outros emergentes (dívida, primário, nominal)
+PARES = {"BRA": "Brasil", "MEX": "México", "COL": "Colômbia", "CHL": "Chile", "PER": "Peru", "ZAF": "África do Sul",
+         "IND": "Índia", "IDN": "Indonésia", "TUR": "Turquia", "CHN": "China", "OEMDC": "Emergentes (média)", "ADVEC": "Avançados (média)", "USA": "EUA"}
+IND_PARES = {"GGXWDG_NGDP": "divida_bruta", "GGXONLB_G01_GDP_PT": "primario", "GGXCNL_NGDP": "nominal"}
+
+
+def fmi_pares() -> None:
+    linhas = []
+    for ind, nome in IND_PARES.items():
+        js = _get(f"https://www.imf.org/external/datamapper/api/v1/{ind}").json().get("values", {}).get(ind)
+        if not js:
+            print(f"  FMI: indicador {ind} sem dados")
+            continue
+        for p in PARES:
+            for ano, v in (js.get(p) or {}).items():
+                if int(ano) >= 2010 and v is not None:
+                    linhas.append((nome, p, int(ano), round(float(v), 3)))
+    df = pd.DataFrame(linhas, columns=["indicador", "pais", "ano", "valor"])
+    df.to_csv(PASTA / "fmi_pares.csv", index=False)
+    print(f"  FMI (dívida de emergentes): {df.pais.nunique()} países, até {df.ano.max()}")
+
+
 def atualizar() -> int:
     PASTA.mkdir(parents=True, exist_ok=True)
     erros = 0
-    for nome, f in (("RTN", rtn), ("DPF", dpf), ("Notícias", noticias)):
+    for nome, f in (("RTN", rtn), ("DPF", dpf), ("Notícias", noticias), ("IFI", ifi), ("LFT Tesouro Direto", lft_td), ("FMI emergentes", fmi_pares)):
         try:
             f()
         except Exception as e:

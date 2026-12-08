@@ -112,6 +112,8 @@ FRED = {
     "PSOYBUSDM": "Soja (US$/t)",
     "CPIAUCSL": "CPI EUA (índice)",
     "CPILFESL": "Núcleo do CPI EUA (índice)",
+    "PCEPI": "PCE EUA (índice)",
+    "PCEPILFE": "Núcleo do PCE EUA (índice; medida de inflação do Fed)",
     "PAYEMS": "Emprego não agrícola EUA – payroll (mil)",
     "UNRATE": "Desemprego EUA (%)",
     "ICSA": "Pedidos de seguro-desemprego EUA (semanal)",
