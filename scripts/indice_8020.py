@@ -1,4 +1,4 @@
-"""Índice Fachesf 80/20 (exterior) – versão A.
+"""Índice 80/20 (exterior) – versão A.
 
 80% MSCI ACWI via ETF ACWI, em US$, sem conversão nem hedge (retorno total: dividendos reinvestidos).
 20% Bloomberg US Aggregate via ETF AGG, com hedge para R$:
@@ -125,7 +125,7 @@ def estatisticas(ind: pd.Series) -> None:
     dd = ind / ind.cummax() - 1
     fim_dd = dd.idxmin()
     ini_dd = ind[:fim_dd].idxmax()
-    print(f"\nÍndice Fachesf 80/20 – versão A ({ind.index[0]} a {ind.index[-1]})")
+    print(f"\nÍndice 80/20 – versão A ({ind.index[0]} a {ind.index[-1]})")
     print(f"  Retorno ao ano: {cagr:.2%}   Volatilidade ao ano: {vol:.2%}   Maior queda: {dd.min():.2%} ({ini_dd} a {fim_dd})")
     a = ind.groupby(pd.to_datetime(ind.index).year).last()
     base = pd.concat([pd.Series([ind.iloc[0]], index=[a.index[0] - 1]), a])

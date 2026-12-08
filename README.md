@@ -51,14 +51,14 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor, meta atuarial × benchmarks |
 | `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM); termômetro de recessão do Brasil |
 | `fiscal.html` | Fiscal | ver abaixo; inclui os leilões de NTN-B |
-| `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, termômetro de recessão dos EUA, risco, commodities, índice Fachesf 80/20 com o custo real do hedge (cupom cambial da B3) |
+| `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, termômetro de recessão dos EUA, risco, commodities, índice 80/20 com o custo real do hedge (cupom cambial da B3) |
 
 Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` ou `index.html#di1` levam para a página nova.
 
 ### Resumo do cenário e teses
 
 - `dados/cenario/leituras.csv`: publicações da FGV IBRE (Blog do IBRE), Copom, Fed, Fed de Nova York (Liberty Street), BCE e BIS, coletadas todo dia (`scripts/leituras.py`).
-- `config/cenario.json`: resumo escrito por uma tarefa agendada do Claude em dias úteis, com link da fonte em cada ponto. Ao ser enviado ao GitHub, dispara `pagina.yml`, que refaz a página na hora.
+- `config/cenario.json`: resumo atualizado em dias úteis por uma tarefa agendada, com link da fonte em cada ponto. Ao ser enviado ao GitHub, dispara `pagina.yml`, que refaz a página na hora.
 - `config/posicionamento.json`: teses, indicadores e limites; editar direto no GitHub (também dispara `pagina.yml`). Chaves automáticas e regras de cor em [METODOLOGIA.md](METODOLOGIA.md).
 
 ## Arquivos
@@ -124,7 +124,7 @@ O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste 
 
 Séries do BCB usadas (SGS): 13762 e 13761 (dívida bruta), 4513 e 4478 (dívida líquida), 5793 e 5727 (NFSP primário e nominal em 12 meses), 5783 (primário do governo federal), 4382 (PIB em 12 meses). Focus: resultado primário, nominal, dívida bruta e líquida.
 
-## Índice Fachesf 80/20 (exterior)
+## Índice 80/20 (exterior)
 
 Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOFR, Fed Funds, cupom cambial e taxa pré de 30 dias da B3 (desde 2015) e o índice 80/20 (80% ACWI em US$ + 20% AGG com hedge para R$). Coleta às 7h nos dias úteis pelo workflow `coleta-exterior.yml`. Fórmulas e regras em [METODOLOGIA.md](METODOLOGIA.md).
 

@@ -352,7 +352,7 @@ def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
 
 
 def indice8020(macro: dict) -> dict:
-    """Índice Fachesf 80/20 (data/indice_8020_a.csv) para a página Exterior: série, estatísticas e retorno por ano contra o CDI."""
+    """Índice 80/20 (data/indice_8020_a.csv) para a página Exterior: série, estatísticas e retorno por ano contra o CDI."""
     import numpy as np
     import pandas as pd
     c = RAIZ / "data" / "indice_8020_a.csv"

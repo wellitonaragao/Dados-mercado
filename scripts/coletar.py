@@ -1,4 +1,4 @@
-"""Histórico próprio para o índice Fachesf 80/20 (exterior).
+"""Histórico próprio para o índice 80/20 (exterior).
 
 Coleta, valida e ACRESCENTA dados em data/ (um CSV por série: data, valor, fonte, data_coleta).
 Nunca reescreve o passado: se uma fonte mudar um valor já salvo, a divergência vai para
