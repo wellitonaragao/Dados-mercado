@@ -653,6 +653,101 @@ def extras(s: pd.DataFrame) -> dict:
     return out
 
 
+def termometros(s: pd.DataFrame, curva: dict) -> dict:
+    """Termômetros de recessão (EUA e Brasil): sinais de alerta mês a mês e quantos estão acesos.
+
+    Cada sinal é avaliado no fim de cada mês com o dado disponível até ali (sem revisão retroativa do critério).
+    """
+    e = ler("externo_fred.csv")
+
+    def fred(c):
+        g = e[e.codigo == c].sort_values("data") if len(e) else pd.DataFrame()
+        x = pd.Series(g.valor.values.astype(float), index=pd.to_datetime(g.data.values)) if len(g) else pd.Series(dtype=float)
+        return x[~x.index.duplicated(keep="last")]
+
+    def mensal(x, como="mean"):
+        if x.empty:
+            return x
+        x = x.copy()
+        x.index = pd.to_datetime(x.index)
+        return getattr(x.resample("MS"), como)()
+
+    def sgs_m(cod):
+        return mensal(serie(s, cod).astype(float), "last")
+
+    def bloco(sinais):
+        itens, df = [], {}
+        for chave, nome, ser, teste, limite, fmt, explic in sinais:
+            ser = ser.dropna()
+            if ser.empty:
+                continue
+            alerta = teste(ser)
+            df[chave] = alerta.astype(float).where(ser.notna())
+            itens.append({"id": chave, "nome": nome, "limite": limite, "explica": explic,
+                          "data": ser.index[-1].strftime("%Y-%m-%d"), "valor": limpo(ser.iloc[-1]), "fmt": fmt,
+                          "alerta": bool(alerta.iloc[-1]),
+                          "hist": {"d": [x.strftime("%Y-%m-%d") for x in ser.index[-120:]], "v": [limpo(v) for v in ser.values[-120:]]}})
+        if not df:
+            return {}
+        m = pd.DataFrame(df).sort_index().ffill(limit=3)
+        m = m[m.index >= "2000-01-01"]
+        tot = m.sum(axis=1, min_count=1)
+        return {"itens": itens, "n_sinais": len(itens),
+                "hist": {"d": [x.strftime("%Y-%m-%d") for x in m.index], "v": [limpo(v) for v in tot.values]}}
+
+    claims = mensal(fred("ICSA").rolling(4).mean())
+    payroll = mensal(fred("PAYEMS"), "last").diff().rolling(3).mean()
+    eua = bloco([
+        ("curva", "Curva de juros invertida (Treasury 10 anos − 2 anos)", mensal(fred("T10Y2Y")), lambda x: x < 0,
+         "alerta abaixo de 0", "pp", "Juro de 10 anos abaixo do de 2 anos: o mercado espera cortes de juros à frente. Antecedeu as últimas recessões, com defasagem de 6 a 24 meses."),
+        ("sahm", "Regra de Sahm (desemprego)", mensal(fred("SAHMREALTIME"), "last"), lambda x: x >= 0.5,
+         "alerta a partir de 0,5 p.p.", "pp", "Média de 3 meses do desemprego 0,5 p.p. acima do menor nível dos 12 meses anteriores. Historicamente, quando acende, a recessão já começou."),
+        ("claims", "Pedidos de seguro-desemprego", (claims / claims.shift(12) - 1) * 100, lambda x: x > 15,
+         "alerta acima de +15% em 12 meses", "pct", "Média de 4 semanas contra um ano antes. Sobe rápido quando as empresas começam a demitir."),
+        ("payroll", "Criação de vagas (payroll)", payroll, lambda x: x < 50,
+         "alerta abaixo de 50 mil por mês", "mil", "Média de 3 meses das vagas criadas. Abaixo de 50 mil o emprego deixa de acompanhar a população."),
+        ("hy", "Spread de crédito high yield", mensal(fred("BAMLH0A0HYM2")), lambda x: x > 6,
+         "alerta acima de 6 p.p.", "pp", "Prêmio pago por empresas de pior crédito. Abre quando o mercado teme calotes."),
+        ("vix", "VIX (medo na bolsa)", mensal(fred("VIXCLS")), lambda x: x > 30,
+         "alerta acima de 30", "num", "Volatilidade esperada do S&P 500. Acima de 30 indica estresse."),
+        ("prob", "Probabilidade de recessão (modelo do Fed de St. Louis)", mensal(fred("RECPROUSM156N"), "last"), lambda x: x > 30,
+         "alerta acima de 30%", "pct", "Modelo de Chauvet e Piger com emprego, renda, produção e vendas. Sai com cerca de 2 meses de atraso."),
+    ])
+    # Brasil
+    ibc = sgs_m(24364)
+    des = sgs_m(24369)
+    des3 = des.rolling(3).mean()
+    cg = sgs_m(28763).diff()
+    cg12 = cg.rolling(12).sum() / 1000
+    inad = sgs_m(21082)
+    cr = sgs_m(20539)
+    ipca12 = sgs_m(13522)
+    cred_real = ((1 + (cr / cr.shift(12) - 1)) / (1 + ipca12 / 100) - 1) * 100
+    cdi12 = sgs_m(4391).rolling(12).apply(lambda v: (np.prod(1 + v / 100) - 1) * 100, raw=True)
+    jr = ((1 + cdi12 / 100) / (1 + ipca12 / 100) - 1) * 100
+    inclin = pd.Series(dtype=float)
+    if curva.get("linhas"):
+        c = pd.DataFrame(curva["linhas"], columns=curva["colunas"]).dropna(subset=["di1", "di5"])
+        inclin = mensal(pd.Series((c.di5 - c.di1).values * 1.0, index=c.data.values))
+    brasil = bloco([
+        ("curva", "Curva DI invertida (5 anos − 1 ano)", inclin, lambda x: x < 0,
+         "alerta abaixo de 0", "pp", "Juro de 1 ano acima do de 5 anos: Selic apertada que o mercado espera cortar. Costuma vir antes de desaceleração."),
+        ("ibc", "IBC-Br em queda", (ibc.rolling(3).mean() / ibc.shift(3).rolling(3).mean() - 1) * 100, lambda x: x < 0,
+         "alerta abaixo de 0%", "pct", "Média de 3 meses do IBC-Br (prévia do PIB do BC, com ajuste sazonal) contra os 3 meses anteriores."),
+        ("desemprego", "Desemprego subindo (regra de Sahm adaptada)", des3 - des3.rolling(12).min().shift(1), lambda x: x >= 0.5,
+         "alerta a partir de 0,5 p.p.", "pp", "Média de 3 meses da desocupação da PNAD acima do menor nível dos 12 meses anteriores."),
+        ("caged", "Emprego formal perdendo força (Caged)", cg12, lambda x: x < 0.5 * x.shift(12),
+         "alerta se o saldo de 12 meses cair à metade do de um ano antes", "mil", "Saldo de vagas formais em 12 meses, em milhares."),
+        ("inad", "Inadimplência subindo", inad - inad.shift(12), lambda x: x >= 0.5,
+         "alerta a partir de +0,5 p.p. em 12 meses", "pp", "Variação em 12 meses da inadimplência do crédito total."),
+        ("credito", "Crédito encolhendo em termos reais", cred_real, lambda x: x < 0,
+         "alerta abaixo de 0%", "pct", "Saldo de crédito em 12 meses descontado o IPCA."),
+        ("juro", "Juro real muito alto", jr, lambda x: x > 7,
+         "alerta acima de 7%", "pct", "CDI de 12 meses descontado o IPCA de 12 meses. Juro real alto por muito tempo esfria crédito e investimento."),
+    ])
+    return {"eua": eua, "brasil": brasil}
+
+
 def calendario_tab(copom: pd.DataFrame) -> dict:
     cal = ler("calendario.csv")
     linhas = cal.to_dict("records") if len(cal) else []
@@ -832,9 +927,12 @@ def montar() -> dict:
         "meta_atuarial": meta_atuarial(s),
         "diferencial_real": diferencial_real(),
         "taylor": regra_taylor(s),
-        "curva_di": curva_di_constante(),
+        "curva_di": (cdi_c := curva_di_constante()),
+        "termometros": termometros(s, cdi_c),
         "fluxo_fundos": fluxo_fundos(),
         "surpresas": surpresas(s),
+        "projecoes_anbima": (tab(ler("projecoes_anbima.csv"), ["indicador", "mes", "projecao", "data_coleta_anbima", "data_validade"])
+                             if (PASTA_M := DADOS / "macro" / "projecoes_anbima.csv").exists() else {"colunas": [], "linhas": []}),
         "copom_prob": copom_probabilidades(),
         "extras": extras(s),
         "calendario": calendario_tab(ler("copom.csv")),

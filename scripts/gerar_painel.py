@@ -165,20 +165,190 @@ def main(n: int) -> None:
     macro = dados["macro"] or {}
     tira = lambda *ks: {k: v for k, v in macro.items() if k not in ks}
     so_brasil = ("selic_anos", "copom_prob", "selic_caminho", "focus_mensal", "implicita_quadro", "surpresas", "focus_reunioes",
-                 "taylor", "meta_atuarial", "leiloes_ntnb", "juro_real", "implicita_di", "curva_di", "infl_anos", "infl_12m", "copom")
+                 "taylor", "meta_atuarial", "leiloes_ntnb", "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "infl_anos", "infl_12m", "copom")
+    fis = fiscal_seguro(macro)
+    i8020 = indice8020(macro)
     paginas = {
-        "index": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
+        "index": {"macro": {}, "cenario": cenario(macro, fis)},                       # página principal: resumo do cenário
+        "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
+        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020)},
         "brasil": {"macro": tira("global")},
         "atividade": {"macro": tira("global", *so_brasil)},
-        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": indice8020(macro)}},
-        "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fiscal_seguro(macro)},
+        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020}},
+        "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
     }
     SAIDA.parent.mkdir(exist_ok=True)
     for nome, conteudo in paginas.items():
-        d = {"gerado": dados["gerado"], "pagina": "juros" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
+        d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"
         saida.write_text(modelo.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
+
+
+# ---------------------------------------------------------------- auxiliares das páginas Cenário e Posicionamento
+def _ult(serie: dict | None, desloc_dias: int | None = None):
+    """Último ponto de uma série {d, v} (ou o ponto até desloc_dias antes do último)."""
+    if not serie or not serie.get("d"):
+        return None
+    pares = [(d, v) for d, v in zip(serie["d"], serie["v"]) if v is not None]
+    if not pares:
+        return None
+    if desloc_dias is None:
+        return pares[-1]
+    alvo = (pd.Timestamp(pares[-1][0]) - pd.Timedelta(days=desloc_dias)).strftime("%Y-%m-%d")
+    antes = [p for p in pares if p[0] <= alvo]
+    return antes[-1] if antes else None
+
+
+def _tabdf(t: dict) -> pd.DataFrame:
+    return pd.DataFrame(t.get("linhas", []), columns=t.get("colunas", [])) if t else pd.DataFrame()
+
+
+def _br(txt: str) -> str:
+    """Número formatado em inglês (1,234.5) para o padrão brasileiro (1.234,5)."""
+    return txt.replace(",", "\0").replace(".", ",").replace("\0", ".")
+
+
+def _num(rot: str, ult, fmt: str, var: str = "", fonte: str = "") -> dict | None:
+    if not ult:
+        return None
+    return {"rot": rot, "val": _br(fmt.format(ult[1])), "data": ult[0], "var": var, "fonte": fonte}
+
+
+def cenario(macro: dict, fis: dict) -> dict:
+    """Página principal: resumo escrito (config/cenario.json), números-chave por região e leituras recentes."""
+    try:
+        cfg_c = RAIZ / "config" / "cenario.json"
+        resumo = json.loads(cfg_c.read_text(encoding="utf-8")) if cfg_c.exists() else {}
+        sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}
+        def var12(serie, rot="em 12 meses", pct=False):
+            a, b = _ult(serie), _ult(serie, 365)
+            if not a or not b or b[1] in (0, None):
+                return ""
+            return f"{_br(f'{(a[1] / b[1] - 1) * 100:+.1f}')}% {rot}" if pct else f"{_br(f'{a[1] - b[1]:+.2f}')} p.p. {rot}"
+        def ativo(t):
+            a = (gl.get("ativos") or {}).get(t)
+            return {"d": a["d"], "v": a["loc"]} if a else None
+        jb = gl.get("juros_bc") or {}
+        def fmi(pais, ind, ano):
+            f = gl.get("fmi") or {}
+            for i, p, a, v, *_ in f.get("linhas", []):
+                if i == ind and p == pais and a == ano:
+                    return v
+            return None
+        ano = datetime.now().year
+        fis_d = _tabdf((fis or {}).get("diario", {}))
+        term = macro.get("termometros", {})
+        def sinais(k):
+            t = term.get(k) or {}
+            return sum(1 for i in t.get("itens", []) if i["alerta"]), t.get("n_sinais", 0)
+        nums = {
+            "brasil": [
+                _num("Selic", _ult(sg.get("432")), "{:.2f}%", var12(sg.get("432")), "BCB"),
+                _num("IPCA em 12 meses", _ult(sg.get("13522")), "{:.2f}%", var12(sg.get("13522")), "IBGE"),
+                _num("Dólar (PTAX)", _ult(sg.get("1")), "R$ {:.2f}", var12(sg.get("1"), pct=True), "BCB"),
+                _num("Juro real NTN-B 10 anos", (fis_d.data.iloc[-1], float(fis_d.real10.dropna().iloc[-1])) if len(fis_d) and fis_d.real10.notna().any() else None, "{:.2f}%", "", "ANBIMA"),
+                _num("Dívida bruta", _ult(sg.get("13762")), "{:.1f}% do PIB", var12(sg.get("13762")), "BCB"),
+                {"rot": "Sinais de recessão", "val": "{} de {}".format(*sinais("brasil")), "data": "", "var": "termômetro da página Atividade", "fonte": ""} if term.get("brasil") else None,
+            ],
+            "eua": [
+                _num("Fed Funds (teto da meta)", _ult(ex.get("DFEDTARU")), "{:.2f}%", var12(ex.get("DFEDTARU")), "Fed"),
+                _num("Núcleo do PCE em 12 meses", _ult((macro.get("extras") or {}).get("us_PCEPILFE_12m")), "{:.2f}%", "", "BEA"),
+                _num("Treasury 10 anos", _ult(ex.get("DGS10")), "{:.2f}%", var12(ex.get("DGS10")), "Tesouro dos EUA"),
+                _num("Desemprego", _ult(ex.get("UNRATE")), "{:.1f}%", var12(ex.get("UNRATE")), "BLS"),
+                _num("Dólar global (índice do Fed)", _ult(ex.get("DTWEXBGS")), "{:.1f}", var12(ex.get("DTWEXBGS"), pct=True), "Fed"),
+                {"rot": "Sinais de recessão", "val": "{} de {}".format(*sinais("eua")), "data": "", "var": "termômetro da página Exterior", "fonte": ""} if term.get("eua") else None,
+            ],
+            "china": [
+                _num("Juro básico (PBoC)", _ult(jb.get("CN")), "{:.2f}%", var12(jb.get("CN")), "BIS"),
+                {"rot": f"PIB {ano} (FMI)", "val": _br(f"{fmi('CHN', 'NGDP_RPCH', ano):.1f}%"), "data": "", "var": "projeção do World Economic Outlook", "fonte": "FMI"} if fmi("CHN", "NGDP_RPCH", ano) is not None else None,
+                {"rot": f"Inflação {ano} (FMI)", "val": _br(f"{fmi('CHN', 'PCPIEPCH', ano):.1f}%"), "data": "", "var": "fim do ano, projeção", "fonte": "FMI"} if fmi("CHN", "PCPIEPCH", ano) is not None else None,
+                _num("Bolsa de Xangai", _ult(ativo("000001.SS")), "{:,.0f}", var12(ativo("000001.SS"), pct=True), "Yahoo"),
+                _num("Minério de ferro", _ult(ex.get("PIORECRUSDM")), "US$ {:.0f}/t", var12(ex.get("PIORECRUSDM"), pct=True), "FMI via FRED"),
+            ],
+            "mundo": [
+                _num("Juro do BCE (depósito)", _ult((gl.get("euro") or {}).get("dfr")), "{:.2f}%", var12((gl.get("euro") or {}).get("dfr")), "BCE"),
+                _num("Inflação da Zona do Euro", _ult((gl.get("euro") or {}).get("hicp")), "{:.1f}%", "", "Eurostat"),
+                _num("Bolsas globais (ACWI, US$)", _ult(ativo("ACWI")), "{:.2f}", var12(ativo("ACWI"), pct=True), "Yahoo"),
+                _num("Petróleo Brent", _ult(ex.get("DCOILBRENTEU")), "US$ {:.1f}", var12(ex.get("DCOILBRENTEU"), pct=True), "FRED"),
+                _num("VIX", _ult(ex.get("VIXCLS")), "{:.1f}", "", "Cboe"),
+                {"rot": f"PIB mundial {ano} (FMI)", "val": _br(f"{fmi('WEOWORLD', 'NGDP_RPCH', ano):.1f}%"), "data": "", "var": "projeção", "fonte": "FMI"} if fmi("WEOWORLD", "NGDP_RPCH", ano) is not None else None,
+            ],
+        }
+        nums = {k: [x for x in v if x] for k, v in nums.items()}
+        lt = DADOS / "cenario" / "leituras.csv"
+        leit = []
+        if lt.exists():
+            l = pd.read_csv(lt, dtype=str).fillna("")
+            l = l[l.data >= (pd.Timestamp.now() - pd.Timedelta(days=30)).strftime("%Y-%m-%d")].sort_values("data", ascending=False)
+            leit = l[["data", "fonte", "foco", "titulo", "link"]].head(120).values.tolist()
+        return {"resumo": resumo, "numeros": nums, "leituras": leit}
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"página Cenário: {e}")
+        return {}
+
+
+def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
+    """Teses do comitê (config/posicionamento.json) com os valores automáticos de cada indicador."""
+    try:
+        cfg = json.loads((RAIZ / "config" / "posicionamento.json").read_text(encoding="utf-8"))
+        auto = {}
+        fd_ = _tabdf((fis or {}).get("diario", {}))
+        def ultcol(df, c, col_data="data"):
+            if c not in df or not df[c].notna().any():
+                return None
+            x = df.dropna(subset=[c])
+            return x[col_data].iloc[-1], float(x[c].iloc[-1])
+        metas = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
+        bd = next((p for p in metas["planos"] if p["id"] == "BD"), None)
+        r10 = ultcol(fd_, "real10")
+        if r10 and bd:
+            auto["folga_ntnb_bd"] = (r10[0], r10[1] - bd["taxa"])
+        pr = ultcol(_tabdf((fis or {}).get("premio_ntnb", {})), "premio_ntnb")
+        if pr:
+            auto["premio_fiscal_ntnb"] = pr
+        for k, c in (("corr_di1_dolar", "corr_di1_dolar"), ("dolar_fundamentos", "cambio_residuo")):
+            v = ultcol(fd_, c)
+            if v:
+                auto[k] = v
+        if "premio_real" in fd_ and "premio_real_med5a" in fd_:
+            x = fd_.dropna(subset=["premio_real", "premio_real_med5a"])
+            if len(x):
+                auto["premio_real_vs_media"] = (x.data.iloc[-1], float(x.premio_real.iloc[-1] - x.premio_real_med5a.iloc[-1]))
+        fm = _tabdf((fis or {}).get("mensal", {}))
+        if "dbgg" in fm:
+            x = fm.dropna(subset=["dbgg"])
+            if len(x) > 12:
+                auto["divida_12m"] = (x.mes.iloc[-1], float(x.dbgg.iloc[-1] - x.dbgg.iloc[-13]))
+        hg = (i8020 or {}).get("hedge") or {}
+        if hg.get("d"):
+            auto["custo_hedge"] = (hg["d"][-1], hg["custo"][-1])
+        try:
+            sys.path.insert(0, str(RAIZ / "scripts"))
+            import indice_8020 as ix
+            df = ix.calcular()
+            ano = df.index[-1][:4]
+            r = df[df.index > f"{int(ano) - 1}-12-31"].r_agg_hedge.dropna()
+            cdi = ix.serie("cdi_diario")
+            c = cdi[(cdi.index >= df.index[df.index <= f"{int(ano) - 1}-12-31"][-1]) & (cdi.index < df.index[-1])]
+            auto["agg_hedge_vs_cdi_ano"] = (df.index[-1], float(((1 + r).prod() - 1) * 100 - ((1 + c / 100).prod() - 1) * 100))
+        except Exception as e:  # noqa: BLE001
+            FALHAS.append(f"posicionamento (AGG com hedge): {e}")
+        for t in cfg.get("teses", []):
+            for i in t.get("indicadores", []):
+                if i.get("auto"):
+                    v = auto.get(i["auto"])
+                    i["valor"], i["data"] = (round(v[1], 4), v[0]) if v else (None, None)
+                elif i.get("manual"):
+                    i["valor"], i["data"], i["texto"] = i["manual"].get("valor"), cfg.get("atualizado_em"), i["manual"].get("texto")
+        return cfg
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"página Posicionamento: {e}")
+        return {}
 
 
 def indice8020(macro: dict) -> dict:
@@ -211,10 +381,39 @@ def indice8020(macro: dict) -> dict:
         s2 = s[manter]
         st = {k: round(float(v), 4) for k, v in st.items()}
         st.update({"max_dd_de": s[:fim_dd].idxmax(), "max_dd_ate": fim_dd})
-        return {"d": list(s2.index), "v": [round(float(x), 4) for x in s2.values], "inicio": s.index[0], "stats": st,
-                "anos": [[a, round(x, 4), (round(y, 4) if y is not None else None)] for a, x, y in anos_l]}
+        out = {"d": list(s2.index), "v": [round(float(x), 4) for x in s2.values], "inicio": s.index[0], "stats": st,
+               "anos": [[a, round(x, 4), (round(y, 4) if y is not None else None)] for a, x, y in anos_l]}
+        out.update(hedge_b3(s, manter))
+        return out
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"índice 80/20: {e}")
+        return {}
+
+
+def hedge_b3(s, manter) -> dict:
+    """Variante do 80/20 com o custo de mercado do hedge (cupom cambial e pré da B3, 30 dias) e o custo do hedge ao longo do tempo."""
+    import pandas as pd
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import indice_8020 as ix
+        if not (RAIZ / "data" / "cupom_limpo_30d.csv").exists():
+            return {}
+        b = ix.calcular(hedge="b3").indice
+        b = b * float(s[b.index[0]]) / float(b.iloc[0])  # começa no mesmo nível da versão A
+        b = b[b.index.isin(s.index[manter])]
+        cup, pre, sofr, cdi = (ix.serie(n) for n in ("cupom_limpo_30d", "pre_30d", "sofr", "cdi_diario"))
+        df = pd.DataFrame({"cupom": cup, "pre": pre}).join(sofr.rename("sofr"), how="left").join(cdi.rename("cdi"), how="left").ffill().dropna()
+        cdi_aa = ((1 + df.cdi / 100) ** 252 - 1) * 100
+        df = df.assign(custo=df.cupom - df.sofr, carrego_b3=df.pre - df.cupom, carrego_livro=cdi_aa - df.sofr)
+        dt = pd.to_datetime(pd.Series(df.index))
+        m = ((dt >= dt.max() - pd.DateOffset(years=3)) | (pd.Series(df.index) == pd.Series(df.index).groupby(dt.dt.to_period("W")).transform("max"))).values
+        df = df[m]
+        r = lambda x: [round(float(v), 3) for v in x]  # noqa: E731
+        return {"b3": {"d": list(b.index), "v": r(b.values)},
+                "hedge": {"d": list(df.index), "cupom": r(df.cupom), "sofr": r(df.sofr), "custo": r(df.custo),
+                          "carrego_b3": r(df.carrego_b3), "carrego_livro": r(df.carrego_livro)}}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"índice 80/20 com hedge B3: {e}")
         return {}
 
 

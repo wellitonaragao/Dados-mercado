@@ -344,6 +344,15 @@ def noticias(mk: pd.DataFrame) -> list:
     return out
 
 
+def fgv_series() -> dict:
+    """Séries anuais da FGV IBRE (carga tributária, investimento público, despesa primária federal), em % do PIB."""
+    c = DADOS / "fiscal" / "fgv_series.csv"
+    if not c.exists():
+        return {}
+    d = pd.read_csv(c)
+    return {k: {"anos": g.ano.astype(int).tolist(), "v": [round(float(x), 3) for x in g.valor]} for k, g in d.groupby("serie")}
+
+
 def montar(macro: dict) -> dict:
     fm = fundamentos()
     mk = mercado(macro)
@@ -365,6 +374,7 @@ def montar(macro: dict) -> dict:
         "eventos": eventos(mk) if len(mk) else [],
         "lft": tab(semanal_antes(lf), ["data", "lft_longa", "lft_media"]) if len(lf) else {"colunas": [], "linhas": []},
         "pares": pares(),
+        "fgv": fgv_series(),
         "cfg": {**CFG, "juro_neutro_real": REF.get("juro_neutro_real", 5.0), "referencia_ifi": ifi_ref(),
                 "metas_atuariais": [{"id": p["id"], "nome": p["nome"], "taxa": p["taxa"]} for p in META["planos"]]},
     }

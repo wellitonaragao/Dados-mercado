@@ -46,8 +46,12 @@ def retorno_total(fecha: pd.Series, div: pd.Series) -> pd.Series:
     return r.cumprod()
 
 
-def calcular(custo_hedge_aa: float = 0.0) -> pd.DataFrame:
-    """custo_hedge_aa em % ao ano, somado ao SOFR no denominador do hedge."""
+def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
+    """custo_hedge_aa em % ao ano, somado ao SOFR no denominador do hedge.
+
+    hedge="b3": variante com o custo de mercado do hedge (desde 2015), usando as curvas da B3 de 30 dias:
+        r_hedge(t) = (1 + r_AGG(t)) × (1 + pré(t-1))^(1/252) / (1 + cupom_limpo(t-1) × dc / 360) − 1
+    """
     acwi = retorno_total(serie("etf_acwi_fechamento"), serie("etf_acwi_dividendos"))
     agg = retorno_total(serie("etf_agg_fechamento"), serie("etf_agg_dividendos"))
     ptax, cdi = serie("ptax_venda"), serie("cdi_diario")
@@ -55,6 +59,9 @@ def calcular(custo_hedge_aa: float = 0.0) -> pd.DataFrame:
     juro_eua = pd.concat([dff[dff.index < INICIO_SOFR], sofr[sofr.index >= INICIO_SOFR]])
 
     inicio = max(acwi.index[0], agg.index[0], cdi.index[0], juro_eua.index[0])
+    if hedge == "b3":
+        pre, cupom = serie("pre_30d"), serie("cupom_limpo_30d")
+        inicio = max(inicio, pre.index[0], cupom.index[0])
     datas = ptax.index[ptax.index >= inicio]
 
     # até onde todos os dados existem (para não "congelar" um preço que ainda vai sair)
@@ -80,6 +87,9 @@ def calcular(custo_hedge_aa: float = 0.0) -> pd.DataFrame:
     acwi_b = acwi.reindex(todas).ffill().reindex(datas)
     agg_b = agg.reindex(todas).ffill().reindex(datas)
     juro_b = juro_eua.reindex(todas).ffill()
+    if hedge == "b3":
+        pre_b = pre.reindex(todas.union(pre.index)).ffill()
+        cup_b = cupom.reindex(todas.union(cupom.index)).ffill()
 
     dt = pd.to_datetime(datas)
     mes = dt.to_period("M")
@@ -93,7 +103,10 @@ def calcular(custo_hedge_aa: float = 0.0) -> pd.DataFrame:
         rg = agg_b[t] / agg_b[tp] - 1
         dc = (dt[i] - dt[i - 1]).days
         j = juro_b[:tp].iloc[-1]
-        rb = (1 + rg) * (1 + cdi[tp] / 100) / (1 + (j + custo_hedge_aa) / 100 * dc / 360) - 1
+        if hedge == "b3":
+            rb = (1 + rg) * (1 + pre_b[:tp].iloc[-1] / 100) ** (1 / 252) / (1 + (cup_b[:tp].iloc[-1] + custo_hedge_aa) / 100 * dc / 360) - 1
+        else:
+            rb = (1 + rg) * (1 + cdi[tp] / 100) / (1 + (j + custo_hedge_aa) / 100 * dc / 360) - 1
         va *= 1 + ra
         vb *= 1 + rb
         linhas.append((t, va + vb, va / (va + vb), ra, rb))

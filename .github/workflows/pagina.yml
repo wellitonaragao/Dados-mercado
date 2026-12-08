@@ -1,0 +1,51 @@
+name: Republicar a página (resumo e teses)
+
+# Quando o resumo do cenário ou as teses do comitê mudam, a página é refeita na hora com os dados
+# já gravados no repositório, sem esperar a coleta das 19h30.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/cenario.json"
+      - "config/posicionamento.json"
+      - "config/metas_atuariais.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: coleta-diaria
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Gerar página
+        run: python scripts/gerar_painel.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+          retention-days: 1
+
+  publicar:
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
