@@ -1,0 +1,190 @@
+"""Prepara o calendário econômico e as surpresas para a página.
+
+Surpresa = resultado − consenso. O sinal vira "bom" ou "ruim" conforme o tipo de indicador:
+- inflação (CPI, PPI, PCE, preços, salários): acima do consenso = mais pressão de inflação (ruim);
+- desemprego e pedidos de seguro-desemprego: acima do consenso = ruim;
+- demais indicadores de atividade (PIB, produção, vendas, PMI, confiança, emprego): acima = bom.
+Ficam de fora leilões, discursos, balanças, estoques e itens sem consenso.
+
+Índice de surpresas por região e tipo: média móvel de 30 dias de +1 (acima do consenso) / −1 (abaixo),
+em pontos de −100 a +100 (positivo = dados vindo acima do esperado).
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parents[1]
+ARQ_CAL = RAIZ / "dados" / "cenario" / "calendario_economico.csv"
+ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
+
+RE_FORA = re.compile(r"auction|speaks|speech|testimony|minutes|balance|account|inventor|reserves|budget|redbook|"
+                     r"bill|bond|note|treasury|holiday|statement|press conference|outlook report|meeting|"
+                     r"net long|cftc|crude|gasoline|distillate|natural gas|rig count|loans|deposits|m2|m3|money supply", re.I)
+RE_INFLACAO = re.compile(r"\bcpi\b|ppi|pce|inflation|price|deflator|hicp|ipca|igp|earnings|wage|labor cost|labour cost", re.I)
+RE_DESEMPREGO = re.compile(r"unemploy|jobless|claims|claimant", re.I)
+RE_JUROS = re.compile(r"interest rate|rate decision|selic|deposit facility|refinancing rate|loan prime|prime rate", re.I)
+# Divulgações que entram no calendário resumido da página
+RE_IMPORTANTE = re.compile(r"\bcpi\b|core cpi|pce|\bgdp\b|nonfarm|non-farm|payroll|unemployment rate|retail sales|"
+                           r"industrial production|ism |manufacturing pmi|services pmi|composite pmi|caixin|ifo|zew|"
+                           r"consumer confidence|michigan|jobless claims|\bppi\b|interest rate|rate decision|selic|"
+                           r"ipca|ibc-br|trade balance|exports|loan prime|hicp|inflation rate|jolts|durable goods|"
+                           r"housing starts|tankan|economic activity", re.I)
+REGIOES = {"EUA": ["EUA"], "Zona do Euro": ["Zona do Euro", "Alemanha", "França", "Itália"], "China": ["China"], "Brasil": ["Brasil"]}
+MULT = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
+
+
+def numero(x) -> float | None:
+    if x is None or (isinstance(x, float) and pd.isna(x)):
+        return None
+    t = str(x).strip().replace(",", "")
+    m = re.fullmatch(r"([+-]?\d+(?:\.\d+)?)\s*([%KMBT]?)", t, re.I)
+    if not m:
+        return None
+    v = float(m.group(1))
+    return v * MULT.get(m.group(2).upper(), 1) if m.group(2) not in ("%", "") else v
+
+
+def tipo(evento: str) -> str | None:
+    if RE_FORA.search(evento) or RE_JUROS.search(evento):
+        return None
+    if RE_INFLACAO.search(evento):
+        return "inflacao"
+    if RE_DESEMPREGO.search(evento):
+        return "desemprego"
+    return "atividade"
+
+
+def ler() -> pd.DataFrame:
+    if not ARQ_CAL.exists():
+        return pd.DataFrame()
+    d = pd.read_csv(ARQ_CAL, dtype=str)
+    d["dt"] = pd.to_datetime(d.data_hora, errors="coerce")
+    d["c"] = d.consenso.map(numero)
+    d["r"] = d.resultado.map(numero)
+    d["tipo"] = d.evento.map(lambda e: tipo(str(e)))
+    d["surpresa"] = d.r - d.c
+    # leitura: inflação acima = ruim; desemprego acima = ruim; atividade acima = bom
+    sinal = d.surpresa.apply(lambda v: 0 if pd.isna(v) or v == 0 else (1 if v > 0 else -1))
+    d["avaliacao"] = [("bom" if s > 0 else "ruim") if t == "atividade" else ("ruim" if s > 0 else "bom") if t in ("inflacao", "desemprego") else ""
+                      for s, t in zip(sinal, d.tipo)]
+    d.loc[sinal == 0, "avaliacao"] = ""
+    d["sinal"] = sinal
+    return d
+
+
+TRADUCAO = [
+    (r"ISM Non-Manufacturing PMI|ISM Services PMI|ISM Non-Manufacturing|ISM Services", "ISM de serviços"),
+    (r"ISM Manufacturing PMI|ISM Manufacturing", "ISM da indústria"), (r"\bPrices\b", "– preços"),
+    (r"^Core CPI", "Núcleo da inflação ao consumidor (CPI)"), (r"^CPI\b", "Inflação ao consumidor (CPI)"),
+    (r"Core PCE.*", "Núcleo do PCE"), (r"^PCE.*", "Inflação PCE"), (r"Nonfarm Payrolls|Non-Farm Payrolls", "Criação de vagas (payroll)"),
+    (r"Unemployment Rate", "Taxa de desemprego"), (r"Initial Jobless Claims", "Pedidos de seguro-desemprego"),
+    (r"Continuing Jobless Claims", "Seguro-desemprego contínuo"), (r"Retail Sales", "Vendas no varejo"),
+    (r"Industrial Production", "Produção industrial"), (r"Manufacturing PMI", "PMI da indústria"), (r"Services PMI", "PMI de serviços"),
+    (r"Composite PMI", "PMI composto"),
+    (r"\bGDP\b", "PIB"), (r"Interest Rate Decision", "Decisão de juros"), (r"Trade Balance", "Balança comercial"),
+    (r"Consumer Confidence", "Confiança do consumidor"), (r"Michigan Consumer Sentiment", "Confiança do consumidor (Michigan)"),
+    (r"^PPI\b", "Preços ao produtor (PPI)"), (r"Inflation Rate", "Inflação"), (r"Exports", "Exportações"), (r"Imports", "Importações"),
+    (r"Durable Goods Orders", "Encomendas de bens duráveis"), (r"Housing Starts", "Construção de casas iniciadas"),
+    (r"JOLTs Job Openings|JOLTS Job Openings", "Vagas abertas (JOLTS)"), (r"Loan Prime Rate", "Juro de referência (LPR)"),
+    (r"Economic Activity", "Atividade econômica (IBC-Br)"), (r"ZEW Economic Sentiment", "Expectativas ZEW"), (r"Ifo Business Climate", "Clima de negócios Ifo"),
+    (r"German ", ""), (r"French ", ""), (r"Italian ", ""), (r"Chinese ", ""), (r"\(MoM\)", "(no mês)"), (r"\(YoY\)", "(em 12 meses)"),
+    (r"\(QoQ\)", "(no trimestre)"), (r"\bMoM\b", "no mês"), (r"\bYoY\b", "em 12 meses"), (r"\bQoQ\b", "no trimestre"),
+]
+
+
+def traduzir(ev: str) -> str:
+    t = str(ev)
+    for a, b in TRADUCAO:
+        t = re.sub(a, b, t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def fmt_surpresa(row) -> str:
+    if pd.isna(row.surpresa):
+        return ""
+    pct = "%" in str(row.resultado)
+    v = row.surpresa
+    if pct:
+        return f"{v:+.1f}".replace(".", ",") + " p.p."
+    if abs(v) >= 1e9:
+        return f"{v / 1e9:+.1f} bi".replace(".", ",")
+    if abs(v) >= 1e6:
+        return f"{v / 1e6:+.1f} mi".replace(".", ",")
+    if abs(v) >= 1e3:
+        return f"{v / 1e3:+.0f} mil".replace(".", ",")
+    return f"{v:+.1f}".replace(".", ",")
+
+
+def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
+    """Divulgações importantes de 3 dias úteis para trás até 7 dias à frente."""
+    if d.empty:
+        return []
+    ini = (hoje - pd.tseries.offsets.BDay(3)).normalize()
+    fim = hoje.normalize() + pd.Timedelta(days=8)
+    x = d[(d.dt >= ini) & (d.dt < fim) & d.evento.str.contains(RE_IMPORTANTE, na=False)
+          & d.pais.isin(["EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"])]
+    # decisões de juros ficam com os calendários oficiais (Copom e Fed na Agenda): a Nasdaq às vezes erra o dia
+    x = x[~x.evento.str.contains(RE_JUROS, na=False) & ~x.evento.str.contains(r"Rate Projection|Index, |n\.s\.a|YTD|Diffusion|CAPEX|4-Week|Annualized|Price Index|External Demand|Capital Expenditure|Private Consumption", case=False, na=False)]
+    # sem consenso, só as divulgações centrais (inflação, emprego, PIB, varejo, produção)
+    central = x.evento.str.contains(r"^(?:Core )?CPI$|^CPI \(|Nonfarm|Unemployment Rate|^GDP|Retail Sales$|Industrial Production$|HICP|IPCA|Inflation Rate", case=False, na=False)
+    x = x[x.consenso.notna() | central]
+    x = x.drop_duplicates(["data_hora", "pais", "evento"]).sort_values("dt")
+    x = x.fillna("")
+    return [[r.data_hora, r.pais, traduzir(r.evento), r.anterior, r.consenso, r.resultado, fmt_surpresa(r) if r.surpresa != "" else "", r.avaliacao]
+            for r in x.itertuples()][:160]
+
+
+def indices(d: pd.DataFrame) -> dict:
+    """Índice de surpresas (−100 a +100), média de 30 dias, por região e tipo."""
+    if d.empty:
+        return {}
+    x = d[d.tipo.notna() & d.surpresa.notna() & d.dt.notna()].copy()
+    # mesma direção para os dois tipos: + = dado acima do esperado (atividade mais forte / inflação mais alta)
+    x["s"] = x.sinal * x.tipo.map({"atividade": 1, "desemprego": -1, "inflacao": 1})
+    x["grupo"] = x.tipo.map({"atividade": "atividade", "desemprego": "atividade", "inflacao": "inflacao"})
+    out = {}
+    dias = pd.date_range(x.dt.min().normalize(), x.dt.max().normalize(), freq="D")
+    for reg, paises in REGIOES.items():
+        for g in ("atividade", "inflacao"):
+            y = x[x.pais.isin(paises) & (x.grupo == g)]
+            if len(y) < 20:
+                continue
+            soma = y.groupby(y.dt.dt.normalize()).s.sum().reindex(dias, fill_value=0)
+            cont = y.groupby(y.dt.dt.normalize()).s.count().reindex(dias, fill_value=0)
+            idx = (soma.rolling(30, min_periods=1).sum() / cont.rolling(30, min_periods=1).sum().replace(0, pd.NA) * 100).dropna()
+            idx = idx[idx.index.dayofweek < 5]
+            out.setdefault(reg, {})[g] = {"d": [i.strftime("%Y-%m-%d") for i in idx.index], "v": [round(float(v), 1) for v in idx.values]}
+    return out
+
+
+def ultimas(d: pd.DataFrame, hoje: pd.Timestamp, n: int = 40) -> list:
+    if d.empty:
+        return []
+    x = d[d.surpresa.notna() & d.tipo.notna() & (d.dt <= hoje) & (d.surpresa != 0)
+          & d.pais.isin(["EUA", "Zona do Euro", "Alemanha", "França", "Itália", "China", "Brasil"])].sort_values("dt", ascending=False)
+    return [[r.data_hora, r.pais, traduzir(r.evento), r.consenso if pd.notna(r.consenso) else "", r.resultado if pd.notna(r.resultado) else "", fmt_surpresa(r), r.avaliacao, r.tipo]
+            for r in x.head(n).itertuples()]
+
+
+def cli() -> dict:
+    if not ARQ_CLI.exists():
+        return {}
+    c = pd.read_csv(ARQ_CLI)
+    return {p: {"d": g.mes.tolist(), "v": [round(float(v), 2) for v in g.cli]} for p, g in c.groupby("pais")}
+
+
+def montar() -> dict:
+    d = ler()
+    hoje = pd.Timestamp.now(tz="America/Sao_Paulo").tz_localize(None)
+    return {"semana": semana(d, hoje), "indices": indices(d), "ultimas": ultimas(d, hoje), "cli": cli(),
+            "fonte": "Nasdaq (calendário econômico) via OpenBB; OCDE via OpenBB"}
+
+
+if __name__ == "__main__":
+    import json
+    m = montar()
+    print(len(m["semana"]), {k: list(v) for k, v in m["indices"].items()}, len(m["ultimas"]), list(m["cli"]))
+    print(json.dumps(m["semana"][:8], ensure_ascii=False, indent=0)[:1500])
