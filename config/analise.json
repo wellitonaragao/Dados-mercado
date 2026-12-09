@@ -1,0 +1,378 @@
+{
+ "_comentario": "Análise do cenário e ideias de investimento (aba Posicionamento). Textos entre chaves, como {di_1a}, são números preenchidos automaticamente pelo gerador com o dado mais recente (lista em scripts/analise_numeros.py). O resto do texto vale para a data em 'atualizado_em'. Para voltar às teses do comitê, mude 'mostrar' para false.",
+ "mostrar": true,
+ "atualizado_em": "2026-12-09",
+ "titulo": "Análise do cenário e ideias de investimento",
+ "aviso": "Texto escrito em 9/12, antes das decisões do Copom e do Fed desta Superquarta. Os números entre parênteses e nas tabelas se atualizam sozinhos todo dia; o texto, não. Não é recomendação de investimento: é uma leitura do cenário para discussão.",
+ "sintese": "O mundo vive um choque de petróleo que já dura nove meses (guerra com o Irã e Estreito de Ormuz quase fechado), e os bancos centrais dos países ricos voltaram a subir juros. No Brasil, a Selic de {selic}% segura a inflação, mas a atividade já esfria e o ajuste fiscal decepcionou. O resultado são juros muito altos em todo lugar. A leitura central desta análise: o mercado brasileiro cobra hoje um prêmio grande para emprestar ao governo (a curva de juros não vê corte da Selic em 12 meses e embute inflação bem acima do que os economistas projetam). Se o cenário-base se confirmar, quem trava essas taxas agora ganha. As ações estão baratas, mas dependem de uma âncora fiscal que ainda não veio. Lá fora, o juro real americano de {tips10}% é o mais alto desde 2008 e é o ativo que mais protege se o choque de energia passar.",
+ "cenarios": [
+  {
+   "nome": "Base",
+   "prob": 55,
+   "cor": "azul",
+   "titulo": "Guerra arrastada, juros altos por mais tempo e economia esfriando",
+   "texto": "O conflito segue sem escalada nem acordo, com o Brent entre US$ 85 e US$ 100. O Fed sobe mais uma ou duas vezes e para no primeiro semestre de 2027. O Copom mantém a Selic em 13,75% até a metade de 2027 e começa a cortar no segundo semestre, porque a atividade perde força (Focus: PIB de {focus_pib_b}% em {ano_b}). O ajuste fiscal sai pela metade e a dívida continua subindo devagar. Dólar entre R$ 5,50 e R$ 6,00.",
+   "ganha": "Prefixados de 2 a 5 anos, NTN-B de até 5 anos e pós-fixado (CDI) ganham com folga. Bolsa anda de lado com alta volatilidade."
+  },
+  {
+   "nome": "Otimista",
+   "prob": 20,
+   "cor": "verde",
+   "titulo": "Ormuz reabre e o ajuste fiscal é aprovado com corte de verdade",
+   "texto": "Um acordo reabre o estreito e o Brent cai para menos de US$ 75. A inflação global recua, o Fed encerra as altas e o Copom começa a cortar já em março de 2027. No Congresso, o ajuste é aprovado sem novas perdas e o mercado passa a ver a dívida estabilizando.",
+   "ganha": "Prefixados longos, NTN-B longas e bolsa brasileira (sobretudo empresas ligadas à economia doméstica) têm os maiores ganhos; o dólar cai. Treasuries e TIPS também se valorizam."
+  },
+  {
+   "nome": "Pessimista",
+   "prob": 25,
+   "cor": "vermelho",
+   "titulo": "Escalada no Golfo e fiscal frustrado: estagflação",
+   "texto": "Novos ataques fecham também o Mar Vermelho e o Brent volta a passar de US$ 110. Nos EUA, o Fed sobe mais que o esperado. No Brasil, o pacote é desidratado de vez, o dólar passa de R$ 6,00 e o Copom volta a subir a Selic mesmo com a economia em recessão.",
+   "ganha": "CDI e dólar protegem. Prefixados, NTN-B longas, bolsa e crédito privado perdem. Lá fora, petróleo e dólar sobem; títulos longos e ações caem."
+  }
+ ],
+ "diagnostico": {
+  "Brasil": [
+   {
+    "tema": "Juros e Copom",
+    "sinal": "atencao",
+    "texto": "Selic de {selic}% e juro real (Selic menos IPCA) perto de 9%, o mais alto entre 17 países. O Copom está parado e preocupado com expectativas e câmbio; as opções da B3 dão {copom_manut}% de chance de manutenção hoje e só {copom_corte_mar}% de corte até março."
+   },
+   {
+    "tema": "Inflação",
+    "sinal": "ruim",
+    "texto": "IPCA de {ipca12}% em 12 meses, mas o Focus espera {focus_ipca_a}% em {ano_a} e {focus_ipca_b}% em {ano_b}, longe da meta de 3%. Energia e alimentos pressionam; serviços mostram algum alívio no IPCA-15."
+   },
+   {
+    "tema": "Fiscal",
+    "sinal": "ruim",
+    "texto": "É o centro do problema. Dívida bruta de 83,7% do PIB em outubro e Focus projetando {focus_divida_b}% em {ano_b}. A segunda etapa do ajuste (corte de emendas, gatilho de despesa, CSLL de bancos) foi desidratada no Congresso; Mansueto Almeida e Fabio Kanczuk avaliam que não basta para a dívida cair tão cedo."
+   },
+   {
+    "tema": "Atividade",
+    "sinal": "ruim",
+    "texto": "Esfriando: Focus projeta PIB de {focus_pib_b}% em {ano_b}, emprego começando a perder força e famílias mais endividadas do que antes da recessão de 2014-2016 (FGV IBRE). O termômetro de recessão do site tem 3 de 8 sinais acesos."
+   },
+   {
+    "tema": "Câmbio",
+    "sinal": "atencao",
+    "texto": "Dólar em R$ {ptax}. Em termos reais, o real está {reer_vs_media}% mais fraco que a média desde 2000: já desvalorizado, o que limita quedas maiores, mas o fiscal e o Fed mantêm a pressão."
+   }
+  ],
+  "Mundo": [
+   {
+    "tema": "Petróleo e guerra",
+    "sinal": "atencao",
+    "texto": "O Estreito de Ormuz opera com cerca de metade do fluxo de antes da guerra. O Brent à vista (US$ {brent}) está acima do contrato futuro (perto de US$ 91): o mercado aposta em sobra de petróleo em 2027, mas novos ataques a petroleiros mostram que o risco de alta continua."
+   },
+   {
+    "tema": "EUA",
+    "sinal": "atencao",
+    "texto": "Inflação de 3,8% (PCE) e Fed subindo: o mercado dá {fed_alta_hoje}% de chance de alta hoje e cerca de {fed_acum} pontos-base de alta até julho de 2027. O emprego formal caiu em novembro, mas não há sinais de estresse financeiro. Treasury de 10 anos em {t10}%."
+   },
+   {
+    "tema": "Europa",
+    "sinal": "atencao",
+    "texto": "Inflação recuou para 3,7% em novembro, ainda bem acima da meta; o BCE subiu duas vezes em 2026 e decide de novo em 17/12. Crescimento fraco e eleição presidencial na França em 2027."
+   },
+   {
+    "tema": "China",
+    "sinal": "ruim",
+    "texto": "Cresce exportando chips e tecnologia, mas consumo e investimento estão fracos e o setor imobiliário segue em queda. O indicador antecedente da OCDE caiu para {cli_china}, o mais baixo entre os países acompanhados: ruim para minério de ferro e para o Brasil."
+   },
+   {
+    "tema": "Ciclo global",
+    "sinal": "atencao",
+    "texto": "O indicador antecedente da OCDE para o G20 está em {cli_g20}, abaixo de 100 e caindo: a economia mundial entra em desaceleração, com inflação ainda alta em 15 de 21 países."
+   }
+  ]
+ },
+ "precificacao": [
+  {
+   "tema": "Selic nos próximos 12 meses",
+   "mercado": "DI de 1 ano em {di_1a}%: praticamente sem corte",
+   "consenso": "Focus: Selic de {focus_selic_b}% no fim de {ano_b}",
+   "leitura": "O mercado não acredita em cortes tão cedo. Se a economia esfriar como o Focus prevê, há espaço para os juros curtos caírem."
+  },
+  {
+   "tema": "Selic em {ano_c}",
+   "mercado": "Taxa a termo de 1 ano daqui a 1 ano: {fwd_1a1a}% (sinal de alta)",
+   "consenso": "Focus: Selic de {focus_selic_c}% no fim de {ano_c}",
+   "leitura": "A maior distância entre mercado e economistas: cerca de {gap_selic_c} p.p. É prêmio de risco fiscal, e é o que paga quem compra prefixado."
+  },
+  {
+   "tema": "Inflação nos próximos anos",
+   "mercado": "Inflação implícita de {impl_3a}% (3 anos) e {impl_10a}% (10 anos)",
+   "consenso": "Focus: {focus_ipca_b}% em {ano_b} e {focus_ipca_longo}% no longo prazo",
+   "leitura": "O mercado embute 1,5 a 2,5 p.p. a mais de inflação do que os economistas. Quem acha que a inflação fica abaixo da implícita prefere prefixado; quem teme descontrole, NTN-B."
+  },
+  {
+   "tema": "Juro real",
+   "mercado": "NTN-B de {real_2a}% (2 anos) a {real_10a}% (10 anos) acima do IPCA",
+   "consenso": "FGV IBRE estima juro neutro perto de 8% em 2026",
+   "leitura": "Taxas reais acima de 7% só aparecem em momentos de estresse (2015-2016 e desde o fim de 2024; o pico de 2026 passou de 8%). Com o neutro tão alto, o juro real está apertado, mas não absurdo."
+  },
+  {
+   "tema": "Copom hoje e em março",
+   "mercado": "Opções da B3: {copom_manut}% de chance de manutenção hoje; {copom_corte_mar}% de corte até março",
+   "consenso": "Unanimidade por manutenção hoje",
+   "leitura": "Nenhuma surpresa precificada; a mensagem do comunicado sobre fiscal e câmbio é que move a curva."
+  },
+  {
+   "tema": "Fed",
+   "mercado": "{fed_alta_hoje}% de chance de alta hoje; cerca de {fed_acum} pontos-base até julho de 2027",
+   "consenso": "Ata de outubro: quase todos veem novas altas como prováveis",
+   "leitura": "Um ciclo de alta já está no preço. Um Fed que pare antes (por emprego fraco) seria surpresa positiva para Treasuries e emergentes."
+  },
+  {
+   "tema": "Juro real nos EUA",
+   "mercado": "TIPS de 10 anos em {tips10}% acima da inflação; implícita de {be10}%",
+   "consenso": "Média de 10 anos perto de 1%",
+   "leitura": "O mercado cobra juro real alto, não mais inflação longa: é atraente para quem compra e trava."
+  },
+  {
+   "tema": "Petróleo",
+   "mercado": "Futuro do Brent abaixo do preço à vista",
+   "consenso": "Previsão de sobra de oferta em 2027 (AIE, Opep)",
+   "leitura": "O mercado já conta com normalização. A surpresa possível é para cima (escalada), o que pede proteção, não aposta."
+  },
+  {
+   "tema": "Bolsa brasileira",
+   "mercado": "Ibovespa a 7,6 a 7,8 vezes o lucro de 2027 (média histórica perto de 10,6)",
+   "consenso": "Alvos de fim de 2027 entre 198 mil (BB) e 205 mil (XP) pontos",
+   "leitura": "Preço já desconta queda de lucro e juros altos. A XP estima que o lucro pode ser revisado para baixo em até 15%; mesmo assim o múltiplo ficaria abaixo da média."
+  },
+  {
+   "tema": "Bolsa americana",
+   "mercado": "S&P 500 a 17,7 vezes o lucro esperado (FactSet, início de novembro), menor nível em 3 anos",
+   "consenso": "Média de 10 anos de 19,1",
+   "leitura": "Ficou mais barata, mas o juro real de quase 3% compete com as ações. Não está cara nem barata."
+  }
+ ],
+ "ideias": {
+  "Brasil": [
+   {
+    "classe": "Prefixados de 2 a 5 anos",
+    "visao": "Favorável",
+    "conviccao": "Média",
+    "porque": "Pagam de {di_2a}% a {di_5a}% ao ano, embutindo Selic acima de 14% por anos, enquanto o Focus vê a Selic em {focus_selic_c}% em {ano_c}. A economia esfriando e as famílias endividadas tornam difícil manter juro tão alto por tanto tempo.",
+    "riscos": "Fiscal pior, dólar acima de R$ 6,00, petróleo em alta ou Copom voltando a subir. É o ativo que mais sofre no cenário pessimista.",
+    "muda": "Expectativa do Focus para o IPCA de {ano_b} passando de 5,5%, ou Copom sinalizando alta."
+   },
+   {
+    "classe": "NTN-B de até 5 anos (IMA-B 5)",
+    "visao": "Favorável",
+    "conviccao": "Alta",
+    "porque": "Juro real de {real_2a}% a {real_5a}% acima do IPCA, com prazo curto (oscila pouco). Protege se a inflação surpreender para cima: é o melhor equilíbrio entre retorno e risco agora. IMA-B 5 rende {ima_b5_ano}% no ano.",
+    "riscos": "Se a inflação cair muito, rende menos que o prefixado do mesmo prazo.",
+    "muda": "Juro real curto caindo abaixo de 6%: o ganho fácil já teria passado."
+   },
+   {
+    "classe": "Pós-fixado (CDI e títulos atrelados à Selic)",
+    "visao": "Favorável",
+    "conviccao": "Alta",
+    "porque": "CDI de {cdi}% com inflação perto de 5% é juro real de mais de 8% sem risco de preço. É a base da carteira enquanto o Copom não corta e protege em todos os cenários menos no otimista.",
+    "riscos": "Perde para prefixados e NTN-B quando a Selic começar a cair. Em um cenário extremo de descontrole fiscal, o juro real pode ser corroído pela inflação.",
+    "muda": "Sinal claro de corte da Selic: hora de alongar."
+   },
+   {
+    "classe": "NTN-B longas (acima de 10 anos)",
+    "visao": "Neutra",
+    "conviccao": "Média",
+    "porque": "Taxa de {real_10a}% acima do IPCA é historicamente altíssima e garante retorno real excelente para quem leva até o vencimento. Mas o preço oscila muito com o fiscal e com o juro americano (IMA-B 5+ rende só {ima_b5p_ano}% no ano, abaixo do CDI).",
+    "riscos": "Nova onda de risco fiscal ou alta dos Treasuries; perda forte de preço no curto prazo.",
+    "muda": "Aprovação de um ajuste fiscal crível: a visão vira favorável."
+   },
+   {
+    "classe": "Crédito privado",
+    "visao": "Cautela",
+    "conviccao": "Média",
+    "porque": "Os prêmios estão apertados (cerca de {cred_aaa_2a} p.p. acima do DI para AAA e {cred_aa_2a} p.p. para AA, em 2 anos) justo quando a economia esfria e a inadimplência sobe ({inadimplencia}%). O risco não está bem pago. IDA-DI rende {ida_di_ano}% no ano, contra {ima_s_ano}% do IMA-S.",
+    "riscos": "Recessão com aumento de calotes, como em 2015-2016 e nos casos recentes de grandes emissores.",
+    "muda": "Prêmios voltando a abrir (AA acima de 1,5 p.p.) com a economia já perto do fundo."
+   },
+   {
+    "classe": "Ações brasileiras",
+    "visao": "Neutra",
+    "conviccao": "Baixa",
+    "porque": "Muito baratas (7,6 a 7,8 vezes o lucro), mas o ganho sobre a NTN-B (o prêmio de risco) está abaixo da média: o juro real alto compete com a bolsa. Se comprar, preferir exportadoras (ganham com dólar e petróleo, como petróleo, papel e celulose e proteína) e empresas de qualidade com pouca dívida; evitar empresas endividadas ligadas ao consumo.",
+    "riscos": "Revisão de lucros para baixo com a recessão; sem âncora fiscal a Kinea vê espaço para o Ibovespa cair até 137 mil pontos.",
+    "muda": "Início do corte da Selic ou ajuste fiscal aprovado: a visão vira favorável, com foco em empresas domésticas."
+   },
+   {
+    "classe": "Dólar como proteção",
+    "visao": "Favorável",
+    "conviccao": "Média",
+    "porque": "Uma parte em dólar protege nos cenários pessimistas (fiscal e guerra). Não como aposta: o real já está barato em termos reais.",
+    "riscos": "No cenário otimista o dólar cai para perto de R$ 5,20.",
+    "muda": "Fiscal resolvido e fim da guerra."
+   }
+  ],
+  "Mundo": [
+   {
+    "classe": "Treasuries de 2 a 5 anos e TIPS",
+    "visao": "Favorável",
+    "conviccao": "Média",
+    "porque": "Juro nominal de {t2}% (2 anos) e juro real de {tips10}% nos TIPS, o mais alto desde 2008. Se a guerra acabar ou o emprego enfraquecer, o Fed para de subir e esses títulos se valorizam. Prazos curtos limitam a perda se o Fed for além.",
+    "riscos": "Fed subindo além do precificado; nova alta do petróleo.",
+    "muda": "Inflação americana voltando a acelerar com salários."
+   },
+   {
+    "classe": "Treasuries longos (20 a 30 anos)",
+    "visao": "Cautela",
+    "conviccao": "Média",
+    "porque": "Déficit e dívida americanos altos fazem o mercado exigir mais prêmio para prazos longos (prêmio de prazo de {premio_prazo} p.p.). O TLT acumula {tlt_ano}% no ano.",
+    "riscos": "Para quem está fora: perder o rali se a economia americana entrar em recessão.",
+    "muda": "Recessão clara nos EUA."
+   },
+   {
+    "classe": "Ações americanas",
+    "visao": "Neutra",
+    "conviccao": "Média",
+    "porque": "O múltiplo caiu de 22 para cerca de 18 vezes o lucro e os lucros ligados à inteligência artificial seguem fortes, mas o juro real de quase 3% e a economia desacelerando limitam o espaço. Preferir qualidade e uma carteira menos concentrada nas grandes de tecnologia.",
+    "riscos": "Decepção com o retorno dos investimentos em IA; recessão.",
+    "muda": "Fim da guerra (favorável) ou corte de estimativas de lucro (cautela)."
+   },
+   {
+    "classe": "Ações de emergentes da Ásia (cadeia de chips)",
+    "visao": "Favorável",
+    "conviccao": "Baixa",
+    "porque": "Emergentes negociam a cerca de 7,6 vezes o lucro e Coreia e Taiwan estão no centro da demanda por chips. Gestoras globais, como a Wellington, preferem emergentes à Europa.",
+    "riscos": "Dólar forte e Fed subindo; correção nas ações de IA; tensão entre EUA e China.",
+    "muda": "Queda nas encomendas de chips."
+   },
+   {
+    "classe": "Ações da China",
+    "visao": "Cautela",
+    "conviccao": "Média",
+    "porque": "Consumo e investimento fracos, imobiliário em queda e preços voltando a cair. No ano, o Hang Seng acumula {hsi_ano}% e Xangai, {xangai_ano}%.",
+    "riscos": "Para quem está fora: um pacote forte de estímulo ao consumo faria a bolsa subir rápido.",
+    "muda": "Estímulo fiscal grande direcionado às famílias."
+   },
+   {
+    "classe": "Ações da Europa",
+    "visao": "Cautela",
+    "conviccao": "Baixa",
+    "porque": "Mais exposta ao choque de energia (gás liquefeito subiu mais de 140% na Ásia), BCE subindo juros e eleição na França em 2027.",
+    "riscos": "Para quem está fora: fim da guerra beneficiaria a Europa mais que os EUA.",
+    "muda": "Reabertura de Ormuz."
+   },
+   {
+    "classe": "Crédito high yield (EUA)",
+    "visao": "Cautela",
+    "conviccao": "Média",
+    "porque": "Prêmio de {hy} p.p. ainda abaixo da média histórica (perto de 4,5 p.p.) com a economia desacelerando e juros subindo. Pouca compensação pelo risco.",
+    "riscos": "Para quem está fora: perder o carrego se não houver recessão.",
+    "muda": "Prêmio acima de 5 p.p."
+   },
+   {
+    "classe": "Ouro",
+    "visao": "Neutra",
+    "conviccao": "Baixa",
+    "porque": "Acumula {ouro_ano}% no ano: juro real alto e dólar forte pesam mais que a guerra. Volta a funcionar como proteção quando o juro real começar a cair.",
+    "riscos": "Juro real ainda mais alto.",
+    "muda": "Fed parando de subir."
+   },
+   {
+    "classe": "Petróleo e empresas de energia",
+    "visao": "Neutra",
+    "conviccao": "Baixa",
+    "porque": "O futuro já precifica normalização em 2027; a alta só vem com escalada. Serve como proteção na carteira, não como aposta principal.",
+    "riscos": "Acordo de paz derrubaria o Brent para menos de US$ 75.",
+    "muda": "Novos ataques fechando o Mar Vermelho."
+   }
+  ]
+ },
+ "segundo_nivel": [
+  {
+   "pergunta": "Em que esta análise precisaria estar errada?",
+   "texto": "A ideia central (travar juros altos no Brasil) depende de o fiscal não piorar muito e de a inflação não disparar com dólar e petróleo. A hipótese mais frágil é a fiscal: o Congresso já desidratou o pacote e 2027 é ano pós-eleição com LDO exigindo ajuste."
+  },
+  {
+   "pergunta": "Estou só repetindo o consenso?",
+   "texto": "O consenso dos gestores locais também prefere renda fixa. A diferença aqui é preferir prazos curtos e intermediários às NTN-B longas e ter cautela com crédito privado, que muitos ainda recomendam pelo carrego."
+  },
+  {
+   "pergunta": "Qual o melhor argumento contra?",
+   "texto": "Gestores como Kapitalo, Kinea e Vista falam em \"o juro precisa cair ou quebramos\": se o país entrar em dominância fiscal (juro alto piorando a dívida e a inflação), prefixados e NTN-B perdem, e só dólar e ativos reais protegem. Por isso a recomendação de manter dólar como proteção."
+  },
+  {
+   "pergunta": "Que risco estou minimizando?",
+   "texto": "Uma recessão mais forte que o previsto no Brasil (famílias endividadas, crédito caro) e um evento de crédito grande. Isso favoreceria os prefixados, mas machucaria bolsa e crédito privado ao mesmo tempo."
+  }
+ ],
+ "agenda": [
+  {
+   "data": "2026-12-09",
+   "evento": "Decisões do Copom e do Fed (Superquarta)",
+   "por_que": "Tom do comunicado sobre fiscal e câmbio; projeções do Fed para 2027."
+  },
+  {
+   "data": "2026-12-10",
+   "evento": "CPI de novembro nos EUA",
+   "por_que": "Confirma ou não a necessidade de mais altas do Fed."
+  },
+  {
+   "data": "2026-12-11",
+   "evento": "IPCA de novembro",
+   "por_que": "Serviços e alimentos: se a inflação corrente está cedendo."
+  },
+  {
+   "data": "2026-12-17",
+   "evento": "Decisão do BCE",
+   "por_que": "Novas projeções e se haverá mais altas na Europa."
+  },
+  {
+   "data": "",
+   "evento": "Votação da PEC e das medidas do ajuste fiscal",
+   "por_que": "É o principal gatilho entre o cenário otimista e o pessimista no Brasil."
+  },
+  {
+   "data": "",
+   "evento": "Proposta iraniana de reabertura de Ormuz e ataques a petroleiros",
+   "por_que": "Define o preço do petróleo e a inflação global."
+  }
+ ],
+ "fontes": [
+  {
+   "nome": "Números do próprio site (ANBIMA, B3, BCB, Focus, FRED, BIS, OCDE, FMI)",
+   "link": ""
+  },
+  {
+   "nome": "Resumo do cenário (página Resumo), com as notícias do dia",
+   "link": "index.html"
+  },
+  {
+   "nome": "BB Investimentos: Ibovespa a 7,6 vezes o lucro de 2027 e alvo de 198 mil",
+   "link": "https://investalk.bb.com.br/noticias/onde-investir/carteira-fundamentalista-dezembro-26"
+  },
+  {
+   "nome": "XP via brapi: alvo de 205 mil e possível revisão de lucros de até 15%",
+   "link": "https://brapi.dev/news/xp-eleva-alvo-do-ibovespa-a-205-mil-pontos-e-ve-alta-5f41cafb"
+  },
+  {
+   "nome": "Genial Analisa: prêmio da bolsa sobre a NTN-B abaixo da média",
+   "link": "https://analisa.genialinvestimentos.com.br/macro-strategy/analises/estrategia-em-acao-novembro-2026"
+  },
+  {
+   "nome": "Kinea: Ibovespa pode cair a 137 mil sem âncora fiscal (via brapi)",
+   "link": "https://brapi.dev/news/bb-ve-ibovespa-a-198-mil-pontos-em-2027-com-cenario-otimista-7f844f69"
+  },
+  {
+   "nome": "InfoMoney: Kapitalo, Kinea e Vista veem chance de recessão em 2027",
+   "link": "https://www.infomoney.com.br/?p=3425233"
+  },
+  {
+   "nome": "FactSet: S&P 500 a 17,7 vezes o lucro, menor nível em 3 anos",
+   "link": "https://insight.factset.com/lowest-forward-12-month-p/e-ratio-for-the-sp-500-in-more-than-3-years"
+  },
+  {
+   "nome": "Wellington: visão de alocação (emergentes à frente da Europa; petróleo já precifica sobra)",
+   "link": "https://www.wellington.com/en-us/intermediary/insights/asset-allocation-outlook"
+  },
+  {
+   "nome": "Bradesco Asset: perspectivas para 2027 (Seu Dinheiro)",
+   "link": "https://www.seudinheiro.com/2026/renda-fixa/renda-fixa-bolsa-ou-credito-privado-bradesco-asset-revela-suas-apostas-para-2027-e-alerta-para-os-riscos-no-caminho-jcav/"
+  }
+ ]
+}
