@@ -142,6 +142,13 @@ table.calor{border-collapse:separate;border-spacing:2px;font-size:12px}
 table.calor th{background:none;color:var(--cinza-600);font-weight:600;padding:2px 4px;text-align:center;border-radius:0}
 table.calor td{padding:4px 6px;text-align:center;border:none;border-radius:3px;min-width:46px}
 table.calor td.rot{text-align:left;min-width:0;padding-right:10px;color:var(--cinza-900)}
+table.calor td.grupo{min-width:0;width:18px;padding:0;border-right:2px solid var(--cinza-600);border-radius:0;background:none;position:relative}
+table.calor td.grupo span{position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;font-weight:600;color:var(--cinza-600);font-size:12px;letter-spacing:.02em}
+table.calor td.rot small{display:block;font-size:11px;color:var(--cinza-600);line-height:1.2}
+table.calor td.rot{position:sticky;left:0;background:#fff;z-index:1;box-shadow:-8px 0 0 #fff}
+table.calor:not(.com-grupos) thead th:first-child,table.calor.com-grupos thead th:nth-child(2){position:sticky;left:0;background:#fff;z-index:1;box-shadow:-8px 0 0 #fff}
+
+table.calor tr.sep-grupo td{padding:0;height:6px;min-width:0;border-bottom:2px solid var(--cinza-600);border-radius:0;background:none}
 table.calor tbody tr:nth-child(even){background:none}
 .nota{margin-top:6px}
 .resumo-tit{color:var(--azul-900);font-size:15px;margin:16px 0 0;font-weight:700}
@@ -153,6 +160,25 @@ table.calor tbody tr:nth-child(even){background:none}
 input[type=date]{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:6px;padding:4px 6px}
 th:first-child,td:first-child{text-align:left}
 tbody tr:nth-child(even){background:var(--cinza-50)}
+.meta-analise{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--cinza-600);font-size:13px;margin-bottom:8px}
+.sintese{font-size:16px;line-height:1.6;color:var(--cinza-900);margin:8px 0 12px}
+.cenarios-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cenario-card{border:1px solid #CCD7E3;border-radius:10px;padding:14px;background:#fff}
+.cenario-card .cab{display:flex;justify-content:space-between;align-items:center}.cenario-card .prob{font-size:20px;color:var(--azul-900,#00345B)}
+.cenario-card h3{font-size:15px;margin:10px 0 6px;color:#00345B}.cenario-card p{margin:6px 0;line-height:1.5;font-size:14px}
+.barra-prob{height:6px;background:#E3ECF6;border-radius:3px;margin-top:8px;overflow:hidden}.barra-prob i{display:block;height:100%}
+.barra-prob i.azul{background:#00345B}.barra-prob i.verde{background:#137E4B}.barra-prob i.vermelho{background:#B43938}
+.diag{border-top:1px solid #E3ECF6;padding:10px 0}.diag:first-of-type{border-top:none}.diag h3{font-size:15px;margin:0 0 4px;color:#00345B}.diag p{margin:4px 0;line-height:1.55}
+.diag-cab{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ideia{border:1px solid #CCD7E3;border-radius:10px;padding:14px;margin-top:12px;background:#fff}
+.ideia-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.ideia-cab h3{font-size:16px;margin:0;color:#00345B}
+.ideia-tags{display:flex;gap:8px;align-items:center}.ideia .conv{font-size:12px;color:var(--cinza-600)}
+.ideia p{margin:8px 0 0;line-height:1.55}.ideia .muda{color:#465768}
+.fontes-lista{margin:0;padding-left:18px;line-height:1.7}
+table.texto{width:100%}table.texto th,table.texto td{text-align:left;white-space:normal;vertical-align:top;line-height:1.45}
+table.texto td:first-child{font-weight:600;color:#00345B;min-width:120px}
+@media (max-width:767.98px){table.texto thead{display:none}table.texto tr{display:block;padding:8px 0;border-bottom:1px solid #E3ECF6}
+table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first-child)::before{content:attr(data-rot) ": ";font-weight:600;color:#586D81}}
 .rodape{color:var(--cinza-600);font-size:12px;margin-top:24px;line-height:1.5}
 </style>
 </head>
@@ -169,7 +195,7 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
         <select id="sel-base">
           <optgroup label="Resumo">
           <option value="cenario">Cenário – Brasil, EUA, China e mundo</option>
-          <option value="posicionamento">Posicionamento – teses do comitê</option>
+          <option value="posicionamento">Posicionamento – análise e ideias</option>
           </optgroup>
           <optgroup label="Juros e títulos">
           <option value="di1">Juros futuros – DI1</option>
@@ -585,8 +611,15 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
   const escala = d3.scaleLinear().domain([-m, -m / 2, 0, m / 2, m]).range(cores).clamp(true);
   const fmt = opts.fmt || ((v) => fBps(v));
   const tb = el("tbody");
-  linhasHM.forEach((l) => {
-    const tr = el("tr", {}, el("td", {class: "rot", text: l.rot}));
+  // opts.grupos: [{rot, n}] — rótulo vertical à esquerda e linha separando os grupos (ex.: avançados × emergentes)
+  const inicioGrupo = new Map(); let acc = 0; (opts.grupos || []).forEach((g) => { if (g.n > 0) inicioGrupo.set(acc, g); acc += g.n; });
+  linhasHM.forEach((l, iL) => {
+    if (opts.grupos && iL > 0 && inicioGrupo.has(iL)) tb.appendChild(el("tr", {class: "sep-grupo"}, el("td", {colspan: String(datas.length + 2)})));
+    const tr = el("tr", {}, el("td", {class: "rot"}, l.rot, l.sub ? el("small", {text: l.sub}) : null));
+    if (opts.grupos) {  // uma célula por linha com a linha vertical; o nome do grupo fica na linha do meio (sem rowspan, que não funciona nesta tabela)
+      const ini = Math.max(...Array.from(inicioGrupo.keys()).filter((k) => k <= iL)), g = inicioGrupo.get(ini);
+      tr.prepend(el("td", {class: "grupo"}, iL === ini + Math.floor((g.n - 1) / 2) ? el("span", {text: g.rot}) : null));
+    }
     datas.forEach((d) => {
       const v = l.v[d], td = el("td", {text: v == null ? "" : fmt(v), ...(v != null && (l.proj ? l.proj.has(d) : (opts.proj && opts.proj.has(d))) ? {class: "proj"} : {})});
       const vc = corDe(l, d);
@@ -596,8 +629,8 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
     });
     tb.appendChild(tr);
   });
-  const wrap = el("div", {class: "tabela-wrap"}, el("table", {class: "calor"},
-    el("thead", {}, el("tr", {}, el("th", {text: ""}), datas.map((d) => el("th", {text: (opts.fCab || fdc)(d) + (opts.proj && opts.proj.has(d) ? "*" : ""), ...(opts.proj && opts.proj.has(d) ? {class: "proj"} : {})})))), tb));
+  const wrap = el("div", {class: "tabela-wrap"}, el("table", {class: "calor" + (opts.grupos ? " com-grupos" : "")},
+    el("thead", {}, el("tr", {}, opts.grupos ? el("th", {text: ""}) : null, el("th", {text: ""}), datas.map((d) => el("th", {text: (opts.fCab || fdc)(d) + (opts.proj && opts.proj.has(d) ? "*" : ""), ...(opts.proj && opts.proj.has(d) ? {class: "proj"} : {})})))), tb));
   s.appendChild(wrap);
   if (opts.fimVisivel) requestAnimationFrame(() => { wrap.scrollLeft = wrap.scrollWidth; });  // tela estreita: mostra primeiro as colunas mais recentes
   s.appendChild(el("p", {class: "sub nota", text: opts.legenda || ""}));
@@ -1249,7 +1282,7 @@ function mundoMapas(d, JB) {
 
   // 1. mapa de calor da inflação
   { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país. Cor: distância até a meta do banco central (config/metas_inflacao.json, revisada em ${fd(W.metas_data || d)}).`);
-    explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. Primeiro vêm os países avançados, depois os emergentes. A Turquia fica sem cor porque não tem meta comparável. A Austrália e a Índia publicam com mais atraso, por isso a última coluna pode ficar vazia.",
+    explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. A linha separa os países avançados (em cima) dos emergentes (embaixo). A Turquia fica sem cor porque não tem meta comparável. A Austrália e a Índia publicam com mais atraso, por isso a última coluna pode ficar vazia.",
       "mostra se a desinflação é global ou se algum país está descolando. Quando quase todos ficam brancos ou verdes, os bancos centrais têm espaço para cortar juros juntos, o que costuma enfraquecer o dólar e ajudar emergentes.");
     const atual = paises.map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); return u && mt ? {p, v: u[1], gap: u[1] - mt.centro, acima: u[1] > mt.centro + tol(mt)} : null; }).filter(Boolean);
     const acima = atual.filter((x) => x.acima), br = atual.find((x) => x.p === "BR"), us = atual.find((x) => x.p === "US");
@@ -1260,8 +1293,8 @@ function mundoMapas(d, JB) {
       const cols = colunasMapa(ultMes, modo);
       mapaCalor(box, paises.map((p) => { const mt = meta(p), v = {}, c = {};
         cols.forEach((col) => { const x = valorCol(mapas[p], col, modo); v[col] = x; c[col] = x == null || !mt ? null : x - mt.centro; });
-        return {rot: NOME_PAIS[p] + (mt ? ` (meta ${f1(mt.centro)}%)` : ""), v, cor: c}; }), cols,
-        {fmt: f1, fCab: modo === "tri" ? fTri : mesAno, fTit: mesAno, fimVisivel: true, legenda: "Vermelho: acima da meta; verde: abaixo. A cor vai mais forte quanto maior a distância. Última coluna no modo trimestral: mês mais recente."});
+        return {rot: NOME_PAIS[p], sub: mt ? `meta ${f1(mt.centro)}%` : "sem meta", v, cor: c}; }), cols,
+        {grupos: [{rot: "Avançados", n: paises.filter((p) => MUNDO_AV.includes(p)).length}, {rot: "Emergentes", n: paises.filter((p) => MUNDO_EM.includes(p)).length}], fmt: f1, fCab: modo === "tri" ? fTri : mesAno, fTit: mesAno, fimVisivel: true, legenda: "Vermelho: acima da meta; verde: abaixo. A cor vai mais forte quanto maior a distância. Última coluna no modo trimestral: mês mais recente."});
     });
   }
 
@@ -2769,7 +2802,79 @@ function situacaoTese(t) {
   return v >= 2 ? "Revisar" : v === 1 || a ? "Atenção" : "Sustentada";
 }
 const PILL_SIT = {Sustentada: "verde", "Atenção": "amarelo", Revisar: "vermelho"};
+// ============================================================ análise do cenário e ideias (config/analise.json)
+const AN = D.analise || {};
+const COR_VISAO = {"Favorável": "verde", "Neutra": "azul", "Cautela": "amarelo"};
+const SINAL = {bom: ["verde", "Bom"], ruim: ["vermelho", "Ruim"], atencao: ["amarelo", "Atenção"], neutro: ["azul", "Neutro"]};
+// Tabela de texto: colunas alinhadas à esquerda; em tela estreita cada linha vira um bloco com o nome da coluna.
+function tabelaTexto(s, cab, linhas) {
+  const tb = el("tbody");
+  linhas.forEach((r) => tb.appendChild(el("tr", {}, r.map((v, i) => { const td = el("td", {"data-rot": cab[i]}); td.append(v instanceof Node ? v : String(v)); return td; }))));
+  s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "texto"}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), tb)));
+}
+function visaoAnalise() {
+  const est = ESTADO.analise || (ESTADO.analise = {aba: "cenarios"});
+  const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
+  topo.appendChild(el("div", {class: "meta-analise"},
+    ...((AN.cenarios || [])[0] ? [el("span", {class: "pill azul cheio", text: `Cenário-base · ${AN.cenarios[0].prob}%`}), el("b", {style: "color:#00345B", text: AN.cenarios[0].titulo})] : []),
+    el("span", {text: `Texto de ${fd(AN.atualizado_em)} · números de ${D.gerado.slice(0, 10)}`})));
+  topo.appendChild(el("p", {class: "sintese", text: AN.sintese}));
+  if (AN.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AN.aviso));
+  const ABAS_AN = [["cenarios", "Cenários"], ["preco", "O que o mercado precifica"], ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
+  const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da análise"});
+  const corpo = el("div");
+  conteudo.append(barra, corpo);
+  const botoes = ABAS_AN.map(([k, t]) => { const b = el("button", {role: "tab", text: t}); b.onclick = () => { est.aba = k; mostrar(); }; barra.appendChild(b); return [k, b]; });
+  const mostrar = () => {
+    botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
+    corpo.replaceChildren();
+    ({cenarios: abaCenarios, preco: abaPreco, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
+    icones();
+  };
+  const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
+  function abaCenarios() {
+    const s = bloco("Três cenários para os próximos 12 meses", "Probabilidades subjetivas, para discussão. Em cada cenário, o que tende a ganhar.");
+    const grade = el("div", {class: "cenarios-grade"}); s.appendChild(grade);
+    (AN.cenarios || []).forEach((c) => grade.appendChild(el("div", {class: "cenario-card"},
+      el("div", {class: "cab"}, el("span", {class: `pill ${c.cor} cheio`, text: c.nome}), el("b", {class: "prob", text: c.prob + "%"})),
+      el("div", {class: "barra-prob"}, (() => { const i = el("i"); i.style.width = c.prob + "%"; i.className = c.cor; return i; })()),
+      el("h3", {text: c.titulo}), el("p", {text: c.texto}), el("p", {class: "ganha"}, el("b", {text: "O que ganha: "}), c.ganha))));
+    ["Brasil", "Mundo"].forEach((r) => {
+      const sd = bloco(`Diagnóstico – ${r}`);
+      (AN.diagnostico || {})[r].forEach((x) => { const [cor, rot] = SINAL[x.sinal] || SINAL.neutro;
+        sd.appendChild(el("div", {class: "diag"}, el("div", {class: "diag-cab"}, el("h3", {text: x.tema}), el("span", {class: `pill ${cor}`, text: rot})), el("p", {text: x.texto}))); });
+    });
+  }
+  function abaPreco() {
+    const s = bloco("O que o mercado já precifica", "Comparação entre o preço dos ativos e o que economistas e bancos centrais esperam. Onde a distância é grande está a oportunidade ou o risco.");
+    tabelaTexto(s, ["Tema", "O mercado precifica", "Consenso", "Leitura"], (AN.precificacao || []).map((p) => [el("b", {text: p.tema}), p.mercado, p.consenso, p.leitura]));
+    const n = bloco("Números de hoje", "Atualizados todo dia pela coleta. Fontes: ANBIMA, B3, Banco Central (SGS e Focus), FRED, Fed de Nova York, OCDE e Yahoo Finance.");
+    tabelaTexto(n, ["Indicador", "Valor", "Data"], (AN.numeros || []).map(([r, v, dt]) => [r, v, dt ? fd(dt) : "–"]));
+  }
+  function abaIdeias(r) {
+    const L0 = (AN.ideias || {})[r] || [];
+    const s = bloco(`Ideias de investimento – ${r}`, "Favorável = o cenário ajuda; Neutra = sem vantagem clara; Cautela = o risco não está bem pago. Convicção: quanto o cenário depende de poucas hipóteses.");
+    const cont = d3.rollup(L0, (v) => v.length, (x) => x.visao);
+    s.appendChild(el("div", {class: "atalhos"}, ["Favorável", "Neutra", "Cautela"].map((v) => el("span", {class: `pill ${COR_VISAO[v]}`, text: `${cont.get(v) || 0} ${v.toLowerCase()}${(cont.get(v) || 0) === 1 ? "" : "s"}`}))));
+    L0.forEach((x) => s.appendChild(el("article", {class: "ideia"},
+      el("div", {class: "ideia-cab"}, el("h3", {text: x.classe}), el("span", {class: "ideia-tags"}, el("span", {class: `pill ${COR_VISAO[x.visao] || "azul"} cheio`, text: x.visao}), el("span", {class: "conv", text: "Convicção " + (x.conviccao || "–").toLowerCase()}))),
+      el("p", {}, el("b", {text: "Por quê: "}), x.porque), el("p", {}, el("b", {text: "Riscos: "}), x.riscos), el("p", {class: "muda"}, el("b", {text: "O que mudaria a visão: "}), x.muda))));
+  }
+  function abaRiscos() {
+    const s = bloco("Onde esta análise pode errar", "Perguntas que todo cenário precisa responder antes de virar decisão.");
+    (AN.segundo_nivel || []).forEach((x) => s.appendChild(el("div", {class: "diag"}, el("h3", {text: x.pergunta}), el("p", {text: x.texto}))));
+    const a = bloco("O que acompanhar");
+    tabelaTexto(a, ["Data", "Evento", "Por que importa"], (AN.agenda || []).map((x) => [x.data ? fd(x.data) : "Sem data", x.evento, x.por_que]));
+    const f = bloco("Fontes");
+    const ul = el("ul", {class: "fontes-lista"});
+    (AN.fontes || []).forEach((x) => ul.appendChild(el("li", {}, x.link ? linkExt(x.link, x.nome) : x.nome)));
+    f.appendChild(ul);
+  }
+  mostrar();
+}
+
 function visaoPosicionamento() {
+  if (AN.sintese) return visaoAnalise();
   const T = POS.teses || [];
   const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
   const sits = T.map(situacaoTese);
@@ -2803,9 +2908,9 @@ const VISOES = {
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
     cobertura: () => [CEN.resumo && CEN.resumo.atualizado_em ? `resumo escrito em ${fd(CEN.resumo.atualizado_em)}` : null, `${(CEN.leituras || []).length} publicações nos últimos 30 dias`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: "Fontes do resumo: FGV IBRE (Blog do IBRE e Observatório de Política Fiscal), Banco Central do Brasil, Federal Reserve e Fed de Nova York, BCE, BIS, IFI, Tesouro Nacional e outras citadas em cada ponto. Números: BCB, IBGE, ANBIMA, FRED, BCE, Eurostat, FMI e Yahoo Finance (fonte não oficial). O texto é atualizado em dias úteis; os números, todo dia pela coleta."},
-  posicionamento: {titulo: "Posicionamento – teses do comitê", datas: () => [HOJE_PAG], desenhar: visaoPosicionamento,
-    cobertura: () => [POS.atualizado_em ? `teses revisadas em ${fd(POS.atualizado_em)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
-    rodape: "Teses e limites: config/posicionamento.json (edite no GitHub). Valores automáticos calculados com os dados das páginas Fiscal, Exterior e Juros: folga = juro real da NTN-B de 10 anos − taxa da meta do BD; prêmio fiscal e dólar contra fundamentos como na página Fiscal; custo do hedge = cupom cambial de 30 dias da B3 − SOFR; AGG com hedge contra o CDI no ano pelo cálculo do índice 80/20. Não é recomendação de investimento."},
+  posicionamento: {titulo: AN.sintese ? "Posicionamento – análise do cenário e ideias de investimento" : "Posicionamento – teses do comitê", datas: () => [HOJE_PAG], desenhar: visaoPosicionamento,
+    cobertura: () => AN.sintese ? `análise de ${fd(AN.atualizado_em)} · números de ${D.gerado}` : [POS.atualizado_em ? `teses revisadas em ${fd(POS.atualizado_em)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
+    rodape: AN.sintese ? "Análise: config/analise.json (texto da data indicada; os números entre parênteses e as tabelas são preenchidos todo dia por scripts/analise_numeros.py). Probabilidades dos cenários são subjetivas. Não é recomendação de investimento." : "Teses e limites: config/posicionamento.json (edite no GitHub). Valores automáticos calculados com os dados das páginas Fiscal, Exterior e Juros: folga = juro real da NTN-B de 10 anos − taxa da meta do BD; prêmio fiscal e dólar contra fundamentos como na página Fiscal; custo do hedge = cupom cambial de 30 dias da B3 − SOFR; AGG com hedge contra o CDI no ano pelo cálculo do índice 80/20. Não é recomendação de investimento."},
   di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
     rodape: "Fonte: B3, arquivos públicos de negócios intradiários (DD-MM-AAAA_NEGOCIOSAVISTA), horário de Brasília. Negócios cancelados excluídos. O \"último\" é o último negócio do dia, não a taxa de ajuste. Contratos pouco líquidos repetem o último preço até haver novo negócio."},
   ntnb: {titulo: "Juro real – NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), maxDatas: 260, desenhar: visaoNTNB,

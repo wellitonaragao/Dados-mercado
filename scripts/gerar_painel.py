@@ -168,6 +168,19 @@ def mundo_seguro() -> dict:
         return {}
 
 
+def analise_segura(jp: dict) -> dict:
+    """Análise do cenário e ideias de investimento (config/analise.json) com os números do dia."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import analise_numeros
+        return analise_numeros.montar(jp)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"análise do cenário: {e}")
+        return {}
+
+
 def fiscal_seguro(macro: dict) -> dict:
     """A página Fiscal também não derruba as outras."""
     try:
@@ -213,7 +226,7 @@ def main(n: int) -> None:
         "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")},
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))}},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
-        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020)},
+        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", [])}}},
         "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020,
