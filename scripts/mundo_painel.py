@@ -107,6 +107,32 @@ def reservas() -> list:
     return out
 
 
+def selic_trajetoria() -> dict:
+    """Selic mensal desde 2021, Selic do Focus no fim de cada ano e taxa a termo da curva ANBIMA (1, 2 e 3 anos à frente)."""
+    s = pd.read_csv(PASTA / "bcb_sgs.csv")
+    x = s[(s.codigo == 432) & (s.data >= "2021-01-01")].dropna(subset=["valor"]).sort_values("data")
+    if x.empty:
+        return {}
+    m = x.groupby(x.data.str[:7]).valor.last()
+    hist = [[k + "-01", float(v)] for k, v in m.items()]
+    hoje = hist[-1]
+    out = {"hist": hist, "focus": [], "mercado": []}
+    f = pd.read_csv(PASTA / "focus_anuais.csv")
+    fu = f[(f.data == f.data.max()) & (f.indicador == "Selic")].sort_values("ano")
+    ano = int(hoje[0][:4])
+    out["focus"] = [hoje] + [[f"{int(a)}-12-01", float(v)] for a, v in fu[["ano", "mediana"]].values if ano < a <= ano + 3]
+    e = pd.read_csv(DADOS / "anbima" / "ettj.csv")
+    u = e[e.data == e.data.max()].set_index("dias_uteis")
+    if all(k in u.index for k in (252, 504, 756)):
+        n1, n2, n3 = (u.at[k, "nominal"] / 100 for k in (252, 504, 756))
+        fw = [n1, (1 + n2) ** 2 / (1 + n1) - 1, (1 + n3) ** 3 / (1 + n2) ** 2 - 1]
+        y, mm = int(hoje[0][:4]), int(hoje[0][5:7])
+        out["mercado"] = [hoje] + [[f"{y + i + (1 if mm > 6 else 0)}-{'06' if mm > 6 else '12'}-01", round(float(v) * 100, 2)] for i, v in enumerate(fw)]
+        out["data_curva"] = e.data.max()
+    out["data_focus"] = f.data.max()
+    return out
+
+
 def montar() -> dict:
     e = _fred()
     metas = json.loads((RAIZ / "config" / "metas_inflacao.json").read_text(encoding="utf-8"))

@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.css">
 <style>
 :root{
   --azul-900:#00345B;--azul-100:#DDEDFF;--azul-600:#276EAA;
@@ -181,6 +183,88 @@ table.texto td:first-child{font-weight:600;color:#00345B;min-width:120px}
 @media (max-width:767.98px){table.texto thead{display:none}table.texto tr{display:block;padding:8px 0;border-bottom:1px solid #E3ECF6}
 table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first-child)::before{content:attr(data-rot) ": ";font-weight:600;color:#586D81}}
 .rodape{color:var(--cinza-600);font-size:12px;margin-top:24px;line-height:1.5}
+/* topo e abas mais leves */
+.banda-in{padding:14px 24px 6px}
+.banda h1{font-size:24px;letter-spacing:-.01em;margin:2px 0 2px}
+.banda .sub{font-size:13px}
+.abas{border-top:0}
+.abas a{border-radius:0;margin-top:0;padding:12px 14px 11px;border-bottom:3px solid transparent;color:#BED9F6}
+.abas a:hover{background:rgba(255,255,255,.06);color:#fff}
+header.banda .abas a.ativa{background:transparent;color:#fff;border-bottom-color:#69B186}
+header.banda .abas a{border-radius:0;margin-top:0}
+/* painel de números */
+.kpis{background:#fff;border:1px solid #E3ECF6;border-radius:14px;padding:16px 8px 10px;margin-bottom:20px;box-shadow:0 1px 2px rgba(0,52,91,.05),0 1px 1px rgba(0,52,91,.03)}
+.kpis-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 16px 6px;flex-wrap:wrap}
+.kpis-cab h2{font-size:18px;margin:0}
+.kpis-cab span{font-size:12.5px;color:#586D81}
+.kpis-grupo{font-size:12.5px;font-weight:700;color:#006070;padding:12px 16px 2px}
+.kpis-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:8px 16px 12px;border-left:1px solid #E3ECF6;min-width:0}
+.kpi:first-child{border-left:0}
+.kpi .r{font-size:12.5px;color:#586D81;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:28px;font-weight:700;color:#00345B;font-variant-numeric:tabular-nums;line-height:1.15;margin:4px 0 2px;letter-spacing:-.01em}
+.kpi .d{font-size:12px;color:#586D81;font-variant-numeric:tabular-nums}
+.kpi .d .alta{color:#465768}
+/* faixa que desce ao rolar */
+.ticker{position:fixed;left:0;right:0;z-index:19;background:#fff;border-bottom:1px solid #E3ECF6;box-shadow:0 2px 6px rgba(0,52,91,.06);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.ticker.on{transform:none;opacity:1;pointer-events:auto}
+.ticker-in{max-width:1280px;margin:0 auto;padding:8px 24px;display:flex;gap:22px;align-items:baseline;white-space:nowrap;overflow:hidden;font-size:13px}
+.ticker .it{color:#586D81}
+.ticker .it b{color:#00345B;font-size:14.5px;font-variant-numeric:tabular-nums;margin-left:4px}
+@media (prefers-reduced-motion: reduce){.ticker{transition:none}}
+/* resumo do dia mais confortável */
+.frase{border:1px solid #E3ECF6;border-left:4px solid #006940;border-radius:12px;padding:18px 22px;font-size:16px;line-height:1.65;box-shadow:0 1px 2px rgba(0,52,91,.05)}
+.frase .lead{display:block;font-size:19px;line-height:1.45;font-weight:600;color:#00345B;margin-bottom:8px}
+/* cartões e títulos */
+.bloco{border-radius:14px}
+.bloco h2{font-size:19px;letter-spacing:-.005em}
+@media (max-width:767.98px){
+  .banda-in{padding:12px 16px 6px}
+  .banda h1{font-size:20px}
+  .kpis{padding:12px 4px 8px}
+  .kpis-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{border-left:0;border-top:1px solid #E3ECF6;padding:10px 12px}
+  .kpi:nth-child(2n){border-left:1px solid #E3ECF6}
+  .kpi:nth-child(-n+2){border-top:0}
+  .kpi .v{font-size:23px}
+  .ticker-in{padding:8px 14px;gap:14px;font-size:12px}
+  .ticker .it:nth-child(n+4){display:none}
+  .frase{padding:14px 16px;font-size:15.5px}
+  .frase .lead{font-size:17px}
+}
+/* palco: a trajetória da Selic se desenha com a rolagem */
+html,body{overflow-x:clip}
+.selic-stage{position:relative;height:320svh;background:#082033;color:#DDEDFF}
+.selic-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(280px,34%) 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"topo svg" "base svg";column-gap:24px;align-items:center;max-width:1280px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.sl-olho{font-size:14px;font-weight:700;letter-spacing:.01em;color:#69B186;margin:0 0 10px}
+.sl-topo{grid-area:topo;align-self:end}.sl-base{grid-area:base;align-self:start}.sl-svg{grid-area:svg}
+.sl-num{font-size:clamp(64px,9vw,128px);font-weight:700;line-height:.95;letter-spacing:-.035em;color:#fff;font-variant-numeric:tabular-nums;margin:0}
+.sl-num small{font-size:.38em;font-weight:600;letter-spacing:-.01em;color:#98BFE7;margin-left:6px}
+.sl-quando{font-size:14px;color:#98BFE7;margin:6px 0 22px;font-variant-numeric:tabular-nums}
+.sl-passo h3{font-size:clamp(19px,1.8vw,24px);line-height:1.25;color:#fff;margin:0 0 8px;letter-spacing:-.01em}
+.sl-passo p{font-size:15.5px;line-height:1.55;color:#BED9F6;margin:0;max-width:40ch}
+.sl-barras{display:flex;gap:6px;margin-top:22px}
+.sl-barras i{display:block;width:34px;height:3px;border-radius:2px;background:#15446A}
+.sl-barras i.on{background:#69B186}
+.sl-dupla{display:flex;gap:28px;margin-top:18px;opacity:0}
+.sl-dupla div{font-size:13px;color:#98BFE7}
+.sl-dupla b{display:block;font-size:30px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sl-dupla .foc b{color:#98BFE7}.sl-dupla .mer b{color:#69B186}
+.sl-svg{width:100%;height:auto;max-height:72svh;overflow:visible}
+.sl-svg text{fill:#71869A;font-size:13px;font-family:var(--fonte)}
+.sl-dica{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:12.5px;color:#71869A;letter-spacing:.08em}
+@media (max-width:767.98px){
+  .selic-stage{height:300svh}
+  .selic-pin{grid-template-columns:1fr;grid-template-rows:auto auto auto;grid-template-areas:"topo" "svg" "base";align-content:center;row-gap:12px;padding:16px}
+  .sl-topo,.sl-base{align-self:auto}
+  .sl-svg text{font-size:30px}.sl-svg text.par{display:none}
+  .sl-num{font-size:64px}
+  .sl-quando{margin-bottom:8px}
+  .sl-passo p{font-size:14.5px}
+  .sl-svg{max-height:40svh}
+  .sl-dupla{gap:20px;margin-top:10px}.sl-dupla b{font-size:24px}
+  .sl-barras{margin-top:12px}
+}
 </style>
 </head>
 <body>
@@ -2721,9 +2805,126 @@ function desenharEventos(R) {
   });
 }
 function linkExt(href, texto) { return el("a", {href, target: "_blank", rel: "noopener", text: texto}); }
+// ============================================================ rolagem: um laço só (Lenis suaviza; desligado com "reduzir movimento")
+const QUADRO = new Set();
+const REDUZIDO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, anchors: true}) : null;
+(function laco(t) { LENIS?.raf(t); QUADRO.forEach((f) => f()); requestAnimationFrame(laco); })(0);
+const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), faixaDe = (v, a, b) => limitar((v - a) / (b - a)), saida3 = (t) => 1 - (1 - t) ** 3;
+
+// ============================================================ Resumo: números do dia e faixa fixa
+const NUM_DIA = [["Brasil", [["brasil", "Selic", "Selic"], ["brasil", "IPCA em 12 meses", "IPCA 12 meses"], ["brasil", "Dólar (PTAX)", "Dólar"], ["brasil", "Juro real NTN-B 10 anos", "NTN-B 10 anos"]]],
+  ["Mundo", [["eua", "Fed Funds", "Fed Funds"], ["eua", "Treasury 10 anos", "Treasury 10 anos"], ["mundo", "Petróleo Brent", "Brent"], ["eua", "Dólar global", "Dólar global"]]]];
+let pararFaixa = null;
+function numerosDia(N) {
+  const acha = (reg, rot) => (N[reg] || []).find((x) => x.rot.startsWith(rot));
+  const fdt = (s) => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
+  const box = el("section", {class: "kpis", "aria-label": "Números do dia"}, el("div", {class: "kpis-cab"}, el("h2", {text: "Números do dia"}), el("span", {text: "Fechamento mais recente de cada indicador"})));
+  NUM_DIA.forEach(([g, its]) => {
+    box.appendChild(el("div", {class: "kpis-grupo", text: g}));
+    box.appendChild(el("div", {class: "kpis-grade"}, its.map(([reg, rot, nome]) => { const x = acha(reg, rot); if (!x) return null;
+      return el("div", {class: "kpi"}, el("div", {class: "r", title: x.rot, text: nome}), el("div", {class: "v", text: x.val}),
+        el("div", {class: "d", title: x.data ? "Dado de " + fdt(x.data) : "", text: x.var || (x.data ? "em " + fdt(x.data) : " ")})); })));
+  });
+  conteudo.appendChild(box);
+  const tk = el("div", {class: "ticker", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot);
+    return x ? el("span", {class: "it"}, nome, el("b", {text: x.val})) : null; })));
+  document.body.appendChild(tk);
+  const abas = document.querySelector(".abas");
+  const io = new IntersectionObserver(([e]) => { tk.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0); }, {rootMargin: "-60px 0px 0px 0px"});
+  io.observe(box);
+  const pos = () => { tk.style.top = Math.max(0, abas.getBoundingClientRect().bottom) + "px"; };
+  QUADRO.add(pos);
+  pararFaixa = () => { io.disconnect(); QUADRO.delete(pos); tk.remove(); };
+}
+
+// ============================================================ Resumo: a trajetória da Selic se desenha com a rolagem
+// 0,04–0,80  quatro etapas, uma em cada fatia (choque, alívio, novo ciclo, dois caminhos); 0,80–1,00 segura o quadro final
+let pararPalco = null;
+function palcoSelic(S) {
+  const H = S.hist || [];
+  if (H.length < 24 || (S.focus || []).length < 2 || (S.mercado || []).length < 2) return;
+  const br = (v, c = 2) => v.toFixed(c).replace(".", ",");
+  const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], ma = (d) => MES[+d.slice(5, 7) - 1] + "/" + d.slice(0, 4);
+  // pontos de virada: o pico do primeiro ciclo e o fundo depois dele
+  const ate = H.findIndex((h) => h[0] >= "2024-01-01");
+  const max1 = Math.max(...H.slice(0, ate > 0 ? ate : H.length).map((h) => h[1])), i1 = H.findIndex((h) => h[1] === max1);
+  const min2 = Math.min(...H.slice(i1).map((h) => h[1])), i2 = H.findIndex((h, i) => i > i1 && h[1] === min2);
+  if (i1 < 1 || i2 <= i1 || i2 >= H.length - 1) return;
+  const cortes = [0, i1, i2, H.length - 1];
+  const pico3 = Math.max(...H.slice(i2).map((h) => h[1])), iP3 = H.findIndex((h, i) => i >= i2 && h[1] === pico3), ult = H[H.length - 1];
+  const fUlt = S.focus[S.focus.length - 1], mUlt = S.mercado[S.mercado.length - 1];
+  const PASSOS = [
+    {t: "O choque da inflação", b: `Depois da pandemia, o Copom subiu a Selic de ${br(H[0][1])}% para ${br(max1)}% em ${i1} meses.`},
+    {t: "O alívio", b: `Com a inflação cedendo, vieram os cortes: a Selic chegou a ${br(min2)}% em ${ma(H[i2][0])}.`},
+    {t: "O novo ciclo de alta", b: `Expectativas, dólar e fiscal fizeram o juro subir de novo até ${br(pico3)}% em ${ma(H[iP3][0])}. Em ${ma(ult[0])}, está em ${br(ult[1])}%.`},
+    {t: "Daqui para frente, dois caminhos", b: `Os economistas do Focus veem a Selic em ${br(fUlt[1])}% no fim de ${fUlt[0].slice(0, 4)}. A curva de juros cobra perto de ${br(mUlt[1])}%` +
+      (mUlt[1] > fUlt[1] + 1 ? ": o mercado não acredita no alívio." : mUlt[1] < fUlt[1] - 1 ? ": o mercado aposta em cortes maiores." : ", perto do que os economistas esperam.")},
+  ];
+  const st = el("section", {class: "selic-stage", "aria-labelledby": "sl-tit"});
+  st.innerHTML = `<div class="selic-pin"><div class="sl-topo">
+      <p class="sl-olho" id="sl-tit">Selic, de ${H[0][0].slice(0, 4)} às apostas para ${fUlt[0].slice(0, 4)}</p>
+      <p class="sl-num" aria-hidden="true"><span class="v">${br(H[0][1])}</span><small>%</small></p>
+      <p class="sl-quando" aria-hidden="true"></p></div><div class="sl-base">
+      <div class="sl-passo" aria-live="polite"><h3></h3><p></p></div>
+      <div class="sl-dupla" aria-hidden="true"><div class="foc">Focus<b>–</b></div><div class="mer">Mercado (curva)<b>–</b></div></div>
+      <div class="sl-barras">${PASSOS.map(() => "<i></i>").join("")}</div></div>
+    <svg class="sl-svg" viewBox="0 0 1000 520" role="img" aria-label="Selic mensal desde ${H[0][0].slice(0, 4)} e os caminhos projetados pelo Focus e pela curva de juros até ${fUlt[0].slice(0, 4)}"></svg>
+    <div class="sl-dica" aria-hidden="true">role para desenhar</div></div>`;
+  document.querySelector(".pagina").before(st);
+  const svg = st.querySelector("svg"), NS = "http://www.w3.org/2000/svg";
+  const a0 = +H[0][0].slice(0, 4), a1 = +fUlt[0].slice(0, 4) + 1;
+  const tm = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, 1), t0 = Date.UTC(a0, 0, 1), t1 = Date.UTC(a1, 0, 1);
+  const topo = Math.ceil(Math.max(...H.map((h) => h[1]), ...S.mercado.map((m) => m[1]), ...S.focus.map((m) => m[1])) / 5) * 5 + 1;
+  const X = (d) => 50 + (tm(d) - t0) / (t1 - t0) * 930, Y = (v) => 470 - v / topo * 440;
+  const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+  for (let a = a0; a < a1; a++) mk("text", {x: X(`${a}-01-01`), y: 500, class: a % 2 ? "" : "par"}).textContent = a;
+  for (let v = 0; v < topo; v += 5) mk("text", {x: 40, y: Y(v) + 4, "text-anchor": "end"}).textContent = v + "%";
+  mk("line", {x1: 50, x2: 50, y1: 30, y2: 470, stroke: "#15446A"});
+  mk("line", {x1: X(ult[0]), x2: X(ult[0]), y1: 40, y2: 470, stroke: "#276EAA", "stroke-dasharray": "3 5"});
+  mk("text", {x: X(ult[0]) + 6, y: 52}).textContent = "hoje";
+  const caminho = (pts) => pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  const degraus = (pts) => pts.flatMap((p, i) => i ? [[p[0], pts[i - 1][1]], p] : [p]);  // a Selic muda por reunião
+  const pernas = [0, 1, 2].map((i) => H.slice(cortes[i], cortes[i + 1] + 1));
+  mk("path", {d: caminho(degraus(H)), fill: "none", stroke: "#fff", "stroke-opacity": .08, "stroke-width": 1.5, "stroke-dasharray": "3 6"});
+  const legs = pernas.map((p) => mk("path", {d: caminho(degraus(p)), fill: "none", stroke: "#DDEDFF", "stroke-width": 2.5, "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1}));
+  const pf = mk("path", {d: caminho(S.focus), fill: "none", stroke: "#98BFE7", "stroke-width": 2.5, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1});
+  const pm = mk("path", {d: caminho(S.mercado), fill: "none", stroke: "#69B186", "stroke-width": 3, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1});
+  const rotF = mk("text", {x: X(fUlt[0]) + 8, y: Y(fUlt[1]) + 5, opacity: 0}); rotF.textContent = "Focus"; rotF.style.fill = "#98BFE7";
+  const rotM = mk("text", {x: X(mUlt[0]) + 8, y: Y(mUlt[1]) + 5, opacity: 0}); rotM.textContent = "Mercado"; rotM.style.fill = "#69B186";
+  const rider = document.createElementNS(NS, "g"); rider.innerHTML = '<circle r="12" fill="#69B186" opacity=".25"/><circle r="5" fill="#fff"/>'; svg.appendChild(rider);
+  const num = st.querySelector(".sl-num .v"), quando = st.querySelector(".sl-quando"), pt = st.querySelector(".sl-passo h3"), pb = st.querySelector(".sl-passo p");
+  const barras = [...st.querySelectorAll(".sl-barras i")], dupla = st.querySelector(".sl-dupla"), [bf, bm] = dupla.querySelectorAll("b"), dica = st.querySelector(".sl-dica");
+  const JANELA = [0.04, 0.8];
+  const valorEm = (pts, k) => pts[Math.min(pts.length - 1, Math.round(k * (pts.length - 1)))];
+  let atual = -1, ultimo = -1;
+  const render = () => {
+    const r = st.getBoundingClientRect(), vh = innerHeight;
+    if (r.bottom < 0 || r.top > vh) return;
+    const p = limitar(-r.top / Math.max(1, r.height - vh));
+    if (Math.abs(p - ultimo) < 0.00005) return; ultimo = p;
+    const u = faixaDe(p, ...JANELA) * 4, ativo = limitar(Math.floor(u), 0, 3);
+    legs.forEach((path, i) => { const k = saida3(limitar(u - i)); path.style.strokeDashoffset = String(1 - k);
+      if (i === Math.min(ativo, 2)) { const kk = ativo > 2 ? 1 : k, q = path.getPointAtLength(path.getTotalLength() * kk); rider.setAttribute("transform", `translate(${q.x} ${q.y})`);
+        const h = valorEm(pernas[i], kk); num.textContent = br(h[1]); quando.textContent = ma(h[0]); } });
+    const k4 = saida3(limitar(u - 3));
+    pf.style.strokeDashoffset = String(1 - k4); pm.style.strokeDashoffset = String(1 - k4);
+    rotF.setAttribute("opacity", k4 > .95 ? 1 : 0); rotM.setAttribute("opacity", k4 > .95 ? 1 : 0);
+    dupla.style.opacity = String(faixaDe(k4, .2, .8));
+    bf.textContent = br(valorEm(S.focus, k4)[1]) + "%"; bm.textContent = br(valorEm(S.mercado, k4)[1]) + "%";
+    dica.style.opacity = String(1 - faixaDe(p, 0, .06));
+    if (ativo !== atual) { atual = ativo; pt.textContent = PASSOS[ativo].t; pb.textContent = PASSOS[ativo].b; barras.forEach((b, i) => b.classList.toggle("on", i <= ativo)); }
+  };
+  QUADRO.add(render);
+  pararPalco = () => { QUADRO.delete(render); st.remove(); };
+}
+
 function visaoCenario() {
   const R = CEN.resumo || {}, N = CEN.numeros || {}, LT = CEN.leituras || [];
-  if (R.resumo_geral) conteudo.appendChild(el("div", {class: "frase"}, el("b", {text: "Em resumo: "}), R.resumo_geral));
+  palcoSelic(D.selic_traj || {});
+  numerosDia(N);
+  if (R.resumo_geral) { const g = R.resumo_geral, i = g.indexOf(". ");  // primeira frase em destaque
+    conteudo.appendChild(el("div", {class: "frase"}, el("b", {text: "Em resumo:"}), " ", i > 0 ? el("span", {class: "lead", text: g.slice(0, i + 1)}) : null, i > 0 ? g.slice(i + 2) : g)); }
   else conteudo.appendChild(el("div", {class: "frase", text: "O resumo escrito ainda não foi gerado. Os números e as publicações abaixo já são atualizados todo dia."}));
   if ((R.mudancas || []).length) { const m = el("section", {class: "bloco"}); conteudo.appendChild(m);
     m.appendChild(el("h2", {text: R.atualizado_em ? `O que mudou – ${fd(R.atualizado_em)}` : "O que mudou"}));
@@ -2994,10 +3195,11 @@ function render() {
   const corpo = document.getElementById("corpo"), antes = corpo.classList.contains("com-indice");
   PARTE = null;
   conteudo.replaceChildren();
+  pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null;  // painel da Selic e faixa só existem no Resumo
   if (dataSel) v.desenhar(dataSel);
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
-  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); v.desenhar(dataSel); montarIndice(); }
+  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; v.desenhar(dataSel); montarIndice(); }
   icones();
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
