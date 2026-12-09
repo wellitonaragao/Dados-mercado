@@ -1,0 +1,140 @@
+"""Calendário econômico com consenso (via OpenBB, fonte Nasdaq) e indicadores antecedentes da OCDE (via OpenBB).
+
+- dados/cenario/calendario_economico.csv: divulgações de EUA, Zona do Euro (e Alemanha, França, Itália),
+  Reino Unido, Japão, China e Brasil, com valor anterior, consenso e resultado. Atualiza a janela de
+  10 dias para trás e 10 para frente; resultados novos substituem a linha (o consenso fica o que foi coletado).
+- dados/macro/oecd_cli.csv: indicador antecedente composto (CLI) da OCDE, mensal, para EUA, Brasil, China,
+  Alemanha, Japão e G20. 100 = tendência de longo prazo; abaixo de 100 e caindo indica desaceleração à frente.
+
+Uso:  python scripts/calendario.py              (atualização diária)
+      python scripts/calendario.py --desde 2023-01-02   (carga do histórico, semana a semana)
+"""
+from __future__ import annotations
+
+import sys
+import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parents[1]
+ARQ_CAL = RAIZ / "dados" / "cenario" / "calendario_economico.csv"
+ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
+BR = ZoneInfo("America/Sao_Paulo")
+NY = ZoneInfo("America/New_York")
+PAISES = {"United States": "EUA", "Euro Zone": "Zona do Euro", "Germany": "Alemanha", "France": "França",
+          "Italy": "Itália", "United Kingdom": "Reino Unido", "Japan": "Japão", "China": "China", "Brazil": "Brasil"}
+CLI_PAISES = {"united_states": "EUA", "brazil": "Brasil", "china": "China", "germany": "Alemanha", "japan": "Japão", "g20": "G20"}
+COLUNAS = ["data_hora", "pais", "evento", "anterior", "consenso", "resultado", "coletado_em"]
+
+
+def _obb():
+    from openbb import obb  # importa só quando precisa (o primeiro import monta as extensões)
+    return obb
+
+
+def _semana(obb, ini: date, fim: date) -> pd.DataFrame:
+    for i in range(3):
+        try:
+            df = obb.economy.calendar(provider="nasdaq", start_date=ini.isoformat(), end_date=fim.isoformat()).to_df()
+            break
+        except Exception as e:  # noqa: BLE001
+            if "No results" in str(e) or "empty" in str(e).lower():
+                return pd.DataFrame(columns=COLUNAS)
+            if i == 2:
+                raise
+            time.sleep(10 * (i + 1))
+    df = df.reset_index()
+    df = df[df.country.isin(PAISES)]
+    if df.empty:
+        return pd.DataFrame(columns=COLUNAS)
+    # horários da Nasdaq vêm no fuso de Nova York; guardamos no de Brasília
+    dt = pd.to_datetime(df["date"])
+    dt = dt.dt.tz_localize(NY, ambiguous="NaT", nonexistent="shift_forward").dt.tz_convert(BR).dt.strftime("%Y-%m-%d %H:%M")
+    out = pd.DataFrame({"data_hora": dt, "pais": df.country.map(PAISES), "evento": df.event.astype(str).str.strip(),
+                        "anterior": df.previous, "consenso": df.consensus, "resultado": df.actual})
+    for c in ("anterior", "consenso", "resultado"):
+        out[c] = out[c].astype(str).str.strip().replace({"": None, "-": None, "nan": None, "None": None})
+    out["coletado_em"] = datetime.now(BR).strftime("%Y-%m-%d")
+    return out.dropna(subset=["data_hora"])
+
+
+def _gravar(novos: pd.DataFrame) -> int:
+    ARQ_CAL.parent.mkdir(parents=True, exist_ok=True)
+    if ARQ_CAL.exists():
+        velho = pd.read_csv(ARQ_CAL, dtype=str)
+        chave = ["data_hora", "pais", "evento"]
+        # o consenso coletado antes da divulgação é o que vale; o resultado novo completa a linha
+        junto = velho.merge(novos, on=chave, how="outer", suffixes=("", "_n"))
+        for c in ("anterior", "consenso", "resultado"):
+            n = junto[c + "_n"]
+            junto[c] = junto[c].where(junto[c].notna(), n) if c == "consenso" else n.where(n.notna(), junto[c])
+        junto["coletado_em"] = junto["coletado_em_n"].where(junto["coletado_em_n"].notna(), junto["coletado_em"])
+        tudo = junto[COLUNAS]
+    else:
+        tudo = novos[COLUNAS]
+    tudo = tudo.drop_duplicates(["data_hora", "pais", "evento"], keep="last").sort_values(["data_hora", "pais", "evento"])
+    tudo.to_csv(ARQ_CAL, index=False)
+    return len(tudo)
+
+
+def calendario(desde: date | None = None) -> None:
+    obb = _obb()
+    hoje = datetime.now(BR).date()
+    ini = desde or (hoje - timedelta(days=10))
+    fim = hoje + timedelta(days=10)
+    from concurrent.futures import ThreadPoolExecutor, wait
+    semanas, d = [], ini
+    while d <= fim:
+        semanas.append((d, min(d + timedelta(days=6), fim)))
+        d += timedelta(days=7)
+    # em paralelo e com prazo: uma chamada da Nasdaq às vezes fica pendurada sem resposta
+    ex = ThreadPoolExecutor(4)
+    fut = [ex.submit(_semana, obb, a, b) for a, b in semanas]
+    feitos, pend = wait(fut, timeout=900)
+    ex.shutdown(wait=False, cancel_futures=True)
+    partes = []
+    for f in feitos:
+        try:
+            partes.append(f.result())
+        except Exception as e:  # noqa: BLE001
+            print(f"  Calendário: uma semana falhou ({str(e)[:80]})")
+    if pend:
+        print(f"  Calendário: {len(pend)} semana(s) sem resposta no prazo")
+    novos = pd.concat([p for p in partes if len(p)], ignore_index=True) if any(len(p) for p in partes) else pd.DataFrame(columns=COLUNAS)
+    if novos.empty:
+        raise RuntimeError("o calendário da Nasdaq não devolveu nenhum evento")
+    n = _gravar(novos)
+    print(f"  Calendário econômico: {len(novos)} eventos lidos, {n} guardados")
+
+
+def cli() -> None:
+    obb = _obb()
+    linhas = []
+    for c, nome in CLI_PAISES.items():
+        try:
+            df = obb.economy.composite_leading_indicator(provider="oecd", country=c, start_date="1995-01-01").to_df().reset_index()
+            linhas += [(str(r.date)[:10], nome, round(float(r.value), 4)) for r in df.itertuples() if pd.notna(r.value)]
+        except Exception as e:  # noqa: BLE001
+            print(f"  OCDE CLI {nome}: {e}")
+    if not linhas:
+        raise RuntimeError("a OCDE não devolveu o indicador antecedente")
+    out = pd.DataFrame(linhas, columns=["mes", "pais", "cli"]).drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
+    ARQ_CLI.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(ARQ_CLI, index=False)
+    print(f"  OCDE CLI: {out.pais.nunique()} países, até {out.mes.max()}")
+
+
+def atualizar() -> None:
+    calendario()
+    cli()
+
+
+if __name__ == "__main__":
+    if "--desde" in sys.argv:
+        calendario(date.fromisoformat(sys.argv[sys.argv.index("--desde") + 1]))
+        cli()
+    else:
+        atualizar()

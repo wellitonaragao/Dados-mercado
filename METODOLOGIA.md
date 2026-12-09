@@ -114,3 +114,26 @@ O campo `situacao_manual` fixa a situação à mão.
 | `divida_12m` | variação da dívida bruta em 12 meses, em p.p. do PIB |
 | `custo_hedge` | cupom cambial de 30 dias − SOFR |
 | `agg_hedge_vs_cdi_ano` | retorno no ano do AGG com hedge − CDI no ano, em p.p. |
+
+## Calendário econômico e surpresas
+
+- **Fonte:** calendário econômico da Nasdaq, lido pela biblioteca aberta OpenBB (`scripts/calendario.py`).
+- **Arquivo:** `dados/cenario/calendario_economico.csv`, com histórico desde 2023. Todo dia a coleta relê 10 dias para trás e 10 para frente.
+- **Cobertura:** EUA, Zona do Euro, Alemanha, França, Itália, Reino Unido, Japão, China e Brasil.
+- **Horários:** convertidos de Nova York para Brasília.
+- **Consenso:** fica o primeiro valor coletado antes da divulgação; o resultado novo completa a linha.
+- **Surpresa:** resultado − consenso. Cor da surpresa:
+  - atividade acima do esperado = verde;
+  - inflação, desemprego ou pedidos de seguro-desemprego acima do esperado = vermelho.
+  - Ficam de fora leilões, discursos, balanças, estoques e juros.
+- **Índice de surpresas** (página Exterior):
+  - por região (EUA, Zona do Euro, China, Brasil) e por tipo (atividade, inflação);
+  - média dos últimos 30 dias de +1 (acima do consenso) ou −1 (abaixo), de −100 a +100;
+  - em atividade, o desemprego entra com sinal trocado.
+- **Calendário da semana** (página Resumo) e **agenda do Brasil com consenso** (página Brasil): só as divulgações principais, dos últimos 3 dias úteis aos próximos 7 dias.
+
+## Indicador antecedente da OCDE
+
+- **O que é:** o CLI (composite leading indicator) da OCDE, mensal, lido pela OpenBB e guardado em `dados/macro/oecd_cli.csv`.
+- **Países:** EUA, Brasil, China, Alemanha, Japão e G20.
+- **Uso nos termômetros de recessão** de EUA e Brasil: o sinal acende quando o CLI está abaixo de 100 e menor que três meses antes.

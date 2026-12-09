@@ -131,6 +131,17 @@ def macro_seguro() -> dict:
         return {}
 
 
+def calendario_seguro() -> dict:
+    """Calendário econômico com consenso e índices de surpresa (scripts/calendario_painel.py)."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import calendario_painel
+        return calendario_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"calendário econômico: {e}")
+        return {}
+
+
 def fiscal_seguro(macro: dict) -> dict:
     """A página Fiscal também não derruba as outras."""
     try:
@@ -168,13 +179,14 @@ def main(n: int) -> None:
                  "taylor", "meta_atuarial", "leiloes_ntnb", "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "infl_anos", "infl_12m", "copom")
     fis = fiscal_seguro(macro)
     i8020 = indice8020(macro)
+    cal = calendario_seguro()
     paginas = {
-        "index": {"macro": {}, "cenario": cenario(macro, fis)},                       # página principal: resumo do cenário
+        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")}},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020)},
-        "brasil": {"macro": tira("global")},
+        "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": tira("global", *so_brasil)},
-        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020}},
+        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
     }
     SAIDA.parent.mkdir(exist_ok=True)
