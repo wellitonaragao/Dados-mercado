@@ -155,6 +155,17 @@ def calendario_seguro() -> dict:
         return {}
 
 
+def selic_traj_segura() -> dict:
+    """Trajetória da Selic para o painel que se desenha na rolagem (página Resumo)."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import mundo_painel
+        return mundo_painel.selic_trajetoria()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"trajetória da Selic: {e}")
+        return {}
+
+
 def mundo_seguro() -> dict:
     """Comparação entre países (inflação, atividade, juro real, dívida), PIB por componente e curva dos Treasuries."""
     try:
@@ -224,7 +235,8 @@ def main(n: int) -> None:
     ult = lambda linhas: [l for l in linhas if linhas and l[0] == linhas[-1][0]]  # noqa: E731
     paginas = {
         "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")},
-                  "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))}},                       # página principal: resumo do cenário
+                  "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
+                  "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
