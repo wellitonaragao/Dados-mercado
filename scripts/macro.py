@@ -426,6 +426,11 @@ def _anbima_projecoes() -> None:
     print(f"  Projeções ANBIMA: {len(linhas)} no dia, {len(novo)} guardadas")
 
 
+def _calendario() -> None:
+    import calendario
+    calendario.atualizar()
+
+
 def _leituras() -> None:
     import leituras
     leituras.atualizar()
@@ -446,6 +451,7 @@ def atualizar(historico: bool = False) -> int:
         ("Fiscal", _fiscal),
         ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
         ("Leituras do cenário", _leituras),
+        ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
     ]
     for nome, f in tarefas:
         try:

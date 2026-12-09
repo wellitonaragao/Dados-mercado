@@ -695,6 +695,17 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
         return {"itens": itens, "n_sinais": len(itens),
                 "hist": {"d": [x.strftime("%Y-%m-%d") for x in m.index], "v": [limpo(v) for v in tot.values]}}
 
+    def cli_oecd(pais):
+        c = DADOS / "macro" / "oecd_cli.csv"
+        if not c.exists():
+            return pd.Series(dtype=float)
+        x = pd.read_csv(c)
+        x = x[x.pais == pais]
+        return pd.Series(x.cli.values.astype(float), index=pd.to_datetime(x.mes.values))
+
+    def teste_cli(x):
+        return (x < 100) & (x < x.shift(3))
+
     claims = mensal(fred("ICSA").rolling(4).mean())
     payroll = mensal(fred("PAYEMS"), "last").diff().rolling(3).mean()
     eua = bloco([
@@ -712,6 +723,8 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
          "alerta acima de 30", "num", "Volatilidade esperada do S&P 500. Acima de 30 indica estresse."),
         ("prob", "Probabilidade de recessão (modelo do Fed de St. Louis)", mensal(fred("RECPROUSM156N"), "last"), lambda x: x > 30,
          "alerta acima de 30%", "pct", "Modelo de Chauvet e Piger com emprego, renda, produção e vendas. Sai com cerca de 2 meses de atraso."),
+        ("cli", "Indicador antecedente da OCDE", cli_oecd("EUA"), teste_cli,
+         "alerta abaixo de 100 e caindo em 3 meses", "num", "Indicador composto que a OCDE monta para antecipar viradas da atividade em 6 a 9 meses. 100 = tendência de longo prazo."),
     ])
     # Brasil
     ibc = sgs_m(24364)
@@ -744,6 +757,8 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
          "alerta abaixo de 0%", "pct", "Saldo de crédito em 12 meses descontado o IPCA."),
         ("juro", "Juro real muito alto", jr, lambda x: x > 7,
          "alerta acima de 7%", "pct", "CDI de 12 meses descontado o IPCA de 12 meses. Juro real alto por muito tempo esfria crédito e investimento."),
+        ("cli", "Indicador antecedente da OCDE", cli_oecd("Brasil"), teste_cli,
+         "alerta abaixo de 100 e caindo em 3 meses", "num", "Indicador composto que a OCDE monta para antecipar viradas da atividade em 6 a 9 meses. 100 = tendência de longo prazo."),
     ])
     return {"eua": eua, "brasil": brasil}
 

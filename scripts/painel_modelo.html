@@ -86,6 +86,7 @@ table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:
 .evento>summary::-webkit-details-marker{display:none}.evento>summary::before{content:"▸";color:#006070}.evento[open]>summary::before{content:"▾"}
 .evento .ev-tit{display:block}.evento .lead{display:block;color:#465768;font-size:14.5px;font-weight:400;margin:4px 0 0;line-height:1.5}
 .evento .ler{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#276EAA}.evento[open] .ler{display:none}.evento .corpo-ev{margin:10px 0 0 22px;font-size:14.5px;line-height:1.65}.evento .corpo-ev h4{color:#00345B;margin:14px 0 4px;font-size:14.5px}
+table.cal td,table.cal th{text-align:left}table.cal tr.dia td{background:#F1F8FF;color:#00345B;font-weight:700;font-size:13px;padding-top:10px}table.cal td.num,table.cal th.num{text-align:right;white-space:nowrap}
 .subabas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.subabas button{border:1px solid #CCD7E3;background:#fff;color:#354350;border-radius:18px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .subabas button[aria-pressed="true"]{background:#00345B;color:#fff;border-color:#00345B}
 .tema .nome{font-weight:700;color:#00345B}.tema .dir{font-size:12px;color:#586D81;margin-left:8px;font-weight:600}
@@ -229,7 +230,7 @@ const conteudo = document.getElementById("conteudo");
 const SECOES_PAGINA = [
   ["brasil", ["Agenda", "Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial"]],
   ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "Câmbio e reservas", "Fluxo cambial", "Fluxo da indústria de fundos"]],
-  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Termômetro de recessão – EUA", "Índice 80/20"]],
+  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Termômetro de recessão – EUA", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
 ];
 let PARTE = null;  // página da aba Macro sendo desenhada (null = todas)
@@ -1178,6 +1179,11 @@ function visaoMacro(d, parte = null) {
       const sA = secao("Agenda – próximas divulgações", "Reuniões do Copom e do Fed e divulgações do IBGE. Fontes: Banco Central, Federal Reserve e calendário do IBGE.");
       explica(sA, "os eventos que mais mexem com juros e câmbio nas próximas semanas. As datas do Copom marcadas como estimadas seguem o calendário do ano anterior até o Banco Central publicar o novo.");
       tabela(sA, ["Data", "Evento", "País"], CAL.map((r) => [fd(r.data), r.evento, r.pais]));
+      if ((CALE.semana || []).length) {
+        sA.appendChild(el("h3", {class: "resumo-tit", text: "Divulgações do Brasil com o consenso do mercado"}));
+        sA.appendChild(el("p", {class: "sub", text: `Últimos 3 dias úteis e próximos 7 dias. ${FUSO_NOTA} Fonte: ${CALE.fonte}.`}));
+        tabelaCalendario(sA, CALE.semana);
+      }
     } }
 
   // ---------------- 1. Selic: Copom, Focus e curva DI
@@ -1716,6 +1722,27 @@ function visaoMacro(d, parte = null) {
       d, {preset: "Tudo", mensal: true, fy: (v) => L.format(".0f")(v), fTip: (v) => L.format(".0f")(v), zero: true, H: 220, aria: tit});
     st.appendChild(el("details", {}, el("summary", {text: "O que cada sinal mede"}), ...T.itens.map((it) => el("p", {class: "sub", text: `${it.nome}: ${it.explica}`}))));
   });
+
+  // ---------------- Surpresas econômicas (calendário com consenso)
+  if (CALE.indices && Object.keys(CALE.indices).length) {
+    const ss = secao("Surpresas econômicas – dados acima ou abaixo do esperado", `Para cada divulgação com consenso, conta +1 quando o resultado vem acima do esperado e −1 quando vem abaixo; o índice é a média dos últimos 30 dias, de −100 a +100. Atividade inclui PIB, produção, vendas, PMIs, confiança e emprego (desemprego entra com sinal trocado); inflação inclui CPI, PPI, PCE e salários. Fonte: ${CALE.fonte}.`);
+    explica(ss, "acima de zero, os dados estão vindo melhores (atividade) ou mais quentes (inflação) do que o mercado esperava; abaixo de zero, piores ou mais frios. A linha verde é atividade e a azul, inflação.",
+      "surpresas de atividade positivas com inflação também acima do esperado costumam empurrar os juros para cima; atividade fraca com inflação abaixo do esperado abre espaço para cortes.");
+    const IX = CALE.indices;
+    const ult = (k, g) => { const o = IX[k] && IX[k][g]; if (!o) return null; const i = o.d.map((x) => x <= d).lastIndexOf(true); return i >= 0 ? o.v[i] : null; };
+    const fr = (v) => v == null ? "sem dado" : (v > 0 ? "+" : "") + L.format(".0f")(v);
+    leitura(ss, Object.keys(IX).map((k) => `${k}: atividade ${fr(ult(k, "atividade"))}, inflação ${fr(ult(k, "inflacao"))}`).join(" · ") + ".");
+    const serie = (k, g) => IX[k] && IX[k][g] ? IX[k][g].d.map((x, i) => ({data: x, v: IX[k][g].v[i]})) : [];
+    blocoSeries(ss, EM.surpresas || (EM.surpresas = {}), Object.keys(IX).map((k) => [k, k, () => [{nome: "Atividade", cor: COR[1], rows: serie(k, "atividade")}, {nome: "Inflação", cor: COR[0], rows: serie(k, "inflacao")}]]),
+      d, {preset: "24 meses", fy: (v) => L.format("+.0f")(v), fTip: (v) => L.format("+.0f")(v), zero: true, H: 260, aria: "Índice de surpresas econômicas"});
+    const U = (CALE.ultimas || []).filter((r) => r[0].slice(0, 10) <= d).slice(0, 15);
+    if (U.length) {
+      ss.appendChild(el("h3", {class: "resumo-tit", text: "Últimas surpresas"}));
+      const tb = el("tbody");
+      U.forEach((r) => tb.appendChild(el("tr", {}, [fd(r[0].slice(0, 10)), r[1], r[2], r[3] || "–", r[4] || "–"].map((v, i) => el("td", {class: i >= 3 ? "num" : "", text: v})).concat([el("td", {class: "num"}, el("span", {class: "pill " + (r[6] === "bom" ? "verde" : r[6] === "ruim" ? "vermelho" : "neutro"), text: r[5]}))]))));
+      ss.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "cal"}, el("thead", {}, el("tr", {}, ["Data", "País", "Divulgação", "Consenso", "Resultado", "Surpresa"].map((c, i) => el("th", {class: i >= 3 ? "num" : "", text: c})))), tb)));
+    }
+  }
 
   // ---------------- Índice 80/20 (exterior)
   { const IX = MC.indice8020 || {};
@@ -2279,6 +2306,25 @@ function visaoFiscal(d) {
 }
 
 // ============================================================ navegação
+
+// ---------------- Calendário econômico com consenso (Nasdaq via OpenBB)
+const CALE = D.calendario || {};
+const FUSO_NOTA = "Horários de Brasília.";
+function tabelaCalendario(s, linhas, comSurpresa = true) {
+  const tb = el("tbody");
+  let diaAnt = "";
+  linhas.forEach((r) => {
+    const [dh, pais, ev, ant, cons, res, sur, av] = r;
+    const dia = dh.slice(0, 10), hora = dh.slice(11, 16);
+    if (dia !== diaAnt) { diaAnt = dia; tb.appendChild(el("tr", {class: "dia"}, el("td", {colspan: comSurpresa ? 7 : 6, text: `${["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][pData(dia).getUTCDay()]}, ${dia.slice(8, 10)}/${dia.slice(5, 7)}`}))); }
+    const cel = [hora === "00:00" ? "–" : hora, pais, ev, ant || "–", cons || "–", res || (dia >= HOJE_PAG ? "a divulgar" : "–")];
+    const tr = el("tr", {}, cel.map((v, i) => el("td", {class: i >= 3 ? "num" : "", text: v})));
+    if (comSurpresa) tr.appendChild(el("td", {class: "num"}, sur ? el("span", {class: "pill " + (av === "bom" ? "verde" : av === "ruim" ? "vermelho" : "neutro"), text: sur}) : "–"));
+    tb.appendChild(tr);
+  });
+  const cab = ["Hora", "País", "Divulgação", "Anterior", "Consenso", "Resultado", ...(comSurpresa ? ["Surpresa"] : [])];
+  s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "cal"}, el("thead", {}, el("tr", {}, cab.map((c, i) => el("th", {class: i >= 3 ? "num" : "", text: c})))), tb)));
+}
 // ============================================================ Cenário (página principal)
 const HOJE_PAG = (D.gerado || "").replace(/^(\d\d)\/(\d\d)\/(\d{4}).*/, "$3-$2-$1");
 const CEN = D.cenario || {};
@@ -2341,6 +2387,19 @@ function visaoCenario() {
       el("ul", {class: "lista-leituras"}, lr.map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]}`}), linkExt(r[4], r[3]))))));
   });
   conteudo.appendChild(el("div", {style: "height:18px"}));
+  if ((CALE.semana || []).length) {
+    const sc = el("section", {class: "bloco"}); conteudo.appendChild(sc);
+    sc.appendChild(el("h2", {text: "Calendário da semana"}));
+    sc.appendChild(el("p", {class: "sub", text: `Principais divulgações de EUA, Europa, China, Japão e Brasil: dos últimos 3 dias úteis aos próximos 7 dias. Consenso = mediana das previsões do mercado. ${FUSO_NOTA} Fonte: ${CALE.fonte}.`}));
+    explica(sc, "compare o resultado com o consenso. A surpresa é resultado menos consenso; verde quando é boa notícia para a economia (atividade mais forte, inflação ou desemprego menores) e vermelho quando é má.",
+      "surpresas mexem com juros, dólar e bolsa no mesmo dia; uma sequência delas muda as apostas sobre os próximos passos dos bancos centrais.");
+    const est = ESTADO.calsem || (ESTADO.calsem = {f: "Todos"});
+    const box = el("div");
+    const PAISES_CAL = ["Todos", "EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"].filter((p) => p === "Todos" || CALE.semana.some((r) => r[1] === p));
+    const pinta = () => { box.replaceChildren(); tabelaCalendario(box, CALE.semana.filter((r) => est.f === "Todos" || r[1] === est.f)); };
+    sc.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes(PAISES_CAL.map((p) => [p, p]), est.f, (v) => { est.f = v; pinta(); })));
+    sc.appendChild(box); pinta();
+  }
   // "O que isso significa para os planos" fica desligado; para mostrar, ponha "mostrar_implicacoes": true em config/cenario.json.
   const IMPL = R.mostrar_implicacoes === true ? (R.implicacoes || []) : [];
   if ((R.riscos || []).length || IMPL.length) {
