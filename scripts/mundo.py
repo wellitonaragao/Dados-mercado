@@ -14,6 +14,10 @@ Saídas em dados/macro/:
     inflacao_paises.csv     pais, mes, inflacao (% em 12 meses)
     oecd_atividade.csv      pais, mes, indicador (cli | confianca), valor
     pib_componentes_br.csv  trimestre, componente, valor (R$ milhões de 1995)
+    reservas_fmi.csv        mes, item, valor (reservas do Brasil por moeda e ouro; US$ ou onças)
+
+- FMI (IRFCL, formulário de reservas que o Banco Central envia todo mês): total das reservas, ouro (em US$
+  e em onças-troy) e composição por moeda (dólar, euro, yuan, libra, iene e moedas fora da cesta do DES).
 """
 from __future__ import annotations
 
@@ -93,9 +97,38 @@ def pib_componentes() -> None:
     print(f"  PIB por componente (IBGE): {df.trimestre.min()} a {df.trimestre.max()}")
 
 
+RES_ITENS = {"IRFCLDT1_IRFCL65_USD": "total", "IRFCLDT1_IRFCL56_USD": "ouro", "IRFCLDT1_IRFCL56V_FTO": "ouro_oncas",
+             "IRFCLDT4_IRFCL11_DIC_USD_USD": "dolar", "IRFCLDT4_IRFCL11_DIC_EUR_USD": "euro", "IRFCLDT4_IRFCL11_DIC_CNY_USD": "yuan",
+             "IRFCLDT4_IRFCL11_DIC_GBP_USD": "libra", "IRFCLDT4_IRFCL11_DIC_JPY_USD": "iene", "IRFCLDT4_IRFCL11_DIC_XXDR_USD": "outras_moedas"}
+
+
+def reservas() -> None:
+    url = ("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IRFCL/+/BRA." + "+".join(RES_ITENS)
+           + ".S1XS1311.M?c%5BTIME_PERIOD%5D=ge:2012-01")
+    r = None
+    for i in range(4):
+        try:
+            r = requests.get(url, headers={**CAB, "Accept": "application/vnd.sdmx.data+csv;version=2.0.0"}, timeout=180)
+            if r.status_code == 200 and len(r.text) > 200:
+                break
+        except requests.RequestException:
+            pass
+        time.sleep(15 * (i + 1))
+    if r is None or r.status_code != 200:
+        raise RuntimeError("FMI (IRFCL) não respondeu")
+    df = pd.read_csv(io.StringIO(r.text))
+    df = df[df.INDICATOR.isin(RES_ITENS)][["TIME_PERIOD", "INDICATOR", "OBS_VALUE"]].dropna()
+    df["mes"] = df.TIME_PERIOD.str.replace("-M", "-") + "-01"
+    df["item"] = df.INDICATOR.map(RES_ITENS)
+    df["valor"] = df.OBS_VALUE.round(0)
+    df = df[["mes", "item", "valor"]].sort_values(["item", "mes"])
+    df.to_csv(PASTA / "reservas_fmi.csv", index=False)
+    print(f"  Reservas por moeda e ouro (FMI/IRFCL): {df.mes.min()[:7]} a {df.mes.max()[:7]}")
+
+
 def atualizar() -> None:
     erros = []
-    for nome, f in (("inflação BIS", inflacao), ("OCDE", atividade), ("PIB componentes", pib_componentes)):
+    for nome, f in (("inflação BIS", inflacao), ("OCDE", atividade), ("PIB componentes", pib_componentes), ("reservas FMI", reservas)):
         try:
             f()
         except Exception as e:  # noqa: BLE001
