@@ -2303,23 +2303,26 @@ function visaoCenario() {
       el("ul", {class: "lista-leituras"}, lr.map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]}`}), linkExt(r[4], r[3]))))));
   });
   conteudo.appendChild(el("div", {style: "height:18px"}));
-  if ((R.riscos || []).length || (R.implicacoes || []).length) {
+  // "O que isso significa para os planos" fica desligado; para mostrar, ponha "mostrar_implicacoes": true em config/cenario.json.
+  const IMPL = R.mostrar_implicacoes === true ? (R.implicacoes || []) : [];
+  if ((R.riscos || []).length || IMPL.length) {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
     if ((R.riscos || []).length) { sec.appendChild(el("h2", {text: "Riscos a acompanhar"}));
       sec.appendChild(el("ul", {}, R.riscos.map((r) => el("li", {style: "margin:4px 0"}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))); }
-    if ((R.implicacoes || []).length) { sec.appendChild(el("h2", {text: "O que isso significa para os planos"}));
+    if (IMPL.length) { sec.appendChild(el("h2", {text: "O que isso significa para os planos"}));
       R.implicacoes.forEach((x) => sec.appendChild(el("div", {class: "tema"}, el("div", {class: "nome", text: x.classe}), el("div", {text: x.texto})))); }
   }
   if (LT.length) {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
-    sec.appendChild(el("h2", {text: "Tudo o que foi publicado nos últimos 30 dias"}));
-    sec.appendChild(el("p", {class: "sub", text: "Lista montada todo dia pelo robô da página: Blog do IBRE (FGV), atas e comunicados do Copom, Fed (decisões e discursos), Liberty Street Economics (Fed de Nova York), BCE e discursos de bancos centrais reunidos pelo BIS."}));
+    const dt = el("details", {}, el("summary", {style: "cursor:pointer"}, el("h2", {style: "display:inline", text: `Tudo o que foi publicado nos últimos 30 dias (${LT.length})`})));
+    sec.appendChild(dt);
+    dt.appendChild(el("p", {class: "sub", text: "Lista montada todo dia pelo robô da página: Blog do IBRE (FGV), atas e comunicados do Copom, Fed (decisões e discursos), Liberty Street Economics (Fed de Nova York), BCE e discursos de bancos centrais reunidos pelo BIS."}));
     const est = ESTADO.cen || (ESTADO.cen = {f: "Todos"});
     const box = el("div");
     const desenha = () => { box.replaceChildren(el("ul", {class: "lista-leituras"}, LT.filter((r) => est.f === "Todos" || r[2] === est.f).slice(0, 60)
       .map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]} · ${r[2]}`}), linkExt(r[4], r[3]))))); };
-    sec.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["Todos", "Todos"], ...Object.values(FOCO_LEIT).map((x) => [x, x])], est.f, (v) => { est.f = v; desenha(); })));
-    sec.appendChild(box); desenha();
+    dt.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["Todos", "Todos"], ...Object.values(FOCO_LEIT).map((x) => [x, x])], est.f, (v) => { est.f = v; desenha(); })));
+    dt.appendChild(box); desenha();
   }
 }
 
