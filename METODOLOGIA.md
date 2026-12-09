@@ -193,3 +193,9 @@ Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e
 - total das reservas (IRFCL65), ouro em US$ (IRFCL56) e em onças-troy (IRFCL56V), e composição por moeda da seção IV (dólar, euro, yuan, libra, iene e moedas fora da cesta do DES). DES e posição no FMI completam o total.
 - Toneladas = onças-troy ÷ 32.150,7466. A partir de março de 2026 o FMI passou a publicar o volume de ouro 1.000 vezes maior; o painel corrige essa mudança de escala.
 - Os percentuais podem diferir um pouco do Relatório de Gestão das Reservas Internacionais (anual), que usa o conceito caixa e considera posições em derivativos.
+
+## Página Resumo: trajetória da Selic, números do dia e faixa fixa
+
+- **Trajetória da Selic que se desenha com a rolagem** (topo do Resumo): Selic meta mensal desde 2021 (SGS 432, último valor de cada mês), Selic do Focus no fim de cada um dos próximos três anos e taxa a termo da curva prefixada da ANBIMA (ETTJ) para 1, 2 e 3 anos à frente: (1 + taxa de n anos)ⁿ ÷ (1 + taxa de n−1 anos)ⁿ⁻¹ − 1. Montada em `scripts/mundo_painel.py` (`selic_trajetoria`). As quatro etapas (choque, alívio, novo ciclo, dois caminhos) são cortadas nos pontos de virada da própria série (o pico do primeiro ciclo e o fundo seguinte), e os textos são montados com os números.
+- **Números do dia**: oito indicadores do resumo (`cenario.numeros`), com a variação em 12 meses. Quando o painel sai da tela, uma faixa fina com os mesmos números fica presa no alto.
+- **Rolagem**: um laço só de `requestAnimationFrame` com Lenis (suavização da roda do mouse). Com "reduzir movimento" ativado no sistema, não há suavização e o desenho acompanha a rolagem sem animação extra.
