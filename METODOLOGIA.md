@@ -152,3 +152,24 @@ O campo `situacao_manual` fixa a situação à mão.
 - As datas das decisões ficam em `config/fomc.json` (calendário do Federal Reserve).
 
 **Onde aparece.** Barras por reunião (verde = corte, cinza = manutenção, vermelho = alta) nas páginas Resumo, Brasil (Copom) e Exterior (Fed, com histórico).
+
+## Comparação entre países (página Exterior)
+
+Coleta em `scripts/mundo.py` (diária, dentro de `macro.py`); montagem em `scripts/mundo_painel.py`.
+
+- **Mapa da inflação no mundo**: inflação ao consumidor em 12 meses do BIS (base WS_LONG_CPI, que reúne os índices oficiais de cada país). A cor é a distância até a meta do banco central, guardada em `config/metas_inflacao.json` (revisar quando algum país mudar a meta; a Turquia fica sem meta porque as metas dela são provisórias). No modo trimestral, cada coluna é o último mês do trimestre; se o país ainda não publicou esse mês (Austrália e Índia atrasam), usa o mês anterior. A última coluna é o mês mais recente.
+- **Mapa da atividade no mundo**: indicador antecedente composto (CLI) e confiança empresarial da OCDE, ajustados em amplitude (100 = tendência ou média de longo prazo). Substituem o PMI, que é pago. A fase do ciclo segue a convenção da OCDE: CLI ≥ 100 e subindo em 3 meses = expansão; ≥ 100 e caindo = desaceleração; < 100 e caindo = contração; < 100 e subindo = recuperação.
+- **Meta de inflação e juro real**: inflação do BIS menos o centro da meta. Vermelho = acima do teto do intervalo (ou mais de 0,5 p.p. acima do centro, para quem não tem intervalo); laranja = abaixo do piso; verde = dentro. Juro real = juro básico do banco central (BIS, WS_CBPOL) menos a inflação dos últimos 12 meses do mesmo mês (juro real ex-post). Alemanha, França, Itália e Espanha usam o juro do BCE e por isso aparecem só como Zona do Euro.
+- **Dívida pública no mundo**: dívida bruta do governo geral (% do PIB) do FMI DataMapper (GGXWDG_NGDP), a mesma coleta da tabela de emergentes da página Fiscal (`fiscal.fmi_pares`). Do ano corrente em diante são estimativas e projeções do FMI.
+- **Crescimento dos EUA por componente**: contribuições para a variação trimestral anualizada do PIB real (BEA, via FRED: DPCERY2Q224SBEA, A006RY2Q224SBEA, A822RY2Q224SBEA, A019RY2Q224SBEA e A191RL1Q225SBEA). O investimento privado inclui estoques.
+- **Curva dos Treasuries**: taxas de 3 meses a 30 anos (FRED, DGS*) na última data, no último dia útil do ano anterior e um ano antes.
+
+## PIB por componente e câmbio real efetivo (página Atividade)
+
+- **PIB por componente – Brasil**: IBGE, tabela 6612 (valores encadeados a preços de 1995). Contribuição do componente = (valor no trimestre − valor no mesmo trimestre do ano anterior) ÷ PIB do mesmo trimestre do ano anterior. Exportações líquidas = contribuição das exportações menos a das importações. "Estoques e outros" é o crescimento do PIB menos a soma dos demais (variação de estoques mais a diferença do encadeamento). O crescimento do PIB calculado assim bate com a taxa oficial contra o mesmo trimestre (tabela 5932).
+- **Câmbio real efetivo**: índice do Banco Central (SGS 11752), deflacionado pelo IPCA, base jun/1994 = 100; subindo = real mais fraco. A comparação é com a média desde 2000.
+- **Correção (09/12/2026)**: o cartão e a linha "PIB – 4 trimestres" usavam por engano a variação contra o trimestre anterior (SIDRA 5932, variável 6564). Agora usam a taxa acumulada em 4 trimestres (variável 6562).
+
+## Rigidez da despesa (página Fiscal)
+
+Na seção "Qualidade do primário", a opção "Rigidez da despesa" mostra benefícios da Previdência, pessoal e encargos e despesas discricionárias como % da despesa total do governo central, em 12 meses (Resultado do Tesouro Nacional).
