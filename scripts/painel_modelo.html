@@ -86,7 +86,12 @@ table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:
 .evento>summary::-webkit-details-marker{display:none}.evento>summary::before{content:"▸";color:#006070}.evento[open]>summary::before{content:"▾"}
 .evento .ev-tit{display:block}.evento .lead{display:block;color:#465768;font-size:14.5px;font-weight:400;margin:4px 0 0;line-height:1.5}
 .evento .ler{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#276EAA}.evento[open] .ler{display:none}.evento .corpo-ev{margin:10px 0 0 22px;font-size:14.5px;line-height:1.65}.evento .corpo-ev h4{color:#00345B;margin:14px 0 4px;font-size:14.5px}
-table.cal td,table.cal th{text-align:left}table.cal tr.dia td{background:#F1F8FF;color:#00345B;font-weight:700;font-size:13px;padding-top:10px}table.cal td.num,table.cal th.num{text-align:right;white-space:nowrap}
+table.cal td,table.cal th{text-align:left}
+.barras-prob{margin:8px 0 14px}.bp-linha{display:grid;grid-template-columns:78px minmax(0,1fr) 72px;gap:10px;align-items:center;margin:6px 0}
+.bp-nome{font-size:13.5px;color:#354350;font-weight:600}.bp-esp{font-size:12.5px;color:#586D81;text-align:right;font-variant-numeric:tabular-nums}
+.bp-barra{display:flex;height:26px;border-radius:6px;overflow:hidden;background:#F0F8FF}.bp-barra span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;white-space:nowrap}
+.bp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#586D81;margin-top:8px}.bp-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.duas-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media (max-width:900px){.duas-col{grid-template-columns:1fr}}table.cal tr.dia td{background:#F1F8FF;color:#00345B;font-weight:700;font-size:13px;padding-top:10px}table.cal td.num,table.cal th.num{text-align:right;white-space:nowrap}
 .subabas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.subabas button{border:1px solid #CCD7E3;background:#fff;color:#354350;border-radius:18px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .subabas button[aria-pressed="true"]{background:#00345B;color:#fff;border-color:#00345B}
 .tema .nome{font-weight:700;color:#00345B}.tema .dir{font-size:12px;color:#586D81;margin-left:8px;font-weight:600}
@@ -230,7 +235,7 @@ const conteudo = document.getElementById("conteudo");
 const SECOES_PAGINA = [
   ["brasil", ["Agenda", "Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial"]],
   ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "Câmbio e reservas", "Fluxo cambial", "Fluxo da indústria de fundos"]],
-  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Termômetro de recessão – EUA", "Surpresas econômicas", "Índice 80/20"]],
+  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
 ];
 let PARTE = null;  // página da aba Macro sendo desenhada (null = todas)
@@ -1273,7 +1278,7 @@ function visaoMacro(d, parte = null) {
         return [nomeReun(m), ...[[(r) => r.variacao_bps <= -50], [(r) => r.variacao_bps === -25], [(r) => r.variacao_bps === 0], [(r) => r.variacao_bps === 25], [(r) => r.variacao_bps >= 50]]
           .map(([f]) => { const v = p(f); return v ? f1(v) + "%" : "–"; }), L.format("+.1f")(esp(g))];
       }));
-      const sP2 = el("div"); sP.appendChild(sP2);
+      barrasProb(sP, reunioesP.map((m) => { const g = linhasP.filter((r) => r.reuniao_mes === m); const pr = {}; g.forEach((r) => { if (r.prob > 0.05) pr[r.variacao_bps] = r.prob; }); return [dCP, m, esp(g), null, pr]; }), "Probabilidade de cada decisão");
       blocoSeries(sP, ESTADO.macro.copomProb || (ESTADO.macro.copomProb = {}), reunioesP.map((m) => [m, `Reunião de ${nomeReun(m)}`, () => {
         const porData = d3.group(CP.filter((r) => r.reuniao_mes === m), (r) => r.data);
         const rows = Array.from(porData, ([dd, g]) => ({data: dd, v: esp(g)})).sort((a, b) => a.data < b.data ? -1 : 1);
@@ -1722,6 +1727,23 @@ function visaoMacro(d, parte = null) {
       d, {preset: "Tudo", mensal: true, fy: (v) => L.format(".0f")(v), fTip: (v) => L.format(".0f")(v), zero: true, H: 220, aria: tit});
     st.appendChild(el("details", {}, el("summary", {text: "O que cada sinal mede"}), ...T.itens.map((it) => el("p", {class: "sub", text: `${it.nome}: ${it.explica}`}))));
   });
+
+  // ---------------- Fed: probabilidades nos futuros de Fed Funds
+  if ((JP.fed || []).length) {
+    const sf = secao("Fed: probabilidades de corte, manutenção ou alta", "Contratos futuros de 30 dias de Fed Funds da CBOT (via Yahoo Finance, fonte não oficial), pelo método do CME FedWatch: o preço de cada mês (100 − taxa média) mostra quanto de mudança o mercado espera em cada reunião; a variação esperada é dividida entre os dois múltiplos de 0,25 ponto mais próximos. Datas das reuniões: calendário do Federal Reserve.");
+    explica(sf, "cada barra é uma reunião do Fed. Verde = corte, cinza = manutenção, vermelho = alta; o número à direita é a variação esperada naquela reunião, em pontos-base (25 = 0,25 ponto). O gráfico de linhas mostra como a aposta para a próxima reunião mudou com o tempo.",
+      "juros mais altos nos EUA fortalecem o dólar, encarecem o hedge e pressionam os juros longos no Brasil; cortes fazem o contrário.");
+    const datasF = Array.from(new Set(JP.fed.map((r) => r[0]))).sort(), dF = datasF.filter((x) => x <= d).pop();
+    const atual = JP.fed.filter((r) => r[0] === dF);
+    if (atual.length) leitura(sf, frasePrincipal(atual[0], "Próxima reunião") + ` Até ${nomeReuniao(atual[atual.length - 1][1])}, o mercado precifica ${L.format("+.0f")(atual[atual.length - 1][3])} bps no acumulado.`);
+    barrasProb(sf, atual, `Por reunião – preços de ${fd(dF)}`);
+    const prox = (dd) => JP.fed.filter((r) => r[0] === dd)[0];
+    const hist = datasF.map((dd) => ({dd, l: prox(dd)})).filter((o) => o.l);
+    blocoSeries(sf, EM.fedProb || (EM.fedProb = {}), [
+      ["esp", "Variação esperada na próxima reunião", () => [{nome: "Variação esperada (bps)", cor: COR[0], rows: hist.map((o) => ({data: o.dd, v: o.l[2]}))}]],
+      ["acum", "Acumulado nas próximas reuniões", () => [{nome: "Até 6 reuniões à frente (bps)", cor: COR[1], rows: datasF.map((dd) => { const g = JP.fed.filter((r) => r[0] === dd); return {data: dd, v: g.length ? g[g.length - 1][3] : null}; })}]],
+    ], d, {preset: "12 meses", fy: (v) => L.format("+.0f")(v), fTip: (v) => L.format("+.1f")(v) + " bps", zero: true, H: 240, aria: "Probabilidades do Fed ao longo do tempo"});
+  }
 
   // ---------------- Surpresas econômicas (calendário com consenso)
   if (CALE.indices && Object.keys(CALE.indices).length) {
@@ -2307,6 +2329,34 @@ function visaoFiscal(d) {
 
 // ============================================================ navegação
 
+
+// ---------------- Probabilidades de decisão de juros: barras empilhadas por reunião
+const JP = D.juros_prob || {};
+const COR_DEC = (bps) => bps <= -75 ? "#0D4E2C" : bps === -50 ? "#137E4B" : bps === -25 ? "#69B186" : bps === 0 ? "#AEBDCB" : bps === 25 ? "#E27E76" : bps === 50 ? "#B43938" : "#702321";
+const NOME_DEC = (bps) => bps === 0 ? "manutenção" : (bps > 0 ? "alta" : "corte") + " de " + (Math.abs(bps) / 100).toFixed(2).replace(".", ",");
+function nomeReuniao(x) { return x.length > 7 ? `${x.slice(8, 10)}/${x.slice(5, 7)}/${x.slice(2, 4)}` : `${MES[+x.slice(5, 7) - 1]}/${x.slice(2, 4)}`; }
+function barrasProb(s, linhas, titulo) {
+  // linhas: [data, reunião, variação esperada (bps), acumulado (bps), {bps: prob}]
+  if (!linhas.length) return;
+  if (titulo) s.appendChild(el("h3", {class: "resumo-tit", text: titulo}));
+  const box = el("div", {class: "barras-prob"}); s.appendChild(box);
+  const todos = Array.from(new Set(linhas.flatMap((l) => Object.keys(l[4]).map(Number)))).sort((a, b) => a - b);
+  linhas.forEach((l) => {
+    const pr = Object.entries(l[4]).map(([b, p]) => [+b, +p]).filter(([, p]) => p > 0).sort((a, b) => a[0] - b[0]);
+    const tot = d3.sum(pr, (x) => x[1]) || 100;
+    const barra = el("div", {class: "bp-barra", role: "img", "aria-label": `${nomeReuniao(l[1])}: ` + pr.map(([b, p]) => `${NOME_DEC(b)} ${f1(p)}%`).join(", ")});
+    pr.forEach(([b, p]) => { const w = p / tot * 100; barra.appendChild(el("span", {style: `width:${w}%;background:${COR_DEC(b)};color:${b === 0 ? "#242F3A" : "#fff"}`, title: `${NOME_DEC(b)}: ${f1(p)}%`, text: w >= 12 ? `${f1(p).replace(/,0$/, "")}%` : ""})); });
+    const esp = l[2] == null ? "" : `${L.format("+.0f")(l[2])} bps`;
+    box.appendChild(el("div", {class: "bp-linha"}, el("span", {class: "bp-nome", text: nomeReuniao(l[1])}), barra, el("span", {class: "bp-esp", text: esp})));
+  });
+  box.appendChild(el("div", {class: "bp-leg"}, todos.map((b) => el("span", {}, el("i", {style: `background:${COR_DEC(b)}`}), NOME_DEC(b))), el("span", {class: "sub", text: "· à direita: variação esperada"})));
+}
+function frasePrincipal(l, quem) {
+  if (!l) return "";
+  const pr = Object.entries(l[4]).map(([b, p]) => [+b, +p]).sort((a, b) => b[1] - a[1]);
+  const [b, p] = pr[0];
+  return `${quem} em ${nomeReuniao(l[1])}: ${f1(p)}% de chance de ${NOME_DEC(b)}${pr[1] ? ` e ${f1(pr[1][1])}% de ${NOME_DEC(pr[1][0])}` : ""}.`;
+}
 // ---------------- Calendário econômico com consenso (Nasdaq via OpenBB)
 const CALE = D.calendario || {};
 const FUSO_NOTA = "Horários de Brasília.";
@@ -2358,6 +2408,17 @@ function visaoCenario() {
     m.appendChild(el("h2", {text: R.atualizado_em ? `O que mudou – ${fd(R.atualizado_em)}` : "O que mudou"}));
     m.appendChild(el("ul", {style: "margin:6px 0 0 18px;padding:0;line-height:1.6;font-size:14.5px"}, R.mudancas.map((x) => el("li", {text: x}))));
     m.appendChild(el("p", {class: "sub", style: "margin-top:8px", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})); }
+  if ((JP.fed || []).length || (JP.copom || []).length) {
+    const sj = el("section", {class: "bloco"}); conteudo.appendChild(sj);
+    sj.appendChild(el("h2", {text: "Próximas decisões de juros: o que o mercado aposta"}));
+    sj.appendChild(el("p", {class: "sub", text: "Copom: opções digitais de Copom da B3. Fed: contratos futuros de Fed Funds (CBOT, via Yahoo), pelo método do CME FedWatch. Cores: verde = corte, cinza = manutenção, vermelho = alta."}));
+    const fr = [frasePrincipal((JP.copom || [])[0], "Copom"), frasePrincipal((JP.fed || [])[0], "Fed")].filter(Boolean).join(" ");
+    if (fr) leitura(sj, fr);
+    const cols = el("div", {class: "duas-col"}); sj.appendChild(cols);
+    const a = el("div"), b = el("div"); cols.appendChild(a); cols.appendChild(b);
+    barrasProb(a, (JP.copom || []).slice(0, 4), "Copom (Selic)");
+    barrasProb(b, (JP.fed || []).slice(0, 5), "Fed (Fed Funds)");
+  }
   desenharEventos(R);
   conteudo.appendChild(el("div", {class: "leg-setas"}, "A seta diz para onde o tema está indo; a cor diz se isso é bom ou ruim para a economia e os mercados:",
     ...[["bom", "verde = bom"], ["ruim", "vermelho = ruim"], ["atencao", "laranja = atenção"], ["", "cinza = neutro"]].map(([c, t]) => el("span", {class: "tema", style: "display:inline-flex;border:0;padding:0;gap:6px;align-items:center"}, el("span", {class: "ic " + c, style: "width:22px;height:22px"}, el("i", {"data-lucide": "trending-up"})), t))));

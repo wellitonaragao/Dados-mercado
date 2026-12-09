@@ -127,13 +127,46 @@ def cli() -> None:
     print(f"  OCDE CLI: {out.pais.nunique()} países, até {out.mes.max()}")
 
 
+ARQ_FF = RAIZ / "dados" / "macro" / "fed_funds_futuros.csv"
+CODIGO_MES = "FGHJKMNQUVXZ"
+
+
+def fed_futuros(periodo: str = "1mo") -> None:
+    """Futuros de 30 dias de Fed Funds (CBOT) no Yahoo, do mês corrente a 14 meses à frente: preço = 100 − taxa média do mês."""
+    import yfinance as yf
+    hoje = datetime.now(BR).date()
+    linhas = []
+    for k in range(-2, 15):
+        m = (hoje.replace(day=1) + pd.DateOffset(months=k)).date()
+        tk = f"ZQ{CODIGO_MES[m.month - 1]}{m.year % 100:02d}.CBT"
+        try:
+            h = yf.Ticker(tk).history(period=periodo, auto_adjust=False)
+        except Exception as e:  # noqa: BLE001
+            print(f"  Fed Funds {tk}: {str(e)[:60]}")
+            continue
+        for dt_, r in h.iterrows():
+            if pd.notna(r.Close) and r.Close > 80:
+                linhas.append((dt_.strftime("%Y-%m-%d"), m.strftime("%Y-%m"), round(float(r.Close), 4)))
+    if not linhas:
+        raise RuntimeError("o Yahoo não devolveu nenhum futuro de Fed Funds")
+    novo = pd.DataFrame(linhas, columns=["data", "mes", "preco"])
+    if ARQ_FF.exists():
+        novo = pd.concat([pd.read_csv(ARQ_FF, dtype={"data": str, "mes": str}), novo])
+    novo = novo.drop_duplicates(["data", "mes"], keep="last").sort_values(["data", "mes"])
+    novo.to_csv(ARQ_FF, index=False)
+    print(f"  Futuros de Fed Funds: {len(linhas)} preços lidos, {len(novo)} guardados")
+
+
 def atualizar() -> None:
     calendario()
     cli()
+    fed_futuros()
 
 
 if __name__ == "__main__":
-    if "--desde" in sys.argv:
+    if "--fed" in sys.argv:
+        fed_futuros("2y")
+    elif "--desde" in sys.argv:
         calendario(date.fromisoformat(sys.argv[sys.argv.index("--desde") + 1]))
         cli()
     else:

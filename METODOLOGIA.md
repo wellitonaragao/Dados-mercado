@@ -137,3 +137,18 @@ O campo `situacao_manual` fixa a situação à mão.
 - **O que é:** o CLI (composite leading indicator) da OCDE, mensal, lido pela OpenBB e guardado em `dados/macro/oecd_cli.csv`.
 - **Países:** EUA, Brasil, China, Alemanha, Japão e G20.
 - **Uso nos termômetros de recessão** de EUA e Brasil: o sinal acende quando o CLI está abaixo de 100 e menor que três meses antes.
+
+## Probabilidades das decisões de juros
+
+**Copom.** Vem das opções digitais de Copom da B3. Cada opção paga se a Selic mudar exatamente aquele valor na reunião, então o preço dela é lido como a probabilidade daquela decisão. Usamos o último preço negociado nos últimos 10 pregões e ajustamos as opções de cada reunião para somarem 100%.
+
+**Fed.** Usa o mesmo método do CME FedWatch, aplicado aos futuros de 30 dias de Fed Funds da CBOT (Yahoo Finance, fonte não oficial), guardados em `dados/macro/fed_funds_futuros.csv`.
+- O preço de cada contrato é 100 menos a taxa média do mês.
+- Num mês com decisão no dia k, de N dias: média do mês = (k × taxa antes + (N − k) × taxa depois) / N.
+  - A taxa antes vem do mês anterior sem reunião (ou da reunião anterior).
+  - Quando o mês seguinte não tem reunião, a taxa depois vem direto dele.
+- A variação esperada em cada reunião é dividida entre os dois múltiplos de 0,25 ponto mais próximos. Exemplo: +10 pontos = 40% de chance de alta de 0,25 e 60% de manutenção.
+- O ponto de partida é a taxa efetiva do Fed Funds (DFF, do FRED).
+- As datas das decisões ficam em `config/fomc.json` (calendário do Federal Reserve).
+
+**Onde aparece.** Barras por reunião (verde = corte, cinza = manutenção, vermelho = alta) nas páginas Resumo, Brasil (Copom) e Exterior (Fed, com histórico).

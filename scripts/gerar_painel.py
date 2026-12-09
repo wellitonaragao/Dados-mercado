@@ -131,6 +131,19 @@ def macro_seguro() -> dict:
         return {}
 
 
+def juros_prob_seguro(macro: dict) -> dict:
+    """Probabilidades das próximas decisões do Fed (futuros de Fed Funds) e do Copom (opções da B3)."""
+    try:
+        import pandas as pd
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import juros_prob
+        e = pd.read_csv(DADOS / "macro" / "externo_fred.csv", dtype={"data": str})
+        return juros_prob.montar(macro, e)
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"probabilidades de juros: {e}")
+        return {}
+
+
 def calendario_seguro() -> dict:
     """Calendário econômico com consenso e índices de surpresa (scripts/calendario_painel.py)."""
     try:
@@ -180,13 +193,17 @@ def main(n: int) -> None:
     fis = fiscal_seguro(macro)
     i8020 = indice8020(macro)
     cal = calendario_seguro()
+    jp = juros_prob_seguro(macro)
+    ult = lambda linhas: [l for l in linhas if linhas and l[0] == linhas[-1][0]]  # noqa: E731
     paginas = {
-        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")}},                       # página principal: resumo do cenário
+        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")},
+                  "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))}},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": tira("global", *so_brasil)},
-        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")}},
+        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")},
+                     "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
     }
     SAIDA.parent.mkdir(exist_ok=True)
