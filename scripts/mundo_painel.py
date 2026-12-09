@@ -89,11 +89,29 @@ def divida() -> dict:
                 "d": g.ano.tolist(), "v": [_r(v, 1) for v in g.valor]} for p, g in t.groupby("pais")}
 
 
+def reservas() -> list:
+    """Reservas do Brasil por moeda e ouro (FMI/IRFCL), em US$ bilhões; ouro também em toneladas."""
+    c = PASTA / "reservas_fmi.csv"
+    if not c.exists():
+        return []
+    p = pd.read_csv(c).pivot(index="mes", columns="item", values="valor").sort_index()
+    cols = ["total", "dolar", "euro", "yuan", "libra", "iene", "outras_moedas", "ouro"]
+    p = p.dropna(subset=["total"])
+    out = []
+    for m, r in p.iterrows():
+        oz = r.get("ouro_oncas")
+        if pd.notna(oz) and oz > 1e8:  # a partir de mar/2026 o FMI passou a publicar o volume 1.000 vezes maior; volta para onças-troy
+            oz = oz / 1000
+        t_ouro = oz / 32150.7466 if pd.notna(oz) else None
+        out.append([m, *[_r(r.get(k) / 1e9 if pd.notna(r.get(k)) else None, 2) for k in cols], _r(t_ouro, 1)])
+    return out
+
+
 def montar() -> dict:
     e = _fred()
     metas = json.loads((RAIZ / "config" / "metas_inflacao.json").read_text(encoding="utf-8"))
     return {"inflacao": inflacao(), "metas": metas["paises"], "metas_data": metas.get("atualizado_em"),
-            "atividade": atividade(), "pib_br": pib_brasil(), "pib_us": pib_eua(e), "treasuries": treasuries(e), "divida": divida()}
+            "atividade": atividade(), "pib_br": pib_brasil(), "pib_us": pib_eua(e), "treasuries": treasuries(e), "divida": divida(), "reservas": reservas()}
 
 
 if __name__ == "__main__":

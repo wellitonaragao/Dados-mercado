@@ -228,9 +228,9 @@ def main(n: int) -> None:
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
-        "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", [])}}},
+        "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},
         "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020,
-                                "mundo": {k: v for k, v in mundo.items() if k != "pib_br"}}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")},
+                                "mundo": {k: v for k, v in mundo.items() if k not in ("pib_br", "reservas")}}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")},
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
     }

@@ -185,3 +185,11 @@ Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de
 ## Divisão no mapa da inflação
 
 No "Mapa da inflação no mundo", uma linha separa os países avançados (em cima) dos emergentes (embaixo), com o nome do grupo na vertical, à esquerda. No celular, os nomes dos países ficam fixos ao rolar a tabela para o lado.
+
+## Reservas: ouro, euro e composição por moeda (página Atividade)
+
+Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e "Ouro (toneladas)" e a tabela de composição usam o formulário de reservas que o Banco Central envia todo mês ao FMI (IRFCL), baixado pela API do FMI em `scripts/mundo.py` (`dados/macro/reservas_fmi.csv`):
+
+- total das reservas (IRFCL65), ouro em US$ (IRFCL56) e em onças-troy (IRFCL56V), e composição por moeda da seção IV (dólar, euro, yuan, libra, iene e moedas fora da cesta do DES). DES e posição no FMI completam o total.
+- Toneladas = onças-troy ÷ 32.150,7466. A partir de março de 2026 o FMI passou a publicar o volume de ouro 1.000 vezes maior; o painel corrige essa mudança de escala.
+- Os percentuais podem diferir um pouco do Relatório de Gestão das Reservas Internacionais (anual), que usa o conceito caixa e considera posições em derivativos.
