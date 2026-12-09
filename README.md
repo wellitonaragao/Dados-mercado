@@ -45,7 +45,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 
 | Arquivo | Página | Conteúdo |
 |---|---|---|
-| `index.html` | Cenário (página principal) | Resumo escrito do cenário em quatro blocos (Brasil, EUA, China e resto do mundo: juros, inflação, política monetária, fiscal e dólar), números-chave, riscos, implicações para os planos e lista de publicações dos últimos 30 dias |
+| `index.html` | Cenário (página principal) | Resumo escrito do cenário em quatro blocos (Brasil, EUA, China e resto do mundo: juros, inflação, política monetária, fiscal e dólar), números-chave, riscos e lista de publicações dos últimos 30 dias (recolhida). O bloco de implicações para os planos fica desligado (liga com `"mostrar_implicacoes": true` em `config/cenario.json`) |
 | `posicionamento.html` | Posicionamento | Teses do comitê com indicadores e limites (verde, amarelo, vermelho); teses em `config/posicionamento.json` |
 | `juros.html` | Juros e títulos | DI1, juro real (NTN-B e DAP), curva de juros ANBIMA (ETTJ), curvas de crédito, índices ANBIMA (IMA e IDA) |
 | `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor, meta atuarial × benchmarks |
