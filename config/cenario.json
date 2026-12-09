@@ -1,8 +1,9 @@
 {
-  "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis, a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Pode ser editado à mão; a próxima atualização reescreve o arquivo inteiro.",
+  "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O bloco 'implicacoes' só aparece com \"mostrar_implicacoes\": true.",
   "atualizado_em": "2026-12-09",
-  "resumo_geral": "Hoje é Superquarta: Copom e Fed anunciam juros no fim do dia. O mercado espera Selic parada em 13,75% e alta de 0,25 ponto nos EUA. O petróleo cedeu na última semana, com o Brent futuro perto de US$ 91, mas segue bem acima de um ano atrás por causa dos conflitos no Oriente Médio. Na Europa a inflação recuou em novembro. No Brasil, as expectativas de inflação seguem acima da meta, o dólar subiu e a dívida bruta continua em alta. A China cresce pelas exportações, com consumo e investimento fracos.",
+  "resumo_geral": "Hoje é Superquarta: Copom e Fed anunciam juros no fim do dia. O mercado espera a Selic parada em 13,75% e alta de 0,25 ponto nos EUA, onde a inflação segue em 3,8% mesmo com o emprego formal caindo em novembro. O pano de fundo global continua sendo a guerra entre EUA, Israel e Irã, que já dura nove meses e mantém o Estreito de Ormuz quase fechado: o Brent recuou para perto de US$ 90, mas ainda está cerca de 50% acima de um ano atrás, e novos ataques a petroleiros nesta semana mostram que o risco de alta não acabou. Na Europa, a inflação recuou de 4,0% para 3,7% em novembro, mas o BCE segue em alerta. No Brasil, o mercado recebeu mal a segunda etapa do ajuste fiscal: o corte de emendas foi reduzido no Congresso, dólar e juros futuros subiram, e economistas como Mansueto Almeida e Fabio Kanczuk avaliam que o pacote não basta para fazer a dívida cair tão cedo. A China cresce pelas exportações de tecnologia, com consumo e investimento fracos e sinais de inflação voltando a cair.",
   "mudancas": [
+    "O governo apresentou em 7/12 a segunda etapa do ajuste fiscal; o Congresso reduziu o corte de emendas e o mercado reagiu com alta do dólar e dos juros futuros.",
     "O Brent futuro caiu para cerca de US$ 91 em 4/12, com a previsão de sobra de oferta em 2027; ataques no Estreito de Ormuz mantêm o risco de alta.",
     "Nos EUA, o emprego formal caiu em 6 mil vagas em novembro, mas o mercado ainda espera alta de 0,25 ponto do Fed hoje.",
     "A inflação da Zona do Euro recuou de 4,0% para 3,7% em novembro, com o núcleo em 2,4%.",
@@ -17,7 +18,7 @@
         {
           "tema": "Política monetária",
           "direcao": "estavel",
-          "texto": "O Copom anuncia hoje (9/12) a última decisão do ano. Depois de manter a Selic em 13,75% em novembro, citando expectativas mais altas e incerteza maior, a aposta quase unânime é de nova manutenção. O Focus de 04/12 projeta Selic de 13% no fim de 2027. O IPCA de novembro sai em 11/12.",
+          "texto": "O Copom anuncia hoje (9/12) a última decisão do ano. Depois de manter a Selic em 13,75% em novembro, citando expectativas mais altas e incerteza maior, a aposta quase unânime é de nova manutenção. O Focus de 04/12 projeta Selic de 13% no fim de 2027. O IPCA de novembro sai em 11/12. Para o colunista Fábio Alves (Estadão), a indefinição da política fiscal deixa o Copom na retranca sobre os juros.",
           "fontes": [
             {
               "nome": "Ata do Copom (282ª reunião)",
@@ -26,13 +27,18 @@
             {
               "nome": "Rio Times – Superquarta",
               "link": "https://www.riotimesonline.com/fed-brazil-copom-rate-decision-december-9-2026/"
+            },
+            {
+              "nome": "Estadão – Fábio Alves",
+              "link": "https://www.estadao.com.br/economia/fabio-alves/indefinicao-da-politica-fiscal-do-governo-lula-4-poe-o-copom-na-retranca-sobre-a-taxa-de-juro/"
             }
-          ]
+          ],
+          "avaliacao": "atencao"
         },
         {
           "tema": "Inflação",
           "direcao": "alta",
-          "texto": "O IPCA de 12 meses está em 4,63% (outubro), mas o Focus projeta 5,2% para 2026 e 5,3% para 2027. O IPCA-15 de novembro veio abaixo do esperado (0,22%), com alívio em serviços; alimentos subiram por clima e o dólar é risco para os próximos meses. A FGV IBRE mostra piora das expectativas de 2028 a 2030 depois da eleição: a mediana de longo prazo foi de 3,7% para 3,9%.",
+          "texto": "O IPCA de 12 meses está em 4,63% (outubro), mas o Focus projeta 5,2% para 2026 e 5,3% para 2027. O IPCA-15 de novembro veio abaixo do esperado (0,22%), com alívio em serviços; alimentos subiram por clima e o dólar é risco para os próximos meses. A FGV IBRE mostra piora das expectativas de 2028 a 2030 depois da eleição: a mediana de longo prazo foi de 3,7% para 3,9%. O Valor destaca que os planos de saúde ganham peso crescente na inflação.",
           "fontes": [
             {
               "nome": "FGV IBRE – IPCA-15 (André Braz)",
@@ -41,8 +47,13 @@
             {
               "nome": "FGV IBRE – Desancoragem (Silvia Matos)",
               "link": "https://blogdoibre.fgv.br/posts/desancoragem-das-expectativas-de-inflacao-mais-um-capitulo"
+            },
+            {
+              "nome": "Valor – planos de saúde na inflação",
+              "link": "https://valor.globo.com/empresas/noticia/2026/12/09/plano-de-saude-tem-peso-crescente-na-inflacao.ghtml"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Juros",
@@ -57,26 +68,40 @@
               "nome": "FGV IBRE – Lula 3 em quatro tempos",
               "link": "https://blogdoibre.fgv.br/posts/governo-lula-3-desequilibrio-macroeconomico-em-quatro-tempos"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Fiscal",
           "direcao": "alta",
-          "texto": "A dívida bruta chegou a 83,7% do PIB em outubro, 5,4 p.p. acima de um ano antes, e o Focus projeta 88% em 2027 e perto de 97% em 2030. A FGV IBRE atribui a alta mais aos déficits primários recorrentes do que aos juros, e lembra que a LDO 2027 pede ajuste de 1 p.p. do PIB em 2027; uma das propostas é destinar ao primário a receita extra do petróleo.",
+          "texto": "A dívida bruta chegou a 83,7% do PIB em outubro, 5,4 p.p. acima de um ano antes, e o Focus projeta 88% em 2027 e perto de 97% em 2030. Na segunda-feira (7/12) o governo apresentou a segunda etapa do ajuste: corte de 30% nas emendas parlamentares e nos fundos partidário e eleitoral, gatilho que limita o crescimento real da despesa a 1,8% ao ano, CSLL dos bancos de 20% para 25%, IR mínimo de 10% para produtores rurais de alta renda e Cide sobre big techs, com economia estimada de R$ 78,4 bilhões e receita extra de R$ 22 bilhões em 2027. No Congresso, o corte de emendas caiu de R$ 17 bilhões para R$ 11 bilhões, e dólar e juros futuros subiram com a decepção. Mansueto Almeida diz que o ajuste decepciona e pode ter de voltar em 2027; Fabio Kanczuk calcula que, com despesa crescendo 1,8% real, a dívida só começa a cair em 2042. A FGV IBRE atribui a alta da dívida mais aos déficits primários recorrentes do que aos juros. Para a Moody's, a melhora da nota depende de ajuste forte e crescimento robusto.",
           "fontes": [
+            {
+              "nome": "Congresso em Foco – o novo pacote",
+              "link": "https://www.congressoemfoco.com.br/noticia/132252/ajuste-fiscal-entenda-a-nova-proposta-apresentada-pelo-governo"
+            },
+            {
+              "nome": "Valor – dólar e juros sobem com o pacote",
+              "link": "https://valor.globo.com/impresso/noticia/2026/12/09/dolar-e-juros-futuros-sobem-com-decepcao-com-pacote-corte-de-emendas-cai-de-r-17-bi-para-r-11-bi.ghtml"
+            },
+            {
+              "nome": "Valor – Mansueto",
+              "link": "https://valor.globo.com/brasil/noticia/2026/12/09/ajuste-fiscal-decepciona-e-pode-voltar-em-2027-diz-mansueto.ghtml"
+            },
+            {
+              "nome": "Valor – Kanczuk",
+              "link": "https://valor.globo.com/financas/intraday/post/2026/12/kanczuk-com-crescimento-real-de-18percent-das-despesas-divida-comeca-a-cair-so-em-2042.ghtml"
+            },
+            {
+              "nome": "Estadão – entrevista Moody's",
+              "link": "https://www.estadao.com.br/economia/entrevista-willian-foster-vice-presidente-moodys-ajuste-crescimento/"
+            },
             {
               "nome": "FGV IBRE – Dívida líquida",
               "link": "https://blogdoibre.fgv.br/posts/evolucao-da-divida-liquida-do-setor-publico-deficit-primario-ou-taxa-de-juros"
-            },
-            {
-              "nome": "FGV IBRE – DRU do petróleo",
-              "link": "https://blogdoibre.fgv.br/posts/uma-dru-do-petroleo-para-ajudar-no-ajuste-fiscal"
-            },
-            {
-              "nome": "Página Fiscal deste site",
-              "link": "fiscal.html"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Dólar",
@@ -87,7 +112,8 @@
               "nome": "Ata do Copom (282ª reunião)",
               "link": "https://www.bcb.gov.br/publicacoes/atascopom/04112026"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Atividade",
@@ -101,8 +127,13 @@
             {
               "nome": "Página Atividade deste site",
               "link": "atividade.html#atividade"
+            },
+            {
+              "nome": "Ipea – PIB do 3º trimestre",
+              "link": "https://www.ipea.gov.br/cartadeconjuntura/index.php/2026/12/desempenho-do-pib-terceiro-trimestre-de-2026/"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         }
       ]
     },
@@ -124,7 +155,8 @@
               "nome": "Rio Times – Superquarta",
               "link": "https://www.riotimesonline.com/fed-brazil-copom-rate-decision-december-9-2026/"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Inflação",
@@ -139,7 +171,8 @@
               "nome": "Rio Times – Superquarta",
               "link": "https://www.riotimesonline.com/fed-brazil-copom-rate-decision-december-9-2026/"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Juros",
@@ -150,7 +183,8 @@
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Atividade e emprego",
@@ -165,7 +199,8 @@
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Dólar",
@@ -176,7 +211,8 @@
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         }
       ]
     },
@@ -194,12 +230,13 @@
               "nome": "China Briefing (dados do NBS)",
               "link": "https://www.china-briefing.com/news/how-did-chinas-economy-perform-in-october-2026/"
             }
-          ]
+          ],
+          "avaliacao": "atencao"
         },
         {
           "tema": "Inflação",
           "direcao": "alta",
-          "texto": "O CPI subiu 0,7% em 12 meses e o PPI, 5,7%, o maior ritmo desde 2022. Para novembro, a Standard Chartered espera alívio com alimentos e energia mais baratos.",
+          "texto": "O CPI subiu 0,7% em 12 meses e o PPI, 5,7%, o maior ritmo desde 2022. Para novembro, a Standard Chartered espera alívio com alimentos e energia mais baratos. Segundo o Valor, os dados de novembro mostram pressões de queda de preços voltando, com demanda interna fraca.",
           "fontes": [
             {
               "nome": "China Briefing (dados do NBS)",
@@ -208,8 +245,13 @@
             {
               "nome": "Standard Chartered via Mitrade",
               "link": "https://www.mitrade.com/insights/news/live-news/article-6-2291474-20261203"
+            },
+            {
+              "nome": "Valor – China",
+              "link": "https://valor.globo.com/mundo/noticia/2026/12/09/presses-desinflacionrias-ressurgem-na-china-com-demanda-fraca.ghtml"
             }
-          ]
+          ],
+          "avaliacao": "neutro"
         },
         {
           "tema": "Política monetária e yuan",
@@ -220,7 +262,8 @@
               "nome": "ITA Pequim – boletim de novembro",
               "link": "https://www.ice.it/it/sites/default/files/inline-files/MACROECONOMICS%20%26%20BANKING%20AND%20FINANCE_29.pdf"
             }
-          ]
+          ],
+          "avaliacao": "neutro"
         },
         {
           "tema": "Para o Brasil",
@@ -231,7 +274,8 @@
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         }
       ]
     },
@@ -249,7 +293,8 @@
               "nome": "BCE – Lagarde no Parlamento Europeu",
               "link": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261130~d2ee564cfe.en.html"
             }
-          ]
+          ],
+          "avaliacao": "ruim"
         },
         {
           "tema": "Inflação",
@@ -264,7 +309,8 @@
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
             }
-          ]
+          ],
+          "avaliacao": "bom"
         },
         {
           "tema": "Petróleo",
@@ -279,7 +325,8 @@
               "nome": "Ata do Copom (282ª reunião)",
               "link": "https://www.bcb.gov.br/publicacoes/atascopom/04112026"
             }
-          ]
+          ],
+          "avaliacao": "atencao"
         },
         {
           "tema": "Mercados",
@@ -290,7 +337,8 @@
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
             }
-          ]
+          ],
+          "avaliacao": "neutro"
         }
       ]
     }
@@ -329,6 +377,126 @@
     {
       "classe": "Exterior",
       "texto": "Juros subindo nos EUA e na Europa pesam sobre a renda fixa global; o hedge cambial está caro (cupom cambial cerca de 2 p.p. acima do SOFR). As ações globais seguem positivas no ano em dólar."
+    }
+  ],
+  "eventos": [
+    {
+      "titulo": "Guerra entre EUA, Israel e Irã e o bloqueio do Estreito de Ormuz",
+      "atualizado_em": "2026-12-09",
+      "resumo": "Há nove meses EUA e Israel estão em guerra com o Irã, que em resposta fechou quase todo o tráfego pelo Estreito de Ormuz, por onde passa cerca de um quinto do petróleo do mundo. É o principal choque de inflação global de 2026.",
+      "secoes": [
+        {
+          "titulo": "Como começou",
+          "texto": [
+            "Em janeiro de 2026, forças de segurança do Irã reprimiram com violência protestos contra o governo, em meio a negociações nucleares com os EUA. Em janeiro e fevereiro, os EUA fizeram a maior concentração militar na região desde a invasão do Iraque em 2003.",
+            "Em 28 de fevereiro, EUA e Israel lançaram ataques coordenados contra o Irã (Operação Epic Fury). Os primeiros bombardeios mataram o líder supremo Ali Khamenei e outros dirigentes. Em 8 de março, seu filho Mojtaba Khamenei foi escolhido novo líder supremo; Masoud Pezeshkian segue presidente."
+          ]
+        },
+        {
+          "titulo": "O que cada lado busca",
+          "texto": [
+            "EUA: citaram mudança de regime, impedir uma arma nuclear iraniana, responder à repressão dos protestos e interesses ligados ao petróleo e gás do Irã. Israel: tratou o ataque como preventivo, para eliminar ameaças ao país. Críticos dizem que a guerra violou o direito internacional.",
+            "Irã: usar o controle de Ormuz como arma. Desde março tenta obrigar os navios a passarem por rotas aprovadas em suas águas e chegou a cobrar taxas de passagem; ataca petroleiros que não cumprem as regras. Aliados do Irã também entraram: o Hezbollah voltou a atacar Israel em março (Israel ocupou o sul do Líbano) e os Houthis, do Iêmen, entraram na guerra no fim de março, ameaçando também o Mar Vermelho."
+          ]
+        },
+        {
+          "titulo": "Linha do tempo",
+          "texto": [
+            "Março: Ormuz praticamente fechado; o Brent chegou a cerca de US$ 118 no fim do mês, e um ataque reduziu em 17% a capacidade de gás natural liquefeito do Catar, com reparo de 3 a 5 anos.",
+            "Abril: cessar-fogo de duas semanas mediado pelo Paquistão (8/4); depois do fracasso das conversas em Islamabad, os EUA impuseram bloqueio naval aos portos iranianos (13/4).",
+            "Junho: Trump e Pezeshkian assinaram o Memorando de Islamabad (17/6) para encerrar a guerra, e o bloqueio foi suspenso. O Brent caiu para perto de US$ 70 no início de julho.",
+            "Julho: o acordo desabou em 8/7, depois de o Irã atacar navios comerciais em Ormuz; o Brent voltou a passar de US$ 100 e chegou perto de US$ 109 em setembro.",
+            "Dezembro: o Irã diz que vários petroleiros bateram em minas no estreito entre 2 e 7/12. O comandante do Comando Central dos EUA pediu que a Casa Branca defina o que seria vitória; o Irã encurtou de sete para dois dias o prazo da própria proposta para reabrir Ormuz, condicionada a exigências aos EUA, e o Tesouro americano tirou 63 nomes da lista de sanções. O Brent fechou perto de US$ 90 em 7/12."
+          ]
+        },
+        {
+          "titulo": "Por onde chega à economia e aos mercados",
+          "texto": [
+            "Petróleo e gás: a AIE classificou o fechamento de Ormuz como a maior interrupção de oferta da história do mercado. Na Ásia, o gás liquefeito subiu mais de 140%. Países importadores de energia sofreram mais; Japão e EUA usaram reservas estratégicas.",
+            "Inflação e juros: estimativas apontam que petróleo a US$ 100 soma perto de 0,8 ponto à inflação global. Por isso o Fed e o BCE falam em subir juros em vez de cortar, e o Copom cita a energia como risco. O FMI revisou o PIB mundial para 3% em 2026.",
+            "Para o Brasil: combustíveis mais caros pressionam o IPCA e as contas do governo (o pacote fiscal prevê tirar até R$ 10,5 bilhões de subsídio ao diesel da meta de 2026); por outro lado, o Brasil exporta petróleo, o que ajuda a balança comercial e a arrecadação com royalties."
+          ]
+        },
+        {
+          "titulo": "O que acompanhar",
+          "texto": [
+            "Se a proposta iraniana de reabrir Ormuz avança ou se surgem novos ataques; o fluxo de petroleiros pelo estreito; e se os Houthis voltam a fechar o Mar Vermelho. Reabertura derrubaria o petróleo e daria alívio à inflação; nova escalada faria o contrário."
+          ]
+        }
+      ],
+      "fontes": [
+        {
+          "nome": "Wikipedia – Guerra do Irã de 2026",
+          "link": "https://en.wikipedia.org/wiki/2026_Iran_war"
+        },
+        {
+          "nome": "Wikipedia – crise de combustíveis",
+          "link": "https://en.wikipedia.org/wiki/2026_Iran_war_fuel_crisis"
+        },
+        {
+          "nome": "Congresso dos EUA (CRS) – Estreito de Ormuz",
+          "link": "https://www.congress.gov/crs-product/R45281"
+        },
+        {
+          "nome": "TV Sim – comandante dos EUA e proposta do Irã",
+          "link": "https://tvsimbrasil.com.br/brasil/politica/noticia/2026/12/07/comandante-eua-pede-definicao-vitoria-guerra-ira"
+        },
+        {
+          "nome": "O Tempo – petroleiros atingidos",
+          "link": "https://www.otempo.com.br/mundo/2026/12/5/ira-diz-que-cinco-petroleiros-foram-atingidos-e-pegaram-fogo-no-estreito-de-ormuz"
+        },
+        {
+          "nome": "Suno – pacote fiscal e diesel",
+          "link": "https://www.suno.com.br/noticias/?p=671658"
+        }
+      ]
+    },
+    {
+      "titulo": "Guerra da Ucrânia",
+      "atualizado_em": "2026-12-09",
+      "resumo": "A invasão russa, iniciada em fevereiro de 2022, entra no quinto inverno. A frente está quase parada, os ataques passaram a mirar energia dos dois lados e as negociações de paz não andam.",
+      "secoes": [
+        {
+          "titulo": "Situação atual",
+          "texto": [
+            "Segundo o Instituto para o Estudo da Guerra (ISW), a Rússia segue atacando em vários pontos do leste (Kharkiv, Kostyantynivka, Lyman), sem ganhos consolidados, e perde mais de 40 mil soldados por mês desde julho. Na semana até 6/12, a Ucrânia relatou cerca de 1.750 drones russos de ataque.",
+            "A Ucrânia ampliou desde o meio do ano os ataques de longo alcance contra refinarias e logística na Rússia, o que reduziu a capacidade de refino russa e causou falta de combustível por lá; a parte rodoviária da ponte da Crimeia foi destruída em novembro."
+          ]
+        },
+        {
+          "titulo": "O que cada lado busca",
+          "texto": [
+            "Rússia: seu objetivo declarado imediato é tomar o restante da região de Donetsk. O partido de Putin reafirmou apoio à guerra em 6/12.",
+            "Ucrânia: segurar a frente e manter os ataques de longo alcance. Em 29/11, Zelensky disse aceitar discutir um cessar-fogo na linha atual como ponto de partida. Em 4/12, UE, Otan, países europeus e Ucrânia pediram à Rússia uma data para negociar."
+          ]
+        },
+        {
+          "titulo": "Negociações",
+          "texto": [
+            "O diretor da CIA, John Ratcliffe, avalia que Putin não deve negociar de verdade antes da primavera de 2027, apostando em vencer a resistência ucraniana no inverno, e que a Ucrânia deve aguentar até lá."
+          ]
+        },
+        {
+          "titulo": "Por onde chega à economia",
+          "texto": [
+            "Menos refino na Rússia e ataques à infraestrutura de energia pesam sobre diesel e gás na Europa, somando-se ao choque do Oriente Médio. Um acordo de paz tenderia a baratear energia e grãos e melhorar o crescimento europeu; o prolongamento mantém gastos militares altos na Europa e pressão sobre as contas públicas."
+          ]
+        }
+      ],
+      "fontes": [
+        {
+          "nome": "ISW – avaliação de 6/12/2026",
+          "link": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-6-2026"
+        },
+        {
+          "nome": "ISW – avaliação de 5/12/2026",
+          "link": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-5-2026"
+        },
+        {
+          "nome": "Georgia Today – Ucrânia em dezembro",
+          "link": "https://georgiatoday.ge/ukraine-latest-ukraine-faces-renewed-russian-attacks-as-winter-pressure-mounts/"
+        }
+      ]
     }
   ]
 }
