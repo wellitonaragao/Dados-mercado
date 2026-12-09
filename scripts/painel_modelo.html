@@ -174,6 +174,7 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
 .ideia-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.ideia-cab h3{font-size:16px;margin:0;color:#00345B}
 .ideia-tags{display:flex;gap:8px;align-items:center}.ideia .conv{font-size:12px;color:var(--cinza-600)}
 .ideia p{margin:8px 0 0;line-height:1.55}.ideia .muda{color:#465768}
+.mudancas-an{margin:0 0 12px;font-size:14px}.mudancas-an ul{margin:4px 0 0;padding-left:18px;line-height:1.55}
 .fontes-lista{margin:0;padding-left:18px;line-height:1.7}
 table.texto{width:100%}table.texto th,table.texto td{text-align:left;white-space:normal;vertical-align:top;line-height:1.45}
 table.texto td:first-child{font-weight:600;color:#00345B;min-width:120px}
@@ -2819,8 +2820,9 @@ function visaoAnalise() {
     ...((AN.cenarios || [])[0] ? [el("span", {class: "pill azul cheio", text: `Cenário-base · ${AN.cenarios[0].prob}%`}), el("b", {style: "color:#00345B", text: AN.cenarios[0].titulo})] : []),
     el("span", {text: `Texto de ${fd(AN.atualizado_em)} · números de ${D.gerado.slice(0, 10)}`})));
   topo.appendChild(el("p", {class: "sintese", text: AN.sintese}));
+  if ((AN.mudancas || []).length) topo.appendChild(el("div", {class: "mudancas-an"}, el("b", {text: `O que mudou na análise (${fd(AN.atualizado_em)}):`}), el("ul", {}, AN.mudancas.map((m) => el("li", {text: m})))));
   if (AN.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AN.aviso));
-  const ABAS_AN = [["cenarios", "Cenários"], ["preco", "O que o mercado precifica"], ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
+  const ABAS_AN = [["cenarios", "Visão e cenários"], ["preco", "O que o mercado precifica"], ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
   const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da análise"});
   const corpo = el("div");
   conteudo.append(barra, corpo);
@@ -2833,6 +2835,9 @@ function visaoAnalise() {
   };
   const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
   function abaCenarios() {
+    const O = AN.opiniao;
+    if (O) { const so = bloco(O.titulo, O.resumo);
+      (O.pontos || []).forEach((x) => so.appendChild(el("div", {class: "diag"}, el("h3", {text: x.titulo}), el("p", {text: x.texto})))); }
     const s = bloco("Três cenários para os próximos 12 meses", "Probabilidades subjetivas, para discussão. Em cada cenário, o que tende a ganhar.");
     const grade = el("div", {class: "cenarios-grade"}); s.appendChild(grade);
     (AN.cenarios || []).forEach((c) => grade.appendChild(el("div", {class: "cenario-card"},

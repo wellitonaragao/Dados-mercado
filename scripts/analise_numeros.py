@@ -38,6 +38,23 @@ def calcular(juros_prob: dict | None = None) -> dict:
                                ("ptax", 1, 2, "Dólar PTAX (R$)"), ("inadimplencia", 21082, 1, "Inadimplência do crédito (%)")):
         d, v = sgs(cod)
         put(k, v, casas, d, rot)
+    d, v = sgs(24369)
+    put("desemprego", v, 1, d, "Desemprego – PNAD Contínua (%)")
+    def acum12(cod):
+        x = s[s.codigo == cod].dropna(subset=["valor"]).sort_values("data").tail(12)
+        return (x.data.iloc[-1], ((1 + x.valor / 100).prod() - 1) * 100) if len(x) == 12 else (None, None)
+    d, v = acum12(10844)
+    put("servicos12", v, 1, d, "IPCA serviços em 12 meses (%)")
+    x = s[s.codigo == 21082].dropna(subset=["valor"]).sort_values("data")
+    if len(x) > 12:
+        put("inad_12m", x.valor.iloc[-1] - x.valor.iloc[-13], 1, x.data.iloc[-1], "Inadimplência: variação em 12 meses (p.p.)")
+    x = s[s.codigo == 24364].dropna(subset=["valor"]).sort_values("data").tail(12)
+    if len(x):
+        put("ibcbr_pico", (1 - x.valor.iloc[-1] / x.valor.max()) * 100, 1, x.data.iloc[-1], "IBC-Br: queda desde o pico dos últimos 12 meses (%)")
+    fi = _ler(M / "focus_inflacao_12m.csv")
+    if len(fi):
+        fi = fi[fi.indicador == "IPCA"].sort_values("data")
+        put("focus_ipca_12m", fi.mediana.iloc[-1], 2, fi.data.iloc[-1], "Focus: IPCA esperado para os próximos 12 meses (%)")
     x = s[(s.codigo == 11752) & (s.data >= "2000-01-01")].sort_values("data")
     if len(x):
         put("reer_vs_media", (x.valor.iloc[-1] / x.valor.mean() - 1) * 100, 1, x.data.iloc[-1], "Câmbio real contra a média desde 2000 (%)")
@@ -168,8 +185,8 @@ def preencher(obj, nums: dict):
     return obj
 
 
-TABELA = ["selic", "cdi", "ipca12", "focus_ipca_b", "focus_selic_b", "focus_selic_c", "di_1a", "di_2a", "di_5a", "di_10a", "fwd_1a1a",
-          "real_2a", "real_5a", "real_10a", "impl_3a", "impl_10a", "ptax", "reer_vs_media", "cred_aa_2a", "copom_manut", "copom_corte_mar",
+TABELA = ["selic", "cdi", "ipca12", "servicos12", "focus_ipca_12m", "focus_ipca_b", "focus_selic_b", "focus_selic_c", "di_1a", "di_2a", "di_5a", "di_10a", "fwd_1a1a",
+          "real_2a", "real_5a", "real_10a", "impl_3a", "impl_10a", "ptax", "reer_vs_media", "desemprego", "ibcbr_pico", "inad_12m", "cred_aa_2a", "copom_manut", "copom_corte_mar",
           "t2", "t10", "tips10", "be10", "premio_prazo", "hy", "fed_alta_hoje", "fed_acum", "brent", "vix", "cli_g20", "cli_china",
           "ibov_ano", "spx_ano", "ouro_ano"]
 
