@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <style>
 :root{
   --azul-900:#00345B;--azul-100:#DDEDFF;--azul-600:#276EAA;
@@ -15,7 +16,7 @@
   --fonte:"Source Sans 3",Tahoma,Verdana,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--fonte);color:var(--cinza-900);background:var(--cinza-50);font-size:15px}
+body{margin:0;font-family:var(--fonte);color:var(--cinza-900);background:#F5F8FB;font-size:15px;-webkit-font-smoothing:antialiased}
 .faixa{height:4px;background:linear-gradient(90deg,var(--azul-900) 0%,var(--petroleo-700) 50%,var(--verde-700) 100%)}
 .banda{background:var(--azul-900);color:#fff}
 .banda-in{max-width:1280px;margin:0 auto;padding:18px 24px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -29,7 +30,8 @@ nav.abas{position:sticky;top:0;z-index:20;background:var(--azul-900);border-top:
 nav.abas .in{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav.abas a{color:#BED9F6;text-decoration:none;padding:10px 14px;font-size:14.5px;font-weight:600;white-space:nowrap;border-radius:8px 8px 0 0;margin-top:6px}
 nav.abas a:hover{color:#fff;background:#15446A}
-nav.abas a.ativa{background:var(--cinza-50);color:var(--azul-900)}
+nav.abas a.ativa{background:#F5F8FB;color:var(--azul-900)}
+nav.abas a{display:inline-flex;align-items:center;gap:7px;min-height:44px;box-sizing:border-box}nav.abas a svg{width:17px;height:17px;stroke-width:2}
 .pagina{max-width:1280px;margin:0 auto;padding:22px 24px 56px}
 .corpo{display:block}
 .corpo.com-indice{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
@@ -39,6 +41,7 @@ aside.indice a{display:block;color:var(--cinza-600);text-decoration:none;padding
 aside.indice a:hover{color:var(--azul-900);border-left-color:var(--azul-600)}
 aside.indice a.atual{color:var(--azul-900);border-left-color:var(--azul-900);font-weight:600}
 @media (max-width:1100px){.corpo.com-indice{display:block}aside.indice{display:none}}
+@media (max-width:767.98px){.banda h1{font-size:22px}.banda-in{padding:14px 16px 10px}.pagina{padding:16px 12px 40px}.bloco{padding:16px 14px}nav.abas .in{padding:0 10px}}
 header.topo{display:none}
 h1{color:var(--azul-900);font-size:26px;margin:0 0 4px;font-weight:700}
 h2{color:var(--azul-900);font-size:18px;margin:0 0 4px;font-weight:700}
@@ -54,14 +57,16 @@ button.alternar[aria-pressed=true]::before,button.opcao[aria-pressed=true]::befo
 .grupo{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 select:disabled,input:disabled{background:var(--cinza-50);color:var(--cinza-600)}
 button:hover,select:hover{border-color:var(--azul-600)}
+@media (pointer:coarse){button,select,.subabas button,nav.abas a{min-height:44px}}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #276EAA;outline-offset:2px}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:18px}
 .cartao{flex-direction:column;align-items:stretch!important;justify-content:space-between!important}.cartao .texto{align-self:flex-start}.cartao .spark{align-self:flex-end;margin-top:4px}
-.cartao{background:#fff;border:1px solid var(--cinza-200);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
+.cartao{background:#fff;border:1px solid #E3ECF6;box-shadow:0 1px 2px rgba(0,52,91,.05);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-top:3px solid var(--azul-900)}
 .cartao .spark{flex:none}
-.leitura{background:#EAFCF1;border-left:3px solid #006940;padding:8px 12px;margin:4px 0 12px;font-size:13.5px;line-height:1.45;color:#242F3A;border-radius:0 6px 6px 0}.leitura b{color:#006940}
+.leitura{background:#F1F8FF;border-left:3px solid #276EAA;padding:9px 14px;margin:6px 0 14px;font-size:14px;line-height:1.5;color:#242F3A}.leitura b{color:#00345B}
 .explica{background:var(--cinza-50,#F0F8FF);border-left:3px solid #3291A4;padding:6px 12px;margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:#242F3A}.explica b{color:#00345B}
 .explica summary{cursor:pointer;color:#006070;font-weight:600;font-size:13px;list-style:none}.explica summary::-webkit-details-marker{display:none}
-.explica summary::before{content:"ⓘ  "}.explica[open] summary{margin-bottom:4px}
+.explica summary{display:inline-flex;align-items:center;gap:6px;min-height:32px}.explica summary svg{width:16px;height:16px}.explica[open] summary{margin-bottom:4px}
 details>summary{cursor:pointer}
 table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:1.5px dashed #586D81;outline-offset:-3px;font-style:italic}
 .lado-a-lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:18px}.lado-a-lado>.bloco{min-width:0;margin-top:0;margin-bottom:0}
@@ -73,8 +78,16 @@ table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:
 .regiao-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 8px}
 .regiao-num div{background:var(--cinza-50,#F0F8FF);border-radius:8px;padding:9px 11px}.regiao-num .rot{display:block;font-size:12px;color:#586D81}.regiao-num strong{display:block;font-size:21px;color:#00345B;font-variant-numeric:tabular-nums;line-height:1.3}.regiao-num .var{display:block;font-size:12px;color:#586D81}
 .tema{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid #E3ECF6;font-size:14.5px;line-height:1.55}
-.tema .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
-.tema .ic.alta{background:#DDEDFF;color:#00345B}.tema .ic.baixa{background:#D7F1F7;color:#004A56}.tema .ic.estavel,.tema .ic.misto,.tema .ic.sem{background:#E3ECF6;color:#465768}
+.tema .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center}.tema .ic svg{width:18px;height:18px;stroke-width:2.2}
+.tema .ic{background:#E3ECF6;color:#465768}.tema .ic.bom{background:#D9F3E3;color:#137E4B}.tema .ic.ruim{background:#FFE4E1;color:#B43938}.tema .ic.atencao{background:#FFE5D8;color:#A94A00}
+.tema .dir.bom{color:#137E4B}.tema .dir.ruim{color:#B43938}.tema .dir.atencao{color:#A94A00}
+.leg-setas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:13px;color:#586D81;margin:0 0 16px}.leg-setas .ic svg{width:14px;height:14px}.leg-setas span b{display:inline-block;width:18px;height:18px;border-radius:5px;text-align:center;line-height:18px;margin-right:5px;font-size:12px}
+.evento{border-top:1px solid #E3ECF6;padding:12px 0}.evento:first-of-type{border-top:0}.evento>summary{font-size:16.5px;font-weight:700;color:#00345B;list-style:none;display:flex;gap:10px;align-items:baseline}
+.evento>summary::-webkit-details-marker{display:none}.evento>summary::before{content:"▸";color:#006070}.evento[open]>summary::before{content:"▾"}
+.evento .ev-tit{display:block}.evento .lead{display:block;color:#465768;font-size:14.5px;font-weight:400;margin:4px 0 0;line-height:1.5}
+.evento .ler{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#276EAA}.evento[open] .ler{display:none}.evento .corpo-ev{margin:10px 0 0 22px;font-size:14.5px;line-height:1.65}.evento .corpo-ev h4{color:#00345B;margin:14px 0 4px;font-size:14.5px}
+.subabas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.subabas button{border:1px solid #CCD7E3;background:#fff;color:#354350;border-radius:18px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.subabas button[aria-pressed="true"]{background:#00345B;color:#fff;border-color:#00345B}
 .tema .nome{font-weight:700;color:#00345B}.tema .dir{font-size:12px;color:#586D81;margin-left:8px;font-weight:600}
 .regioes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.regioes>.bloco{margin-bottom:0}
 @media (max-width:1000px){.regioes{grid-template-columns:1fr}}
@@ -86,10 +99,13 @@ table.calor th.proj{font-style:italic;color:#586D81}table.calor td.proj{outline:
 .manchete{font-size:16px;line-height:1.5;color:#242F3A;margin:6px 0 4px}
 .lista-leituras{list-style:none;padding:0;margin:6px 0 0;font-size:13.5px}.lista-leituras li{padding:5px 0;border-top:1px solid var(--cinza-100,#E3ECF6)}.lista-leituras a{color:#276EAA}.lista-leituras .q{color:#586D81;font-size:12px;margin-right:8px}
 .pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:12px;white-space:nowrap;font-weight:600}
-.pill.verde{background:#D9F3E3;color:#137E4B}.pill.amarelo{background:#FFE5D8;color:#A94A00}.pill.vermelho{background:#FFE4E1;color:#B43938}.pill.neutro{background:#F0F8FF;color:#586D81}
+.pill.verde{background:#D9F3E3;color:#137E4B}.pill.azul{background:#DDEDFF;color:#00345B}
+.pill.cheio.verde{background:#137E4B;color:#fff}.pill.cheio.azul{background:#00345B;color:#fff}.pill.cheio.vermelho{background:#B43938;color:#fff}.pill.cheio.amarelo{background:#A94A00;color:#fff}
+.pill.apagado{opacity:.55}.pill.amarelo{background:#FFE5D8;color:#A94A00}.pill.vermelho{background:#FFE4E1;color:#B43938}.pill.neutro{background:#F0F8FF;color:#586D81}
 .gt{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:14px;padding:9px 0;border-top:1px solid var(--cinza-200)}
 .gt .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}.gt .val{font-variant-numeric:tabular-nums;font-weight:600;color:#242F3A;text-align:right}.gt .mut{display:block;color:#586D81;font-size:12px}
-.bloco{background:#fff;border:1px solid var(--cinza-200);border-radius:12px;padding:20px 22px;margin-bottom:18px;scroll-margin-top:64px}
+.bloco{background:#fff;border:1px solid #E3ECF6;border-radius:12px;padding:22px 24px;margin-bottom:20px;scroll-margin-top:64px;box-shadow:0 1px 2px rgba(0,52,91,.05),0 1px 1px rgba(0,52,91,.03)}
+.bloco>h2:first-child{letter-spacing:-.1px}
 .bloco>h2:first-child{font-size:19px}
 .grafico{position:relative;width:100%;min-height:300px;margin-top:10px}
 .grafico svg{display:block;overflow:visible}
@@ -172,7 +188,7 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
 <div class="faixa"></div>
 <div class="pagina">
   <div class="corpo" id="corpo"><aside class="indice" id="indice" aria-label="Nesta página"></aside>
-  <main id="conteudo"></main></div>
+  <main><div class="subabas" id="subabas" role="tablist" aria-label="Ver"></div><div id="conteudo"></div></main></div>
   <p class="rodape" id="rodape"></p>
 </div>
 
@@ -251,7 +267,7 @@ function cartoes(itens) {
 }
 function tabela(s, cab, linhas) {
   const tb = el("tbody");
-  linhas.forEach((r) => tb.appendChild(el("tr", {}, r.map((v) => el("td", {text: v})))));
+  linhas.forEach((r) => tb.appendChild(el("tr", {}, r.map((v) => v instanceof Node ? el("td", {}, v) : el("td", {text: v})))));
   s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), tb)));
 }
 function grupoOpcoes(opcoes, valor, aoMudar) {
@@ -1077,7 +1093,7 @@ const ticksAnos = (de, ate) => { const n = ate.slice(0, 4) - de.slice(0, 4); if 
 
 // Caixa "Como ler" com explicação simples do gráfico.
 function explica(s, comoLer, porQue) {
-  s.appendChild(el("details", {class: "explica"}, el("summary", {text: "Como ler e por que importa"}), el("b", {text: "Como ler: "}), comoLer, porQue ? el("br") : null, porQue ? el("b", {text: "Por que importa: "}) : null, porQue || null));
+  s.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "info"}), "Como ler e por que importa"), el("b", {text: "Como ler: "}), comoLer, porQue ? el("br") : null, porQue ? el("b", {text: "Por que importa: "}) : null, porQue || null));
 }
 
 // Caixa "Leitura da data": frase montada com os números da data escolhida (muda sozinha a cada dia).
@@ -1695,7 +1711,7 @@ function visaoMacro(d, parte = null) {
     const ac = T.itens.filter((i) => i.data <= d && i.alerta).length;
     if (ul) leitura(st, `No dado mais recente de cada indicador, ${ac} de ${T.n_sinais} sinais estão acesos.`);
     const fmt = (it) => it.valor == null ? "–" : it.fmt === "pct" ? fPct(it.valor) + "%" : it.fmt === "pp" ? L.format("+.2f")(it.valor) + " p.p." : it.fmt === "mil" ? L.format(",.0f")(it.valor) + " mil" : f1(it.valor);
-    tabela(st, ["Sinal", "Aceso?", "Valor", "Dado de", "Regra"], T.itens.map((it) => [it.nome, it.alerta ? "Sim" : "Não", fmt(it), mesAno(it.data), it.limite]));
+    tabela(st, ["Sinal", "Aceso?", "Valor", "Dado de", "Regra"], T.itens.map((it) => [it.nome, el("span", {class: "pill " + (it.alerta ? "vermelho" : "verde"), text: it.alerta ? "Sim" : "Não"}), fmt(it), mesAno(it.data), it.limite]));
     blocoSeries(st, EM["term_" + k] || (EM["term_" + k] = {}), [["n", "Sinais acesos por mês", () => [{nome: "Sinais acesos", rows: hs}]]],
       d, {preset: "Tudo", mensal: true, fy: (v) => L.format(".0f")(v), fTip: (v) => L.format(".0f")(v), zero: true, H: 220, aria: tit});
     st.appendChild(el("details", {}, el("summary", {text: "O que cada sinal mede"}), ...T.itens.map((it) => el("p", {class: "sub", text: `${it.nome}: ${it.explica}`}))));
@@ -2269,6 +2285,24 @@ const CEN = D.cenario || {};
 const REGIOES = [["brasil", "Brasil"], ["eua", "Estados Unidos"], ["china", "China"], ["mundo", "Resto do mundo"]];
 const FOCO_LEIT = {brasil: "Brasil", eua: "EUA", china: "China", mundo: "Resto do mundo"};
 const DIRECAO = {alta: "↑ subindo", baixa: "↓ caindo", estavel: "→ estável", misto: "↕ misto"};  // texto ao lado do ícone
+const AVAL = {bom: "bom", ruim: "ruim", atencao: "atenção", neutro: "neutro"};
+const ICONE_DIR = {alta: "trending-up", baixa: "trending-down", estavel: "move-right", misto: "arrow-up-down"};
+// Eventos que mais pesam no cenário (guerras, crises): seção só aparece quando o resumo traz algum
+function desenharEventos(R) {
+  const ev = (R.eventos || []).filter((x) => x && x.titulo);
+  if (!ev.length) return;
+  const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
+  sec.appendChild(el("h2", {text: "Eventos que mais pesam no cenário"}));
+  sec.appendChild(el("p", {class: "sub", text: "Contexto dos acontecimentos com maior efeito sobre a economia mundial hoje: o que está acontecendo, por quê, o que cada lado busca e por onde chega aos mercados. Clique no título para ler."}));
+  ev.forEach((x, i) => {
+    const corpo = el("div", {class: "corpo-ev"});
+    (x.secoes || []).forEach((p) => { if (p.titulo) corpo.appendChild(el("h4", {text: p.titulo})); (Array.isArray(p.texto) ? p.texto : [p.texto]).forEach((t) => corpo.appendChild(el("p", {style: "margin:0 0 8px", text: t}))); });
+    if ((x.fontes || []).length) corpo.appendChild(el("div", {class: "fontes", style: "font-size:12.5px;color:#586D81"}, "Fontes: ", x.fontes.map((f) => linkExt(f.link, f.nome))));
+    sec.appendChild(el("details", {class: "evento", ...(i === 0 && ev.length === 1 ? {open: ""} : {})},
+      el("summary", {}, el("span", {class: "ev-tit"}, el("span", {text: x.titulo}), x.atualizado_em ? el("span", {class: "sub", style: "font-weight:400;font-size:12.5px;margin-left:8px", text: "atualizado em " + fd(x.atualizado_em)}) : null,
+        x.resumo ? el("span", {class: "lead", text: x.resumo}) : null, el("span", {class: "ler", text: "Ler o contexto completo"}))), corpo));
+  });
+}
 function linkExt(href, texto) { return el("a", {href, target: "_blank", rel: "noopener", text: texto}); }
 function visaoCenario() {
   const R = CEN.resumo || {}, N = CEN.numeros || {}, LT = CEN.leituras || [];
@@ -2278,6 +2312,9 @@ function visaoCenario() {
     m.appendChild(el("h2", {text: R.atualizado_em ? `O que mudou – ${fd(R.atualizado_em)}` : "O que mudou"}));
     m.appendChild(el("ul", {style: "margin:6px 0 0 18px;padding:0;line-height:1.6;font-size:14.5px"}, R.mudancas.map((x) => el("li", {text: x}))));
     m.appendChild(el("p", {class: "sub", style: "margin-top:8px", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})); }
+  desenharEventos(R);
+  conteudo.appendChild(el("div", {class: "leg-setas"}, "A seta diz para onde o tema está indo; a cor diz se isso é bom ou ruim para a economia e os mercados:",
+    ...[["bom", "verde = bom"], ["ruim", "vermelho = ruim"], ["atencao", "laranja = atenção"], ["", "cinza = neutro"]].map(([c, t]) => el("span", {class: "tema", style: "display:inline-flex;border:0;padding:0;gap:6px;align-items:center"}, el("span", {class: "ic " + c, style: "width:22px;height:22px"}, el("i", {"data-lucide": "trending-up"})), t))));
   const grade = el("div", {class: "regioes"}); conteudo.appendChild(grade);
   const CORES = {brasil: "#00345B", eua: "#006940", china: "#006070", mundo: "#586D81"};
   const SETA = {alta: "↑", baixa: "↓", estavel: "→", misto: "↕"};
@@ -2293,8 +2330,9 @@ function visaoCenario() {
     if (nums.length) sec.appendChild(el("div", {class: "regiao-num"}, nums.map((n) => el("div", {}, el("span", {class: "rot", text: n.rot}), el("strong", {text: n.val}),
       el("span", {class: "var", text: [n.var, n.data ? fd(n.data.length === 7 ? n.data + "-01" : n.data) : "", n.fonte].filter(Boolean).join(" · ")})))));
     (f.temas || []).forEach((t) => {
-      const ic = el("span", {class: "ic " + (SETA[t.direcao] ? t.direcao : "sem"), text: SETA[t.direcao] || "•", title: DIRECAO[t.direcao] || ""});
-      const dir = el("div", {}, el("div", {}, el("span", {class: "nome", text: t.tema}), DIRECAO[t.direcao] ? el("span", {class: "dir", text: DIRECAO[t.direcao].replace(/^\S+ /, "")}) : null),
+      const av = AVAL[t.avaliacao] ? t.avaliacao : "";
+      const ic = el("span", {class: "ic " + av, title: [DIRECAO[t.direcao], AVAL[av]].filter(Boolean).join(" – ")}, el("i", {"data-lucide": ICONE_DIR[t.direcao] || "minus"}));
+      const dir = el("div", {}, el("div", {}, el("span", {class: "nome", text: t.tema}), DIRECAO[t.direcao] ? el("span", {class: "dir " + av, text: DIRECAO[t.direcao].replace(/^\S+ /, "") + (AVAL[av] ? " – " + AVAL[av] : "")}) : null),
         el("div", {text: t.texto}), (t.fontes || []).length ? el("div", {class: "fontes"}, "Fontes: ", t.fontes.map((x) => linkExt(x.link, x.nome || x.titulo))) : null);
       sec.appendChild(el("div", {class: "tema"}, ic, dir));
     });
@@ -2314,15 +2352,15 @@ function visaoCenario() {
   }
   if (LT.length) {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
-    const dt = el("details", {}, el("summary", {style: "cursor:pointer"}, el("h2", {style: "display:inline", text: `Tudo o que foi publicado nos últimos 30 dias (${LT.length})`})));
-    sec.appendChild(dt);
-    dt.appendChild(el("p", {class: "sub", text: "Lista montada todo dia pelo robô da página: Blog do IBRE (FGV), atas e comunicados do Copom, Fed (decisões e discursos), Liberty Street Economics (Fed de Nova York), BCE e discursos de bancos centrais reunidos pelo BIS."}));
+    const det = el("details", {}); sec.appendChild(det);
+    det.appendChild(el("summary", {style: "list-style:none"}, el("h2", {style: "display:inline", text: `Tudo o que foi publicado nos últimos 30 dias (${LT.length})`}), el("span", {class: "sub", style: "margin-left:10px", text: "clique para abrir"})));
+    det.appendChild(el("p", {class: "sub", text: "Lista montada todo dia pelo robô da página: Blog do IBRE (FGV), Carta de Conjuntura do Ipea, atas e comunicados do Copom, Fed (decisões e discursos), Liberty Street Economics (Fed de Nova York), BCE, discursos de bancos centrais reunidos pelo BIS e as manchetes de macro de Valor, Folha, Estadão, InfoMoney e g1."}));
     const est = ESTADO.cen || (ESTADO.cen = {f: "Todos"});
     const box = el("div");
     const desenha = () => { box.replaceChildren(el("ul", {class: "lista-leituras"}, LT.filter((r) => est.f === "Todos" || r[2] === est.f).slice(0, 60)
       .map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]} · ${r[2]}`}), linkExt(r[4], r[3]))))); };
-    dt.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["Todos", "Todos"], ...Object.values(FOCO_LEIT).map((x) => [x, x])], est.f, (v) => { est.f = v; desenha(); })));
-    dt.appendChild(box); desenha();
+    det.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["Todos", "Todos"], ...Object.values(FOCO_LEIT).map((x) => [x, x])], est.f, (v) => { est.f = v; desenha(); })));
+    det.appendChild(box); desenha();
   }
 }
 
@@ -2346,7 +2384,7 @@ function visaoPosicionamento() {
   const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
   const sits = T.map(situacaoTese);
   topo.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Cenário-base do comitê:"}),
-    ["Otimista", "Base", "Pessimista"].map((c) => el("span", {class: "pill " + (c === POS.cenario_base ? "verde" : "neutro"), text: c})),
+    [["Otimista", "verde"], ["Base", "azul"], ["Pessimista", "vermelho"]].map(([c, cor]) => el("span", {class: `pill ${cor}${c === POS.cenario_base ? " cheio" : " apagado"}`, text: c, title: c === POS.cenario_base ? "cenário-base atual" : ""})),
     el("span", {style: "margin-left:auto;color:#586D81;font-size:13px", text: `${T.length} teses: ${["Sustentada", "Atenção", "Revisar"].map((k) => `${sits.filter((x) => x === k).length} ${k.toLowerCase()}`).join(", ")}`})));
   explica(topo, "cada tese tem indicadores com limites. A cor diz se o indicador sustenta a tese, e não se o mercado está bom: na tese de cautela com os planos CD, a dívida subindo aparece em verde porque reforça a cautela. Ponto cinza = dado manual ainda não preenchido.",
     "transforma as decisões do comitê em algo que se confere todo dia: quando um indicador cruza o limite, a tese entra na pauta da próxima reunião.");
@@ -2443,17 +2481,25 @@ function render() {
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
   if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); v.desenhar(dataSel); montarIndice(); }
+  icones();
 }
+function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo"], ["posicionamento", "Posicionamento"], ["di1", "Juros e títulos"], ["brasil", "Brasil"], ["atividade", "Atividade"], ["fiscal", "Fiscal"], ["exterior", "Exterior"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["di1", "Juros e títulos", "line-chart"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
 function montarAbas() {
   const box = document.getElementById("abas");
-  box.replaceChildren(...ABAS.map(([v, t]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v, text: t});
+  box.replaceChildren(...ABAS.map(([v, t, ic]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v}, el("i", {"data-lucide": ic}), t);
     if (ARQUIVO[v] === arquivoAtual && (ARQUIVO[v] !== "juros.html" || ARQUIVO[base] === "juros.html")) a.className = "ativa";
     if (ARQUIVO[v] === arquivoAtual) a.onclick = (e) => { e.preventDefault(); if (v !== base && arquivoAtual !== "juros.html") { base = v; selBase.value = v; montarDatas(); render(); } window.scrollTo({top: 0}); };
     return a; }));
   const opcoes = [...selBase.options].filter((o) => ARQUIVO[o.value] === arquivoAtual);
-  document.getElementById("ctl-base").style.display = opcoes.length > 1 ? "" : "none";
+  document.getElementById("ctl-base").style.display = "none";
+  const sub = document.getElementById("subabas");
+  sub.style.display = opcoes.length > 1 ? "" : "none";
+  sub.replaceChildren(...(opcoes.length > 1 ? opcoes.map((o) => { const b = el("button", {text: o.textContent});
+    b.setAttribute("aria-pressed", o.value === base ? "true" : "false");
+    b.onclick = () => { if (o.value === base) return; base = o.value; selBase.value = base; history.replaceState(null, "", "#" + base); montarDatas(); render(); window.scrollTo({top: 0}); };
+    return b; }) : []));
   [...selBase.querySelectorAll("optgroup")].forEach((g) => { g.style.display = [...g.children].some((o) => ARQUIVO[o.value] === arquivoAtual) ? "" : "none"; });
 }
 let observador = null;
@@ -2465,7 +2511,7 @@ function montarIndice() {
   corpo.classList.add("com-indice");
   const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
     return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
-  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); secs[i].scrollIntoView({behavior: "smooth"}); });
+  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); secs[i].scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
   ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), ...links);
   observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: "-70px 0px -70% 0px"});
   secs.forEach((x) => observador.observe(x));
