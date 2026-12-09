@@ -123,6 +123,9 @@ def fundamentos() -> pd.DataFrame:
     f["prim_sem_extra"] = f.prim_rtn_pib - f.extra_pib
     if "discricionarias" in s12:
         f["discr_pct"] = (s12["discricionarias"] / s12["despesa_total"] * 100).reindex(f.index)
+    for k, c in (("beneficios_previdencia", "prev_pct"), ("pessoal", "pessoal_pct")):
+        if k in s12:
+            f[c] = (s12[k] / s12["despesa_total"] * 100).reindex(f.index)
     # custo de 1 p.p. de Selic sobre a dívida em LFT, em % do PIB por ano
     f["custo_selic_lft"] = f.pct_lft / 100 * f.total_bi * 1000 / pibm
     f["custo_selic_lft_bi"] = f.pct_lft / 100 * f.total_bi * 0.01

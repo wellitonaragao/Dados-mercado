@@ -80,6 +80,7 @@ SGS = {  # código: (nome, periodicidade)
     5783: ("Resultado primário do governo federal 12 meses (% PIB; positivo = déficit)", "M"),
     1: ("Dólar PTAX venda (R$)", "D"),
     13621: ("Reservas internacionais (US$ milhões)", "D"),
+    11752: ("Câmbio real efetivo – índice (jun/1994 = 100; alta = real mais fraco)", "M"),
 }
 OLINDA = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
 INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M",
@@ -119,6 +120,14 @@ FRED = {
     "ICSA": "Pedidos de seguro-desemprego EUA (semanal)",
     "SAHMREALTIME": "Regra de Sahm EUA, tempo real (p.p.)",
     "RECPROUSM156N": "Probabilidade de recessão EUA, modelo de Chauvet e Piger (%)",
+    "DGS1": "Treasury 1 ano (% a.a.)",
+    "DGS7": "Treasury 7 anos (% a.a.)",
+    "DGS20": "Treasury 20 anos (% a.a.)",
+    "A191RL1Q225SBEA": "PIB real EUA – variação trimestral anualizada (%)",
+    "DPCERY2Q224SBEA": "PIB EUA – contribuição do consumo das famílias (p.p.)",
+    "A006RY2Q224SBEA": "PIB EUA – contribuição do investimento privado (p.p.)",
+    "A822RY2Q224SBEA": "PIB EUA – contribuição do governo (p.p.)",
+    "A019RY2Q224SBEA": "PIB EUA – contribuição das exportações líquidas (p.p.)",
 }
 
 
@@ -250,7 +259,7 @@ def copom() -> None:
 
 # ---------------------------------------------------------------- PIB (IBGE)
 def pib() -> None:
-    js = _get("https://apisidra.ibge.gov.br/values/t/5932/n1/all/v/6564/p/all/c11255/90707").json()
+    js = _get("https://apisidra.ibge.gov.br/values/t/5932/n1/all/v/6562/p/all/c11255/90707").json()
     df = pd.DataFrame(js[1:])
     df = pd.DataFrame({"trimestre": df.D3C, "rotulo": df.D3N, "pib_4tri": pd.to_numeric(df.V, errors="coerce")}).dropna()
     df["data"] = pd.to_datetime(df.trimestre.str[:4] + "-" + (df.trimestre.str[4:].astype(int) * 3).astype(str) + "-01").dt.strftime("%Y-%m-%d")
@@ -431,6 +440,11 @@ def _calendario() -> None:
     calendario.atualizar()
 
 
+def _mundo() -> None:
+    import mundo
+    mundo.atualizar()
+
+
 def _leituras() -> None:
     import leituras
     leituras.atualizar()
@@ -448,6 +462,7 @@ def atualizar(historico: bool = False) -> int:
         ("EMBI+", embi), ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
         ("Cenário global", _global),
+        ("Comparação entre países (BIS, OCDE, IBGE)", _mundo),
         ("Fiscal", _fiscal),
         ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
         ("Leituras do cenário", _leituras),

@@ -1,0 +1,105 @@
+"""Dados da comparação entre países para as páginas Exterior e Atividade (ver scripts/mundo.py)."""
+from __future__ import annotations
+
+import json
+
+import pandas as pd
+
+from comum import DADOS
+
+RAIZ = DADOS.parent
+PASTA = DADOS / "macro"
+VERTICES = [("DGS3MO", 0.25, "3m"), ("DGS1", 1, "1a"), ("DGS2", 2, "2a"), ("DGS5", 5, "5a"), ("DGS7", 7, "7a"),
+            ("DGS10", 10, "10a"), ("DGS20", 20, "20a"), ("DGS30", 30, "30a")]
+US_COMP = {"DPCERY2Q224SBEA": "familias", "A006RY2Q224SBEA": "investimento", "A822RY2Q224SBEA": "governo",
+           "A019RY2Q224SBEA": "externo", "A191RL1Q225SBEA": "pib"}
+AVANCADOS = ["USA", "JPN", "DEU", "FRA", "ITA", "GBR", "CAN", "ESP", "AUS", "KOR", "ADVEC"]
+EMERGENTES = ["BRA", "MEX", "COL", "CHL", "PER", "ZAF", "IND", "IDN", "TUR", "CHN", "OEMDC"]
+
+
+def _r(v, n=2):
+    return None if pd.isna(v) else round(float(v), n)
+
+
+def _series(df: pd.DataFrame, chave: str, col: str, desde: str) -> dict:
+    df = df[df.mes >= desde]
+    return {p: {"d": g.mes.tolist(), "v": [_r(v) for v in g[col]]} for p, g in df.groupby(chave)}
+
+
+def inflacao() -> dict:
+    c = PASTA / "inflacao_paises.csv"
+    return _series(pd.read_csv(c), "pais", "inflacao", "2000-01-01") if c.exists() else {}
+
+
+def atividade() -> dict:
+    c = PASTA / "oecd_atividade.csv"
+    if not c.exists():
+        return {}
+    a = pd.read_csv(c)
+    return {ind: _series(g, "pais", "valor", "2005-01-01") for ind, g in a.groupby("indicador")}
+
+
+def pib_brasil() -> list:
+    """Contribuição de cada componente da demanda para o crescimento do PIB em relação ao mesmo trimestre do ano anterior (p.p.)."""
+    c = PASTA / "pib_componentes_br.csv"
+    if not c.exists():
+        return []
+    p = pd.read_csv(c, dtype={"trimestre": str}).pivot(index="trimestre", columns="componente", values="valor").sort_index()
+    base = p.pib.shift(4)
+    out = pd.DataFrame({k: (p[k] - p[k].shift(4)) / base * 100 for k in ("familias", "governo", "fbcf")})
+    out["externo"] = ((p.exportacoes - p.exportacoes.shift(4)) - (p.importacoes - p.importacoes.shift(4))) / base * 100
+    out["pib"] = (p.pib / base - 1) * 100
+    out["estoques"] = out.pib - out[["familias", "governo", "fbcf", "externo"]].sum(axis=1)  # variação de estoques e discrepância do encadeamento
+    out = out.dropna()
+    return [[f"{t[:4]}-{int(t[4:]) * 3 - 2:02d}-01", *[_r(r[k]) for k in ("familias", "governo", "fbcf", "externo", "estoques", "pib")]]
+            for t, r in out.iterrows()]
+
+
+def _fred() -> pd.DataFrame:
+    c = PASTA / "externo_fred.csv"
+    return pd.read_csv(c, dtype={"data": str}) if c.exists() else pd.DataFrame(columns=["codigo", "data", "valor"])
+
+
+def pib_eua(e: pd.DataFrame) -> list:
+    x = e[e.codigo.isin(US_COMP)].pivot_table(index="data", columns="codigo", values="valor").rename(columns=US_COMP).dropna()
+    return [[d, *[_r(r[k]) for k in ("familias", "investimento", "governo", "externo", "pib")]] for d, r in x.iterrows()]
+
+
+def treasuries(e: pd.DataFrame) -> dict:
+    x = e[e.codigo.isin([v[0] for v in VERTICES])].pivot_table(index="data", columns="codigo", values="valor").sort_index()
+    x = x.dropna(subset=["DGS10"])
+    if x.empty:
+        return {}
+    ult = x.index[-1]
+    fim_ano = x.index[x.index < f"{ult[:4]}-01-01"]
+    um_ano = x.index[x.index <= f"{int(ult[:4]) - 1}{ult[4:]}"]
+    datas = [ult] + ([fim_ano[-1]] if len(fim_ano) else []) + ([um_ano[-1]] if len(um_ano) else [])
+    return {"vertices": [[c, a, r] for c, a, r in VERTICES],
+            "curvas": [{"data": d, "v": [_r(x.at[d, c]) if c in x else None for c, _, _ in VERTICES]} for d in dict.fromkeys(datas)]}
+
+
+def divida() -> dict:
+    c = DADOS / "fiscal" / "fmi_pares.csv"
+    if not c.exists():
+        return {}
+    import fiscal
+    t = pd.read_csv(c)
+    t = t[t.indicador == "divida_bruta"]
+    return {p: {"n": fiscal.PARES.get(p, p), "grupo": "avancado" if p in AVANCADOS else "emergente",
+                "d": g.ano.tolist(), "v": [_r(v, 1) for v in g.valor]} for p, g in t.groupby("pais")}
+
+
+def montar() -> dict:
+    e = _fred()
+    metas = json.loads((RAIZ / "config" / "metas_inflacao.json").read_text(encoding="utf-8"))
+    return {"inflacao": inflacao(), "metas": metas["paises"], "metas_data": metas.get("atualizado_em"),
+            "atividade": atividade(), "pib_br": pib_brasil(), "pib_us": pib_eua(e), "treasuries": treasuries(e), "divida": divida()}
+
+
+if __name__ == "__main__":
+    m = montar()
+    print({k: (len(v) if hasattr(v, "__len__") else v) for k, v in m.items()})
+    print(m["pib_br"][-4:])
+    print(m["pib_us"][-3:])
+    print(m["treasuries"])
+    print(len(json.dumps(m)) / 1e3, "kB")
