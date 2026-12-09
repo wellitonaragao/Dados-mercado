@@ -75,10 +75,12 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 ## Página Cenário
 
 - **Lista de publicações** (`dados/cenario/leituras.csv`, só acrescenta): todo dia o robô lê as fontes e grava título, link, data, fonte e um trecho. A região (Brasil, EUA, China, resto do mundo) vem da fonte ou de palavras-chave no título.
-  - Fontes: Blog do IBRE (FGV) por categoria; atas e comunicados do Copom; Fed (decisões e discursos); Liberty Street Economics (Fed de Nova York); BCE; discursos de bancos centrais reunidos pelo BIS, só os de economia e mercados.
+  - Fontes: Blog do IBRE (FGV) por categoria; Carta de Conjuntura do Ipea; atas e comunicados do Copom; Fed (decisões e discursos); Liberty Street Economics (Fed de Nova York); BCE; discursos de bancos centrais reunidos pelo BIS, só os de economia e mercados; manchetes de macro (filtradas por palavras-chave) de Valor Econômico, Folha, Estadão, InfoMoney e g1.
 - **Resumo escrito** (`config/cenario.json`): uma tarefa agendada, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo.
   - Cada ponto tem o link da fonte.
   - O envio do arquivo para o GitHub dispara o workflow `pagina.yml`, que refaz a página na hora.
+- **Setas de cada tema:** a seta mostra a direção (subindo, caindo, estável, misto) e a cor mostra se é bom (verde), ruim (vermelho), atenção (laranja) ou neutro (cinza) para a economia e os mercados.
+- **Eventos que mais pesam no cenário** (`eventos` no mesmo arquivo): contexto detalhado de guerras e crises que movem a macro mundial; a seção some quando a lista está vazia.
 - **Números-chave:** saem dos dados do próprio site.
 
 ## Página Posicionamento

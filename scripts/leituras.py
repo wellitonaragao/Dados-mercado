@@ -11,6 +11,8 @@ Fontes:
 - Fed de Nova York: Liberty Street Economics.
 - BCE: comunicados, discursos e entrevistas.
 - BIS: discursos de dirigentes de bancos centrais.
+- Ipea: Carta de Conjuntura.
+- Jornais (só manchetes de macro): Valor Econômico, Folha, Estadão, InfoMoney e g1.
 """
 from __future__ import annotations
 
@@ -42,14 +44,27 @@ FEEDS = {
     "Fed NY – Liberty Street": ("https://libertystreeteconomics.newyorkfed.org/feed/", "EUA"),
     "BCE": ("https://www.ecb.europa.eu/rss/press.html", "Resto do mundo"),
     "BIS – discursos": ("https://www.bis.org/doclist/cbspeeches.rss", None),
+    "Ipea – Carta de Conjuntura": ("https://www.ipea.gov.br/cartadeconjuntura/index.php/feed/", "Brasil"),
+    "Valor Econômico": ("https://valor.globo.com/rss/valor", ""),
+    "Folha – Mercado": ("https://feeds.folha.uol.com.br/mercado/rss091.xml", ""),
+    "Estadão – Economia": ("https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/economia/", ""),
+    "InfoMoney": ("https://www.infomoney.com.br/feed/", ""),
+    "g1 – Economia": ("https://g1.globo.com/rss/g1/economia/", ""),
 }
+# Jornais: só notícias de macro (juros, inflação, fiscal, câmbio, atividade, bancos centrais, geopolítica)
+JORNAIS = {"Valor Econômico", "Folha – Mercado", "Estadão – Economia", "InfoMoney", "g1 – Economia"}
+RE_MACRO_PT = (r"selic|copom|juro|infla|ipca|igp|fiscal|arcabou|dívida|divida|déficit|deficit|superávit|superavit|"
+               r"dólar|dolar|câmbio|cambio|tesouro|banco central|\bbc\b|galípolo|haddad|\bpib\b|recessão|desemprego|caged|"
+               r"\bfed\b|powell|\bbce\b|lagarde|china|petróleo|petroleo|opep|tarifa|orçamento|orcamento|\bldo\b|ploa|"
+               r"oriente médio|irã|israel|ucrânia|rússia|focus|ntn|títulos públicos|curva de juros|risco fiscal")
 RE_MACRO = (r"monetary|inflation|interest rate|economic|economy|outlook|growth|price|financial stabil|bond|yield|debt|fiscal|"
             r"exchange rate|currenc|labou?r|wage|energy|oil|tariff|trade|recession|policy rate")
 MESES = {m: i + 1 for i, m in enumerate(["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
                                           "agosto", "setembro", "outubro", "novembro", "dezembro"])}
 FOCO_PALAVRAS = [
     ("China", r"\bchin|pboc|people's bank|yuan|renminbi|beijing|pequim"),
-    ("EUA", r"\beua\b|estados unidos|\bfed\b|federal reserve|fomc|treasur|united states|u\.s\.|american|trump"),
+    ("EUA", r"\beua\b|estados unidos|\bfed\b|federal reserve|fomc|treasur|united states|u\.s\.|american|trump|powell|wall street"),
+    ("Resto do mundo", r"\bbce\b|europa|zona do euro|lagarde|alemanha|japão|reino unido|oriente médio|irã|israel|ucrânia|rússia|opep|nova zelândia|canadá|méxico|argentina|\bbc (inglês|japonês|europeu)"),
     ("Brasil", r"brasil|brazil|copom|selic|ipca|tesouro nacional|arcabou|real brasileiro|banco central do brasil"),
 ]
 
@@ -131,8 +146,10 @@ def feeds() -> list[dict]:
                 continue
             if fonte.startswith("BIS") and not re.search(RE_MACRO, (tit + " " + desc[:300]).lower()):
                 continue  # discursos do BIS: só os de economia, juros, inflação e mercados
+            if fonte in JORNAIS and not re.search(RE_MACRO_PT, tit.lower()):
+                continue
             linhas.append({"data": dt.strftime("%Y-%m-%d"), "fonte": fonte, "titulo": tit, "link": link,
-                           "trecho": _limpa(desc), "foco": foco or _foco(tit + " " + desc[:300], None)})
+                           "trecho": _limpa(desc), "foco": foco or _foco(tit + " " + (desc[:300] if foco is None else ""), "Brasil" if foco == "" else None)})
     return linhas
 
 
