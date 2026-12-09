@@ -150,7 +150,7 @@ table.calor:not(.com-grupos) thead th:first-child,table.calor.com-grupos thead t
 
 table.calor tr.sep-grupo td{padding:0;height:6px;min-width:0;border-bottom:2px solid var(--cinza-600);border-radius:0;background:none}
 table.calor tbody tr:nth-child(even){background:none}
-.nota{margin-top:6px}
+.nota{margin-top:6px;font-size:12px;color:var(--cinza-600);line-height:1.5}
 .resumo-tit{color:var(--azul-900);font-size:15px;margin:16px 0 0;font-weight:700}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px;max-width:900px}
 .mini>div{border:1px solid var(--cinza-200);border-top:3px solid var(--petroleo-700);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
@@ -1808,13 +1808,30 @@ function visaoMacro(d, parte = null) {
   pibBrasil(d);
 
   // ---------------- 8. Câmbio e reservas
-  const s8 = secao("Câmbio e reservas", "Dólar PTAX de venda (Banco Central) e reservas internacionais (conceito liquidez), em US$ bilhões.");
+  const s8 = secao("Câmbio e reservas", "Dólar PTAX de venda (Banco Central) e reservas internacionais (conceito caixa), em US$ bilhões; composição por moeda e ouro, mensal, pelo formulário de reservas enviado ao FMI.");
   explica(s8, "PTAX é a cotação oficial do dólar calculada pelo Banco Central. Reservas são os dólares guardados pelo BC: quanto maiores, mais proteção contra crises cambiais.",
     "dólar em alta encarece importados e pressiona a inflação (e a meta atuarial); também altera o valor em reais dos investimentos no exterior.");
+  const RS = ((MC.mundo || {}).reservas || []).filter((r) => r[0] <= d);
+  const rsSerie = (k, f = (v) => v) => RS.filter((r) => r[k] != null).map((r) => ({data: r[0], v: f(r[k], r)}));
+  const RES_NOMES = ["Total", "Dólar", "Euro", "Yuan", "Libra", "Iene", "Outras moedas", "Ouro"];
   blocoSeries(s8, EM.cambio, [
     ["ptax", "Dólar PTAX", () => [{nome: "PTAX venda (R$)", rows: serieSG("1")}]],
     ["reservas", "Reservas", () => [{nome: "Reservas (US$ bi)", rows: serieSG("13621", (v) => v / 1000)}]],
-  ], d, {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f4(v), H: 280, aria: "Dólar e reservas"});
+    ...(RS.length ? [
+      ["ouro_euro", "Ouro e euro (US$ bi)", () => [{nome: "Ouro (US$ bi)", cor: "#F0B21B", largura: 2.5, rows: rsSerie(8)}, {nome: "Euro (US$ bi)", cor: COR[0], rows: rsSerie(3)}]],
+      ["composicao", "Outras moedas e ouro (% do total)", () => [3, 4, 8, 5, 6, 7].map((k, i) => ({nome: RES_NOMES[k - 1] + " (% do total)", ...(k === 8 ? {cor: "#F0B21B", largura: 2.5} : estilo(i)), rows: rsSerie(k, (v, r) => v / r[1] * 100)}))],
+      ["ouro_t", "Ouro (toneladas)", () => [{nome: "Ouro (toneladas)", cor: "#F0B21B", largura: 2.5, rows: rsSerie(9)}]],
+    ] : []),
+  ], d, {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f2(v), H: 280, aria: "Dólar e reservas"});
+  if (RS.length) {
+    const u = RS[RS.length - 1], a = RS.find((r) => r[0] === mesMais(u[0], -12));
+    s8.appendChild(el("h3", {class: "resumo-tit", text: `Composição das reservas em ${mesAno(u[0])}`}));
+    leitura(s8, `Em ${mesAno(u[0])}, as reservas somavam US$ ${f1(u[1])} bilhões. O ouro valia US$ ${f1(u[8])} bilhões (${f1(u[8] / u[1] * 100)}% do total, ${f1(u[9])} toneladas) e o euro, US$ ${f1(u[3])} bilhões (${f1(u[3] / u[1] * 100)}%).` +
+      (a ? ` Em 12 meses, o ouro ${u[8] >= a[8] ? "subiu" : "caiu"} US$ ${f1(Math.abs(u[8] - a[8]))} bilhões` + (u[9] != null && a[9] != null ? (Math.abs(u[9] - a[9]) < 0.5 ? " sem compra nem venda (só variação de preço)" : `, com ${u[9] > a[9] ? "compra" : "venda"} de ${f1(Math.abs(u[9] - a[9]))} toneladas`) : "") + "." : ""));
+    tabela(s8, ["Item", "US$ bilhões", "% do total", "Há 12 meses (US$ bi)"],
+      [2, 3, 4, 5, 6, 7, 8].map((k) => [RES_NOMES[k - 1], f1(u[k]), f1(u[k] / u[1] * 100) + "%", a && a[k] != null ? f1(a[k]) : "–"]).concat([[el("b", {text: "Total"}), el("b", {text: f1(u[1])}), "100%", a ? f1(a[1]) : "–"]]));
+    s8.appendChild(el("p", {class: "nota", text: "Composição por moeda e ouro: formulário de reservas que o Banco Central envia todo mês ao FMI (IRFCL, seções I e IV). \"Outras moedas\" são as que não fazem parte da cesta do DES (como dólar australiano, dólar canadense e won). Itens como DES e posição no FMI completam o total. Os percentuais podem diferir um pouco do Relatório de Gestão das Reservas do BC, que usa o conceito caixa."}));
+  }
   cambioReal(d);
 
   // ---------------- 8b. Cenário externo
