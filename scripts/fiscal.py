@@ -251,7 +251,10 @@ def lft_td() -> None:
 
 # ---------------------------------------------------------------- FMI: Brasil e outros emergentes (dívida, primário, nominal)
 PARES = {"BRA": "Brasil", "MEX": "México", "COL": "Colômbia", "CHL": "Chile", "PER": "Peru", "ZAF": "África do Sul",
-         "IND": "Índia", "IDN": "Indonésia", "TUR": "Turquia", "CHN": "China", "OEMDC": "Emergentes (média)", "ADVEC": "Avançados (média)", "USA": "EUA"}
+         "IND": "Índia", "IDN": "Indonésia", "TUR": "Turquia", "CHN": "China", "OEMDC": "Emergentes (média)", "ADVEC": "Avançados (média)", "USA": "EUA",
+         "JPN": "Japão", "DEU": "Alemanha", "FRA": "França", "ITA": "Itália", "GBR": "Reino Unido", "CAN": "Canadá", "ESP": "Espanha",
+         "AUS": "Austrália", "KOR": "Coreia do Sul"}
+AVANCADOS = {"USA", "JPN", "DEU", "FRA", "ITA", "GBR", "CAN", "ESP", "AUS", "KOR", "ADVEC"}
 IND_PARES = {"GGXWDG_NGDP": "divida_bruta", "GGXONLB_G01_GDP_PT": "primario", "GGXCNL_NGDP": "nominal"}
 
 

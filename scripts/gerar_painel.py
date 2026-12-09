@@ -155,6 +155,19 @@ def calendario_seguro() -> dict:
         return {}
 
 
+def mundo_seguro() -> dict:
+    """Comparação entre países (inflação, atividade, juro real, dívida), PIB por componente e curva dos Treasuries."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import mundo_painel
+        return mundo_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"comparação entre países: {e}")
+        return {}
+
+
 def fiscal_seguro(macro: dict) -> dict:
     """A página Fiscal também não derruba as outras."""
     try:
@@ -194,6 +207,7 @@ def main(n: int) -> None:
     i8020 = indice8020(macro)
     cal = calendario_seguro()
     jp = juros_prob_seguro(macro)
+    mundo = mundo_seguro()
     ult = lambda linhas: [l for l in linhas if linhas and l[0] == linhas[-1][0]]  # noqa: E731
     paginas = {
         "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")},
@@ -201,8 +215,9 @@ def main(n: int) -> None:
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
-        "atividade": {"macro": tira("global", *so_brasil)},
-        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")},
+        "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", [])}}},
+        "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020,
+                                "mundo": {k: v for k, v in mundo.items() if k != "pib_br"}}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")},
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
     }

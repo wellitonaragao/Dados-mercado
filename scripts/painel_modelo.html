@@ -234,8 +234,8 @@ const conteudo = document.getElementById("conteudo");
 // Em qual página fica cada seção da antiga aba Macro (pelo começo do título).
 const SECOES_PAGINA = [
   ["brasil", ["Agenda", "Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial"]],
-  ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "Câmbio e reservas", "Fluxo cambial", "Fluxo da indústria de fundos"]],
-  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
+  ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "PIB por componente", "Câmbio e reservas", "Câmbio real efetivo", "Fluxo cambial", "Fluxo da indústria de fundos"]],
+  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Mapa da inflação no mundo", "Mapa da atividade no mundo", "Meta de inflação e juro real no mundo", "Dívida pública no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Crescimento dos EUA por componente", "Curva dos Treasuries", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
 ];
 let PARTE = null;  // página da aba Macro sendo desenhada (null = todas)
@@ -596,8 +596,10 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
     });
     tb.appendChild(tr);
   });
-  s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "calor"},
-    el("thead", {}, el("tr", {}, el("th", {text: ""}), datas.map((d) => el("th", {text: (opts.fCab || fdc)(d) + (opts.proj && opts.proj.has(d) ? "*" : ""), ...(opts.proj && opts.proj.has(d) ? {class: "proj"} : {})})))), tb)));
+  const wrap = el("div", {class: "tabela-wrap"}, el("table", {class: "calor"},
+    el("thead", {}, el("tr", {}, el("th", {text: ""}), datas.map((d) => el("th", {text: (opts.fCab || fdc)(d) + (opts.proj && opts.proj.has(d) ? "*" : ""), ...(opts.proj && opts.proj.has(d) ? {class: "proj"} : {})})))), tb));
+  s.appendChild(wrap);
+  if (opts.fimVisivel) requestAnimationFrame(() => { wrap.scrollLeft = wrap.scrollWidth; });  // tela estreita: mostra primeiro as colunas mais recentes
   s.appendChild(el("p", {class: "sub nota", text: opts.legenda || ""}));
 }
 
@@ -1144,6 +1146,267 @@ function blocoSeries(s, est, opcoes, d, cfg) {
   return {redesenhar: () => redes()};
 }
 
+// ============================================================ comparação entre países (scripts/mundo_painel.py)
+const MUNDO_AV = ["US", "XM", "DE", "FR", "IT", "ES", "GB", "JP", "CA", "AU", "CH", "KR"];
+const MUNDO_EM = ["CN", "IN", "ID", "BR", "MX", "CL", "CO", "PE", "ZA", "TR"];
+const NOME_PAIS = {US: "EUA", XM: "Zona do Euro", DE: "Alemanha", FR: "França", IT: "Itália", ES: "Espanha", GB: "Reino Unido", JP: "Japão", CA: "Canadá",
+  AU: "Austrália", CH: "Suíça", KR: "Coreia do Sul", CN: "China", IN: "Índia", ID: "Indonésia", BR: "Brasil", MX: "México", CL: "Chile", CO: "Colômbia",
+  PE: "Peru", ZA: "África do Sul", TR: "Turquia", G20: "G20"};
+const mapaDe = (x) => x ? new Map(x.d.map((dd, i) => [dd, x.v[i]])) : new Map();
+const mesMais = (m, k) => d3.utcFormat("%Y-%m-01")(d3.utcMonth.offset(pData(m), k));
+const fTri = (m) => { const mm = +m.slice(5, 7); return mm % 3 ? mesAno(m) : `${mm / 3}º tri/${m.slice(2, 4)}`; };
+const ultAte = (mp, d) => { let r = null; for (const [k, v] of mp) if (k <= d && v != null && (!r || k > r[0])) r = [k, v]; return r; };
+
+// Colunas do mapa de calor: últimos 13 meses, ou fins de trimestre dos últimos 3 anos mais o mês mais recente.
+function colunasMapa(ult, modo) {
+  const meses = d3.range(modo === "mes" ? 13 : 38).map((k) => mesMais(ult, -k)).reverse();
+  if (modo === "mes") return meses;
+  const tri = meses.filter((m) => +m.slice(5, 7) % 3 === 0).slice(-12);
+  if (tri[tri.length - 1] !== ult) tri.push(ult);
+  return tri;
+}
+// Valor da coluna: no trimestre, aceita o mês anterior se o país ainda não publicou o último mês do trimestre (inflação trimestral).
+const valorCol = (mp, c, modo) => mp.has(c) ? mp.get(c) : (modo === "tri" && +c.slice(5, 7) % 3 === 0 ? (mp.get(mesMais(c, -1)) ?? mp.get(mesMais(c, -2)) ?? null) : null);
+
+function blocoMapa(s, est, padrao, desenhar) {
+  if (!est.modo) est.modo = padrao;
+  s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Colunas:"}), grupoOpcoes([["tri", "Trimestres"], ["mes", "Meses"]], est.modo, (v) => { est.modo = v; box.replaceChildren(); desenhar(box, v); })));
+  const box = el("div"); s.appendChild(box); desenhar(box, est.modo);
+}
+
+// Barras horizontais em torno de zero (ex.: inflação menos a meta).
+function barrasDesvio(s, itens, cfg) {
+  const g = el("div", {class: "grafico"}); s.appendChild(g);
+  const H = itens.length * 26 + 30, m = {t: 6, r: 56, b: 24, l: 110}, W = Math.max(300, g.clientWidth || 640);
+  const ext = d3.extent([0, ...itens.map((i) => i.v)]);
+  const x = d3.scaleLinear(ext, [m.l, W - m.r]).nice(), y = d3.scaleBand(itens.map((i) => i.rot), [m.t, H - m.b]).padding(0.25);
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 600 ? 4 : 8).tickFormat(cfg.fx).tickSizeOuter(0));
+  svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#8FA1B2");
+  const lin = svg.append("g").selectAll("g").data(itens).join("g");
+  lin.append("text").attr("x", m.l - 8).attr("y", (i) => y(i.rot) + y.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").attr("fill", "#242F3A").attr("font-size", 12).text((i) => i.rot);
+  lin.append("rect").attr("x", (i) => x(Math.min(0, i.v))).attr("width", (i) => Math.abs(x(i.v) - x(0))).attr("y", (i) => y(i.rot)).attr("height", y.bandwidth()).attr("fill", (i) => i.cor)
+    .append("title").text((i) => i.titulo);
+  lin.append("text").attr("x", (i) => i.v >= 0 ? x(i.v) + 4 : x(0) + 4).attr("y", (i) => y(i.rot) + y.bandwidth() / 2).attr("dy", "0.35em")
+    .attr("text-anchor", "start").attr("fill", "#465768").attr("font-size", 11).text((i) => i.txt);
+}
+
+// Barras empilhadas no tempo (contribuições para o crescimento), com o total marcado por um traço.
+function barrasEmpilhadas(g, cfg) {
+  g.replaceChildren();
+  const rows = cfg.rows; if (!rows.length) return vazio(g, "Sem dados no período escolhido.");
+  const H = cfg.H || 300, m = {t: 10, r: 12, b: 28, l: 44}, W = Math.max(300, g.clientWidth);
+  const x = d3.scaleBand(rows.map((r) => r.x), [m.l, W - m.r]).padding(0.25);
+  const soma = (r, sinal) => d3.sum(r.vals.filter((v) => v != null && sinal * v > 0));
+  const y = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => Math.min(soma(r, -1), r.total ?? 0))), Math.max(0, d3.max(rows, (r) => Math.max(soma(r, 1), r.total ?? 0)))], [H - m.b, m.t]).nice();
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
+  const passo = Math.ceil(rows.length / (W < 600 ? 5 : 10));
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.x).filter((_, i) => (rows.length - 1 - i) % passo === 0)).tickFormat(cfg.fx).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
+  rows.forEach((r) => {
+    let p = 0, n = 0;
+    r.vals.forEach((v, k) => {
+      if (v == null || v === 0) return;
+      const y0 = v > 0 ? p : n, y1 = y0 + v; if (v > 0) p = y1; else n = y1;
+      svg.append("rect").attr("x", x(r.x)).attr("width", x.bandwidth()).attr("y", y(Math.max(y0, y1))).attr("height", Math.abs(y(y0) - y(y1))).attr("fill", cfg.comps[k].cor);
+    });
+  });
+  if (y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
+  rows.filter((r) => r.total != null).forEach((r) => svg.append("line").attr("x1", x(r.x) - 2).attr("x2", x(r.x) + x.bandwidth() + 2).attr("y1", y(r.total)).attr("y2", y(r.total)).attr("stroke", "#242F3A").attr("stroke-width", 3));
+  const tip = el("div", {class: "tip"}); tip.hidden = true; g.appendChild(tip);
+  svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.x) - x.step() * x.paddingInner() / 2).attr("width", x.step()).attr("y", m.t).attr("height", H - m.t - m.b).attr("fill", "transparent")
+    .on("pointermove", (ev, r) => {
+      const [px, py] = d3.pointer(ev, g);
+      tip.replaceChildren(el("div", {class: "th", text: cfg.fTit(r.x)}), el("div", {class: "tr"}, el("b", {text: cfg.nomeTotal}), el("b", {text: r.total == null ? "–" : cfg.fTip(r.total)})),
+        ...cfg.comps.map((c, k) => { const a = el("span", {text: c.nome}); a.style.color = c.cor === "#BAE1C9" ? "#0D4E2C" : c.cor; return el("div", {class: "tr"}, a, el("span", {text: r.vals[k] == null ? "–" : cfg.fTip(r.vals[k])})); }));
+      tip.hidden = false;
+      const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; if (left < 0) left = 0;
+      tip.style.left = left + "px"; tip.style.top = Math.max(0, py - 10) + "px";
+    })
+    .on("pointerleave", () => { tip.hidden = true; });
+}
+function blocoBarras(s, est, todas, cfg) {
+  if (!est.p) est.p = cfg.padrao || "20";
+  s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Período:"}), grupoOpcoes([["8", "2 anos"], ["20", "5 anos"], ["40", "10 anos"], ["400", "Tudo"]], est.p, (v) => { est.p = v; des(); })));
+  const g = el("div", {class: "grafico"}); s.appendChild(g);
+  const des = () => barrasEmpilhadas(g, {...cfg, rows: todas.slice(-+est.p)});
+  des();
+  legenda(s, [...cfg.comps.map((c) => [c.nome, {cor: c.cor}]), [cfg.nomeTotal + " (traço)", {cor: "#242F3A"}]]);
+}
+const COMP_COR = ["#00345B", "#3291A4", "#006940", "#F0B21B", "#AEBDCB"];
+
+// ---------------- página Exterior: mapas de calor, meta de inflação e juro real, dívida
+function mundoMapas(d, JB) {
+  const W = MC.mundo || {}, IN = W.inflacao || {}, ME = W.metas || {}, EM = ESTADO.macro, ano = +d.slice(0, 4);
+  if (!Object.keys(IN).length) return;
+  const paises = [...MUNDO_AV, ...MUNDO_EM].filter((p) => IN[p]);
+  const mapas = Object.fromEntries(paises.map((p) => [p, mapaDe(IN[p])]));
+  const ultimos = paises.map((p) => ultAte(mapas[p], d)).filter(Boolean);
+  if (!ultimos.length) return;
+  const ultMes = d3.max(ultimos, (u) => u[0]);
+  const meta = (p) => ME[p] && ME[p].centro != null ? ME[p] : null;
+  const tol = (mt) => mt.teto != null ? mt.teto - mt.centro : 0.5;
+
+  // 1. mapa de calor da inflação
+  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país. Cor: distância até a meta do banco central (config/metas_inflacao.json, revisada em ${fd(W.metas_data || d)}).`);
+    explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. Primeiro vêm os países avançados, depois os emergentes. A Turquia fica sem cor porque não tem meta comparável. A Austrália e a Índia publicam com mais atraso, por isso a última coluna pode ficar vazia.",
+      "mostra se a desinflação é global ou se algum país está descolando. Quando quase todos ficam brancos ou verdes, os bancos centrais têm espaço para cortar juros juntos, o que costuma enfraquecer o dólar e ajudar emergentes.");
+    const atual = paises.map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); return u && mt ? {p, v: u[1], gap: u[1] - mt.centro, acima: u[1] > mt.centro + tol(mt)} : null; }).filter(Boolean);
+    const acima = atual.filter((x) => x.acima), br = atual.find((x) => x.p === "BR"), us = atual.find((x) => x.p === "US");
+    leitura(s, `Até ${mesAno(ultMes)}, ${acima.length} de ${atual.length} países com meta estão com a inflação acima do intervalo (ou mais de 0,5 p.p. acima do centro)` +
+      (acima.length ? `: ${acima.sort((a, b) => b.gap - a.gap).slice(0, 5).map((x) => `${NOME_PAIS[x.p]} (${f1(x.v)}%)`).join(", ")}${acima.length > 5 ? " e outros" : ""}` : "") + "." +
+      (us ? ` EUA em ${f1(us.v)}%.` : "") + (br ? ` Brasil em ${f1(br.v)}%, ${br.acima ? "acima do teto" : br.gap > 0 ? "dentro do intervalo, acima do centro" : "abaixo do centro"} da meta.` : ""));
+    blocoMapa(s, EM.mapaInfl || (EM.mapaInfl = {}), "tri", (box, modo) => {
+      const cols = colunasMapa(ultMes, modo);
+      mapaCalor(box, paises.map((p) => { const mt = meta(p), v = {}, c = {};
+        cols.forEach((col) => { const x = valorCol(mapas[p], col, modo); v[col] = x; c[col] = x == null || !mt ? null : x - mt.centro; });
+        return {rot: NOME_PAIS[p] + (mt ? ` (meta ${f1(mt.centro)}%)` : ""), v, cor: c}; }), cols,
+        {fmt: f1, fCab: modo === "tri" ? fTri : mesAno, fTit: mesAno, fimVisivel: true, legenda: "Vermelho: acima da meta; verde: abaixo. A cor vai mais forte quanto maior a distância. Última coluna no modo trimestral: mês mais recente."});
+    });
+  }
+
+  // 2. mapa de calor da atividade (OCDE)
+  const AT = W.atividade || {};
+  if (AT.cli || AT.confianca) {
+    const s = secao("Mapa da atividade no mundo", "Indicadores da OCDE, ajustados para que 100 seja a média de longo prazo. Indicador antecedente (CLI): antecipa a virada do ciclo em 6 a 9 meses. Confiança empresarial: pesquisa com empresas da indústria. Substituem o PMI, que é dado pago.");
+    explica(s, "acima de 100, a economia está acima da tendência; abaixo, abaixo dela. Verde = acima de 100; vermelho = abaixo. Mais importante que o nível é a direção: na tabela de fases, CLI acima de 100 e subindo = expansão; acima de 100 e caindo = desaceleração; abaixo de 100 e caindo = contração; abaixo de 100 e subindo = recuperação.",
+      "é o termômetro da atividade global que o PMI mostra nos relatórios de bancos. Muitos países passando para desaceleração ao mesmo tempo antecipa queda de commodities e de lucros, e juros menores lá fora.");
+    const opcoes = [["cli", "Indicador antecedente (CLI)"], ["confianca", "Confiança empresarial"]].filter(([k]) => AT[k]);
+    const est = EM.mapaAtiv || (EM.mapaAtiv = {});
+    if (!est.ind || !AT[est.ind]) est.ind = opcoes[0][0];
+    const fase = (p) => { const mp = mapaDe((AT.cli || {})[p]), u = ultAte(mp, d); if (!u) return null; const a = mp.get(mesMais(u[0], -3)); if (a == null) return null;
+      return {p, v: u[1], dv: u[1] - a, mes: u[0], fase: u[1] >= 100 ? (u[1] >= a ? "Expansão" : "Desaceleração") : (u[1] < a ? "Contração" : "Recuperação")}; };
+    const fases = [...MUNDO_AV, ...MUNDO_EM, "G20"].map(fase).filter(Boolean);
+    if (fases.length) { const cont = d3.rollup(fases.filter((f) => f.p !== "G20"), (v) => v.length, (f) => f.fase), g20 = fases.find((f) => f.p === "G20");
+      leitura(s, `Pelo indicador antecedente da OCDE (${mesAno(d3.max(fases, (f) => f.mes))}): ${["Expansão", "Desaceleração", "Contração", "Recuperação"].map((k) => `${cont.get(k) || 0} em ${k.toLowerCase()}`).join(", ")}.` +
+        (g20 ? ` O G20 está em ${f1(g20.v)} (${g20.fase.toLowerCase()}).` : "") + (() => { const b = fases.find((f) => f.p === "BR"); return b ? ` Brasil: ${b.fase.toLowerCase()} (${f1(b.v)}).` : ""; })()); }
+    const caixa = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes(opcoes, est.ind, (v) => { est.ind = v; caixa.replaceChildren(); des(); })));
+    s.appendChild(caixa);
+    const des = () => {
+      const X = AT[est.ind], ps = [...MUNDO_AV, ...MUNDO_EM, "G20"].filter((p) => X[p]), mp = Object.fromEntries(ps.map((p) => [p, mapaDe(X[p])]));
+      const ult = d3.max(ps, (p) => (ultAte(mp[p], d) || [""])[0]); if (!ult) return;
+      const cols = colunasMapa(ult, "mes");
+      mapaCalor(caixa, ps.map((p) => { const v = {}, c = {}; cols.forEach((col) => { const x = mp[p].get(col); v[col] = x ?? null; c[col] = x == null ? null : x - 100; }); return {rot: NOME_PAIS[p] || p, v, cor: c}; }), cols,
+        {fmt: f1, fCab: mesAno, fTit: mesAno, altaBoa: true, fimVisivel: true, legenda: "Verde: acima de 100 (acima da tendência ou da média); vermelho: abaixo. Países sem a pesquisa ficam de fora; meses ainda não publicados ficam vazios."});
+    };
+    des();
+    if (fases.length) {
+      s.appendChild(el("h3", {class: "resumo-tit", text: "Fase do ciclo pelo indicador antecedente"}));
+      tabela(s, ["País", "CLI", "Variação em 3 meses", "Fase"], fases.map((f) => [NOME_PAIS[f.p] || f.p, f1(f.v), L.format("+.1f")(f.dv),
+        (() => { const sp = el("span", {class: "pill " + (f.fase === "Expansão" ? "verde" : f.fase === "Contração" ? "vermelho" : f.fase === "Recuperação" ? "azul" : "amarelo"), text: f.fase}); return sp; })()]));
+    }
+  }
+
+  // 3. inflação contra a meta e juro real
+  { const s = secao("Meta de inflação e juro real no mundo", "Inflação em 12 meses (BIS) menos a meta de cada banco central, e juro real = juro básico do banco central (BIS) menos a inflação dos últimos 12 meses (juro real \"ex-post\"; para o Brasil, a página Brasil mostra também o juro real com a inflação esperada).");
+    explica(s, "nas barras, à direita do zero a inflação está acima da meta; à esquerda, abaixo. Vermelho = fora do intervalo de tolerância (ou mais de 0,5 p.p. acima do centro, para quem não tem intervalo); laranja = abaixo do piso; verde = dentro. No gráfico de linhas, juro real alto quer dizer política monetária apertada.",
+      "mostra qual banco central ainda tem trabalho a fazer e qual tem folga para cortar. O Brasil costuma ficar no topo do juro real: é o que atrai capital, mas também o custo de rolar a dívida pública.");
+    const itens = paises.filter((p) => meta(p)).map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); if (!u) return null; const gap = u[1] - mt.centro;
+      const piso = mt.piso ?? mt.centro - 0.5, teto = mt.teto ?? mt.centro + 0.5;
+      return {rot: NOME_PAIS[p], v: gap, txt: `${f1(u[1])}% (${mesAno(u[0])})`, cor: u[1] > teto ? "#B43938" : u[1] < piso ? "#A94A00" : "#137E4B",
+        titulo: `${NOME_PAIS[p]}: inflação de ${f1(u[1])}% contra meta de ${f1(mt.centro)}%${mt.teto != null ? ` (${f1(mt.piso)}% a ${f1(mt.teto)}%)` : ""}`}; }).filter(Boolean).sort((a, b) => b.v - a.v);
+    s.appendChild(el("h3", {class: "resumo-tit", text: "Inflação menos a meta (p.p.)"}));
+    barrasDesvio(s, itens, {fx: (v) => v === 0 ? "0" : L.format("+.1~f")(v), aria: "Inflação menos a meta, por país"});
+    // juro real
+    const jm = (p) => { const x = JB[p]; return x ? new Map(x.d.map((dd, i) => [dd.slice(0, 7) + "-01", x.v[i]])) : null; };
+    const PJ = ["US", "XM", "GB", "JP", "CA", "AU", "CH", "KR", "CN", "IN", "BR", "MX", "CL", "CO", "PE", "ZA", "TR"].filter((p) => JB[p] && IN[p]);
+    const real = (p) => { const j = jm(p), i = mapas[p]; return Array.from(i.keys()).filter((k) => j.has(k)).map((k) => ({data: k, v: j.get(k) - i.get(k)})); };
+    const tabR = PJ.map((p) => { const r = real(p).filter((o) => o.data <= d), u = r[r.length - 1]; if (!u) return null; const a = r.find((o) => o.data === mesMais(u.data, -12));
+      return {p, u, j: jm(p).get(u.data), i: mapas[p].get(u.data), a}; }).filter(Boolean).sort((a, b) => b.u.v - a.u.v);
+    const br = tabR.find((x) => x.p === "BR");
+    if (br) { const pos = tabR.findIndex((x) => x.p === "BR") + 1, em = tabR.filter((x) => MUNDO_EM.includes(x.p) && x.p !== "BR" && x.p !== "TR");
+      leitura(s, `Em ${mesAno(br.u.data)}, o juro real do Brasil (Selic menos IPCA de 12 meses) era de ${f1(br.u.v)}%, o ${pos}º maior de ${tabR.length} países` +
+        (em.length ? `; a mediana dos outros emergentes (sem a Turquia) é de ${f1(d3.median(em, (x) => x.u.v))}%` : "") + `. ${itens.filter((x) => x.cor === "#B43938").length} países estão com a inflação acima do intervalo da meta.`); }
+    s.appendChild(el("h3", {class: "resumo-tit", text: "Juro real (juro básico menos inflação de 12 meses, %)"}));
+    blocoSeries(s, EM.juroRealMundo || (EM.juroRealMundo = {}), [
+      ["latam", "América Latina", () => ["BR", "MX", "CL", "CO", "PE", "US"].filter((p) => PJ.includes(p)).map((p, i) => ({nome: NOME_PAIS[p], ...(p === "US" ? {cor: CINZA, tracejada: true} : estilo(i)), rows: real(p)}))],
+      ["avancados", "Avançados", () => ["US", "XM", "GB", "JP", "CA", "AU", "CH", "KR"].filter((p) => PJ.includes(p)).map((p, i) => ({nome: NOME_PAIS[p], ...estilo(i), rows: real(p)}))],
+      ["emergentes", "Outros emergentes", () => ["BR", "CN", "IN", "ZA", "TR"].filter((p) => PJ.includes(p)).map((p, i) => ({nome: NOME_PAIS[p], ...estilo(i), rows: real(p)}))],
+    ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Juro real por país"});
+    tabela(s, ["País", "Mês", "Juro básico", "Inflação 12 meses", "Juro real", "Juro real há 12 meses"],
+      tabR.map((x) => [NOME_PAIS[x.p], mesAno(x.u.data), f2(x.j) + "%", f1(x.i) + "%", f1(x.u.v) + "%", x.a ? f1(x.a.v) + "%" : "–"]));
+  }
+
+  // 4. dívida pública
+  const DV = W.divida || {};
+  if (Object.keys(DV).length) {
+    const s = secao("Dívida pública no mundo", `Dívida bruta do governo geral, % do PIB. Fonte: FMI (World Economic Outlook e Fiscal Monitor, edição mais recente). A partir de ${ano} os números são estimativas e projeções do FMI. O FMI inclui na dívida do Brasil os títulos na carteira do Banco Central, por isso o número fica acima do divulgado pelo BC.`);
+    explica(s, "cada linha é um país. Mais importante que o nível é a direção: dívida subindo ano após ano sem sinal de parar é o que preocupa o mercado. Países ricos aguentam dívida maior porque pagam juros menores e têm moeda forte.",
+      "dívida alta e crescente nos EUA e na Europa sustenta juros longos altos no mundo todo; no Brasil, é a principal fonte do prêmio de risco nos juros.");
+    const sr = (p) => DV[p] ? DV[p].d.map((a, i) => ({data: `${a}-12-31`, v: DV[p].v[i]})) : [];
+    const v = (p, a) => { const x = DV[p]; if (!x) return null; const i = x.d.indexOf(a); return i >= 0 ? x.v[i] : null; };
+    const b0 = v("BRA", ano), b3 = v("BRA", ano + 3), us0 = v("USA", ano), us3 = v("USA", ano + 3), em0 = v("OEMDC", ano);
+    if (b0 != null) leitura(s, `Para ${ano}, o FMI estima dívida de ${f1(b0)}% do PIB no Brasil` + (b3 != null ? ` (${f1(b3)}% em ${ano + 3})` : "") + (em0 != null ? `, contra ${f1(em0)}% na média dos emergentes` : "") +
+      (us0 != null ? `; nos EUA, ${f1(us0)}%` + (us3 != null ? `, indo a ${f1(us3)}% em ${ano + 3}` : "") : "") + ".");
+    const fimProj = `${ano + 5}-12-31`;
+    blocoSeries(s, EM.dividaMundo || (EM.dividaMundo = {}), [
+      ["av", "Avançados", () => ["USA", "JPN", "ITA", "FRA", "GBR", "CAN", "ESP", "DEU", "AUS", "KOR", "ADVEC"].filter((p) => DV[p]).map((p, i) => ({nome: DV[p].n, ...(p === "ADVEC" ? {cor: CINZA, tracejada: true, largura: 2.5} : estilo(i)), rows: sr(p)}))],
+      ["em", "Emergentes", () => ["BRA", "CHN", "IND", "ZAF", "MEX", "COL", "IDN", "CHL", "PER", "TUR", "OEMDC"].filter((p) => DV[p]).map((p, i) => ({nome: DV[p].n, ...(p === "OEMDC" ? {cor: CINZA, tracejada: true, largura: 2.5} : estilo(i)), rows: sr(p)}))],
+    ], fimProj, {preset: "Tudo", mensal: true, fy: (x) => f1(x) + "%", fTip: (x) => f1(x) + "%", H: 320, aria: "Dívida pública por país"});
+  }
+}
+
+// ---------------- página Exterior: PIB dos EUA por componente e curva dos Treasuries
+function mundoEUA(d) {
+  const W = MC.mundo || {}, EM = ESTADO.macro;
+  const PU = (W.pib_us || []).filter((r) => r[0] <= d);
+  if (PU.length) {
+    const s = secao("Crescimento dos EUA por componente", "PIB real: variação do trimestre contra o anterior, anualizada (%), e contribuição de cada componente em pontos percentuais. Fonte: BEA (Departamento de Comércio), via FRED.");
+    explica(s, "cada barra soma a contribuição do consumo, do investimento privado (inclui estoques), do governo e das exportações líquidas; o traço escuro é o crescimento do PIB. Barra do setor externo negativa = importações crescendo mais que as exportações.",
+      "mostra se o crescimento americano vem da demanda das famílias (mais duradouro) ou de estoques e comércio exterior (que oscilam e se revertem). Consumo forte sustenta inflação e juros altos por mais tempo.");
+    const u = PU[PU.length - 1], tri = (m) => `${(+m.slice(5, 7) + 2) / 3}º tri/${m.slice(0, 4)}`;
+    const nomes = ["consumo", "investimento", "governo", "setor externo"], maior = d3.greatest(u.slice(1, 5).map((v, i) => [nomes[i], v]), (x) => Math.abs(x[1]));
+    leitura(s, `No ${tri(u[0])}, o PIB americano cresceu ${f1(u[5])}% (anualizado). O consumo contribuiu com ${L.format("+.1f")(u[1])} p.p.; a maior contribuição em módulo foi do ${maior[0]} (${L.format("+.1f")(maior[1])} p.p.).`);
+    blocoBarras(s, EM.pibUS || (EM.pibUS = {}), PU.map((r) => ({x: r[0], vals: r.slice(1, 5), total: r[5]})), {
+      comps: [{nome: "Consumo das famílias", cor: COMP_COR[0]}, {nome: "Investimento privado", cor: COMP_COR[1]}, {nome: "Governo", cor: COMP_COR[2]}, {nome: "Exportações líquidas", cor: COMP_COR[3]}],
+      nomeTotal: "PIB (anualizado)", fx: (m) => `${(+m.slice(5, 7) + 2) / 3}T${m.slice(2, 4)}`, fTit: tri, fy: (v) => f1(v), fTip: (v) => L.format("+.2f")(v), aria: "Contribuições para o crescimento do PIB dos EUA"});
+  }
+  const TV = W.treasuries;
+  if (TV && TV.curvas && TV.curvas.length) {
+    const s = secao("Curva dos Treasuries: hoje contra o fim do ano passado", "Taxa dos títulos do Tesouro americano por prazo (% a.a.), na data mais recente, no último dia útil do ano anterior e um ano antes. Fonte: Tesouro americano, via FRED.");
+    explica(s, "cada linha é a curva de juros em uma data. Curva subindo inteira = juros mais altos em todos os prazos. Prazos longos subindo mais que os curtos (curva mais inclinada) costuma refletir dívida, inflação esperada ou prêmio de risco maiores; prazos curtos caindo refletem cortes esperados do Fed.",
+      "o Treasury de 10 anos é o juro de referência do mundo: quando sobe, encarece o crédito em todos os países e pesa sobre as moedas e os juros longos dos emergentes.");
+    const [h, f, a] = TV.curvas, k10 = TV.vertices.findIndex((x) => x[0] === "DGS10"), k2 = TV.vertices.findIndex((x) => x[0] === "DGS2"), k3m = 0;
+    const dp = (x, y) => L.format("+.2f")(x - y);
+    if (f) leitura(s, `Em ${fd(h.data)}, o Treasury de 10 anos estava em ${f2(h.v[k10])}% (${dp(h.v[k10], f.v[k10])} p.p. no ano) e o de 2 anos em ${f2(h.v[k2])}% (${dp(h.v[k2], f.v[k2])} p.p.). ` +
+      `A diferença entre 10 anos e 3 meses é de ${dp(h.v[k10], h.v[k3m])} p.p., contra ${dp(f.v[k10], f.v[k3m])} p.p. no fim do ano passado.`);
+    const rot = [`Hoje (${fd(h.data)})`, f ? `Fim de ${f.data.slice(0, 4)} (${fd(f.data)})` : null, a ? `Um ano antes (${fd(a.data)})` : null];
+    const series = TV.curvas.map((c, i) => ({nome: rot[i], cor: [COR[0], COR[2], CINZA][i], tracejada: i === 2, largura: 2, pontos: true, pts: c.v.map((v, k) => ({x: k, y: v}))}));
+    const g = areaGrafico(s);
+    linhas(g, {tipoX: "linear", series, fx: (k) => (TV.vertices[k] || [, , ""])[2], ticks: d3.range(TV.vertices.length), fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%",
+      tituloTip: (xv) => "Prazo: " + TV.vertices[xv][2], H: 280, aria: "Curva de juros dos Treasuries"});
+    legenda(s, series.map((z) => [z.nome, z]));
+  }
+}
+
+// ---------------- página Atividade: PIB do Brasil por componente e câmbio real efetivo
+function pibBrasil(d) {
+  const PB = ((MC.mundo || {}).pib_br || []).filter((r) => r[0] <= d);
+  if (!PB.length) return;
+  const s = secao("PIB por componente – Brasil", "Crescimento do PIB contra o mesmo trimestre do ano anterior (%) e contribuição de cada componente da demanda em pontos percentuais, calculada pelos valores a preços de 1995 (IBGE, Contas Nacionais Trimestrais, tabela 6612). \"Estoques e outros\" inclui a variação de estoques e a pequena diferença do encadeamento.");
+  explica(s, "cada barra soma o que cada parte da economia acrescentou ao crescimento: consumo das famílias, consumo do governo, investimento (formação bruta de capital fixo) e exportações menos importações. O traço escuro é o crescimento do PIB.",
+    "crescimento puxado por consumo pressiona inflação e juros; puxado por investimento amplia a capacidade de produzir sem inflação. Exportações líquidas fortes costumam vir de agro e petróleo, mais sensíveis a preços de commodities.");
+  const u = PB[PB.length - 1], tri = (m) => `${(+m.slice(5, 7) + 2) / 3}º tri/${m.slice(0, 4)}`;
+  leitura(s, `No ${tri(u[0])}, o PIB cresceu ${f1(u[6])}% contra o mesmo trimestre de ${+u[0].slice(0, 4) - 1}. Contribuições: famílias ${L.format("+.1f")(u[1])} p.p., governo ${L.format("+.1f")(u[2])}, investimento ${L.format("+.1f")(u[3])}, setor externo ${L.format("+.1f")(u[4])} e estoques e outros ${L.format("+.1f")(u[5])}.`);
+  blocoBarras(s, ESTADO.macro.pibBR || (ESTADO.macro.pibBR = {}), PB.map((r) => ({x: r[0], vals: r.slice(1, 6), total: r[6]})), {
+    comps: [{nome: "Consumo das famílias", cor: COMP_COR[0]}, {nome: "Consumo do governo", cor: COMP_COR[2]}, {nome: "Investimento (FBCF)", cor: COMP_COR[1]}, {nome: "Exportações líquidas", cor: COMP_COR[3]}, {nome: "Estoques e outros", cor: COMP_COR[4]}],
+    nomeTotal: "PIB (contra o mesmo trimestre)", fx: (m) => `${(+m.slice(5, 7) + 2) / 3}T${m.slice(2, 4)}`, fTit: tri, fy: (v) => f1(v), fTip: (v) => L.format("+.2f")(v), aria: "Contribuições para o crescimento do PIB do Brasil"});
+}
+function cambioReal(d) {
+  const r = serieSG("11752").filter((o) => o.data <= d && o.data >= "2000-01-01");
+  if (!r.length) return;
+  const s = secao("Câmbio real efetivo", "Índice da taxa de câmbio real efetiva do real contra uma cesta de moedas dos parceiros comerciais, corrigido pela inflação (IPCA e índices de preços dos parceiros). Base junho de 1994 = 100. Fonte: Banco Central (SGS 11752). Subindo = real mais fraco.");
+  explica(s, "o dólar sozinho não diz se o real está caro ou barato: o câmbio real efetivo compara com várias moedas e desconta a inflação daqui e de fora. Acima da média histórica, o real está mais barato que o normal (bom para exportadores, ruim para a inflação); abaixo, mais caro.",
+    "um real muito fraco tende a voltar com o tempo e pressiona a inflação de bens; um real muito forte ajuda a inflação, mas tira competitividade da indústria. A balança comercial está em \"Fluxo cambial e setor externo\".");
+  const med = d3.mean(r, (o) => o.v), u = r[r.length - 1], a = r.find((o) => o.data === mesMais(u.data, -12));
+  leitura(s, `Em ${mesAno(u.data)}, o índice estava em ${f1(u.v)}, ${f1(Math.abs(u.v / med - 1) * 100)}% ${u.v >= med ? "acima" : "abaixo"} da média desde 2000 (${f1(med)}): real ${u.v >= med ? "mais fraco" : "mais forte"} que o normal.` +
+    (a ? ` Em 12 meses, o real ${u.v > a.v ? "enfraqueceu" : "se fortaleceu"} ${f1(Math.abs(u.v / a.v - 1) * 100)}% em termos reais.` : ""));
+  blocoSeries(s, ESTADO.macro.reer || (ESTADO.macro.reer = {}), [["reer", "Câmbio real efetivo", () => [{nome: "Índice (jun/1994 = 100)", cor: COR[0], rows: r},
+    {nome: "Média desde 2000", cor: CINZA, tracejada: true, referencia: true, rows: r.map((o) => ({data: o.data, v: med}))}]]],
+    d, {preset: "Tudo", mensal: true, fy: (v) => f1(v), fTip: (v) => f1(v), H: 280, aria: "Câmbio real efetivo"});
+}
+
 function visaoMacro(d, parte = null) {
   PARTE = parte;
   const ano = +d.slice(0, 4);
@@ -1508,6 +1771,7 @@ function visaoMacro(d, parte = null) {
       return [{nome: "Rendimento médio real – variação em 12 meses", rows: g("renda_real_12m")}]; }],
     ["credito", "Crédito", () => [{nome: "Saldo de crédito – variação em 12 meses", rows: serieSG("credito_12m")}, {nome: "Inadimplência (crédito total)", rows: serieSG("21082")}]],
   ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Atividade e contas públicas"});
+  pibBrasil(d);
 
   // ---------------- 8. Câmbio e reservas
   const s8 = secao("Câmbio e reservas", "Dólar PTAX de venda (Banco Central) e reservas internacionais (conceito liquidez), em US$ bilhões.");
@@ -1517,6 +1781,7 @@ function visaoMacro(d, parte = null) {
     ["ptax", "Dólar PTAX", () => [{nome: "PTAX venda (R$)", rows: serieSG("1")}]],
     ["reservas", "Reservas", () => [{nome: "Reservas (US$ bi)", rows: serieSG("13621", (v) => v / 1000)}]],
   ], d, {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f4(v), H: 280, aria: "Dólar e reservas"});
+  cambioReal(d);
 
   // ---------------- 8b. Cenário externo
   const EXT = MC.externo || {};
@@ -1629,6 +1894,7 @@ function visaoMacro(d, parte = null) {
       tabela(sP, ["País ou região", ...anos.map((a) => `PIB ${a}`), ...anos.map((a) => `Inflação ${a}`)],
         Object.entries(FM.paises).map(([p, n]) => [n, ...anos.map((a) => cel(val("NGDP_RPCH", p, a))), ...anos.map((a) => cel(val("PCPIEPCH", p, a)))]));
     }
+    mundoMapas(d, JB);
   }
 
   // ---------------- Risco e condições financeiras
@@ -1709,6 +1975,7 @@ function visaoMacro(d, parte = null) {
       ["claims", "Seguro-desemprego", () => [{nome: "Pedidos semanais – média de 4 semanas (mil)", rows: xt("us_claims_4s")}]],
     ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f2(v), zero: true, H: 260, aria: "Economia americana"});
   }
+  mundoEUA(d);
 
   // ---------------- Termômetros de recessão
   [["eua", "Termômetro de recessão – EUA", "Sinais de alerta de recessão nos EUA, avaliados mês a mês. Fontes: FRED (Fed de St. Louis), com dados do Tesouro, do Departamento do Trabalho, da ICE BofA e da Cboe."],
@@ -2078,13 +2345,15 @@ function visaoFiscal(d) {
     const s = secao("Qualidade do primário do governo central", "Resultado do Tesouro Nacional, 12 meses, % do PIB. Receitas extraordinárias: concessões e permissões, dividendos e participações de estatais e receitas de exploração de recursos naturais (petróleo e minério), que variam muito de ano a ano. Despesas discricionárias: as que o governo pode cortar (custeio e investimento).");
     explica(s, "o primário \"sem extraordinárias\" mostra o resultado que se repete todo ano. Distância grande entre as duas linhas = o resultado depende de receitas que podem não voltar. Discricionárias muito baixas na despesa total = pouco espaço para cortar, e pressão para mudar a regra fiscal.",
       "um primário que só fecha com receita extraordinária não estabiliza a dívida: o mercado desconta isso no prêmio.");
-    const pr2 = ultM("prim_rtn_pib"), ps = ultM("prim_sem_extra"), ex = ultM("extra_pib"), dsc = ultM("discr_pct");
+    const pr2 = ultM("prim_rtn_pib"), ps = ultM("prim_sem_extra"), ex = ultM("extra_pib"), dsc = ultM("discr_pct"), pv = ultM("prev_pct"), pe = ultM("pessoal_pct");
     if (pr2 && ps && ex) leitura(s, `Em 12 meses até ${mesAno(pr2.data)}, o governo central teve ${pr2.v >= 0 ? "superávit" : "déficit"} de ${f2(Math.abs(pr2.v))}% do PIB, com ${f2(ex.v)}% do PIB de receitas extraordinárias. Sem elas, o ${ps.v >= 0 ? "superávit" : "déficit"} seria de ${f2(Math.abs(ps.v))}% do PIB.` +
-      (dsc ? ` As despesas discricionárias são ${f1(dsc.v)}% da despesa total.` : ""));
+      (dsc ? ` As despesas discricionárias são ${f1(dsc.v)}% da despesa total` + (pv && pe ? `; Previdência, ${f1(pv.v)}%, e pessoal, ${f1(pe.v)}%.` : ".") : ""));
     blocoSeries(s, EF.qual, [
       ["p", "Primário com e sem extraordinárias", () => [{nome: "Primário do governo central", cor: COR[0], rows: fM("prim_rtn_pib")}, {nome: "Sem receitas extraordinárias", cor: COR[1], rows: fM("prim_sem_extra")},
         {nome: "Receitas extraordinárias", cor: COR[2], rows: fM("extra_pib")}]],
       ["d", "Discricionárias na despesa (%)", () => [{nome: "Despesas discricionárias ÷ despesa total (12 meses)", cor: COR[0], rows: fM("discr_pct")}]],
+      ["r", "Rigidez da despesa (%)", () => [{nome: "Benefícios da Previdência ÷ despesa total", cor: COR[0], rows: fM("prev_pct")}, {nome: "Pessoal e encargos ÷ despesa total", cor: COR[1], rows: fM("pessoal_pct")},
+        {nome: "Discricionárias ÷ despesa total", cor: COR[2], rows: fM("discr_pct")}]],
     ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Qualidade do primário"});
   }
 
@@ -2140,7 +2409,8 @@ function visaoFiscal(d) {
       "explica por que o Brasil paga mais juro real que outros emergentes mesmo com inflação parecida.");
     const PR = FI.pares, ano0 = ano;
     const v = (p, i, a) => { const r = PR.find((x) => x[1] === p && x[2] === i && x[3] === a); return r ? r[4] : null; };
-    const paises = Array.from(new Set(PR.map((r) => r[1])));
+    const SO_EXTERIOR = new Set(["JPN", "DEU", "FRA", "ITA", "GBR", "CAN", "ESP", "AUS", "KOR"]);  // avançados ficam na página Exterior
+    const paises = Array.from(new Set(PR.map((r) => r[1]))).filter((p) => !SO_EXTERIOR.has(p));
     const nomes = Object.fromEntries(PR.map((r) => [r[1], r[0]]));
     const lin = paises.map((p) => ({p, d0: v(p, "divida_bruta", ano0), d2: v(p, "divida_bruta", ano0 + 3), prim: v(p, "primario", ano0), nom: v(p, "nominal", ano0)})).filter((x) => x.d0 != null).sort((a, b) => b.d0 - a.d0);
     const br = lin.find((x) => x.p === "BRA"), em = lin.find((x) => x.p === "OEMDC");
