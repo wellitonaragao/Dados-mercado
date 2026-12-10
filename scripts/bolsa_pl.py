@@ -71,6 +71,7 @@ PROVENTOS_TIPOS = ("DIVIDENDO", "JRS CAP PROPRIO", "RENDIMENTO")  # em dinheiro,
 # "sem commodities": tira produtores de petróleo, mineração, siderurgia e celulose (classificação setorial da B3)
 SEGMENTOS_COMMODITIES = ("Exploração. Refino e Distribuição", "Minerais Metálicos", "Siderurgia", "Papel e Celulose")
 PAPEIS_FORA_COMMODITIES = ("VBBR3", "UGPA3", "CSAN3")  # distribuidoras e holding: margem de revenda, não preço de commodity
+PL_TETO = 50               # "sem extremos": tira papéis com prejuízo ou P/L acima deste teto (efeitos não recorrentes)
 PAUSA = 0.3                 # segundos entre chamadas à B3
 
 
@@ -394,6 +395,8 @@ def calcular(cart: pd.DataFrame, emp: pd.DataFrame, luc: pd.DataFrame, data_ibov
     res = {"data": d_ib, "data_carteira": cart.data.iloc[0], "ibov": round(ib, 0), "pl": round(pl, 2),
            "pl_sem_commodities": round(agrega(~x.commodity), 2), "pl_commodities": round(agrega(x.commodity), 2),
            "pl_mediana": round(float(np.nanmedian(x.pl)), 2),
+           "pl_sem_extremos": round(agrega(x.pl.between(0, PL_TETO)), 2),
+           "peso_extremos": round(x.loc[~x.pl.between(0, PL_TETO), "part"].sum(), 2),
            "lucro_preco": round(ey, 3), "dy": round(x.proventos.sum() / valor_total * 100, 3),
            "juro_real_10a": round(jr, 3) if np.isfinite(jr) else None, "data_juro": d_j,
            "premio": round(ey - jr, 3) if np.isfinite(jr) else None,
