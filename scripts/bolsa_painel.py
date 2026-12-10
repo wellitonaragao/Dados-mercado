@@ -107,7 +107,7 @@ def preco_lucro() -> dict:
     tri = lambda d: f"{(int(d[5:7]) + 2) // 3}T{d[2:4]}" if isinstance(d, str) else None
     x = x.sort_values("part", ascending=False)
     return {
-        "serie": {"d": s.data.tolist(), **{k: _r(s[k].values, 3) for k in ("pl", "pl_sem_commodities", "pl_commodities", "lucro_preco", "dy", "juro_real_10a", "premio", "ibov")}},
+        "serie": {"d": s.data.tolist(), **{k: _r(s[k].values, 3) for k in ("pl", "pl_sem_extremos", "pl_sem_commodities", "pl_commodities", "lucro_preco", "dy", "juro_real_10a", "premio", "ibov")}},
         "ultimo": {k: (None if pd.isna(v) else (v.item() if hasattr(v, "item") else v)) for k, v in s.iloc[-1].items()},
         "setores": {"nome": list(g.index), "peso": _r(g.peso.values, 2), "peso_lucro": _r(g.peso_lucro.values, 2), "pl": _r(g.pl.values, 2)},
         "dy_mes": {"m": [f"{v}-01" for v in dm.mes], "dy": _r(dm.dy.values, 3)},
