@@ -284,7 +284,14 @@ def pib() -> None:
 
 # ---------------------------------------------------------------- leilões do Tesouro
 def leiloes() -> None:
-    conteudo = _get("https://sisweb.tesouro.gov.br/apex/cosis/rleiloes/arquivos/todos/desc/historico-leiloes-todos.xls").content
+    url = "https://sisweb.tesouro.gov.br/apex/cosis/rleiloes/arquivos/todos/desc/historico-leiloes-todos.xls"
+    for tentativa in range(3):  # às vezes o Tesouro devolve uma página HTML no lugar da planilha; tenta de novo
+        conteudo = _get(url).content
+        if conteudo[:4] in (b"\xd0\xcf\x11\xe0", b"PK\x03\x04"):  # assinatura de .xls e de .xlsx
+            break
+        time.sleep(30 * (tentativa + 1))
+    else:
+        raise RuntimeError("o Tesouro devolveu uma página no lugar da planilha de leilões (site instável); o arquivo anterior foi mantido")
     x = pd.ExcelFile(io.BytesIO(conteudo))
     cols = ["data", "titulo", "tipo", "volta", "liquidacao", "vencimento", "oferta", "taxa_media", "taxa_corte",
             "quantidade_aceita", "financeiro", "quantidade_bacen", "financeiro_bacen"]
