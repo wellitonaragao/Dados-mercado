@@ -252,6 +252,11 @@ def main(n: int) -> None:
         saida = SAIDA.parent / f"{nome}.html"
         saida.write_text(modelo.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
+    try:  # índice da busca nas outras páginas; se falhar, a busca segue só na página aberta
+        import indice_busca
+        indice_busca.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"Índice da busca não gerado: {e}")
 
 
 # ---------------------------------------------------------------- auxiliares das páginas Cenário e Posicionamento
