@@ -236,6 +236,19 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
 - Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto.
 
+### P/L, dividend yield e prêmio de risco do Ibovespa
+
+Calculados por `scripts/bolsa_pl.py` (chamado pela rotina em `macro.py`, depois do Ibovespa e da ETTJ do dia). Não há série pública pronta; a conta segue a ponderação do próprio índice.
+
+- **Carteira**: carteira teórica do dia da B3 (quantidade teórica de cada papel e redutor), guardada em `dados/b3/ibov_carteira.csv`. Valor da carteira = Ibovespa do último fechamento × redutor (= Σ quantidade × preço). O preço de cada papel sai da participação dele na carteira.
+- **Lucro**: lucro líquido de 12 meses atribuído aos sócios da controladora, da demonstração consolidada (sem consolidada, a individual), dos dados abertos da CVM. Último ITR acumulado no ano + DFP do ano anterior − mesmo acumulado do ano anterior; se o último documento é a DFP, o lucro do ano. Quando a empresa preenche o "atribuído aos controladores" com zero e só o total, usa total − não controladores. Os arquivos da CVM são relidos quando mudam (data de modificação guardada em `dados/b3/cvm_versoes.json`); resultado em `dados/b3/lucros_cvm.csv`.
+- **Ações**: em circulação = total − tesouraria (composição do capital do mesmo formulário). Parte dos formulários informa em milhares; a escala é corrigida comparando com o total de ações do cadastro da B3. Lucro por ação em ordinárias equivalentes: preferencial = 1 ordinária, salvo quando o provento da PN é múltiplo do da ON (razão ≥ 1,5; ex.: Iguatemi, PN = 3 ON). Units: razão arredondada entre o provento da unit e o da ON na mesma data-com (BPAC11 3, KLBN11 5, SANB11 2, TAEE11 3, ENGI11 5, IGTI11 7).
+- **P/L** = Σ valor ÷ Σ lucro (quantidade teórica × lucro por ação). Empresas com prejuízo entram com lucro negativo. **Sem commodities** tira os segmentos da B3 "Exploração, Refino e Distribuição", "Minerais Metálicos", "Siderurgia" e "Papel e Celulose", mantendo as distribuidoras e a holding (VBBR3, UGPA3, CSAN3).
+- **Dividend yield** = Σ quantidade × proventos em dinheiro por papel (dividendos, juros sobre capital próprio brutos e rendimentos) com data-com nos últimos 12 meses ÷ valor. Proventos com data-com até a de um desdobramento, grupamento ou bonificação são divididos pelo número de ações novas por ação antiga (`dados/b3/eventos_acoes.csv`). A B3 mostra só cerca de 12 meses de proventos no cadastro; `dados/b3/proventos.csv` acumula a cada coleta.
+- **Prêmio de risco** = lucro ÷ preço − juro real da ETTJ da ANBIMA no vértice de 2.520 dias úteis (10 anos), da última data disponível.
+- Saídas: `dados/b3/pl_ibovespa.csv` (série diária, desde 10/12/2026), `pl_empresas.csv` (por papel, na data mais recente) e `pl_proventos_mes.csv` (dividend yield aberto pelo mês da data-com).
+- Limites: lucro contábil, com efeitos não recorrentes (em dez/2026, o prejuízo de R$ 21 bi da Vale no 4T25 e o lucro de R$ 14 bi da Axia no mesmo trimestre entram nos 12 meses e pesam em sentidos opostos); o histórico antes de dez/2026 exigiria as carteiras e cotações de cada data passada.
+
 ## Agregados monetários (página Brasil)
 
 M1, M2 e M4 do Banco Central (SGS 27791, 27810 e 27815; saldo no fim do mês), coletados com as demais séries do SGS. Até a primeira coleta, a página usa `dados/macro/agregados_monetarios.csv` (R$ bilhões, jan/2017 a out/2026).

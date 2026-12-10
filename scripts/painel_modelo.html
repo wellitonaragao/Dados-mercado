@@ -1473,7 +1473,7 @@ function blocoMapa(s, est, padrao, desenhar) {
 // Barras horizontais em torno de zero (ex.: inflação menos a meta).
 function barrasDesvio(s, itens, cfg) {
   const g = el("div", {class: "grafico"}); s.appendChild(g);
-  const H = itens.length * 26 + 30, m = {t: 6, r: 56, b: 24, l: 110}, W = Math.max(300, g.clientWidth || 640);
+  const H = itens.length * 26 + 30, m = {t: 6, r: cfg.mr || 56, b: 24, l: cfg.ml || 110}, W = Math.max(300, g.clientWidth || 640);
   const ext = d3.extent([0, ...itens.map((i) => i.v)]);
   const x = d3.scaleLinear(ext, [m.l, W - m.r]).nice(), y = d3.scaleBand(itens.map((i) => i.rot), [m.t, H - m.b]).padding(0.25);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
@@ -3760,7 +3760,8 @@ function visaoPoliticaAnalise() {
 // ============================================================ Bolsa local (prévia): fluxo por investidor, Ibovespa, fundos de ações
 const BOL = D.bolsa || {};
 function visaoBolsa(d) {
-  const FL = BOL.fluxo || {}, MK = BOL.mercado || {}, FU = BOL.fundos || {};
+  const FL = BOL.fluxo || {}, MK = BOL.mercado || {}, FU = BOL.fundos || {}, PL = BOL.pl || {};
+  const PLu = PL.ultimo || null, fX = (v) => v == null ? "–" : f1(v) + "x";
   const EB = ESTADO.bolsa || (ESTADO.bolsa = {});
   const fBi1 = L.format("+,.1f"), bi = (v) => fBi1(v / 1000) + " bi";
   const dF = (FL.d || []).filter((x) => x <= d), tipos = FL.tipos || [];
@@ -3778,6 +3779,8 @@ function visaoBolsa(d) {
       {rot: "Estrangeiro, 5 pregões", val: bi(soma("estrangeiro", menosDias(ult5, 1))), var: `de ${fd(ult5)} a ${fd(dF[dF.length - 1])}`},
       ...(ibS.length ? [{rot: "Ibovespa no ano", val: fPct(ret(ibS, anoIni)) + "%", var: `${L.format(",.0f")(ibS[ibS.length - 1].v)} pontos`, serie: ibS.slice(-120).map((o) => o.v)},
         {rot: "Ibovespa no ano em US$", val: fPct(ret(ibU, anoIni)) + "%", var: "convertido pela PTAX"}] : []),
+      ...(PLu ? [{rot: "P/L do Ibovespa", val: fX(PLu.pl), var: `lucro de 12 meses; sem commodities ${fX(PLu.pl_sem_commodities)}`, serie: (PL.serie || {}).pl},
+        {rot: "Prêmio de risco da bolsa", val: L.format("+.1f")(PLu.premio) + " p.p.", var: `lucro/preço ${f1(PLu.lucro_preco)}% − NTN-B 10a ${f1(PLu.juro_real_10a)}%`, serie: (PL.serie || {}).premio}] : []),
     ]);
   }
   // 1. fluxo acumulado por tipo
@@ -3847,7 +3850,58 @@ function visaoBolsa(d) {
       ["dd", "Queda desde o pico (Ibovespa)", () => { let mx = -Infinity; return [{nome: "Ibovespa – queda desde o último pico", cor: COR[0], rows: sr("ibov").filter((o) => o.v != null).map((o) => { mx = Math.max(mx, o.v); return {data: o.data, v: (o.v / mx - 1) * 100}; })}]; }],
     ], d, {preset: "12 meses", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Ibovespa contra pares"});
   }
-  // 5. fundos de ações (CVM)
+  // 5. P/L, dividend yield e prêmio de risco (carteira teórica da B3 + balanços da CVM)
+  if (PLu) {
+    const s = secao("Preço/lucro, dividendos e prêmio de risco do Ibovespa", `Calculados por este site com a carteira teórica do Ibovespa do dia (B3) e os balanços enviados à CVM. P/L = valor da carteira ÷ lucro líquido dos últimos 12 meses atribuído aos controladores, somado empresa a empresa com o peso do índice. Dividend yield = proventos em dinheiro com data-com nos últimos 12 meses ÷ valor. Prêmio = lucro/preço menos o juro real da NTN-B de 10 anos (ETTJ ANBIMA). Fontes: B3 (carteira, cadastro e proventos), CVM (DFP e ITR) e ANBIMA. Série diária desde ${fd(PL.serie.d[0])}.`);
+    explica(s, "o P/L diz quantos anos do lucro atual o preço paga. Sem commodities tira petróleo (exploração e refino), mineração, siderurgia e celulose, cujo lucro segue o preço internacional. O prêmio compara o retorno implícito da bolsa (lucro ÷ preço) com o juro real que o Tesouro paga em 10 anos: quanto menor, menos a bolsa paga pelo risco a mais. Empresas com prejuízo entram com lucro negativo, como no índice.",
+      "é o termômetro de preço da bolsa. O lucro é o contábil, com efeitos que não se repetem: uma baixa contábil grande (ou um ganho pontual) numa empresa de peso move o P/L do índice inteiro. Por isso vale olhar a tabela por empresa junto.");
+    const DM = PL.dy_mes || {m: [], dy: []}, iMax = DM.dy.length ? d3.maxIndex(DM.dy) : -1;
+    const concentra = iMax >= 0 && DM.dy[iMax] > 0.25 * PLu.dy ? `, dos quais ${f1(DM.dy[iMax])} p.p. vêm de proventos com data-com em ${mesAno(DM.m[iMax])}` : "";
+    leitura(s, `Em ${fd(PLu.data)}, com o Ibovespa a ${L.format(",.0f")(PLu.ibov)} pontos, o P/L de 12 meses é ${fX(PLu.pl)}: ${fX(PLu.pl_sem_commodities)} sem commodities e ${fX(PLu.pl_commodities)} nas commodities, que pesam ${f1(PLu.peso_commodities)}% do índice. ` +
+      `O lucro sobre o preço, de ${f1(PLu.lucro_preco)}%, fica ${f1(Math.abs(PLu.premio))} p.p. ${PLu.premio >= 0 ? "acima" : "abaixo"} do juro real de 10 anos (${f1(PLu.juro_real_10a)}% em ${fd(PLu.data_juro)}). ` +
+      `O dividend yield de 12 meses é de ${f1(PLu.dy)}%${concentra}. ${PLu.papeis_prejuizo} papéis com prejuízo em 12 meses (${f1(PLu.peso_prejuizo)}% do índice).`);
+    // setores: fatia do lucro menos fatia do valor
+    const ST = PL.setores || {nome: []};
+    const itens = ST.nome.map((n, i) => ({rot: n, v: ST.peso_lucro[i] - ST.peso[i], txt: L.format("+.1f")(ST.peso_lucro[i] - ST.peso[i]),
+      cor: ST.peso_lucro[i] >= ST.peso[i] ? COR[0] : COR[1], titulo: `${n}: ${f1(ST.peso[i])}% do valor do índice e ${f1(ST.peso_lucro[i])}% do lucro`})).sort((a, b) => b.v - a.v);
+    s.appendChild(el("h3", {class: "resumo-tit", text: "Fatia do lucro menos fatia do valor do índice, por setor (p.p.)"}));
+    barrasDesvio(s, itens, {ml: 128, fx: (v) => v === 0 ? "0" : L.format("+.0f")(v), aria: "Fatia do lucro menos fatia do valor, por setor"});
+    s.appendChild(el("p", {class: "nota", text: "À direita do zero, o setor responde por mais lucro do que pesa no índice (P/L abaixo do índice); à esquerda, o contrário. Setores pela classificação da B3."}));
+    tabela(s, ["Setor", "No índice", "No lucro", "P/L"], itens.map((it) => { const i = ST.nome.indexOf(it.rot);
+      return [it.rot, f1(ST.peso[i]) + "%", f1(ST.peso_lucro[i]) + "%", ST.pl[i] == null ? "prejuízo" : fX(ST.pl[i])]; }));
+    // proventos por mês da data-com
+    if (DM.m.length) {
+      s.appendChild(el("h3", {class: "resumo-tit", text: "Dividend yield de 12 meses aberto pelo mês da data-com (% do valor do índice)"}));
+      const g = el("div", {class: "grafico"}); s.appendChild(g);
+      barrasEmpilhadas(g, {rows: DM.m.map((m, i) => ({x: m, vals: [DM.dy[i]], total: null})), comps: [{nome: "Proventos", cor: COR[0]}], H: 220, fx: (m) => mesAno(m),
+        fy: (v) => f1(v), fTip: (v) => L.format(",.2f")(v) + "%", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Dividend yield por mês da data-com"});
+    }
+    // tabela por empresa
+    const E = PL.empresas || {cod: []}, est = EB.plTab || (EB.plTab = {v: "20"});
+    s.appendChild(el("h3", {class: "resumo-tit", text: "Por papel, em ordem de peso no índice"}));
+    const tb = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["20", "20 maiores pesos"], ["todas", "Todos os papéis"], ["cmd", "Só commodities"]], est.v, (v) => { est.v = v; pintaTab(); })));
+    s.appendChild(tb);
+    const pintaTab = () => {
+      tb.replaceChildren();
+      const idx = E.cod.map((_, i) => i).filter((i) => est.v !== "cmd" || E.commodity[i]).slice(0, est.v === "20" ? 20 : undefined);
+      tabela(tb, ["Papel", "Empresa", "Setor", "Peso", "P/L", "Lucro 12m (R$ bi)", "DY", "Balanço"], idx.map((i) => [E.cod[i], E.nome[i], E.setor[i], f1(E.peso[i]) + "%",
+        E.pl[i] == null ? (E.lucro_bi[i] != null && E.lucro_bi[i] < 0 ? "prejuízo" : "–") : fX(E.pl[i]), E.lucro_bi[i] == null ? "–" : L.format(",.2f")(E.lucro_bi[i]), f1(E.dy[i]) + "%", E.balanco[i] || "–"]));
+    };
+    pintaTab();
+    // série
+    const SR = PL.serie || {d: []};
+    if (SR.d.length >= 5) {
+      const sr = (k) => SR.d.map((x, i) => ({data: x, v: SR[k][i]}));
+      blocoSeries(s, EB.plSer || (EB.plSer = {}), [
+        ["pl", "P/L", () => [{nome: "Ibovespa", cor: COR[0], largura: 2.5, rows: sr("pl")}, {nome: "Sem commodities", cor: COR[1], rows: sr("pl_sem_commodities")}, {nome: "Commodities", cor: COR[2], rows: sr("pl_commodities")}]],
+        ["pr", "Prêmio de risco", () => [{nome: "Lucro/preço", cor: COR[0], rows: sr("lucro_preco")}, {nome: "NTN-B 10 anos (juro real)", cor: COR[1], rows: sr("juro_real_10a")}, {nome: "Prêmio (p.p.)", cor: COR[2], largura: 2.5, rows: sr("premio")}]],
+        ["dy", "Dividend yield", () => [{nome: "Dividend yield 12 meses", cor: COR[0], rows: sr("dy")}]],
+      ], d, {preset: "Tudo", fy: (v) => f1(v), fTip: (v) => f1(v), H: 280, aria: "P/L, prêmio de risco e dividend yield do Ibovespa"});
+    } else s.appendChild(el("p", {class: "nota", text: `A série histórica começa em ${fd(SR.d[0])} e cresce a cada dia útil; o gráfico no tempo aparece quando houver uma semana de dados.`}));
+    s.appendChild(el("p", {class: "nota", text: "Lucro de 12 meses: último ITR (acumulado no ano) mais a DFP do ano anterior menos o mesmo período do ano anterior; demonstração consolidada. Units e preferenciais com direito econômico múltiplo convertidos em ações ordinárias equivalentes pela razão dos proventos (ex.: KLBN11 = 5, IGTI11 = 7). Proventos com data-com antes de desdobramento, grupamento ou bonificação ajustados para a base atual de ações. Valores brutos (juros sobre capital próprio antes do imposto)."}));
+  }
+  // 6. fundos de ações (CVM)
   if ((FU.m || []).length) {
     const s = secao("Fundos de ações – captação líquida por mês", "Aplicações menos resgates dos fundos classificados como ações na CVM, em R$ bilhões. Meses com informe incompleto ficam de fora. Fonte: CVM, informe diário dos fundos.");
     explica(s, "barra abaixo de zero = mais resgates que aplicações no mês. Resgates obrigam os gestores a vender ações, o que aparece como venda do investidor institucional no fluxo da B3.",
@@ -3857,17 +3911,14 @@ function visaoBolsa(d) {
     barrasEmpilhadas(g, {rows, comps: [{nome: "Captação líquida", cor: COR[0]}], H: 260, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Captação líquida dos fundos de ações"});
     const u12 = rows.slice(-12); if (u12.length) leitura(s, `Nos últimos 12 meses até ${mesAno(u12[u12.length - 1].x)}, os fundos de ações tiveram captação líquida de R$ ${L.format(",.1f")(d3.sum(u12, (r) => r.vals[0]))} bi.`);
   }
-  // 6. próximos indicadores
+  // 7. próximos indicadores
   { const s = secao("Próximos indicadores desta aba", "O que falta para completar a leitura da bolsa local e de onde viriam os dados.");
     tabelaTexto(s, ["Indicador", "Como seria calculado", "Fonte pública"], [
-      ["P/L do Ibovespa (12 meses)", "valor de mercado da carteira teórica ÷ lucro líquido dos últimos 4 trimestres de cada empresa, ponderado pela carteira", "B3 (carteira teórica) e CVM (DFP e ITR, dados abertos)"],
-      ["Prêmio de risco da bolsa", "lucro ÷ preço (inverso do P/L) menos o juro real da NTN-B de 10 anos", "mesmas do P/L e ANBIMA"],
-      ["Dividend yield do Ibovespa", "proventos pagos em 12 meses ÷ valor de mercado", "B3 (proventos) e CVM"],
-      ["P/L com e sem commodities", "o mesmo P/L, separando Petrobras, Vale e siderurgia", "B3 e CVM"],
+      ["Histórico do P/L antes de dez/2026", "a mesma conta com as carteiras e os preços de cada data passada", "B3 (carteiras anteriores e cotações históricas) e CVM"],
       ["Aluguel de ações (posições vendidas)", "saldo de ações alugadas em % do free float, por papel e no total", "B3 (empréstimo de ativos, arquivo diário)"],
       ["Fluxo de fundos por classe", "captação líquida mensal de ações, multimercado e previdência", "CVM (já coletado) e ANBIMA"],
     ]);
-    s.appendChild(el("p", {class: "nota", text: "Prévia para discussão: nenhum desses números foi estimado ainda. O P/L depende de montar o lucro por empresa a partir dos balanços da CVM; não há série pública pronta."}));
+    s.appendChild(el("p", {class: "nota", text: "O P/L, o dividend yield e o prêmio de risco já estão na seção acima; o histórico deles começa em dez/2026."}));
   }
 }
 
