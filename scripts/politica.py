@@ -63,8 +63,9 @@ TEMAS = [
     ("Fiscal e orçamento", [r"orcament", r"diretrizes orcamentarias", r"\bldo\b", r"\bploa\b", r"credito (extraordinario|suplementar|especial)",
                             r"arcabouco", r"meta fiscal", r"resultado primario", r"despesas? obrigatoria", r"precatori", r"divida publica",
                             r"emendas? parlamentar", r"fundo de participacao", r"divida dos estados", r"\bpropag\b", r"responsabilidade fiscal",
-                            r"teto de gastos", r"receita corrente liquida"]),
-    ("Tributos", [r"tribut", r"imposto", r"contribuicao social", r"\bicms\b", r"\bipi\b", r"\biof\b", r"\bcbs\b", r"\bibs\b", r"isencao",
+                            r"teto de gastos", r"receita corrente liquida", r"limitacao de empenho", r"contingenciamento",
+                            r"lei complementar n\W*o?\s*101\b"]),
+    ("Tributos", [r"tribut", r"imposto", r"nao incidencia", r"contribuicao social", r"\bicms\b", r"\bipi\b", r"\biof\b", r"\bcbs\b", r"\bibs\b", r"isencao",
                   r"desoneracao", r"aliquota", r"simples nacional", r"beneficios? fiscai", r"parcelamento de debitos", r"\brefis\b"]),
     ("Previdência", [r"previdencia", r"aposentadori", r"\brgps\b", r"regimes? proprios?", r"fundos? de pensao", r"beneficio de prestacao continuada",
                      r"\bbpc\b", r"\binss\b"]),
@@ -80,8 +81,12 @@ def _sem_acento(s: str) -> str:
     return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
 
 
+# Nomes de comissão ("Comissão de Previdência...", "Comissão de Finanças e Tributação") dizem quem deu o parecer, não o assunto
+_COMISSAO = re.compile(r"comiss(ao|oes)( especial| mista| temporaria)?( permanente)? (de|do|da|dos|das) [^,.;:()]*")
+
+
 def tema(*textos: str) -> str:
-    t = _sem_acento(" ".join(x for x in textos if x))
+    t = _COMISSAO.sub(" ", _sem_acento(" ".join(x for x in textos if x)))
     for nome, rx in _TEMAS:
         if rx.search(t):
             return nome
@@ -134,8 +139,52 @@ def camara_votacoes(ano: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     obj = obj.sort_values(["idVotacao", "_pri"]).drop_duplicates("idVotacao")
     vt = vt.merge(obj[["idVotacao", "proposicao_id", "proposicao_siglaTipo", "proposicao_numero", "proposicao_ano", "proposicao_ementa"]],
                   left_on="id", right_on="idVotacao", how="left")
+    _principal_camara(vt)
     votos = votos[votos.idVotacao.isin(vt.id)]
     return vt, votos
+
+
+def _principal_camara(vt: pd.DataFrame) -> None:
+    """O id da votação é "{proposição principal}-{sequência}". Quando o arquivo de objetos só traz o requerimento ou o parecer
+    (ex.: substitutivo do PL 4.887/2023 aparecia como REQ 3405/2026), usa a proposição principal, se for de um tipo acompanhado."""
+    cache: dict[str, dict | None] = {}
+    for i, r in vt.iterrows():
+        if pd.notna(r.proposicao_siglaTipo) and r.proposicao_siglaTipo in TIPOS_ANDAMENTO:
+            continue
+        pid = str(r.id).split("-")[0]
+        if pid != str(r.proposicao_id) and pid not in cache:
+            try:
+                cache[pid] = _json(f"{CAMARA}/proposicoes/{pid}", rapido=True)["dados"]
+            except Exception:  # noqa: BLE001
+                cache[pid] = None
+        d = cache.get(pid) if pid != str(r.proposicao_id) else None
+        if not (d and d.get("siglaTipo") in TIPOS_ANDAMENTO):
+            d = _citada_camara(str(r.descricao), cache)  # a votação é do projeto citado na descrição (ex.: subemenda ao PLP 74/2026)
+        if d and d.get("siglaTipo") in TIPOS_ANDAMENTO:
+            vt.loc[i, ["proposicao_id", "proposicao_siglaTipo", "proposicao_numero", "proposicao_ano", "proposicao_ementa"]] = \
+                [str(d["id"]), d["siglaTipo"], str(d["numero"]), str(d["ano"]), d.get("ementa") or ""]
+
+
+_CITADA = re.compile(r"(projeto de lei complementar|projeto de lei de conversao|projeto de lei|proposta de emenda a constituicao|medida provisoria"
+                     r"|projeto de decreto legislativo)\W+(?:n\W*o?\s*)?([\d.]+),? de (\d{4})")
+_SIGLA_CITADA = {"projeto de lei complementar": "PLP", "projeto de lei de conversao": "PLV", "projeto de lei": "PL",
+                 "proposta de emenda a constituicao": "PEC", "medida provisoria": "MPV", "projeto de decreto legislativo": "PDL"}
+
+
+def _citada_camara(descricao: str, cache: dict) -> dict | None:
+    """Primeira proposição citada na descrição da votação ("Aprovado o Projeto de Lei nº 4.887, de 2023..."), buscada na API."""
+    m = _CITADA.search(_sem_acento(descricao))
+    if not m:
+        return None
+    sig, num, ano = _SIGLA_CITADA[m.group(1)], m.group(2).replace(".", ""), m.group(3)
+    k = f"{sig} {num}/{ano}"
+    if k not in cache:
+        try:
+            ds = _json(f"{CAMARA}/proposicoes", {"siglaTipo": sig, "numero": num, "ano": ano}, rapido=True)["dados"]
+            cache[k] = _json(f"{CAMARA}/proposicoes/{ds[0]['id']}", rapido=True)["dados"] if ds else None
+        except Exception:  # noqa: BLE001
+            cache[k] = None
+    return cache[k]
 
 
 def _discursos_camara(dep: str, ini: str, fim: str) -> int:
