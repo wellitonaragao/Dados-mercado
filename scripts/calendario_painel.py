@@ -47,6 +47,14 @@ def numero(x) -> float | None:
     return v * MULT.get(m.group(2).upper(), 1) if m.group(2) not in ("%", "") else v
 
 
+def unidade(x) -> str | None:
+    """Classe da unidade do número: "%" (percentual), "mag" (com K/M/B/T) ou "num" (número puro)."""
+    if x is None or (isinstance(x, float) and pd.isna(x)):
+        return None
+    t = str(x).strip().upper()
+    return "%" if t.endswith("%") else "mag" if t[-1:] in MULT else "num"
+
+
 def tipo(evento: str) -> str | None:
     if RE_FORA.search(evento) or RE_JUROS.search(evento):
         return None
@@ -65,7 +73,9 @@ def ler() -> pd.DataFrame:
     d["c"] = d.consenso.map(numero)
     d["r"] = d.resultado.map(numero)
     d["tipo"] = d.evento.map(lambda e: tipo(str(e)))
-    d["surpresa"] = d.r - d.c
+    # a fonte às vezes manda consenso e resultado em unidades diferentes (ex.: 3.65M contra −6,2%): sem surpresa nesses casos
+    mesma = d.consenso.map(unidade) == d.resultado.map(unidade)
+    d["surpresa"] = (d.r - d.c).where(mesma)
     # leitura: inflação acima = ruim; desemprego acima = ruim; atividade acima = bom
     sinal = d.surpresa.apply(lambda v: 0 if pd.isna(v) or v == 0 else (1 if v > 0 else -1))
     d["avaliacao"] = [("bom" if s > 0 else "ruim") if t == "atividade" else ("ruim" if s > 0 else "bom") if t in ("inflacao", "desemprego") else ""
