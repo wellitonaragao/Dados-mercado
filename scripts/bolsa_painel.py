@@ -6,6 +6,8 @@ Fluxo por tipo de investidor na B3 (R$ milhões, saldo comprador − vendedor no
     de 12 meses veio da página pública de fluxo do site Dados de Mercado, que republica a B3.
 Ibovespa, MSCI Emergentes (EEM) e MSCI ACWI (ACWI): dados/macro/mercados_globais.csv (Yahoo Finance).
 Fundos de ações: dados/macro/cvm_fluxo_fundos.csv (CVM, informe diário), somado por mês.
+P/L, dividend yield e prêmio de risco do Ibovespa: dados/b3/pl_ibovespa.csv (série), pl_empresas.csv (por papel) e
+    pl_proventos_mes.csv (DY pelo mês da data-com), gerados por scripts/bolsa_pl.py (B3 e CVM).
 Agregados monetários: dados/macro/agregados_monetarios.csv (BCB SGS 27791 M1, 27810 M2, 27815 M4; R$ bilhões, fim de mês).
 """
 from __future__ import annotations
@@ -74,8 +76,49 @@ def agregados() -> dict:
     return {"d": list(a.index), **{k: _r(a[k].values, 1) for k in a}, **{k + "_12m": _r(yoy[k].values, 2) for k in a}}
 
 
+SETOR_CURTO = {"Petróleo, Gás e Biocombustíveis": "Petróleo e gás", "Tecnologia da Informação": "Tecnologia", "Utilidade Pública": "Utilidade pública",
+               "Materiais Básicos": "Materiais básicos", "Bens Industriais": "Bens industriais", "Consumo Cíclico": "Consumo cíclico",
+               "Consumo não Cíclico": "Consumo não cíclico"}
+
+
+def _setor(s: str) -> str:
+    """Setor econômico da B3 (primeiro nível), com nome curto para caber nos gráficos."""
+    n = (s or "Sem classificação").split(" / ")[0].replace(". ", ", ")
+    return SETOR_CURTO.get(n, n)
+
+
+def preco_lucro() -> dict:
+    a = RAIZ / "dados" / "b3" / "pl_ibovespa.csv"
+    e = RAIZ / "dados" / "b3" / "pl_empresas.csv"
+    if not a.exists() or not e.exists():
+        return {}
+    s = pd.read_csv(a, dtype={"data": str}).sort_values("data")
+    x = pd.read_csv(e, dtype={"data": str})
+    x["setor1"] = x.setor.map(_setor)
+    x["valor"] = x.part  # proporcional ao valor na carteira (participação na B3)
+    x["lucro"] = np.where(x.preco > 0, x.part / x.preco * x.lpa, np.nan)
+    tot_l = x.lucro.sum()
+    g = x.groupby("setor1").agg(peso=("part", "sum"), lucro=("lucro", "sum"))
+    g["peso_lucro"] = g.lucro / tot_l * 100
+    g["pl"] = np.where(g.lucro > 0, g.peso / g.lucro, np.nan)
+    g = g.sort_values("peso", ascending=False)
+    m = RAIZ / "dados" / "b3" / "pl_proventos_mes.csv"
+    dm = pd.read_csv(m) if m.exists() else pd.DataFrame(columns=["mes", "dy"])
+    tri = lambda d: f"{(int(d[5:7]) + 2) // 3}T{d[2:4]}" if isinstance(d, str) else None
+    x = x.sort_values("part", ascending=False)
+    return {
+        "serie": {"d": s.data.tolist(), **{k: _r(s[k].values, 3) for k in ("pl", "pl_sem_commodities", "pl_commodities", "lucro_preco", "dy", "juro_real_10a", "premio", "ibov")}},
+        "ultimo": {k: (None if pd.isna(v) else (v.item() if hasattr(v, "item") else v)) for k, v in s.iloc[-1].items()},
+        "setores": {"nome": list(g.index), "peso": _r(g.peso.values, 2), "peso_lucro": _r(g.peso_lucro.values, 2), "pl": _r(g.pl.values, 2)},
+        "dy_mes": {"m": [f"{v}-01" for v in dm.mes], "dy": _r(dm.dy.values, 3)},
+        "empresas": {"cod": x.cod.tolist(), "nome": x.nome.str.strip().tolist(), "setor": x.setor1.tolist(), "peso": _r(x.part.values, 3),
+                     "pl": _r(x.pl.values, 2), "lucro_bi": _r(x.lucro_12m.values / 1e9, 2), "dy": _r(x.dy.values, 2),
+                     "balanco": [tri(d) for d in x.dt_refer], "commodity": x.commodity.astype(bool).tolist()},
+    }
+
+
 def montar() -> dict:
-    return {"fluxo": fluxo(), "mercado": mercado(), "fundos": fundos_acoes()}
+    return {"fluxo": fluxo(), "mercado": mercado(), "fundos": fundos_acoes(), "pl": preco_lucro()}
 
 
 if __name__ == "__main__":

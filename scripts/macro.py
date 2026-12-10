@@ -446,6 +446,11 @@ def _b3_participacao() -> None:
         raise RuntimeError("Boletim Diário da B3 não lido")
 
 
+def _bolsa_pl() -> None:
+    import bolsa_pl
+    bolsa_pl.atualizar(hoje_brasilia())
+
+
 def _politica() -> None:
     import politica
     if politica.atualizar():
@@ -501,6 +506,7 @@ def atualizar(historico: bool = False) -> int:
         ("Comparação entre países (BIS, OCDE, IBGE)", _mundo),
         ("Fiscal", _fiscal),
         ("Fluxo por investidor (B3)", _b3_participacao),
+        ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),
         ("Política (Câmara e Senado)", _politica),
         ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
         ("Leituras do cenário", _leituras),
