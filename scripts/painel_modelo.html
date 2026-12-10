@@ -265,6 +265,35 @@ html,body{overflow-x:clip}
   .sl-dupla{gap:20px;margin-top:10px}.sl-dupla b{font-size:24px}
   .sl-barras{margin-top:12px}
 }
+/* busca */
+nav.abas .nav-in{max-width:1280px;margin:0 auto;display:flex;align-items:stretch;padding-right:16px}
+nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
+#btn-busca{flex:none;align-self:center;display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:44px;justify-content:center;background:transparent;color:#BED9F6;border:1px solid #3B6C95;border-radius:8px;padding:0 12px;font-weight:600;font-size:14px}
+#btn-busca:hover,#btn-busca[aria-expanded=true]{color:#fff;border-color:#BED9F6;background:rgba(255,255,255,.06)}
+#btn-busca svg{width:17px;height:17px}
+#btn-busca:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.busca{position:absolute;top:100%;right:max(16px,calc((100vw - 1280px)/2 + 16px));width:min(580px,calc(100vw - 32px));background:#fff;color:var(--cinza-900);border:1px solid #CCD7E3;border-radius:12px;box-shadow:0 12px 32px rgba(0,52,91,.18);margin-top:6px;z-index:40;display:flex;flex-direction:column;max-height:min(72vh,640px)}
+.busca[hidden]{display:none}
+.busca-cab{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid #E3ECF6}
+.busca-cab>svg{width:18px;height:18px;color:#586D81;flex:none}
+#busca-q{flex:1;min-width:0;border:0;font:inherit;font-size:16px;padding:10px 4px;color:var(--cinza-900);background:transparent}
+#busca-q:focus{outline:none}#busca-q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}.busca-cab:focus-within{box-shadow:inset 0 -2px 0 #276EAA}
+#busca-fechar{border:0;background:transparent;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#586D81;border-radius:8px}
+#busca-fechar:hover{background:#F0F4F8;color:#00345B}
+.busca-dica{margin:0;padding:8px 14px;font-size:12.5px;color:#586D81;border-bottom:1px solid #E3ECF6}
+.busca-res{overflow-y:auto;padding:4px 0 8px}
+.busca-grupo{font-size:12px;font-weight:700;color:#006070;padding:10px 14px 4px;letter-spacing:.2px}
+.busca-item{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:9px 14px;text-decoration:none;color:inherit;min-height:44px;line-height:1.4}
+.busca-item:hover,.busca-item:focus-visible{background:#EEF4FA;outline:none;box-shadow:inset 3px 0 0 #276EAA}
+.busca-item .bt{display:block;font-weight:600;color:#00345B;font-size:14px}
+.busca-item .bl{font-weight:400;color:#586D81;font-size:12.5px;margin-left:6px}
+.busca-item .bs{display:block;font-size:13px;color:#465768;margin-top:2px;overflow-wrap:anywhere}
+.busca-item mark{background:#FCE7B0;color:inherit;border-radius:2px;padding:0 1px}
+.busca-vazio{padding:14px}.busca-vazio b{display:block;color:#00345B;margin-bottom:4px}.busca-vazio p{margin:0 0 10px;font-size:13.5px;color:#465768}
+.busca-vazio button{min-height:44px;font-weight:600;border-color:#00345B;color:#00345B}
+::highlight(busca){background-color:#F6D37A;color:inherit}
+.busca-alvo{background-color:#FFF4D6;box-shadow:0 0 0 6px #FFF4D6;border-radius:4px}
+@media (max-width:767.98px){#btn-busca .txt{display:none}#btn-busca{padding:0}nav.abas .nav-in{padding-right:8px}.busca{right:8px;width:calc(100vw - 16px);max-height:78vh}}
 </style>
 </head>
 <body>
@@ -300,7 +329,14 @@ html,body{overflow-x:clip}
       <label class="controle">Data <select id="sel-data"></select></label>
     </div>
   </div>
-  <nav class="abas" aria-label="Páginas"><div class="in" id="abas"></div></nav>
+  <nav class="abas" aria-label="Páginas"><div class="nav-in"><div class="in" id="abas"></div>
+    <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button></div>
+    <div class="busca" id="busca" role="dialog" aria-label="Buscar no site" hidden>
+      <div class="busca-cab"><i data-lucide="search"></i><input type="search" id="busca-q" aria-label="Buscar no site" placeholder="Buscar: Selic, petróleo, NTN-B, Irã…" autocomplete="off" spellcheck="false" aria-describedby="busca-dica" aria-controls="busca-res">
+        <button type="button" id="busca-fechar" aria-label="Fechar busca"><i data-lucide="x"></i></button></div>
+      <p class="busca-dica" id="busca-dica">Digite pelo menos 2 letras. Procura nesta página, inclusive nos blocos fechados, e nas outras páginas do site.</p>
+      <div class="busca-res" id="busca-res" aria-live="polite"></div>
+    </div></nav>
 </header>
 <div class="faixa"></div>
 <div class="pagina">
@@ -2794,7 +2830,7 @@ function desenharEventos(R) {
   if (!ev.length) return;
   const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
   sec.appendChild(el("h2", {text: "Eventos que mais pesam no cenário"}));
-  sec.appendChild(el("p", {class: "sub", text: "Contexto dos acontecimentos com maior efeito sobre a economia mundial hoje: o que está acontecendo, por quê, o que cada lado busca e por onde chega aos mercados. Clique no título para ler."}));
+  sec.appendChild(el("p", {class: "sub", text: "Os acontecimentos com maior efeito sobre a economia mundial hoje. Cada um conta a história do começo: por que existe, como começou, o que aconteceu desde então até os últimos dias, e por onde chega aos mercados. Clique no título para ler."}));
   ev.forEach((x, i) => {
     const corpo = el("div", {class: "corpo-ev"});
     (x.secoes || []).forEach((p) => { if (p.titulo) corpo.appendChild(el("h4", {text: p.titulo})); (Array.isArray(p.texto) ? p.texto : [p.texto]).forEach((t) => corpo.appendChild(el("p", {style: "margin:0 0 8px", text: t}))); });
@@ -3235,12 +3271,147 @@ function montarIndice() {
   observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: "-70px 0px -70% 0px"});
   secs.forEach((x) => observador.observe(x));
 }
+// ============================================================ busca no site
+// Procura no texto da página aberta (inclusive em blocos fechados) e, pelo índice docs/busca.json gerado com o site, nas outras páginas.
+const Busca = (() => {
+  const painel = document.getElementById("busca"), q = document.getElementById("busca-q"), res = document.getElementById("busca-res"),
+    btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
+  let indice = null, pedido = null, origem = null, espera = 0;
+  const NOMES = {cenario: "Resumo", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", credito: "Juros – crédito", indices: "Juros – IMA e IDA",
+    brasil: "Brasil", atividade: "Atividade", fiscal: "Fiscal", exterior: "Exterior"};
+  // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
+  const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };
+  const norm = (t) => Array.from(t || "", norm1).join("");
+  const LIGA = new Set(["de", "da", "do", "das", "dos", "e", "o", "a", "os", "as", "em", "no", "na", "nos", "nas", "para", "por", "com", "um", "uma", "que", "se", "ao", "the", "of"]);
+  const termos = (t) => { const ts = norm(t).split(/\s+/).filter((x) => x.length >= 2), uteis = ts.filter((x) => !LIGA.has(x)); return uteis.length ? uteis : ts; };
+  const temTodos = (txt, ts) => ts.every((x) => txt.includes(x));
+  function trecho(txt, ts, n = 150) {
+    const N = norm(txt); let i = N.indexOf(ts[0]); if (i < 0) i = 0;
+    const ini = Math.max(0, i - 50), fim = Math.min(txt.length, ini + n);
+    const pedaco = txt.slice(ini, fim), np = N.slice(ini, fim), frag = document.createDocumentFragment();
+    let pos = 0; const marcas = [];
+    ts.forEach((x) => { let k = np.indexOf(x); while (k >= 0) { marcas.push([k, k + x.length]); k = np.indexOf(x, k + x.length); } });
+    marcas.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a < pos) return; frag.append(pedaco.slice(pos, a), el("mark", {text: pedaco.slice(a, b)})); pos = b; });
+    frag.append(pedaco.slice(pos) + (fim < txt.length ? "…" : ""));
+    if (ini > 0) frag.prepend("…");
+    return frag;
+  }
+  // título de um bloco da página
+  function tituloDe(u) {
+    if (u.matches("details.evento")) return u.querySelector(".ev-tit span")?.textContent || "Evento";
+    const sec = u.closest("section.bloco, .kpis"), h = sec?.querySelector("h2");
+    let t = h ? (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent) : (u.matches(".frase") ? "Em resumo" : "");
+    if (u.matches(".tema")) { const nm = u.querySelector(".nome")?.textContent; if (nm) t = (t ? t + " – " : "") + nm; }
+    const ev = u.closest("details.evento"); if (ev && ev !== u) t = ev.querySelector(".ev-tit span")?.textContent || t;
+    return (t || "Sem título").trim();
+  }
+  const UNID = "details.evento, .tema, .regiao-num > div, li, tr, details.explica, .frase, p, section.bloco, .kpis";
+  function naPagina(ts) {
+    const vistos = new Map(), w = document.createTreeWalker(conteudo, NodeFilter.SHOW_TEXT, {acceptNode: (n) => n.parentElement.closest("script,style,svg,.ticker") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const u = n.parentElement.closest(UNID); if (!u || vistos.has(u)) continue;
+      const txt = u.textContent.replace(/\s+/g, " ").trim();
+      if (temTodos(norm(txt), ts)) vistos.set(u, txt);
+    }
+    // um bloco grande que só repete o que já está num item menor não entra
+    const lista = [...vistos.keys()].filter((u) => ![...vistos.keys()].some((o) => o !== u && u.contains(o)));
+    const porTitulo = {};  // no máximo 2 trechos do mesmo bloco, para a lista não repetir o mesmo título
+    return lista.map((u) => ({u, t: tituloDe(u), txt: vistos.get(u)})).filter((r) => (porTitulo[r.t] = (porTitulo[r.t] || 0) + 1) <= 2).slice(0, 40);
+  }
+  function carregarIndice() {
+    if (pedido) return pedido;
+    pedido = fetch("busca.json", {cache: "no-cache"}).then((r) => r.ok ? r.json() : []).catch(() => []).then((j) => (indice = Array.isArray(j) ? j : []));
+    return pedido;
+  }
+  function item(conteudoItem, acao, href) {
+    const b = href ? el("a", {class: "busca-item", href}) : el("button", {type: "button", class: "busca-item"});
+    b.append(...conteudoItem); if (acao) b.onclick = acao; return b;
+  }
+  function mostrar() {
+    const texto = q.value.trim(), ts = termos(texto);
+    limparMarcas();
+    if (!ts.length) { res.replaceChildren(); return; }
+    const locais = naPagina(ts);
+    const outros = (indice || []).filter((x) => !(x.a === arquivoAtual && x.v === base) && temTodos(x.x, ts)).slice(0, 15);
+    const blocos = [];
+    if (locais.length) {
+      blocos.push(el("div", {class: "busca-grupo", text: `Nesta página (${locais.length}${locais.length === 40 ? "+" : ""})`}));
+      locais.forEach((r) => blocos.push(item([el("span", {class: "bt", text: r.t}), el("span", {class: "bs"}, trecho(r.txt, ts))], () => { fecharPainel(false); ir(r.u, ts); })));
+    }
+    if (outros.length) {
+      blocos.push(el("div", {class: "busca-grupo", text: "Em outras páginas"}));
+      outros.forEach((x) => blocos.push(item([el("span", {class: "bt"}, x.t, el("span", {class: "bl", text: NOMES[x.v] || x.v})), x.s ? el("span", {class: "bs"}, trecho(x.s, ts, 140)) : null],
+        null, `${x.a}?ir=${encodeURIComponent(x.t)}&q=${encodeURIComponent(texto)}#${x.v}`)));
+    }
+    if (!blocos.length) {
+      const limpar = el("button", {type: "button", text: "Limpar busca"}); limpar.onclick = () => { q.value = ""; mostrar(); q.focus(); };
+      blocos.push(el("div", {class: "busca-vazio"}, el("b", {text: `Nada encontrado para “${texto}”`}),
+        el("p", {text: indice === null ? "Ainda carregando o índice das outras páginas. Tente de novo em instantes ou use um termo mais curto." : "Tente outra palavra, um termo mais curto ou sem acento."}), limpar));
+    }
+    res.replaceChildren(...blocos);
+  }
+  function limparMarcas() { try { CSS.highlights?.delete("busca"); } catch (e) { /* navegador sem suporte */ } }
+  function marcar(raiz, ts) {
+    if (!window.Highlight || !CSS.highlights) return;
+    const faixas = [], w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const N = norm(n.data);
+      ts.forEach((x) => { let k = N.indexOf(x); while (k >= 0) { const r = new Range(); r.setStart(n, k); r.setEnd(n, k + x.length); faixas.push(r); k = N.indexOf(x, k + x.length); } }); }
+    try { CSS.highlights.set("busca", new Highlight(...faixas)); } catch (e) { /* segue sem destaque */ }
+  }
+  // leva até o bloco: abre o que estiver fechado, rola e destaca
+  function ir(u, ts) {
+    for (let p = u; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+    const alvo = u;
+    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches, topo = (document.querySelector("nav.abas")?.getBoundingClientRect().height || 0) + 70;
+    if (LENIS) LENIS.scrollTo(alvo, {offset: -topo, immediate: reduz}); else { const y = alvo.getBoundingClientRect().top + scrollY - topo; scrollTo({top: y, behavior: reduz ? "auto" : "smooth"}); }
+    document.querySelectorAll(".busca-alvo").forEach((x) => x.classList.remove("busca-alvo"));
+    alvo.classList.add("busca-alvo");
+    setTimeout(() => alvo.classList.remove("busca-alvo"), 2600);
+    marcar(alvo, ts);
+  }
+  function abrir() {
+    if (!painel.hidden) { q.focus(); q.select(); return; }
+    origem = document.activeElement; painel.hidden = false; btn.setAttribute("aria-expanded", "true"); icones();
+    q.focus(); q.select(); carregarIndice().then(() => { if (!painel.hidden && q.value.trim()) mostrar(); });
+    if (q.value.trim()) mostrar();
+  }
+  function fecharPainel(devolverFoco = true) {
+    if (painel.hidden) return; painel.hidden = true; btn.setAttribute("aria-expanded", "false");
+    if (devolverFoco) (origem && origem !== document.body && document.contains(origem) ? origem : btn).focus();
+  }
+  btn.onclick = () => painel.hidden ? abrir() : fecharPainel();
+  fechar.onclick = () => fecharPainel();
+  q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(mostrar, 120); });
+  q.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "Enter") { const p = res.querySelector(".busca-item"); if (p) { e.preventDefault(); if (e.key === "Enter") p.click(); else p.focus(); } } });
+  res.addEventListener("keydown", (e) => {
+    const its = [...res.querySelectorAll(".busca-item")], i = its.indexOf(document.activeElement); if (i < 0) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); (its[i + 1] || its[i]).focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); (i ? its[i - 1] : q).focus(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    const digitando = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !digitando)) { e.preventDefault(); abrir(); }
+    else if (e.key === "Escape" && !painel.hidden) { e.preventDefault(); fecharPainel(); }
+  });
+  document.addEventListener("pointerdown", (e) => { if (!painel.hidden && !painel.contains(e.target) && !btn.contains(e.target)) fecharPainel(false); });
+  // chegada por um resultado de outra página: ?ir=<título do bloco>&q=<termos>
+  function chegada() {
+    let pr; try { pr = new URLSearchParams(location.search); } catch (e) { return; }
+    const tit = pr.get("ir"), ts = termos(pr.get("q") || ""); if (!tit) return;
+    const T = norm(tit).trim();
+    const cand = [...conteudo.querySelectorAll("details.evento, section.bloco, .kpis")].find((u) => norm(tituloDe(u)).trim() === T)
+      || [...conteudo.querySelectorAll("details.evento, section.bloco, .kpis")].find((u) => norm(tituloDe(u)).trim().startsWith(T.slice(0, 30)));
+    if (cand) setTimeout(() => ir(cand, ts.length ? ts : termos(tit)), 350);
+    q.value = pr.get("q") || "";
+  }
+  return {chegada};
+})();
 selBase.value = base;
 selBase.onchange = () => { if (ARQUIVO[selBase.value] !== arquivoAtual) { location.href = ARQUIVO[selBase.value] + "#" + selBase.value; return; }
   base = selBase.value; try { history.replaceState(null, "", "#" + base); } catch (e) { /* visualizadores que bloqueiam o histórico */ } montarDatas(); render(); };
 selData.onchange = () => { dataSel = selData.value; render(); };
 window.addEventListener("hashchange", () => { const b = ALIAS[location.hash.replace("#", "")] || location.hash.replace("#", ""); if (ARQUIVO[b] && ARQUIVO[b] !== arquivoAtual) { location.href = ARQUIVO[b] + "#" + b; return; } if (VISOES[b] && b !== base) { base = b; selBase.value = b; montarDatas(); render(); } });
-montarDatas(); render();
+montarDatas(); render(); Busca.chegada();
 let largura = window.innerWidth;
 window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; render(); } });
 </script>
