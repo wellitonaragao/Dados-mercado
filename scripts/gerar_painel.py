@@ -541,6 +541,7 @@ def indice8020(macro: dict) -> dict:
         st = {"retorno_aa": cagr * 100, "vol_aa": r.std() * np.sqrt(252) * 100, "max_dd": dd.min() * 100}
         fim_dd = dd.idxmin()
         fim = s.groupby(pd.to_datetime(s.index).year).last()
+        cd = cd[cd.index <= s.index[-1]]  # CDI até a última data do índice
         fim_c = cd.groupby(pd.to_datetime(cd.index).year).last() if len(cd) else pd.Series(dtype=float)
         anos_l = []
         prev, prev_c = s.iloc[0], (cd[cd.index <= s.index[0]].iloc[-1] if len(cd[cd.index <= s.index[0]]) else None)
@@ -574,6 +575,7 @@ def variantes_8020(cd) -> dict:
         df = pd.DataFrame({k: v[k] for k in K}).dropna()
         anos = []
         fim = df.groupby(pd.to_datetime(df.index).year).last()
+        cd = cd[cd.index <= df.index[-1]]  # CDI até a mesma data das versões, para a linha do ano corrente bater
         fim_c = cd.groupby(pd.to_datetime(cd.index).year).last() if len(cd) else pd.Series(dtype=float)
         prev = df.iloc[0]
         prev_c = cd[cd.index <= df.index[0]].iloc[-1] if len(cd[cd.index <= df.index[0]]) else None
