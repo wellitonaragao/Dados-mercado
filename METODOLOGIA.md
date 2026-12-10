@@ -26,6 +26,17 @@ O índice oficial usa o carrego teórico (CDI − SOFR). Na prática, quem faz o
 
 A variante não é gravada como série oficial; é recalculada a cada geração da página.
 
+### Outros desenhos para comparação (60/40 e hedge)
+
+Calculados na geração da página (`variantes()` em `scripts/indice_8020.py`), sem gravar arquivo:
+
+- A – o índice acima (80% ACWI em US$ sem conversão + 20% AGG com hedge para R$);
+- B – 80% ACWI convertido em R$ pela PTAX + 20% Global Aggregate (ETF BNDW, desde 09/2018; antes, AGG) com hedge para R$;
+- C – 80% ACWI com hedge para R$ + 20% Global Aggregate com hedge para R$;
+- A60, B60, C60 – os mesmos desenhos com 60% em ações e 40% em renda fixa.
+
+Hedge para R$ de qualquer série em US$ (`hedge_brl()`): r = (1 + r_US$) × (1 + CDI(t−1)) / (1 + juro EUA(t−1) × dc/360) − 1, o mesmo carrego da parte de renda fixa do índice. Rebalanceamento mensal. Na tabela de bolsas e benchmarks, "Global Aggregate com hedge para R$" usa essa conta sobre o BNDW; "com hedge para US$, convertido em R$" é o BNDW em dólar vezes a PTAX (exposto ao câmbio).
+
 ### Armazenamento
 
 Tudo em `data/`, um CSV por série com data, valor, fonte e data da coleta. A coleta só acrescenta: se uma fonte mudar um valor já salvo, a diferença vai para `data/revisoes.csv` e o valor salvo fica como estava. Coleta diária às 7h (workflow `coleta-exterior.yml`).
@@ -213,3 +224,21 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - **Dólar**: à vista pela AwesomeAPI (sem chave, cache de 1 minuto); se ela não responder, o primeiro vencimento do dólar futuro da B3 (preço ÷ 1.000).
 - **Mundo agora**: quadro do TradingView (S&P 500 em CFD, Brent, DXY e ouro), com o atraso de cada bolsa de origem.
 - Selos nos cartões: "ao vivo", "15 min" (pode ter atraso) e "sem negócio" (mostra a taxa de ajuste de ontem).
+
+## Metas atuariais por ano
+
+`config/metas_atuariais.json`, campo `por_ano` de cada plano: índice (IGP-M ou IPCA) e taxa real de cada ano. Meta do mês = (1 + índice do mês) × (1 + taxa)^(1/12) − 1. Anos fora de `por_ano` usam `indexador` e `taxa` (vigentes). O plano CD corresponde ao BCO.
+
+## Página Bolsa
+
+- Fluxo por tipo de investidor: `dados/b3/participacao_investidores.csv` (R$ milhões; saldo compra − venda no mercado à vista). Fonte primária: B3, Boletim Diário do Mercado (participação dos investidores, D-2). O histórico inicial (dez/2025 a dez/2026) foi transcrito da página pública de fluxo do site Dados de Mercado, que republica a B3.
+- Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
+- Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto.
+
+## Agregados monetários (página Brasil)
+
+M1, M2 e M4 do Banco Central (SGS 27791, 27810 e 27815; saldo no fim do mês), coletados com as demais séries do SGS. Até a primeira coleta, a página usa `dados/macro/agregados_monetarios.csv` (R$ bilhões, jan/2017 a out/2026).
+
+## Calendário da semana com as datas oficiais
+
+O feed da Nasdaq só traz o IPCA depois de divulgado. As datas oficiais do IBGE, do Copom e do Fed (`dados/macro/calendario.csv` e reuniões do Copom) entram na mesma janela, com o IPCA anterior (SGS 433) e o consenso da mediana do Focus mensal. Se o feed já tiver a mesma divulgação, fica a linha do feed.

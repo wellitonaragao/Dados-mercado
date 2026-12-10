@@ -1,10 +1,127 @@
 {
-  "_comentario": "Taxas reais anuais (% a.a.) das metas atuariais usadas na aba Macro. A meta de cada mês é (1 + IPCA do mês) x (1 + taxa)^(1/12) - 1. 'taxa' vale para todos os anos que não estiverem em 'por_ano'; para usar a taxa de cada ano, preencha 'por_ano', por exemplo {\"2024\": 5.10, \"2025\": 5.15}. 'proposta' é a taxa proposta para a avaliação atuarial de 31/12/2026 e aparece como série à parte quando for diferente da vigente. 'defasagem_ipca_meses' = 0 usa o IPCA do próprio mês; 1 usa o IPCA do mês anterior.",
+  "_comentario": "Metas atuariais dos planos. A meta de cada mês é (1 + índice do mês) x (1 + taxa)^(1/12) - 1. 'por_ano' guarda o índice (IPCA ou IGP-M) e a taxa real de cada ano, conforme a evolução das metas; o plano CD corresponde ao BCO. Anos fora de 'por_ano' usam 'indexador' e 'taxa' (taxa vigente). 'proposta' é a taxa proposta para a avaliação atuarial de 31/12/2026 e aparece como série à parte quando for diferente da vigente. 'defasagem_ipca_meses' = 0 usa o índice do próprio mês; 1 usa o do mês anterior.",
   "indexador": "IPCA",
   "defasagem_ipca_meses": 0,
   "planos": [
-    {"id": "BD", "nome": "Plano BD", "taxa": 5.21, "proposta": 5.21, "por_ano": {}},
-    {"id": "BS", "nome": "Plano BS", "taxa": 5.33, "proposta": 5.50, "por_ano": {}},
-    {"id": "CD", "nome": "Plano CD (parcela BD)", "taxa": 5.37, "proposta": 5.60, "por_ano": {}}
+    {
+      "id": "BD",
+      "nome": "Plano BD",
+      "taxa": 5.21,
+      "proposta": 5.21,
+      "por_ano": {
+        "2018": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2019": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2020": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2021": {
+          "indice": "IGP-M",
+          "taxa": 4.2
+        },
+        "2022": {
+          "indice": "IGP-M",
+          "taxa": 4.2
+        },
+        "2023": {
+          "indice": "IPCA",
+          "taxa": 4.5
+        },
+        "2024": {
+          "indice": "IPCA",
+          "taxa": 4.5
+        },
+        "2025": {
+          "indice": "IPCA",
+          "taxa": 4.93
+        }
+      }
+    },
+    {
+      "id": "BS",
+      "nome": "Plano BS",
+      "taxa": 5.33,
+      "proposta": 5.5,
+      "por_ano": {
+        "2018": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2019": {
+          "indice": "IGP-M",
+          "taxa": 4.75
+        },
+        "2020": {
+          "indice": "IGP-M",
+          "taxa": 4.75
+        },
+        "2021": {
+          "indice": "IGP-M",
+          "taxa": 4.4
+        },
+        "2022": {
+          "indice": "IGP-M",
+          "taxa": 4.4
+        },
+        "2023": {
+          "indice": "IPCA",
+          "taxa": 4.5
+        },
+        "2024": {
+          "indice": "IPCA",
+          "taxa": 4.5
+        },
+        "2025": {
+          "indice": "IPCA",
+          "taxa": 5.08
+        }
+      }
+    },
+    {
+      "id": "CD",
+      "nome": "Plano CD (parcela BD)",
+      "taxa": 5.37,
+      "proposta": 5.6,
+      "por_ano": {
+        "2018": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2019": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2020": {
+          "indice": "IGP-M",
+          "taxa": 5.5
+        },
+        "2021": {
+          "indice": "IGP-M",
+          "taxa": 4.5
+        },
+        "2022": {
+          "indice": "IGP-M",
+          "taxa": 4.5
+        },
+        "2023": {
+          "indice": "IPCA",
+          "taxa": 4.91
+        },
+        "2024": {
+          "indice": "IPCA",
+          "taxa": 4.91
+        },
+        "2025": {
+          "indice": "IPCA",
+          "taxa": 5.14
+        }
+      }
+    }
   ]
 }
