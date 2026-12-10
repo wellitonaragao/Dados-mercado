@@ -83,6 +83,11 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 - **Eventos que mais pesam no cenário** (`eventos` no mesmo arquivo): contexto detalhado de guerras e crises que movem a macro mundial; a seção some quando a lista está vazia.
 - **Números-chave:** saem dos dados do próprio site.
 
+## Busca
+
+- Botão **Buscar** na barra de abas (atalhos: `/` ou Ctrl+K). Procura no texto da página aberta, inclusive em blocos fechados, como os eventos, e leva até o trecho, abrindo o que estiver fechado.
+- Para as outras páginas, usa `docs/busca.json`, montado por `scripts/indice_busca.py` no fim de `gerar_painel.py`: abre cada página num navegador sem janela (Playwright) e guarda título, trecho e texto de cada bloco. Se o navegador não estiver disponível, o índice é pulado e a busca segue só na página aberta.
+
 ## Página Posicionamento
 
 As teses e os limites ficam em `config/posicionamento.json`, que pode ser editado direto no GitHub.
