@@ -419,6 +419,18 @@ def _fiscal() -> None:
         raise RuntimeError("uma ou mais fontes fiscais falharam (ver acima)")
 
 
+def _b3_participacao() -> None:
+    import b3_participacao
+    if b3_participacao.atualizar():
+        raise RuntimeError("Boletim Diário da B3 não lido")
+
+
+def _politica() -> None:
+    import politica
+    if politica.atualizar():
+        raise RuntimeError("uma ou mais fontes da página Política falharam (ver acima)")
+
+
 def _anbima_projecoes() -> None:
     """Projeções do IPCA e do IGP-M do mês pelo Comitê Macroeconômico da ANBIMA (acumula a cada coleta)."""
     from pyield.anbima import projecoes as pj
@@ -467,6 +479,8 @@ def atualizar(historico: bool = False) -> int:
         ("Cenário global", _global),
         ("Comparação entre países (BIS, OCDE, IBGE)", _mundo),
         ("Fiscal", _fiscal),
+        ("Fluxo por investidor (B3)", _b3_participacao),
+        ("Política (Câmara e Senado)", _politica),
         ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
         ("Leituras do cenário", _leituras),
         ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
