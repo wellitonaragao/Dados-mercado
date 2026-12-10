@@ -399,13 +399,31 @@ def meta_atuarial(s: pd.DataFrame) -> dict:
     meses = ret.index[ret.index >= pd.Period("2002-01", freq="M")]
     df = pd.DataFrame(index=meses)
     df["ipca"] = [ipca.get(m - lag, np.nan) for m in meses]
-    series_meta = []
+    igpm = serie(s, 189)
+    igpm.index = pd.PeriodIndex(pd.to_datetime(igpm.index), freq="M")
+    indices = {"IPCA": ipca, "IGP-M": igpm}
+    series_meta, evolucao = [], {}
     for p in cfg.get("planos", []):
-        def taxa(m, p=p, chave="taxa"):
-            return float(p.get("por_ano", {}).get(str(m.year), p[chave])) if chave == "taxa" else float(p[chave])
+        def regra(m, p=p):
+            """(índice, taxa) do ano: 'por_ano' aceita número (só a taxa) ou {"indice": ..., "taxa": ...}."""
+            x = p.get("por_ano", {}).get(str(m.year))
+            if isinstance(x, dict):
+                return x.get("indice", cfg.get("indexador", "IPCA")), float(x["taxa"])
+            return cfg.get("indexador", "IPCA"), float(x if x is not None else p["taxa"])
         col = f"meta_{p['id']}"
-        df[col] = [((1 + i / 100) * (1 + taxa(m) / 100) ** (1 / 12) - 1) * 100 for m, i in zip(meses, df.ipca)]
-        series_meta.append({"id": col, "nome": f"Meta {p['id']} (IPCA + {p['taxa']:.2f}%)".replace(".", ","), "taxa": p["taxa"], "plano": p["id"]})
+        vals = []
+        for m in meses:
+            ind, tx = regra(m)
+            i = indices[ind].get(m - lag, np.nan)
+            vals.append(((1 + i / 100) * (1 + tx / 100) ** (1 / 12) - 1) * 100)
+        df[col] = vals
+        tem_hist = bool(p.get("por_ano"))
+        series_meta.append({"id": col, "nome": (f"Meta {p['id']} (índice e taxa de cada ano)" if tem_hist else f"Meta {p['id']} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
+                            "taxa": p["taxa"], "plano": p["id"]})
+        for a, x in sorted(p.get("por_ano", {}).items()):
+            if isinstance(x, dict):
+                evolucao.setdefault(a, {})[p["id"]] = [x.get("indice", "IPCA"), float(x["taxa"])]
+        evolucao.setdefault(str(date.today().year), {})[p["id"]] = [cfg.get("indexador", "IPCA"), float(p["taxa"])]
         if p.get("proposta") is not None and abs(float(p["proposta"]) - float(p["taxa"])) > 1e-9:
             colp = f"meta_{p['id']}_proposta"
             df[colp] = [((1 + i / 100) * (1 + float(p["proposta"]) / 100) ** (1 / 12) - 1) * 100 for i in df.ipca]
@@ -418,7 +436,8 @@ def meta_atuarial(s: pd.DataFrame) -> dict:
     df = df[df.ipca.notna()]
     df.insert(0, "mes", [f"{m}-01" for m in df.index])
     cols = list(df.columns)
-    return {**tab(df, cols), "series_meta": series_meta, "defasagem": lag, "planos": cfg.get("planos", [])}
+    return {**tab(df, cols), "series_meta": series_meta, "defasagem": lag, "planos": cfg.get("planos", []),
+            "evolucao": [[a, evolucao[a]] for a in sorted(evolucao)]}
 
 
 def externo_series() -> dict:

@@ -144,6 +144,90 @@ def juros_prob_seguro(macro: dict) -> dict:
         return {}
 
 
+# Divulgações oficiais que entram no "Calendário da semana" mesmo quando o feed da Nasdaq não traz (o IPCA só aparece lá depois de sair)
+HORA_OFICIAL = {"IBGE": "09:00", "Banco Central": "18:30", "Federal Reserve": "16:00"}
+FOCUS_MENSAL = {"IPCA": "IPCA", "IGP-M": "IGP-M"}
+
+
+def oficiais_na_semana(macro: dict, semana: list) -> list:
+    """Junta ao calendário da Nasdaq as datas oficiais (IBGE, Copom e Fed) da mesma janela, com o consenso do Focus para o IPCA."""
+    import pandas as pd
+    try:
+        cal = macro.get("calendario") or {}
+        cols, linhas = cal.get("colunas") or [], cal.get("linhas") or []
+        if not cols:
+            return semana
+        df = pd.DataFrame(linhas, columns=cols)
+        hoje = pd.Timestamp.now(tz="America/Sao_Paulo").tz_localize(None).normalize()
+        ini, fim = (hoje - pd.tseries.offsets.BDay(3)).strftime("%Y-%m-%d"), (hoje + pd.Timedelta(days=8)).strftime("%Y-%m-%d")
+        df = df[(df.data >= ini) & (df.data < fim)].drop_duplicates(["data", "evento"])
+        sgs = pd.read_csv(RAIZ / "dados" / "macro" / "bcb_sgs.csv", dtype={"data": str})
+        foc = pd.read_csv(RAIZ / "dados" / "macro" / "focus_mensais.csv", dtype={"data": str, "mes": str})
+        ja = {(r[0][:10], r[1]) for r in semana}
+        txt = {(r[0][:10], r[1]): r[2].lower() for r in semana}
+        novos = []
+        for r in df.itertuples():
+            ev = r.evento
+            # o feed já trouxe a mesma divulgação (depois de publicada, com resultado): fica a linha da Nasdaq
+            if (r.data, r.pais) in ja and any(k in txt[(r.data, r.pais)] for k in ("ipca", "inflação", "cpi")) and ev.startswith(("IPCA", "INPC")):
+                continue
+            anterior = consenso = ""
+            base = ev.split(" (")[0]
+            cod = {"IPCA": 433, "INPC": 188, "IPCA-15": 7478}.get(base)
+            if cod:
+                x = sgs[sgs.codigo == cod].sort_values("data")
+                if len(x):
+                    anterior = f"{x.valor.iloc[-1]:.2f}%"
+            if base in FOCUS_MENSAL:
+                ref = (pd.Timestamp(r.data) - pd.DateOffset(months=1)).strftime("%Y-%m-01")
+                f = foc[(foc.indicador == FOCUS_MENSAL[base]) & (foc.mes == ref) & (foc.data < r.data)].sort_values("data")
+                if len(f):
+                    consenso = f"{f.mediana.iloc[-1]:.2f}%"
+            novos.append([f"{r.data} {HORA_OFICIAL.get(r.fonte, '')}".strip(), r.pais, ev, anterior, consenso, "", "", ""])
+        return sorted(semana + novos, key=lambda x: x[0])
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"calendário oficial na semana: {e}")
+        return semana
+
+
+def agenda_proxima(macro: dict, n: int = 12) -> list:
+    """Próximas datas oficiais (Copom, Fed, IBGE) para o Resumo; a Agenda saiu da página Brasil."""
+    from datetime import date
+    cal = macro.get("calendario") or {}
+    cols = cal.get("colunas") or []
+    if not cols:
+        return []
+    hoje = date.today().isoformat()
+    vistos, out = set(), []
+    for l in cal.get("linhas") or []:
+        r = dict(zip(cols, l))
+        k = (r["data"], r["evento"])
+        if r["data"] >= hoje and k not in vistos:
+            vistos.add(k)
+            out.append([r["data"], r["evento"], r["pais"]])
+    return sorted(out)[:n]
+
+
+def bolsa_seguro() -> dict:
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import bolsa_painel
+        return bolsa_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"página Bolsa: {e}")
+        return {}
+
+
+def agregados_seguro() -> dict:
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import bolsa_painel
+        return bolsa_painel.agregados()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"agregados monetários: {e}")
+        return {}
+
+
 def calendario_seguro() -> dict:
     """Calendário econômico com consenso e índices de surpresa (scripts/calendario_painel.py)."""
     try:
@@ -230,11 +314,13 @@ def main(n: int) -> None:
     fis = fiscal_seguro(macro)
     i8020 = indice8020(macro)
     cal = calendario_seguro()
+    if cal.get("semana") is not None:
+        cal["semana"] = oficiais_na_semana(macro, cal["semana"])
     jp = juros_prob_seguro(macro)
     mundo = mundo_seguro()
     ult = lambda linhas: [l for l in linhas if linhas and l[0] == linhas[-1][0]]  # noqa: E731
     paginas = {
-        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", "")},
+        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", ""), "agenda": agenda_proxima(macro)},
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
@@ -245,7 +331,9 @@ def main(n: int) -> None:
                                 "mundo": {k: v for k, v in mundo.items() if k not in ("pib_br", "reservas")}}, "calendario": {k: cal.get(k) for k in ("indices", "ultimas", "cli", "fonte")},
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
+        "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
     }
+    paginas["brasil"]["agregados"] = agregados_seguro()
     SAIDA.parent.mkdir(exist_ok=True)
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
@@ -458,9 +546,37 @@ def indice8020(macro: dict) -> dict:
         out = {"d": list(s2.index), "v": [round(float(x), 4) for x in s2.values], "inicio": s.index[0], "stats": st,
                "anos": [[a, round(x, 4), (round(y, 4) if y is not None else None)] for a, x, y in anos_l]}
         out.update(hedge_b3(s, manter))
+        out.update(variantes_8020(cd))
         return out
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"índice 80/20: {e}")
+        return {}
+
+
+def variantes_8020(cd) -> dict:
+    """Prévia: três desenhos do 80/20 para discutir o hedge (A atual; B ações em R$ + RF global com hedge; C tudo com hedge)."""
+    import pandas as pd
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import indice_8020 as ix
+        v = ix.variantes()
+        K = ("A", "B", "C", "A60", "B60", "C60")
+        df = pd.DataFrame({k: v[k] for k in K}).dropna()
+        anos = []
+        fim = df.groupby(pd.to_datetime(df.index).year).last()
+        fim_c = cd.groupby(pd.to_datetime(cd.index).year).last() if len(cd) else pd.Series(dtype=float)
+        prev = df.iloc[0]
+        prev_c = cd[cd.index <= df.index[0]].iloc[-1] if len(cd[cd.index <= df.index[0]]) else None
+        for a, row in fim.iterrows():
+            vc = fim_c.get(a)
+            anos.append([int(a)] + [round((row[k] / prev[k] - 1) * 100, 3) for k in K] + [round((vc / prev_c - 1) * 100, 3) if vc is not None and prev_c else None])
+            prev, prev_c = row, vc
+        dt = pd.to_datetime(pd.Series(df.index))
+        manter = ((dt >= dt.max() - pd.DateOffset(years=3)) | (pd.Series(df.index) == pd.Series(df.index).groupby(dt.dt.to_period("W")).transform("max"))).values
+        d2 = df[manter]
+        return {"variantes": {"d": list(d2.index), **{k: [round(float(x), 4) for x in d2[k]] for k in K}, "anos": anos}}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"variantes do 80/20: {e}")
         return {}
 
 

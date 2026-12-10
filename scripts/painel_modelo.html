@@ -298,7 +298,64 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 .kpi .selo.ok{background:#D9F3E3;color:#0D4E2C}.kpi .selo.atraso{background:#E3ECF6;color:#354350}.kpi .selo.parado{background:#FCEBB6;color:#77450C}
 .kpi.vivo .v{color:#006070}
 .mundo-agora .tradingview-widget-container{min-height:72px}
+/* ===== modo noturno (botão no topo; escolha guardada no navegador) ===== */
+#btn-tema{flex:none;align-self:center;display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:44px;justify-content:center;background:transparent;color:#BED9F6;border:1px solid #3B6C95;border-radius:8px;padding:0 12px;font-weight:600;font-size:14px;margin-right:8px}
+#btn-tema:hover{color:#fff;border-color:#BED9F6;background:rgba(255,255,255,.06)}
+#btn-tema svg{width:17px;height:17px}
+#btn-tema:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:767.98px){#btn-tema .txt{display:none}#btn-tema{padding:0;margin-right:6px}}
+h2.grupo-secoes{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--petroleo-700);margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--cinza-200)}
+h2.grupo-secoes:first-child{margin-top:4px}
+abbr.termo{position:relative}abbr.termo:focus::after{content:attr(title);position:absolute;left:0;top:1.6em;z-index:5;width:max-content;max-width:260px;white-space:normal;background:#242F3A;color:#fff;font-size:12.5px;line-height:1.4;padding:6px 8px;border-radius:6px}
+abbr.termo{text-decoration:underline dotted #8FA1B2;text-underline-offset:3px;cursor:help}
+a.pill{text-decoration:none}a.pill:hover{text-decoration:underline}a.pill svg{width:12px;height:12px;vertical-align:-2px;margin-left:3px}
+html[data-tema=escuro]{color-scheme:dark;
+  --azul-900:#8CB8E8;--azul-100:#1E3A57;--azul-600:#6FA8E0;--verde-700:#5DB37E;--petroleo-700:#4FB3C9;
+  --cinza-50:#182E44;--cinza-100:#24384D;--cinza-200:#2E4458;--cinza-300:#4A5F74;--cinza-400:#6B8095;--cinza-600:#9AAEC2;--cinza-900:#DCE6F0}
+html[data-tema=escuro] body{background:#0B1724;color:#DCE6F0}
+html[data-tema=escuro] .banda,html[data-tema=escuro] nav.abas{background:#06111C}
+html[data-tema=escuro] nav.abas a.ativa{background:transparent;color:#fff}
+html[data-tema=escuro] .bloco,html[data-tema=escuro] .kpis,html[data-tema=escuro] .cartao,html[data-tema=escuro] .ticker,html[data-tema=escuro] .busca,
+html[data-tema=escuro] .cenario-card,html[data-tema=escuro] .ideia,html[data-tema=escuro] .frase,html[data-tema=escuro] .tip{background:#13263A;border-color:#24384D;box-shadow:none;color:#DCE6F0}
+html[data-tema=escuro] .kpi,html[data-tema=escuro] .tema,html[data-tema=escuro] .evento,html[data-tema=escuro] .diag,html[data-tema=escuro] .busca-cab,html[data-tema=escuro] .busca-dica{border-color:#24384D}
+html[data-tema=escuro] h1,html[data-tema=escuro] h2,html[data-tema=escuro] h3,html[data-tema=escuro] .kpi .v,html[data-tema=escuro] .cartao .val,html[data-tema=escuro] .regiao-num strong,
+html[data-tema=escuro] .tema .nome,html[data-tema=escuro] .evento>summary,html[data-tema=escuro] .leitura b,html[data-tema=escuro] .explica b,html[data-tema=escuro] .ticker .it b,
+html[data-tema=escuro] .busca-item .bt,html[data-tema=escuro] table.texto td:first-child,html[data-tema=escuro] .tip .th,html[data-tema=escuro] .mini strong{color:#E6EEF6}
+html[data-tema=escuro] .frase b{color:#7FD1A0}
+html[data-tema=escuro] .kpi .r,html[data-tema=escuro] .kpi .d,html[data-tema=escuro] .kpis-cab span,html[data-tema=escuro] .ticker .it,html[data-tema=escuro] .regiao-num .rot,html[data-tema=escuro] .regiao-num .var,
+html[data-tema=escuro] .evento .lead,html[data-tema=escuro] .ideia .muda,html[data-tema=escuro] .busca-item .bs,html[data-tema=escuro] .gt .mut,html[data-tema=escuro] .bp-esp{color:#A9BACB}
+html[data-tema=escuro] .leitura,html[data-tema=escuro] .explica{background:#182E44;color:#DCE6F0}
+html[data-tema=escuro] .explica summary,html[data-tema=escuro] .kpis-grupo,html[data-tema=escuro] .busca-grupo{color:#6CC3D6}
+html[data-tema=escuro] select,html[data-tema=escuro] button,html[data-tema=escuro] input{background:#13263A;color:#DCE6F0;border-color:#4A5F74}
+html[data-tema=escuro] .banda select{background:#15304A}
+html[data-tema=escuro] th{background:#24425F}
+html[data-tema=escuro] td{border-color:#24384D}
+html[data-tema=escuro] tbody tr:nth-child(even){background:#162B40}
+html[data-tema=escuro] table.calor td.rot,html[data-tema=escuro] table.calor:not(.com-grupos) thead th:first-child,html[data-tema=escuro] table.calor.com-grupos thead th:nth-child(2){background:#13263A;box-shadow:-8px 0 0 #13263A}
+html[data-tema=escuro] .regiao-num div,html[data-tema=escuro] .bp-barra{background:#182E44}
+html[data-tema=escuro] .pill.verde{background:#163B2A;color:#7FD1A0}html[data-tema=escuro] .pill.azul{background:#1E3A57;color:#BED9F6}
+html[data-tema=escuro] .pill.amarelo{background:#43290F;color:#F2B36B}html[data-tema=escuro] .pill.vermelho{background:#4A1F22;color:#F3958F}html[data-tema=escuro] .pill.neutro{background:#182E44;color:#A9BACB}
+html[data-tema=escuro] .tema .ic{background:#24384D;color:#C5D2DF}html[data-tema=escuro] .tema .ic.bom{background:#163B2A;color:#7FD1A0}html[data-tema=escuro] .tema .ic.ruim{background:#4A1F22;color:#F3958F}html[data-tema=escuro] .tema .ic.atencao{background:#43290F;color:#F2B36B}
+html[data-tema=escuro] .tema .dir.bom{color:#7FD1A0}html[data-tema=escuro] .tema .dir.ruim{color:#F3958F}html[data-tema=escuro] .tema .dir.atencao{color:#F2B36B}
+html[data-tema=escuro] .subabas button{background:#13263A;color:#C5D2DF;border-color:#2E4458}
+html[data-tema=escuro] .subabas button[aria-pressed="true"],html[data-tema=escuro] button.alternar[aria-pressed=true],html[data-tema=escuro] button.opcao[aria-pressed=true]{background:#8CB8E8;color:#0B1724;border-color:#8CB8E8}
+html[data-tema=escuro] .busca-item:hover,html[data-tema=escuro] .busca-item:focus-visible{background:#182E44}
+html[data-tema=escuro] .busca-alvo{background-color:#3D3215;box-shadow:0 0 0 6px #3D3215}
+html[data-tema=escuro] .selic-stage{background:#06111C}
+html[data-tema=escuro] .barra-prob{background:#24384D}
+html[data-tema=escuro] .lista-leituras a,html[data-tema=escuro] .tema .fontes a,html[data-tema=escuro] .evento .ler,html[data-tema=escuro] a{color:#8CC2F2}
+html[data-tema=escuro] .manchete,html[data-tema=escuro] .gt .val,html[data-tema=escuro] .cenario-card h3,html[data-tema=escuro] .diag h3,html[data-tema=escuro] .ideia-cab h3,html[data-tema=escuro] .busca-vazio b{color:#E6EEF6}
+html[data-tema=escuro] .bloco.regiao>h2:first-child{color:#E6EEF6}
+html[data-tema=escuro] .bloco.regiao{border-top-color:#5592DA}html[data-tema=escuro] #regiao-eua{border-top-color:#4E9A44}html[data-tema=escuro] #regiao-china{border-top-color:#2A9FC9}html[data-tema=escuro] #regiao-mundo{border-top-color:#9AAEC2}
+html[data-tema=escuro] .bp-nome,html[data-tema=escuro] .tema{color:#DCE6F0}
+html[data-tema=escuro] abbr.termo:focus::after{background:#DCE6F0;color:#0B1724}
+html[data-tema=escuro] .frase .lead,html[data-tema=escuro] .evento .corpo-ev h4,html[data-tema=escuro] .resumo-tit,html[data-tema=escuro] .kpi.vivo .v{color:#E6EEF6}
+html[data-tema=escuro] .bp-leg,html[data-tema=escuro] .tema .fontes,html[data-tema=escuro] .lista-leituras .q,html[data-tema=escuro] .tema .dir,html[data-tema=escuro] .nota,html[data-tema=escuro] .sub,html[data-tema=escuro] table.calor th,html[data-tema=escuro] table.calor th.proj{color:#A9BACB}
+html[data-tema=escuro] table.calor th{background:none}html[data-tema=escuro] table.calor td.rot{color:#DCE6F0}html[data-tema=escuro] table.calor td.proj{outline-color:#A9BACB}
+html[data-tema=escuro] .kpi .selo.ok{background:#163B2A;color:#7FD1A0}html[data-tema=escuro] .kpi .selo.atraso{background:#24384D;color:#C5D2DF}html[data-tema=escuro] .kpi .selo.parado{background:#43290F;color:#F2B36B}
+html[data-tema=escuro] nav.abas a{color:#BED9F6}html[data-tema=escuro] nav.abas a.ativa{color:#fff}
 </style>
+<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
 <body>
 <header class="banda">
@@ -327,6 +384,7 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
           <option value="atividade">Brasil – atividade e setor externo</option>
           <option value="fiscal">Fiscal – o Brasil está no bom caminho?</option>
           <option value="exterior">Exterior – mercados e economia global</option>
+          <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
           </optgroup>
         </select>
       </label>
@@ -334,6 +392,7 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
     </div>
   </div>
   <nav class="abas" aria-label="Páginas"><div class="nav-in"><div class="in" id="abas"></div>
+    <button type="button" id="btn-tema" aria-pressed="false" title="Alternar modo noturno"><i data-lucide="moon"></i><span class="txt">Modo noturno</span></button>
     <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button></div>
     <div class="busca" id="busca" role="dialog" aria-label="Buscar no site" hidden>
       <div class="busca-cab"><i data-lucide="search"></i><input type="search" id="busca-q" aria-label="Buscar no site" placeholder="Buscar: Selic, petróleo, NTN-B, Irã…" autocomplete="off" spellcheck="false" aria-describedby="busca-dica" aria-controls="busca-res">
@@ -353,7 +412,42 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 const D = /*__DADOS__*/null;
 
 // ============================================================ utilidades
-const COR = ["#00345B", "#006940", "#3291A4", "#98BFE7", "#69B186", "#586D81", "#BAE1C9", "#F0B21B"];
+// Paletas categóricas validadas (ordem fixa; separação para daltonismo ΔE ≥ 11 no claro e ≥ 9 no escuro).
+const COR_CLARO = ["#00345B", "#C98500", "#1C8FA8", "#006940", "#7C5CC4", "#D9694A", "#4A86C8", "#B0477F"];
+const COR_ESCURO = ["#5592DA", "#C38D17", "#2A9FC9", "#4E9A44", "#9480E6", "#D9714F", "#6C9FD8", "#C96B9C"];
+const ESCURO = () => document.documentElement.dataset.tema === "escuro";
+const COR = (ESCURO() ? COR_ESCURO : COR_CLARO).slice();
+// No modo noturno, cores fixas usadas nos gráficos são trocadas pelas equivalentes do tema escuro.
+const TROCA_ESCURO = {"#00345B": "#8CB8E8", "#006940": "#4E9A44", "#006070": "#2A9FC9", "#3291A4": "#2A9FC9", "#98BFE7": "#6C9FD8", "#69B186": "#69B186",
+  "#586D81": "#9AAEC2", "#BAE1C9": "#7FBF95", "#F0B21B": "#C38D17", "#137E4B": "#4CAF7A", "#B43938": "#E06A66", "#A94A00": "#E08A3C", "#E29B03": "#D9A21E",
+  "#E3ECF6": "#24384D", "#AEBDCB": "#4A5F74", "#8FA1B2": "#6B8095", "#CCD7E3": "#2E4458", "#DDEDFF": "#1E3A57", "#F0F8FF": "#182E44", "#F1F8FF": "#182E44",
+  "#F5F8FB": "#0B1724", "#F0F4F8": "#182E44", "#EEF4FA": "#182E44", "#242F3A": "#DCE6F0", "#354350": "#C5D2DF", "#465768": "#C5D2DF", "#276EAA": "#6FA8E0",
+  "#D9F3E3": "#163B2A", "#FFE4E1": "#4A1F22", "#FFE5D8": "#43290F", "#FFF4D6": "#3D3215", "#0D4E2C": "#2E8B57", "#702321": "#C0504D", "#E27E76": "#E27E76",
+  "#FFFFFF": "#13263A", "#71869A": "#8FA1B2"};
+const _hex = (c) => { if (!c) return null; c = c.trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = "#" + [...c.slice(1)].map((x) => x + x).join("");
+  const m = c.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/); if (m) { if (m[4] !== undefined && +m[4] < 1) return null; c = "#" + [m[1], m[2], m[3]].map((v) => (+v).toString(16).padStart(2, "0")).join(""); }
+  return /^#[0-9a-f]{6}$/i.test(c) ? c.toUpperCase() : null; };
+// cor de texto legível sobre um fundo colorido: branco ou quase preto, o que der mais contraste
+function textoSobre(cor) {
+  const c = d3.rgb(cor), f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  const L = .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b);
+  return 1.05 / (L + .05) >= (L + .05) / .0592 ? "#fff" : "#0B1724";
+}
+function temaEscuroEm(raiz) {
+  if (!ESCURO() || !raiz || raiz.nodeType !== 1) return;
+  const nos = [raiz, ...raiz.querySelectorAll("*")];
+  for (const n of nos) {
+    if (n.closest && n.closest("table.calor")) continue;
+    const svg = n instanceof SVGElement, texto = svg && (n.tagName === "text" || n.tagName === "tspan");
+    if (svg) ["fill", "stroke"].forEach((a) => { const h = _hex(n.getAttribute(a)); if (!h) return; if (h === "#FFFFFF" && (texto || a === "stroke" && n.tagName !== "circle")) return; const t = TROCA_ESCURO[h]; if (t) n.setAttribute(a, t); });
+    if (n.style && n.style.length) ["color", "background-color", "border-top-color", "border-left-color", "border-color", "fill", "stroke"].forEach((pr) => {
+      const h = _hex(n.style.getPropertyValue(pr)); if (!h) return; if (h === "#FFFFFF" && pr === "color") return; const t = TROCA_ESCURO[h]; if (t) n.style.setProperty(pr, t); });
+    // texto sobre fundo colorido (barras de probabilidade, etiquetas): recalcula a cor do texto depois de trocar o fundo
+    if (n.style && n.style.color && _hex(n.style.backgroundColor) && !n.closest("table.calor")) n.style.color = textoSobre(n.style.backgroundColor);
+  }
+}
+new MutationObserver((ms) => { if (!ESCURO()) return; ms.forEach((m) => m.addedNodes.forEach((n) => temaEscuroEm(n))); })
+  .observe(document.body, {childList: true, subtree: true});
 const CINZA = "#586D81";
 const L = d3.formatLocale({decimal: ",", thousands: ".", grouping: [3], currency: ["R$ ", ""]});
 const f2 = L.format(".2f"), f3 = L.format(".3f"), f4 = L.format(".4f"), f6 = L.format(",.6f");
@@ -384,7 +478,7 @@ function el(tag, props = {}, ...filhos) {
 const conteudo = document.getElementById("conteudo");
 // Em qual página fica cada seção da antiga aba Macro (pelo começo do título).
 const SECOES_PAGINA = [
-  ["brasil", ["Agenda", "Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial"]],
+  ["brasil", ["Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial", "Agregados monetários"]],
   ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "PIB por componente", "Câmbio e reservas", "Câmbio real efetivo", "Fluxo cambial", "Fluxo da indústria de fundos"]],
   ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Mapa da inflação no mundo", "Mapa da atividade no mundo", "Meta de inflação e juro real no mundo", "Dívida pública no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Crescimento dos EUA por componente", "Curva dos Treasuries", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
@@ -462,11 +556,14 @@ function linhas(g, cfg) {
     .domain(d3.extent(xs)).range([m.l, W - m.r]);
   let ys = todos.map((p) => p.y);
   if (cfg.banda) cfg.banda.forEach((b) => ys.push(b.lo, b.hi));
-  if (cfg.zero) ys.push(0);
+  // zero no eixo só quando ajuda a leitura: a série cruza o zero ou fica perto dele.
+  // Séries longe do zero (DI de 13% a 15%, dívida de 70% a 80% do PIB) usam a faixa dos dados, para a linha não ficar achatada.
+  if (cfg.zero) { const [lo, hi] = d3.extent(ys.filter((v) => v != null)); if (lo != null && (lo <= 0 || hi <= 0 || lo < 0.5 * (hi - lo) || cfg.zero === "sempre")) ys.push(0); }
   const y = d3.scaleLinear(d3.extent(ys.filter((v) => v != null)), [H - m.b, m.t]).nice();
   const nx = cfg.nx ? cfg.nx(W) : (W < 600 ? 5 : 10);
   const eixoX = d3.axisBottom(x).tickFormat(cfg.fx).tickSizeOuter(0);
-  if (cfg.ticks) eixoX.tickValues(cfg.ticks); else eixoX.ticks(nx);
+  // marcas do eixo X só dentro do período desenhado (antes podiam sair à esquerda do gráfico)
+  if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
   svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX);
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
   if (cfg.zero && y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
@@ -580,7 +677,7 @@ function seletorVertices(s, itens, estado, atalhos, aoMudar) {
       if (on) {
         const st = estilo(ordem.indexOf(i.id));
         if (st.tracejada) { lab.style.border = `2px dashed ${st.cor}`; lab.style.color = st.cor; lab.style.background = "#fff"; }
-        else { lab.style.background = st.cor; lab.style.borderColor = st.cor; lab.style.color = d3.hsl(st.cor).l > 0.6 ? "#00345B" : "#fff"; }
+        else { lab.style.background = st.cor; lab.style.borderColor = st.cor; lab.style.color = textoSobre(st.cor); }
       }
       lab.append(i.rotulo); box.appendChild(lab);
     });
@@ -732,7 +829,8 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
   if (!vals.length) { s.appendChild(el("div", {class: "vazio", text: "Sem dados suficientes para o mapa."})); return; }
   const absol = vals.map(Math.abs).sort((a, b) => a - b);
   const m = Math.max(absol[Math.floor(absol.length * 0.95)] || 0, 1e-9);
-  const cores = opts.altaBoa ? ["#B43938", "#FEC6C0", "#F0F8FF", "#BAE1C9", "#006940"] : ["#006940", "#BAE1C9", "#F0F8FF", "#FEC6C0", "#B43938"];
+  const escala5 = ESCURO() ? ["#B23B3A", "#5E2D31", "#1B3049", "#22513C", "#2B8A55"] : ["#B43938", "#FEC6C0", "#F0F8FF", "#BAE1C9", "#006940"];
+  const cores = opts.altaBoa ? escala5 : escala5.slice().reverse();
   const escala = d3.scaleLinear().domain([-m, -m / 2, 0, m / 2, m]).range(cores).clamp(true);
   const fmt = opts.fmt || ((v) => fBps(v));
   const tb = el("tbody");
@@ -748,7 +846,7 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
     datas.forEach((d) => {
       const v = l.v[d], td = el("td", {text: v == null ? "" : fmt(v), ...(v != null && (l.proj ? l.proj.has(d) : (opts.proj && opts.proj.has(d))) ? {class: "proj"} : {})});
       const vc = corDe(l, d);
-      if (v != null && vc != null) { td.style.background = escala(vc); if (Math.abs(vc) > 0.65 * m) td.style.color = "#fff"; }
+      if (v != null && vc != null) { td.style.background = escala(vc); td.style.color = textoSobre(td.style.background); }
       if (v != null) { td.title = `${l.rot} · ${(opts.fTit || fd)(d)}: ${fmt(v)}`; }
       tr.appendChild(td);
     });
@@ -2018,7 +2116,7 @@ function visaoMacro(d, parte = null) {
     if (ordem.length) {
       const sG = secao("Bolsas e benchmarks globais – em moeda original e em reais",
         "Índices de ações e ETFs que replicam os índices MSCI e Bloomberg Global Aggregate. Fonte: Yahoo Finance (fonte não oficial); câmbio para reais pela PTAX do Banco Central e, para euro, libra, iene, dólar de Hong Kong e yuan, cruzado pelo dólar (Yahoo). ETFs com dividendos reinvestidos (retorno total); S&P 500, Nasdaq, Euro Stoxx, FTSE, Nikkei, Hang Seng e Xangai sem dividendos; DAX e Ibovespa já são de retorno total. Os índices MSCI oficiais não são abertos: os ETFs carregam taxa de administração (0,03% a 0,7% ao ano).");
-      explica(sG, "cada linha mostra o retorno na moeda do próprio ativo e o mesmo retorno convertido para reais. A diferença entre as duas colunas é o efeito do câmbio: com o dólar subindo contra o real, o investimento no exterior rende mais em reais. Global Aggregate com hedge (BNDW) tira quase todo o efeito das moedas estrangeiras contra o dólar; o sem hedge (AGGG) não. Nos gráficos, o retorno é acumulado desde o início do período escolhido.",
+      explica(sG, "cada linha mostra o retorno na moeda do próprio ativo e o mesmo retorno convertido para reais. A diferença entre as duas colunas é o efeito do câmbio: com o dólar subindo contra o real, o investimento no exterior rende mais em reais. Global Aggregate com hedge (BNDW) tira o efeito das outras moedas contra o dólar, mas continua exposto ao dólar contra o real; convertido pela PTAX, sobe e desce com o câmbio. A linha \"com hedge para R$\" troca também o dólar por reais: soma ao retorno em dólar a diferença entre o CDI e o juro americano (SOFR), que é o carrego de quem faz o hedge no Brasil. O sem hedge (AGGG) fica exposto a todas as moedas. Nos gráficos, o retorno é acumulado desde o início do período escolhido.",
         "é a régua do segmento exterior das políticas de investimentos. Para o plano, o que conta é o retorno em reais, comparado com o CDI e com a meta atuarial: metade da história é o câmbio.");
       { const acwi = sA("ACWI", "usd"), acwiR = sA("ACWI", "brl"), bw = sA("BNDW", "usd"), bwR = sA("BNDW", "brl"), pt = serieSG("1"), cdi = sCDI();
         const a1 = retorno(acwi, fimAnoAnt), a2 = retorno(acwiR, fimAnoAnt), b1 = retorno(bw, fimAnoAnt), b2 = retorno(bwR, fimAnoAnt), c = retorno(pt, fimAnoAnt), k = retorno(cdi, fimAnoAnt);
@@ -2039,7 +2137,8 @@ function visaoMacro(d, parte = null) {
       blocoSeries(sG, EM.globalMerc || (EM.globalMerc = {}), [
         ["msci", "MSCI em US$ e em R$", () => [ac("ACWI", "usd", "MSCI ACWI em US$", {cor: COR[0]}), ac("ACWI", "brl", "MSCI ACWI em R$", {cor: COR[0], pontilhada: true}),
           ac("EEM", "usd", "MSCI Emergentes em US$", {cor: COR[1]}), ac("EEM", "brl", "MSCI Emergentes em R$", {cor: COR[1], pontilhada: true}), cdiL()]],
-        ["rf", "Renda fixa global em US$ e em R$", () => [ac("BNDW", "usd", "Global Aggregate com hedge em US$", {cor: COR[0]}), ac("BNDW", "brl", "Global Aggregate com hedge em R$", {cor: COR[0], pontilhada: true}),
+        ["rf", "Renda fixa global em US$ e em R$", () => [ac("BNDW", "usd", "Global Aggregate com hedge para US$", {cor: COR[0]}), ac("BNDW", "brl", "Global Aggregate com hedge para US$, convertido em R$", {cor: COR[0], pontilhada: true}),
+          ac("BNDW", "brlh", "Global Aggregate com hedge para R$ (+ CDI − SOFR)", {cor: COR[3], largura: 2.5}),
           ac("AGGG.L", "usd", "Global Aggregate sem hedge em US$", {cor: COR[1]}), ac("AGGG.L", "brl", "Global Aggregate sem hedge em R$", {cor: COR[1], pontilhada: true}), cdiL()]],
         ["bolsas", "Bolsas – moeda original", () => ["^GSPC", "^STOXX50E", "^FTSE", "^N225", "^HSI", "^BVSP"].map((t) => ac(t, "loc", AT[t] ? AT[t].n : t))],
         ["bolsasR", "Bolsas – em R$", () => [...["^GSPC", "^STOXX50E", "^FTSE", "^N225", "^HSI", "^BVSP"].map((t) => ac(t, "brl", AT[t] ? AT[t].n : t)), cdiL()]],
@@ -2179,7 +2278,7 @@ function visaoMacro(d, parte = null) {
    ["brasil", "Termômetro de recessão – Brasil", "Sinais de alerta de recessão no Brasil, avaliados mês a mês. Fontes: BCB (IBC-Br, crédito, inadimplência, CDI), IBGE (PNAD, IPCA), Ministério do Trabalho (Caged) e B3 (curva DI)."]].forEach(([k, tit, sub]) => {
     const T = (MC.termometros || {})[k];
     if (!T || !(T.itens || []).length) return;
-    const st = secao(tit, sub);
+    const st = secao(tit, sub); st.id = "termometro-" + k;
     explica(st, "cada linha é um sinal que costuma acender antes ou no começo de uma recessão. Ponto vermelho = sinal aceso no dado mais recente. O gráfico conta quantos sinais estavam acesos em cada mês: quanto mais sinais juntos, maior o risco. Um sinal isolado acende com frequência sem recessão.",
       k === "eua" ? "recessão nos EUA derruba bolsas globais e o juro americano, mexe no dólar e afeta o segmento exterior e o índice 80/20." : "recessão no Brasil puxa a Selic para baixo (bom para NTN-B e prefixados) e pesa sobre bolsa e crédito privado.");
     const hs = T.hist.d.map((x, i) => ({data: x, v: T.hist.v[i]})).filter((o) => o.data <= d && o.v != null), ul = hs[hs.length - 1];
@@ -2250,6 +2349,32 @@ function visaoMacro(d, parte = null) {
         d, {preset: "No ano", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Índice 80/20"});
       if ((IX.anos || []).length) tabela(s8, ["Ano", "Índice 80/20", "CDI", "Diferença (p.p.)"], IX.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
         .map(([a, ri, rc]) => [String(a) + (String(a) === IX.d[IX.d.length - 1].slice(0, 4) ? " (parcial)" : ""), fPct(ri) + "%", rc == null ? "–" : fPct(rc) + "%", rc == null ? "–" : L.format("+.1f")(ri - rc)]));
+      const VR = IX.variantes;
+      if (VR && VR.d && VR.d.length) {
+        const sv = el("div"); s8.appendChild(sv);
+        sv.appendChild(el("h3", {class: "resumo-tit", text: "Hedge no 80/20: três desenhos possíveis, e o 60/40 para comparar"}));
+        explica(sv, "a versão atual (A) mistura moedas: as ações entram em dólar sem conversão e a renda fixa entra com hedge para reais, somando o carrego CDI − SOFR. Assim, só a parte de renda fixa ganha o diferencial de juros. B converte as ações para reais (o plano sente o câmbio) e troca o US Aggregate pelo Global Aggregate com hedge para reais, como diz a política. C faz hedge de tudo para reais: ações e renda fixa somam o carrego CDI − SOFR e o câmbio sai da conta. O botão 60/40 mostra os mesmos três desenhos com a divisão tradicional de 60% em ações e 40% em renda fixa.",
+          "a escolha muda bastante o retorno do benchmark e, com ele, a avaliação dos gestores do segmento exterior. A política fala em Global Aggregate e MSCI ACWI, sem dizer a moeda nem o hedge: a definição é do comitê.");
+        const estV = EM.v8020p || (EM.v8020p = {p: "80"});
+        const NOMES = {A: "A – atual (ações em US$ + US Agg com hedge)", B: "B – ações em R$ + Global Agg com hedge", C: "C – tudo com hedge para R$"};
+        const lv = (k) => VR.d.map((x, i) => ({data: x, v: VR[k][i]}));
+        const caixa = el("div");
+        sv.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Pesos:"}), grupoOpcoes([["80", "80/20"], ["60", "60/40"], ["ambos", "80/20 × 60/40"]], estV.p, (v) => { estV.p = v; pintaV(); })));
+        sv.appendChild(caixa);
+        const pintaV = () => {
+          caixa.replaceChildren();
+          const sufixos = estV.p === "80" ? [""] : estV.p === "60" ? ["60"] : ["", "60"];
+          const series = sufixos.flatMap((sf) => ["A", "B", "C"].map((k, i) => ({nome: (sf ? "60/40 " : sufixos.length > 1 ? "80/20 " : "") + NOMES[k], cor: COR[i], largura: sf ? 2 : 2.5, tracejada: !!sf && sufixos.length > 1, acum: true, rows: lv(k + sf)})));
+          blocoSeries(caixa, EM["v8020" + estV.p] || (EM["v8020" + estV.p] = {}), [["v", "Versões", () => [...series,
+            ...(cd && cd.d ? [{nome: "CDI", cor: CINZA, pontilhada: true, acum: true, rows: cd.d.map((x, i) => ({data: x, v: cd.v[i]}))}] : [])]]],
+            d, {preset: "5 anos", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Versões do índice exterior"});
+          const ks = sufixos.flatMap((sf) => ["A", "B", "C"].map((k) => k + sf)), idx = {A: 1, B: 2, C: 3, A60: 4, B60: 5, C60: 6};
+          tabela(caixa, ["Ano", ...ks.map((k) => (k.endsWith("60") ? "60/40 " : sufixos.length > 1 ? "80/20 " : "") + k[0]), "CDI"], VR.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
+            .map((r) => [String(r[0]), ...ks.map((k) => fPct(r[idx[k]]) + "%"), r[7] == null ? "–" : fPct(r[7]) + "%"]));
+        };
+        pintaV();
+        sv.appendChild(el("p", {class: "nota", text: "Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Hedge pelo carrego teórico CDI − SOFR, como na versão atual; rebalanceamento mensal."}));
+      }
       const HG = IX.hedge;
       if (HG && HG.d && HG.d.length) {
         const sub = el("div"); s8.appendChild(sub);
@@ -2297,10 +2422,17 @@ function visaoMetaAtuarial(d) {
   const MA = MC.meta_atuarial || {};
   const rows = MACRO.meta.filter((r) => r.mes <= d);
   const s = secao("Meta atuarial × benchmarks",
-    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, com a taxa vigente em 2026 aplicada a todo o período${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}. As metas "proposta" usam a taxa proposta para a avaliação de 31/12/2026. Retornos dos índices pelo número-índice do último dia útil de cada mês. Para usar a taxa de cada ano, preencha config/metas_atuariais.json.`);
+    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, ${(MA.evolucao || []).length ? `com o índice (IGP-M ou IPCA) e a taxa de cada ano, conforme a tabela abaixo; antes de ${MA.evolucao[0][0]}, a taxa vigente` : "com a taxa vigente em 2026 aplicada a todo o período"}${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}. As metas "proposta" usam a taxa proposta para a avaliação de 31/12/2026. Retornos dos índices pelo número-índice do último dia útil de cada mês. Metas em config/metas_atuariais.json.`);
   explica(s, "todas as linhas começam em zero no início do período e mostram o retorno acumulado mês a mês. Um benchmark acima da linha da meta superou a meta atuarial no período. Na tabela, verde = acima da meta escolhida em \"Comparar com\"; vermelho = abaixo.",
     "a meta atuarial é o retorno mínimo que os planos BD precisam ter para manter o equilíbrio. Comparar com CDI e IMA mostra quanto da meta a renda fixa entrega sozinha em cada período.");
   if (!rows.length) { s.appendChild(el("div", {class: "vazio", text: "Sem dados mensais até esta data."})); return; }
+  if ((MA.evolucao || []).length) {
+    const pls = [...new Set(MA.evolucao.flatMap(([, x]) => Object.keys(x)))], NOME_PL = {CD: "CD (BCO)"};
+    const det = el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "history"}), "Evolução das metas atuariais por ano"));
+    const tw = el("div"); det.appendChild(tw); s.appendChild(det);
+    tabela(tw, ["Ano", ...pls.map((p) => "Plano " + (NOME_PL[p] || p))], MA.evolucao.slice().reverse().map(([a, x]) => [a,
+      ...pls.map((p) => x[p] ? `${x[p][0]} + ${f2(x[p][1])}%` : "–")]));
+  }
   const est = ESTADO.macro.meta;
   const metas = MA.series_meta || [];
   const nome = (id) => (metas.find((m) => m.id === id) || {}).nome || id;
@@ -2957,7 +3089,7 @@ function mundoAgora() {
   const caixa = el("div", {class: "tradingview-widget-container"}, el("div", {class: "tradingview-widget-container__widget"}));
   const sc = document.createElement("script"); sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-tickers.js"; sc.async = true;
   sc.textContent = JSON.stringify({symbols: [{proName: "FOREXCOM:SPXUSD", title: "S&P 500"}, {proName: "TVC:UKOIL", title: "Brent"},
-    {proName: "CAPITALCOM:DXY", title: "Dólar global"}, {proName: "OANDA:XAUUSD", title: "Ouro"}], isTransparent: true, showSymbolLogo: false, colorTheme: "light", locale: "br"});
+    {proName: "CAPITALCOM:DXY", title: "Dólar global"}, {proName: "OANDA:XAUUSD", title: "Ouro"}], isTransparent: true, showSymbolLogo: false, colorTheme: ESCURO() ? "dark" : "light", locale: "br"});
   caixa.appendChild(sc); s.appendChild(caixa); conteudo.appendChild(s);
 }
 
@@ -3020,11 +3152,12 @@ function palcoSelic(S) {
   const barras = [...st.querySelectorAll(".sl-barras i")], dupla = st.querySelector(".sl-dupla"), [bf, bm] = dupla.querySelectorAll("b"), dica = st.querySelector(".sl-dica");
   const JANELA = [0.04, 0.8];
   const valorEm = (pts, k) => pts[Math.min(pts.length - 1, Math.round(k * (pts.length - 1)))];
-  let atual = -1, ultimo = -1;
+  let atual = -1, ultimo = -1, pMax = 0;
   const render = () => {
     const r = st.getBoundingClientRect(), vh = innerHeight;
-    if (r.bottom < 0 || r.top > vh) return;
-    const p = limitar(-r.top / Math.max(1, r.height - vh));
+    if (r.top > vh) return;
+    // o desenho só avança: depois de chegar ao fim, subir a página não volta a Selic para o começo
+    const p = Math.max(pMax, r.bottom < 0 ? 1 : limitar(-r.top / Math.max(1, r.height - vh))); pMax = p;
     if (Math.abs(p - ultimo) < 0.00005) return; ultimo = p;
     const u = faixaDe(p, ...JANELA) * 4, ativo = limitar(Math.floor(u), 0, 3);
     legs.forEach((path, i) => { const k = saida3(limitar(u - i)); path.style.strokeDashoffset = String(1 - k);
@@ -3077,7 +3210,8 @@ function visaoCenario() {
     const sec = el("section", {class: "bloco regiao", id: "regiao-" + id, style: `--cor-reg:${CORES[id]}`});
     grade.appendChild(sec);
     const sn = SINAIS[id];
-    sec.appendChild(el("h2", {}, el("span", {text: nome}), sn ? el("span", {class: "pill " + (+sn.val[0] >= 3 ? "amarelo" : "verde"), text: `recessão: ${sn.val} sinais`}) : null));
+    sec.appendChild(el("h2", {}, el("span", {text: nome}), sn ? el("a", {class: "pill " + (+sn.val[0] >= 3 ? "amarelo" : "verde"), href: (id === "eua" ? "exterior.html?sec=termometro-eua#exterior" : "atividade.html?sec=termometro-brasil#atividade"),
+      title: "Ver todos os sinais do termômetro de recessão"}, `recessão: ${sn.val} sinais`, el("i", {"data-lucide": "arrow-up-right"})) : null));
     if (f.manchete) sec.appendChild(el("p", {class: "manchete", text: f.manchete}));
     const nums = (N[id] || []).filter((n) => n.rot !== "Sinais de recessão");
     if (nums.length) sec.appendChild(el("div", {class: "regiao-num"}, nums.map((n) => el("div", {}, el("span", {class: "rot", text: n.rot}), el("strong", {text: n.val}),
@@ -3097,7 +3231,7 @@ function visaoCenario() {
   if ((CALE.semana || []).length) {
     const sc = el("section", {class: "bloco"}); conteudo.appendChild(sc);
     sc.appendChild(el("h2", {text: "Calendário da semana"}));
-    sc.appendChild(el("p", {class: "sub", text: `Principais divulgações de EUA, Europa, China, Japão e Brasil: dos últimos 3 dias úteis aos próximos 7 dias. Consenso = mediana das previsões do mercado. ${FUSO_NOTA} Fonte: ${CALE.fonte}.`}));
+    sc.appendChild(el("p", {class: "sub", text: `Principais divulgações de EUA, Europa, China, Japão e Brasil: dos últimos 3 dias úteis aos próximos 7 dias. Consenso = mediana das previsões do mercado (no IPCA, a mediana do Focus para o mês). ${FUSO_NOTA} Fontes: ${CALE.fonte}; datas oficiais do IBGE, do Banco Central e do Fed.`}));
     explica(sc, "compare o resultado com o consenso. A surpresa é resultado menos consenso; verde quando é boa notícia para a economia (atividade mais forte, inflação ou desemprego menores) e vermelho quando é má.",
       "surpresas mexem com juros, dólar e bolsa no mesmo dia; uma sequência delas muda as apostas sobre os próximos passos dos bancos centrais.");
     const est = ESTADO.calsem || (ESTADO.calsem = {f: "Todos"});
@@ -3106,6 +3240,11 @@ function visaoCenario() {
     const pinta = () => { box.replaceChildren(); tabelaCalendario(box, CALE.semana.filter((r) => est.f === "Todos" || r[1] === est.f)); };
     sc.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes(PAISES_CAL.map((p) => [p, p]), est.f, (v) => { est.f = v; pinta(); })));
     sc.appendChild(box); pinta();
+    if ((CALE.agenda || []).length) {
+      sc.appendChild(el("h3", {class: "resumo-tit", text: "Próximas datas oficiais"}));
+      sc.appendChild(el("p", {class: "sub", text: "Reuniões do Copom e do Fed e divulgações do IBGE. As datas do Copom marcadas como estimadas seguem o calendário do ano anterior até o Banco Central publicar o novo."}));
+      tabela(sc, ["Data", "Evento", "País"], CALE.agenda.map((r) => [fd(r[0]), r[1], r[2]]));
+    }
   }
   // "O que isso significa para os planos" fica desligado; para mostrar, ponha "mostrar_implicacoes": true em config/cenario.json.
   const IMPL = R.mostrar_implicacoes === true ? (R.implicacoes || []) : [];
@@ -3251,6 +3390,131 @@ function visaoPosicionamento() {
   conteudo.appendChild(leg);
 }
 
+// ============================================================ Bolsa local (prévia): fluxo por investidor, Ibovespa, fundos de ações
+const BOL = D.bolsa || {};
+function visaoBolsa(d) {
+  const FL = BOL.fluxo || {}, MK = BOL.mercado || {}, FU = BOL.fundos || {};
+  const EB = ESTADO.bolsa || (ESTADO.bolsa = {});
+  const fBi1 = L.format("+,.1f"), bi = (v) => fBi1(v / 1000) + " bi";
+  const dF = (FL.d || []).filter((x) => x <= d), tipos = FL.tipos || [];
+  const soma = (k, de, ate = d) => d3.sum((FL.d || []).map((x, i) => x > de && x <= ate ? FL[k][i] : 0));
+  const anoIni = `${d.slice(0, 4) - 1}-12-31`, mesIni = menosDias(d.slice(0, 8) + "01", 1);
+  const ibS = (MK.d || []).map((x, i) => ({data: x, v: MK.ibov[i]})).filter((o) => o.v != null && o.data <= d);
+  const ibU = (MK.d || []).map((x, i) => ({data: x, v: MK.ibov_usd[i]})).filter((o) => o.v != null && o.data <= d);
+  const ret = (r, de) => { const u = r[r.length - 1], b = r.filter((o) => o.data <= de).pop(); return u && b ? (u.v / b.v - 1) * 100 : null; };
+  // cartões
+  if (dF.length) {
+    const ult5 = dF.slice(-5)[0];
+    cartoes([
+      {rot: "Estrangeiro no ano", val: bi(soma("estrangeiro", anoIni)), var: `até ${fd(dF[dF.length - 1])} · B3`, serie: (() => { let a = 0; return FL.d.map((x, i) => x > anoIni && x <= d ? (a += FL.estrangeiro[i]) : null); })()},
+      {rot: "Estrangeiro no mês", val: bi(soma("estrangeiro", mesIni)), var: `desde ${fd(menosDias(mesIni, -1))}`},
+      {rot: "Estrangeiro, 5 pregões", val: bi(soma("estrangeiro", menosDias(ult5, 1))), var: `de ${fd(ult5)} a ${fd(dF[dF.length - 1])}`},
+      ...(ibS.length ? [{rot: "Ibovespa no ano", val: fPct(ret(ibS, anoIni)) + "%", var: `${L.format(",.0f")(ibS[ibS.length - 1].v)} pontos`, serie: ibS.slice(-120).map((o) => o.v)},
+        {rot: "Ibovespa no ano em US$", val: fPct(ret(ibU, anoIni)) + "%", var: "convertido pela PTAX"}] : []),
+    ]);
+  }
+  // 1. fluxo acumulado por tipo
+  if (dF.length) {
+    const s = secao("Fluxo na bolsa por tipo de investidor", "Saldo de compras menos vendas no mercado à vista da B3, em R$ bilhões, acumulado desde o início do período. Fonte: B3, Boletim Diário do Mercado (participação dos investidores, divulgada com 2 dias úteis de atraso). Histórico da prévia: dez/2025 a dez/2026.");
+    explica(s, "cada linha soma o saldo diário de um tipo de investidor. Linha subindo = comprou mais do que vendeu. Como toda compra tem uma venda do outro lado, as linhas somam zero: quando o estrangeiro compra, alguém (em geral o institucional local) está vendendo.",
+      "o estrangeiro costuma puxar os movimentos grandes do Ibovespa. Institucional vendendo de forma contínua costuma refletir resgates de fundos de ações e multimercados.");
+    const est = EB.acum || (EB.acum = {p: "ano"});
+    const g = el("div", {class: "grafico"}), leg = el("div"), tb = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Desde:"}), grupoOpcoes([["ano", "Início do ano"], ["12m", "12 meses"], ["mes", "Início do mês"]], est.p, (v) => { est.p = v; pinta(); })));
+    s.append(g, leg, tb);
+    const pinta = () => {
+      const de = est.p === "ano" ? anoIni : est.p === "mes" ? mesIni : menosDias(d, 365);
+      const idx = FL.d.map((x, i) => i).filter((i) => FL.d[i] > de && FL.d[i] <= d);
+      const series = tipos.map(([k, nome], j) => { let a = 0; return {nome, cor: k === "outros" ? CINZA : COR[j], tracejada: k === "outros", pts: idx.map((i) => ({x: pData(FL.d[i]), y: (a += FL[k][i]) / 1000}))}; });
+      linhas(g, {fx: d3.utcFormat("%d/%m"), nx: (W) => W < 600 ? 4 : 8, fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", zero: true, H: 320, series, aria: "Fluxo acumulado por tipo de investidor",
+        tituloTip: fdcMacro});
+      leg.replaceChildren(); legenda(leg, series.map((z) => [z.nome, z]));
+      tb.replaceChildren();
+      const u = idx.length ? FL.d[idx[idx.length - 1]] : d;
+      const lin = tipos.map(([k, nome]) => [nome, bi(soma(k, mesIni, u)), bi(soma(k, anoIni, u)), bi(soma(k, menosDias(u, 365), u))]);
+      tabela(tb, ["Investidor", "No mês", "No ano", "12 meses"], lin);
+    };
+    pinta();
+    const ae = soma("estrangeiro", anoIni), ai = soma("institucional", anoIni), ap = soma("pessoa_fisica", anoIni);
+    leitura(s, `No ano até ${fd(dF[dF.length - 1])}, o estrangeiro ${ae >= 0 ? "comprou" : "vendeu"} R$ ${L.format(",.1f")(Math.abs(ae) / 1000)} bi a mais do que ${ae >= 0 ? "vendeu" : "comprou"}; o institucional local ficou ${ai >= 0 ? "comprador" : "vendedor"} em R$ ${L.format(",.1f")(Math.abs(ai) / 1000)} bi e a pessoa física, ${ap >= 0 ? "compradora" : "vendedora"} em R$ ${L.format(",.1f")(Math.abs(ap) / 1000)} bi.`);
+  }
+  // 2. quem compra e quem vende, por mês
+  if (dF.length) {
+    const s = secao("Quem compra e quem vende – saldo por mês", "Saldo mensal de cada tipo de investidor no mercado à vista da B3, em R$ bilhões. Barras acima de zero = compradores no mês; abaixo = vendedores. Fonte: B3.");
+    explica(s, "cada barra é um mês, dividida pelos tipos de investidor. Como compras e vendas se compensam, a parte de cima e a de baixo têm o mesmo tamanho; o que importa é quem está de cada lado.",
+      "mostra se a alta ou a queda do mês veio com o estrangeiro entrando ou saindo, que é o fluxo que mais pesa no preço.");
+    const meses = Array.from(new Set(dF.map((x) => x.slice(0, 7))));
+    const rows = meses.map((m) => ({x: m + "-01", vals: tipos.map(([k]) => d3.sum(FL.d.map((x, i) => x.startsWith(m) && x <= d ? FL[k][i] : 0)) / 1000), total: null}));
+    const comps = tipos.map(([k, nome], j) => ({nome, cor: k === "outros" ? "#AEBDCB" : COR[j]}));
+    const g = el("div", {class: "grafico"}); s.appendChild(g);
+    barrasEmpilhadas(g, {rows, comps, H: 300, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Saldo mensal por tipo de investidor"});
+    legenda(s, comps.map((c) => [c.nome, c]));
+  }
+  // 3. Ibovespa e fluxo estrangeiro (dois gráficos com o mesmo período; sem eixo duplo)
+  if (dF.length && ibS.length) {
+    const s = secao("Ibovespa e fluxo estrangeiro", "Em cima, o Ibovespa em pontos; embaixo, o saldo estrangeiro acumulado no mesmo período, em R$ bilhões. Fontes: Yahoo Finance (Ibovespa, fonte não oficial) e B3.");
+    explica(s, "os dois gráficos usam o mesmo período, um embaixo do outro, para comparar os movimentos sem misturar escalas. Quando as duas linhas sobem juntas, o estrangeiro está puxando a alta.",
+      "se o Ibovespa sobe sem o estrangeiro, a alta depende do investidor local, que tende a ser mais sensível a resgates de fundos.");
+    const de = dF[0], g1 = el("div", {class: "grafico", style: "min-height:0"}), g2 = el("div", {class: "grafico", style: "min-height:0"}); s.append(g1, g2);
+    linhas(g1, {fx: fMesAnoT, nx: (W) => W < 600 ? 4 : 8, fy: (v) => L.format(",.0f")(v), H: 240, aria: "Ibovespa", tituloTip: fdcMacro,
+      series: [{nome: "Ibovespa (pontos)", cor: COR[0], pts: ibS.filter((o) => o.data >= de).map((o) => ({x: pData(o.data), y: o.v}))}]});
+    let a = 0;
+    linhas(g2, {fx: fMesAnoT, nx: (W) => W < 600 ? 4 : 8, fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", zero: true, H: 200, aria: "Fluxo estrangeiro acumulado", tituloTip: fdcMacro,
+      series: [{nome: "Estrangeiro acumulado (R$ bi)", cor: COR[1], pts: FL.d.map((x, i) => ({x, v: FL.estrangeiro[i]})).filter((o) => o.x <= d).map((o) => ({x: pData(o.x), y: (a += o.v) / 1000}))}]});
+    legenda(s, [["Ibovespa (pontos)", {cor: COR[0]}], ["Estrangeiro acumulado desde " + fd(de) + " (R$ bi)", {cor: COR[1]}]]);
+  }
+  // 4. Ibovespa em reais e em dólar contra emergentes e mundo
+  if (ibS.length) {
+    const s = secao("Ibovespa em reais e em dólar, contra emergentes e o mundo", "Retorno acumulado desde o início do período. Ibovespa (retorno total) em pontos e convertido em dólar pela PTAX; MSCI Emergentes e MSCI ACWI pelos ETFs EEM e ACWI, em dólar, só preço. Fontes: Yahoo Finance (fonte não oficial) e Banco Central.");
+    explica(s, "a linha do Ibovespa em dólar mostra o que o investidor estrangeiro ganhou: soma a bolsa e o câmbio. Comparar com emergentes e com o mundo mostra se o Brasil está andando junto ou descolado.",
+      "a bolsa brasileira barata ou cara contra os pares, em dólar, é o que decide boa parte do fluxo estrangeiro.");
+    const sr = (k) => (MK.d || []).map((x, i) => ({data: x, v: MK[k][i]}));
+    blocoSeries(s, EB.comp || (EB.comp = {}), [
+      ["c", "Ibovespa × pares", () => [{nome: "Ibovespa em R$", cor: COR[0], largura: 2.5, acum: true, rows: sr("ibov")}, {nome: "Ibovespa em US$", cor: COR[0], pontilhada: true, acum: true, rows: sr("ibov_usd")},
+        {nome: "MSCI Emergentes (EEM) em US$", cor: COR[1], acum: true, rows: sr("eem")}, {nome: "MSCI ACWI (ACWI) em US$", cor: COR[2], acum: true, rows: sr("acwi")}]],
+      ["dd", "Queda desde o pico (Ibovespa)", () => { let mx = -Infinity; return [{nome: "Ibovespa – queda desde o último pico", cor: COR[0], rows: sr("ibov").filter((o) => o.v != null).map((o) => { mx = Math.max(mx, o.v); return {data: o.data, v: (o.v / mx - 1) * 100}; })}]; }],
+    ], d, {preset: "12 meses", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Ibovespa contra pares"});
+  }
+  // 5. fundos de ações (CVM)
+  if ((FU.m || []).length) {
+    const s = secao("Fundos de ações – captação líquida por mês", "Aplicações menos resgates dos fundos classificados como ações na CVM, em R$ bilhões. Meses com informe incompleto ficam de fora. Fonte: CVM, informe diário dos fundos.");
+    explica(s, "barra abaixo de zero = mais resgates que aplicações no mês. Resgates obrigam os gestores a vender ações, o que aparece como venda do investidor institucional no fluxo da B3.",
+      "resgates longos nos fundos de ações deixam a bolsa mais dependente do estrangeiro.");
+    const rows = FU.m.map((m, i) => ({x: m, vals: [FU.liquida[i]], total: null})).filter((r) => r.x <= d).slice(-36);
+    const g = el("div", {class: "grafico"}); s.appendChild(g);
+    barrasEmpilhadas(g, {rows, comps: [{nome: "Captação líquida", cor: COR[0]}], H: 260, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Captação líquida dos fundos de ações"});
+    const u12 = rows.slice(-12); if (u12.length) leitura(s, `Nos últimos 12 meses até ${mesAno(u12[u12.length - 1].x)}, os fundos de ações tiveram captação líquida de R$ ${L.format(",.1f")(d3.sum(u12, (r) => r.vals[0]))} bi.`);
+  }
+  // 6. próximos indicadores
+  { const s = secao("Próximos indicadores desta aba", "O que falta para completar a leitura da bolsa local e de onde viriam os dados.");
+    tabelaTexto(s, ["Indicador", "Como seria calculado", "Fonte pública"], [
+      ["P/L do Ibovespa (12 meses)", "valor de mercado da carteira teórica ÷ lucro líquido dos últimos 4 trimestres de cada empresa, ponderado pela carteira", "B3 (carteira teórica) e CVM (DFP e ITR, dados abertos)"],
+      ["Prêmio de risco da bolsa", "lucro ÷ preço (inverso do P/L) menos o juro real da NTN-B de 10 anos", "mesmas do P/L e ANBIMA"],
+      ["Dividend yield do Ibovespa", "proventos pagos em 12 meses ÷ valor de mercado", "B3 (proventos) e CVM"],
+      ["P/L com e sem commodities", "o mesmo P/L, separando Petrobras, Vale e siderurgia", "B3 e CVM"],
+      ["Aluguel de ações (posições vendidas)", "saldo de ações alugadas em % do free float, por papel e no total", "B3 (empréstimo de ativos, arquivo diário)"],
+      ["Fluxo de fundos por classe", "captação líquida mensal de ações, multimercado e previdência", "CVM (já coletado) e ANBIMA"],
+    ]);
+    s.appendChild(el("p", {class: "nota", text: "Prévia para discussão: nenhum desses números foi estimado ainda. O P/L depende de montar o lucro por empresa a partir dos balanços da CVM; não há série pública pronta."}));
+  }
+}
+
+// Agregados monetários (prévia): M1, M2 e M4 do Banco Central, variação em 12 meses.
+function visaoAgregados(d) {
+  const A = D.agregados || {}; if (!(A.d || []).length) return;
+  const s = secao("Agregados monetários – M1, M2 e M4", "Meios de pagamento no conceito do Banco Central, saldo no fim do mês. M1 = papel-moeda com o público e depósitos à vista; M2 = M1 + depósitos de poupança, a prazo e títulos privados; M4 = M2 + fundos e títulos públicos em poder do público. Fonte: Banco Central, SGS 27791 (M1), 27810 (M2) e 27815 (M4).");
+  explica(s, "o gráfico mostra quanto cada agregado cresceu em 12 meses. M1 é o dinheiro para gastar já; M2 e M4 incluem aplicações. M1 crescendo devagar com juro alto é o sinal clássico de política monetária apertada: as pessoas tiram dinheiro da conta para aplicar.",
+    "a aceleração do M1 costuma antecipar a retomada do consumo e do crédito; M4 crescendo bem acima do PIB nominal indica mais poupança financeira, que acaba em títulos públicos, fundos e previdência.");
+  const ult = A.d.filter((x) => x <= d).length - 1;
+  if (ult >= 12) leitura(s, `Em ${mesAno(A.d[ult])}, em 12 meses: M1 ${fPct(A.m1_12m[ult])}%, M2 ${fPct(A.m2_12m[ult])}% e M4 ${fPct(A.m4_12m[ult])}%. Saldo do M4: R$ ${L.format(",.0f")(A.m4[ult])} bilhões.`);
+  const sr = (k) => A.d.map((x, i) => ({data: x, v: A[k][i]}));
+  blocoSeries(s, ESTADO.agr || (ESTADO.agr = {}), [
+    ["v", "Variação em 12 meses", () => [{nome: "M1", cor: COR[0], rows: sr("m1_12m")}, {nome: "M2", cor: COR[1], rows: sr("m2_12m")}, {nome: "M4", cor: COR[2], rows: sr("m4_12m")}]],
+    ["n", "Saldo (R$ bilhões)", () => [{nome: "M1", cor: COR[0], rows: sr("m1")}, {nome: "M2", cor: COR[1], rows: sr("m2")}, {nome: "M4", cor: COR[2], rows: sr("m4")}]],
+  ], d, {preset: "Tudo", mensal: true, fy: (v) => L.format(",.0f")(v), fTip: (v) => L.format(",.1f")(v), zero: true, H: 300, aria: "Agregados monetários"});
+  s.appendChild(el("p", {class: "nota", text: "Prévia: histórico de jan/2017 a out/2026 lido do Banco Central. Na rotina, entra na coleta diária do SGS (série mensal; o dado novo sai por volta do dia 25)."}));
+}
+
 const VISOES = {
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
     cobertura: () => [CEN.resumo && CEN.resumo.atualizado_em ? `resumo escrito em ${fd(CEN.resumo.atualizado_em)}` : null, `${(CEN.leituras || []).length} publicações nos últimos 30 dias`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
@@ -3266,7 +3530,7 @@ const VISOES = {
     rodape: "Fonte: ANBIMA, Estrutura a Termo das Taxas de Juros (fechamento) e ETTJ intradiária das 12h. Taxas em % a.a., base 252. A base começa em 26/11/2026."},
   credito: {titulo: "Curvas de crédito – ANBIMA", datas: () => B.credito.datas, desenhar: visaoCredito,
     rodape: "Fonte: ANBIMA, Sistema Curvas de Crédito: spreads zero-cupom sobre a curva soberana, por rating (AAA, AA e A), estimados a partir de debêntures precificadas pela ANBIMA. A base começa em 26/11/2026."},
-  brasil: {titulo: "Brasil – juros e inflação", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "brasil"),
+  brasil: {titulo: "Brasil – juros e inflação", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => { visaoMacro(d, "brasil"); visaoAgregados(d); },
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = IPCA + taxa do plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
@@ -3278,6 +3542,9 @@ const VISOES = {
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Yahoo Finance (índices e ETFs, fonte não oficial), FRED (juros, inflação, emprego, crédito e commodities dos EUA), BIS (juros básicos), BCE e Eurostat (Zona do Euro), FMI (World Economic Outlook) e Banco Central (PTAX, CDI). Índice 80/20: coleta própria diária (metodologia em METODOLOGIA.md). Séries diárias antigas aparecem semanais."},
+  bolsa: {titulo: "Bolsa – fluxo, Ibovespa e fundos de ações", datas: () => Array.from(new Set([...((BOL.fluxo || {}).d || []), ...((BOL.mercado || {}).d || []).slice(-260)])).sort(), maxDatas: 260, desenhar: visaoBolsa,
+    cobertura: () => { const f = (BOL.fluxo || {}).d || [], m = (BOL.mercado || {}).d || []; return [f.length ? `fluxo da B3 até ${fd(f[f.length - 1])}` : null, m.length ? `Ibovespa até ${fd(m[m.length - 1])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
+    rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado; na prévia, histórico de 12 meses republicado pelo site Dados de Mercado), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
   fiscal: {titulo: "Fiscal – o Brasil está no bom caminho?",
     datas: () => FIS.diario.length ? FIS.diario.map((r) => r.data) : FIS.mensal.map((r) => r.mes), maxDatas: 260, desenhar: (d) => { visaoFiscal(d); if (MC.leiloes_ntnb) visaoMacro(d, "fiscal"); },
     cobertura: () => { const m = [...FIS.mensal].reverse().find((r) => r.dbgg != null), n = (FI.noticias || []).length;
@@ -3291,7 +3558,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", credito: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html"};
+  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html", bolsa: "bolsa.html"};
 const ALIAS = {macro: "brasil"};  // links antigos
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -3311,6 +3578,81 @@ function montarDatas() {
   if (VISOES[base].cobertura) { document.getElementById("cobertura").textContent = VISOES[base].cobertura(); return; }
   document.getElementById("cobertura").textContent = ds.length ? `${ds.length} datas gravadas, de ${fd(ds[0])} a ${fd(ds[ds.length - 1])} · página gerada em ${D.gerado}` : "Sem dados ainda.";
 }
+// Ordem das seções do Exterior por tema (o desenho segue a ordem do código; aqui só reorganiza na tela).
+const ORDEM_SECOES = {exterior: [
+  ["Visão geral", ["Cenário externo", "Surpresas econômicas"]],
+  ["Juros e inflação", ["Juros e inflação no mundo", "Mapa da inflação no mundo", "Meta de inflação e juro real no mundo"]],
+  ["Atividade e dívida", ["Mapa da atividade no mundo", "Projeções do FMI", "Dívida pública no mundo"]],
+  ["Estados Unidos", ["Economia americana", "Crescimento dos EUA por componente", "Termômetro de recessão – EUA", "Fed: probabilidades", "Curva dos Treasuries"]],
+  ["Mercados e benchmarks", ["Bolsas e benchmarks", "Índice 80/20", "Risco e condições", "Commodities"]]]};
+function ordenarSecoes() {
+  const ordem = ORDEM_SECOES[base]; if (!ordem) return;
+  const secs = [...conteudo.querySelectorAll(":scope > section.bloco")], usados = new Set(), frag = document.createDocumentFragment();
+  if (!secs.length) return;
+  const marca = document.createComment("secoes"); secs[0].before(marca);  // lugar das seções, marcado antes de movê-las
+  const tit = (x) => (x.querySelector("h2")?.textContent || "").trim();
+  ordem.forEach(([grupo, prefixos]) => {
+    const doGrupo = prefixos.flatMap((pf) => secs.filter((x) => !usados.has(x) && tit(x).startsWith(pf)).map((x) => (usados.add(x), x)));
+    if (!doGrupo.length) return;
+    frag.append(el("h2", {class: "grupo-secoes", text: grupo}), ...doGrupo);
+  });
+  const resto = secs.filter((x) => !usados.has(x));
+  marca.replaceWith(frag); if (resto.length) conteudo.append(...resto);
+}
+// Glossário: na primeira vez que um termo técnico aparece nos textos da página, ganha uma explicação ao passar o mouse (ou tocar).
+const GLOSSARIO = {
+  "bps": "pontos-base: 100 bps = 1 ponto percentual",
+  "p.p.": "pontos percentuais: diferença entre duas taxas (de 10% para 12% = +2 p.p.)",
+  "carrego": "quanto uma posição rende só com a passagem do tempo, sem mudança de preço",
+  "hedge": "proteção contra a variação do câmbio (ou de outro preço)",
+  "cupom cambial": "juro em dólar pago dentro do Brasil, negociado na B3",
+  "SOFR": "taxa de juro de um dia nos EUA, usada como referência do custo do dólar",
+  "duration": "prazo médio dos pagamentos de um título, em anos; mede quanto o preço reage à taxa",
+  "DV01": "quanto o preço muda quando a taxa sobe 0,01 ponto",
+  "spread": "diferença entre duas taxas, por exemplo entre a taxa de uma debênture e a do título público",
+  "ETTJ": "estrutura a termo das taxas de juros: a curva de juros por prazo",
+  "DAP": "contrato futuro de cupom de IPCA da B3 (juro real negociado em bolsa)",
+  "DI1": "contrato futuro de taxa DI da B3: a curva de juros prefixados",
+  "inclinação": "diferença entre os juros longos e os curtos; positiva quando os longos pagam mais",
+  "prêmio de prazo": "parte do juro longo que remunera o risco de ficar mais tempo, além da Selic esperada",
+  "inflação implícita": "inflação que o mercado embute ao comparar o juro prefixado com o juro real",
+  "juro real": "juro descontada a inflação",
+  "NFSP": "necessidade de financiamento do setor público: o déficit do governo",
+  "resultado primário": "receitas menos despesas do governo, sem contar os juros da dívida",
+  "hiato do produto": "distância entre o PIB e o que a economia consegue produzir sem pressionar a inflação",
+  "Regra de Taylor": "fórmula que estima a Selic adequada a partir da inflação e da atividade",
+  "dominância fiscal": "quando a dívida pública limita o efeito dos juros sobre a inflação",
+  "yield": "taxa de retorno de um título até o vencimento",
+  "payroll": "criação de vagas de emprego nos EUA, divulgada todo mês",
+  "PCE": "índice de preços ao consumidor usado como meta pelo Fed",
+  "HICP": "índice de preços ao consumidor da Zona do Euro",
+  "NFCI": "índice de condições financeiras do Fed de Chicago: acima de zero, condições mais apertadas",
+  "drawdown": "queda acumulada desde o último pico",
+  "volatilidade": "quanto o retorno oscila; desvio padrão anualizado",
+  "Sharpe": "retorno acima do CDI dividido pela volatilidade",
+  "marcação a mercado": "atualização do preço do título pelo valor de mercado do dia",
+  "consenso": "mediana das previsões dos analistas para o dado",
+  "Período ótimo": "começa na data em que todas as séries marcadas passam a ter dados",
+};
+function glossario() {
+  const usados = new Set(), chaves = Object.keys(GLOSSARIO).sort((a, b) => b.length - a.length);
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(?<![\\p{L}\\d])(${chaves.map(esc).join("|")})(?![\\p{L}\\d])`, "giu");
+  const alvos = conteudo.querySelectorAll(".explica, p.sub, .leitura, .nota");
+  alvos.forEach((raiz) => {
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {acceptNode: (n) => n.parentElement.closest("abbr,summary,a,b") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    const nos = []; for (let n = w.nextNode(); n; n = w.nextNode()) nos.push(n);
+    nos.forEach((n) => {
+      re.lastIndex = 0; const t = n.data; let m, pos = 0; const frag = document.createDocumentFragment(); let mudou = false;
+      while ((m = re.exec(t))) {
+        const k = chaves.find((c) => c.toLowerCase() === m[1].toLowerCase()); if (!k || usados.has(k)) continue;
+        usados.add(k); mudou = true;
+        frag.append(t.slice(pos, m.index), el("abbr", {class: "termo", title: GLOSSARIO[k], tabindex: "0"}, m[1])); pos = m.index + m[1].length;
+      }
+      if (mudou) { frag.append(t.slice(pos)); n.replaceWith(frag); }
+    });
+  });
+}
 function render() {
   const v = VISOES[base];
   document.getElementById("titulo").textContent = v.titulo;
@@ -3321,15 +3663,15 @@ function render() {
   conteudo.replaceChildren();
   pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null;  // painel da Selic e faixa só existem no Resumo
   PARAR_VIVO.splice(0).forEach((f) => f());
-  if (dataSel) v.desenhar(dataSel);
+  if (dataSel) { v.desenhar(dataSel); ordenarSecoes(); glossario(); }
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
-  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); montarIndice(); }
+  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); ordenarSecoes(); glossario(); montarIndice(); }
   icones();
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["di1", "Juros e títulos", "line-chart"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
 function montarAbas() {
   const box = document.getElementById("abas");
   box.replaceChildren(...ABAS.map(([v, t, ic]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v}, el("i", {"data-lucide": ic}), t);
@@ -3367,7 +3709,7 @@ const Busca = (() => {
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, pedido = null, origem = null, espera = 0;
   const NOMES = {cenario: "Resumo", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", credito: "Juros – crédito", indices: "Juros – IMA e IDA",
-    brasil: "Brasil", atividade: "Atividade", fiscal: "Fiscal", exterior: "Exterior"};
+    brasil: "Brasil", atividade: "Atividade", fiscal: "Fiscal", exterior: "Exterior", bolsa: "Bolsa"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };
   const norm = (t) => Array.from(t || "", norm1).join("");
@@ -3500,7 +3842,19 @@ selBase.onchange = () => { if (ARQUIVO[selBase.value] !== arquivoAtual) { locati
   base = selBase.value; try { history.replaceState(null, "", "#" + base); } catch (e) { /* visualizadores que bloqueiam o histórico */ } montarDatas(); render(); };
 selData.onchange = () => { dataSel = selData.value; render(); };
 window.addEventListener("hashchange", () => { const b = ALIAS[location.hash.replace("#", "")] || location.hash.replace("#", ""); if (ARQUIVO[b] && ARQUIVO[b] !== arquivoAtual) { location.href = ARQUIVO[b] + "#" + b; return; } if (VISOES[b] && b !== base) { base = b; selBase.value = b; montarDatas(); render(); } });
+(function () {
+  const b = document.getElementById("btn-tema");
+  const pinta = () => { const e = ESCURO(); b.setAttribute("aria-pressed", e ? "true" : "false");
+    b.innerHTML = `<i data-lucide="${e ? "sun" : "moon"}"></i><span class="txt">${e ? "Modo claro" : "Modo noturno"}</span>`; icones(); };
+  b.onclick = () => { const e = !ESCURO(); if (e) document.documentElement.dataset.tema = "escuro"; else delete document.documentElement.dataset.tema;
+    try { localStorage.setItem("tema", e ? "escuro" : "claro"); } catch (x) { /* sem armazenamento */ }
+    COR.splice(0, COR.length, ...(e ? COR_ESCURO : COR_CLARO)); pinta(); render(); };
+  pinta();
+})();
 montarDatas(); render(); Busca.chegada();
+// chegada por um atalho para uma seção (?sec=<id>), por exemplo o termômetro de recessão
+try { const sec = new URLSearchParams(location.search).get("sec"), alvo = sec && (document.getElementById(sec) || [...conteudo.querySelectorAll("h2, h3")].find((h) => h.textContent.trim().startsWith(sec)));
+  if (alvo) setTimeout(() => alvo.scrollIntoView({block: "start"}), 60); } catch (e) { /* segue */ }
 let largura = window.innerWidth;
 window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; render(); } });
 </script>
