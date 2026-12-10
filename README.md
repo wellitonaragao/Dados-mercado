@@ -85,6 +85,7 @@ Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os d
 | `dados/macro/focus_*.csv` | Focus: anual (mediana, média e respondentes), Top 5 anual, inflação dos 12 meses seguintes, Selic por reunião e Top 5 da Selic por reunião (tipo C = curto, L = longo prazo) |
 | `dados/b3/ajustes.csv` | Taxa e PU de ajuste, contratos em aberto, negócios e preços do DI1 e do DAP por pregão |
 | `config/referencias.json` | Referências dos gráficos (juro real neutro) |
+| `dados/b3/pl_ibovespa.csv`, `pl_empresas.csv`, `pl_proventos_mes.csv` | P/L, lucro/preço, dividend yield e prêmio de risco do Ibovespa (série diária e detalhe por papel); insumos em `ibov_carteira.csv`, `ibov_empresas.csv`, `proventos.csv`, `eventos_acoes.csv` e `lucros_cvm.csv` (ver METODOLOGIA.md) |
 | `dados/b3/opcoes_copom.csv` | Opções de Copom: reunião, variação da Selic (bps), último preço, preço médio, contratos em aberto e negócios |
 | `dados/macro/atividade_ibge.csv`, `embi_ipeadata.csv`, `premio_prazo_acm.csv`, `calendario.csv` | Atividade do IBGE, EMBI+, prêmio de prazo ACM e agenda de divulgações |
 | `dados/macro/cvm_fluxo_fundos.csv` | Fundos por dia e classe: captação, resgate, líquida e PL (R$ milhões) |
