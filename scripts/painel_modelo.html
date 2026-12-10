@@ -109,7 +109,7 @@ table.cal td,table.cal th{text-align:left}
 .pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:12px;white-space:nowrap;font-weight:600}
 .pill.verde{background:#D9F3E3;color:#137E4B}.pill.azul{background:#DDEDFF;color:#00345B}
 .pill.cheio.verde{background:#137E4B;color:#fff}.pill.cheio.azul{background:#00345B;color:#fff}.pill.cheio.vermelho{background:#B43938;color:#fff}.pill.cheio.amarelo{background:#A94A00;color:#fff}
-.pill.apagado{opacity:.55}.pill.amarelo{background:#FFE5D8;color:#A94A00}.pill.vermelho{background:#FFE4E1;color:#B43938}.pill.neutro{background:#F0F8FF;color:#586D81}
+.pill.violeta{background:#ECE6FA;color:#5B3FA8}.pill.apagado{opacity:.55}.pill.amarelo{background:#FFE5D8;color:#A94A00}.pill.vermelho{background:#FFE4E1;color:#B43938}.pill.neutro{background:#F0F8FF;color:#586D81}
 .gt{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:14px;padding:9px 0;border-top:1px solid var(--cinza-200)}
 .gt .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}.gt .val{font-variant-numeric:tabular-nums;font-weight:600;color:#242F3A;text-align:right}.gt .mut{display:block;color:#586D81;font-size:12px}
 .bloco{background:#fff;border:1px solid #E3ECF6;border-radius:12px;padding:22px 24px;margin-bottom:20px;scroll-margin-top:64px;box-shadow:0 1px 2px rgba(0,52,91,.05),0 1px 1px rgba(0,52,91,.03)}
@@ -334,7 +334,7 @@ html[data-tema=escuro] tbody tr:nth-child(even){background:#162B40}
 html[data-tema=escuro] table.calor td.rot,html[data-tema=escuro] table.calor:not(.com-grupos) thead th:first-child,html[data-tema=escuro] table.calor.com-grupos thead th:nth-child(2){background:#13263A;box-shadow:-8px 0 0 #13263A}
 html[data-tema=escuro] .regiao-num div,html[data-tema=escuro] .bp-barra{background:#182E44}
 html[data-tema=escuro] .pill.verde{background:#163B2A;color:#7FD1A0}html[data-tema=escuro] .pill.azul{background:#1E3A57;color:#BED9F6}
-html[data-tema=escuro] .pill.amarelo{background:#43290F;color:#F2B36B}html[data-tema=escuro] .pill.vermelho{background:#4A1F22;color:#F3958F}html[data-tema=escuro] .pill.neutro{background:#182E44;color:#A9BACB}
+html[data-tema=escuro] .pill.amarelo{background:#43290F;color:#F2B36B}html[data-tema=escuro] .pill.vermelho{background:#4A1F22;color:#F3958F}html[data-tema=escuro] .pill.neutro{background:#182E44;color:#A9BACB}html[data-tema=escuro] .pill.violeta{background:#2E2650;color:#C7B8F5}
 html[data-tema=escuro] .tema .ic{background:#24384D;color:#C5D2DF}html[data-tema=escuro] .tema .ic.bom{background:#163B2A;color:#7FD1A0}html[data-tema=escuro] .tema .ic.ruim{background:#4A1F22;color:#F3958F}html[data-tema=escuro] .tema .ic.atencao{background:#43290F;color:#F2B36B}
 html[data-tema=escuro] .tema .dir.bom{color:#7FD1A0}html[data-tema=escuro] .tema .dir.ruim{color:#F3958F}html[data-tema=escuro] .tema .dir.atencao{color:#F2B36B}
 html[data-tema=escuro] .subabas button{background:#13263A;color:#C5D2DF;border-color:#2E4458}
@@ -385,6 +385,7 @@ html[data-tema=escuro] nav.abas a{color:#BED9F6}html[data-tema=escuro] nav.abas 
           <option value="fiscal">Fiscal – o Brasil está no bom caminho?</option>
           <option value="exterior">Exterior – mercados e economia global</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
+          <option value="politica">Política – Congresso e mercado</option>
           </optgroup>
         </select>
       </label>
@@ -3390,6 +3391,175 @@ function visaoPosicionamento() {
   conteudo.appendChild(leg);
 }
 
+// ============================================================ Política: Congresso com foco no que mexe com mercado
+const POL = D.politica || {};
+const TEMAS_POL = ["Fiscal e orçamento", "Tributos", "Previdência", "Crédito e sistema financeiro"];
+const CLASSE_TEMA = {"Fiscal e orçamento": "azul", "Tributos": "amarelo", "Previdência": "verde", "Crédito e sistema financeiro": "violeta"};
+const pillTema = (t) => t ? el("span", {class: "pill " + (CLASSE_TEMA[t] || "neutro"), text: t}) : el("span", {class: "pill neutro apagado", text: "outros temas"});
+const linkProp = (txt, href) => href ? el("a", {href, target: "_blank", rel: "noopener", text: txt}) : document.createTextNode(txt);
+const curto = (s, n = 180) => !s ? "" : s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s;
+const DIA_SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const fDiaSem = (s) => `${DIA_SEM[pData(s).getUTCDay()]} ${fd(s).slice(0, 5)}`;
+function visaoPolitica() {
+  const EP = ESTADO.politica || (ESTADO.politica = {quando: "prox", casa: "todas", tema: "todos", vtema: "mercado", atu: "camara", ord: "presenca", asc: false, busca: ""});
+  const pauta = (POL.pauta || {}).itens || [], vot = POL.votacoes || [], props = POL.propostas || [];
+  const va = POL.votacoes_ano || {};
+  cartoes([
+    {rot: `Votações nominais na Câmara em ${POL.ano || ""}`, val: L.format(",")(va["Câmara"] || 0), var: "Plenário · Dados Abertos da Câmara", serie: (POL.votacoes_mes || []).map((m) => m[1])},
+    {rot: `Votações nominais no Senado em ${POL.ano || ""}`, val: L.format(",")(va["Senado"] || 0), var: "Plenário · Dados Abertos do Senado", serie: (POL.votacoes_mes || []).map((m) => m[2])},
+    {rot: "Itens de mercado na pauta", val: String(pauta.length), var: (POL.pauta || {}).inicio ? `${fd(POL.pauta.inicio)} a ${fd(POL.pauta.fim)}` : ""},
+    {rot: "Propostas acompanhadas", val: String(props.length), var: "votadas ou pautadas nos últimos 90 dias"},
+  ]);
+
+  // 1. pauta
+  { const s = secao("Pauta do Congresso – o que mexe com mercado", `Itens nos plenários e nas comissões da Câmara, do Senado e do Congresso, desta semana e da próxima (${(POL.pauta || {}).inicio ? fd(POL.pauta.inicio) + " a " + fd(POL.pauta.fim) : "sem dados"}), filtrados pelos temas fiscal e orçamento, tributos, previdência e crédito. Fontes: Dados Abertos da Câmara e do Senado.`);
+    explica(s, "cada linha é uma proposta na pauta de uma sessão ou reunião. \"Situação\" é a da sessão (agendada, realizada, cancelada). O tema vem de palavras-chave na ementa, por isso pode haver falso positivo; o link abre a ficha oficial.",
+      "a pauta mostra o que pode ser votado nos próximos dias. Projetos de orçamento, tributos e crédito mexem com juros, câmbio e com o risco fiscal precificado na curva.");
+    const tb = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Período:"}, ), grupoOpcoes([["prox", "De hoje em diante"], ["tudo", "As duas semanas"]], EP.quando, (v) => { EP.quando = v; pinta(); })));
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Casa:"}), grupoOpcoes([["todas", "Todas"], ["Câmara", "Câmara"], ["Senado", "Senado"], ["Congresso", "Congresso"]], EP.casa, (v) => { EP.casa = v; pinta(); })));
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Tema:"}), grupoOpcoes([["todos", "Todos"], ...TEMAS_POL.map((t) => [t, t])], EP.tema, (v) => { EP.tema = v; pinta(); })));
+    s.appendChild(tb);
+    const pinta = () => {
+      tb.replaceChildren();
+      const its = pauta.filter((x) => (EP.quando === "tudo" || x.data >= HOJE_PAG) && (EP.casa === "todas" || x.casa === EP.casa) && (EP.tema === "todos" || x.tema === EP.tema));
+      if (!its.length) return tb.appendChild(el("div", {class: "vazio", text: EP.quando === "prox" ? "Nenhum item com esse filtro na pauta de hoje em diante. Veja \"As duas semanas\" para o que já passou." : "Nenhum item com esse filtro na pauta destas duas semanas."}));
+      tabelaTexto(tb, ["Dia", "Onde", "Proposta", "Tema", "Do que trata", "Situação"], its.map((x) => [
+        `${fDiaSem(x.data)}${x.hora ? " " + x.hora : ""}`, `${x.casa} · ${x.orgao}`, linkProp(x.item + (x.apelido ? ` (${x.apelido})` : ""), x.link), pillTema(x.tema),
+        curto(x.ementa) + (x.regime ? ` [${x.regime}]` : "") + (x.relator ? ` Relator: ${x.relator}.` : ""), x.situacao || ""]));
+    };
+    pinta();
+  }
+
+  // 2. votações recentes
+  if (vot.length || (POL.votacoes_mes || []).length) {
+    const s = secao("Votações nominais no Plenário", "Todas as votações nominais do ano por mês e, abaixo, as dos últimos 45 dias, com o resultado. Fontes: Dados Abertos da Câmara (arquivos anuais de votações) e do Senado.");
+    explica(s, "votação nominal é a que registra o voto de cada parlamentar; votações simbólicas não entram. Uma mesma proposta pode ter várias votações (texto principal, destaques, turnos de PEC).",
+      "o ritmo de votações e o resultado das que tocam fiscal e tributos são o termômetro de quanto o governo consegue aprovar.");
+    const meses = POL.votacoes_mes || [];
+    if (meses.length) {
+      const comps = [{nome: "Câmara", cor: COR[0]}, {nome: "Senado", cor: COR[1]}];
+      const g = el("div", {class: "grafico", style: "min-height:0"}); s.appendChild(g);
+      barrasEmpilhadas(g, {rows: meses.map((m) => ({x: m[0] + "-01", vals: [m[1], m[2]], total: null})), comps, H: 220, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v), fTip: (v) => L.format(",.0f")(v) + " votações", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Votações nominais por mês"});
+      legenda(s, comps.map((c) => [c.nome, c]));
+    }
+    const tb = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["mercado", "Só temas de mercado"], ["todas", "Todas"]], EP.vtema, (v) => { EP.vtema = v; pinta(); })));
+    s.appendChild(tb);
+    const pinta = () => {
+      tb.replaceChildren();
+      const vs = vot.filter((v) => EP.vtema === "todas" || v[8]);
+      if (!vs.length) return tb.appendChild(el("div", {class: "vazio", text: "Nenhuma votação nominal de temas de mercado nos últimos 45 dias."}));
+      tabelaTexto(tb, ["Data", "Casa", "Proposta", "Tema", "O que foi votado", "Resultado"], vs.slice(0, 80).map((v) => [
+        fd(v[1]), v[0], linkProp(v[2] || "–", v[9]), pillTema(v[8]), curto(v[3] || v[4], 220),
+        (v[5] === "Sim" ? "Aprovada" : v[5] === "Não" ? "Rejeitada" : "–") + (v[6] != null ? ` · ${v[6]} a ${v[7]}` : "")]));
+    };
+    pinta();
+  }
+
+  // 3. andamento
+  if (props.length) {
+    const s = secao("Andamento das propostas que importam", "Propostas de fiscal, tributos, previdência e crédito votadas no Plenário ou pautadas no Plenário e nas comissões de economia e orçamento nos últimos 90 dias. Cada uma mostra a situação atual e os últimos passos da tramitação. Fontes: Dados Abertos da Câmara e do Senado.");
+    explica(s, "clique numa proposta para ver os últimos passos, do mais antigo ao mais recente. A situação é a registrada pela Casa onde a proposta está agora.",
+      "o passo seguinte (relator designado, parecer, urgência, votação em plenário, envio à outra Casa, sanção) diz quão perto a proposta está de virar lei.");
+    props.forEach((p) => {
+      const ult = [...(p.passos || [])].reverse()[0];
+      const det = el("details", {class: "evento"},
+        el("summary", {}, el("span", {}, linkProp(p.item + (p.apelido ? ` (${p.apelido})` : ""), p.link), el("span", {style: "font-weight:400;font-size:14px"}, ` · ${p.casa} `), pillTema(p.tema),
+          el("span", {style: "display:block;font-weight:400;font-size:13.5px;color:var(--cinza-600);margin-top:2px", text: `${(p.situacao || "situação não informada").replace(/^./, (c) => c.toUpperCase())}${ult ? " · " + fd(ult.data) : ""} – ${curto(p.ementa, 120)}`}))),
+        el("p", {class: "sub", text: curto(p.ementa, 320)}),
+        el("p", {class: "sub"}, el("b", {text: "Situação: "}), (p.situacao || "não informada").replace(/^./, (c) => c.toUpperCase()) + (p.pautada ? ` · na pauta de ${fd(p.pautada.data)} (${p.pautada.orgao})` : "") + (ult ? ` · último passo em ${fd(ult.data)}` : "")),
+        el("ul", {class: "lista-leituras"}, (p.passos || []).map((t) => el("li", {}, el("b", {text: `${fd(t.data)} · ${t.orgao || ""} – `}), curto(t.passo || t.situacao, 260) + (t.despacho && t.despacho !== t.passo ? ` ${curto(t.despacho, 160)}` : "")))));
+      s.appendChild(det);
+    });
+  }
+
+  // 4. atuação parlamentar
+  if (POL.camara || POL.senado) {
+    const s = secao("Atuação dos parlamentares em exercício", `Quatro indicadores lado a lado, pelas mesmas regras para todos, de 1º/jan/${POL.ano} até ${fd((POL.atualizado || D.gerado).slice(0, 10))}. Fontes: Dados Abertos da Câmara e do Senado.`);
+    explica(s, "Presença = votações nominais do Plenário com voto registrado (Sim, Não, Abstenção, Obstrução ou presidindo), sobre as realizadas enquanto o parlamentar estava em exercício. Propostas = PL, PLP, PEC e PDL do ano em que é o primeiro autor. Relatorias = propostas em tramitação de que é o relator atual. Discursos = pronunciamentos registrados no ano. No Senado, licenças e missões oficiais aparecem como ausência justificada.",
+      "nenhum número sozinho mede trabalho: líderes e presidentes de comissão votam e discursam menos, e relatorias de peso contam o mesmo que as pequenas. Por isso os indicadores ficam separados, sem nota única.");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Casa:"}), grupoOpcoes([["camara", "Câmara"], ["senado", "Senado"]].filter(([k]) => POL[k]), EP.atu, (v) => { EP.atu = v; pinta(); })));
+    const gr = el("div", {class: "cenarios-grade", style: "grid-template-columns:repeat(auto-fit,minmax(215px,1fr))"}), busca = el("input", {type: "search", placeholder: "Buscar nome, partido ou UF", "aria-label": "Buscar parlamentar", value: EP.busca, style: "font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--cinza-300);border-radius:6px;min-width:240px"}), tb = el("div");
+    s.append(gr, el("div", {class: "atalhos", style: "margin-top:14px"}, busca), tb);
+    busca.oninput = () => { EP.busca = busca.value; tabelaAtu(); };
+    const IND = [["presenca", "Presença em votações", (v) => v == null ? "–" : L.format(".1f")(v) + "%"], ["propostas", "Propostas como 1º autor", (v) => v ?? "–"], ["relatorias", "Relatorias em andamento", (v) => v ?? "–"], ["discursos", "Discursos no ano", (v) => v ?? "–"]];
+    let base = [];
+    const tabelaAtu = () => {
+      tb.replaceChildren();
+      const q = _sem(EP.busca);
+      const ls = base.filter((r) => !q || _sem(`${r.nome} ${r.partido} ${r.uf}`).includes(q));
+      const k = EP.ord, sinal = EP.asc ? 1 : -1;
+      ls.sort((a, b) => k === "nome" ? a.nome.localeCompare(b.nome, "pt") * (EP.asc ? 1 : -1) : ((a[k] ?? -1) - (b[k] ?? -1)) * sinal || a.nome.localeCompare(b.nome, "pt"));
+      const cab = [["nome", "Parlamentar"], ["presenca", "Presença"], ["votacoes", "Votações possíveis"], ...(EP.atu === "senado" ? [["justificadas", "Ausências justificadas"]] : []), ["propostas", "Propostas"], ["relatorias", "Relatorias"], ["discursos", "Discursos"]];
+      const thead = el("tr", {}, cab.map(([c, t]) => { const bt = el("button", {class: "ordenar", style: "border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer", text: t + (EP.ord === c ? (EP.asc ? " ▲" : " ▼") : "")});
+        bt.onclick = () => { if (EP.ord === c) EP.asc = !EP.asc; else { EP.ord = c; EP.asc = c === "nome"; } tabelaAtu(); };
+        const th = el("th", {}, bt); th.setAttribute("aria-sort", EP.ord === c ? (EP.asc ? "ascending" : "descending") : "none"); return th; }));
+      const corpo = el("tbody", {}, ls.map((r) => el("tr", {}, el("td", {style: "text-align:left"}, `${r.nome} (${r.partido}-${r.uf})`), el("td", {text: IND[0][2](r.presenca)}), el("td", {text: r.votacoes ?? "–"}),
+        ...(EP.atu === "senado" ? [el("td", {text: r.justificadas ?? "–"})] : []), el("td", {text: r.propostas ?? "–"}), el("td", {text: r.relatorias ?? "–"}), el("td", {text: r.discursos ?? "–"}))));
+      tb.appendChild(el("div", {class: "tabela-wrap", style: "max-height:520px;overflow:auto"}, el("table", {}, el("thead", {}, thead), corpo)));
+      tb.appendChild(el("p", {class: "nota", text: `${ls.length} de ${base.length} parlamentares. Clique no cabeçalho para ordenar.`}));
+    };
+    const pinta = () => {
+      const T = POL[EP.atu]; if (!T) return;
+      base = T.linhas.map((l) => Object.fromEntries(T.cols.map((c, i) => [c, l[i]])));
+      gr.replaceChildren();
+      const elegiveis = base.filter((r) => (r.votacoes || 0) >= 10);  // quem chegou há pouco fica fora dos extremos
+      IND.forEach(([k, nome, f]) => {
+        const ok = (k === "presenca" ? elegiveis : base).filter((r) => r[k] != null);
+        if (!ok.length) return;
+        const ord = [...ok].sort((a, b) => b[k] - a[k] || a.nome.localeCompare(b.nome, "pt"));
+        const med = d3.median(ok, (r) => r[k]);
+        const li = (r) => el("li", {}, `${r.nome} (${r.partido}-${r.uf}) `, el("b", {text: f(r[k])}));
+        gr.appendChild(el("div", {class: "cartao", style: "display:block"}, el("div", {class: "rot", text: nome}), el("div", {class: "var", text: `mediana ${f(med)} · ${ok.length} parlamentares`}),
+          el("div", {class: "sub", style: "margin:8px 0 2px;font-weight:600", text: "Maiores"}), extremos(ord, k, f, li),
+          el("div", {class: "sub", style: "margin:8px 0 2px;font-weight:600", text: "Menores"}), extremos([...ord].reverse(), k, f, li)));
+      });
+      tabelaAtu();
+    };
+    pinta();
+    s.appendChild(el("p", {class: "nota", text: "Presença: entre os extremos só entram parlamentares com pelo menos 10 votações possíveis no ano. Suplentes que assumiram no meio do ano contam só o período em exercício."}));
+  }
+
+  // 5. notícias
+  if ((POL.noticias || []).length) {
+    const s = secao("Notícias de política – agências oficiais", "Manchetes das últimas três semanas da Agência Câmara, da Agência Senado e da Agência Brasil, com link para o texto. O tema é marcado quando a manchete toca fiscal, tributos, previdência ou crédito.");
+    const lista = el("ul", {class: "lista-leituras"}); s.appendChild(lista);
+    const ests = EP.ntema || (EP.ntema = "mercado");
+    s.insertBefore(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["mercado", "Só temas de mercado"], ["todas", "Todas"]], ests, (v) => { EP.ntema = v; pinta(); })), lista);
+    const pinta = () => {
+      const ns = POL.noticias.filter((n) => EP.ntema === "todas" || n[5]).slice(0, 40);
+      lista.replaceChildren(...(ns.length ? ns.map((n) => el("li", {}, el("span", {class: "q", text: `${fd(n[0])} ${n[1]} · ${n[2]} `}), el("a", {href: n[4], target: "_blank", rel: "noopener", text: n[3]}), n[5] ? el("span", {}, " ", pillTema(n[5])) : null)) : [el("li", {text: "Nenhuma manchete com esse filtro nas últimas três semanas."})]));
+    };
+    pinta();
+  }
+
+  // 6. leituras e fontes
+  { const s = secao("Para acompanhar", "Jornalismo especializado em Congresso e governo (links para os sites, sem reprodução de conteúdo) e as fontes oficiais usadas nesta aba.");
+    tabelaTexto(s, ["Fonte", "O que tem"], [
+      [el("a", {href: "https://www.jota.info/", target: "_blank", rel: "noopener", text: "JOTA"}), "bastidores do Congresso, do STF e das agências reguladoras; tributário"],
+      [el("a", {href: "https://www.poder360.com.br/", target: "_blank", rel: "noopener", text: "Poder360"}), "cobertura diária de Congresso, Planalto e pesquisas eleitorais"],
+      [el("a", {href: "https://congressoemfoco.uol.com.br/", target: "_blank", rel: "noopener", text: "Congresso em Foco"}), "votações, bancadas e atuação parlamentar"],
+      [el("a", {href: "https://www.nexojornal.com.br/", target: "_blank", rel: "noopener", text: "Nexo"}), "explicadores e dados sobre políticas públicas"],
+      [el("a", {href: "https://valor.globo.com/politica/", target: "_blank", rel: "noopener", text: "Valor – Política"}), "efeito das decisões políticas na economia e nos mercados"],
+      [el("a", {href: "https://www1.folha.uol.com.br/poder/", target: "_blank", rel: "noopener", text: "Folha – Poder"}), "cobertura política geral"],
+      [el("a", {href: "https://www.estadao.com.br/politica/", target: "_blank", rel: "noopener", text: "Estadão – Política"}), "cobertura política geral"],
+      [el("a", {href: "https://dadosabertos.camara.leg.br/", target: "_blank", rel: "noopener", text: "Dados Abertos da Câmara"}), "proposições, votações, presença, discursos e pauta (fonte dos números desta aba)"],
+      [el("a", {href: "https://legis.senado.leg.br/dadosabertos/", target: "_blank", rel: "noopener", text: "Dados Abertos do Senado"}), "matérias, votações, agenda, relatorias e discursos (fonte dos números desta aba)"],
+    ]);
+    s.appendChild(el("p", {class: "nota", text: "Ainda não entram: atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto). Ficam para uma próxima etapa."}));
+  }
+}
+// Os 5 primeiros da lista; se mais de 5 empatam no extremo, diz quantos em vez de escolher nomes ao acaso.
+function extremos(ord, k, f, li) {
+  const v0 = ord[0][k], emp = ord.filter((r) => r[k] === v0).length;
+  const lst = el("ol", {style: "margin:0;padding-left:20px;font-size:13.5px"});
+  if (emp > 5) return el("p", {class: "sub", style: "margin:0", text: `${emp} parlamentares com ${f(v0)}`});
+  ord.slice(0, 5).forEach((r) => lst.appendChild(li(r)));
+  return lst;
+}
+const _sem = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
 // ============================================================ Bolsa local (prévia): fluxo por investidor, Ibovespa, fundos de ações
 const BOL = D.bolsa || {};
 function visaoBolsa(d) {
@@ -3415,7 +3585,7 @@ function visaoBolsa(d) {
   }
   // 1. fluxo acumulado por tipo
   if (dF.length) {
-    const s = secao("Fluxo na bolsa por tipo de investidor", "Saldo de compras menos vendas no mercado à vista da B3, em R$ bilhões, acumulado desde o início do período. Fonte: B3, Boletim Diário do Mercado (participação dos investidores, divulgada com 2 dias úteis de atraso). Histórico da prévia: dez/2025 a dez/2026.");
+    const s = secao("Fluxo na bolsa por tipo de investidor", "Saldo de compras menos vendas no mercado à vista da B3, em R$ bilhões, acumulado desde o início do período. Fonte: B3, Boletim Diário do Mercado (participação dos investidores, divulgada com 2 dias úteis de atraso), atualizado todo dia pela coleta. Histórico desde dez/2025.");
     explica(s, "cada linha soma o saldo diário de um tipo de investidor. Linha subindo = comprou mais do que vendeu. Como toda compra tem uma venda do outro lado, as linhas somam zero: quando o estrangeiro compra, alguém (em geral o institucional local) está vendendo.",
       "o estrangeiro costuma puxar os movimentos grandes do Ibovespa. Institucional vendendo de forma contínua costuma refletir resgates de fundos de ações e multimercados.");
     const est = EB.acum || (EB.acum = {p: "ano"});
@@ -3542,9 +3712,12 @@ const VISOES = {
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Yahoo Finance (índices e ETFs, fonte não oficial), FRED (juros, inflação, emprego, crédito e commodities dos EUA), BIS (juros básicos), BCE e Eurostat (Zona do Euro), FMI (World Economic Outlook) e Banco Central (PTAX, CDI). Índice 80/20: coleta própria diária (metodologia em METODOLOGIA.md). Séries diárias antigas aparecem semanais."},
+  politica: {titulo: "Política – Congresso e o que mexe com mercado", datas: () => [HOJE_PAG], desenhar: visaoPolitica,
+    cobertura: () => [POL.atualizado ? `dados do Congresso de ${fd(POL.atualizado.slice(0, 10))} ${POL.atualizado.slice(11)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
+    rodape: "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), e feeds das agências Câmara, Senado e Brasil. Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato."},
   bolsa: {titulo: "Bolsa – fluxo, Ibovespa e fundos de ações", datas: () => Array.from(new Set([...((BOL.fluxo || {}).d || []), ...((BOL.mercado || {}).d || []).slice(-260)])).sort(), maxDatas: 260, desenhar: visaoBolsa,
     cobertura: () => { const f = (BOL.fluxo || {}).d || [], m = (BOL.mercado || {}).d || []; return [f.length ? `fluxo da B3 até ${fd(f[f.length - 1])}` : null, m.length ? `Ibovespa até ${fd(m[m.length - 1])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado; na prévia, histórico de 12 meses republicado pelo site Dados de Mercado), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
+    rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado, coletada todo dia; o histórico de dez/2025 a dez/2026 foi carregado uma vez a partir do site Dados de Mercado, que republica a B3, e confere com o boletim nas datas em comum), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
   fiscal: {titulo: "Fiscal – o Brasil está no bom caminho?",
     datas: () => FIS.diario.length ? FIS.diario.map((r) => r.data) : FIS.mensal.map((r) => r.mes), maxDatas: 260, desenhar: (d) => { visaoFiscal(d); if (MC.leiloes_ntnb) visaoMacro(d, "fiscal"); },
     cobertura: () => { const m = [...FIS.mensal].reverse().find((r) => r.dbgg != null), n = (FI.noticias || []).length;
@@ -3558,7 +3731,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", credito: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html", bolsa: "bolsa.html"};
+  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html"};
 const ALIAS = {macro: "brasil"};  // links antigos
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -3671,7 +3844,7 @@ function render() {
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["politica", "Política", "scale"], ["exterior", "Exterior", "globe"]];
 function montarAbas() {
   const box = document.getElementById("abas");
   box.replaceChildren(...ABAS.map(([v, t, ic]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v}, el("i", {"data-lucide": ic}), t);
@@ -3709,7 +3882,7 @@ const Busca = (() => {
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, pedido = null, origem = null, espera = 0;
   const NOMES = {cenario: "Resumo", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", credito: "Juros – crédito", indices: "Juros – IMA e IDA",
-    brasil: "Brasil", atividade: "Atividade", fiscal: "Fiscal", exterior: "Exterior", bolsa: "Bolsa"};
+    brasil: "Brasil", atividade: "Atividade", fiscal: "Fiscal", exterior: "Exterior", bolsa: "Bolsa", politica: "Política"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };
   const norm = (t) => Array.from(t || "", norm1).join("");

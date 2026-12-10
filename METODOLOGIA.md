@@ -232,6 +232,7 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 ## Página Bolsa
 
 - Fluxo por tipo de investidor: `dados/b3/participacao_investidores.csv` (R$ milhões; saldo compra − venda no mercado à vista). Fonte primária: B3, Boletim Diário do Mercado (participação dos investidores, D-2). O histórico inicial (dez/2025 a dez/2026) foi transcrito da página pública de fluxo do site Dados de Mercado, que republica a B3.
+- Coleta diária (`scripts/b3_participacao.py`, chamada pela rotina do Banco Central em `macro.py`): o boletim de cada dia traz compras e vendas acumuladas no mês até o pregão de dois dias úteis antes ("até o dia dd/mm/aaaa"). O saldo de um pregão é a diferença entre dois acumulados seguidos do mesmo mês; no primeiro pregão do mês, o próprio acumulado. O boletim guarda cerca de 21 dias, então a rotina consulta os últimos 30 dias corridos e só acrescenta datas novas. Nas datas em comum, confere com o histórico gravado e avisa se a diferença passar de R$ 1 milhão.
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
 - Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto.
 
@@ -242,3 +243,18 @@ M1, M2 e M4 do Banco Central (SGS 27791, 27810 e 27815; saldo no fim do mês), c
 ## Calendário da semana com as datas oficiais
 
 O feed da Nasdaq só traz o IPCA depois de divulgado. As datas oficiais do IBGE, do Copom e do Fed (`dados/macro/calendario.csv` e reuniões do Copom) entram na mesma janela, com o IPCA anterior (SGS 433) e o consenso da mediana do Focus mensal. Se o feed já tiver a mesma divulgação, fica a linha do feed.
+
+## Página Política
+
+Coleta em `scripts/politica.py` (chamada pela rotina diária em `macro.py`), montagem em `scripts/politica_painel.py`. Só fontes oficiais: Dados Abertos da Câmara (arquivos anuais de votações, votos, objetos, proposições e autores; API v2 para pauta, histórico de exercício e discursos) e do Senado (votações nominais com votos, agenda do Plenário e das comissões, processos por autor, relatorias e discursos). Notícias: feeds RSS das agências Câmara, Senado e Brasil (só título, fonte, data e link).
+
+- Temas de mercado: palavras-chave na ementa (lista `TEMAS` no script), em quatro grupos: fiscal e orçamento, tributos, previdência, crédito e sistema financeiro. Pode haver falso positivo; a ficha oficial fica no link.
+- Pauta: de segunda da semana atual até o domingo da seguinte, só PL, PLP, PEC, MPV, PLN, PLV e PDL com tema de mercado, em plenários e comissões.
+- Propostas em andamento: votadas no Plenário ou pautadas no Plenário, no Congresso ou nas comissões de economia e orçamento (CAE, CFT, CMO, CFFC, comissões mistas de MP e especiais de PEC/PLP) nos últimos 90 dias, até 30; a mesma proposta nas duas Casas aparece uma vez. `config/politica.json` aceita `propostas_fixas` (casa, id) para fixar outras.
+- Atuação, de 1º de janeiro até a data da coleta, só parlamentares em exercício:
+  - Presença: votações nominais do Plenário com voto registrado (Sim, Não, Abstenção, Obstrução ou presidindo; no Senado também "presente sem registrar voto"), sobre as votações realizadas enquanto o parlamentar estava em exercício (Câmara: períodos do histórico do deputado; Senado: votações em que o senador consta da lista). No Senado, licenças, missões e atividade parlamentar contam como ausência justificada, à parte.
+  - Propostas: PL, PLP, PEC e PDL do ano com o parlamentar como primeiro autor.
+  - Relatorias: propostas em tramitação de que é o relator atual (Câmara: último status das proposições da legislatura, refeito uma vez por semana; Senado: relatorias abertas).
+  - Discursos: pronunciamentos registrados no ano, em qualquer fase da sessão.
+- Os indicadores ficam separados, sem nota única: líderes e presidentes de comissão votam e discursam menos, e relatorias de peso contam o mesmo que as pequenas. Nos "maiores e menores" de presença só entram parlamentares com pelo menos 10 votações possíveis.
+- Ainda não entram atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto).

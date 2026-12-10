@@ -208,6 +208,15 @@ def agenda_proxima(macro: dict, n: int = 12) -> list:
     return sorted(out)[:n]
 
 
+def politica_seguro() -> dict:
+    try:
+        import politica_painel
+        return politica_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        print(f"Política não montada: {e}")
+        return {}
+
+
 def bolsa_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
@@ -332,6 +341,7 @@ def main(n: int) -> None:
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
+        "politica": {"macro": {}, "politica": politica_seguro()},                    # Congresso
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     SAIDA.parent.mkdir(exist_ok=True)
