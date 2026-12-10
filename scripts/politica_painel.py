@@ -58,7 +58,7 @@ def montar() -> dict:
     n = _csv("noticias.csv")
     if len(n):
         n = n[n.data >= (hoje - timedelta(days=DIAS_NOTICIAS)).isoformat()].sort_values(["data", "hora"], ascending=False)
-        out["noticias"] = [[r.data, r.hora, r.fonte, r.titulo, r.link, r.tema] for _, r in n.head(120).iterrows()]
+        out["noticias"] = [[r.data, r.hora, r.fonte, r.titulo, r.link, r.tema] for _, r in n.head(400).iterrows()]
     return out
 
 

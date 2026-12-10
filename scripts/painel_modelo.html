@@ -3633,12 +3633,16 @@ function visaoPolitica(partes) {
 
   // 5. notícias
   if (tem("noticias") && (POL.noticias || []).length) {
-    const s = secao("Notícias de política – agências oficiais", "Manchetes das últimas três semanas da Agência Câmara, da Agência Senado e da Agência Brasil, com link para o texto. O tema é marcado quando a manchete toca fiscal, tributos, previdência ou crédito.");
-    const lista = el("ul", {class: "lista-leituras"}); s.appendChild(lista);
-    const ests = EP.ntema || (EP.ntema = "mercado");
-    s.insertBefore(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["mercado", "Só temas de mercado"], ["todas", "Todas"]], ests, (v) => { EP.ntema = v; pinta(); })), lista);
+    const OFICIAIS = new Set(["Agência Câmara", "Agência Senado", "Agência Brasil"]);
+    const fontes = [...new Set(POL.noticias.map((n) => n[2]))];
+    const imprensa = fontes.filter((f) => !OFICIAIS.has(f)), oficiais = fontes.filter((f) => OFICIAIS.has(f));
+    const s = secao("Notícias de política", `Manchetes das últimas três semanas, com link para o texto no site de origem. ${imprensa.length ? "Imprensa: " + imprensa.join(", ") + ". " : ""}Fontes oficiais: ${oficiais.join(", ") || "agências da Câmara, do Senado e Brasil"}. O tema é marcado quando a manchete toca fiscal, tributos, previdência ou crédito.`);
+    const lista = el("ul", {class: "lista-leituras"});
+    EP.ntema = EP.ntema || "todas"; EP.nfonte = EP.nfonte || "todas";
+    s.append(el("div", {class: "atalhos"}, el("span", {text: "Fonte:"}), grupoOpcoes([["todas", "Todas"], ["imprensa", "Imprensa"], ["oficiais", "Oficiais"]].filter(([k]) => k !== "imprensa" || imprensa.length), EP.nfonte, (v) => { EP.nfonte = v; pinta(); })),
+      el("div", {class: "atalhos"}, el("span", {text: "Tema:"}), grupoOpcoes([["todas", "Todos"], ["mercado", "Só temas de mercado"]], EP.ntema, (v) => { EP.ntema = v; pinta(); })), lista);
     const pinta = () => {
-      const ns = POL.noticias.filter((n) => EP.ntema === "todas" || n[5]).slice(0, 40);
+      const ns = POL.noticias.filter((n) => (EP.ntema === "todas" || n[5]) && (EP.nfonte === "todas" || (EP.nfonte === "oficiais") === OFICIAIS.has(n[2]))).slice(0, 60);
       lista.replaceChildren(...(ns.length ? ns.map((n) => el("li", {}, el("span", {class: "q", text: `${fd(n[0])} ${n[1]} · ${n[2]} `}), el("a", {href: n[4], target: "_blank", rel: "noopener", text: n[3]}), n[5] ? el("span", {}, " ", pillTema(n[5])) : null)) : [el("li", {text: "Nenhuma manchete com esse filtro nas últimas três semanas."})]));
     };
     pinta();
@@ -3967,7 +3971,7 @@ const VISOES = {
     rodape: "Fontes: Yahoo Finance (índices e ETFs, fonte não oficial), FRED (juros, inflação, emprego, crédito e commodities dos EUA), BIS (juros básicos), BCE e Eurostat (Zona do Euro), FMI (World Economic Outlook) e Banco Central (PTAX, CDI). Índice 80/20: coleta própria diária (metodologia em METODOLOGIA.md). Séries diárias antigas aparecem semanais."},
   politica: {titulo: AP.sintese ? "Política – o que está em jogo e o efeito na economia" : "Política – Congresso e o que mexe com mercado", datas: () => [HOJE_PAG], desenhar: visaoPoliticaAnalise,
     cobertura: () => [POL.atualizado ? `dados do Congresso de ${fd(POL.atualizado.slice(0, 10))} ${POL.atualizado.slice(11)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
-    rodape: "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), e feeds das agências Câmara, Senado e Brasil. Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato." + (AP.sintese ? " Resumos e opinião: config/analise_politica.json (texto da data indicada; os números entre parênteses e o último registro de cada proposta são atualizados todo dia). Probabilidades subjetivas. Não é recomendação de investimento." : "")},
+    rodape: "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), feeds das agências Câmara, Senado e Brasil, e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só manchete e link). Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato." + (AP.sintese ? " Resumos e opinião: config/analise_politica.json (texto da data indicada; os números entre parênteses e o último registro de cada proposta são atualizados todo dia). Probabilidades subjetivas. Não é recomendação de investimento." : "")},
   bolsa: {titulo: "Bolsa – fluxo, Ibovespa e fundos de ações", datas: () => Array.from(new Set([...((BOL.fluxo || {}).d || []), ...((BOL.mercado || {}).d || []).slice(-260)])).sort(), maxDatas: 260, desenhar: visaoBolsa,
     cobertura: () => { const f = (BOL.fluxo || {}).d || [], m = (BOL.mercado || {}).d || []; return [f.length ? `fluxo da B3 até ${fd(f[f.length - 1])}` : null, m.length ? `Ibovespa até ${fd(m[m.length - 1])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado, coletada todo dia; o histórico de dez/2025 a dez/2026 foi carregado uma vez a partir do site Dados de Mercado, que republica a B3, e confere com o boletim nas datas em comum), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},

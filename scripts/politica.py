@@ -5,7 +5,8 @@ Fontes, todas oficiais e abertas:
   votação, proposições e autores; API v2 para a pauta dos eventos, o histórico de exercício e os discursos.
 - Senado Federal, Dados Abertos (legis.senado.leg.br/dadosabertos): votações nominais com os votos, agenda do
   Plenário e das comissões, processos por autor, relatorias e discursos.
-- Notícias: feeds RSS da Agência Câmara, da Agência Senado e da Agência Brasil (só título, fonte, data e link).
+- Notícias: feeds RSS das agências Câmara, Senado e Brasil e da seção de política de g1, Folha, Estadão, Valor,
+  Poder360, JOTA e Correio Braziliense (só título, fonte, data e link).
 
 Regras fixas dos indicadores de atuação (as mesmas para todos, explicadas na página):
 - Presença: votações nominais do Plenário em que o parlamentar registrou voto (Sim, Não, Abstenção, Obstrução ou
@@ -56,7 +57,17 @@ FEEDS = {
     "Agência Câmara": "https://www.camara.leg.br/noticias/rss/dinamico/POLITICA",
     "Agência Senado": "https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS",
     "Agência Brasil": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml",
+    # imprensa: seções de política de veículos de grande circulação (manchete e link; o texto fica no site de origem)
+    "g1": "https://g1.globo.com/rss/g1/politica/",
+    "Folha": "https://feeds.folha.uol.com.br/poder/rss091.xml",
+    "Estadão": "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/",
+    "Valor": "https://valor.globo.com/rss/valor/politica/",
+    "Poder360": "https://www.poder360.com.br/feed/",
+    "JOTA": "https://www.jota.info/feed",
+    "Correio Braziliense": "https://www.correiobraziliense.com.br/politica/rss.xml",
 }
+CAB_RSS = {"User-Agent": CAB["User-Agent"], "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8"}
+MAX_POR_FEED = 40
 
 # Temas de mercado: a primeira regra que bater define o tema. Texto comparado sem acento e em minúsculas.
 TEMAS = [
@@ -549,18 +560,26 @@ def noticias() -> pd.DataFrame:
     linhas, erros = [], []
     for fonte, url in FEEDS.items():
         try:
-            raiz = ET.fromstring(_get(url, tentativas=2).content)
+            r = requests.get(url, headers=CAB_RSS, timeout=60)
+            r.raise_for_status()
+            raiz = ET.fromstring(r.content)
         except Exception as e:  # noqa: BLE001
-            erros.append(f"{fonte}: {e}")
+            erros.append(f"{fonte}: {str(e)[:80]}")
             continue
-        for it in raiz.iter("item"):
-            tit = (it.findtext("title") or "").strip()
-            link = (it.findtext("link") or "").strip()
-            desc = re.sub(r"<[^>]+>", " ", it.findtext("description") or "")
+        A = "{http://www.w3.org/2005/Atom}"
+        itens = list(raiz.iter("item")) or list(raiz.iter(A + "entry"))  # RSS ou Atom
+        for it in itens[:MAX_POR_FEED]:
+            tit = re.sub(r"\s+", " ", it.findtext("title") or it.findtext(A + "title") or "").strip()
+            link = (it.findtext("link") or "").strip() or ((it.find(A + "link") is not None and it.find(A + "link").get("href")) or "")
+            link = re.sub(r"^https?://redir\.folha\.com\.br/\S*?\*(https?://)", r"\1", link)  # Folha: tira o redirecionamento
+            desc = re.sub(r"<[^>]+>", " ", it.findtext("description") or it.findtext(A + "summary") or "")
             try:
                 dt = parsedate_to_datetime(it.findtext("pubDate")).astimezone(BR)
             except Exception:  # noqa: BLE001
-                dt = datetime.now(BR)
+                try:
+                    dt = datetime.fromisoformat((it.findtext(A + "updated") or it.findtext(A + "published") or "").replace("Z", "+00:00")).astimezone(BR)
+                except Exception:  # noqa: BLE001
+                    dt = datetime.now(BR)
             if not tit or not link:
                 continue
             linhas.append({"data": dt.strftime("%Y-%m-%d"), "hora": dt.strftime("%H:%M"), "fonte": fonte, "titulo": tit, "link": link,
