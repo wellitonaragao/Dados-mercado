@@ -259,7 +259,7 @@ O feed da Nasdaq só traz o IPCA depois de divulgado. As datas oficiais do IBGE,
 
 ## Página Política
 
-Coleta em `scripts/politica.py` (chamada pela rotina diária em `macro.py`), montagem em `scripts/politica_painel.py`. Só fontes oficiais: Dados Abertos da Câmara (arquivos anuais de votações, votos, objetos, proposições e autores; API v2 para pauta, histórico de exercício e discursos) e do Senado (votações nominais com votos, agenda do Plenário e das comissões, processos por autor, relatorias e discursos). Notícias: feeds RSS das agências Câmara, Senado e Brasil (só título, fonte, data e link).
+Coleta em `scripts/politica.py` (chamada pela rotina diária em `macro.py`), montagem em `scripts/politica_painel.py`. Só fontes oficiais: Dados Abertos da Câmara (arquivos anuais de votações, votos, objetos, proposições e autores; API v2 para pauta, histórico de exercício e discursos) e do Senado (votações nominais com votos, agenda do Plenário e das comissões, processos por autor, relatorias e discursos). Notícias: feeds RSS das agências Câmara, Senado e Brasil e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só título, fonte, data e link; até 40 por fonte a cada coleta, guardadas por 60 dias; a página mostra as últimas três semanas, com filtro por fonte, imprensa ou oficiais, e por tema).
 
 - Temas de mercado: palavras-chave na ementa (lista `TEMAS` no script), em quatro grupos: fiscal e orçamento, tributos, previdência, crédito e sistema financeiro. Pode haver falso positivo; a ficha oficial fica no link.
 - Pauta: de segunda da semana atual até o domingo da seguinte, só PL, PLP, PEC, MPV, PLN, PLV e PDL com tema de mercado, em plenários e comissões.
