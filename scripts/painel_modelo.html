@@ -3779,7 +3779,7 @@ function visaoBolsa(d) {
       {rot: "Estrangeiro, 5 pregões", val: bi(soma("estrangeiro", menosDias(ult5, 1))), var: `de ${fd(ult5)} a ${fd(dF[dF.length - 1])}`},
       ...(ibS.length ? [{rot: "Ibovespa no ano", val: fPct(ret(ibS, anoIni)) + "%", var: `${L.format(",.0f")(ibS[ibS.length - 1].v)} pontos`, serie: ibS.slice(-120).map((o) => o.v)},
         {rot: "Ibovespa no ano em US$", val: fPct(ret(ibU, anoIni)) + "%", var: "convertido pela PTAX"}] : []),
-      ...(PLu ? [{rot: "P/L do Ibovespa", val: fX(PLu.pl), var: `lucro de 12 meses; sem commodities ${fX(PLu.pl_sem_commodities)}`, serie: (PL.serie || {}).pl},
+      ...(PLu ? [{rot: "P/L do Ibovespa", val: fX(PLu.pl), var: `12 meses; sem extremos ${fX(PLu.pl_sem_extremos)}; sem commodities ${fX(PLu.pl_sem_commodities)}`, serie: (PL.serie || {}).pl},
         {rot: "Prêmio de risco da bolsa", val: L.format("+.1f")(PLu.premio) + " p.p.", var: `lucro/preço ${f1(PLu.lucro_preco)}% − NTN-B 10a ${f1(PLu.juro_real_10a)}%`, serie: (PL.serie || {}).premio}] : []),
     ]);
   }
@@ -3854,10 +3854,10 @@ function visaoBolsa(d) {
   if (PLu) {
     const s = secao("Preço/lucro, dividendos e prêmio de risco do Ibovespa", `Calculados por este site com a carteira teórica do Ibovespa do dia (B3) e os balanços enviados à CVM. P/L = valor da carteira ÷ lucro líquido dos últimos 12 meses atribuído aos controladores, somado empresa a empresa com o peso do índice. Dividend yield = proventos em dinheiro com data-com nos últimos 12 meses ÷ valor. Prêmio = lucro/preço menos o juro real da NTN-B de 10 anos (ETTJ ANBIMA). Fontes: B3 (carteira, cadastro e proventos), CVM (DFP e ITR) e ANBIMA. Série diária desde ${fd(PL.serie.d[0])}.`);
     explica(s, "o P/L diz quantos anos do lucro atual o preço paga. Sem commodities tira petróleo (exploração e refino), mineração, siderurgia e celulose, cujo lucro segue o preço internacional. O prêmio compara o retorno implícito da bolsa (lucro ÷ preço) com o juro real que o Tesouro paga em 10 anos: quanto menor, menos a bolsa paga pelo risco a mais. Empresas com prejuízo entram com lucro negativo, como no índice.",
-      "é o termômetro de preço da bolsa. O lucro é o contábil, com efeitos que não se repetem: uma baixa contábil grande (ou um ganho pontual) numa empresa de peso move o P/L do índice inteiro. Por isso vale olhar a tabela por empresa junto.");
+      "é o termômetro de preço da bolsa. O lucro é o contábil dos últimos 12 meses, com efeitos que não se repetem: um prejuízo grande (ou um ganho pontual) num trimestre de uma empresa de peso move o P/L do índice inteiro até esse trimestre sair da conta. O P/L sem extremos tira esses casos de forma automática (prejuízo ou P/L acima de 50x); vale olhar a tabela por empresa junto.");
     const DM = PL.dy_mes || {m: [], dy: []}, iMax = DM.dy.length ? d3.maxIndex(DM.dy) : -1;
     const concentra = iMax >= 0 && DM.dy[iMax] > 0.25 * PLu.dy ? `, dos quais ${f1(DM.dy[iMax])} p.p. vêm de proventos com data-com em ${mesAno(DM.m[iMax])}` : "";
-    leitura(s, `Em ${fd(PLu.data)}, com o Ibovespa a ${L.format(",.0f")(PLu.ibov)} pontos, o P/L de 12 meses é ${fX(PLu.pl)}: ${fX(PLu.pl_sem_commodities)} sem commodities e ${fX(PLu.pl_commodities)} nas commodities, que pesam ${f1(PLu.peso_commodities)}% do índice. ` +
+    leitura(s, `Em ${fd(PLu.data)}, com o Ibovespa a ${L.format(",.0f")(PLu.ibov)} pontos, o P/L de 12 meses é ${fX(PLu.pl)}; sem os extremos (papéis com prejuízo ou P/L acima de 50x, que somam ${f1(PLu.peso_extremos)}% do índice), ${fX(PLu.pl_sem_extremos)}. Sem commodities, ${fX(PLu.pl_sem_commodities)}; nas commodities, que pesam ${f1(PLu.peso_commodities)}% do índice, ${fX(PLu.pl_commodities)}. ` +
       `O lucro sobre o preço, de ${f1(PLu.lucro_preco)}%, fica ${f1(Math.abs(PLu.premio))} p.p. ${PLu.premio >= 0 ? "acima" : "abaixo"} do juro real de 10 anos (${f1(PLu.juro_real_10a)}% em ${fd(PLu.data_juro)}). ` +
       `O dividend yield de 12 meses é de ${f1(PLu.dy)}%${concentra}. ${PLu.papeis_prejuizo} papéis com prejuízo em 12 meses (${f1(PLu.peso_prejuizo)}% do índice).`);
     // setores: fatia do lucro menos fatia do valor
@@ -3894,7 +3894,7 @@ function visaoBolsa(d) {
     if (SR.d.length >= 5) {
       const sr = (k) => SR.d.map((x, i) => ({data: x, v: SR[k][i]}));
       blocoSeries(s, EB.plSer || (EB.plSer = {}), [
-        ["pl", "P/L", () => [{nome: "Ibovespa", cor: COR[0], largura: 2.5, rows: sr("pl")}, {nome: "Sem commodities", cor: COR[1], rows: sr("pl_sem_commodities")}, {nome: "Commodities", cor: COR[2], rows: sr("pl_commodities")}]],
+        ["pl", "P/L", () => [{nome: "Ibovespa", cor: COR[0], largura: 2.5, rows: sr("pl")}, {nome: "Sem extremos", cor: COR[0], pontilhada: true, rows: sr("pl_sem_extremos")}, {nome: "Sem commodities", cor: COR[1], rows: sr("pl_sem_commodities")}, {nome: "Commodities", cor: COR[2], rows: sr("pl_commodities")}]],
         ["pr", "Prêmio de risco", () => [{nome: "Lucro/preço", cor: COR[0], rows: sr("lucro_preco")}, {nome: "NTN-B 10 anos (juro real)", cor: COR[1], rows: sr("juro_real_10a")}, {nome: "Prêmio (p.p.)", cor: COR[2], largura: 2.5, rows: sr("premio")}]],
         ["dy", "Dividend yield", () => [{nome: "Dividend yield 12 meses", cor: COR[0], rows: sr("dy")}]],
       ], d, {preset: "Tudo", fy: (v) => f1(v), fTip: (v) => f1(v), H: 280, aria: "P/L, prêmio de risco e dividend yield do Ibovespa"});
