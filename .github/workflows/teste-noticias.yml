@@ -1,0 +1,25 @@
+name: Teste temporário – feeds de notícias de política
+on:
+  push:
+    branches: [teste-noticias]
+permissions:
+  contents: write
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas
+      - name: Ler os feeds
+        run: python -c "import sys; sys.path.insert(0, 'scripts'); import politica; politica.noticias()" | tee dados/politica/teste_feeds.txt
+      - name: Guardar no branch de teste
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dados/politica/noticias.csv dados/politica/teste_feeds.txt
+          git commit -m "Teste dos feeds de notícias" || true
+          git push origin HEAD:teste-noticias
