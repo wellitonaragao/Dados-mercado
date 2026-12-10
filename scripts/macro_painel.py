@@ -530,6 +530,62 @@ def diferencial_real() -> dict:
     return tab(t.sort_values("data"), ["data", "vencimento", "tx_indicativa", "tips", "dif"])
 
 
+# ------------------------------------------------------------------ condições financeiras do Brasil (doméstico × externo)
+CF_COMPONENTES = [  # (chave, nome, grupo): cada um vira desvio-padrão em relação à média da amostra; positivo = mais apertado
+    ("di1", "Juro de 1 ano (DI)", "Doméstico"),
+    ("real10", "Juro real de 10 anos (NTN-B)", "Doméstico"),
+    ("dolar", "Dólar – variação em 12 meses", "Doméstico"),
+    ("bolsa", "Ibovespa – queda em 12 meses", "Doméstico"),
+    ("ust10", "Treasury de 10 anos", "Externo"),
+    ("brent", "Petróleo Brent – variação em 12 meses", "Externo"),
+]
+
+
+def condicoes_financeiras(s: pd.DataFrame, curva_di: dict, implicita: dict) -> dict:
+    """Índice semanal de condições financeiras do Brasil, média simples de 6 componentes padronizados (desvio em relação
+    à média da amostra ÷ desvio-padrão), com sinal tal que positivo = condições mais apertadas que a média.
+    Juros entram em nível; dólar, Ibovespa e petróleo entram pela variação em 12 meses (dólar subindo, bolsa caindo
+    e petróleo subindo apertam). Contribuição de cada componente = valor padronizado ÷ 6, de modo que doméstico + externo = índice."""
+    def tabela(t):
+        return pd.DataFrame(t.get("linhas", []), columns=t.get("colunas", [])) if t and t.get("colunas") else pd.DataFrame()
+    di, be = tabela(curva_di), tabela(implicita)
+    e = ler("externo_fred.csv")
+    mg = ler("mercados_globais.csv", usecols=["data", "^BVSP"]) if (M / "mercados_globais.csv").exists() else pd.DataFrame()
+    if di.empty or be.empty or e.empty or mg.empty:
+        return {"colunas": [], "linhas": []}
+    def diaria(idx, val):
+        x = pd.Series(np.asarray(pd.to_numeric(pd.Series(val), errors="coerce"), float), index=pd.to_datetime(idx)).dropna().sort_index()
+        return x[~x.index.duplicated(keep="last")]
+    fr = lambda c: diaria(e[e.codigo == c].data, e[e.codigo == c].valor)  # noqa: E731
+    ptax = serie(s, 1)
+    x = pd.DataFrame({"di1": diaria(di.data, di.di1), "real10": diaria(be.data, be.real10), "ptax": diaria(ptax.index, ptax.values),
+                      "ibov": diaria(mg.data, mg["^BVSP"]), "ust10": fr("DGS10"), "brent_n": fr("DCOILBRENTEU")})
+    w = x.resample("W-FRI").last().ffill(limit=2)
+    w["dolar"] = (w.ptax / w.ptax.shift(52) - 1) * 100
+    w["bolsa"] = -(w.ibov / w.ibov.shift(52) - 1) * 100
+    w["brent"] = (w.brent_n / w.brent_n.shift(52) - 1) * 100
+    chaves = [c for c, _, _ in CF_COMPONENTES]
+    w = w[chaves].dropna()
+    if len(w) < 104:
+        return {"colunas": [], "linhas": []}
+    z = (w - w.mean()) / w.std()
+    out = pd.DataFrame(index=w.index)
+    for c, _, _ in CF_COMPONENTES:
+        out[c] = z[c] / len(chaves)
+    out["domestico"] = out[[c for c, _, g in CF_COMPONENTES if g == "Doméstico"]].sum(axis=1)
+    out["externo"] = out[[c for c, _, g in CF_COMPONENTES if g == "Externo"]].sum(axis=1)
+    out["indice"] = out.domestico + out.externo
+    fim = x.dropna(how="all").index.max()
+    out.index = [min(d, fim) for d in out.index]  # a última semana leva a data do último dado, não a sexta-feira futura
+    out.index = pd.DatetimeIndex(out.index).strftime("%Y-%m-%d")
+    out = out.reset_index().rename(columns={"index": "data"})
+    cols = ["data", "indice", "domestico", "externo", *chaves]
+    r = tab(out, cols)
+    r["componentes"] = [[c, n, g] for c, n, g in CF_COMPONENTES]
+    r["amostra"] = [w.index[0].strftime("%Y-%m-%d"), w.index[-1].strftime("%Y-%m-%d")]
+    return r
+
+
 def curva_di_constante() -> dict:
     """Taxa do DI1 em prazos fixos (1, 2, 3, 5 e 10 anos), pelas taxas de ajuste, e a taxa a termo de 2 para 5 anos."""
     a = pd.read_csv(DADOS / "b3" / "ajustes.csv", usecols=["data", "contrato", "vencimento", "taxa_ajuste"], dtype={"data": str})
@@ -906,6 +962,7 @@ def montar() -> dict:
                       (10844, "IPCA serviços 12 meses (%)"), (11428, "IPCA livres 12 meses (%)"), (4449, "IPCA monitorados 12 meses (%)"),
                       (4447, "IPCA comercializáveis 12 meses (%)"), (4448, "IPCA não comercializáveis 12 meses (%)"),
                       (27863, "IPCA industriais 12 meses (%)"), (27864, "IPCA alimentação no domicílio 12 meses (%)"),
+                      (10841, "IPCA bens não duráveis 12 meses (%)"), (10842, "IPCA bens semiduráveis 12 meses (%)"), (10843, "IPCA bens duráveis 12 meses (%)"),
                       *[(n, None) for n in NUCLEOS], (24364, "IBC-Br var. 12 meses (%)")]:
         x = serie(s, cod)
         if x.empty:
@@ -963,6 +1020,7 @@ def montar() -> dict:
         "taylor": regra_taylor(s),
         "curva_di": (cdi_c := curva_di_constante()),
         "termometros": termometros(s, cdi_c),
+        "condicoes_br": condicoes_financeiras(s, cdi_c, be_serie),
         "fluxo_fundos": fluxo_fundos(),
         "surpresas": surpresas(s),
         "projecoes_anbima": (tab(ler("projecoes_anbima.csv"), ["indicador", "mes", "projecao", "data_coleta_anbima", "data_validade"])
