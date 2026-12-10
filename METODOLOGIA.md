@@ -258,3 +258,28 @@ Coleta em `scripts/politica.py` (chamada pela rotina diária em `macro.py`), mon
   - Discursos: pronunciamentos registrados no ano, em qualquer fase da sessão.
 - Os indicadores ficam separados, sem nota única: líderes e presidentes de comissão votam e discursam menos, e relatorias de peso contam o mesmo que as pequenas. Nos "maiores e menores" de presença só entram parlamentares com pelo menos 10 votações possíveis.
 - Ainda não entram atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto).
+
+## Condições financeiras no Brasil (página Brasil)
+
+Índice semanal próprio (`macro_painel.condicoes_financeiras`), última observação de cada semana (sexta-feira; a semana em curso leva a data do último dado). Seis componentes, cada um padronizado pela média e pelo desvio-padrão da amostra inteira (desde 2018, quando começa a série de juro real de 10 anos pelo DI e pela NTN-B), com sinal tal que positivo = condições mais apertadas:
+
+- Doméstico: DI de 1 ano (taxa de ajuste da B3, prazo constante), juro real de 10 anos (NTN-B × DI), variação do dólar (PTAX) em 12 meses e queda do Ibovespa em 12 meses.
+- Externo: Treasury de 10 anos (FRED) e variação do Brent em 12 meses (FRED).
+
+Índice = média simples dos seis. A contribuição de cada componente é o valor padronizado ÷ 6, de modo que doméstico + externo = índice. Os pesos iguais são uma escolha de simplicidade (não há regressão contra PIB ou crédito); o número é para comparar com a própria história, não com índices de bancos.
+
+## Abertura do IPCA por durabilidade (página Brasil)
+
+Bens não duráveis, semiduráveis e duráveis vêm das séries SGS 10841, 10842 e 10843 (variação mensal; 12 meses calculado no painel). As classificações "alimentos in natura, semielaborados e industrializados" e "serviços subjacentes" são agrupamentos de subitens feitos pelo Banco Central e não têm série pública no SGS, por isso não entram.
+
+## Juros de 10 anos no mundo (página Exterior)
+
+Juro dos títulos de 10 anos do governo de EUA, Alemanha, França, Itália, Espanha, Reino Unido e Japão: média do mês, OCDE (Main Economic Indicators) via FRED, códigos `IRLTLT01xxM156N`. A opção "diferença para a Alemanha" subtrai o juro alemão do mesmo mês. Na primeira coleta de um código novo, o histórico vem desde 1990; depois, só os últimos 60 dias.
+
+## Bancos centrais contra a regra de Taylor (página Exterior)
+
+Regra = juro neutro real + inflação em 12 meses + 0,5 × (inflação − meta) + 0,5 × hiato. Inflação: BIS; meta: `config/metas_inflacao.json`; juro básico: BIS (Zona do Euro = taxa de depósito). Hiato aproximado pelo indicador antecedente da OCDE (CLI − 100): o CLI é ajustado em amplitude para o ciclo do PIB, mas antecipa a virada em alguns meses, então o "hiato" aqui é um pouco à frente do hiato contemporâneo. Zona do Euro: média simples do CLI de Alemanha, França, Itália e Espanha (a OCDE não publica o CLI da área). O juro neutro real aparece como faixa (`taylor_mundo` em `config/referencias.json`, hoje de 0,5% a 2%; 2% é o da versão original de Taylor, 1993).
+
+## Primário que estabiliza a dívida, por país (página Exterior)
+
+p* = d × (r − g) ÷ (1 + g), com d = dívida bruta do governo geral no ano corrente, r = juro nominal implícito e g = crescimento nominal do PIB, ambos pela média dos 5 anos seguintes projetados pelo FMI (WEO e Fiscal Monitor, via DataMapper). Juro implícito do ano t = (primário − nominal)ₜ ÷ dívidaₜ₋₁ × (1 + gₜ). Crescimento nominal = (1 + PIB real) × (1 + inflação média ao consumidor) − 1, porque o DataMapper não publica o deflator do PIB. Folga = primário projetado (média dos mesmos 5 anos) − p*; positiva = dívida cai. Conceito de dívida do FMI: no Brasil inclui os títulos na carteira do Banco Central.

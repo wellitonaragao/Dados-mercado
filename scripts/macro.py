@@ -66,6 +66,9 @@ SGS = {  # código: (nome, periodicidade)
     4449: ("IPCA preços monitorados (% no mês)", "M"),
     4447: ("IPCA comercializáveis (% no mês)", "M"),
     4448: ("IPCA não comercializáveis (% no mês)", "M"),
+    10841: ("IPCA bens não duráveis (% no mês)", "M"),
+    10842: ("IPCA bens semiduráveis (% no mês)", "M"),
+    10843: ("IPCA bens duráveis (% no mês)", "M"),
     24369: ("Taxa de desocupação – PNAD Contínua (%)", "M"),
     20539: ("Saldo de crédito total (R$ milhões)", "M"),
     21082: ("Inadimplência do crédito total (%)", "M"),
@@ -126,6 +129,14 @@ FRED = {
     "DGS1": "Treasury 1 ano (% a.a.)",
     "DGS7": "Treasury 7 anos (% a.a.)",
     "DGS20": "Treasury 20 anos (% a.a.)",
+    # juros de 10 anos dos títulos públicos, média do mês (OCDE, via FRED): comparação entre países
+    "IRLTLT01USM156N": "Juro de 10 anos – EUA (% a.a., média do mês, OCDE)",
+    "IRLTLT01DEM156N": "Juro de 10 anos – Alemanha (% a.a., média do mês, OCDE)",
+    "IRLTLT01FRM156N": "Juro de 10 anos – França (% a.a., média do mês, OCDE)",
+    "IRLTLT01ITM156N": "Juro de 10 anos – Itália (% a.a., média do mês, OCDE)",
+    "IRLTLT01ESM156N": "Juro de 10 anos – Espanha (% a.a., média do mês, OCDE)",
+    "IRLTLT01GBM156N": "Juro de 10 anos – Reino Unido (% a.a., média do mês, OCDE)",
+    "IRLTLT01JPM156N": "Juro de 10 anos – Japão (% a.a., média do mês, OCDE)",
     "A191RL1Q225SBEA": "PIB real EUA – variação trimestral anualizada (%)",
     "DPCERY2Q224SBEA": "PIB EUA – contribuição do consumo das famílias (p.p.)",
     "A006RY2Q224SBEA": "PIB EUA – contribuição do investimento privado (p.p.)",
@@ -314,9 +325,12 @@ def focus_mensal(desde: date) -> None:
 # ---------------------------------------------------------------- cenário externo (FRED)
 def externo(desde: date) -> None:
     partes = []
+    c = PASTA / "externo_fred.csv"
+    ja = set(pd.read_csv(c, usecols=["codigo"]).codigo) if c.exists() else set()
     for cod, nome in FRED.items():
+        ini = desde if cod in ja else date(1990, 1, 1)  # série nova: baixa o histórico inteiro na primeira vez
         # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
-        txt = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}&cosd={desde.isoformat()}", cab={}).text
+        txt = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}&cosd={ini.isoformat()}", cab={}).text
         df = pd.read_csv(io.StringIO(txt))
         df.columns = ["data", "valor"]
         df["valor"] = pd.to_numeric(df.valor, errors="coerce")  # "." = sem cotação no dia

@@ -319,7 +319,7 @@ def main(n: int) -> None:
     macro = dados["macro"] or {}
     tira = lambda *ks: {k: v for k, v in macro.items() if k not in ks}
     so_brasil = ("selic_anos", "copom_prob", "selic_caminho", "focus_mensal", "implicita_quadro", "surpresas", "focus_reunioes",
-                 "taylor", "meta_atuarial", "leiloes_ntnb", "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "infl_anos", "infl_12m", "copom")
+                 "taylor", "meta_atuarial", "leiloes_ntnb", "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "condicoes_br", "infl_anos", "infl_12m", "copom")
     fis = fiscal_seguro(macro)
     i8020 = indice8020(macro)
     cal = calendario_seguro()
