@@ -204,3 +204,12 @@ Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e
 - **Trajetória da Selic que se desenha com a rolagem** (topo do Resumo): Selic meta mensal desde 2021 (SGS 432, último valor de cada mês), Selic do Focus no fim de cada um dos próximos três anos e taxa a termo da curva prefixada da ANBIMA (ETTJ) para 1, 2 e 3 anos à frente: (1 + taxa de n anos)ⁿ ÷ (1 + taxa de n−1 anos)ⁿ⁻¹ − 1. Montada em `scripts/mundo_painel.py` (`selic_trajetoria`). As quatro etapas (choque, alívio, novo ciclo, dois caminhos) são cortadas nos pontos de virada da própria série (o pico do primeiro ciclo e o fundo seguinte), e os textos são montados com os números.
 - **Números do dia**: oito indicadores do resumo (`cenario.numeros`), com a variação em 12 meses. Quando o painel sai da tela, uma faixa fina com os mesmos números fica presa no alto.
 - **Rolagem**: um laço só de `requestAnimationFrame` com Lenis (suavização da roda do mouse). Com "reduzir movimento" ativado no sistema, não há suavização e o desenho acompanha a rolagem sem animação extra.
+
+## Cotações ao vivo (Resumo e Juros)
+
+As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada minuto, direto das fontes públicas; o site continua estático e nada disso passa pelo GitHub.
+
+- **B3** (consulta pública de cotações, `cotacao.b3.com.br/mds/api/v1`, sem chave; pode ter até 15 minutos de atraso): Ibovespa, curva de DI1 (último negócio e taxa de ajuste do pregão anterior) e DAP (o vencimento mais perto de 2035 representa o juro real longo, já que a NTN-B é negociada fora da bolsa e não tem cotação pública ao vivo).
+- **Dólar**: à vista pela AwesomeAPI (sem chave, cache de 1 minuto); se ela não responder, o primeiro vencimento do dólar futuro da B3 (preço ÷ 1.000).
+- **Mundo agora**: quadro do TradingView (S&P 500 em CFD, Brent, DXY e ouro), com o atraso de cada bolsa de origem.
+- Selos nos cartões: "ao vivo", "15 min" (pode ter atraso) e "sem negócio" (mostra a taxa de ajuste de ontem).
