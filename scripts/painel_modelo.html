@@ -115,7 +115,8 @@ table.cal td,table.cal th{text-align:left}
 .bloco{background:#fff;border:1px solid #E3ECF6;border-radius:12px;padding:22px 24px;margin-bottom:20px;scroll-margin-top:64px;box-shadow:0 1px 2px rgba(0,52,91,.05),0 1px 1px rgba(0,52,91,.03)}
 .bloco>h2:first-child{letter-spacing:-.1px}
 .bloco>h2:first-child{font-size:19px}
-.grafico{position:relative;width:100%;min-height:300px;margin-top:10px}
+.grafico{position:relative;width:100%;margin-top:10px}
+.grafico:empty{min-height:300px}  /* reserva espaço só antes de desenhar; depois vale a altura do gráfico */
 .grafico svg{display:block;overflow:visible}
 .grafico .tick text{fill:var(--cinza-600);font-size:12px;font-family:var(--fonte)}
 .grafico .domain,.grafico .tick line{stroke:var(--cinza-300)}
@@ -415,7 +416,7 @@ const D = /*__DADOS__*/null;
 // ============================================================ utilidades
 // Paletas categóricas validadas (ordem fixa; separação para daltonismo ΔE ≥ 11 no claro e ≥ 9 no escuro).
 const COR_CLARO = ["#00345B", "#C98500", "#1C8FA8", "#006940", "#7C5CC4", "#D9694A", "#4A86C8", "#B0477F"];
-const COR_ESCURO = ["#5592DA", "#C38D17", "#2A9FC9", "#4E9A44", "#9480E6", "#D9714F", "#6C9FD8", "#C96B9C"];
+const COR_ESCURO = ["#5592DA", "#C38D17", "#2A9FC9", "#4E9A44", "#9480E6", "#D9714F", "#93B6FA", "#C96B9C"];  // 7ª cor mais clara: a antiga quase repetia a 1ª
 const ESCURO = () => document.documentElement.dataset.tema === "escuro";
 const COR = (ESCURO() ? COR_ESCURO : COR_CLARO).slice();
 // No modo noturno, cores fixas usadas nos gráficos são trocadas pelas equivalentes do tema escuro.
@@ -544,6 +545,17 @@ function selectEm(s, rotulo, opcoes, valor, aoMudar) {
 function vazio(g, msg) { g.replaceChildren(el("div", {class: "vazio", text: msg})); }
 
 // Gráfico de linhas genérico, com dica ao passar o mouse.
+// rótulos do eixo X que encostariam no anterior ficam ocultos (tela estreita, marcas semanais ou anuais)
+function semSobrepor(gx) {
+  let ult = -Infinity;
+  gx.selectAll(".tick").each(function () {
+    const tx = this.querySelector("text"); if (!tx) return;
+    const m = /translate\(([-\d.]+)/.exec(this.getAttribute("transform") || ""), x = m ? +m[1] : 0;
+    const w = (tx.textContent || "").length * 6.2, esq = x - w / 2;
+    if (esq < ult + 6) tx.setAttribute("display", "none"); else ult = x + w / 2;
+  });
+  return gx;
+}
 function linhas(g, cfg) {
   const series = cfg.series.filter((s) => s.pts.length);
   if (!series.length) return vazio(g, cfg.vazio || "Sem dados para esta data.");
@@ -565,7 +577,7 @@ function linhas(g, cfg) {
   const eixoX = d3.axisBottom(x).tickFormat(cfg.fx).tickSizeOuter(0);
   // marcas do eixo X só dentro do período desenhado (antes podiam sair à esquerda do gráfico)
   if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX);
+  semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX));
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
   if (cfg.zero && y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
   if (cfg.banda && cfg.banda.length) {
@@ -1460,7 +1472,7 @@ function barrasDesvio(s, itens, cfg) {
   const ext = d3.extent([0, ...itens.map((i) => i.v)]);
   const x = d3.scaleLinear(ext, [m.l, W - m.r]).nice(), y = d3.scaleBand(itens.map((i) => i.rot), [m.t, H - m.b]).padding(0.25);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 600 ? 4 : 8).tickFormat(cfg.fx).tickSizeOuter(0));
+  semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 600 ? 4 : 8).tickFormat(cfg.fx).tickSizeOuter(0)));
   svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#8FA1B2");
   const lin = svg.append("g").selectAll("g").data(itens).join("g");
   lin.append("text").attr("x", m.l - 8).attr("y", (i) => y(i.rot) + y.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").attr("fill", "#242F3A").attr("font-size", 12).text((i) => i.rot);
@@ -1480,7 +1492,7 @@ function barrasEmpilhadas(g, cfg) {
   const y = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => Math.min(soma(r, -1), r.total ?? 0))), Math.max(0, d3.max(rows, (r) => Math.max(soma(r, 1), r.total ?? 0)))], [H - m.b, m.t]).nice();
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
   const passo = Math.ceil(rows.length / (W < 600 ? 5 : 10));
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.x).filter((_, i) => (rows.length - 1 - i) % passo === 0)).tickFormat(cfg.fx).tickSizeOuter(0));
+  semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.x).filter((_, i) => (rows.length - 1 - i) % passo === 0)).tickFormat(cfg.fx).tickSizeOuter(0)));
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
   rows.forEach((r) => {
     let p = 0, n = 0;
@@ -1583,9 +1595,9 @@ function mundoMapas(d, JB) {
       "mostra qual banco central ainda tem trabalho a fazer e qual tem folga para cortar. O Brasil costuma ficar no topo do juro real: é o que atrai capital, mas também o custo de rolar a dívida pública.");
     const itens = paises.filter((p) => meta(p)).map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); if (!u) return null; const gap = u[1] - mt.centro;
       const piso = mt.piso ?? mt.centro - 0.5, teto = mt.teto ?? mt.centro + 0.5;
-      return {rot: NOME_PAIS[p], v: gap, txt: `${f1(u[1])}% (${mesAno(u[0])})`, cor: u[1] > teto ? "#B43938" : u[1] < piso ? "#A94A00" : "#137E4B",
-        titulo: `${NOME_PAIS[p]}: inflação de ${f1(u[1])}% contra meta de ${f1(mt.centro)}%${mt.teto != null ? ` (${f1(mt.piso)}% a ${f1(mt.teto)}%)` : ""}`}; }).filter(Boolean).sort((a, b) => b.v - a.v);
-    s.appendChild(el("h3", {class: "resumo-tit", text: "Inflação menos a meta (p.p.)"}));
+      return {rot: NOME_PAIS[p], v: gap, txt: `${L.format("+.1f")(gap)} (${f1(u[1])}%)`, cor: u[1] > teto ? "#B43938" : u[1] < piso ? "#A94A00" : "#137E4B",  // rótulo = valor da barra; entre parênteses, a inflação
+        titulo: `${NOME_PAIS[p]}: inflação de ${f1(u[1])}% em ${mesAno(u[0])} contra meta de ${f1(mt.centro)}%${mt.teto != null ? ` (${f1(mt.piso)}% a ${f1(mt.teto)}%)` : ""}`}; }).filter(Boolean).sort((a, b) => b.v - a.v);
+    s.appendChild(el("h3", {class: "resumo-tit", text: "Inflação menos a meta (p.p.; entre parênteses, a inflação em 12 meses)"}));
     barrasDesvio(s, itens, {fx: (v) => v === 0 ? "0" : L.format("+.1~f")(v), aria: "Inflação menos a meta, por país"});
     // juro real
     const jm = (p) => { const x = JB[p]; return x ? new Map(x.d.map((dd, i) => [dd.slice(0, 7) + "-01", x.v[i]])) : null; };
@@ -1619,10 +1631,18 @@ function mundoMapas(d, JB) {
     if (b0 != null) leitura(s, `Para ${ano}, o FMI estima dívida de ${f1(b0)}% do PIB no Brasil` + (b3 != null ? ` (${f1(b3)}% em ${ano + 3})` : "") + (em0 != null ? `, contra ${f1(em0)}% na média dos emergentes` : "") +
       (us0 != null ? `; nos EUA, ${f1(us0)}%` + (us3 != null ? `, indo a ${f1(us3)}% em ${ano + 3}` : "") : "") + ".");
     const fimProj = `${ano + 5}-12-31`;
-    blocoSeries(s, EM.dividaMundo || (EM.dividaMundo = {}), [
-      ["av", "Avançados", () => ["USA", "JPN", "ITA", "FRA", "GBR", "CAN", "ESP", "DEU", "AUS", "KOR", "ADVEC"].filter((p) => DV[p]).map((p, i) => ({nome: DV[p].n, ...(p === "ADVEC" ? {cor: CINZA, tracejada: true, largura: 2.5} : estilo(i)), rows: sr(p)}))],
-      ["em", "Emergentes", () => ["BRA", "CHN", "IND", "ZAF", "MEX", "COL", "IDN", "CHL", "PER", "TUR", "OEMDC"].filter((p) => DV[p]).map((p, i) => ({nome: DV[p].n, ...(p === "OEMDC" ? {cor: CINZA, tracejada: true, largura: 2.5} : estilo(i)), rows: sr(p)}))],
-    ], fimProj, {preset: "Tudo", mensal: true, fy: (x) => f1(x) + "%", fTip: (x) => f1(x) + "%", H: 320, aria: "Dívida pública por país"});
+    // escolha livre de países (o Japão, perto de 200% do PIB, achatava os demais quando entrava sempre)
+    const AV = ["USA", "JPN", "ITA", "FRA", "GBR", "CAN", "ESP", "DEU", "AUS", "KOR", "ADVEC"].filter((p) => DV[p]);
+    const EMG = ["BRA", "CHN", "IND", "ZAF", "MEX", "COL", "IDN", "CHL", "PER", "TUR", "OEMDC"].filter((p) => DV[p]);
+    const PADRAO = ["BRA", "USA", "FRA", "ITA", "GBR", "CHN"].filter((p) => DV[p]);
+    const ED = EM.dividaMundo || (EM.dividaMundo = {});
+    if (!ED.sel) ED.sel = new Set(PADRAO);
+    let gD = null;
+    seletorVertices(s, [...EMG, ...AV].map((p) => ({id: p, rotulo: DV[p].n})), ED, [
+      ["Padrão", () => new Set(PADRAO)], ["Avançados", () => new Set(AV)], ["Avançados sem o Japão", () => new Set(AV.filter((p) => p !== "JPN"))],
+      ["Emergentes", () => new Set(EMG)], ["Limpar", () => new Set()]], () => gD && gD.redesenhar());
+    gD = blocoSeries(s, ED, [["sel", "Selecionados", () => [...EMG, ...AV].filter((p) => ED.sel.has(p)).map((p, i) => ({nome: DV[p].n, ...estilo(i), rows: sr(p)}))]],
+      fimProj, {preset: "Tudo", mensal: true, fy: (x) => L.format(".0f")(x) + "%", fTip: (x) => f1(x) + "%", H: 320, aria: "Dívida pública por país"});
   }
 }
 
@@ -1913,7 +1933,7 @@ function visaoMacro(d, parte = null) {
   explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); fora dela, o Banco Central descumpre a meta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais \"teimosa\" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em \"Credibilidade\", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.",
     "as metas atuariais dos planos são IPCA + taxa. Inflação alta aumenta a meta a bater e o passivo dos planos BD; é também o que o Copom olha para decidir a Selic.");
   { const i12b = ult(ipca12), m = i12b ? META_INF.get(+i12b.data.slice(0, 4)) : null, fa = ult(serieSG("focus_ipca_a1").filter((o) => o.data <= d)), sv = ult(serieSG("10844_12m").filter((o) => o.data <= d));
-    if (i12b && m) leitura(s3, `IPCA de ${f2(i12b.v)}% em 12 meses até ${mesAno(i12b.data)}, ${i12b.v > m.c + m.b ? "acima do teto" : i12b.v < m.c - m.b ? "abaixo do piso" : i12b.v > m.c ? "dentro do intervalo, mas acima do centro" : "dentro do intervalo e abaixo do centro"} da meta (${f1(m.c)}%).${sv ? ` Serviços em ${f2(sv.v)}%.` : ""}${fa ? ` O Focus espera ${f2(fa.v)}% para o ano seguinte${fa.v > m.c + 0.5 ? ", acima da meta: expectativas ainda desancoradas" : fa.v <= m.c + 0.25 ? ", perto da meta: expectativas ancoradas" : ""}.` : ""}`); }
+    if (i12b && m) leitura(s3, `IPCA de ${f2(i12b.v)}% em 12 meses até ${mesAno(i12b.data)}, ${i12b.v > m.c + m.b ? `acima do teto da meta (${f1(m.c + m.b)}%; centro de ${f1(m.c)}%)` : i12b.v < m.c - m.b ? `abaixo do piso da meta (${f1(m.c - m.b)}%; centro de ${f1(m.c)}%)` : i12b.v > m.c ? `dentro do intervalo, mas acima do centro da meta (${f1(m.c)}%)` : `dentro do intervalo e abaixo do centro da meta (${f1(m.c)}%)`}.${sv ? ` Serviços em ${f2(sv.v)}%.` : ""}${fa ? ` O Focus espera ${f2(fa.v)}% para o ano seguinte${fa.v > m.c + 0.5 ? ", acima da meta: expectativas ainda desancoradas" : fa.v <= m.c + 0.25 ? ", perto da meta: expectativas ancoradas" : ""}.` : ""}`); }
   const metaCentro = () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return {data: o.data, v: m ? m.c : null}; });
   const MEDIDAS = [["ipca", "IPCA", () => serieSG("13522")], ["ipca15", "IPCA-15", () => serieSG("7478_12m")], ["inpc", "INPC", () => serieSG("188_12m")],
     ["igpm", "IGP-M", () => serieSG("189_12m")], ["nucleos", "Média dos núcleos", () => serieSG("nucleos_media_12m")], ["ex0", "Núcleo EX0", () => serieSG("11427_12m")],
@@ -1933,7 +1953,7 @@ function visaoMacro(d, parte = null) {
     ["Credibilidade", () => new Set(["ipca", "focus12", "focusA1", "focusA2"])], ["Limpar", () => new Set()]], () => g3 && g3.redesenhar());
   g3 = blocoSeries(s3, EI, [["sel", "Selecionadas", () => {
     const ids = MEDIDAS.filter(([id]) => EI.sel.has(id));
-    return [...ids.map(([, rot, f], i) => ({nome: rot, ...estilo(i), rows: f()})), {nome: "Meta (centro)", cor: CINZA, tracejada: true, largura: 1.5, referencia: true, rows: metaCentro()}];
+    return [...ids.map(([id, rot, f], i) => ({nome: rot, ...estilo(i), ...(id.startsWith("focus") ? {tracejada: true} : {}), rows: f()})),  /* expectativa = tracejada */ {nome: "Meta (centro)", cor: CINZA, tracejada: true, largura: 1.5, referencia: true, rows: metaCentro()}];
   }]], d, {preset: "5 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", H: 320, rotBanda: "Intervalo de tolerância da meta",
     banda: () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return m ? {data: o.data, lo: m.c - m.b, hi: m.c + m.b} : null; }).filter(Boolean),
     aria: "Inflação acumulada em 12 meses e meta"});
@@ -2349,7 +2369,7 @@ function visaoMacro(d, parte = null) {
         ...(cd && cd.d ? [{nome: "CDI", cor: CINZA, tracejada: true, acum: true, rows: cd.d.map((x, i) => ({data: x, v: cd.v[i]}))}] : [])]]],
         d, {preset: "No ano", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Índice 80/20"});
       if ((IX.anos || []).length) tabela(s8, ["Ano", "Índice 80/20", "CDI", "Diferença (p.p.)"], IX.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
-        .map(([a, ri, rc]) => [String(a) + (String(a) === IX.d[IX.d.length - 1].slice(0, 4) ? " (parcial)" : ""), fPct(ri) + "%", rc == null ? "–" : fPct(rc) + "%", rc == null ? "–" : L.format("+.1f")(ri - rc)]));
+        .map(([a, ri, rc]) => [String(a) + (String(a) === IX.d[IX.d.length - 1].slice(0, 4) ? ` (até ${fd(IX.d[IX.d.length - 1]).slice(0, 5)})` : ""), fPct(ri) + "%", rc == null ? "–" : fPct(rc) + "%", rc == null ? "–" : L.format("+.1f")(ri - rc)]));
       const VR = IX.variantes;
       if (VR && VR.d && VR.d.length) {
         const sv = el("div"); s8.appendChild(sv);
@@ -2371,7 +2391,7 @@ function visaoMacro(d, parte = null) {
             d, {preset: "5 anos", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Versões do índice exterior"});
           const ks = sufixos.flatMap((sf) => ["A", "B", "C"].map((k) => k + sf)), idx = {A: 1, B: 2, C: 3, A60: 4, B60: 5, C60: 6};
           tabela(caixa, ["Ano", ...ks.map((k) => (k.endsWith("60") ? "60/40 " : sufixos.length > 1 ? "80/20 " : "") + k[0]), "CDI"], VR.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
-            .map((r) => [String(r[0]), ...ks.map((k) => fPct(r[idx[k]]) + "%"), r[7] == null ? "–" : fPct(r[7]) + "%"]));
+            .map((r) => [String(r[0]) + (String(r[0]) === VR.d[VR.d.length - 1].slice(0, 4) ? ` (até ${fd(VR.d[VR.d.length - 1]).slice(0, 5)})` : ""), ...ks.map((k) => fPct(r[idx[k]]) + "%"), r[7] == null ? "–" : fPct(r[7]) + "%"]));
         };
         pintaV();
         sv.appendChild(el("p", {class: "nota", text: "Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Hedge pelo carrego teórico CDI − SOFR, como na versão atual; rebalanceamento mensal."}));
@@ -3433,20 +3453,21 @@ function visaoPolitica() {
 
   // 2. votações recentes
   if (vot.length || (POL.votacoes_mes || []).length) {
-    const s = secao("Votações nominais no Plenário", "Todas as votações nominais do ano por mês e, abaixo, as dos últimos 45 dias, com o resultado. Fontes: Dados Abertos da Câmara (arquivos anuais de votações) e do Senado.");
+    const s = secao("Votações nominais no Plenário", "Votações nominais do ano por mês e, abaixo, as dos últimos 45 dias, com o resultado. O filtro vale para o gráfico e para a tabela. Fontes: Dados Abertos da Câmara (arquivos anuais de votações) e do Senado.");
     explica(s, "votação nominal é a que registra o voto de cada parlamentar; votações simbólicas não entram. Uma mesma proposta pode ter várias votações (texto principal, destaques, turnos de PEC).",
       "o ritmo de votações e o resultado das que tocam fiscal e tributos são o termômetro de quanto o governo consegue aprovar.");
     const meses = POL.votacoes_mes || [];
-    if (meses.length) {
-      const comps = [{nome: "Câmara", cor: COR[0]}, {nome: "Senado", cor: COR[1]}];
-      const g = el("div", {class: "grafico", style: "min-height:0"}); s.appendChild(g);
-      barrasEmpilhadas(g, {rows: meses.map((m) => ({x: m[0] + "-01", vals: [m[1], m[2]], total: null})), comps, H: 220, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v), fTip: (v) => L.format(",.0f")(v) + " votações", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Votações nominais por mês"});
-      legenda(s, comps.map((c) => [c.nome, c]));
-    }
-    const tb = el("div");
+    const comps = [{nome: "Câmara", cor: COR[0]}, {nome: "Senado", cor: COR[1]}];
+    const g = el("div", {class: "grafico", style: "min-height:0"}), tb = el("div");
     s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["mercado", "Só temas de mercado"], ["todas", "Todas"]], EP.vtema, (v) => { EP.vtema = v; pinta(); })));
+    s.appendChild(g);
+    if (meses.length) legenda(s, comps.map((c) => [c.nome, c]));
     s.appendChild(tb);
     const pinta = () => {
+      g.replaceChildren();
+      const soMerc = EP.vtema !== "todas" && meses.length && meses[0].length >= 6;  // dados antigos sem a contagem por Casa: mostra todas
+      if (meses.length) barrasEmpilhadas(g, {rows: meses.map((m) => ({x: m[0] + "-01", vals: soMerc ? [m[4], m[5]] : [m[1], m[2]], total: null})), comps, H: 220, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v),
+        fTip: (v) => L.format(",.0f")(v) + (soMerc ? " votações de temas de mercado" : " votações"), fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: soMerc ? "Votações nominais de temas de mercado por mês" : "Votações nominais por mês"});
       tb.replaceChildren();
       const vs = vot.filter((v) => EP.vtema === "todas" || v[8]);
       if (!vs.length) return tb.appendChild(el("div", {class: "vazio", text: "Nenhuma votação nominal de temas de mercado nos últimos 45 dias."}));
@@ -3616,9 +3637,14 @@ function visaoBolsa(d) {
     const meses = Array.from(new Set(dF.map((x) => x.slice(0, 7))));
     const rows = meses.map((m) => ({x: m + "-01", vals: tipos.map(([k]) => d3.sum(FL.d.map((x, i) => x.startsWith(m) && x <= d ? FL[k][i] : 0)) / 1000), total: null}));
     const comps = tipos.map(([k, nome], j) => ({nome, cor: k === "outros" ? "#AEBDCB" : COR[j]}));
+    // mês incompleto: o primeiro, se a série começa depois do dia 5; o último, se a data vai até antes do dia 25
+    const dM = dF.filter((x) => x <= d), parciais = new Map();
+    if (dM.length && +dM[0].slice(8, 10) > 5) parciais.set(dM[0].slice(0, 7), `${mesAno(dM[0])} começa em ${fd(dM[0]).slice(0, 5)}`);
+    if (dM.length && +dM[dM.length - 1].slice(8, 10) < 25) parciais.set(dM[dM.length - 1].slice(0, 7), `${mesAno(dM[dM.length - 1])} vai até ${fd(dM[dM.length - 1]).slice(0, 5)}`);
     const g = el("div", {class: "grafico"}); s.appendChild(g);
-    barrasEmpilhadas(g, {rows, comps, H: 300, fx: (m) => mesAno(m), fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Saldo mensal por tipo de investidor"});
+    barrasEmpilhadas(g, {rows, comps, H: 300, fx: (m) => mesAno(m) + (parciais.has(m.slice(0, 7)) ? "*" : ""), fy: (v) => L.format(",.0f")(v), fTip: (v) => fBi1(v) + " bi", fTit: (m) => mesAno(m), nomeTotal: "Mês", aria: "Saldo mensal por tipo de investidor"});
     legenda(s, comps.map((c) => [c.nome, c]));
+    if (parciais.size) s.appendChild(el("p", {class: "nota", text: `* Mês incompleto: ${[...parciais.values()].join("; ")}.`}));
   }
   // 3. Ibovespa e fluxo estrangeiro (dois gráficos com o mesmo período; sem eixo duplo)
   if (dF.length && ibS.length) {

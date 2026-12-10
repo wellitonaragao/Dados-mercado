@@ -43,7 +43,9 @@ def montar() -> dict:
     if len(vot):
         vot = vot.sort_values(["data", "casa"])
         out["votacoes_ano"] = {c: int((vot.casa == c).sum()) for c in ("Câmara", "Senado")}
-        out["votacoes_mes"] = [[m, int(((g.casa == "Câmara")).sum()), int((g.casa == "Senado").sum()), int((g.tema != "").sum())]
+        # [mês, Câmara, Senado, com tema de mercado, Câmara com tema, Senado com tema]
+        out["votacoes_mes"] = [[m, int((g.casa == "Câmara").sum()), int((g.casa == "Senado").sum()), int((g.tema != "").sum()),
+                                int(((g.casa == "Câmara") & (g.tema != "")).sum()), int(((g.casa == "Senado") & (g.tema != "")).sum())]
                                for m, g in vot.groupby(vot.data.str[:7])]
         rec = vot[vot.data >= (hoje - timedelta(days=DIAS_VOTACOES)).isoformat()]
         out["votacoes"] = [[r.casa, r.data, r["item"], r.descricao[:260], r.ementa[:260], r.aprovada, _num(r.sim), _num(r.nao), r.tema, r.link]
