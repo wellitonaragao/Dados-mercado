@@ -47,6 +47,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 |---|---|---|
 | `index.html` | Cenário (página principal) | Resumo escrito do cenário em quatro blocos (Brasil, EUA, China e resto do mundo: juros, inflação, política monetária, fiscal e dólar), números-chave, riscos e lista de publicações dos últimos 30 dias (recolhida). O bloco de implicações para os planos fica desligado (liga com `"mostrar_implicacoes": true` em `config/cenario.json`) |
 | `posicionamento.html` | Posicionamento | Teses do comitê com indicadores e limites (verde, amarelo, vermelho); teses em `config/posicionamento.json` |
+| `politica.html` | Política (terceira aba) | Resumos do que está em evidência no Senado, na Câmara, no Congresso, na Presidência e no Judiciário, opinião sobre as propostas em tramitação (impacto em contas públicas, juros, câmbio, inflação, bolsa, crédito e atividade) e, em abas, pauta, votações, andamento, atuação dos parlamentares e notícias; texto em `config/analise_politica.json` |
 | `juros.html` | Juros e títulos | DI1, juro real (NTN-B e DAP), curva de juros ANBIMA (ETTJ), curvas de crédito, índices ANBIMA (IMA e IDA) |
 | `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor, meta atuarial × benchmarks |
 | `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM); termômetro de recessão do Brasil |
@@ -60,6 +61,7 @@ Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os d
 - `dados/cenario/leituras.csv`: publicações da FGV IBRE (Blog do IBRE), Copom, Fed, Fed de Nova York (Liberty Street), BCE e BIS, coletadas todo dia (`scripts/leituras.py`).
 - `config/cenario.json`: resumo atualizado em dias úteis por uma tarefa agendada, com link da fonte em cada ponto. Ao ser enviado ao GitHub, dispara `pagina.yml`, que refaz a página na hora.
 - `config/posicionamento.json`: teses, indicadores e limites; editar direto no GitHub (também dispara `pagina.yml`). Chaves automáticas e regras de cor em [METODOLOGIA.md](METODOLOGIA.md).
+- `config/analise_politica.json`: resumos por esfera, opinião sobre as propostas, cenários e agenda da página Política; editar direto no GitHub e mudar `atualizado_em` (também dispara `pagina.yml`).
 
 ## Arquivos
 

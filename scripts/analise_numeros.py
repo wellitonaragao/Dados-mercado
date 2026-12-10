@@ -40,6 +40,13 @@ def calcular(juros_prob: dict | None = None) -> dict:
         put(k, v, casas, d, rot)
     d, v = sgs(24369)
     put("desemprego", v, 1, d, "Desemprego – PNAD Contínua (%)")
+    x = s[s.codigo == 13762].dropna(subset=["valor"]).sort_values("data")
+    if len(x):  # dívida bruta e quanto subiu desde dezembro do ano anterior ao último dado
+        u = x.iloc[-1]
+        dez = x[x.data == f"{int(str(u.data)[:4]) - 1}-12-01"]
+        put("dbgg", u.valor, 1, u.data, "Dívida bruta do governo geral (% do PIB)")
+        if len(dez):
+            put("dbgg_var", u.valor - dez.valor.iloc[0], 1, u.data, "Dívida bruta: variação no ano (pontos do PIB)")
     def acum12(cod):
         x = s[s.codigo == cod].dropna(subset=["valor"]).sort_values("data").tail(12)
         return (x.data.iloc[-1], ((1 + x.valor / 100).prod() - 1) * 100) if len(x) == 12 else (None, None)
@@ -199,6 +206,17 @@ def montar(juros_prob: dict | None = None) -> dict:
     out = preencher({k: v for k, v in cfg.items() if not k.startswith("_")}, nums)
     out["numeros"] = [[nums[k][3], _fmt(nums[k][0], nums[k][1]), nums[k][2]] for k in TABELA if k in nums and nums[k][3]]
     return out
+
+
+def montar_politica(juros_prob: dict | None = None) -> dict:
+    """Texto da aba Política (config/analise_politica.json) com os números do dia."""
+    arq = RAIZ / "config" / "analise_politica.json"
+    if not arq.exists():
+        return {}
+    cfg = json.loads(arq.read_text(encoding="utf-8"))
+    if not cfg.get("mostrar"):
+        return {}
+    return preencher({k: v for k, v in cfg.items() if not k.startswith("_")}, calcular(juros_prob))
 
 
 if __name__ == "__main__":
