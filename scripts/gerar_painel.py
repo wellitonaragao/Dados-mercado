@@ -285,6 +285,19 @@ def analise_segura(jp: dict) -> dict:
         return {}
 
 
+def analise_politica_segura(jp: dict) -> dict:
+    """Resumos por esfera e opinião sobre os projetos (config/analise_politica.json) com os números do dia."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import analise_numeros
+        return analise_numeros.montar_politica(jp)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"análise da política: {e}")
+        return {}
+
+
 def fiscal_seguro(macro: dict) -> dict:
     """A página Fiscal também não derruba as outras."""
     try:
@@ -341,7 +354,7 @@ def main(n: int) -> None:
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
-        "politica": {"macro": {}, "politica": politica_seguro()},                    # Congresso
+        "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     SAIDA.parent.mkdir(exist_ok=True)

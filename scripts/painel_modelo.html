@@ -177,6 +177,11 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
 .ideia-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.ideia-cab h3{font-size:16px;margin:0;color:#00345B}
 .ideia-tags{display:flex;gap:8px;align-items:center}.ideia .conv{font-size:12px;color:var(--cinza-600)}
 .ideia p{margin:8px 0 0;line-height:1.55}.ideia .muda{color:#465768}
+.manchete-an{color:var(--azul-900)}.ideia .proj-item{font-weight:400;font-size:14px;color:var(--cinza-600)}.ideia .ult-passo,.ideia .pouco,.fontes-esfera{font-size:13.5px;color:var(--cinza-600)}
+.impactos{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:max-content max-content 1fr;gap:5px 12px;align-items:baseline;font-size:14px;line-height:1.45}
+.impactos li{display:contents}.impactos .area{font-weight:600}.impactos .mut{color:var(--cinza-600)}.sem-efeito{font-size:12px;color:var(--cinza-600)}
+@media (max-width:560px){.impactos{display:block}.impactos li{display:block;margin:0 0 6px}.impactos li>span{margin-right:6px}table.matriz-impacto td:has(> .sem-efeito){display:none}}
+table.matriz-impacto td,table.matriz-impacto th{white-space:nowrap}table.matriz-impacto td:first-child{white-space:normal;min-width:180px}
 .mudancas-an{margin:0 0 12px;font-size:14px}.mudancas-an ul{margin:4px 0 0;padding-left:18px;line-height:1.55}
 .fontes-lista{margin:0;padding-left:18px;line-height:1.7}
 table.texto{width:100%}table.texto th,table.texto td{text-align:left;white-space:normal;vertical-align:top;line-height:1.45}
@@ -372,6 +377,7 @@ html[data-tema=escuro] nav.abas a{color:#BED9F6}html[data-tema=escuro] nav.abas 
           <optgroup label="Resumo">
           <option value="cenario">Cenário – Brasil, EUA, China e mundo</option>
           <option value="posicionamento">Posicionamento – análise e ideias</option>
+          <option value="politica">Política – o que está em jogo</option>
           </optgroup>
           <optgroup label="Juros e títulos">
           <option value="di1">Juros futuros – DI1</option>
@@ -386,7 +392,6 @@ html[data-tema=escuro] nav.abas a{color:#BED9F6}html[data-tema=escuro] nav.abas 
           <option value="fiscal">Fiscal – o Brasil está no bom caminho?</option>
           <option value="exterior">Exterior – mercados e economia global</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
-          <option value="politica">Política – Congresso e mercado</option>
           </optgroup>
         </select>
       </label>
@@ -3495,6 +3500,7 @@ function visaoPosicionamento() {
 
 // ============================================================ Política: Congresso com foco no que mexe com mercado
 const POL = D.politica || {};
+const AP = POL.analise || {};  // resumos por esfera e opinião sobre os projetos (config/analise_politica.json)
 const TEMAS_POL = ["Fiscal e orçamento", "Tributos", "Previdência", "Crédito e sistema financeiro"];
 const CLASSE_TEMA = {"Fiscal e orçamento": "azul", "Tributos": "amarelo", "Previdência": "verde", "Crédito e sistema financeiro": "violeta"};
 const pillTema = (t) => t ? el("span", {class: "pill " + (CLASSE_TEMA[t] || "neutro"), text: t}) : el("span", {class: "pill neutro apagado", text: "outros temas"});
@@ -3502,11 +3508,12 @@ const linkProp = (txt, href) => href ? el("a", {href, target: "_blank", rel: "no
 const curto = (s, n = 180) => !s ? "" : s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s;
 const DIA_SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const fDiaSem = (s) => `${DIA_SEM[pData(s).getUTCDay()]} ${fd(s).slice(0, 5)}`;
-function visaoPolitica() {
+function visaoPolitica(partes) {
+  const tem = (k) => !partes || partes.has(k);  // sem lista: desenha tudo (página sem o texto de análise)
   const EP = ESTADO.politica || (ESTADO.politica = {quando: "prox", casa: "todas", tema: "todos", vtema: "mercado", atu: "camara", ord: "presenca", asc: false, busca: ""});
   const pauta = (POL.pauta || {}).itens || [], vot = POL.votacoes || [], props = POL.propostas || [];
   const va = POL.votacoes_ano || {};
-  cartoes([
+  if (tem("cartoes")) cartoes([
     {rot: `Votações nominais na Câmara em ${POL.ano || ""}`, val: L.format(",")(va["Câmara"] || 0), var: "Plenário · Dados Abertos da Câmara", serie: (POL.votacoes_mes || []).map((m) => m[1])},
     {rot: `Votações nominais no Senado em ${POL.ano || ""}`, val: L.format(",")(va["Senado"] || 0), var: "Plenário · Dados Abertos do Senado", serie: (POL.votacoes_mes || []).map((m) => m[2])},
     {rot: "Itens de mercado na pauta", val: String(pauta.length), var: (POL.pauta || {}).inicio ? `${fd(POL.pauta.inicio)} a ${fd(POL.pauta.fim)}` : ""},
@@ -3514,7 +3521,7 @@ function visaoPolitica() {
   ]);
 
   // 1. pauta
-  { const s = secao("Pauta do Congresso – o que mexe com mercado", `Itens nos plenários e nas comissões da Câmara, do Senado e do Congresso, desta semana e da próxima (${(POL.pauta || {}).inicio ? fd(POL.pauta.inicio) + " a " + fd(POL.pauta.fim) : "sem dados"}), filtrados pelos temas fiscal e orçamento, tributos, previdência e crédito. Fontes: Dados Abertos da Câmara e do Senado.`);
+  if (tem("pauta")) { const s = secao("Pauta do Congresso – o que mexe com mercado", `Itens nos plenários e nas comissões da Câmara, do Senado e do Congresso, desta semana e da próxima (${(POL.pauta || {}).inicio ? fd(POL.pauta.inicio) + " a " + fd(POL.pauta.fim) : "sem dados"}), filtrados pelos temas fiscal e orçamento, tributos, previdência e crédito. Fontes: Dados Abertos da Câmara e do Senado.`);
     explica(s, "cada linha é uma proposta na pauta de uma sessão ou reunião. \"Situação\" é a da sessão (agendada, realizada, cancelada). O tema vem de palavras-chave na ementa, por isso pode haver falso positivo; o link abre a ficha oficial.",
       "a pauta mostra o que pode ser votado nos próximos dias. Projetos de orçamento, tributos e crédito mexem com juros, câmbio e com o risco fiscal precificado na curva.");
     const tb = el("div");
@@ -3534,7 +3541,7 @@ function visaoPolitica() {
   }
 
   // 2. votações recentes
-  if (vot.length || (POL.votacoes_mes || []).length) {
+  if (tem("votacoes") && (vot.length || (POL.votacoes_mes || []).length)) {
     const s = secao("Votações nominais no Plenário", "Votações nominais do ano por mês e, abaixo, as dos últimos 45 dias, com o resultado. O filtro vale para o gráfico e para a tabela. Fontes: Dados Abertos da Câmara (arquivos anuais de votações) e do Senado.");
     explica(s, "votação nominal é a que registra o voto de cada parlamentar; votações simbólicas não entram. Uma mesma proposta pode ter várias votações (texto principal, destaques, turnos de PEC).",
       "o ritmo de votações e o resultado das que tocam fiscal e tributos são o termômetro de quanto o governo consegue aprovar.");
@@ -3561,7 +3568,7 @@ function visaoPolitica() {
   }
 
   // 3. andamento
-  if (props.length) {
+  if (tem("andamento") && props.length) {
     const s = secao("Andamento das propostas que importam", "Propostas de fiscal, tributos, previdência e crédito votadas no Plenário ou pautadas no Plenário e nas comissões de economia e orçamento nos últimos 90 dias. Cada uma mostra a situação atual e os últimos passos da tramitação. Fontes: Dados Abertos da Câmara e do Senado.");
     explica(s, "clique numa proposta para ver os últimos passos, do mais antigo ao mais recente. A situação é a registrada pela Casa onde a proposta está agora.",
       "o passo seguinte (relator designado, parecer, urgência, votação em plenário, envio à outra Casa, sanção) diz quão perto a proposta está de virar lei.");
@@ -3578,7 +3585,7 @@ function visaoPolitica() {
   }
 
   // 4. atuação parlamentar
-  if (POL.camara || POL.senado) {
+  if (tem("atuacao") && (POL.camara || POL.senado)) {
     const s = secao("Atuação dos parlamentares em exercício", `Quatro indicadores lado a lado, pelas mesmas regras para todos, de 1º/jan/${POL.ano} até ${fd((POL.atualizado || D.gerado).slice(0, 10))}. Fontes: Dados Abertos da Câmara e do Senado.`);
     explica(s, "Presença = votações nominais do Plenário com voto registrado (Sim, Não, Abstenção, Obstrução ou presidindo), sobre as realizadas enquanto o parlamentar estava em exercício. Propostas = PL, PLP, PEC e PDL do ano em que é o primeiro autor. Relatorias = propostas em tramitação de que é o relator atual. Discursos = pronunciamentos registrados no ano. No Senado, licenças e missões oficiais aparecem como ausência justificada.",
       "nenhum número sozinho mede trabalho: líderes e presidentes de comissão votam e discursam menos, e relatorias de peso contam o mesmo que as pequenas. Por isso os indicadores ficam separados, sem nota única.");
@@ -3625,7 +3632,7 @@ function visaoPolitica() {
   }
 
   // 5. notícias
-  if ((POL.noticias || []).length) {
+  if (tem("noticias") && (POL.noticias || []).length) {
     const s = secao("Notícias de política – agências oficiais", "Manchetes das últimas três semanas da Agência Câmara, da Agência Senado e da Agência Brasil, com link para o texto. O tema é marcado quando a manchete toca fiscal, tributos, previdência ou crédito.");
     const lista = el("ul", {class: "lista-leituras"}); s.appendChild(lista);
     const ests = EP.ntema || (EP.ntema = "mercado");
@@ -3638,7 +3645,7 @@ function visaoPolitica() {
   }
 
   // 6. leituras e fontes
-  { const s = secao("Para acompanhar", "Jornalismo especializado em Congresso e governo (links para os sites, sem reprodução de conteúdo) e as fontes oficiais usadas nesta aba.");
+  if (tem("fontes")) { const s = secao("Para acompanhar", "Jornalismo especializado em Congresso e governo (links para os sites, sem reprodução de conteúdo) e as fontes oficiais usadas nesta aba.");
     tabelaTexto(s, ["Fonte", "O que tem"], [
       [el("a", {href: "https://www.jota.info/", target: "_blank", rel: "noopener", text: "JOTA"}), "bastidores do Congresso, do STF e das agências reguladoras; tributário"],
       [el("a", {href: "https://www.poder360.com.br/", target: "_blank", rel: "noopener", text: "Poder360"}), "cobertura diária de Congresso, Planalto e pesquisas eleitorais"],
@@ -3650,7 +3657,7 @@ function visaoPolitica() {
       [el("a", {href: "https://dadosabertos.camara.leg.br/", target: "_blank", rel: "noopener", text: "Dados Abertos da Câmara"}), "proposições, votações, presença, discursos e pauta (fonte dos números desta aba)"],
       [el("a", {href: "https://legis.senado.leg.br/dadosabertos/", target: "_blank", rel: "noopener", text: "Dados Abertos do Senado"}), "matérias, votações, agenda, relatorias e discursos (fonte dos números desta aba)"],
     ]);
-    s.appendChild(el("p", {class: "nota", text: "Ainda não entram: atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto). Ficam para uma próxima etapa."}));
+    s.appendChild(el("p", {class: "nota", text: AP.sintese ? "Presidência, ministérios e Judiciário entram nos resumos da aba Em evidência, revistos à mão; ainda não há coleta automática do Diário Oficial." : "Ainda não entram: atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto). Ficam para uma próxima etapa."}));
   }
 }
 // Os 5 primeiros da lista; se mais de 5 empatam no extremo, diz quantos em vez de escolher nomes ao acaso.
@@ -3662,6 +3669,93 @@ function extremos(ord, k, f, li) {
   return lst;
 }
 const _sem = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// Página Política no formato do Posicionamento: texto curto por esfera, opinião sobre as propostas e, em abas, os dados do Congresso.
+const IMPACTO = {"+": ["verde", "Ajuda"], "-": ["vermelho", "Pesa"], "±": ["amarelo", "Misto"], "0": ["neutro", "Pouco efeito"]};
+const pillImpacto = (v) => { const [cor, rot] = IMPACTO[(v || [])[0]] || IMPACTO["0"]; return cor === "neutro" ? el("span", {class: "sem-efeito", text: "pouco efeito"}) : el("span", {class: "pill " + cor, text: rot}); };
+function cartaoProjeto(p, areas) {
+  const sit = p.id ? (POL.propostas || []).find((x) => String(x.id) === String(p.id)) : null;
+  const ult = sit ? [...(sit.passos || [])].reverse()[0] : null;
+  const imp = (a) => (p.impacto || {})[a] || ["0", ""];
+  const comEfeito = areas.filter((a) => imp(a)[0] !== "0"), semEfeito = areas.filter((a) => imp(a)[0] === "0");
+  return el("article", {class: "ideia projeto"},
+    el("div", {class: "ideia-cab"}, el("h3", {}, p.titulo, el("span", {class: "proj-item"}, " · ", p.link ? linkExt(p.link, p.item) : p.item)),
+      el("span", {class: "ideia-tags"}, el("span", {class: "pill azul", text: "Chance de aprovar: " + (p.chance || "–").toLowerCase()}))),
+    el("p", {}, el("b", {text: "Onde está: "}), p.onde_esta, ...(p.prazo ? [el("br"), el("b", {text: "Próximo passo: "}), p.prazo] : [])),
+    ult ? el("p", {class: "ult-passo"}, el("b", {text: `Último registro na ${sit.casa} (${fd(ult.data)}): `}), curto(ult.passo || ult.situacao, 200)) : null,
+    el("p", {}, el("b", {text: "O que muda: "}), p.o_que_muda),
+    el("ul", {class: "impactos", "aria-label": "Efeito por área"}, comEfeito.map((a) => el("li", {}, el("span", {class: "area", text: a}), el("span", {}, pillImpacto(imp(a))), el("span", {class: "mut", text: imp(a)[1] || ""})))),
+    semEfeito.length ? el("p", {class: "pouco", text: "Pouco efeito: " + semEfeito.join(", ") + "."}) : null,
+    el("p", {}, el("b", {text: "Opinião: "}), p.opiniao),
+    p.muda ? el("p", {class: "muda"}, el("b", {text: "O que mudaria a leitura: "}), p.muda) : null);
+}
+function visaoPoliticaAnalise() {
+  if (!AP.sintese) return visaoPolitica();
+  const est = ESTADO.politicaAn || (ESTADO.politicaAn = {aba: "evidencia"});
+  const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
+  topo.appendChild(el("div", {class: "meta-analise"},
+    el("span", {class: "pill azul cheio", text: "Em evidência"}), el("b", {class: "manchete-an", text: AP.manchete || ""}),
+    el("span", {text: `Texto de ${fd(AP.atualizado_em)}${POL.atualizado ? " · dados do Congresso de " + fd(POL.atualizado.slice(0, 10)) : ""}`})));
+  topo.appendChild(el("p", {class: "sintese", text: AP.sintese}));
+  if (AP.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AP.aviso));
+  const ABAS_P = [["evidencia", "Em evidência"], ["opiniao", "Opinião sobre os projetos"], ["pauta", "Pauta e votações"], ["atuacao", "Atuação dos parlamentares"], ["noticias", "Notícias e fontes"]];
+  const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da página"});
+  const corpo = el("div");
+  conteudo.append(barra, corpo);
+  const botoes = ABAS_P.map(([k, t]) => { const b = el("button", {role: "tab", text: t}); b.onclick = () => { est.aba = k; mostrar(); }; barra.appendChild(b); return [k, b]; });
+  const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
+  // os blocos de dados (pauta, votações, atuação, notícias) são os mesmos da página antiga: desenhados no fim do conteúdo e trazidos para a aba
+  const dados = (partes) => { const n = conteudo.children.length; visaoPolitica(new Set(partes)); [...conteudo.children].slice(n).forEach((x) => corpo.appendChild(x)); };
+  function abaEvidencia() {
+    const s = bloco("O que está em evidência", "O que mais pesa para a economia no Senado, na Câmara, no Congresso, na Presidência e no Judiciário, em poucas linhas. Os links levam às fontes.");
+    (AP.evidencia || []).forEach((x) => { const [cor, rot] = SINAL[x.sinal] || SINAL.neutro;
+      s.appendChild(el("article", {class: "ideia"},
+        el("div", {class: "ideia-cab"}, el("h3", {text: x.titulo}), el("span", {class: "ideia-tags"}, el("span", {class: "pill neutro", text: x.esfera}), el("span", {class: `pill ${cor}`, text: "Para o mercado: " + rot.toLowerCase()}))),
+        el("p", {text: x.texto}), el("p", {}, el("b", {text: "Por que importa: "}), x.por_que),
+        (x.links || []).length ? el("p", {class: "fontes-esfera"}, ...x.links.flatMap(([n, h], i) => [i ? " · " : "", linkExt(h, n)])) : null)); });
+    if ((AP.agenda || []).length) {
+      const a = bloco("Próximas datas", "O que pode mudar o quadro até a posse do novo Congresso. A pauta completa, atualizada todo dia, está na aba Pauta e votações.");
+      tabelaTexto(a, ["Data", "Evento", "Por que importa"], AP.agenda.map((x) => [x.data ? fd(x.data) : "Sem data", x.evento, x.por_que]));
+    }
+  }
+  function abaOpiniao() {
+    const O = AP.opiniao, areas = AP.areas || [], P = AP.projetos || [];
+    if (O) { const so = bloco(O.titulo, O.resumo);
+      (O.pontos || []).forEach((x) => so.appendChild(el("div", {class: "diag"}, el("h3", {text: x.titulo}), el("p", {text: x.texto})))); }
+    if (P.length) {
+      const m = bloco("Impacto de cada proposta", "Efeito esperado se a proposta for aprovada como está hoje, em cada área da economia.");
+      explica(m, "Ajuda = melhora a área: contas públicas mais equilibradas, juros e inflação mais baixos, real mais forte, bolsa e crédito mais fortes, mais atividade e emprego. Pesa = o contrário. Misto = efeitos nos dois sentidos. Pouco efeito = não muda o quadro.",
+        "a mesma proposta pode ajudar as contas públicas e pesar sobre o crédito ou a atividade. A tabela mostra onde cada uma bate; o detalhe e a opinião estão logo abaixo.");
+      tabelaTexto(m, ["Proposta", ...areas], P.map((p) => [el("b", {text: p.titulo}), ...areas.map((a) => pillImpacto((p.impacto || {})[a]))]));
+      m.querySelector("table").classList.add("matriz-impacto");
+      const c = bloco("Proposta por proposta", "Onde está, a chance de aprovar, o que muda em palavras simples, o efeito em cada área e a opinião. O último registro vem dos Dados Abertos da Câmara e do Senado, atualizados todo dia.");
+      P.forEach((p) => c.appendChild(cartaoProjeto(p, areas)));
+    }
+    if ((AP.cenarios || []).length) {
+      const s = bloco("Três caminhos até fevereiro", "Probabilidades subjetivas, para discussão. Em cada caminho, o que tende a acontecer com os preços.");
+      const grade = el("div", {class: "cenarios-grade"}); s.appendChild(grade);
+      AP.cenarios.forEach((c) => grade.appendChild(el("div", {class: "cenario-card"},
+        el("div", {class: "cab"}, el("span", {class: `pill ${c.cor} cheio`, text: c.nome}), el("b", {class: "prob", text: c.prob + "%"})),
+        el("div", {class: "barra-prob"}, (() => { const i = el("i"); i.style.width = c.prob + "%"; i.className = c.cor; return i; })()),
+        el("h3", {text: c.titulo}), el("p", {text: c.texto}), el("p", {class: "ganha"}, el("b", {text: "Nos preços: "}), c.ganha))));
+    }
+  }
+  function abaNoticias() {
+    dados(["noticias"]);
+    if ((AP.fontes || []).length) {
+      const f = bloco("Fontes dos resumos e da opinião", `Reportagens e páginas oficiais usadas no texto de ${fd(AP.atualizado_em)}.`);
+      f.appendChild(el("ul", {class: "fontes-lista"}, AP.fontes.map(([n, h]) => el("li", {}, h ? linkExt(h, n) : n))));
+    }
+    dados(["fontes"]);
+  }
+  const mostrar = () => {
+    botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
+    corpo.replaceChildren();
+    ({evidencia: abaEvidencia, opiniao: abaOpiniao, pauta: () => dados(["cartoes", "pauta", "votacoes", "andamento"]), atuacao: () => dados(["atuacao"]), noticias: abaNoticias})[est.aba]();
+    icones();
+  };
+  mostrar();
+}
 
 // ============================================================ Bolsa local (prévia): fluxo por investidor, Ibovespa, fundos de ações
 const BOL = D.bolsa || {};
@@ -3820,9 +3914,9 @@ const VISOES = {
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Yahoo Finance (índices e ETFs, fonte não oficial), FRED (juros, inflação, emprego, crédito e commodities dos EUA), BIS (juros básicos), BCE e Eurostat (Zona do Euro), FMI (World Economic Outlook) e Banco Central (PTAX, CDI). Índice 80/20: coleta própria diária (metodologia em METODOLOGIA.md). Séries diárias antigas aparecem semanais."},
-  politica: {titulo: "Política – Congresso e o que mexe com mercado", datas: () => [HOJE_PAG], desenhar: visaoPolitica,
+  politica: {titulo: AP.sintese ? "Política – o que está em jogo e o efeito na economia" : "Política – Congresso e o que mexe com mercado", datas: () => [HOJE_PAG], desenhar: visaoPoliticaAnalise,
     cobertura: () => [POL.atualizado ? `dados do Congresso de ${fd(POL.atualizado.slice(0, 10))} ${POL.atualizado.slice(11)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
-    rodape: "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), e feeds das agências Câmara, Senado e Brasil. Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato."},
+    rodape: "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), e feeds das agências Câmara, Senado e Brasil. Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato." + (AP.sintese ? " Resumos e opinião: config/analise_politica.json (texto da data indicada; os números entre parênteses e o último registro de cada proposta são atualizados todo dia). Probabilidades subjetivas. Não é recomendação de investimento." : "")},
   bolsa: {titulo: "Bolsa – fluxo, Ibovespa e fundos de ações", datas: () => Array.from(new Set([...((BOL.fluxo || {}).d || []), ...((BOL.mercado || {}).d || []).slice(-260)])).sort(), maxDatas: 260, desenhar: visaoBolsa,
     cobertura: () => { const f = (BOL.fluxo || {}).d || [], m = (BOL.mercado || {}).d || []; return [f.length ? `fluxo da B3 até ${fd(f[f.length - 1])}` : null, m.length ? `Ibovespa até ${fd(m[m.length - 1])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado, coletada todo dia; o histórico de dez/2025 a dez/2026 foi carregado uma vez a partir do site Dados de Mercado, que republica a B3, e confere com o boletim nas datas em comum), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
@@ -3952,7 +4046,7 @@ function render() {
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["politica", "Política", "scale"], ["exterior", "Exterior", "globe"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
 function montarAbas() {
   const box = document.getElementById("abas");
   box.replaceChildren(...ABAS.map(([v, t, ic]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v}, el("i", {"data-lucide": ic}), t);
