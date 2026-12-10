@@ -294,6 +294,10 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 ::highlight(busca){background-color:#F6D37A;color:inherit}
 .busca-alvo{background-color:#FFF4D6;box-shadow:0 0 0 6px #FFF4D6;border-radius:4px}
 @media (max-width:767.98px){#btn-busca .txt{display:none}#btn-busca{padding:0}nav.abas .nav-in{padding-right:8px}.busca{right:8px;width:calc(100vw - 16px);max-height:78vh}}
+.kpi .selo{display:inline-block;font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.kpi .selo.ok{background:#D9F3E3;color:#0D4E2C}.kpi .selo.atraso{background:#E3ECF6;color:#354350}.kpi .selo.parado{background:#FCEBB6;color:#77450C}
+.kpi.vivo .v{color:#006070}
+.mundo-agora .tradingview-widget-container{min-height:72px}
 </style>
 </head>
 <body>
@@ -758,6 +762,27 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
 }
 
 // ============================================================ visão DI1
+function diAoVivo() {
+  const s = secao("Curva de DI ao vivo: hoje × ajuste de ontem", "Taxa (% a.a.) por vencimento na consulta pública de cotações da B3, que pode ter até 15 minutos de atraso. Atualiza a cada minuto enquanto a página está aberta. Linha cinza: taxa de ajuste do pregão anterior; pontos azuis: último negócio de hoje (contratos com 50 negócios ou mais).");
+  const hora = el("p", {class: "sub", text: "Buscando cotações…"}); s.appendChild(hora);
+  const g = areaGrafico(s), tab = el("div"); s.appendChild(tab);
+  legenda(s, [["Hoje (último negócio)", {cor: COR[0]}], ["Ajuste de ontem", {cor: CINZA, tracejada: true}]]);
+  const sair = ouvirVivo((V) => {
+    const L = V.di.filter((x) => x.ajuste != null && x.abertos > 1000);
+    if (!L.length) { hora.textContent = "Cotações ao vivo indisponíveis agora."; return; }
+    const hoje = L.filter((x) => x.taxa != null && x.neg >= 50);
+    hora.textContent = V.hora ? `B3 às ${V.hora.slice(11, 16)} · ${hoje.length} contratos negociados` : "";
+    g.replaceChildren();
+    linhas(g, {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva de DI de hoje e de ontem",
+      series: [{nome: "Ajuste de ontem", cor: CINZA, tracejada: true, pts: L.map((x) => ({x: pData(x.venc), y: x.ajuste}))},
+               {nome: "Hoje", cor: COR[0], soPontos: true, pontos: true, pts: hoje.map((x) => ({x: pData(x.venc), y: x.taxa}))}],
+      tituloTip: (xv) => { const x = L.find((o) => +pData(o.venc) === xv); return x ? rotVenc(x) : ""; }});
+    tab.replaceChildren();
+    tabela(tab, ["Contrato", "Agora", "Ajuste de ontem", "Variação", "Negócios"], L.filter((x) => x.symb.startsWith("DI1F")).map((x) => [rotVenc(x), x.taxa != null ? fBR(x.taxa, 3) + "%" : "–", fBR(x.ajuste, 3) + "%",
+      x.taxa != null ? sinalBps((x.taxa - x.ajuste) * 100) : "–", fBR(x.neg, 0)]));
+  });
+  PARAR_VIVO.push(sair);
+}
 function visaoDI1(d) {
   const b = B.di1, r = futDia(b, d), ant = new Map(futDia(b, anteriorEm(b.datas, d)).map((x) => [x.contrato, x]));
   const ano = +d.slice(0, 4);
@@ -767,6 +792,7 @@ function visaoDI1(d) {
     serie: b.datas.filter((z) => z <= d).slice(-20).map((z) => (doDia(b, z).find((o) => o.contrato === x.contrato) || {}).ultimo),
   })));
 
+  if (d === b.datas[b.datas.length - 1]) diAoVivo();
   // curva em cinco momentos
   const s1 = secao("Curva do dia em cinco momentos", "Taxa (% a.a.) por vencimento, contratos com 500 negócios ou mais. Cada ponto é o último negócio até o horário.");
   const MOM = [["Abertura", null], ["12:00", "12:00"], ["14:00", "14:00"], ["16:00", "16:00"], ["Fechamento", null]];
@@ -2848,14 +2874,54 @@ const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: tr
 (function laco(t) { LENIS?.raf(t); QUADRO.forEach((f) => f()); requestAnimationFrame(laco); })(0);
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), faixaDe = (v, a, b) => limitar((v - a) / (b - a)), saida3 = (t) => 1 - (1 - t) ** 3;
 
+// ============================================================ cotações ao vivo (lidas pelo navegador de quem abre a página; o site continua estático)
+// B3: consulta pública de cotações (pode ter até 15 minutos de atraso). Dólar à vista: AwesomeAPI (cache de 1 minuto); se falhar, dólar futuro da B3.
+const VIVO = {d: null, ouvintes: new Set(), timer: null};
+const B3API = "https://cotacao.b3.com.br/mds/api/v1/";
+async function lerVivo() {
+  const j = (u) => fetch(u, {cache: "no-store"}).then((r) => r.ok ? r.json() : null).catch(() => null);
+  const [ib, di, dap, dol, usd] = await Promise.all([j(B3API + "instrumentQuotation/IBOV"), j(B3API + "DerivativeQuotation/DI1"), j(B3API + "DerivativeQuotation/DAP"),
+    j(B3API + "DerivativeQuotation/DOL"), j("https://economia.awesomeapi.com.br/json/last/USD-BRL")]);
+  const fut = (x) => ((x && x.Scty) || []).map((s) => ({symb: s.symb, venc: s.asset.AsstSummry.mtrtyCode, taxa: s.SctyQtn.curPrc ?? null, ajuste: s.SctyQtn.prvsDayAdjstmntPric ?? null,
+    neg: s.asset.AsstSummry.tradQty || 0, abertos: s.asset.AsstSummry.opnCtrcts || 0})).filter((s) => s.venc && s.venc < "9999").sort((a, b) => a.venc < b.venc ? -1 : 1);
+  const out = {hora: (ib && ib.Msg && ib.Msg.dtTm) || (di && di.Msg && di.Msg.dtTm) || null, di: fut(di), dap: fut(dap)};
+  const t = ib && ib.Trad && ib.Trad[0] && ib.Trad[0].scty.SctyQtn;
+  if (t && t.curPrc) out.ibov = {v: t.curPrc, var: t.prcFlcn};
+  const u = usd && usd.USDBRL;
+  if (u && +u.bid) out.dolar = {v: +u.bid, var: +u.pctChange, fonte: "à vista", hora: u.create_date};
+  else { const f = fut(dol).find((s) => s.taxa); if (f) out.dolar = {v: f.taxa / 1000, var: f.ajuste ? (f.taxa / f.ajuste - 1) * 100 : null, fonte: "futuro " + f.symb}; }
+  VIVO.d = out;
+  VIVO.ouvintes.forEach((f) => f(out));
+}
+function ouvirVivo(f) {
+  VIVO.ouvintes.add(f);
+  if (VIVO.d) f(VIVO.d);
+  if (!VIVO.timer) { lerVivo(); VIVO.timer = setInterval(() => { if (!document.hidden) lerVivo(); }, 60000); }
+  return () => VIVO.ouvintes.delete(f);
+}
+const fBR = (v, c = 2) => v == null || isNaN(v) ? "–" : v.toLocaleString("pt-BR", {minimumFractionDigits: c, maximumFractionDigits: c});
+const sinalPct = (v) => v == null || isNaN(v) ? "" : (v > 0 ? "+" : "") + fBR(v, 2) + "%";
+const sinalBps = (v) => (v > 0 ? "+" : "") + Math.round(v) + " bps";
+// contrato de referência: o DI de janeiro daqui a ~1 ano e o DAP mais perto de 2035
+const diRef = (L) => L.find((s) => s.symb === "DI1F" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0")) || L.find((s) => s.abertos > 0);
+const dapRef = (L) => L.filter((s) => s.ajuste != null).sort((a, b) => Math.abs(+a.venc.slice(0, 4) - 2035) - Math.abs(+b.venc.slice(0, 4) - 2035))[0];
+const MESC = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], rotVenc = (s) => s.symb.slice(0, 3) + " " + MESC[+s.venc.slice(5, 7) - 1] + "/" + s.venc.slice(2, 4);
+
+const PARAR_VIVO = [];
 // ============================================================ Resumo: números do dia e faixa fixa
-const NUM_DIA = [["Brasil", [["brasil", "Selic", "Selic"], ["brasil", "IPCA em 12 meses", "IPCA 12 meses"], ["brasil", "Dólar (PTAX)", "Dólar"], ["brasil", "Juro real NTN-B 10 anos", "NTN-B 10 anos"]]],
+const NUM_DIA = [["Brasil", [["brasil", "Selic", "Selic"], ["brasil", "IPCA em 12 meses", "IPCA 12 meses"], ["brasil", "Dólar (PTAX)", "Dólar PTAX"], ["brasil", "Juro real NTN-B 10 anos", "NTN-B 10 anos"]]],
   ["Mundo", [["eua", "Fed Funds", "Fed Funds"], ["eua", "Treasury 10 anos", "Treasury 10 anos"], ["mundo", "Petróleo Brent", "Brent"], ["eua", "Dólar global", "Dólar global"]]]];
 let pararFaixa = null;
 function numerosDia(N) {
   const acha = (reg, rot) => (N[reg] || []).find((x) => x.rot.startsWith(rot));
   const fdt = (s) => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
-  const box = el("section", {class: "kpis", "aria-label": "Números do dia"}, el("div", {class: "kpis-cab"}, el("h2", {text: "Números do dia"}), el("span", {text: "Fechamento mais recente de cada indicador"})));
+  const box = el("section", {class: "kpis", "aria-label": "Números do dia"}, el("div", {class: "kpis-cab"}, el("h2", {text: "Números do dia"}), el("span", {class: "kpis-hora", text: "Agora: buscando cotações da B3…"})));
+  // grupo ao vivo (atualiza a cada minuto)
+  const VV = [["ibov", "Ibovespa"], ["dolar", "Dólar"], ["di", "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0")], ["dap", "Juro real (DAP)"]];
+  const tiles = {};
+  box.appendChild(el("div", {class: "kpis-grupo", text: "Agora (pregão de hoje)"}));
+  box.appendChild(el("div", {class: "kpis-grade"}, VV.map(([k, nome]) => { const v = el("div", {class: "v", text: "–"}), dd = el("div", {class: "d", text: " "}), sel = el("span", {class: "selo"});
+    tiles[k] = {v, dd, sel, r: el("div", {class: "r"}, nome, " ", sel)}; return el("div", {class: "kpi vivo"}, tiles[k].r, v, dd); })));
   NUM_DIA.forEach(([g, its]) => {
     box.appendChild(el("div", {class: "kpis-grupo", text: g}));
     box.appendChild(el("div", {class: "kpis-grade"}, its.map(([reg, rot, nome]) => { const x = acha(reg, rot); if (!x) return null;
@@ -2863,7 +2929,8 @@ function numerosDia(N) {
         el("div", {class: "d", title: x.data ? "Dado de " + fdt(x.data) : "", text: x.var || (x.data ? "em " + fdt(x.data) : " ")})); })));
   });
   conteudo.appendChild(box);
-  const tk = el("div", {class: "ticker", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot);
+  const tkIb = el("b", {text: "–"}), tkUs = el("b", {text: "–"});
+  const tk = el("div", {class: "ticker", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, el("span", {class: "it"}, "Ibovespa", tkIb), el("span", {class: "it"}, "Dólar", tkUs), NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot);
     return x ? el("span", {class: "it"}, nome, el("b", {text: x.val})) : null; })));
   document.body.appendChild(tk);
   const abas = document.querySelector(".abas");
@@ -2871,7 +2938,27 @@ function numerosDia(N) {
   io.observe(box);
   const pos = () => { tk.style.top = Math.max(0, abas.getBoundingClientRect().bottom) + "px"; };
   QUADRO.add(pos);
-  pararFaixa = () => { io.disconnect(); QUADRO.delete(pos); tk.remove(); };
+  const hora = box.querySelector(".kpis-hora");
+  const selo = (s, txt, cls) => { s.textContent = txt; s.className = "selo " + cls; };
+  const sair = ouvirVivo((V) => {
+    hora.textContent = V.hora ? `Agora: B3 às ${V.hora.slice(11, 16)} (até 15 min de atraso); demais: fechamento` : "Cotações ao vivo indisponíveis agora; números de fechamento";
+    if (V.ibov) { tiles.ibov.v.textContent = fBR(V.ibov.v, 0); tiles.ibov.dd.textContent = sinalPct(V.ibov.var) + " no dia"; selo(tiles.ibov.sel, "15 min", "atraso"); tkIb.textContent = fBR(V.ibov.v, 0); }
+    if (V.dolar) { tiles.dolar.v.textContent = "R$ " + fBR(V.dolar.v, 3); tiles.dolar.dd.textContent = sinalPct(V.dolar.var) + " no dia · " + V.dolar.fonte; selo(tiles.dolar.sel, V.dolar.fonte === "à vista" ? "ao vivo" : "15 min", V.dolar.fonte === "à vista" ? "ok" : "atraso"); tkUs.textContent = "R$ " + fBR(V.dolar.v, 3); }
+    const a = diRef(V.di); if (a) { const x = a.taxa ?? a.ajuste; tiles.di.v.textContent = fBR(x, 3) + "%"; tiles.di.dd.textContent = a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste de ontem" : "ajuste de ontem"; selo(tiles.di.sel, a.taxa != null ? "15 min" : "sem negócio", a.taxa != null ? "atraso" : "parado"); }
+    const r = dapRef(V.dap); if (r) { const x = r.taxa ?? r.ajuste; tiles.dap.v.textContent = fBR(x, 2) + "%"; tiles.dap.dd.textContent = (r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste · " : "ajuste de ontem · ") + rotVenc(r); selo(tiles.dap.sel, r.taxa != null ? "15 min" : "sem negócio hoje", r.taxa != null ? "atraso" : "parado"); }
+  });
+  pararFaixa = () => { io.disconnect(); QUADRO.delete(pos); tk.remove(); sair(); };
+}
+
+// ============================================================ Resumo: mundo agora (quadro do TradingView, sem cadastro)
+function mundoAgora() {
+  const s = el("section", {class: "bloco mundo-agora"}, el("h2", {text: "Mundo agora"}),
+    el("p", {class: "sub", text: "Cotações do TradingView, que podem ter atraso conforme a bolsa de origem: S&P 500 (CFD), Brent, dólar global (DXY) e ouro. O Treasury de 10 anos não tem cotação gratuita ao vivo; o fechamento está nos Números do dia."}));
+  const caixa = el("div", {class: "tradingview-widget-container"}, el("div", {class: "tradingview-widget-container__widget"}));
+  const sc = document.createElement("script"); sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-tickers.js"; sc.async = true;
+  sc.textContent = JSON.stringify({symbols: [{proName: "FOREXCOM:SPXUSD", title: "S&P 500"}, {proName: "TVC:UKOIL", title: "Brent"},
+    {proName: "CAPITALCOM:DXY", title: "Dólar global"}, {proName: "OANDA:XAUUSD", title: "Ouro"}], isTransparent: true, showSymbolLogo: false, colorTheme: "light", locale: "br"});
+  caixa.appendChild(sc); s.appendChild(caixa); conteudo.appendChild(s);
 }
 
 // ============================================================ Resumo: a trajetória da Selic se desenha com a rolagem
@@ -2959,6 +3046,7 @@ function visaoCenario() {
   const R = CEN.resumo || {}, N = CEN.numeros || {}, LT = CEN.leituras || [];
   palcoSelic(D.selic_traj || {});
   numerosDia(N);
+  mundoAgora();
   if (R.resumo_geral) { const g = R.resumo_geral, i = g.indexOf(". ");  // primeira frase em destaque
     conteudo.appendChild(el("div", {class: "frase"}, el("b", {text: "Em resumo:"}), " ", i > 0 ? el("span", {class: "lead", text: g.slice(0, i + 1)}) : null, i > 0 ? g.slice(i + 2) : g)); }
   else conteudo.appendChild(el("div", {class: "frase", text: "O resumo escrito ainda não foi gerado. Os números e as publicações abaixo já são atualizados todo dia."}));
@@ -3232,10 +3320,11 @@ function render() {
   PARTE = null;
   conteudo.replaceChildren();
   pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null;  // painel da Selic e faixa só existem no Resumo
+  PARAR_VIVO.splice(0).forEach((f) => f());
   if (dataSel) v.desenhar(dataSel);
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
-  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; v.desenhar(dataSel); montarIndice(); }
+  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); montarIndice(); }
   icones();
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
