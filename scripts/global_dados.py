@@ -248,6 +248,15 @@ def painel(ptax: pd.Series, cdi_aa: pd.Series | None = None) -> dict:
                 usd = loc * c if direto else loc / c
             brl = usd * px.reindex(usd.index)
             df = pd.DataFrame({"data": loc.index, "loc": loc.values, "usd": usd.values, "brl": brl.values})
+            if t in ("BNDW", "AGG"):  # renda fixa com hedge para reais (mesma conta do 80/20: + CDI − SOFR)
+                try:
+                    import sys
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                    import indice_8020 as ix
+                    h = ix.hedge_brl(usd)
+                    df["brlh"] = h.reindex(df.data.values).values
+                except Exception as e:  # noqa: BLE001
+                    print(f"hedge em reais de {t}: {e}")
             df = df[df.data >= "2005-01-01"]
             dt = pd.to_datetime(df.data)
             corte = dt.max() - pd.DateOffset(years=3)
@@ -256,6 +265,8 @@ def painel(ptax: pd.Series, cdi_aa: pd.Series | None = None) -> dict:
             r = lambda a: [None if not np.isfinite(v) else float(f"{v:.6g}") for v in a]
             out["ativos"][t] = {"n": nome, "g": grupo, "m": moeda, "tipo": tipo, "d": df.data.tolist(),
                                 "loc": r(df["loc"].values), "usd": r(df.usd.values), "brl": r(df.brl.values)}
+            if "brlh" in df:
+                out["ativos"][t]["brlh"] = r(df.brlh.values)
     c = PASTA / "juros_bancos_centrais.csv"
     if c.exists():
         j = pd.read_csv(c)

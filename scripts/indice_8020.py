@@ -172,3 +172,72 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ---------------------------------------------------------------- prévia: hedge para R$ de qualquer série em US$ e variantes do 80/20
+def hedge_brl(idx_usd: pd.Series) -> pd.Series:
+    """Número-índice em US$ (retorno total) convertido em retorno com hedge para reais, dia a dia:
+        r_hedge(t) = (1 + r_US$(t)) × (1 + CDI(t-1)) / (1 + juro_EUA(t-1) × dc / 360) − 1
+    Mesma conta da parte de renda fixa do índice 80/20 (juro dos EUA = SOFR; Fed Funds antes de 03/04/2018).
+    Calendário: dias da PTAX; o preço americano repete o último fechamento nos feriados de lá."""
+    ptax, cdi = serie("ptax_venda"), serie("cdi_diario")
+    sofr, dff = serie("sofr"), serie("fed_funds")
+    juro = pd.concat([dff[dff.index < INICIO_SOFR], sofr[sofr.index >= INICIO_SOFR]])
+    idx_usd = idx_usd.dropna().sort_index()
+    ini, fim = max(idx_usd.index[0], cdi.index[0], juro.index[0]), min(idx_usd.index[-1], cdi.index[-1])
+    datas = ptax.index[(ptax.index >= ini) & (ptax.index <= fim)]
+    todas = datas.union(idx_usd.index).union(juro.index)
+    p = idx_usd.reindex(todas).ffill().reindex(datas)
+    j = juro.reindex(todas).ffill().reindex(datas)
+    c = cdi.reindex(datas).ffill()
+    dt = pd.to_datetime(datas)
+    dc = pd.Series(dt).diff().dt.days.values
+    r = p.values[1:] / p.values[:-1] * (1 + c.values[:-1] / 100) / (1 + j.values[:-1] / 100 * dc[1:] / 360)
+    v = np.r_[1.0, np.cumprod(r)]
+    return pd.Series(v * float(idx_usd.reindex(datas).ffill().iloc[0]), index=datas)
+
+
+def _carteira(a: pd.Series, b: pd.Series, pa: float = PESO_ACOES) -> pd.Series:
+    """Duas séries de nível no mesmo calendário, rebalanceadas para pa / (1 − pa) no fim de cada mês. Base 100."""
+    df = pd.concat([a, b], axis=1, keys=["a", "b"]).ffill().dropna()
+    dt = pd.to_datetime(df.index)
+    mes = dt.to_period("M")
+    fim_mes = np.r_[mes[1:] != mes[:-1], False]
+    va, vb, out = 100 * pa, 100 * (1 - pa), [100.0]
+    ra, rb = (df.a / df.a.shift(1) - 1).values, (df.b / df.b.shift(1) - 1).values
+    for i in range(1, len(df)):
+        va *= 1 + ra[i]; vb *= 1 + rb[i]
+        out.append(va + vb)
+        if fim_mes[i]:
+            va, vb = (va + vb) * pa, (va + vb) * (1 - pa)
+    return pd.Series(out, index=df.index)
+
+
+def variantes() -> dict[str, pd.Series]:
+    """Versões do 80/20 para comparar a questão do hedge (prévia; nada é gravado):
+      A  – atual: 80% ACWI em US$ sem conversão + 20% US Aggregate (AGG) com hedge para R$
+      B  – 80% ACWI convertido em R$ (sem hedge) + 20% Global Aggregate (BNDW) com hedge para R$
+      C  – 80% ACWI com hedge para R$ + 20% Global Aggregate (BNDW) com hedge para R$
+      A60, B60, C60 – os mesmos desenhos com 60% em ações e 40% em renda fixa
+    BNDW só existe desde 09/2018; antes disso B e C usam o AGG (US Aggregate) com hedge."""
+    acwi = retorno_total(serie("etf_acwi_fechamento"), serie("etf_acwi_dividendos"))
+    agg = retorno_total(serie("etf_agg_fechamento"), serie("etf_agg_dividendos"))
+    ptax = serie("ptax_venda")
+    raiz = Path(__file__).resolve().parent.parent / "dados" / "macro"
+    f = pd.read_csv(raiz / "mercados_globais.csv", index_col="data")
+    dv = pd.read_csv(raiz / "mercados_globais_dividendos.csv")
+    g = dv[dv.ticker == "BNDW"]
+    bndw = retorno_total(f["BNDW"].dropna(), pd.Series(g.dividendo.values, index=g.data.values))
+    agg_h, bndw_h, acwi_h = hedge_brl(agg), hedge_brl(bndw), hedge_brl(acwi)
+    # renda fixa global com hedge: AGG com hedge até o início do BNDW, depois BNDW com hedge (encadeado)
+    i0 = bndw_h.index[0]
+    rf_h = pd.concat([agg_h[agg_h.index < i0], bndw_h * float(agg_h[:i0].iloc[-1]) / float(bndw_h.iloc[0])])
+    acwi_r = (acwi.reindex(ptax.index.union(acwi.index)).ffill() * ptax.reindex(ptax.index.union(acwi.index)).ffill()).reindex(ptax.index).dropna()
+    acwi_u = acwi.reindex(ptax.index.union(acwi.index)).ffill().reindex(ptax.index).dropna()
+    out = {"A": calcular().indice, "B": _carteira(acwi_r, rf_h), "C": _carteira(acwi_h, rf_h),
+           # 60/40, a carteira tradicional: mesmos três desenhos com 60% em ações e 40% em renda fixa
+           "A60": _carteira(acwi_u, agg_h, 0.60), "B60": _carteira(acwi_r, rf_h, 0.60), "C60": _carteira(acwi_h, rf_h, 0.60)}
+    ini = max(s.index[0] for s in out.values())
+    fim = min(s.index[-1] for s in out.values())
+    norm = lambda s: (s[(s.index >= ini) & (s.index <= fim)] / float(s[s.index >= ini].iloc[0]) * 100)  # noqa: E731
+    return {**{k: norm(v) for k, v in out.items()}, "rf_global_hedge": norm(rf_h), "agg_hedge": norm(agg_h)}
