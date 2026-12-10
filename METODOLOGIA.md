@@ -257,7 +257,17 @@ Coleta em `scripts/politica.py` (chamada pela rotina diária em `macro.py`), mon
   - Relatorias: propostas em tramitação de que é o relator atual (Câmara: último status das proposições da legislatura, refeito uma vez por semana; Senado: relatorias abertas).
   - Discursos: pronunciamentos registrados no ano, em qualquer fase da sessão.
 - Os indicadores ficam separados, sem nota única: líderes e presidentes de comissão votam e discursam menos, e relatorias de peso contam o mesmo que as pequenas. Nos "maiores e menores" de presença só entram parlamentares com pelo menos 10 votações possíveis.
-- Ainda não entram atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto).
+- Ainda não entram, por coleta automática, atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto); entram nos resumos escritos, abaixo.
+
+### Resumos por esfera e opinião sobre as propostas
+
+A página abre no formato do Posicionamento: um texto de síntese e abas internas. Os textos ficam em `config/analise_politica.json`, escritos à mão com data (`atualizado_em`); as abas de dados (pauta, votações, andamento, atuação e notícias) continuam automáticas.
+
+- Em evidência: um resumo curto por esfera (Senado, Câmara, Congresso, Presidência, Judiciário), com o porquê de importar para a economia, um selo "para o mercado" (bom, atenção, ruim, neutro) e links das fontes. Abaixo, as próximas datas.
+- Opinião sobre os projetos: leitura geral, tabela de impacto e um cartão por proposta. O impacto é o efeito esperado se a proposta for aprovada como está, em sete áreas: contas públicas, juros, câmbio, inflação, bolsa, crédito e atividade. "Ajuda" = contas mais equilibradas, juros e inflação menores, real mais forte, bolsa e crédito mais fortes, mais atividade; "Pesa" = o contrário; "Misto" = efeitos nos dois sentidos. A avaliação é só econômica, sem juízo partidário.
+- Cada cartão mostra o último registro da proposta na Câmara ou no Senado, lido de `dados/politica/propostas.json` pelo `id` (atualizado todo dia); propostas sem `id` (ex.: julgamentos do STF) ficam sem essa linha.
+- Três caminhos até a posse do novo Congresso, com probabilidades subjetivas.
+- Números entre chaves no texto (Selic, juro de 10 anos, dívida bruta e quanto ela subiu no ano) são preenchidos todo dia por `scripts/analise_numeros.py` (`montar_politica`). Com `"mostrar": false`, a página volta ao formato antigo, só com os dados.
 
 ## Condições financeiras no Brasil (página Brasil)
 
