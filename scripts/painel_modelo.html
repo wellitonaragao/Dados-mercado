@@ -480,9 +480,9 @@ function el(tag, props = {}, ...filhos) {
 const conteudo = document.getElementById("conteudo");
 // Em qual página fica cada seção da antiga aba Macro (pelo começo do título).
 const SECOES_PAGINA = [
-  ["brasil", ["Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Meta atuarial", "Agregados monetários"]],
+  ["brasil", ["Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Condições financeiras no Brasil", "Meta atuarial", "Agregados monetários"]],
   ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "PIB por componente", "Câmbio e reservas", "Câmbio real efetivo", "Fluxo cambial", "Fluxo da indústria de fundos"]],
-  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Mapa da inflação no mundo", "Mapa da atividade no mundo", "Meta de inflação e juro real no mundo", "Dívida pública no mundo", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Crescimento dos EUA por componente", "Curva dos Treasuries", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
+  ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Mapa da inflação no mundo", "Mapa da atividade no mundo", "Meta de inflação e juro real no mundo", "Bancos centrais contra a regra de Taylor", "Dívida pública no mundo", "Primário que estabiliza a dívida", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Crescimento dos EUA por componente", "Curva dos Treasuries", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
 ];
 let PARTE = null;  // página da aba Macro sendo desenhada (null = todas)
@@ -1619,6 +1619,37 @@ function mundoMapas(d, JB) {
       tabR.map((x) => [NOME_PAIS[x.p], mesAno(x.u.data), f2(x.j) + "%", f1(x.i) + "%", f1(x.u.v) + "%", x.a ? f1(x.a.v) + "%" : "–"]));
   }
 
+  // 3b. regra de Taylor nos bancos centrais de fora (parâmetros em config/referencias.json, taylor_mundo)
+  { const TM = (MC.referencias || {}).taylor_mundo || {}, CLI = (W.atividade || {}).cli || {};
+    const rMin = TM.juro_neutro_real_min ?? 0.5, rMax = TM.juro_neutro_real_max ?? 2, wI = TM.peso_inflacao ?? 0.5, wH = TM.peso_hiato ?? 0.5;
+    const BANCOS = [["US", "Fed (EUA)", ["US"]], ["XM", "BCE (Zona do Euro)", ["DE", "FR", "IT", "ES"]], ["GB", "Banco da Inglaterra", ["GB"]], ["JP", "Banco do Japão", ["JP"]]];
+    const mCli = Object.fromEntries(Object.keys(CLI).map((p) => [p, mapaDe(CLI[p])]));
+    const dados = BANCOS.map(([p, nome, cs]) => {
+      if (!JB[p] || !mapas[p] || !meta(p) || cs.some((c) => !mCli[c])) return null;
+      const juro = JB[p].d.map((dd, i) => ({data: dd.slice(0, 7) + "-01", v: JB[p].v[i]})), j = new Map(juro.map((o) => [o.data, o.v])), pis = meta(p).centro;
+      const rows = Array.from(mapas[p].keys()).sort().map((m) => { const pi = mapas[p].get(m), cl = cs.map((c) => mCli[c].get(m));
+        if (pi == null || cl.some((x) => x == null)) return null;
+        const hiato = d3.mean(cl) - 100, base = pi + wI * (pi - pis) + wH * hiato;
+        return {data: m, pi, hiato, lo: rMin + base, hi: rMax + base, juro: j.get(m)}; }).filter(Boolean);
+      return rows.length ? {p, nome, pis, rows, juro} : null;
+    }).filter(Boolean);
+    if (dados.length) {
+      const s = secao("Bancos centrais contra a regra de Taylor", `Juro básico de cada banco central (BIS) contra a regra de Taylor: juro neutro real + inflação em 12 meses (BIS) + ${f1(wI)} × (inflação − meta) + ${f1(wH)} × hiato do produto. O juro neutro real não é observável e muda de país para país, por isso a regra aparece como faixa, com juro neutro de ${f1(rMin)}% a ${f1(rMax)}% (${f1(rMax)}% é o da versão original de Taylor, de 1993). Hiato aproximado pelo indicador antecedente da OCDE (CLI − 100, na escala do ciclo do PIB e alguns meses à frente dele); na Zona do Euro, média simples de Alemanha, França, Itália e Espanha. Parâmetros em config/referencias.json.`);
+      explica(s, "a regra de Taylor é uma conta simples de onde o juro básico \"deveria\" estar, dados a inflação e o ritmo da economia. Juro abaixo da faixa = banco central mais leve do que a regra pede; acima da faixa = mais duro, com espaço para cortar.",
+        "mostra quais bancos centrais têm folga para cortar e quais estão atrasados. Fed abaixo da regra tende a manter juros longos e dólar firmes; juros caindo lá fora ao mesmo tempo ajudam emergentes e a renda fixa brasileira.");
+      const pos = (u, longo) => u.juro < u.lo ? "abaixo da faixa" + (longo ? " (mais leve)" : "") : u.juro > u.hi ? "acima da faixa" + (longo ? " (mais duro)" : "") : "dentro da faixa";
+      const ult = dados.map((x) => ({...x, u: x.rows.filter((r) => r.data <= d && r.juro != null).pop()})).filter((x) => x.u);
+      if (ult.length) leitura(s, ult.map((x) => `${x.nome}: juro de ${f2(x.u.juro)}% contra ${f1(x.u.lo)}% a ${f1(x.u.hi)}% pela regra em ${mesAno(x.u.data)}, ${pos(x.u, true)}`).join("; ") + ".");
+      const ET = EM.taylorMundo || (EM.taylorMundo = {});
+      blocoSeries(s, ET, dados.map((x) => [x.p, x.nome, () => [{nome: "Juro básico", cor: COR[0], rows: x.juro}]]), d,
+        {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Juro básico contra a regra de Taylor",
+         banda: () => (dados.find((z) => z.p === ET.op) || dados[0]).rows.map((r) => ({data: r.data, lo: r.lo, hi: r.hi})),
+         rotBanda: `Regra de Taylor (juro neutro de ${f1(rMin)}% a ${f1(rMax)}%)`});
+      tabela(s, ["Banco central", "Mês", "Juro básico", "Inflação 12 meses", "Meta", "Hiato (p.p.)", "Regra de Taylor", "Juro contra a regra"],
+        ult.map((x) => [x.nome, mesAno(x.u.data), f2(x.u.juro) + "%", f1(x.u.pi) + "%", f1(x.pis) + "%", L.format("+.1f")(x.u.hiato), `${f1(x.u.lo)}% a ${f1(x.u.hi)}%`, pos(x.u)]));
+    }
+  }
+
   // 4. dívida pública
   const DV = W.divida || {};
   if (Object.keys(DV).length) {
@@ -1643,6 +1674,26 @@ function mundoMapas(d, JB) {
       ["Emergentes", () => new Set(EMG)], ["Limpar", () => new Set()]], () => gD && gD.redesenhar());
     gD = blocoSeries(s, ED, [["sel", "Selecionados", () => [...EMG, ...AV].filter((p) => ED.sel.has(p)).map((p, i) => ({nome: DV[p].n, ...estilo(i), rows: sr(p)}))]],
       fimProj, {preset: "Tudo", mensal: true, fy: (x) => L.format(".0f")(x) + "%", fTip: (x) => f1(x) + "%", H: 320, aria: "Dívida pública por país"});
+  }
+
+  // 5. primário que estabiliza a dívida (scripts/mundo_painel.py: primario_estabiliza)
+  const PE = W.estabiliza || {};
+  if ((PE.linhas || []).length) {
+    const rows = tabObj(PE), [a1, a2] = PE.anos;
+    const s = secao("Primário que estabiliza a dívida, por país", `Resultado primário (% do PIB) que mantém a dívida bruta estável: dívida de ${PE.ano} × (juro implícito − crescimento nominal) ÷ (1 + crescimento nominal), com juro e crescimento pela média das projeções do FMI de ${a1} a ${a2}. Juro implícito = juros pagos (primário − nominal) sobre a dívida do ano anterior; crescimento nominal = PIB real + inflação ao consumidor (o FMI não publica o deflator do PIB no DataMapper). Folga = primário projetado (média ${a1}–${a2}) menos o que estabiliza. Fonte: FMI (World Economic Outlook e Fiscal Monitor). Conceito de dívida do FMI: no Brasil inclui os títulos na carteira do Banco Central.`);
+    explica(s, "quando o juro pago sobre a dívida é maior que o crescimento da economia, o governo precisa de superávit primário só para a dívida não crescer; quando o crescimento é maior, dá para ter déficit sem a dívida subir. Folga positiva = o primário projetado é melhor que o necessário (dívida cai); negativa = a dívida sobe.",
+      "é a conta que o mercado faz para decidir se a dívida de um país é sustentável. Folga negativa grande pede prêmio maior nos juros longos e na moeda; no Brasil, é o que separa o juro real de 10 anos do juro neutro.");
+    const br = rows.find((r) => r.pais === "BRA"), us = rows.find((r) => r.pais === "USA");
+    const txt = (r) => `${r.nome} precisa de primário de ${L.format("+.1f")(r.primario_estabiliza)}% do PIB para estabilizar a dívida e o FMI projeta ${L.format("+.1f")(r.primario_proj)}% (folga de ${L.format("+.1f")(r.folga)} p.p.; dívida de ${f1(r.divida)}% para ${f1(r.divida_fim)}% em ${a2})`;
+    if (br) leitura(s, txt(br) + ". Juro implícito de " + f1(br.juro_implicito) + "% contra crescimento nominal de " + f1(br.crescimento_nominal) + "%." + (us ? " " + txt(us) + "." : ""));
+    const SO = ["ADVEC", "OEMDC"];
+    const itens = rows.filter((r) => !SO.includes(r.pais)).sort((a, b) => b.folga - a.folga).map((r) => ({rot: r.nome, v: r.folga, txt: L.format("+.1f")(r.folga),
+      cor: r.folga >= 0 ? "#137E4B" : "#B43938", titulo: `${r.nome}: primário projetado ${L.format("+.1f")(r.primario_proj)}% contra ${L.format("+.1f")(r.primario_estabiliza)}% que estabiliza a dívida`}));
+    s.appendChild(el("h3", {class: "resumo-tit", text: `Folga: primário projetado menos o que estabiliza a dívida (p.p. do PIB, média ${a1}–${a2})`}));
+    barrasDesvio(s, itens, {fx: (v) => v === 0 ? "0" : L.format("+.1~f")(v), aria: "Folga do primário sobre o que estabiliza a dívida, por país"});
+    tabela(s, ["País", `Dívida ${PE.ano}`, "Juro implícito", "Crescimento nominal", "Primário que estabiliza", "Primário projetado", "Folga (p.p.)", `Dívida ${a2}`],
+      [...rows].sort((a, b) => b.folga - a.folga).map((r) => [r.nome, f1(r.divida) + "%", f1(r.juro_implicito) + "%", f1(r.crescimento_nominal) + "%",
+        L.format("+.1f")(r.primario_estabiliza) + "%", L.format("+.1f")(r.primario_proj) + "%", L.format("+.1f")(r.folga), f1(r.divida_fim) + "%"]));
   }
 }
 
@@ -1942,6 +1993,7 @@ function visaoMacro(d, parte = null) {
     ["monitorados", "Monitorados", () => serieSG("4449_12m")], ["comerc", "Comercializáveis", () => serieSG("4447_12m")],
     ["naocomerc", "Não comercializáveis", () => serieSG("4448_12m")],
     ["industriais", "Bens industriais", () => serieSG("27863_12m")], ["alimdom", "Alimentação no domicílio", () => serieSG("27864_12m")],
+    ["naodur", "Bens não duráveis", () => serieSG("10841_12m")], ["semidur", "Bens semiduráveis", () => serieSG("10842_12m")], ["dur", "Bens duráveis", () => serieSG("10843_12m")],
     ["focus12", "Focus 12 meses à frente", () => MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))],
     ["focusA1", "Focus – ano seguinte", () => serieSG("focus_ipca_a1")], ["focusA2", "Focus – 2 anos à frente", () => serieSG("focus_ipca_a2")]];
   const EI = EM.infl;
@@ -1950,6 +2002,7 @@ function visaoMacro(d, parte = null) {
   seletorVertices(s3, MEDIDAS.map(([id, rot]) => ({id, rotulo: rot})), EI, [
     ["Padrão", () => new Set(["ipca", "nucleos", "focus12"])], ["Índices cheios", () => new Set(["ipca", "ipca15", "inpc", "igpm"])],
     ["Núcleos", () => new Set(["ipca", "nucleos", "ex0", "ex3", "ms", "dp"])], ["Grupos", () => new Set(["ipca", "servicos", "industriais", "alimdom", "monitorados"])],
+    ["Bens por durabilidade", () => new Set(["ipca", "naodur", "semidur", "dur", "servicos"])],
     ["Credibilidade", () => new Set(["ipca", "focus12", "focusA1", "focusA2"])], ["Limpar", () => new Set()]], () => g3 && g3.redesenhar());
   g3 = blocoSeries(s3, EI, [["sel", "Selecionadas", () => {
     const ids = MEDIDAS.filter(([id]) => EI.sel.has(id));
@@ -1972,6 +2025,7 @@ function visaoMacro(d, parte = null) {
       const pj = new Map(proj.filter((r) => r.indicador === ind).map((r) => [r.mes, r.mediana]));
       return {rot, proj: new Set(todos.filter((x) => !m.has(x) && pj.has(x))), v: Object.fromEntries(todos.map((x) => [x, m.has(x) ? m.get(x) : (pj.has(x) ? pj.get(x) : null)]))}; };
     mapaCalor(s3b, [lin("IPCA", "433", "IPCA"), lin("IPCA – serviços", "10844"), lin("IPCA – livres", "11428"), lin("IPCA – monitorados", "4449"), lin("IPCA – industriais", "27863"), lin("IPCA – alimentação no domicílio", "27864"),
+      lin("IPCA – bens não duráveis", "10841"), lin("IPCA – bens semiduráveis", "10842"), lin("IPCA – bens duráveis", "10843"), lin("IPCA – não comercializáveis", "4448"),
       lin("IPCA-15", "7478"), lin("INPC", "188"), lin("IGP-M", "189", "IGP-M"), lin("Núcleo EX0", "11427"), lin("Núcleo EX3", "27839"),
       lin("Núcleo MS", "4466"), lin("Núcleo DP", "16122")], todos,
       {fmt: (v) => L.format("+.2f")(v), fCab: mesAno, fTit: mesAno, proj: new Set(mesesProj),
@@ -2048,6 +2102,27 @@ function visaoMacro(d, parte = null) {
         {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))}]],
       ["hiato", "Hiato do produto", () => [{nome: "Hiato do IBC-Br (% da tendência)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))}]],
     ], d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Regra de Taylor"});
+  }
+
+  // ---------------- 5c. Condições financeiras no Brasil (scripts/macro_painel.py: condicoes_financeiras)
+  const CF = tabObj(MC.condicoes_br), CFc = (MC.condicoes_br || {}).componentes || [];
+  if (CF.length) {
+    const s5c = secao("Condições financeiras no Brasil", "Índice semanal próprio: média de 6 componentes padronizados (desvio em relação à média da amostra, em desvios-padrão), com sinal tal que acima de zero = condições mais apertadas que a média. Domésticos: DI de 1 ano, juro real de 10 anos (NTN-B), dólar e Ibovespa em 12 meses (dólar subindo e bolsa caindo apertam). Externos: Treasury de 10 anos e Brent em 12 meses. Doméstico + externo = índice. Amostra desde " + mesAno(((MC.condicoes_br || {}).amostra || [CF[0].data])[0]) + ".");
+    explica(s5c, "resume num número se o dinheiro está caro ou barato para empresas e famílias: juros altos, dólar subindo e bolsa caindo apertam; o contrário afrouxa. Separar o doméstico do externo mostra se o aperto vem daqui (Selic, risco fiscal) ou de fora (juros americanos, petróleo).",
+      "condições apertadas por muito tempo esfriam a economia e a inflação, o que costuma anteceder cortes de juros (bom para prefixados e NTN-B longas). Aperto vindo de fora tende a ser menos controlável pelo Banco Central.");
+    const cU = CF.filter((r) => r.data <= d).pop();
+    if (cU) {
+      const ano = CF.filter((r) => r.data <= d && r.data <= String(+cU.data.slice(0, 4) - 1) + cU.data.slice(4)).pop();
+      const maior = CFc.map(([k, n]) => [n, cU[k]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+      const nivel = (v) => Math.abs(v) < 0.25 ? "perto da média" : v > 0 ? (v > 0.6 ? "bem mais apertadas que a média" : "mais apertadas que a média") : (v < -0.6 ? "bem mais folgadas que a média" : "mais folgadas que a média");
+      leitura(s5c, `Na semana de ${fdc(cU.data)}, o índice está em ${f2(cU.indice)} (${nivel(cU.indice)}): doméstico ${f2(cU.domestico)} e externo ${f2(cU.externo)}.${ano ? ` Um ano antes estava em ${f2(ano.indice)}.` : ""} Quem mais pesa agora: ${maior[0]} (${f2(maior[1])}).`);
+    }
+    blocoSeries(s5c, EM.condbr || (EM.condbr = {}), [
+      ["indice", "Índice, doméstico e externo", () => [{nome: "Índice", cor: COR[0], largura: 2.5, rows: CF.map((r) => ({data: r.data, v: r.indice}))},
+        {nome: "Doméstico", cor: COR[1], rows: CF.map((r) => ({data: r.data, v: r.domestico}))},
+        {nome: "Externo", cor: COR[2], rows: CF.map((r) => ({data: r.data, v: r.externo}))}]],
+      ["comp", "Contribuição de cada componente", () => CFc.map(([k, n], i) => ({nome: n, cor: COR[i % COR.length], tracejada: i >= 4, rows: CF.map((r) => ({data: r.data, v: r[k]}))}))],
+    ], d, {preset: "5 anos", fy: f1, fTip: f2, zero: true, H: 300, aria: "Condições financeiras no Brasil"});
   }
 
   // ---------------- 6. Meta atuarial × benchmarks
@@ -2171,8 +2246,10 @@ function visaoMacro(d, parte = null) {
     const eu = (k) => { const x = EU[k]; return x ? x.d.map((dd, i) => ({data: dd, v: x.v[i]})) : []; };
     const ex = (c) => { const x = EXG[c]; return x ? x.d.map((dd, i) => ({data: dd, v: x.v[i]})) : []; };
     const degraus = (r) => { const out = []; r.forEach((o, i) => { out.push(o); out.push({data: i + 1 < r.length ? menosDias(r[i + 1].data, 1) : d, v: o.v}); }); return out; };
+    const J10 = [["IRLTLT01USM156N", "EUA"], ["IRLTLT01DEM156N", "Alemanha"], ["IRLTLT01FRM156N", "França"], ["IRLTLT01ITM156N", "Itália"], ["IRLTLT01ESM156N", "Espanha"],
+      ["IRLTLT01GBM156N", "Reino Unido"], ["IRLTLT01JPM156N", "Japão"]].filter(([c]) => EXG[c]);
     if (Object.keys(JB).length) {
-      const sJ = secao("Juros e inflação no mundo", "Juros básicos dos bancos centrais (BIS – Banco de Compensações Internacionais, mensal, último dia do mês). Zona do Euro: taxa de depósito e juros de 2 e 10 anos da curva AAA (BCE); inflação HICP (Eurostat). Curva de juros dos EUA (Tesouro americano via FRED).");
+      const sJ = secao("Juros e inflação no mundo", "Juros básicos dos bancos centrais (BIS – Banco de Compensações Internacionais, mensal, último dia do mês). Zona do Euro: taxa de depósito e juros de 2 e 10 anos da curva AAA (BCE); inflação HICP (Eurostat). Curva de juros dos EUA (Tesouro americano via FRED)." + (J10.length ? " Juros de 10 anos por país: títulos do governo, média do mês (OCDE, via FRED)." : ""));
       explica(sJ, "a taxa de depósito é a \"Selic\" do Banco Central Europeu. A curva AAA da Zona do Euro é feita só com títulos dos países de melhor nota (Alemanha, Holanda e outros). A curva dos EUA mostra juros de 3 meses a 30 anos: quando os prazos curtos ficam acima dos longos (curva invertida), o mercado espera corte de juros.",
         "o ciclo de juros lá fora define o diferencial que atrai ou afasta capital do Brasil, e o retorno esperado da renda fixa global da política de investimentos. Bancos centrais cortando juros juntos costumam favorecer emergentes.");
       { const fu = ateD(ex("DFEDTARU"), d), fl = ateD(ex("DFEDTARL"), d), df = ateD(eu("dfr"), d), hi = ateD(eu("hicp"), d), jp = ateD(jb("JP"), d), gb = ateD(jb("GB"), d);
@@ -2181,7 +2258,9 @@ function visaoMacro(d, parte = null) {
         if (df) partes.push(`BCE em ${f2(df.v)}% (depósito)`);
         if (gb) partes.push(`Banco da Inglaterra em ${f2(gb.v)}%`);
         if (jp) partes.push(`Banco do Japão em ${f2(jp.v)}%`);
-        if (partes.length) leitura(sJ, partes.join(", ") + "." + (hi ? ` Inflação da Zona do Euro em ${f1(hi.v)}% em 12 meses (${mesAno(hi.data)}), contra meta de 2%.` : "")); }
+        const u10 = J10.map(([c, n]) => [n, ateD(ex(c), d)]).filter((x) => x[1]);
+        const t10 = u10.length ? ` Juros de 10 anos em ${mesAno(d3.max(u10, (x) => x[1].data))} (média do mês): ${u10.map(([n, o]) => `${n} ${f2(o.v)}%`).join(", ")}.` : "";
+        if (partes.length) leitura(sJ, partes.join(", ") + "." + (hi ? ` Inflação da Zona do Euro em ${f1(hi.v)}% em 12 meses (${mesAno(hi.data)}), contra meta de 2%.` : "") + t10); }
       { const lin = Object.keys(JB).map((p) => { const r = jb(p), u = ateD(r, d); if (!u) return null; const a = ateD(r, menosDias(u.data, 360));
           return [JB[p].n, mesAno(u.data), f2(u.v) + "%", a ? f2(a.v) + "%" : "–", a ? L.format("+.2f")(u.v - a.v) : "–", u.v]; }).filter(Boolean).sort((x, y) => y[5] - x[5]);
         tabela(sJ, ["País", "Mês", "Juro básico", "Há 12 meses", "Variação (p.p.)"], lin.map((r) => r.slice(0, 5))); }
@@ -2194,6 +2273,9 @@ function visaoMacro(d, parte = null) {
         ["euroi", "Zona do Euro: inflação", () => [{nome: "HICP – 12 meses", cor: COR[0], rows: eu("hicp")}, {nome: "Núcleo (sem energia, alimentos, álcool e fumo)", cor: COR[1], rows: eu("hicp_nucleo")},
           {nome: "Meta do BCE (2%)", cor: CINZA, tracejada: true, referencia: true, rows: eu("hicp").map((o) => ({data: o.data, v: 2}))}]],
         ["curvaUS", "Curva dos EUA", () => [["DGS3MO", "3 meses"], ["DGS2", "2 anos"], ["DGS5", "5 anos"], ["DGS10", "10 anos"], ["DGS30", "30 anos"]].map(([c, n]) => ({nome: "Treasury " + n, rows: ex(c)}))],
+        ...(J10.length ? [["j10", "Juros de 10 anos", () => J10.map(([c, n], i) => ({nome: n, ...estilo(i), rows: ex(c)}))],
+          ["j10de", "10 anos: diferença para a Alemanha", () => { const de = new Map(ex("IRLTLT01DEM156N").map((o) => [o.data, o.v]));
+            return J10.filter(([c]) => c !== "IRLTLT01DEM156N").map(([c, n], i) => ({nome: n, ...estilo(i), rows: ex(c).filter((o) => de.has(o.data)).map((o) => ({data: o.data, v: o.v - de.get(o.data)}))})); }]] : []),
       ], d, {preset: "5 anos", fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Juros e inflação no mundo"});
     }
 
@@ -3780,8 +3862,8 @@ function montarDatas() {
 // Ordem das seções do Exterior por tema (o desenho segue a ordem do código; aqui só reorganiza na tela).
 const ORDEM_SECOES = {exterior: [
   ["Visão geral", ["Cenário externo", "Surpresas econômicas"]],
-  ["Juros e inflação", ["Juros e inflação no mundo", "Mapa da inflação no mundo", "Meta de inflação e juro real no mundo"]],
-  ["Atividade e dívida", ["Mapa da atividade no mundo", "Projeções do FMI", "Dívida pública no mundo"]],
+  ["Juros e inflação", ["Juros e inflação no mundo", "Mapa da inflação no mundo", "Meta de inflação e juro real no mundo", "Bancos centrais contra a regra de Taylor"]],
+  ["Atividade e dívida", ["Mapa da atividade no mundo", "Projeções do FMI", "Dívida pública no mundo", "Primário que estabiliza a dívida"]],
   ["Estados Unidos", ["Economia americana", "Crescimento dos EUA por componente", "Termômetro de recessão – EUA", "Fed: probabilidades", "Curva dos Treasuries"]],
   ["Mercados e benchmarks", ["Bolsas e benchmarks", "Índice 80/20", "Risco e condições", "Commodities"]]]};
 function ordenarSecoes() {

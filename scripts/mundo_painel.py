@@ -89,6 +89,45 @@ def divida() -> dict:
                 "d": g.ano.tolist(), "v": [_r(v, 1) for v in g.valor]} for p, g in t.groupby("pais")}
 
 
+def primario_estabiliza(ano0: int | None = None, horizonte: int = 5) -> dict:
+    """Primário que estabiliza a dívida bruta (% do PIB), pelas projeções do FMI (WEO/Fiscal Monitor):
+    p* = d × (r − g) ÷ (1 + g), com d = dívida bruta no ano-base, r = juro nominal implícito da dívida e
+    g = crescimento nominal do PIB, ambos pela média dos próximos `horizonte` anos projetados.
+    Juro implícito do ano t = (primário − nominal)_t ÷ dívida_(t−1) × (1 + g_t), isto é, juros pagos sobre o estoque
+    do ano anterior. Crescimento nominal = (1 + PIB real) × (1 + inflação média ao consumidor) − 1 (o FMI não publica
+    o deflator do PIB no DataMapper; a inflação ao consumidor faz o papel dele)."""
+    c = DADOS / "fiscal" / "fmi_pares.csv"
+    if not c.exists():
+        return {}
+    import fiscal
+    from datetime import date
+    t = pd.read_csv(c)
+    if not {"pib_real", "inflacao"} <= set(t.indicador):
+        return {}
+    ano0 = ano0 or date.today().year
+    w = t.pivot_table(index=["pais", "ano"], columns="indicador", values="valor")
+    linhas = []
+    for p, g in w.groupby(level=0):
+        g = g.droplevel(0).sort_index()
+        if ano0 not in g.index or any(a not in g.index for a in range(ano0, ano0 + horizonte + 1)):
+            continue
+        gn = (1 + g.pib_real / 100) * (1 + g.inflacao / 100) - 1
+        juros = (g.primario - g.nominal) / 100
+        r = juros * (1 + gn) / (g.divida_bruta.shift(1) / 100)
+        fut = list(range(ano0 + 1, ano0 + horizonte + 1))
+        rm, gm = r.loc[fut].mean(), gn.loc[fut].mean()
+        d0 = g.divida_bruta.loc[ano0]
+        if any(pd.isna(x) for x in (rm, gm, d0)):
+            continue
+        pe = d0 * (rm - gm) / (1 + gm)
+        pp = g.primario.loc[fut].mean()
+        linhas.append([p, fiscal.PARES.get(p, p), "avancado" if p in AVANCADOS else "emergente", _r(d0, 1), _r(g.primario.loc[ano0], 2),
+                       _r(pp, 2), _r(rm * 100, 2), _r(gm * 100, 2), _r(pe, 2), _r(pp - pe, 2), _r(g.divida_bruta.loc[ano0 + horizonte], 1)])
+    return {"ano": ano0, "anos": [ano0 + 1, ano0 + horizonte],
+            "colunas": ["pais", "nome", "grupo", "divida", "primario", "primario_proj", "juro_implicito", "crescimento_nominal",
+                        "primario_estabiliza", "folga", "divida_fim"], "linhas": linhas}
+
+
 def reservas() -> list:
     """Reservas do Brasil por moeda e ouro (FMI/IRFCL), em US$ bilhões; ouro também em toneladas."""
     c = PASTA / "reservas_fmi.csv"
@@ -137,7 +176,7 @@ def montar() -> dict:
     e = _fred()
     metas = json.loads((RAIZ / "config" / "metas_inflacao.json").read_text(encoding="utf-8"))
     return {"inflacao": inflacao(), "metas": metas["paises"], "metas_data": metas.get("atualizado_em"),
-            "atividade": atividade(), "pib_br": pib_brasil(), "pib_us": pib_eua(e), "treasuries": treasuries(e), "divida": divida(), "reservas": reservas()}
+            "atividade": atividade(), "pib_br": pib_brasil(), "pib_us": pib_eua(e), "treasuries": treasuries(e), "divida": divida(), "estabiliza": primario_estabiliza(), "reservas": reservas()}
 
 
 if __name__ == "__main__":

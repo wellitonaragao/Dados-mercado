@@ -255,7 +255,8 @@ PARES = {"BRA": "Brasil", "MEX": "México", "COL": "Colômbia", "CHL": "Chile", 
          "JPN": "Japão", "DEU": "Alemanha", "FRA": "França", "ITA": "Itália", "GBR": "Reino Unido", "CAN": "Canadá", "ESP": "Espanha",
          "AUS": "Austrália", "KOR": "Coreia do Sul"}
 AVANCADOS = {"USA", "JPN", "DEU", "FRA", "ITA", "GBR", "CAN", "ESP", "AUS", "KOR", "ADVEC"}
-IND_PARES = {"GGXWDG_NGDP": "divida_bruta", "GGXONLB_G01_GDP_PT": "primario", "GGXCNL_NGDP": "nominal"}
+IND_PARES = {"GGXWDG_NGDP": "divida_bruta", "GGXONLB_G01_GDP_PT": "primario", "GGXCNL_NGDP": "nominal",
+             "NGDP_RPCH": "pib_real", "PCPIPCH": "inflacao"}  # PIB real e inflação média: crescimento nominal do primário que estabiliza
 
 
 def fmi_pares() -> None:
