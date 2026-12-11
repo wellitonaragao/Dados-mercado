@@ -499,6 +499,12 @@ def regra_taylor(s: pd.DataFrame) -> dict:
     i12["mes"] = i12.data.str[:7] + "-01"
     fm = i12.groupby("mes").mediana.last()
     selic = serie(s, 432)
+    # hiato do Banco Central (RPM), como adicional: vale o do último relatório publicado até o fim do mês
+    fb = REFERENCIAS.parent / "hiato_bcb.json"
+    rpm = sorted(json.loads(fb.read_text(encoding="utf-8")).get("relatorios", []), key=lambda r: r["publicado"]) if fb.exists() else []
+    def hiato_bc(fim_mes):
+        x = [r for r in rpm if r["publicado"] <= fim_mes]
+        return float(x[-1]["hiato"]) if x else np.nan
     meses = [m for m in fm.index if m >= "2004-01-01"]
     linhas = []
     for m in meses:
@@ -509,10 +515,13 @@ def regra_taylor(s: pd.DataFrame) -> dict:
             h = asof(hiato, [m], 100)[0]
         base = ((1 + rn / 100) * (1 + pe / 100) - 1) * 100 + a_inf * (pe - meta)
         fim_mes = (pd.Timestamp(m) + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")
+        hb = hiato_bc(fim_mes)
         linhas.append({"data": m, "selic": asof(selic, [fim_mes])[0], "taylor": base + a_hiato * h if not np.isnan(h) else np.nan,
-                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta})
+                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta,
+                       "hiato_bc": hb, "taylor_bc": base + a_hiato * hb if not np.isnan(hb) else np.nan})
     df = pd.DataFrame(linhas)
-    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta"])
+    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta", "hiato_bc", "taylor_bc"])
+    out["rpm"] = [[r["publicado"], r["trimestre"], r["hiato"]] for r in rpm]
     out["parametros"] = {"juro_neutro_real": rn, "peso_inflacao": a_inf, "peso_hiato": a_hiato}
     return out
 

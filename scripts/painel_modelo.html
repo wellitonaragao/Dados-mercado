@@ -117,6 +117,7 @@ table.cal td,table.cal th{text-align:left}
 .bloco>h2:first-child{letter-spacing:-.1px}
 .bloco>h2:first-child{font-size:19px}
 .grafico{position:relative;width:100%;margin-top:10px}
+.multiplos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 20px;margin-top:6px}.multiplo-tit{font-weight:600;font-size:14px;margin-bottom:-4px}
 .grafico:empty{min-height:300px}  /* reserva espaço só antes de desenhar; depois vale a altura do gráfico */
 .grafico svg{display:block;overflow:visible}
 .grafico .tick text{fill:var(--cinza-600);font-size:12px;font-family:var(--fonte)}
@@ -1507,6 +1508,24 @@ function barrasDesvio(s, itens, cfg) {
     .attr("text-anchor", "start").attr("fill", "#465768").attr("font-size", 11).text((i) => i.txt);
 }
 
+// Colunas pequenas (small multiples): um valor por mês, positivo em azul e negativo em laranja, com a escala do próprio gráfico.
+function colunasMini(g, rows, cfg) {
+  const box = el("div", {class: "grafico"}); g.appendChild(box);
+  const W = Math.max(220, box.clientWidth || 300), H = cfg.H || 130, m = {t: 8, r: 8, b: 20, l: 40};
+  const x = d3.scaleBand(rows.map((r) => r.data), [m.l, W - m.r]).padding(0.2);
+  const y = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => r.v)), Math.max(0, d3.max(rows, (r) => r.v))], [H - m.b, m.t]).nice();
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
+  // marcas só em janeiro (o ano), longe das bordas
+  const ticks = rows.map((r) => r.data).filter((s) => s.slice(5, 7) === "01");
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat((s) => s.slice(0, 4)).tickSizeOuter(0).tickSize(0)).call((a) => a.select(".domain").remove());
+  const amp = y.domain()[1] - y.domain()[0];
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickFormat((v) => L.format(amp < 6 ? ",.1~f" : ",.0f")(v)).tickSizeOuter(0));
+  svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
+  svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.data)).attr("width", x.bandwidth())
+    .attr("y", (r) => y(Math.max(0, r.v))).attr("height", (r) => Math.max(1, Math.abs(y(r.v) - y(0)))).attr("rx", 1.5)
+    .attr("fill", (r) => r.v >= 0 ? COR[0] : COR[5]).append("title").text((r) => `${mesAno(r.data)}: ${cfg.fTip(r.v)}`);
+}
+
 // Barras empilhadas no tempo (contribuições para o crescimento), com o total marcado por um traço.
 function barrasEmpilhadas(g, cfg) {
   g.replaceChildren();
@@ -2116,17 +2135,19 @@ function visaoMacro(d, parte = null) {
   // ---------------- 5b. Regra de Taylor
   const TY = tabObj(MC.taylor), PT = (MC.taylor || {}).parametros || {};
   if (TY.length) {
-    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Parâmetros em config/referencias.json.`);
+    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25; config/hiato_bcb.json). Parâmetros em config/referencias.json.`);
     explica(s5b, "a regra de Taylor é uma conta simples de quanto a Selic \"deveria\" estar, dados a inflação esperada e o ritmo da economia. Selic acima da linha da regra = Banco Central mais duro do que a regra pede; abaixo = mais leve. Em \"Hiato\", acima de zero a economia roda acima do potencial (pressiona a inflação).",
       "ajuda a julgar se há espaço para cortes de juros (bom para prefixados e NTN-B longas) ou risco de alta. É uma referência, não uma previsão: o hiato do filtro HP é revisado quando saem novos dados, e o juro neutro é incerto.");
     const tU = TY.filter((r) => r.data <= d && r.taylor != null).pop();
     if (tU) { const gap = tU.selic - tU.taylor;
-      leitura(s5b, `Em ${mesAno(tU.data)}, a regra indica Selic de ${f2(tU.taylor)}% (${f2(tU.taylor_sem_hiato)}% sem o hiato), contra ${f2(tU.selic)}% praticados: o Banco Central está ${Math.abs(gap) < 0.5 ? "alinhado com a regra" : gap > 0 ? `${f1(gap)} p.p. acima da regra (mais duro), o que abre espaço para cortes se as expectativas cederem` : `${f1(-gap)} p.p. abaixo da regra (mais leve)`}.`); }
+      leitura(s5b, `Em ${mesAno(tU.data)}, a regra indica Selic de ${f2(tU.taylor)}% (${f2(tU.taylor_sem_hiato)}% sem o hiato), contra ${f2(tU.selic)}% praticados: o Banco Central está ${Math.abs(gap) < 0.5 ? "alinhado com a regra" : gap > 0 ? `${f1(gap)} p.p. acima da regra (mais duro), o que abre espaço para cortes se as expectativas cederem` : `${f1(-gap)} p.p. abaixo da regra (mais leve)`}.` + (tU.taylor_bc != null ? ` Com o hiato do Banco Central (${L.format("+.1f")(tU.hiato_bc)}% no último Relatório de Política Monetária, contra ${L.format("+.1f")(tU.hiato)}% no filtro HP), a regra dá ${f2(tU.taylor_bc)}%.` : "")); }
     blocoSeries(s5b, EM.taylor || (EM.taylor = {}), [
       ["regra", "Selic × regra", () => [{nome: "Selic meta", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.selic}))},
         {nome: "Regra de Taylor", cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))},
-        {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))}]],
-      ["hiato", "Hiato do produto", () => [{nome: "Hiato do IBC-Br (% da tendência)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))}]],
+        {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))},
+        ...(TY.some((r) => r.taylor_bc != null) ? [{nome: "Regra de Taylor com o hiato do BC (RPM)", cor: COR[3], rows: TY.filter((r) => r.taylor_bc != null).map((r) => ({data: r.data, v: r.taylor_bc}))}] : [])]],
+      ["hiato", "Hiato do produto", () => [{nome: "Hiato do IBC-Br (% da tendência, filtro HP)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))},
+        ...(TY.some((r) => r.hiato_bc != null) ? [{nome: "Hiato estimado pelo BC (RPM)", cor: COR[3], pontos: true, rows: TY.filter((r) => r.hiato_bc != null).map((r) => ({data: r.data, v: r.hiato_bc}))}] : [])]],
     ], d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Regra de Taylor"});
   }
 
@@ -2380,6 +2401,28 @@ function visaoMacro(d, parte = null) {
       { const u = (g) => acum12(g).filter((o) => o.data < d.slice(0, 7) + "-01" && o.v != null).pop();
         const rf = u("Renda fixa"), mm = u("Multimercado"), ac = u("Ações");
         if (rf && mm && ac) leitura(sFF, `Em 12 meses até ${mesAno(rf.data)}: renda fixa ${rf.v >= 0 ? "captou" : "perdeu"} R$ ${f1(Math.abs(rf.v))} bi, multimercados ${mm.v >= 0 ? "captaram" : "perderam"} R$ ${f1(Math.abs(mm.v))} bi e fundos de ações ${ac.v >= 0 ? "captaram" : "perderam"} R$ ${f1(Math.abs(ac.v))} bi.`); }
+      // barras: 12 meses (ou o mês) por classe e, abaixo, a captação de cada mês em pequenos gráficos, cada um com a sua escala
+      { const ref = d.slice(0, 7) + "-01", estF = ESTADO.macro.fundosB || (ESTADO.macro.fundosB = {j: "12m"});
+        const caixaB = el("div");
+        sFF.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Barras:"}), grupoOpcoes([["12m", "Captação em 12 meses"], ["mes", "Captação no último mês fechado"]], estF.j, (v) => { estF.j = v; desB(); })));
+        sFF.appendChild(caixaB);
+        const desB = () => {
+          caixaB.replaceChildren();
+          const itens = GR.map((g) => { const r = (estF.j === "12m" ? acum12(g) : porG(g, "liquida")).filter((o) => o.data < ref && o.v != null).pop();
+            return r ? {rot: g, v: r.v, mes: r.data} : null; }).filter(Boolean).sort((x, y) => y.v - x.v);
+          if (!itens.length) return;
+          caixaB.appendChild(el("h3", {class: "resumo-tit", text: `${estF.j === "12m" ? "Captação líquida em 12 meses" : "Captação líquida no mês"} até ${mesAno(itens[0].mes)}, por classe (R$ bilhões)`}));
+          barrasDesvio(caixaB, itens.map((i) => ({...i, cor: i.v >= 0 ? COR[0] : COR[5], txt: L.format("+,.1f")(i.v), titulo: `${i.rot}: R$ ${f1(i.v)} bi`})),
+            {ml: 96, fx: (v) => L.format(",.0f")(v), aria: "Captação líquida por classe de fundo"});
+        };
+        desB();
+        const ult24 = (g) => porG(g, "liquida").filter((o) => o.data < ref && o.v != null).slice(-24);
+        const grade = el("div", {class: "multiplos"}); sFF.appendChild(el("h3", {class: "resumo-tit", text: "Captação líquida mês a mês, últimos 24 meses (R$ bilhões; cada gráfico tem a sua escala)"})); sFF.appendChild(grade);
+        GR.forEach((g) => { const rows = ult24(g); if (!rows.length) return;
+          const cx = el("div", {class: "multiplo"}, el("div", {class: "multiplo-tit", text: g})); grade.appendChild(cx);
+          colunasMini(cx, rows, {aria: "Captação líquida mensal – " + g, fTip: (v) => "R$ " + f1(v) + " bi"}); });
+      }
+      sFF.appendChild(el("h3", {class: "resumo-tit", text: "Histórico em linhas"}));
       blocoSeries(sFF, ESTADO.macro.fundos || (ESTADO.macro.fundos = {}), [
         ["mes", "Captação líquida no mês", () => GR.map((g) => ({nome: g, rows: porG(g, "liquida")}))],
         ["12m", "Captação em 12 meses", () => GR.map((g) => ({nome: g, rows: acum12(g)}))],
@@ -3478,6 +3521,17 @@ function visaoAnalise() {
       el("div", {class: "cab"}, el("span", {class: `pill ${c.cor} cheio`, text: c.nome}), el("b", {class: "prob", text: c.prob + "%"})),
       el("div", {class: "barra-prob"}, (() => { const i = el("i"); i.style.width = c.prob + "%"; i.className = c.cor; return i; })()),
       el("h3", {text: c.titulo}), el("p", {text: c.texto}), el("p", {class: "ganha"}, el("b", {text: "O que ganha: "}), c.ganha))));
+    // histórico das probabilidades (dados/cenario/probabilidades.csv, gravado pela coleta)
+    const PH = D.prob_hist || {};
+    if ((PH.d || []).length) {
+      const CORC = {azul: COR[0], verde: COR[3], vermelho: COR[5]}, corDe = (n) => CORC[((AN.cenarios || []).find((c) => c.nome === n) || {}).cor] || CINZA;
+      s.appendChild(el("h3", {class: "resumo-tit", text: `Como as probabilidades mudaram desde ${fd(PH.d[0])}`}));
+      if (PH.d.length >= 10) blocoSeries(s, ESTADO.probHist || (ESTADO.probHist = {}), [["p", "Probabilidades", () => PH.cenarios.map(([n, v]) => ({nome: n, cor: corDe(n), largura: 2.5, pontos: true, rows: PH.d.map((x, i) => ({data: x, v: v[i]}))}))]],
+        PH.d[PH.d.length - 1], {preset: "Tudo", fy: (v) => L.format(".0f")(v) + "%", fTip: (v) => L.format(".0f")(v) + "%", zero: true, H: 220, aria: "Probabilidades dos cenários ao longo do tempo"});
+      const linhasH = PH.d.map((x, i) => [fd(x), ...PH.cenarios.map(([, v]) => v[i] == null ? "–" : L.format(".0f")(v[i]) + "%")]).reverse().slice(0, 12);
+      tabela(s, ["Data da análise", ...PH.cenarios.map(([n]) => n)], linhasH);
+      s.appendChild(el("p", {class: "nota", text: "Uma linha por dia em que a análise foi atualizada (as 12 mais recentes na tabela). Histórico guardado desde 09/12/2026; o gráfico no tempo aparece com duas semanas de dados."}));
+    }
     ["Brasil", "Mundo"].forEach((r) => {
       const sd = bloco(`Diagnóstico – ${r}`);
       (AN.diagnostico || {})[r].forEach((x) => { const [cor, rot] = SINAL[x.sinal] || SINAL.neutro;
