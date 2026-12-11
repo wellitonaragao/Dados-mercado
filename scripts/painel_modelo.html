@@ -3499,7 +3499,7 @@ function visaoAnalise() {
   topo.appendChild(el("p", {class: "sintese", text: AN.sintese}));
   if ((AN.mudancas || []).length) topo.appendChild(el("div", {class: "mudancas-an"}, el("b", {text: `O que mudou na análise (${fd(AN.atualizado_em)}):`}), el("ul", {}, AN.mudancas.map((m) => el("li", {text: m})))));
   if (AN.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AN.aviso));
-  const ABAS_AN = [["cenarios", "Visão e cenários"], ["preco", "O que o mercado precifica"], ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
+  const ABAS_AN = [["cenarios", "Visão e cenários"], ["preco", "O que o mercado precifica"], ...((D.retorno_esperado || {}).classes ? [["retorno", "Retorno esperado"]] : []), ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
   const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da análise"});
   const corpo = el("div");
   conteudo.append(barra, corpo);
@@ -3507,7 +3507,7 @@ function visaoAnalise() {
   const mostrar = () => {
     botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
     corpo.replaceChildren();
-    ({cenarios: abaCenarios, preco: abaPreco, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
+    ({cenarios: abaCenarios, preco: abaPreco, retorno: abaRetorno, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
     icones();
   };
   const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
@@ -3543,6 +3543,46 @@ function visaoAnalise() {
     tabelaTexto(s, ["Tema", "O mercado precifica", "Consenso", "Leitura"], (AN.precificacao || []).map((p) => [el("b", {text: p.tema}), p.mercado, p.consenso, p.leitura]));
     const n = bloco("Números de hoje", "Atualizados todo dia pela coleta. Fontes: ANBIMA, B3, Banco Central (SGS e Focus), FRED, Fed de Nova York, OCDE e Yahoo Finance.");
     tabelaTexto(n, ["Indicador", "Valor", "Data"], (AN.numeros || []).map(([r, v, dt]) => [r, v, dt ? fd(dt) : "–"]));
+  }
+  // retorno esperado por classe (scripts/retorno_esperado.py): só dados de mercado e Focus, sem premissa manual
+  function abaRetorno() {
+    const RE = D.retorno_esperado, er = ESTADO.retorno || (ESTADO.retorno = {hip: "carrego", vis: "nominal"});
+    const anos = RE.anos, rep = new Set(RE.anos_repetidos || []);
+    const s = bloco("Retorno esperado por classe – próximos 5 anos", "No formato da tabela de premissas de uma política de investimentos, montada só com preços de mercado e com o Focus. Atualiza sozinha todo dia. Não é recomendação: mostra o que os preços e o consenso de hoje implicam.");
+    explica(s, "cada linha é o retorno de um ano civil, em % ao ano. A hipótese muda só os títulos: em \"taxas de hoje\", cada índice rende todo ano a taxa que paga hoje; em \"curva a termo\", as taxas andam como a curva de juros prevê e todo título do mesmo indexador rende a taxa a termo do ano, qualquer que seja o prazo. CDI, crédito e ações não mudam com a hipótese.",
+      "a diferença entre as duas hipóteses é o ganho ou a perda de preço que a curva já embute. Em \"real\" e \"prêmio sobre o CDI\" dá para comparar com a meta atuarial e com o custo de oportunidade do caixa.");
+    const caixa = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Taxas dos títulos:"}), grupoOpcoes([["carrego", "Ficam como hoje"], ["termo", "Seguem a curva a termo"]], er.hip, (v) => { er.hip = v; pinta(); })));
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["nominal", "Nominal"], ["real", "Real (acima do IPCA)"], ["premio", "Prêmio sobre o CDI"]], er.vis, (v) => { er.vis = v; pinta(); })));
+    s.appendChild(caixa);
+    const geo = (v) => (Math.pow(v.reduce((p, x) => p * (1 + x / 100), 1), 1 / v.length) - 1) * 100;
+    const conv = (v) => er.vis === "real" ? v.map((x, i) => ((1 + x / 100) / (1 + RE.ipca[i] / 100) - 1) * 100) : er.vis === "premio" ? v.map((x, i) => x - RE.cdi[i]) : v;
+    const media = (v) => er.vis === "premio" ? geo(v.map((x, i) => x + RE.cdi[i])) - geo(RE.cdi) : geo(v);  // prêmio: média do retorno menos média do CDI
+    const fv = (x) => x == null ? "–" : er.vis === "premio" ? L.format("+.1f")(x) + " p.p." : L.format(".1f")(x) + "%";
+    const pinta = () => {
+      caixa.replaceChildren();
+      const linhas = RE.classes.map((c) => { const v = conv(c[er.hip]); return {c, v, m: media(v)}; });
+      tabela(caixa, ["Classe", ...anos.map((a) => rep.has(a) ? a + "*" : String(a)), "Média 5 anos"],
+        linhas.map(({c, v, m}) => [el("span", {}, el("b", {text: c.classe}), el("span", {class: "mut", style: "display:block;font-size:12px", text: c.grupo})), ...v.map(fv), el("b", {text: fv(m)})]));
+      caixa.appendChild(el("h3", {class: "resumo-tit", text: "Média dos 5 anos por classe"}));
+      const ord = [...linhas].sort((a, b) => b.m - a.m);
+      barrasDesvio(caixa, ord.map(({c, m}) => ({rot: c.curto, v: m, cor: m >= 0 ? COR[0] : COR[5], txt: fv(m), titulo: `${c.classe}: ${fv(m)} (média geométrica de ${anos[0]} a ${anos[anos.length - 1]})`})),
+        {ml: 118, mr: 70, fx: (x) => x === 0 ? "0" : L.format(er.vis === "premio" ? "+.0f" : ".0f")(x), aria: "Retorno médio esperado em 5 anos, por classe"});
+    };
+    pinta();
+    const notas = [];
+    if (rep.size) notas.push(`* ${[...rep].join(", ")} repete as premissas do Focus de ${RE.ultimo_focus}: o Focus vai até 4 anos à frente.`);
+    const B = RE.bolsa;
+    if (B) notas.push(`Ações: lucro/preço de ${f1(B.ey)}% (P/L de ${f1(B.pl)} vezes${B.pl_sem_commodities ? `; sem commodities, ${f1(B.pl_sem_commodities)} vezes, o que daria ${f1(100 / B.pl_sem_commodities)}% real` : ""}). O lucro de commodities é cíclico, e o P/L próprio da página ainda tem pouco histórico.`);
+    notas.push(`Média 5 anos: média geométrica. Prêmio sobre o CDI em pontos percentuais. Datas dos dados: Focus de ${fd(RE.datas.focus)}, ETTJ e IMA de ${fd(RE.datas.ettj)}, curvas de crédito de ${fd(RE.datas.credito)}${RE.datas.eua ? `, Treasuries de ${fd(RE.datas.eua)}` : ""}.`);
+    notas.forEach((n) => s.appendChild(el("p", {class: "nota", text: n})));
+    const m = bloco("Premissas de mercado e do Focus", "O que entra na tabela acima. Selic, IPCA e dólar do Focus; taxas a termo da curva de juros da ANBIMA.");
+    tabela(m, ["Indicador", ...anos.map((a) => rep.has(a) ? a + "*" : String(a)), "Fonte"],
+      RE.macro.map((x) => [x.nome, ...x.v.map((v) => v == null ? "–" : x.nome.startsWith("Dólar") ? L.format(".2f")(v) : L.format(".2f")(v) + "%"), x.fonte]));
+    m.appendChild(el("p", {class: "nota", text: `Dólar no fim de ${anos[0] - 1} pelo Focus: R$ ${L.format(".2f")(RE.cambio_inicio)}. Inflação implícita = taxa pré a termo ÷ juro real a termo. Spread de crédito no prazo médio do IDA-DI (${f1(RE.prazo_credito)} anos): AAA ${L.format(".2f")(RE.spreads.aaa)} p.p. e AA ${L.format(".2f")(RE.spreads.aa)} p.p. sobre o CDI.`}));
+    const c = bloco("Como cada linha é calculada");
+    c.appendChild(el("ul", {class: "fontes-lista"}, RE.classes.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.metodo + (x.nota ? " " + x.nota : "")))));
+    c.appendChild(el("p", {class: "nota", text: "Ficaram de fora por falta de dado público diário: multimercado, imobiliário (FII), participações (FIP) e ações no exterior. Entram quando houver uma fonte confiável."}));
   }
   function abaIdeias(r) {
     const L0 = (AN.ideias || {})[r] || [];
