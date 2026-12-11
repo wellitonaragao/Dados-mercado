@@ -48,39 +48,63 @@ def baixar() -> dict[str, pd.Series]:
 
 
 def b3(testar: bool) -> int:
-    """Cupom cambial limpo e pré de 30 dias (B3 TaxaSwap) de 2008 a 2014; só acrescenta datas antes de 2015."""
-    from concurrent.futures import ThreadPoolExecutor
-    dias = [x.date() for x in pd.bdate_range(DESDE, "2015-01-31")]
-    with ThreadPoolExecutor(8) as ex:
-        res = [r for r in ex.map(lambda d: c.tentar(c._taxaswap, d, n=2, espera=5), dias) if r]
-    if not res:
-        print("B3 não devolveu nenhum arquivo TaxaSwap entre 2008 e 2014; nada gravado.")
+    """Cupom cambial limpo e pré de 30 dias (B3 TaxaSwap) de 2008 a 2014; só acrescenta datas antes das já salvas.
+
+    Um arquivo por vez, com pausa: a B3 para de responder quando recebe muitos pedidos seguidos.
+    Antes, confere alguns dias de jan/2015 com o que já está salvo (mesma leitura, mesmo resultado)."""
+    import time
+    salvos = {n: c.ler(n).set_index("data").valor.astype(float) for n in ("cupom_limpo_30d", "pre_30d")}
+    inicio_salvo = min(s.index.min() for s in salvos.values())
+
+    def pegar(d):
+        for espera in (0, 10, 30):
+            time.sleep(espera or 0.7)
+            r = c._taxaswap(d)
+            if r:
+                return r
+        return None
+
+    conferir = [x.date() for x in pd.bdate_range("2015-01-05", "2015-01-09")]
+    ok = 0
+    for d in conferir:
+        r = pegar(d)
+        if r is None:
+            continue
+        dt, cup, pre = r
+        if abs(salvos["cupom_limpo_30d"].get(dt, np.nan) - round(cup, 4)) > 1e-3 or abs(salvos["pre_30d"].get(dt, np.nan) - round(pre, 4)) > 1e-3:
+            print(f"Conferência falhou em {dt}: salvo {salvos['cupom_limpo_30d'].get(dt)} / {salvos['pre_30d'].get(dt)}, agora {cup} / {pre}")
+            return 2
+        ok += 1
+    print(f"  conferência jan/2015: {ok} de {len(conferir)} dias iguais ao salvo")
+    if ok < 3:
+        print("B3 não respondeu na conferência; nada gravado.")
+        return 2
+
+    ja = set(salvos["cupom_limpo_30d"].index)
+    dias = [x.date() for x in pd.bdate_range(DESDE, pd.Timestamp(inicio_salvo) - pd.Timedelta(days=1)) if x.strftime("%Y-%m-%d") not in ja]
+    res, falhas_seguidas = [], 0
+    for d in dias:
+        r = pegar(d)
+        if r:
+            res.append(r)
+            falhas_seguidas = 0
+        else:
+            falhas_seguidas += 1
+            if falhas_seguidas >= 15:  # feriados não passam de 2–3 seguidos: a B3 parou de responder
+                print(f"  B3 parou de responder em {d}; gravo o que veio até aqui")
+                break
+    print(f"  {len(res)} arquivos lidos de {len(dias)} dias úteis pedidos")
+    if not res or testar:
         return 0
     idx = [x for x, _, _ in res]
     novos = {"cupom_limpo_30d": pd.Series([y for _, y, _ in res], index=idx).round(4),
              "pre_30d": pd.Series([z for _, _, z in res], index=idx).round(4)}
-    erros, gravar = [], {}
     for nome, s in novos.items():
         antigo = c.ler(nome)
-        salvo = antigo.set_index("data").valor.astype(float)
-        comum = s.index.intersection(salvo.index)
-        dif = [(d, float(salvo[d]), float(s[d])) for d in comum if abs(float(salvo[d]) - float(s[d])) > 1e-3]
-        print(f"  {nome}: {len(comum)} datas de jan/2015 conferidas, {len(dif)} diferentes")
-        if dif or not len(comum):
-            erros.append(f"{nome}: conferência de jan/2015 falhou {dif[:3]}")
-        novo = s[(s.index < salvo.index.min())]
-        d = pd.to_datetime(novo.index)
-        buraco = np.busday_count(d[:-1].values.astype("datetime64[D]"), d[1:].values.astype("datetime64[D]")) if len(novo) > 1 else np.array([0])
-        print(f"  {nome}: {len(novo)} datas de {novo.index[0] if len(novo) else '-'} a {novo.index[-1] if len(novo) else '-'}; maior buraco {buraco.max()} dias úteis")
-        gravar[nome] = (antigo, pd.DataFrame({"data": novo.index, "valor": novo.values, "fonte": c.SERIES[nome][0], "data_coleta": c.COLETA}))
-    if erros:
-        print("Não gravado:\n" + "\n".join(erros))
-        return 2
-    if not testar:
-        for nome, (antigo, novo) in gravar.items():
-            if len(novo):
-                pd.concat([novo, antigo]).sort_values("data").to_csv(c.DADOS / f"{nome}.csv", index=False)
-        print("B3 gravado.")
+        s = s[~s.index.isin(antigo.data)]
+        nv = pd.DataFrame({"data": s.index, "valor": s.values, "fonte": c.SERIES[nome][0], "data_coleta": c.COLETA})
+        pd.concat([nv, antigo]).sort_values("data").to_csv(c.DADOS / f"{nome}.csv", index=False)
+        print(f"  {nome}: +{len(nv)} datas ({s.index.min()} a {s.index.max()})")
     return 0
 
 
