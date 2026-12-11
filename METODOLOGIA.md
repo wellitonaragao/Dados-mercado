@@ -2,7 +2,7 @@
 
 ## Índice 80/20 (exterior)
 
-Carteira de referência do segmento exterior.
+Carteira de referência para investimentos no exterior.
 
 - **80% ações globais:** MSCI ACWI pelo ETF ACWI, em dólar, sem conversão para real e sem hedge. Retorno total (dividendos reinvestidos na data ex), calculado a partir do fechamento bruto e dos dividendos coletados.
 - **20% renda fixa global:** Bloomberg US Aggregate pelo ETF AGG, com hedge para o real:
@@ -124,7 +124,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 | Chave | Cálculo |
 |---|---|
-| `folga_ntnb_bd` | juro real da NTN-B de 10 anos − taxa da meta atuarial do BD |
+| `folga_ntnb_bd` | juro real da NTN-B de 10 anos − taxa da meta atuarial do plano D (primeiro de `config/metas_atuariais.json`) |
 | `premio_fiscal_ntnb` | prêmio fiscal na NTN-B de 10 anos (página Fiscal) |
 | `corr_di1_dolar` | correlação de 3 meses entre DI de 1 ano e dólar |
 | `dolar_fundamentos` | resíduo do dólar contra fundamentos, em % |
@@ -194,7 +194,7 @@ Na seção "Qualidade do primário", a opção "Rigidez da despesa" mostra benef
 
 ## Página Posicionamento: análise do cenário e ideias de investimento
 
-Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de investimento no Brasil e no mundo, no lugar das teses do comitê (que continuam em `config/posicionamento.json`; para voltar a elas, mude `"mostrar"` para `false` em `config/analise.json`).
+Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de investimento no Brasil e no mundo, no lugar das teses com limites (`config/posicionamento.json`, hoje vazio; para voltar a elas, mude `"mostrar"` para `false` em `config/analise.json`).
 
 - O texto fica em `config/analise.json` e vale para a data em `atualizado_em`. Ele é escrito a partir dos números do site, do resumo diário do cenário (notícias) e de relatórios de gestoras e corretoras citados em "Fontes".
 - Números entre chaves no texto, como `{di_1a}`, são preenchidos todo dia por `scripts/analise_numeros.py` com o dado mais recente: juros prefixados, reais e inflação implícita (ETTJ da ANBIMA, 1 a 10 anos), taxa a termo de 1 ano daqui a 1 ano = (1 + taxa de 2 anos)² ÷ (1 + taxa de 1 ano) − 1, Focus, SGS, spreads de crédito ANBIMA, índices IMA e IDA no ano, FRED, prêmio de prazo ACM, OCDE, Yahoo e as probabilidades do Copom (opções da B3) e do Fed (futuros de Fed Funds).
@@ -229,7 +229,7 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 
 ## Metas atuariais por ano
 
-`config/metas_atuariais.json`, campo `por_ano` de cada plano: índice (IGP-M ou IPCA) e taxa real de cada ano. Meta do mês = (1 + índice do mês) × (1 + taxa)^(1/12) − 1. Anos fora de `por_ano` usam `indexador` e `taxa` (vigentes). O plano CD corresponde ao BCO.
+`config/metas_atuariais.json`: metas dos planos D, S e B (só a letra, sem o nome real dos planos nem da entidade). Campo `por_ano` de cada plano: índice (IGP-M ou IPCA) e taxa real de cada ano. Meta do mês = (1 + índice do mês) × (1 + taxa)^(1/12) − 1. Anos fora de `por_ano` usam `indexador` e `taxa` (vigentes).
 
 ## Página Bolsa
 

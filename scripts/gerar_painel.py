@@ -272,6 +272,28 @@ def mundo_seguro() -> dict:
         return {}
 
 
+def prob_hist() -> dict:
+    """Histórico das probabilidades dos cenários (dados/cenario/probabilidades.csv + config do dia)."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import cenario_prob
+        return cenario_prob.para_pagina()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"histórico das probabilidades: {e}")
+        return {}
+
+
+def retorno_seguro() -> dict:
+    """Retorno esperado por classe nos próximos 5 anos (scripts/retorno_esperado.py)."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import retorno_esperado
+        return retorno_esperado.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"retorno esperado: {e}")
+        return {}
+
+
 def analise_segura(jp: dict) -> dict:
     """Análise do cenário e ideias de investimento (config/analise.json) com os números do dia."""
     try:
@@ -346,7 +368,7 @@ def main(n: int) -> None:
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi()},  # juros e títulos
-        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp)},
+        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp), "prob_hist": prob_hist(), "retorno_esperado": retorno_seguro()},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},
         "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020,
@@ -431,6 +453,8 @@ def cenario(macro: dict, fis: dict) -> dict:
     try:
         cfg_c = RAIZ / "config" / "cenario.json"
         resumo = json.loads(cfg_c.read_text(encoding="utf-8")) if cfg_c.exists() else {}
+        if resumo.get("mostrar_implicacoes") is not True:
+            resumo.pop("implicacoes", None)  # bloco desligado não vai para a página publicada
         sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}
         def var12(serie, rot="em 12 meses", pct=False):
             a, b = _ult(serie), _ult(serie, 365)
@@ -502,7 +526,7 @@ def cenario(macro: dict, fis: dict) -> dict:
 
 
 def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
-    """Teses do comitê (config/posicionamento.json) com os valores automáticos de cada indicador."""
+    """Teses com limites (config/posicionamento.json) com os valores automáticos de cada indicador."""
     try:
         cfg = json.loads((RAIZ / "config" / "posicionamento.json").read_text(encoding="utf-8"))
         auto = {}
@@ -513,7 +537,7 @@ def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
             x = df.dropna(subset=[c])
             return x[col_data].iloc[-1], float(x[c].iloc[-1])
         metas = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
-        bd = next((p for p in metas["planos"] if p["id"] == "BD"), None)
+        bd = (metas.get("planos") or [None])[0]  # plano D (benefício definido)
         r10 = ultcol(fd_, "real10")
         if r10 and bd:
             auto["folga_ntnb_bd"] = (r10[0], r10[1] - bd["taxa"])
@@ -610,7 +634,7 @@ def variantes_8020(cd) -> dict:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import indice_8020 as ix
         v = ix.variantes()
-        K = ("A", "B", "C", "A60", "B60", "C60")
+        K = ("A", "B", "C", "A60", "B60", "C60", "A40", "B40", "C40")
         df = pd.DataFrame({k: v[k] for k in K}).dropna()
         anos = []
         fim = df.groupby(pd.to_datetime(df.index).year).last()
@@ -625,7 +649,7 @@ def variantes_8020(cd) -> dict:
         dt = pd.to_datetime(pd.Series(df.index))
         manter = ((dt >= dt.max() - pd.DateOffset(years=3)) | (pd.Series(df.index) == pd.Series(df.index).groupby(dt.dt.to_period("W")).transform("max"))).values
         d2 = df[manter]
-        return {"variantes": {"d": list(d2.index), **{k: [round(float(x), 4) for x in d2[k]] for k in K}, "anos": anos}}
+        return {"variantes": {"d": list(d2.index), **{k: [round(float(x), 4) for x in d2[k]] for k in K}, "anos": anos, "chaves": list(K)}}
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"variantes do 80/20: {e}")
         return {}

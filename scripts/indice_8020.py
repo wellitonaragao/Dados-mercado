@@ -257,6 +257,7 @@ def variantes() -> dict[str, pd.Series]:
       B  – 80% ACWI convertido em R$ (sem hedge) + 20% Global Aggregate (BNDW) com hedge para R$
       C  – 80% ACWI com hedge para R$ + 20% Global Aggregate (BNDW) com hedge para R$
       A60, B60, C60 – os mesmos desenhos com 60% em ações e 40% em renda fixa
+      A40, B40, C40 – os mesmos desenhos com 40% em ações e 60% em renda fixa
     BNDW só existe desde 09/2018; antes disso B e C usam o AGG (US Aggregate) com hedge."""
     acwi = retorno_total(serie("etf_acwi_fechamento"), serie("etf_acwi_dividendos"))
     agg = retorno_total(serie("etf_agg_fechamento"), serie("etf_agg_dividendos"))
@@ -274,7 +275,9 @@ def variantes() -> dict[str, pd.Series]:
     acwi_u = acwi.reindex(ptax.index.union(acwi.index)).ffill().reindex(ptax.index).dropna()
     out = {"A": calcular(hedge="misto").indice, "B": _carteira(acwi_r, rf_h), "C": _carteira(acwi_h, rf_h),
            # 60/40, a carteira tradicional: mesmos três desenhos com 60% em ações e 40% em renda fixa
-           "A60": _carteira(acwi_u, agg_h, 0.60), "B60": _carteira(acwi_r, rf_h, 0.60), "C60": _carteira(acwi_h, rf_h, 0.60)}
+           "A60": _carteira(acwi_u, agg_h, 0.60), "B60": _carteira(acwi_r, rf_h, 0.60), "C60": _carteira(acwi_h, rf_h, 0.60),
+           # 40/60, mais renda fixa
+           "A40": _carteira(acwi_u, agg_h, 0.40), "B40": _carteira(acwi_r, rf_h, 0.40), "C40": _carteira(acwi_h, rf_h, 0.40)}
     ini = max(s.index[0] for s in out.values())
     fim = min(s.index[-1] for s in out.values())
     norm = lambda s: (s[(s.index >= ini) & (s.index <= fim)] / float(s[s.index >= ini].iloc[0]) * 100)  # noqa: E731
