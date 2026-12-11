@@ -1,6 +1,8 @@
 """Probabilidades das próximas decisões de juros.
 
 - Fed: método do CME FedWatch com os futuros de 30 dias de Fed Funds (dados/macro/fed_funds_futuros.csv).
+  Nos dias logo depois de uma reunião, a taxa efetiva do FRED ainda é a de antes da decisão; aí a taxa de partida
+  sai do futuro do mês da reunião (ver fed()).
   Preço = 100 − taxa média do mês. No mês de uma reunião no dia k (de N dias), a média do mês é
   (k × taxa antes + (N − k) × taxa depois) / N; a taxa antes vem do mês anterior sem reunião (ou da reunião
   anterior), e, quando o mês seguinte não tem reunião, a taxa depois vem direto dele.
@@ -52,6 +54,20 @@ def fed(dff: pd.Series, n_datas: int = 260, n_reunioes: int = 6) -> list:
         if r0.empty:
             continue
         r_atual = float(r0.iloc[-1])
+        # A Fed Funds efetiva do FRED sai com 1 a 2 dias de atraso. Se já houve reunião e a taxa efetiva ainda é a de
+        # antes dela (a nova vale a partir do dia seguinte à decisão), a taxa de partida vem dos futuros: média do mês
+        # da reunião = (k × taxa antes + (N − k) × taxa depois) / N; sem o mês da reunião na tela, o mês corrente.
+        passadas = [x for x in decisoes if x < d]
+        if passadas and str(r0.index[-1]) <= passadas[-1]:
+            ult = passadas[-1]
+            mes_u = ult[:7]
+            if mes_u in p:
+                a_u, m_u = int(mes_u[:4]), int(mes_u[5:])
+                n_u, k_u = calendar.monthrange(a_u, m_u)[1], int(ult[8:10])
+                if n_u > k_u:
+                    r_atual = ((100 - p[mes_u]) * n_u - r_atual * k_u) / (n_u - k_u)
+            elif d[:7] in p:
+                r_atual = 100 - p[d[:7]]
         futuras = [x for x in decisoes if x >= d][:n_reunioes]  # no dia da decisão a reunião ainda conta (a taxa efetiva só muda no dia seguinte)
         meses_reuniao = {x[:7] for x in futuras}
         taxa_ant = r_atual

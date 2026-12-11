@@ -72,6 +72,8 @@ SGS = {  # código: (nome, periodicidade)
     24369: ("Taxa de desocupação – PNAD Contínua (%)", "M"),
     20539: ("Saldo de crédito total (R$ milhões)", "M"),
     21082: ("Inadimplência do crédito total (%)", "M"),
+    21083: ("Inadimplência do crédito – pessoas jurídicas (%)", "M"),
+    21084: ("Inadimplência do crédito – pessoas físicas (%)", "M"),
     27863: ("IPCA bens industriais (% no mês)", "M"),
     27864: ("IPCA alimentação no domicílio (% no mês)", "M"),
     21379: ("IPCA índice de difusão (%)", "M"),
@@ -491,16 +493,20 @@ def _leituras() -> None:
     leituras.atualizar()
 
 
+FALHAS: list[str] = []  # nomes das tarefas que falharam na última chamada de atualizar() (a rotina decide o que é grave)
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
+    FALHAS.clear()
     tarefas = [
         ("SGS", lambda: sgs(date(2000, 1, 1) if historico else hoje - timedelta(days=120))),
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
-        ("EMBI+", embi), ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
+        ("Prêmio de prazo ACM", premio_prazo),  # EMBI+ (embi) fora da coleta: a série parou em 07/2024 ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
         ("Cenário global", _global),
         ("Comparação entre países (BIS, OCDE, IBGE)", _mundo),
@@ -517,6 +523,7 @@ def atualizar(historico: bool = False) -> int:
             f()
         except Exception as e:  # uma fonte com problema não derruba as outras
             erros += 1
+            FALHAS.append(nome)
             print(f"  ERRO {nome}: {e}")
     return erros
 

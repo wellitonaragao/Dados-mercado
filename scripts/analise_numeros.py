@@ -55,6 +55,10 @@ def calcular(juros_prob: dict | None = None) -> dict:
     x = s[s.codigo == 21082].dropna(subset=["valor"]).sort_values("data")
     if len(x) > 12:
         put("inad_12m", x.valor.iloc[-1] - x.valor.iloc[-13], 1, x.data.iloc[-1], "Inadimplência: variação em 12 meses (p.p.)")
+    x = s[s.codigo == 21083].dropna(subset=["valor"]).sort_values("data")
+    if len(x) > 12:
+        put("inad_pj", x.valor.iloc[-1], 1, x.data.iloc[-1], "Inadimplência do crédito às empresas (%)")
+        put("inad_pj_12m", x.valor.iloc[-1] - x.valor.iloc[-13], 1, x.data.iloc[-1], "Inadimplência das empresas: variação em 12 meses (p.p.)")
     x = s[s.codigo == 24364].dropna(subset=["valor"]).sort_values("data").tail(12)
     if len(x):
         put("ibcbr_pico", (1 - x.valor.iloc[-1] / x.valor.max()) * 100, 1, x.data.iloc[-1], "IBC-Br: queda desde o pico dos últimos 12 meses (%)")
@@ -101,6 +105,30 @@ def calcular(juros_prob: dict | None = None) -> dict:
             put("fwd_1a1a", fwd, 2, dE, "Taxa a termo: 1 ano daqui a 1 ano")
             if "focus_selic_c" in out:
                 put("gap_selic_c", fwd - out["focus_selic_c"][0], 1, dE)
+
+    # juro real da Selic: descontando a inflação esperada (Focus, 12 meses) e a passada (IPCA em 12 meses)
+    if "selic" in out:
+        sl = out["selic"][0]
+        if "focus_ipca_12m" in out:
+            put("juro_real_exante", ((1 + sl / 100) / (1 + out["focus_ipca_12m"][0] / 100) - 1) * 100, 1, out["focus_ipca_12m"][2], "Juro real da Selic sobre o IPCA esperado em 12 meses (%)")
+        if "ipca12" in out:
+            put("juro_real_expost", ((1 + sl / 100) / (1 + out["ipca12"][0] / 100) - 1) * 100, 1, out["ipca12"][2], "Juro real da Selic sobre o IPCA dos últimos 12 meses (%)")
+    # metas atuariais dos planos (config/metas_atuariais.json) e folga da NTN-B de 5 anos sobre a maior
+    ma = RAIZ / "config" / "metas_atuariais.json"
+    if ma.exists():
+        taxas = [p.get("proposta", p.get("taxa")) for p in json.loads(ma.read_text(encoding="utf-8")).get("planos", [])]
+        taxas = [float(t) for t in taxas if t is not None]
+        if taxas:
+            put("meta_min", min(taxas), 2)
+            put("meta_max", max(taxas), 2)
+            if "real_5a" in out:
+                put("folga_real5_meta", out["real_5a"][0] - max(taxas), 1, out["real_5a"][2])
+
+    # P/L do Ibovespa calculado pelo site (lucro dos últimos 12 meses)
+    pl = _ler(DADOS / "b3" / "pl_ibovespa.csv")
+    if len(pl):
+        u = pl.sort_values("data").iloc[-1]
+        put("pl_ibov", u.pl, 1, u.data, "P/L do Ibovespa, lucro de 12 meses (cálculo do site)")
 
     # crédito privado e índices ANBIMA
     c = _ler(DADOS / "anbima" / "curvas_credito.csv")

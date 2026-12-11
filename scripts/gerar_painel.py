@@ -345,7 +345,7 @@ def main(n: int) -> None:
         "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", ""), "agenda": agenda_proxima(macro)},
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
-        "juros": {**{k: dados[k] for k in bases}, "macro": {}},                       # juros e títulos
+        "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi()},  # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},
@@ -368,6 +368,32 @@ def main(n: int) -> None:
         indice_busca.main()
     except Exception as e:  # noqa: BLE001
         print(f"Índice da busca não gerado: {e}")
+
+
+def ida_menos_cdi() -> dict:
+    """IDA-DI menos CDI em 12 meses (p.p.), dia a dia: o prêmio do crédito privado que de fato se realizou."""
+    try:
+        x = pd.read_csv(DADOS / "anbima" / "ida_resumo.csv", dtype={"data": str})
+        ida = x[x.indice == "IDA - DI"].set_index("data").numero_indice.astype(float).sort_index()
+        c = pd.read_csv(RAIZ / "data" / "cdi_diario.csv", dtype={"data": str}).set_index("data").valor.astype(float).sort_index()
+        # CDI de t-1 rende de t-1 a t; acumulado no calendário do IDA
+        fator = (1 + c / 100).cumprod().shift(1).reindex(ida.index.union(c.index)).ffill().reindex(ida.index)
+        df = pd.DataFrame({"ida": ida, "cdi": fator}).dropna()
+        dt = pd.to_datetime(df.index)
+        out = []
+        for i in range(len(df)):
+            j = dt.searchsorted(dt[i] - pd.DateOffset(years=1), side="right") - 1
+            if j < 0:
+                continue
+            out.append((df.index[i], ((df.ida.iloc[i] / df.ida.iloc[j]) - (df.cdi.iloc[i] / df.cdi.iloc[j])) * 100))
+        r = pd.Series(dict(out))
+        d = pd.to_datetime(pd.Series(r.index))
+        manter = ((d >= d.max() - pd.DateOffset(years=3)) | (pd.Series(r.index) == pd.Series(r.index).groupby(d.dt.to_period("W")).transform("max"))).values
+        r = r[manter]
+        return {"d": list(r.index), "v": [round(float(v), 3) for v in r.values]}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"IDA-DI menos CDI: {e}")
+        return {}
 
 
 # ---------------------------------------------------------------- auxiliares das páginas Cenário e Posicionamento

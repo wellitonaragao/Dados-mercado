@@ -51,6 +51,30 @@ jobs:
             python scripts/rotina.py
           fi
 
+      # Grava os dados antes de gerar a página. Se alguém publicou no main durante a coleta, traz essas mudanças
+      # (rebase; em conflito de dados vale o que acabou de ser coletado) e tenta de novo, para não perder a rodada.
+      - name: Gravar os dados no repositório
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados config
+          if git diff --cached --quiet; then
+            echo "Nada novo para gravar."
+            exit 0
+          fi
+          git commit -q -m "Dados de mercado: coleta de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          for i in 1 2 3 4; do
+            if git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main; then
+              echo "Dados gravados."; exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          echo "::error::Não foi possível gravar os dados no repositório depois de 4 tentativas."
+          exit 1
+
+      # Gera a página depois de gravar: se o código mudou durante a coleta, a página já sai com a versão nova.
       - name: Gerar página
         if: always()
         run: python scripts/gerar_painel.py
@@ -75,23 +99,21 @@ jobs:
           path: docs
           retention-days: 1
 
-      - name: Gravar no repositório
-        if: always()
+      - name: Gravar a página no repositório (só no modo legacy)
+        if: always() && steps.pages.outputs.modo != 'workflow'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados config
-          if [ "${{ steps.pages.outputs.modo }}" = "workflow" ]; then
-            git rm -r -q --cached docs 2>/dev/null || true   # a página sai do repositório
-          else
-            git add -f docs
-          fi
+          git add -f docs
           if git diff --cached --quiet; then
-            echo "Nada novo para gravar."
-          else
-            git commit -m "Dados de mercado: coleta de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
-            git push
+            echo "Página sem mudança."
+            exit 0
           fi
+          git commit -q -m "Página: coleta de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          for i in 1 2 3; do
+            git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          exit 1
 
       - name: Guardar arquivos brutos da B3 como Releases
         if: always()
