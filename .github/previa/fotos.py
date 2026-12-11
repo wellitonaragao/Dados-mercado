@@ -81,7 +81,11 @@ with sync_playwright() as p:
             if larg >= 1280 and links.count() >= 3:
                 for k in (0, 2):
                     pg.mouse.wheel(0, -20000); time.sleep(1.5)
-                    alvo = links.nth(k).get_attribute("href"); links.nth(k).click(); time.sleep(3)
+                    alvo = links.nth(k).get_attribute("href"); links.nth(k).click()
+                    trilha = []
+                    for _ in range(8):
+                        time.sleep(0.5); trilha.append(pg.evaluate("[Math.round(scrollY), typeof LENIS !== 'undefined' && LENIS ? Math.round(LENIS.limit) : null, typeof LENIS !== 'undefined' && LENIS ? Math.round(LENIS.targetScroll) : null, document.documentElement.scrollHeight]"))
+                    m[f"trilha_{k}"] = trilha
                     m[f"clique_indice_{k}"] = pg.evaluate(f"(() => ({{alvo: '{alvo}', topo_secao: Math.round(document.querySelector('{alvo}').getBoundingClientRect().top), scrollY: Math.round(scrollY)}}))()")
             pg.mouse.wheel(0, 2500); time.sleep(2)
             pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight * 0.5)"); time.sleep(2)
