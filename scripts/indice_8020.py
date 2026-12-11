@@ -51,6 +51,7 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
 
     hedge="b3": variante com o custo de mercado do hedge (desde 2015), usando as curvas da B3 de 30 dias:
         r_hedge(t) = (1 + r_AGG(t)) × (1 + pré(t-1))^(1/252) / (1 + cupom_limpo(t-1) × dc / 360) − 1
+    hedge="misto": a conta da B3 quando as curvas existem (desde 2015) e o carrego teórico CDI − SOFR antes.
     """
     acwi = retorno_total(serie("etf_acwi_fechamento"), serie("etf_acwi_dividendos"))
     agg = retorno_total(serie("etf_agg_fechamento"), serie("etf_agg_dividendos"))
@@ -59,9 +60,11 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
     juro_eua = pd.concat([dff[dff.index < INICIO_SOFR], sofr[sofr.index >= INICIO_SOFR]])
 
     inicio = max(acwi.index[0], agg.index[0], cdi.index[0], juro_eua.index[0])
-    if hedge == "b3":
+    if hedge in ("b3", "misto"):
         pre, cupom = serie("pre_30d"), serie("cupom_limpo_30d")
-        inicio = max(inicio, pre.index[0], cupom.index[0])
+        ini_b3 = max(pre.index[0], cupom.index[0])
+        if hedge == "b3":
+            inicio = max(inicio, ini_b3)
     datas = ptax.index[ptax.index >= inicio]
 
     # até onde todos os dados existem (para não "congelar" um preço que ainda vai sair)
@@ -87,7 +90,7 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
     acwi_b = acwi.reindex(todas).ffill().reindex(datas)
     agg_b = agg.reindex(todas).ffill().reindex(datas)
     juro_b = juro_eua.reindex(todas).ffill()
-    if hedge == "b3":
+    if hedge in ("b3", "misto"):
         pre_b = pre.reindex(todas.union(pre.index)).ffill()
         cup_b = cupom.reindex(todas.union(cupom.index)).ffill()
 
@@ -103,7 +106,7 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
         rg = agg_b[t] / agg_b[tp] - 1
         dc = (dt[i] - dt[i - 1]).days
         j = juro_b[:tp].iloc[-1]
-        if hedge == "b3":
+        if hedge == "b3" or (hedge == "misto" and tp >= ini_b3):
             rb = (1 + rg) * (1 + pre_b[:tp].iloc[-1] / 100) ** (1 / 252) / (1 + (cup_b[:tp].iloc[-1] + custo_hedge_aa) / 100 * dc / 360) - 1
         else:
             rb = (1 + rg) * (1 + cdi[tp] / 100) / (1 + (j + custo_hedge_aa) / 100 * dc / 360) - 1
@@ -175,24 +178,43 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------- prévia: hedge para R$ de qualquer série em US$ e variantes do 80/20
-def hedge_brl(idx_usd: pd.Series) -> pd.Series:
+def hedge_brl(idx_usd: pd.Series, hedge: str = "sofr") -> pd.Series:
     """Número-índice em US$ (retorno total) convertido em retorno com hedge para reais, dia a dia:
         r_hedge(t) = (1 + r_US$(t)) × (1 + CDI(t-1)) / (1 + juro_EUA(t-1) × dc / 360) − 1
     Mesma conta da parte de renda fixa do índice 80/20 (juro dos EUA = SOFR; Fed Funds antes de 03/04/2018).
-    Calendário: dias da PTAX; o preço americano repete o último fechamento nos feriados de lá."""
+    hedge="misto": desde 2015 usa o custo de mercado da B3 (curvas de 30 dias),
+        (1 + pré(t-1))^(1/252) / (1 + cupom_limpo(t-1) × dc / 360) no lugar do carrego CDI − SOFR.
+    Calendário: dias da PTAX; o preço americano repete o último fechamento nos feriados de lá.
+    A data t entra quando o CDI e o juro dos EUA de t-1 já saíram (mesma regra do índice A)."""
     ptax, cdi = serie("ptax_venda"), serie("cdi_diario")
     sofr, dff = serie("sofr"), serie("fed_funds")
     juro = pd.concat([dff[dff.index < INICIO_SOFR], sofr[sofr.index >= INICIO_SOFR]])
     idx_usd = idx_usd.dropna().sort_index()
-    ini, fim = max(idx_usd.index[0], cdi.index[0], juro.index[0]), min(idx_usd.index[-1], cdi.index[-1])
-    datas = ptax.index[(ptax.index >= ini) & (ptax.index <= fim)]
+    ini = max(idx_usd.index[0], cdi.index[0], juro.index[0])
+    datas = ptax.index[(ptax.index >= ini) & (ptax.index <= idx_usd.index[-1])]
+    feriados = USFederalHolidayCalendar().holidays("2009-01-01", "2035-12-31")
+    du_eua = pd.bdate_range("2009-01-01", "2035-12-31", freq="C", holidays=feriados).strftime("%Y-%m-%d")
+    ok = lambda tp: tp <= cdi.index[-1] and du_eua[du_eua <= tp][-1] <= juro.index[-1]  # noqa: E731
+    n = len(datas)
+    while n > 1 and not ok(datas[n - 2]):
+        n -= 1
+    datas = datas[:n]
     todas = datas.union(idx_usd.index).union(juro.index)
     p = idx_usd.reindex(todas).ffill().reindex(datas)
     j = juro.reindex(todas).ffill().reindex(datas)
-    c = cdi.reindex(datas).ffill()
+    c = cdi.reindex(datas.union(cdi.index)).ffill().reindex(datas)
     dt = pd.to_datetime(datas)
     dc = pd.Series(dt).diff().dt.days.values
-    r = p.values[1:] / p.values[:-1] * (1 + c.values[:-1] / 100) / (1 + j.values[:-1] / 100 * dc[1:] / 360)
+    carrego = (1 + c.values[:-1] / 100) / (1 + j.values[:-1] / 100 * dc[1:] / 360)
+    if hedge == "misto":
+        pre, cupom = serie("pre_30d"), serie("cupom_limpo_30d")
+        ini_b3 = max(pre.index[0], cupom.index[0])
+        pr = pre.reindex(datas.union(pre.index)).ffill().reindex(datas).values[:-1]
+        cu = cupom.reindex(datas.union(cupom.index)).ffill().reindex(datas).values[:-1]
+        b3 = (1 + pr / 100) ** (1 / 252) / (1 + cu / 100 * dc[1:] / 360)
+        usa = np.asarray(datas[:-1] >= ini_b3) & ~np.isnan(b3)
+        carrego = np.where(usa, b3, carrego)
+    r = p.values[1:] / p.values[:-1] * carrego
     v = np.r_[1.0, np.cumprod(r)]
     return pd.Series(v * float(idx_usd.reindex(datas).ffill().iloc[0]), index=datas)
 
@@ -214,7 +236,8 @@ def _carteira(a: pd.Series, b: pd.Series, pa: float = PESO_ACOES) -> pd.Series:
 
 
 def variantes() -> dict[str, pd.Series]:
-    """Versões do 80/20 para comparar a questão do hedge (prévia; nada é gravado):
+    """Versões do 80/20 para comparar a questão do hedge (nada é gravado). Hedge a preço de mercado da B3
+    (pré − cupom cambial de 30 dias) desde 2015 e carrego teórico CDI − SOFR antes, em todas as versões:
       A  – atual: 80% ACWI em US$ sem conversão + 20% US Aggregate (AGG) com hedge para R$
       B  – 80% ACWI convertido em R$ (sem hedge) + 20% Global Aggregate (BNDW) com hedge para R$
       C  – 80% ACWI com hedge para R$ + 20% Global Aggregate (BNDW) com hedge para R$
@@ -228,13 +251,13 @@ def variantes() -> dict[str, pd.Series]:
     dv = pd.read_csv(raiz / "mercados_globais_dividendos.csv")
     g = dv[dv.ticker == "BNDW"]
     bndw = retorno_total(f["BNDW"].dropna(), pd.Series(g.dividendo.values, index=g.data.values))
-    agg_h, bndw_h, acwi_h = hedge_brl(agg), hedge_brl(bndw), hedge_brl(acwi)
+    agg_h, bndw_h, acwi_h = hedge_brl(agg, "misto"), hedge_brl(bndw, "misto"), hedge_brl(acwi, "misto")
     # renda fixa global com hedge: AGG com hedge até o início do BNDW, depois BNDW com hedge (encadeado)
     i0 = bndw_h.index[0]
     rf_h = pd.concat([agg_h[agg_h.index < i0], bndw_h * float(agg_h[:i0].iloc[-1]) / float(bndw_h.iloc[0])])
     acwi_r = (acwi.reindex(ptax.index.union(acwi.index)).ffill() * ptax.reindex(ptax.index.union(acwi.index)).ffill()).reindex(ptax.index).dropna()
     acwi_u = acwi.reindex(ptax.index.union(acwi.index)).ffill().reindex(ptax.index).dropna()
-    out = {"A": calcular().indice, "B": _carteira(acwi_r, rf_h), "C": _carteira(acwi_h, rf_h),
+    out = {"A": calcular(hedge="misto").indice, "B": _carteira(acwi_r, rf_h), "C": _carteira(acwi_h, rf_h),
            # 60/40, a carteira tradicional: mesmos três desenhos com 60% em ações e 40% em renda fixa
            "A60": _carteira(acwi_u, agg_h, 0.60), "B60": _carteira(acwi_r, rf_h, 0.60), "C60": _carteira(acwi_h, rf_h, 0.60)}
     ini = max(s.index[0] for s in out.values())

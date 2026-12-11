@@ -11,7 +11,7 @@
    "prob": 55,
    "cor": "azul",
    "titulo": "Guerra arrastada, juros altos por mais tempo e economia esfriando",
-   "texto": "O conflito segue sem escalada nem acordo, com o Brent entre US$ 85 e US$ 100. O Fed sobe mais uma vez e para no primeiro semestre de 2027, antes das duas altas que indicou. O Copom mantém a Selic em 13,75% até a metade de 2027 e começa a cortar no segundo semestre, porque a atividade perde força (Focus: PIB de {focus_pib_b}% em {ano_b}). O ajuste fiscal sai pela metade e a dívida continua subindo devagar. Dólar entre R$ 5,50 e R$ 6,00.",
+   "texto": "O conflito segue sem escalada nem acordo, com o Brent entre US$ 85 e US$ 100. O Fed sobe mais uma vez e para no primeiro semestre de 2027, antes das duas altas que indicou. O Copom mantém a Selic em {selic}% até a metade de 2027 e começa a cortar no segundo semestre, porque a atividade perde força (Focus: PIB de {focus_pib_b}% em {ano_b}). O ajuste fiscal sai pela metade e a dívida continua subindo devagar. Dólar entre R$ 5,50 e R$ 6,00.",
    "ganha": "Prefixados de 2 a 5 anos, NTN-B de até 5 anos e pós-fixado (CDI) ganham com folga. Bolsa anda de lado com alta volatilidade."
   },
   {
@@ -36,7 +36,7 @@
    {
     "tema": "Juros e Copom",
     "sinal": "atencao",
-    "texto": "O Copom manteve a Selic em {selic}% em 9/12, por unanimidade, sem pista sobre cortes. Subiu de 4,7% para 5,1% a inflação projetada para 2027 e de 3,5% para 3,6% a de meados de 2028, ainda acima da meta. O juro real (Selic menos IPCA) passa de 8%, e a regra de Taylor do site indica perto de 11%: a política já é bem apertada. A maioria dos economistas só vê corte a partir de junho de 2027; as opções da B3 davam {copom_corte_mar}% de chance de corte até março."
+    "texto": "O Copom manteve a Selic em {selic}% em 9/12, por unanimidade, sem pista sobre cortes. Subiu de 4,7% para 5,1% a inflação projetada para 2027 e de 3,5% para 3,6% a de meados de 2028, ainda acima da meta. O juro real da Selic é de {juro_real_exante}% descontada a inflação esperada para os próximos 12 meses ({juro_real_expost}% sobre o IPCA passado), e a regra de Taylor do site indica perto de 11%: a política já é bem apertada. A maioria dos economistas só vê corte a partir de junho de 2027; as opções da B3 davam {copom_corte_mar}% de chance de corte até março."
    },
    {
     "tema": "Inflação",
@@ -46,7 +46,7 @@
    {
     "tema": "Fiscal",
     "sinal": "ruim",
-    "texto": "É o centro do problema. Dívida bruta de 83,7% do PIB em outubro e Focus projetando {focus_divida_b}% em {ano_b}. O Senado aprovou a PEC do ajuste em 10/12 e ela vai à Câmara. O lado bom: quando a dívida sobe, o gasto só pode crescer até 1,8% acima da inflação, com cortes automáticos, e saiu o fundo com recursos do pré-sal fora do orçamento. O lado ruim: o corte de emendas caiu de 30% para 10%, parte da economia depende de combate a fraudes e o plano não mexe no gasto obrigatório, como previdência."
+    "texto": "É o centro do problema. Dívida bruta de {dbgg}% do PIB no último dado e Focus projetando {focus_divida_b}% em {ano_b}. O Senado aprovou a PEC do ajuste em 10/12 e ela vai à Câmara. O lado bom: quando a dívida sobe, o gasto só pode crescer até 1,8% acima da inflação, com cortes automáticos, e saiu o fundo com recursos do pré-sal fora do orçamento. O lado ruim: o corte de emendas caiu de 30% para 10%, parte da economia depende de combate a fraudes e o plano não mexe no gasto obrigatório, como previdência."
    },
    {
     "tema": "Atividade",
@@ -110,7 +110,7 @@
    "tema": "Juro real",
    "mercado": "NTN-B de {real_2a}% (2 anos) a {real_10a}% (10 anos) acima do IPCA",
    "consenso": "FGV IBRE estima juro neutro perto de 8% em 2026",
-   "leitura": "Taxas reais acima de 7% só aparecem em momentos de estresse (2015-2016 e desde o fim de 2024; o pico de 2026 passou de 8%). Com o neutro tão alto, o juro real está apertado, mas não absurdo."
+   "leitura": "Taxas reais acima de 7% só aparecem em momentos de estresse (2015-2016 e desde o fim de 2024; o pico de 2026 passou de 8%). A regra de Taylor do site usa o juro neutro de 5% do Copom; pela estimativa da FGV, perto de 8%, o juro real atual estaria pouco acima do neutro. Nas duas réguas a política é apertada: a dúvida é quanto."
   },
   {
    "tema": "Copom nos próximos meses",
@@ -138,7 +138,7 @@
   },
   {
    "tema": "Bolsa brasileira",
-   "mercado": "Ibovespa a 7,6 a 7,8 vezes o lucro de 2027 (média histórica perto de 10,6)",
+   "mercado": "Ibovespa a 7,6 a 7,8 vezes o lucro projetado para 2027 pelos bancos (média histórica perto de 10,6); pelo lucro realizado dos últimos 12 meses, {pl_ibov} vezes (cálculo do site, aba Bolsa)",
    "consenso": "Alvos de fim de 2027 entre 198 mil (BB) e 205 mil (XP) pontos",
    "leitura": "Preço já desconta queda de lucro e juros altos. A XP estima que o lucro pode ser revisado para baixo em até 15%; mesmo assim o múltiplo ficaria abaixo da média."
   },
@@ -163,7 +163,7 @@
     "classe": "NTN-B de até 5 anos (IMA-B 5)",
     "visao": "Favorável",
     "conviccao": "Alta",
-    "porque": "Juro real de {real_2a}% a {real_5a}% acima do IPCA, com prazo curto (oscila pouco). Protege se a inflação surpreender para cima: é o melhor equilíbrio entre retorno e risco agora. IMA-B 5 rende {ima_b5_ano}% no ano.",
+    "porque": "Juro real de {real_2a}% a {real_5a}% acima do IPCA, com prazo curto (oscila pouco): {folga_real5_meta} p.p. acima da maior meta atuarial dos planos (IPCA + {meta_max}%). Protege se a inflação surpreender para cima: é o melhor equilíbrio entre retorno e risco agora e a primeira da fila entre as três ideias de renda fixa; depois vem o CDI, como base e proteção, e por último o prefixado, que depende de a Selic cair. IMA-B 5 rende {ima_b5_ano}% no ano.",
     "riscos": "Se a inflação cair muito, rende menos que o prefixado do mesmo prazo.",
     "muda": "Juro real curto caindo abaixo de 6%: o ganho fácil já teria passado."
    },
@@ -171,7 +171,7 @@
     "classe": "Pós-fixado (CDI e títulos atrelados à Selic)",
     "visao": "Favorável",
     "conviccao": "Alta",
-    "porque": "CDI de {cdi}% com inflação perto de 5% é juro real de mais de 8% sem risco de preço. É a base da carteira enquanto o Copom não corta e protege em todos os cenários menos no otimista.",
+    "porque": "CDI de {cdi}% é juro real de {juro_real_exante}% sobre a inflação esperada para 12 meses, sem risco de preço. É a base da carteira enquanto o Copom não corta e protege em todos os cenários menos no otimista.",
     "riscos": "Perde para prefixados e NTN-B quando a Selic começar a cair. Em um cenário extremo de descontrole fiscal, o juro real pode ser corroído pela inflação.",
     "muda": "Sinal claro de corte da Selic: hora de alongar."
    },
@@ -187,7 +187,7 @@
     "classe": "Crédito privado",
     "visao": "Cautela",
     "conviccao": "Média",
-    "porque": "Os prêmios estão apertados (cerca de {cred_aaa_2a} p.p. acima do DI para AAA e {cred_aa_2a} p.p. para AA, em 2 anos) justo quando a economia esfria e a inadimplência sobe ({inadimplencia}%). O risco não está bem pago. IDA-DI rende {ida_di_ano}% no ano, contra {ima_s_ano}% do IMA-S.",
+    "porque": "Os prêmios estão apertados (cerca de {cred_aaa_2a} p.p. acima do DI para AAA e {cred_aa_2a} p.p. para AA, em 2 anos) justo quando a economia esfria e a inadimplência sobe ({inadimplencia}% no total; nas empresas, que são as emissoras, {inad_pj}%, {inad_pj_12m} p.p. acima de um ano antes). O risco não está bem pago. IDA-DI rende {ida_di_ano}% no ano, contra {ima_s_ano}% do IMA-S.",
     "riscos": "Recessão com aumento de calotes, como em 2015-2016 e nos casos recentes de grandes emissores.",
     "muda": "Prêmios voltando a abrir (AA acima de 1,5 p.p.) com a economia já perto do fundo."
    },
@@ -195,7 +195,7 @@
     "classe": "Ações brasileiras",
     "visao": "Neutra",
     "conviccao": "Baixa",
-    "porque": "Muito baratas (7,6 a 7,8 vezes o lucro), mas o ganho sobre a NTN-B (o prêmio de risco) está abaixo da média: o juro real alto compete com a bolsa. Se comprar, preferir exportadoras (ganham com dólar e petróleo, como petróleo, papel e celulose e proteína) e empresas de qualidade com pouca dívida; evitar empresas endividadas ligadas ao consumo.",
+    "porque": "Muito baratas (7,6 a 7,8 vezes o lucro projetado para 2027; {pl_ibov} vezes o lucro dos últimos 12 meses), mas o ganho sobre a NTN-B (o prêmio de risco) está abaixo da média: o juro real alto compete com a bolsa. Se comprar, preferir exportadoras (ganham com dólar e petróleo, como petróleo, papel e celulose e proteína) e empresas de qualidade com pouca dívida; evitar empresas endividadas ligadas ao consumo.",
     "riscos": "Revisão de lucros para baixo com a recessão; sem âncora fiscal a Kinea vê espaço para o Ibovespa cair até 137 mil pontos.",
     "muda": "Início do corte da Selic ou ajuste fiscal aprovado: a visão vira favorável, com foco em empresas domésticas."
    },

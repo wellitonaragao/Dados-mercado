@@ -106,9 +106,16 @@ def preco_lucro() -> dict:
     dm = pd.read_csv(m) if m.exists() else pd.DataFrame(columns=["mes", "dy"])
     tri = lambda d: f"{(int(d[5:7]) + 2) // 3}T{d[2:4]}" if isinstance(d, str) else None
     x = x.sort_values("part", ascending=False)
+    ult = {k: (None if pd.isna(v) else (v.item() if hasattr(v, "item") else v)) for k, v in s.iloc[-1].items()}
+    # P/L sem Vale e Petrobras: as duas maiores empresas do índice, cujo lucro de 12 meses oscila com minério e petróleo
+    vp = x.cod.str[:4].isin(["VALE", "PETR"])
+    l_vp = x.loc[~vp, "lucro"].sum()
+    if l_vp > 0 and str(x.data.iloc[0]) == str(ult.get("data")):
+        ult["pl_sem_vale_petro"] = round(float(x.loc[~vp, "valor"].sum() / l_vp), 2)
+        ult["peso_vale_petro"] = round(float(x.loc[vp, "part"].sum()), 2)
     return {
         "serie": {"d": s.data.tolist(), **{k: _r(s[k].values, 3) for k in ("pl", "pl_sem_extremos", "pl_sem_commodities", "pl_commodities", "lucro_preco", "dy", "juro_real_10a", "premio", "ibov")}},
-        "ultimo": {k: (None if pd.isna(v) else (v.item() if hasattr(v, "item") else v)) for k, v in s.iloc[-1].items()},
+        "ultimo": ult,
         "setores": {"nome": list(g.index), "peso": _r(g.peso.values, 2), "peso_lucro": _r(g.peso_lucro.values, 2), "pl": _r(g.pl.values, 2)},
         "dy_mes": {"m": [f"{v}-01" for v in dm.mes], "dy": _r(dm.dy.values, 3)},
         "empresas": {"cod": x.cod.tolist(), "nome": x.nome.str.strip().tolist(), "setor": x.setor1.tolist(), "peso": _r(x.part.values, 3),

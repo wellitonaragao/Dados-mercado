@@ -11,6 +11,7 @@ Bases: di1, dap, titulos_publicos, ettj, ettj_12h, curvas_credito,
 """
 from __future__ import annotations
 
+import json
 import sys
 from datetime import date, datetime, timedelta, timezone
 
@@ -22,6 +23,10 @@ import b3_ajustes
 from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia
 
 COLETORES = {**anbima.COLETORES, **indices_anbima.COLETORES}
+# Falha nestas fontes deixa a coleta vermelha na hora. Nas demais, a primeira falha vira só aviso; se a mesma fonte
+# falhar de novo num dia diferente dentro de 3 dias, a coleta fica vermelha (registro em dados/falhas_coleta.json).
+CRITICAS_MACRO = {"SGS", "Focus"}
+ARQ_FALHAS = DADOS / "falhas_coleta.json"
 BASES = ["di1", "dap", "ajustes_b3", *COLETORES, "macro"]
 ARQUIVO_ANBIMA = {nome: DADOS / "anbima" / f"{nome}.csv" for nome in COLETORES}
 
@@ -60,12 +65,14 @@ def main(args: list[str]) -> int:
         hoje = hoje_brasilia()
         datas, so_faltantes = dias_uteis(hoje - timedelta(days=10), hoje), True
 
-    erros = []
+    erros, avisos, falhas_hoje = [], [], set()
     for base in bases:
         print(f"[{base}]")
         if base == "macro":  # séries mensais e semanais: não seguem o calendário de pregões
             if macro.atualizar():
-                erros.append("macro: ao menos uma fonte falhou (ver acima)")
+                for nome in macro.FALHAS:
+                    falhas_hoje.add(nome)
+                    (erros if nome in CRITICAS_MACRO else avisos).append(f"macro: {nome}")
             continue
         if base == "ima_resumo" and not so_faltantes and len(datas) > 30:
             indices_anbima.ima_resumo_lote(datas)  # série histórica: em paralelo
@@ -83,10 +90,34 @@ def main(args: list[str]) -> int:
                 erros.append(f"{base} {d}: {e}")
                 print(f"  ERRO {base} {d}: {e}")
         print(f"  {gravados} data(s) gravada(s)")
+    repetidas = registrar_falhas(falhas_hoje, "macro" in bases and not datas_arg)
+    erros += [f"{a} (falhou de novo)" for a in avisos if a.split(": ", 1)[-1] in repetidas]
+    avisos = [a for a in avisos if a.split(": ", 1)[-1] not in repetidas]
+    for a in avisos:
+        print(f"::warning::Coleta: fonte com falha hoje ({a}); o resto foi gravado")
     if erros:
         print("\nFalhas:\n  " + "\n  ".join(erros))
         return 1
     return 0
+
+
+def registrar_falhas(falhas_hoje: set[str], completa: bool) -> set[str]:
+    """Guarda as datas de falha de cada fonte do macro e devolve as que falharam também em outro dia nos últimos 3 dias.
+    Fonte que funcionou numa rodada completa sai do registro."""
+    if not completa:
+        return set()
+    hoje = hoje_brasilia().isoformat()
+    try:
+        reg = json.loads(ARQ_FALHAS.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        reg = {}
+    limite = (hoje_brasilia() - timedelta(days=3)).isoformat()
+    novo = {}
+    for nome in falhas_hoje:
+        datas = sorted({d for d in reg.get(nome, []) if d >= limite} | {hoje})
+        novo[nome] = datas
+    ARQ_FALHAS.write_text(json.dumps(novo, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {n for n, ds in novo.items() if len(ds) >= 2}
 
 
 if __name__ == "__main__":

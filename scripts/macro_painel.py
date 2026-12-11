@@ -117,6 +117,9 @@ def series_sgs(s: pd.DataFrame) -> dict:
         if cod == 432:  # Selic meta: só as datas de mudança (e a última)
             g = g[(g.valor != g.valor.shift()) | (g.data == g.data.max())]
         elif cod in (1, 13621):
+            if cod == 13621:  # erro de um dia na fonte (ex.: 26/05/2025, +8% e volta no dia seguinte): sai do gráfico
+                a, b, c = g.valor.shift(1), g.valor, g.valor.shift(-1)
+                g = g[~(((b / a - 1).abs() > 0.05) & ((c / a - 1).abs() < 0.01))]
             g = semanal_antes(g)
         out[str(cod)] = {"n": g.serie.iloc[0], "d": g.data.tolist(), "v": [limpo(v) for v in g.valor]}
     return out
@@ -639,10 +642,15 @@ def copom_probabilidades() -> dict:
     pos = {d: i for i, d in enumerate(datas)}
     c["i"] = c.data.map(pos)
     neg = c.dropna(subset=["preco"])
+    # reuniões já decididas saem do quadro a partir do dia seguinte à decisão (as opções do mês ainda aparecem
+    # na janela de 10 pregões depois do vencimento)
+    dec = ler("copom.csv")
+    decididas = sorted(dec.data.dropna().astype(str)) if not dec.empty and "data" in dec else []
     linhas = []
     for d in datas[-260:]:
         i = pos[d]
-        janela = neg[(neg.i <= i) & (neg.i > i - 10) & (neg.reuniao_mes >= d[:7])]
+        passadas = {x[:7] for x in decididas if x < d}
+        janela = neg[(neg.i <= i) & (neg.i > i - 10) & (neg.reuniao_mes >= d[:7]) & ~neg.reuniao_mes.isin(passadas)]
         if janela.empty:
             continue
         ult = janela.sort_values("i").groupby(["reuniao_mes", "variacao_bps"]).tail(1)

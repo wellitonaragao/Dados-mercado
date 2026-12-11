@@ -159,6 +159,8 @@ def noticias() -> None:
             tit = (it.findtext("title") or "").strip()
             desc = re.sub(r"<[^>]+>", " ", it.findtext("description") or "")
             link = (it.findtext("link") or "").strip()
+            if not re.match(r"https?://", link):  # só links web (nada de javascript: ou data: vindo do feed)
+                continue
             try:
                 dt = parsedate_to_datetime(it.findtext("pubDate")).astimezone(BR)
             except Exception:
