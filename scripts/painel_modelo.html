@@ -2459,7 +2459,7 @@ function visaoMacro(d, parte = null) {
   // ---------------- Índice 80/20 (exterior)
   { const IX = MC.indice8020 || {};
     if (IX.d && IX.d.length) {
-      const s8 = secao("Índice 80/20 – referência do segmento exterior", "80% MSCI ACWI pelo ETF ACWI, em dólar, sem conversão; 20% Bloomberg US Aggregate pelo ETF AGG, com hedge para o real (carrego = CDI − SOFR; variante com o custo de mercado do hedge pelas curvas de pré e cupom cambial da B3). Rebalanceamento mensal, base 100 em 04/01/2010. Fonte: Yahoo Finance (fonte não oficial), BCB e FRED; coleta própria diária às 7h, só por acréscimo (metodologia em METODOLOGIA.md). Comparações em R$: ETF ACWI convertido pela PTAX e CDI.");
+      const s8 = secao("Índice 80/20 – referência do segmento exterior", "80% MSCI ACWI pelo ETF ACWI, em dólar, sem conversão; 20% Bloomberg US Aggregate pelo ETF AGG, com hedge para o real (carrego = CDI − SOFR; variante com o custo de mercado do hedge pelas curvas de pré e cupom cambial da B3). Rebalanceamento mensal, histórico desde 03/2008, base 100 em 04/01/2010. Fonte: Yahoo Finance (fonte não oficial), BCB e FRED; coleta própria diária às 7h, só por acréscimo (metodologia em METODOLOGIA.md). Comparações em R$: ETF ACWI convertido pela PTAX e CDI.");
       explica(s8, "a linha do índice mostra quanto rendeu a carteira de referência do exterior desde o início do período escolhido. As ações entram em dólar, então o índice não sobe nem cai com o câmbio; a renda fixa com hedge rende o AGG mais a diferença entre CDI e juro americano.",
         "é a régua para avaliar os investimentos no exterior dos planos: um fundo do segmento pode ser comparado a ele, ao CDI e à meta atuarial.");
       const serI = IX.d.map((x, i) => ({data: x, v: IX.v[i]}));

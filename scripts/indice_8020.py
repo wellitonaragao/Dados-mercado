@@ -6,7 +6,9 @@
     dc = dias corridos entre t-1 e t; antes de 03/04/2018 o SOFR é trocado pelo Fed Funds efetivo.
 Rebalanceamento para 80/20 no fechamento do último dia útil de cada mês; entre essas datas os pesos
 andam com o mercado. Calendário: dias úteis brasileiros (datas da PTAX); preços dos EUA repetem o
-último fechamento nos feriados de lá. Base 100 na primeira data comum.
+último fechamento nos feriados de lá. Base 100 em 04/01/2010 (DATA_BASE); o histórico começa antes, em
+03/2008 (início do ETF ACWI), e nessa data-base a carteira também volta a 80/20, para que tudo de 2010 em
+diante seja exatamente a série publicada desde o começo.
 
 Só acrescenta datas novas em data/indice_8020_a.csv; diferença em data já salva vai para data/revisoes.csv.
 
@@ -30,6 +32,7 @@ from coletar import COLETA, DADOS, ler  # noqa: E402
 
 PESO_ACOES, PESO_RF = 0.80, 0.20
 INICIO_SOFR = "2018-04-03"
+DATA_BASE = "2010-01-04"  # índice = 100 e carteira em 80/20 no fechamento deste dia
 ARQ = "indice_8020_a"
 FONTE = "Calculado: 80% ETF ACWI (US$) + 20% ETF AGG com hedge para R$ (rebalanceamento mensal)"
 
@@ -70,8 +73,8 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
     # até onde todos os dados existem (para não "congelar" um preço que ainda vai sair)
     fim = min(acwi.index[-1], agg.index[-1])
     datas = datas[datas <= fim]
-    feriados = USFederalHolidayCalendar().holidays("2009-01-01", "2035-12-31")
-    du_eua = pd.bdate_range("2009-01-01", "2035-12-31", freq="C", holidays=feriados).strftime("%Y-%m-%d")
+    feriados = USFederalHolidayCalendar().holidays("2007-01-01", "2035-12-31")
+    du_eua = pd.bdate_range("2007-01-01", "2035-12-31", freq="C", holidays=feriados).strftime("%Y-%m-%d")
     # o juro dos EUA de t-1 precisa estar publicado: último dia útil americano até t-1 tem de existir
     ult_juro = juro_eua.index[-1]
     validas = []
@@ -100,6 +103,9 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
 
     va, vb = 100 * PESO_ACOES, 100 * PESO_RF
     linhas = [(datas[0], va + vb, va / (va + vb), np.nan, np.nan)]
+    escala = None  # fator que leva a parte anterior à data-base ao mesmo nível (índice = 100 na data-base)
+    if datas[0] == DATA_BASE:
+        escala = 1.0
     for i in range(1, len(datas)):
         t, tp = datas[i], datas[i - 1]
         ra = acwi_b[t] / acwi_b[tp] - 1
@@ -112,12 +118,21 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
             rb = (1 + rg) * (1 + cdi[tp] / 100) / (1 + (j + custo_hedge_aa) / 100 * dc / 360) - 1
         va *= 1 + ra
         vb *= 1 + rb
+        if t == DATA_BASE:
+            # data-base: índice = 100 e carteira de volta a 80/20, como no primeiro dia da série publicada
+            escala = 100.0 / (va + vb)
+            linhas.append((t, 100.0, va / (va + vb), ra, rb))
+            va, vb = 100 * PESO_ACOES, 100 * PESO_RF
+            continue
         linhas.append((t, va + vb, va / (va + vb), ra, rb))
         if fim_mes[i]:
             tot = va + vb
             va, vb = tot * PESO_ACOES, tot * PESO_RF
-    df = pd.DataFrame(linhas, columns=["data", "indice", "peso_acoes_antes_rebal", "r_acwi_usd", "r_agg_hedge"])
-    return df.set_index("data")
+    df = pd.DataFrame(linhas, columns=["data", "indice", "peso_acoes_antes_rebal", "r_acwi_usd", "r_agg_hedge"]).set_index("data")
+    if escala is not None and escala != 1.0:
+        antes = df.index < DATA_BASE
+        df.loc[antes, "indice"] = df.loc[antes, "indice"] * escala
+    return df
 
 
 def estatisticas(ind: pd.Series) -> None:
@@ -192,8 +207,8 @@ def hedge_brl(idx_usd: pd.Series, hedge: str = "sofr") -> pd.Series:
     idx_usd = idx_usd.dropna().sort_index()
     ini = max(idx_usd.index[0], cdi.index[0], juro.index[0])
     datas = ptax.index[(ptax.index >= ini) & (ptax.index <= idx_usd.index[-1])]
-    feriados = USFederalHolidayCalendar().holidays("2009-01-01", "2035-12-31")
-    du_eua = pd.bdate_range("2009-01-01", "2035-12-31", freq="C", holidays=feriados).strftime("%Y-%m-%d")
+    feriados = USFederalHolidayCalendar().holidays("2007-01-01", "2035-12-31")
+    du_eua = pd.bdate_range("2007-01-01", "2035-12-31", freq="C", holidays=feriados).strftime("%Y-%m-%d")
     ok = lambda tp: tp <= cdi.index[-1] and du_eua[du_eua <= tp][-1] <= juro.index[-1]  # noqa: E731
     n = len(datas)
     while n > 1 and not ok(datas[n - 2]):
