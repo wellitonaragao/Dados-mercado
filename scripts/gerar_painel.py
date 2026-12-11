@@ -272,6 +272,17 @@ def mundo_seguro() -> dict:
         return {}
 
 
+def prob_hist() -> dict:
+    """Histórico das probabilidades dos cenários (dados/cenario/probabilidades.csv + config do dia)."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import cenario_prob
+        return cenario_prob.para_pagina()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"histórico das probabilidades: {e}")
+        return {}
+
+
 def analise_segura(jp: dict) -> dict:
     """Análise do cenário e ideias de investimento (config/analise.json) com os números do dia."""
     try:
@@ -346,7 +357,7 @@ def main(n: int) -> None:
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi()},  # juros e títulos
-        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp)},
+        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp), "prob_hist": prob_hist()},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},
         "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020,

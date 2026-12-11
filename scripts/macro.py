@@ -516,6 +516,7 @@ def atualizar(historico: bool = False) -> int:
         ("Política (Câmara e Senado)", _politica),
         ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
         ("Leituras do cenário", _leituras),
+        ("Probabilidades dos cenários (histórico)", lambda: __import__("cenario_prob").atualizar()),
         ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
     ]
     for nome, f in tarefas:
