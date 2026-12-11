@@ -421,16 +421,18 @@ def meta_atuarial(s: pd.DataFrame) -> dict:
             vals.append(((1 + i / 100) * (1 + tx / 100) ** (1 / 12) - 1) * 100)
         df[col] = vals
         tem_hist = bool(p.get("por_ano"))
-        series_meta.append({"id": col, "nome": (f"Meta {p['id']} (índice e taxa de cada ano)" if tem_hist else f"Meta {p['id']} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
+        nome = f"Meta {p['id']}"
+        series_meta.append({"id": col, "nome": (nome if tem_hist else f"{nome} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
                             "taxa": p["taxa"], "plano": p["id"]})
         for a, x in sorted(p.get("por_ano", {}).items()):
             if isinstance(x, dict):
                 evolucao.setdefault(a, {})[p["id"]] = [x.get("indice", "IPCA"), float(x["taxa"])]
-        evolucao.setdefault(str(date.today().year), {})[p["id"]] = [cfg.get("indexador", "IPCA"), float(p["taxa"])]
+        if tem_hist:
+            evolucao.setdefault(str(date.today().year), {})[p["id"]] = [cfg.get("indexador", "IPCA"), float(p["taxa"])]
         if p.get("proposta") is not None and abs(float(p["proposta"]) - float(p["taxa"])) > 1e-9:
             colp = f"meta_{p['id']}_proposta"
             df[colp] = [((1 + i / 100) * (1 + float(p["proposta"]) / 100) ** (1 / 12) - 1) * 100 for i in df.ipca]
-            series_meta.append({"id": colp, "nome": f"Meta {p['id']} proposta (IPCA + {p['proposta']:.2f}%)".replace(".", ","),
+            series_meta.append({"id": colp, "nome": f"{nome} proposta (IPCA + {p['proposta']:.2f}%)".replace(".", ","),
                                 "taxa": p["proposta"], "plano": p["id"], "proposta": True})
     df["CDI"] = [cdi.get(m, np.nan) for m in meses]
     for idx in INDICES_META:
@@ -497,6 +499,12 @@ def regra_taylor(s: pd.DataFrame) -> dict:
     i12["mes"] = i12.data.str[:7] + "-01"
     fm = i12.groupby("mes").mediana.last()
     selic = serie(s, 432)
+    # hiato do Banco Central (RPM), como adicional: vale o do último relatório publicado até o fim do mês
+    fb = REFERENCIAS.parent / "hiato_bcb.json"
+    rpm = sorted(json.loads(fb.read_text(encoding="utf-8")).get("relatorios", []), key=lambda r: r["publicado"]) if fb.exists() else []
+    def hiato_bc(fim_mes):
+        x = [r for r in rpm if r["publicado"] <= fim_mes]
+        return float(x[-1]["hiato"]) if x else np.nan
     meses = [m for m in fm.index if m >= "2004-01-01"]
     linhas = []
     for m in meses:
@@ -507,10 +515,13 @@ def regra_taylor(s: pd.DataFrame) -> dict:
             h = asof(hiato, [m], 100)[0]
         base = ((1 + rn / 100) * (1 + pe / 100) - 1) * 100 + a_inf * (pe - meta)
         fim_mes = (pd.Timestamp(m) + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")
+        hb = hiato_bc(fim_mes)
         linhas.append({"data": m, "selic": asof(selic, [fim_mes])[0], "taylor": base + a_hiato * h if not np.isnan(h) else np.nan,
-                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta})
+                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta,
+                       "hiato_bc": hb, "taylor_bc": base + a_hiato * hb if not np.isnan(hb) else np.nan})
     df = pd.DataFrame(linhas)
-    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta"])
+    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta", "hiato_bc", "taylor_bc"])
+    out["rpm"] = [[r["publicado"], r["trimestre"], r["hiato"]] for r in rpm]
     out["parametros"] = {"juro_neutro_real": rn, "peso_inflacao": a_inf, "peso_hiato": a_hiato}
     return out
 

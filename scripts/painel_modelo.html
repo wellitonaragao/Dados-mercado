@@ -117,6 +117,7 @@ table.cal td,table.cal th{text-align:left}
 .bloco>h2:first-child{letter-spacing:-.1px}
 .bloco>h2:first-child{font-size:19px}
 .grafico{position:relative;width:100%;margin-top:10px}
+.multiplos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 20px;margin-top:6px}.multiplo-tit{font-weight:600;font-size:14px;margin-bottom:-4px}
 .grafico:empty{min-height:300px}  /* reserva espaço só antes de desenhar; depois vale a altura do gráfico */
 .grafico svg{display:block;overflow:visible}
 .grafico .tick text{fill:var(--cinza-600);font-size:12px;font-family:var(--fonte)}
@@ -933,10 +934,13 @@ function visaoDI1(d) {
   const s2 = secao("Movimento dos vértices", "Escolha os contratos e o período. Num único pregão, um ponto a cada 5 minutos; em períodos maiores, a página reduz a quantidade de pontos. Contratos com 100 negócios ou mais na data escolhida.");
   const cs = r.filter((x) => x.negocios >= 100);
   const ultAno = () => { const m = new Map(); cs.forEach((x) => m.set(x.vencimento.slice(0, 4), x.contrato)); return new Set(m.values()); };
-  const est = ESTADO.di1mov; if (!est.sel) est.sel = ultAno();
+  // padrão com no máximo 6 linhas (1, 2, 3, 5, 7 e 10 anos à frente): com 11 contratos as cores se repetem e o gráfico vira um novelo
+  const principais = () => { const m = new Map(); cs.forEach((x) => m.set(+x.vencimento.slice(0, 4), x.contrato)); const y0 = Math.min(...m.keys());
+    return new Set([0, 1, 2, 4, 6, 9].map((k) => m.get(y0 + k)).filter(Boolean)); };
+  const est = ESTADO.di1mov; if (!est.sel) est.sel = principais();
   let redesenhar = () => {};
   seletorVertices(s2, cs.map((x) => ({id: x.contrato, rotulo: rotFut(x.contrato, x.vencimento)})), est, [
-    ["Último de cada ano", ultAno], ["Janeiros", () => new Set(cs.filter((x) => x.vencimento.slice(5, 7) === "01").map((x) => x.contrato))],
+    ["Principais", principais], ["Último de cada ano", ultAno], ["Janeiros", () => new Set(cs.filter((x) => x.vencimento.slice(5, 7) === "01").map((x) => x.contrato))],
     ["Todos", () => new Set(cs.map((x) => x.contrato))], ["Limpar", () => new Set()],
   ], () => redesenhar());
   redesenhar = movimentoPeriodo(s2, b, "DI1", est, d, cs); redesenhar();
@@ -1504,6 +1508,24 @@ function barrasDesvio(s, itens, cfg) {
     .attr("text-anchor", "start").attr("fill", "#465768").attr("font-size", 11).text((i) => i.txt);
 }
 
+// Colunas pequenas (small multiples): um valor por mês, positivo em azul e negativo em laranja, com a escala do próprio gráfico.
+function colunasMini(g, rows, cfg) {
+  const box = el("div", {class: "grafico"}); g.appendChild(box);
+  const W = Math.max(220, box.clientWidth || 300), H = cfg.H || 130, m = {t: 8, r: 8, b: 20, l: 40};
+  const x = d3.scaleBand(rows.map((r) => r.data), [m.l, W - m.r]).padding(0.2);
+  const y = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => r.v)), Math.max(0, d3.max(rows, (r) => r.v))], [H - m.b, m.t]).nice();
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
+  // marcas só em janeiro (o ano), longe das bordas
+  const ticks = rows.map((r) => r.data).filter((s) => s.slice(5, 7) === "01");
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat((s) => s.slice(0, 4)).tickSizeOuter(0).tickSize(0)).call((a) => a.select(".domain").remove());
+  const amp = y.domain()[1] - y.domain()[0];
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickFormat((v) => L.format(amp < 6 ? ",.1~f" : ",.0f")(v)).tickSizeOuter(0));
+  svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
+  svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.data)).attr("width", x.bandwidth())
+    .attr("y", (r) => y(Math.max(0, r.v))).attr("height", (r) => Math.max(1, Math.abs(y(r.v) - y(0)))).attr("rx", 1.5)
+    .attr("fill", (r) => r.v >= 0 ? COR[0] : COR[5]).append("title").text((r) => `${mesAno(r.data)}: ${cfg.fTip(r.v)}`);
+}
+
 // Barras empilhadas no tempo (contribuições para o crescimento), com o total marcado por um traço.
 function barrasEmpilhadas(g, cfg) {
   g.replaceChildren();
@@ -1968,7 +1990,7 @@ function visaoMacro(d, parte = null) {
   // ---------------- 2. Focus
   const s2 = secao("Expectativas de mercado – Focus", "Mediana das projeções das instituições que respondem à pesquisa semanal do Banco Central, para o ano escolhido.");
   explica(s2, "cada ponto é a mediana das projeções de cerca de 100 bancos, gestoras e consultorias naquela semana. Linha subindo = o mercado está revisando a projeção para cima. Escolha o indicador e o ano; o Top 5 (tracejado) é a mediana das 5 instituições que mais acertaram, e pode ser ligado ou desligado.",
-    "é o cenário de consenso usado em comitês, nos estudos de ALM e na definição das metas atuariais.");
+    "é o consenso do mercado: serve de base para projeções de inflação, juros e retorno real.");
   const IND = [["IPCA", "IPCA (%)"], ["Selic", "Selic (% a.a.)"], ["Câmbio", "Câmbio (R$/US$)"], ["PIB Total", "PIB (%)"], ["IGP-M", "IGP-M (%)"]];
   const EF = EM.focus;
   if (EF.ano == null || EF.ano < ano || EF.ano > ano + 3) EF.ano = ano + 1;
@@ -2004,7 +2026,7 @@ function visaoMacro(d, parte = null) {
   // ---------------- 3. Inflação
   const s3 = secao("Inflação", "Variação acumulada em 12 meses (%), com a meta de inflação (centro e intervalo de tolerância).");
   explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); se a inflação de 12 meses ficar fora dela por seis meses seguidos, o Banco Central descumpre a meta e precisa explicar por carta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais \"teimosa\" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em \"Credibilidade\", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.",
-    "as metas atuariais dos planos são IPCA + taxa. Inflação alta aumenta a meta a bater e o passivo dos planos BD; é também o que o Copom olha para decidir a Selic.");
+    "as metas atuariais dos planos são índice de inflação + taxa: inflação alta aumenta o retorno nominal necessário para bater a meta e o passivo dos planos de benefício definido. É também o que o Copom olha para decidir a Selic.");
   { const i12b = ult(ipca12), m = i12b ? META_INF.get(+i12b.data.slice(0, 4)) : null, fa = ult(serieSG("focus_ipca_a1").filter((o) => o.data <= d)), sv = ult(serieSG("10844_12m").filter((o) => o.data <= d));
     if (i12b && m) leitura(s3, `IPCA de ${f2(i12b.v)}% em 12 meses até ${mesAno(i12b.data)}, ${i12b.v > m.c + m.b ? `acima do teto da meta (${f1(m.c + m.b)}%; centro de ${f1(m.c)}%)` : i12b.v < m.c - m.b ? `abaixo do piso da meta (${f1(m.c - m.b)}%; centro de ${f1(m.c)}%)` : i12b.v > m.c ? `dentro do intervalo, mas acima do centro da meta (${f1(m.c)}%)` : `dentro do intervalo e abaixo do centro da meta (${f1(m.c)}%)`}.${sv ? ` Serviços em ${f2(sv.v)}%.` : ""}${fa ? ` O Focus espera ${f2(fa.v)}% para o ano seguinte${fa.v > m.c + 0.5 ? ", acima da meta: expectativas ainda desancoradas" : fa.v <= m.c + 0.25 ? ", perto da meta: expectativas ancoradas" : ""}.` : ""}`); }
   const metaCentro = () => serieSG("13522").map((o) => { const m = META_INF.get(+o.data.slice(0, 4)); return {data: o.data, v: m ? m.c : null}; });
@@ -2088,17 +2110,17 @@ function visaoMacro(d, parte = null) {
   { const Q = tabObj(MC.implicita_quadro);
     if (Q.length) {
       const PL = (MC.meta_atuarial || {}).planos || [];
-      s4.appendChild(el("h3", {class: "resumo-tit", text: `NTN-B por vencimento em ${fd(Q[0].data)}: taxa, inflação implícita, risco (DV01) e folga sobre a meta atuarial`}));
+      s4.appendChild(el("h3", {class: "resumo-tit", text: `NTN-B por vencimento em ${fd(Q[0].data)}: taxa, inflação implícita, risco (DV01) e folga sobre a meta atuarial de cada plano`}));
       tabela(s4, ["Vencimento", "Taxa NTN-B", "DI mesmo prazo", "Implícita", "Duration (anos)", "DV01 por título (R$)", ...PL.map((p) => `− meta ${p.id} (${f2(p.proposta != null ? p.proposta : p.taxa)}%)`)],
         Q.map((r) => [fd(r.vencimento), f4(r.taxa_ntnb), r.di != null ? f2(r.di) : "–", r.implicita != null ? f2(r.implicita) : "–", r.duration != null ? f2(r.duration) : "–",
           r.dv01 != null ? f2(r.dv01) : "–", ...PL.map((p) => fPP(r.taxa_ntnb - (p.proposta != null ? p.proposta : p.taxa)))]));
-      s4.appendChild(el("p", {class: "sub nota", text: "Implícita = (1 + DI do mesmo prazo) ÷ (1 + taxa da NTN-B) − 1, com o DI interpolado nas taxas de ajuste da B3 (sem DI além de 2040). DV01 = quanto o preço de um título muda com 0,01 ponto na taxa. As últimas colunas mostram a taxa da NTN-B menos a meta atuarial proposta de cada plano: é o ganho real por ano acima da meta ao comprar e levar até o vencimento (marcado na curva)."}));
+      s4.appendChild(el("p", {class: "sub nota", text: "Implícita = (1 + DI do mesmo prazo) ÷ (1 + taxa da NTN-B) − 1, com o DI interpolado nas taxas de ajuste da B3 (sem DI além de 2040). DV01 = quanto o preço de um título muda com 0,01 ponto na taxa. As últimas colunas mostram a taxa da NTN-B menos a meta atuarial proposta de cada plano (D, S e B): é o ganho real por ano acima da meta ao comprar e levar até o vencimento (marcado na curva)."}));
     } }
 
   // ---------------- 5. Juro real
   const s5 = secao("Juro real – ex-ante e ex-post", "Ex-ante: (1 + Selic meta) ÷ (1 + Focus IPCA 12 meses à frente) − 1. Ex-post (pontilhado): CDI acumulado em 12 meses ÷ IPCA acumulado em 12 meses. Pontos: taxa real de 1 ano da ETTJ (desde 26/11/2026).");
   explica(s5, "o ex-ante mostra quanto a Selic de hoje paga acima da inflação que o mercado espera: acima da linha cinza (juro neutro, que nem acelera nem freia a economia) a política monetária está restritiva. O ex-post (pontilhado) é o que o CDI de fato rendeu acima do IPCA nos últimos 12 meses.",
-    "juro real alto deixa mais fácil bater uma meta atuarial de IPCA + 5% com renda fixa de baixo risco; quando ele cai, os planos precisam de mais risco (prazo, crédito, bolsa) para chegar lá.");
+    "juro real alto deixa mais fácil bater a meta atuarial com renda fixa de baixo risco; quando ele cai, é preciso mais risco (prazo, crédito, bolsa) para chegar lá.");
   blocoSeries(s5, EM.real, [["real", "Juro real", () => [
     {nome: "Ex-ante (Selic ÷ Focus 12 meses)", cor: COR[0], rows: MACRO.juroReal.map((r) => ({data: r.data, v: r.real}))},
     {nome: "Ex-post (CDI 12 meses ÷ IPCA 12 meses)", cor: COR[2], pontilhada: true, largura: 2.5, rows: serieSG("juro_real_expost")},
@@ -2113,17 +2135,19 @@ function visaoMacro(d, parte = null) {
   // ---------------- 5b. Regra de Taylor
   const TY = tabObj(MC.taylor), PT = (MC.taylor || {}).parametros || {};
   if (TY.length) {
-    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Parâmetros em config/referencias.json.`);
+    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25; config/hiato_bcb.json). Parâmetros em config/referencias.json.`);
     explica(s5b, "a regra de Taylor é uma conta simples de quanto a Selic \"deveria\" estar, dados a inflação esperada e o ritmo da economia. Selic acima da linha da regra = Banco Central mais duro do que a regra pede; abaixo = mais leve. Em \"Hiato\", acima de zero a economia roda acima do potencial (pressiona a inflação).",
       "ajuda a julgar se há espaço para cortes de juros (bom para prefixados e NTN-B longas) ou risco de alta. É uma referência, não uma previsão: o hiato do filtro HP é revisado quando saem novos dados, e o juro neutro é incerto.");
     const tU = TY.filter((r) => r.data <= d && r.taylor != null).pop();
     if (tU) { const gap = tU.selic - tU.taylor;
-      leitura(s5b, `Em ${mesAno(tU.data)}, a regra indica Selic de ${f2(tU.taylor)}% (${f2(tU.taylor_sem_hiato)}% sem o hiato), contra ${f2(tU.selic)}% praticados: o Banco Central está ${Math.abs(gap) < 0.5 ? "alinhado com a regra" : gap > 0 ? `${f1(gap)} p.p. acima da regra (mais duro), o que abre espaço para cortes se as expectativas cederem` : `${f1(-gap)} p.p. abaixo da regra (mais leve)`}.`); }
+      leitura(s5b, `Em ${mesAno(tU.data)}, a regra indica Selic de ${f2(tU.taylor)}% (${f2(tU.taylor_sem_hiato)}% sem o hiato), contra ${f2(tU.selic)}% praticados: o Banco Central está ${Math.abs(gap) < 0.5 ? "alinhado com a regra" : gap > 0 ? `${f1(gap)} p.p. acima da regra (mais duro), o que abre espaço para cortes se as expectativas cederem` : `${f1(-gap)} p.p. abaixo da regra (mais leve)`}.` + (tU.taylor_bc != null ? ` Com o hiato do Banco Central (${L.format("+.1f")(tU.hiato_bc)}% no último Relatório de Política Monetária, contra ${L.format("+.1f")(tU.hiato)}% no filtro HP), a regra dá ${f2(tU.taylor_bc)}%.` : "")); }
     blocoSeries(s5b, EM.taylor || (EM.taylor = {}), [
       ["regra", "Selic × regra", () => [{nome: "Selic meta", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.selic}))},
         {nome: "Regra de Taylor", cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))},
-        {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))}]],
-      ["hiato", "Hiato do produto", () => [{nome: "Hiato do IBC-Br (% da tendência)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))}]],
+        {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))},
+        ...(TY.some((r) => r.taylor_bc != null) ? [{nome: "Regra de Taylor com o hiato do BC (RPM)", cor: COR[3], rows: TY.filter((r) => r.taylor_bc != null).map((r) => ({data: r.data, v: r.taylor_bc}))}] : [])]],
+      ["hiato", "Hiato do produto", () => [{nome: "Hiato do IBC-Br (% da tendência, filtro HP)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))},
+        ...(TY.some((r) => r.hiato_bc != null) ? [{nome: "Hiato estimado pelo BC (RPM)", cor: COR[3], pontos: true, rows: TY.filter((r) => r.hiato_bc != null).map((r) => ({data: r.data, v: r.hiato_bc}))}] : [])]],
     ], d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Regra de Taylor"});
   }
 
@@ -2237,7 +2261,7 @@ function visaoMacro(d, parte = null) {
       const sG = secao("Bolsas e benchmarks globais – em moeda original e em reais",
         "Índices de ações e ETFs que replicam os índices MSCI e Bloomberg Global Aggregate. Fonte: Yahoo Finance (fonte não oficial); câmbio para reais pela PTAX do Banco Central e, para euro, libra, iene, dólar de Hong Kong e yuan, cruzado pelo dólar (Yahoo). ETFs com dividendos reinvestidos (retorno total); S&P 500, Nasdaq, Euro Stoxx, FTSE, Nikkei, Hang Seng e Xangai sem dividendos; DAX e Ibovespa já são de retorno total. Os índices MSCI oficiais não são abertos: os ETFs carregam taxa de administração (0,03% a 0,7% ao ano).");
       explica(sG, "cada linha mostra o retorno na moeda do próprio ativo e o mesmo retorno convertido para reais. A diferença entre as duas colunas é o efeito do câmbio: com o dólar subindo contra o real, o investimento no exterior rende mais em reais. Global Aggregate com hedge (BNDW) tira o efeito das outras moedas contra o dólar, mas continua exposto ao dólar contra o real; convertido pela PTAX, sobe e desce com o câmbio. A linha \"com hedge para R$\" troca também o dólar por reais: soma ao retorno em dólar a diferença entre o CDI e o juro americano (SOFR), que é o carrego de quem faz o hedge no Brasil. O sem hedge (AGGG) fica exposto a todas as moedas. Nos gráficos, o retorno é acumulado desde o início do período escolhido.",
-        "é a régua do segmento exterior das políticas de investimentos. Para o plano, o que conta é o retorno em reais, comparado com o CDI e com a meta atuarial: metade da história é o câmbio.");
+        "é uma régua comum para investimentos no exterior. Para quem investe do Brasil, o que conta é o retorno em reais, comparado com o CDI e com a inflação: metade da história é o câmbio.");
       { const acwi = sA("ACWI", "usd"), acwiR = sA("ACWI", "brl"), bw = sA("BNDW", "usd"), bwR = sA("BNDW", "brl"), pt = serieSG("1"), cdi = sCDI();
         const a1 = retorno(acwi, fimAnoAnt), a2 = retorno(acwiR, fimAnoAnt), b1 = retorno(bw, fimAnoAnt), b2 = retorno(bwR, fimAnoAnt), c = retorno(pt, fimAnoAnt), k = retorno(cdi, fimAnoAnt);
         if (a1 != null && a2 != null && c != null) leitura(sG, `No ano até ${fd(ateD(acwi, d).data)}: MSCI ACWI (ETF) ${fR(a1)} em dólar e ${fR(a2)} em reais${b1 != null ? `; Global Aggregate com hedge (BNDW) ${fR(b1)} em dólar e ${fR(b2)} em reais` : ""}. O dólar ${c >= 0 ? "subiu" : "caiu"} ${f2(Math.abs(c))}% contra o real (PTAX)${k != null ? ` e o CDI rendeu ${f2(k)}%` : ""}${k != null ? ` — ações globais em reais ${a2 > k ? "à frente" : "atrás"} do CDI` : ""}.`); }
@@ -2275,7 +2299,7 @@ function visaoMacro(d, parte = null) {
     if (Object.keys(JB).length) {
       const sJ = secao("Juros e inflação no mundo", "Juros básicos dos bancos centrais (BIS – Banco de Compensações Internacionais, mensal, último dia do mês). Zona do Euro: taxa de depósito e juros de 2 e 10 anos da curva AAA (BCE); inflação HICP (Eurostat). Curva de juros dos EUA (Tesouro americano via FRED)." + (J10.length ? " Juros de 10 anos por país: títulos do governo, média do mês (OCDE, via FRED)." : ""));
       explica(sJ, "a taxa de depósito é a \"Selic\" do Banco Central Europeu. A curva AAA da Zona do Euro é feita só com títulos dos países de melhor nota (Alemanha, Holanda e outros). A curva dos EUA mostra juros de 3 meses a 30 anos: quando os prazos curtos ficam acima dos longos (curva invertida), o mercado espera corte de juros.",
-        "o ciclo de juros lá fora define o diferencial que atrai ou afasta capital do Brasil, e o retorno esperado da renda fixa global da política de investimentos. Bancos centrais cortando juros juntos costumam favorecer emergentes.");
+        "o ciclo de juros lá fora define o diferencial que atrai ou afasta capital do Brasil, e o retorno esperado da renda fixa global. Bancos centrais cortando juros juntos costumam favorecer emergentes.");
       { const fu = ateD(ex("DFEDTARU"), d), fl = ateD(ex("DFEDTARL"), d), df = ateD(eu("dfr"), d), hi = ateD(eu("hicp"), d), jp = ateD(jb("JP"), d), gb = ateD(jb("GB"), d);
         const partes = [];
         if (fu && fl) partes.push(`Fed entre ${f2(fl.v)}% e ${f2(fu.v)}%`);
@@ -2308,7 +2332,7 @@ function visaoMacro(d, parte = null) {
     if (FM.linhas && FM.linhas.length) {
       const sP = secao("Projeções do FMI (World Economic Outlook)", `Crescimento do PIB real e inflação no fim do ano (dezembro contra dezembro, comparável ao IPCA do Focus), pela edição mais recente do WEO, publicado em abril e outubro. Fonte: FMI (DataMapper). Edição em uso vista pela primeira vez em ${fd(FM.versao)}${FM.versao_anterior ? `; entre parênteses, a revisão contra a edição anterior (vista em ${fd(FM.versao_anterior)})` : ""}.`);
       explica(sP, "anos já encerrados são o dado realizado; os seguintes são projeção. O FMI revisa as projeções duas vezes por ano: revisões para cima no PIB mundial e para baixo na inflação são um cenário favorável a ativos de risco.",
-        "dá o pano de fundo do cenário global para a política de investimentos e uma segunda opinião, independente do Focus, para o Brasil.");
+        "dá o pano de fundo do cenário global e uma segunda opinião, independente do Focus, para o Brasil.");
       const anos = [ano - 1, ano, ano + 1, ano + 2];
       const val = (ind, p, a) => FM.linhas.find((r) => r[0] === ind && r[1] === p && r[2] === a);
       const cel = (r) => r ? f1(r[3]) + (r[4] != null && Math.abs(r[3] - r[4]) > 1e-9 ? ` (${L.format("+.1f")(r[3] - r[4])})` : "") : "–";
@@ -2377,6 +2401,28 @@ function visaoMacro(d, parte = null) {
       { const u = (g) => acum12(g).filter((o) => o.data < d.slice(0, 7) + "-01" && o.v != null).pop();
         const rf = u("Renda fixa"), mm = u("Multimercado"), ac = u("Ações");
         if (rf && mm && ac) leitura(sFF, `Em 12 meses até ${mesAno(rf.data)}: renda fixa ${rf.v >= 0 ? "captou" : "perdeu"} R$ ${f1(Math.abs(rf.v))} bi, multimercados ${mm.v >= 0 ? "captaram" : "perderam"} R$ ${f1(Math.abs(mm.v))} bi e fundos de ações ${ac.v >= 0 ? "captaram" : "perderam"} R$ ${f1(Math.abs(ac.v))} bi.`); }
+      // barras: 12 meses (ou o mês) por classe e, abaixo, a captação de cada mês em pequenos gráficos, cada um com a sua escala
+      { const ref = d.slice(0, 7) + "-01", estF = ESTADO.macro.fundosB || (ESTADO.macro.fundosB = {j: "12m"});
+        const caixaB = el("div");
+        sFF.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Barras:"}), grupoOpcoes([["12m", "Captação em 12 meses"], ["mes", "Captação no último mês fechado"]], estF.j, (v) => { estF.j = v; desB(); })));
+        sFF.appendChild(caixaB);
+        const desB = () => {
+          caixaB.replaceChildren();
+          const itens = GR.map((g) => { const r = (estF.j === "12m" ? acum12(g) : porG(g, "liquida")).filter((o) => o.data < ref && o.v != null).pop();
+            return r ? {rot: g, v: r.v, mes: r.data} : null; }).filter(Boolean).sort((x, y) => y.v - x.v);
+          if (!itens.length) return;
+          caixaB.appendChild(el("h3", {class: "resumo-tit", text: `${estF.j === "12m" ? "Captação líquida em 12 meses" : "Captação líquida no mês"} até ${mesAno(itens[0].mes)}, por classe (R$ bilhões)`}));
+          barrasDesvio(caixaB, itens.map((i) => ({...i, cor: i.v >= 0 ? COR[0] : COR[5], txt: L.format("+,.1f")(i.v), titulo: `${i.rot}: R$ ${f1(i.v)} bi`})),
+            {ml: 96, fx: (v) => L.format(",.0f")(v), aria: "Captação líquida por classe de fundo"});
+        };
+        desB();
+        const ult24 = (g) => porG(g, "liquida").filter((o) => o.data < ref && o.v != null).slice(-24);
+        const grade = el("div", {class: "multiplos"}); sFF.appendChild(el("h3", {class: "resumo-tit", text: "Captação líquida mês a mês, últimos 24 meses (R$ bilhões; cada gráfico tem a sua escala)"})); sFF.appendChild(grade);
+        GR.forEach((g) => { const rows = ult24(g); if (!rows.length) return;
+          const cx = el("div", {class: "multiplo"}, el("div", {class: "multiplo-tit", text: g})); grade.appendChild(cx);
+          colunasMini(cx, rows, {aria: "Captação líquida mensal – " + g, fTip: (v) => "R$ " + f1(v) + " bi"}); });
+      }
+      sFF.appendChild(el("h3", {class: "resumo-tit", text: "Histórico em linhas"}));
       blocoSeries(sFF, ESTADO.macro.fundos || (ESTADO.macro.fundos = {}), [
         ["mes", "Captação líquida no mês", () => GR.map((g) => ({nome: g, rows: porG(g, "liquida")}))],
         ["12m", "Captação em 12 meses", () => GR.map((g) => ({nome: g, rows: acum12(g)}))],
@@ -2407,7 +2453,7 @@ function visaoMacro(d, parte = null) {
     if (!T || !(T.itens || []).length) return;
     const st = secao(tit, sub); st.id = "termometro-" + k;
     explica(st, "cada linha é um sinal que costuma acender antes ou no começo de uma recessão. Ponto vermelho = sinal aceso no dado mais recente. O gráfico conta quantos sinais estavam acesos em cada mês: quanto mais sinais juntos, maior o risco. Um sinal isolado acende com frequência sem recessão.",
-      k === "eua" ? "recessão nos EUA derruba bolsas globais e o juro americano, mexe no dólar e afeta o segmento exterior e o índice 80/20." : "recessão no Brasil puxa a Selic para baixo (bom para NTN-B e prefixados) e pesa sobre bolsa e crédito privado.");
+      k === "eua" ? "recessão nos EUA derruba bolsas globais e o juro americano, mexe no dólar e afeta os investimentos no exterior e o índice 80/20." : "recessão no Brasil puxa a Selic para baixo (bom para NTN-B e prefixados) e pesa sobre bolsa e crédito privado.");
     const hs = T.hist.d.map((x, i) => ({data: x, v: T.hist.v[i]})).filter((o) => o.data <= d && o.v != null), ul = hs[hs.length - 1];
     const ac = T.itens.filter((i) => i.data <= d && i.alerta).length;
     if (ul) leitura(st, `No dado mais recente de cada indicador, ${ac} de ${T.n_sinais} sinais estão acesos.`);
@@ -2459,9 +2505,9 @@ function visaoMacro(d, parte = null) {
   // ---------------- Índice 80/20 (exterior)
   { const IX = MC.indice8020 || {};
     if (IX.d && IX.d.length) {
-      const s8 = secao("Índice 80/20 – referência do segmento exterior", "80% MSCI ACWI pelo ETF ACWI, em dólar, sem conversão; 20% Bloomberg US Aggregate pelo ETF AGG, com hedge para o real (carrego = CDI − SOFR; variante com o custo de mercado do hedge pelas curvas de pré e cupom cambial da B3). Rebalanceamento mensal, histórico desde 03/2008, base 100 em 04/01/2010. Fonte: Yahoo Finance (fonte não oficial), BCB e FRED; coleta própria diária às 7h, só por acréscimo (metodologia em METODOLOGIA.md). Comparações em R$: ETF ACWI convertido pela PTAX e CDI.");
+      const s8 = secao("Índice 80/20 – referência para investimentos no exterior", "80% MSCI ACWI pelo ETF ACWI, em dólar, sem conversão; 20% Bloomberg US Aggregate pelo ETF AGG, com hedge para o real (carrego = CDI − SOFR; variante com o custo de mercado do hedge pelas curvas de pré e cupom cambial da B3). Rebalanceamento mensal, histórico desde 03/2008, base 100 em 04/01/2010. Fonte: Yahoo Finance (fonte não oficial), BCB e FRED; coleta própria diária às 7h, só por acréscimo (metodologia em METODOLOGIA.md). Comparações em R$: ETF ACWI convertido pela PTAX e CDI.");
       explica(s8, "a linha do índice mostra quanto rendeu a carteira de referência do exterior desde o início do período escolhido. As ações entram em dólar, então o índice não sobe nem cai com o câmbio; a renda fixa com hedge rende o AGG mais a diferença entre CDI e juro americano.",
-        "é a régua para avaliar os investimentos no exterior dos planos: um fundo do segmento pode ser comparado a ele, ao CDI e à meta atuarial.");
+        "é uma régua para avaliar investimentos no exterior: um fundo global pode ser comparado a ele, ao CDI e a uma meta de IPCA + taxa.");
       const serI = IX.d.map((x, i) => ({data: x, v: IX.v[i]}));
       const u = ateData(serI, d), ini = ateData(serI, `${ano - 1}-12-31`), a12 = ateData(serI, menosDias(d, 365));
       if (u && ini) leitura(s8, `No ano até ${fd(u.data)}, o índice 80/20 rende ${fPct((u.v / ini.v - 1) * 100)}%` + (a12 ? ` e ${fPct((u.v / a12.v - 1) * 100)}% em 12 meses` : "") + ".");
@@ -2479,25 +2525,36 @@ function visaoMacro(d, parte = null) {
       const VR = IX.variantes;
       if (VR && VR.d && VR.d.length) {
         const sv = el("div"); s8.appendChild(sv);
-        sv.appendChild(el("h3", {class: "resumo-tit", text: "Hedge no 80/20: três desenhos possíveis, e o 60/40 para comparar"}));
-        explica(sv, "a versão atual (A) mistura moedas: as ações entram em dólar sem conversão e a renda fixa entra com hedge para reais, somando o carrego do hedge. Assim, só a parte de renda fixa ganha o diferencial de juros. B converte as ações para reais (o plano sente o câmbio) e troca o US Aggregate pelo Global Aggregate com hedge para reais, como diz a política. C faz hedge de tudo para reais: ações e renda fixa somam o carrego do hedge e o câmbio sai da conta. O botão 60/40 mostra os mesmos três desenhos com a divisão tradicional de 60% em ações e 40% em renda fixa.",
-          "a escolha muda bastante o retorno do benchmark e, com ele, a avaliação dos gestores do segmento exterior. A política fala em Global Aggregate e MSCI ACWI, sem dizer a moeda nem o hedge: a definição é do comitê.");
+        sv.appendChild(el("h3", {class: "resumo-tit", text: "Hedge no 80/20: três desenhos possíveis, e o 60/40 e o 40/60 para comparar"}));
+        explica(sv, "a versão atual (A) mistura moedas: as ações entram em dólar sem conversão e a renda fixa entra com hedge para reais, somando o carrego do hedge. Assim, só a parte de renda fixa ganha o diferencial de juros. B converte as ações para reais (o investidor sente o câmbio) e troca o US Aggregate pelo Global Aggregate com hedge para reais. C faz hedge de tudo para reais: ações e renda fixa somam o carrego do hedge e o câmbio sai da conta. Os botões 60/40 e 40/60 mostram os mesmos três desenhos com mais renda fixa, e \"Comparar divisões\" põe as três divisões de um mesmo desenho lado a lado. É só uma comparação de qual divisão entre ações e renda fixa gerou mais valor para as carteiras, não uma recomendação.",
+          "a escolha muda bastante o retorno do benchmark e, com ele, a avaliação dos gestores de investimentos no exterior. Benchmarks de exterior costumam citar Global Aggregate e MSCI ACWI sem dizer a moeda nem o hedge, e cada desenho dá um número diferente.");
         const estV = EM.v8020p || (EM.v8020p = {p: "80"});
         const NOMES = {A: "A – desenho atual (ações em US$ + US Agg com hedge)", B: "B – ações em R$ + Global Agg com hedge", C: "C – tudo com hedge para R$"};
         const lv = (k) => VR.d.map((x, i) => ({data: x, v: VR[k][i]}));
         const caixa = el("div");
-        sv.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Pesos:"}), grupoOpcoes([["80", "80/20"], ["60", "60/40"], ["ambos", "80/20 × 60/40"]], estV.p, (v) => { estV.p = v; pintaV(); })));
+        sv.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Pesos:"}), grupoOpcoes([["80", "80/20"], ["60", "60/40"], ["40", "40/60"], ["cmp", "Comparar divisões"]], estV.p, (v) => { estV.p = v; pintaV(); })));
+        const linhaK = el("div", {class: "atalhos"}); sv.appendChild(linhaK);
         sv.appendChild(caixa);
         const pintaV = () => {
-          caixa.replaceChildren();
-          const sufixos = estV.p === "80" ? [""] : estV.p === "60" ? ["60"] : ["", "60"];
-          const series = sufixos.flatMap((sf) => ["A", "B", "C"].map((k, i) => ({nome: (sf ? "60/40 " : sufixos.length > 1 ? "80/20 " : "") + NOMES[k], cor: COR[i], largura: sf ? 2 : 2.5, tracejada: !!sf && sufixos.length > 1, acum: true, rows: lv(k + sf)})));
-          blocoSeries(caixa, EM["v8020" + estV.p] || (EM["v8020" + estV.p] = {}), [["v", "Versões", () => [...series,
+          caixa.replaceChildren(); linhaK.replaceChildren();
+          const DIV = {"": "80/20", "60": "60/40", "40": "40/60"}, CH = VR.chaves || ["A", "B", "C", "A60", "B60", "C60"];
+          const cmp = estV.p === "cmp", kd = estV.k || (estV.k = "B");
+          if (cmp) linhaK.append(el("span", {text: "Desenho:"}), grupoOpcoes([["A", "A – atual"], ["B", "B – ações em R$"], ["C", "C – tudo com hedge"]], kd, (v) => { estV.k = v; pintaV(); }));
+          // cada linha: [chave, nome curto (tabela), nome longo (legenda)]
+          const ks = cmp ? ["", "60", "40"].filter((sf) => CH.includes(kd + sf)).map((sf) => [kd + sf, DIV[sf], DIV[sf]])
+            : ["A", "B", "C"].map((k) => { const sf = estV.p === "80" ? "" : estV.p; return [k + sf, k, (sf ? DIV[sf] + " " : "") + NOMES[k]]; }).filter(([k]) => CH.includes(k));
+          const series = ks.map(([k, , nome], i) => ({nome, cor: COR[i], largura: 2.5, acum: true, rows: lv(k)}));
+          blocoSeries(caixa, EM["v8020" + estV.p + (cmp ? kd : "")] || (EM["v8020" + estV.p + (cmp ? kd : "")] = {}), [["v", "Versões", () => [...series,
             ...(cd && cd.d ? [{nome: "CDI", cor: CINZA, pontilhada: true, acum: true, rows: cd.d.map((x, i) => ({data: x, v: cd.v[i]}))}] : [])]]],
             d, {preset: "5 anos", fy: (v) => L.format("+.0f")(v) + "%", fTip: (v) => fPct(v) + "%", zero: true, H: 300, aria: "Versões do índice exterior"});
-          const ks = sufixos.flatMap((sf) => ["A", "B", "C"].map((k) => k + sf)), idx = {A: 1, B: 2, C: 3, A60: 4, B60: 5, C60: 6};
-          tabela(caixa, ["Ano", ...ks.map((k) => (k.endsWith("60") ? "60/40 " : sufixos.length > 1 ? "80/20 " : "") + k[0]), "CDI"], VR.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
-            .map((r) => [String(r[0]) + (String(r[0]) === VR.d[VR.d.length - 1].slice(0, 4) ? ` (até ${fd(VR.d[VR.d.length - 1]).slice(0, 5)})` : ""), ...ks.map((k) => fPct(r[idx[k]]) + "%"), r[7] == null ? "–" : fPct(r[7]) + "%"]));
+          const pos = (k) => CH.indexOf(k) + 1, pc = CH.length + 1;
+          if (cmp) { // retorno médio ao ano (geométrico) e anos acima do CDI, só anos completos
+            const an = VR.anos.filter((r) => String(r[0]) < VR.d[VR.d.length - 1].slice(0, 4) && r[pc] != null);
+            if (an.length) { const g = (i) => (Math.pow(an.reduce((f, r) => f * (1 + r[i] / 100), 1), 1 / an.length) - 1) * 100;
+              const partes = ks.map(([k, curto]) => `${curto} ${fPct(g(pos(k)))}% ao ano (acima do CDI em ${an.filter((r) => r[pos(k)] > r[pc]).length} de ${an.length} anos)`);
+              caixa.appendChild(el("div", {class: "leitura"}, el("b", {text: "Histórico: "}), `De ${an[0][0]} a ${an[an.length - 1][0]}, no desenho ${kd}: ${partes.join("; ")}; CDI ${fPct(g(pc))}% ao ano. Só comparação histórica entre divisões, não recomendação.`)); } }
+          tabela(caixa, ["Ano", ...ks.map(([, curto]) => curto), "CDI"], VR.anos.filter((r) => String(r[0]) <= d.slice(0, 4)).slice().reverse()
+            .map((r) => [String(r[0]) + (String(r[0]) === VR.d[VR.d.length - 1].slice(0, 4) ? ` (até ${fd(VR.d[VR.d.length - 1]).slice(0, 5)})` : ""), ...ks.map(([k]) => fPct(r[pos(k)]) + "%"), r[pc] == null ? "–" : fPct(r[pc]) + "%"]));
         };
         pintaV();
         sv.appendChild(el("p", {class: "nota", text: "Nas três versões, o hedge usa o custo de mercado da B3 (taxa pré menos cupom cambial, 30 dias) desde 2008; por isso a versão A daqui rende um pouco menos que a linha oficial do índice, que usa só o carrego teórico. Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Rebalanceamento mensal."}));
@@ -2523,7 +2580,7 @@ function visaoMacro(d, parte = null) {
   // ---------------- 9. Leilões de NTN-B
   const s9 = secao("Leilões de NTN-B do Tesouro", "Leilões de venda (1ª e 2ª voltas somadas). Taxas em % a.a. Corte − ANBIMA = taxa de corte − taxa indicativa da ANBIMA no dia do leilão; negativo = Tesouro vendeu mais caro que o mercado secundário.");
   explica(s9, "cada linha é uma NTN-B vendida pelo Tesouro em leilão. Taxa de corte acima da taxa da ANBIMA no dia = o Tesouro precisou pagar mais para vender (demanda fraca); abaixo = demanda forte.",
-    "os leilões mostram o apetite do mercado por NTN-B e a oferta de novos títulos, que influencia as taxas usadas na carteira e na marcação dos planos.");
+    "os leilões mostram o apetite do mercado por NTN-B e a oferta de novos títulos, que influencia as taxas de mercado e a marcação das carteiras.");
   const lei = MACRO.leiloes.filter((r) => r.data <= d);
   if (lei.length) {
     const ultData = lei[lei.length - 1].data;
@@ -2549,12 +2606,12 @@ function visaoMetaAtuarial(d) {
   const MA = MC.meta_atuarial || {};
   const rows = MACRO.meta.filter((r) => r.mes <= d);
   const s = secao("Meta atuarial × benchmarks",
-    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, ${(MA.evolucao || []).length ? `com o índice (IGP-M ou IPCA) e a taxa de cada ano, conforme a tabela abaixo; antes de ${MA.evolucao[0][0]}, a taxa vigente` : "com a taxa vigente em 2026 aplicada a todo o período"}${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}. As metas "proposta" usam a taxa proposta para a avaliação de 31/12/2026. Retornos dos índices pelo número-índice do último dia útil de cada mês. Metas em config/metas_atuariais.json.`);
-  explica(s, "todas as linhas começam em zero no início do período e mostram o retorno acumulado mês a mês. Um benchmark acima da linha da meta superou a meta atuarial no período. Na tabela, verde = acima da meta escolhida em \"Comparar com\"; vermelho = abaixo.",
-    "a meta atuarial é o retorno mínimo que os planos BD precisam ter para manter o equilíbrio. Comparar com CDI e IMA mostra quanto da meta a renda fixa entrega sozinha em cada período.");
+    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, ${(MA.evolucao || []).length ? `com o índice (IGP-M ou IPCA) e a taxa de cada ano, conforme a tabela abaixo; antes de ${MA.evolucao[0][0]}, a taxa vigente` : "com a mesma taxa em todo o período"}${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}${(MA.series_meta || []).some((m) => m.proposta) ? '. As metas "proposta" usam a taxa proposta' : ""}. Retornos dos índices pelo número-índice do último dia útil de cada mês. Metas em config/metas_atuariais.json.`);
+  explica(s, "todas as linhas começam em zero no início do período e mostram o retorno acumulado mês a mês. Um benchmark acima da linha da meta superou a meta no período. Na tabela, verde = acima da meta escolhida em \"Comparar com\"; vermelho = abaixo.",
+    "a meta atuarial é o retorno mínimo que o plano precisa ter para manter o equilíbrio. Comparar com CDI e IMA mostra quanto da meta a renda fixa entrega sozinha em cada período. Os planos aparecem só pela letra: D, S e B.");
   if (!rows.length) { s.appendChild(el("div", {class: "vazio", text: "Sem dados mensais até esta data."})); return; }
   if ((MA.evolucao || []).length) {
-    const pls = [...new Set(MA.evolucao.flatMap(([, x]) => Object.keys(x)))], NOME_PL = {CD: "CD (BCO)"};
+    const pls = [...new Set(MA.evolucao.flatMap(([, x]) => Object.keys(x)))], NOME_PL = {};
     const det = el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "history"}), "Evolução das metas atuariais por ano"));
     const tw = el("div"); det.appendChild(tw); s.appendChild(det);
     tabela(tw, ["Ano", ...pls.map((p) => "Plano " + (NOME_PL[p] || p))], MA.evolucao.slice().reverse().map(([a, x]) => [a,
@@ -2564,7 +2621,8 @@ function visaoMetaAtuarial(d) {
   const metas = MA.series_meta || [];
   const nome = (id) => (metas.find((m) => m.id === id) || {}).nome || id;
   const ids = [...metas.map((m) => m.id), ...["CDI", "IMA-B", "IMA-B 5", "IMA-B 5+", "IMA-S", "IRF-M", "IMA-GERAL"].filter((c) => MACRO.meta[0] && c in MACRO.meta[0])];
-  const padrao = () => new Set([...metas.filter((m) => !m.proposta).map((m) => m.id), "CDI", "IMA-B", "IMA-B 5"]);
+  // padrão: só a primeira meta (as dos três planos andam quase juntas); as outras ficam no atalho "Metas"
+  const padrao = () => new Set([...metas.filter((m) => !m.proposta).slice(0, 1).map((m) => m.id), "CDI", "IMA-B", "IMA-B 5"]);
   if (!est.sel) est.sel = padrao();
   if (!est.ref) est.ref = metas.length ? metas[0].id : null;
   if (est.preset === undefined) est.preset = "No ano";
@@ -2720,7 +2778,7 @@ function visaoFiscal(d) {
   if (regras.length) {
     const s = secao("Termômetro fiscal", "Cada indicador recebe verde, amarelo ou vermelho por regras fixas (coluna Regra). Fundamentos vêm do Banco Central e do Tesouro (mensais); mercado vem das curvas de juros, do dólar e dos títulos americanos (diários).");
     explica(s, "verde = no bom caminho; amarelo = atenção; vermelho = em zona de risco. A coluna \"Em 3 meses\" mostra se o indicador melhorou ou piorou desde 3 meses antes, mesmo que a cor não tenha mudado. Os indicadores de mercado são comparados com o próprio histórico, porque o Brasil sempre paga algum prêmio.",
-      "resume numa olhada se as contas públicas estão melhorando e se o mercado está cobrando mais ou menos por isso. É o que pesa nos juros longos, que são a maior parte da carteira dos planos BD.");
+      "resume numa olhada se as contas públicas estão melhorando e se o mercado está cobrando mais ou menos por isso. É o que pesa nos juros longos e nas NTN-B.");
     const cont = (g) => { const x = regras.filter((r) => r.grupo === g); return {v: x.filter((r) => r.cor === "verde").length, a: x.filter((r) => r.cor === "amarelo").length, r: x.filter((r) => r.cor === "vermelho").length, n: x.length}; };
     const cf = cont("Fundamentos"), cm = cont("Mercado");
     const tom = (c) => c.r * 2 + c.a >= c.n ? "piorando" : c.v * 2 + c.a >= c.n * 1.5 ? "no bom caminho" : "mistos";
@@ -2880,7 +2938,7 @@ function visaoFiscal(d) {
   if (FIS.diario.length) {
     const s = secao("O mercado acredita? Prêmio nos juros e no câmbio", "Juro real e inflação implícita de 10 anos: NTN-B (ANBIMA) e DI1 (B3, taxas de ajuste), interpolados no prazo de 10 anos. TIPS de 10 anos: FRED. Câmbio contra fundamentos: regressão semanal de 3 anos do dólar contra o dólar global, o Brent e o diferencial Selic − Fed Funds; o resíduo é a parte do dólar que esses fatores não explicam. LFT: taxa de recompra do Tesouro Direto (desde 2004; fica um pouco acima da taxa do mercado secundário da ANBIMA). Desde 2015; diário nos últimos 3 anos.");
     explica(s, "o prêmio Brasil − EUA é quanto o investidor exige a mais de juro real para ficar no Brasil. Subindo sem mudança nos juros americanos = mais risco Brasil, quase sempre fiscal. Resíduo do câmbio positivo = dólar mais caro do que os fundamentos externos justificam.",
-      "é o preço do risco fiscal: entra direto na taxa das NTN-B longas que os planos compram e na marcação a mercado da carteira.");
+      "é o preço do risco fiscal: entra direto na taxa das NTN-B longas e na marcação a mercado de quem as carrega.");
     if (pm && r10) { const p12 = umAnoAntes(fD("premio_real"), pm);
       const lu = ateData(FIS.lft.filter((r) => r.lft_longa != null), d);
       leitura(s, `Juro real de 10 anos em ${f2(r10.v)}% contra ${f2(ultD("tips10").v)}% nos EUA: prêmio de ${f2(pm.v)} p.p.` + (p12 ? ` (${fpp(pm.v - p12.v)} em 12 meses)` : "") +
@@ -2924,7 +2982,7 @@ function visaoFiscal(d) {
   if (FIS.diario.length) {
     const s = secao("O fiscal está mandando no preço? Teste de dominância", "Correlação de 3 meses (63 pregões) entre a variação diária do DI de 1 ano e a do dólar (e do DI de 10 anos e do dólar). Variações extremas (1% de cada ponta) são aparadas.");
     explica(s, "em tempos normais, juro curto subindo atrai capital e segura o dólar: correlação baixa ou negativa. Correlação alta quer dizer que as notícias fiscais estão movendo juro e dólar juntos, e a direção é que separa o bom do ruim: os dois subindo = o mercado lê juro alto como risco de dívida (dominância fiscal, como em 2015 e no fim de 2024); os dois caindo = alívio fiscal.",
-      "dominância fiscal é o cenário em que a política monetária perde força: juros altos por mais tempo sem resolver câmbio e inflação. Para os planos, significa marcação a mercado negativa nos títulos longos e risco de inflação acima da meta atuarial.");
+      "dominância fiscal é o cenário em que a política monetária perde força: juros altos por mais tempo sem resolver câmbio e inflação. Para quem tem renda fixa, significa marcação a mercado negativa nos títulos longos e risco de inflação acima das metas de retorno real.");
     if (co) { const hist = fD("corr_di1_dolar").filter((o) => o.data <= d).map((o) => o.v);
       const dm = domEm(d);
       leitura(s, `Correlação de ${f2(co.v)} nos últimos 3 meses, maior que ${f1(pctRank(hist, co.v))}% das leituras desde 2015 (mediana: ${f2(d3.median(hist))}).` +
@@ -2961,7 +3019,7 @@ function visaoFiscal(d) {
   {
     const s = secao("Notícias fiscais e a reação do mercado", "Manchetes dos feeds públicos da Agência Brasil (Economia), Agência Senado e Agência Câmara (Economia), filtradas por palavras-chave fiscais; o histórico começa em 08/12/2026 e cresce a cada dia. Reação: variação no pregão da notícia (depois das 17h, no pregão seguinte) do DI de 10 anos e da NTN-B de 10 anos, em pontos-base, e do dólar, em %.");
     explica(s, "a reação no dia ajuda a separar o que é ruído do que o mercado considerou relevante. Atenção: no mesmo dia há outras notícias, então a variação não é causada só por aquela manchete.",
-      "notícia que mexe nos juros longos mexe na marcação a mercado dos títulos dos planos.");
+      "notícia que mexe nos juros longos mexe na marcação a mercado dos títulos longos.");
     if (!NT.length) s.appendChild(el("p", {class: "vazio", text: "Sem notícias fiscais guardadas até esta data."}));
     else {
       const tb = el("tbody");
@@ -3043,7 +3101,7 @@ function visaoFiscal(d) {
   {
     const eps = Object.entries(FCFG.episodios || {});
     const s = secao("Comparação com outros momentos", "Os mesmos indicadores em episódios de estresse fiscal e na data escolhida. Dados mensais: último mês disponível até a data; diários: o dia (ou o anterior).");
-    explica(s, "ajuda a calibrar o tamanho do problema: hoje está mais perto de qual episódio?", "dá referência histórica para a discussão no comitê.");
+    explica(s, "ajuda a calibrar o tamanho do problema: hoje está mais perto de qual episódio?", "dá referência histórica para comparar o momento atual.");
     const datas = [...eps, ["Data escolhida", d]];
     const at = (rows, x) => { const r = ateData(rows, x); return r ? r.v : null; };
     const lin = [["Dívida bruta (% PIB)", "dbgg", "m", f1], ["Primário 12 meses (% PIB)", "prim12", "m", f2], ["Primário que estabiliza (% PIB)", "p_estab", "m", f2],
@@ -3373,13 +3431,13 @@ function visaoCenario() {
       tabela(sc, ["Data", "Evento", "País"], CALE.agenda.map((r) => [fd(r[0]), r[1], r[2]]));
     }
   }
-  // "O que isso significa para os planos" fica desligado; para mostrar, ponha "mostrar_implicacoes": true em config/cenario.json.
+  // "O que isso significa para os investimentos" fica desligado; para mostrar, ponha "mostrar_implicacoes": true em config/cenario.json.
   const IMPL = R.mostrar_implicacoes === true ? (R.implicacoes || []) : [];
   if ((R.riscos || []).length || IMPL.length) {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
     if ((R.riscos || []).length) { sec.appendChild(el("h2", {text: "Riscos a acompanhar"}));
       sec.appendChild(el("ul", {}, R.riscos.map((r) => el("li", {style: "margin:4px 0"}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))); }
-    if (IMPL.length) { sec.appendChild(el("h2", {text: "O que isso significa para os planos"}));
+    if (IMPL.length) { sec.appendChild(el("h2", {text: "O que isso significa para os investimentos"}));
       R.implicacoes.forEach((x) => sec.appendChild(el("div", {class: "tema"}, el("div", {class: "nome", text: x.classe}), el("div", {text: x.texto})))); }
   }
   if (LT.length) {
@@ -3396,7 +3454,7 @@ function visaoCenario() {
   }
 }
 
-// ============================================================ Posicionamento (teses do comitê)
+// ============================================================ Posicionamento (teses com limites)
 const POS = D.posicionamento || {};
 function corIndicador(i) {
   if (i.valor == null) return "neutro";
@@ -3441,7 +3499,7 @@ function visaoAnalise() {
   topo.appendChild(el("p", {class: "sintese", text: AN.sintese}));
   if ((AN.mudancas || []).length) topo.appendChild(el("div", {class: "mudancas-an"}, el("b", {text: `O que mudou na análise (${fd(AN.atualizado_em)}):`}), el("ul", {}, AN.mudancas.map((m) => el("li", {text: m})))));
   if (AN.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AN.aviso));
-  const ABAS_AN = [["cenarios", "Visão e cenários"], ["preco", "O que o mercado precifica"], ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
+  const ABAS_AN = [["cenarios", "Visão e cenários"], ["preco", "O que o mercado precifica"], ...((D.retorno_esperado || {}).classes ? [["retorno", "Retorno esperado"]] : []), ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
   const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da análise"});
   const corpo = el("div");
   conteudo.append(barra, corpo);
@@ -3449,7 +3507,7 @@ function visaoAnalise() {
   const mostrar = () => {
     botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
     corpo.replaceChildren();
-    ({cenarios: abaCenarios, preco: abaPreco, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
+    ({cenarios: abaCenarios, preco: abaPreco, retorno: abaRetorno, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
     icones();
   };
   const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
@@ -3463,6 +3521,17 @@ function visaoAnalise() {
       el("div", {class: "cab"}, el("span", {class: `pill ${c.cor} cheio`, text: c.nome}), el("b", {class: "prob", text: c.prob + "%"})),
       el("div", {class: "barra-prob"}, (() => { const i = el("i"); i.style.width = c.prob + "%"; i.className = c.cor; return i; })()),
       el("h3", {text: c.titulo}), el("p", {text: c.texto}), el("p", {class: "ganha"}, el("b", {text: "O que ganha: "}), c.ganha))));
+    // histórico das probabilidades (dados/cenario/probabilidades.csv, gravado pela coleta)
+    const PH = D.prob_hist || {};
+    if ((PH.d || []).length) {
+      const CORC = {azul: COR[0], verde: COR[3], vermelho: COR[5]}, corDe = (n) => CORC[((AN.cenarios || []).find((c) => c.nome === n) || {}).cor] || CINZA;
+      s.appendChild(el("h3", {class: "resumo-tit", text: `Como as probabilidades mudaram desde ${fd(PH.d[0])}`}));
+      if (PH.d.length >= 10) blocoSeries(s, ESTADO.probHist || (ESTADO.probHist = {}), [["p", "Probabilidades", () => PH.cenarios.map(([n, v]) => ({nome: n, cor: corDe(n), largura: 2.5, pontos: true, rows: PH.d.map((x, i) => ({data: x, v: v[i]}))}))]],
+        PH.d[PH.d.length - 1], {preset: "Tudo", fy: (v) => L.format(".0f")(v) + "%", fTip: (v) => L.format(".0f")(v) + "%", zero: true, H: 220, aria: "Probabilidades dos cenários ao longo do tempo"});
+      const linhasH = PH.d.map((x, i) => [fd(x), ...PH.cenarios.map(([, v]) => v[i] == null ? "–" : L.format(".0f")(v[i]) + "%")]).reverse().slice(0, 12);
+      tabela(s, ["Data da análise", ...PH.cenarios.map(([n]) => n)], linhasH);
+      s.appendChild(el("p", {class: "nota", text: "Uma linha por dia em que a análise foi atualizada (as 12 mais recentes na tabela). Histórico guardado desde 09/12/2026; o gráfico no tempo aparece com duas semanas de dados."}));
+    }
     ["Brasil", "Mundo"].forEach((r) => {
       const sd = bloco(`Diagnóstico – ${r}`);
       (AN.diagnostico || {})[r].forEach((x) => { const [cor, rot] = SINAL[x.sinal] || SINAL.neutro;
@@ -3474,6 +3543,46 @@ function visaoAnalise() {
     tabelaTexto(s, ["Tema", "O mercado precifica", "Consenso", "Leitura"], (AN.precificacao || []).map((p) => [el("b", {text: p.tema}), p.mercado, p.consenso, p.leitura]));
     const n = bloco("Números de hoje", "Atualizados todo dia pela coleta. Fontes: ANBIMA, B3, Banco Central (SGS e Focus), FRED, Fed de Nova York, OCDE e Yahoo Finance.");
     tabelaTexto(n, ["Indicador", "Valor", "Data"], (AN.numeros || []).map(([r, v, dt]) => [r, v, dt ? fd(dt) : "–"]));
+  }
+  // retorno esperado por classe (scripts/retorno_esperado.py): só dados de mercado e Focus, sem premissa manual
+  function abaRetorno() {
+    const RE = D.retorno_esperado, er = ESTADO.retorno || (ESTADO.retorno = {hip: "carrego", vis: "nominal"});
+    const anos = RE.anos, rep = new Set(RE.anos_repetidos || []);
+    const s = bloco("Retorno esperado por classe – próximos 5 anos", "No formato da tabela de premissas de uma política de investimentos, montada só com preços de mercado e com o Focus. Atualiza sozinha todo dia. Não é recomendação: mostra o que os preços e o consenso de hoje implicam.");
+    explica(s, "cada linha é o retorno de um ano civil, em % ao ano. A hipótese muda só os títulos: em \"taxas de hoje\", cada índice rende todo ano a taxa que paga hoje; em \"curva a termo\", as taxas andam como a curva de juros prevê e todo título do mesmo indexador rende a taxa a termo do ano, qualquer que seja o prazo. CDI, crédito e ações não mudam com a hipótese.",
+      "a diferença entre as duas hipóteses é o ganho ou a perda de preço que a curva já embute. Em \"real\" e \"prêmio sobre o CDI\" dá para comparar com a meta atuarial e com o custo de oportunidade do caixa.");
+    const caixa = el("div");
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Taxas dos títulos:"}), grupoOpcoes([["carrego", "Ficam como hoje"], ["termo", "Seguem a curva a termo"]], er.hip, (v) => { er.hip = v; pinta(); })));
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["nominal", "Nominal"], ["real", "Real (acima do IPCA)"], ["premio", "Prêmio sobre o CDI"]], er.vis, (v) => { er.vis = v; pinta(); })));
+    s.appendChild(caixa);
+    const geo = (v) => (Math.pow(v.reduce((p, x) => p * (1 + x / 100), 1), 1 / v.length) - 1) * 100;
+    const conv = (v) => er.vis === "real" ? v.map((x, i) => ((1 + x / 100) / (1 + RE.ipca[i] / 100) - 1) * 100) : er.vis === "premio" ? v.map((x, i) => x - RE.cdi[i]) : v;
+    const media = (v) => er.vis === "premio" ? geo(v.map((x, i) => x + RE.cdi[i])) - geo(RE.cdi) : geo(v);  // prêmio: média do retorno menos média do CDI
+    const fv = (x) => x == null ? "–" : er.vis === "premio" ? L.format("+.1f")(x) + " p.p." : L.format(".1f")(x) + "%";
+    const pinta = () => {
+      caixa.replaceChildren();
+      const linhas = RE.classes.map((c) => { const v = conv(c[er.hip]); return {c, v, m: media(v)}; });
+      tabela(caixa, ["Classe", ...anos.map((a) => rep.has(a) ? a + "*" : String(a)), "Média 5 anos"],
+        linhas.map(({c, v, m}) => [el("span", {}, el("b", {text: c.classe}), el("span", {class: "mut", style: "display:block;font-size:12px", text: c.grupo})), ...v.map(fv), el("b", {text: fv(m)})]));
+      caixa.appendChild(el("h3", {class: "resumo-tit", text: "Média dos 5 anos por classe"}));
+      const ord = [...linhas].sort((a, b) => b.m - a.m);
+      barrasDesvio(caixa, ord.map(({c, m}) => ({rot: c.curto, v: m, cor: m >= 0 ? COR[0] : COR[5], txt: fv(m), titulo: `${c.classe}: ${fv(m)} (média geométrica de ${anos[0]} a ${anos[anos.length - 1]})`})),
+        {ml: 118, mr: 70, fx: (x) => x === 0 ? "0" : L.format(er.vis === "premio" ? "+.0f" : ".0f")(x), aria: "Retorno médio esperado em 5 anos, por classe"});
+    };
+    pinta();
+    const notas = [];
+    if (rep.size) notas.push(`* ${[...rep].join(", ")} repete as premissas do Focus de ${RE.ultimo_focus}: o Focus vai até 4 anos à frente.`);
+    const B = RE.bolsa;
+    if (B) notas.push(`Ações: lucro/preço de ${f1(B.ey)}% (P/L de ${f1(B.pl)} vezes${B.pl_sem_commodities ? `; sem commodities, ${f1(B.pl_sem_commodities)} vezes, o que daria ${f1(100 / B.pl_sem_commodities)}% real` : ""}). O lucro de commodities é cíclico, e o P/L próprio da página ainda tem pouco histórico.`);
+    notas.push(`Média 5 anos: média geométrica. Prêmio sobre o CDI em pontos percentuais. Datas dos dados: Focus de ${fd(RE.datas.focus)}, ETTJ e IMA de ${fd(RE.datas.ettj)}, curvas de crédito de ${fd(RE.datas.credito)}${RE.datas.eua ? `, Treasuries de ${fd(RE.datas.eua)}` : ""}.`);
+    notas.forEach((n) => s.appendChild(el("p", {class: "nota", text: n})));
+    const m = bloco("Premissas de mercado e do Focus", "O que entra na tabela acima. Selic, IPCA e dólar do Focus; taxas a termo da curva de juros da ANBIMA.");
+    tabela(m, ["Indicador", ...anos.map((a) => rep.has(a) ? a + "*" : String(a)), "Fonte"],
+      RE.macro.map((x) => [x.nome, ...x.v.map((v) => v == null ? "–" : x.nome.startsWith("Dólar") ? L.format(".2f")(v) : L.format(".2f")(v) + "%"), x.fonte]));
+    m.appendChild(el("p", {class: "nota", text: `Dólar no fim de ${anos[0] - 1} pelo Focus: R$ ${L.format(".2f")(RE.cambio_inicio)}. Inflação implícita = taxa pré a termo ÷ juro real a termo. Spread de crédito no prazo médio do IDA-DI (${f1(RE.prazo_credito)} anos): AAA ${L.format(".2f")(RE.spreads.aaa)} p.p. e AA ${L.format(".2f")(RE.spreads.aa)} p.p. sobre o CDI.`}));
+    const c = bloco("Como cada linha é calculada");
+    c.appendChild(el("ul", {class: "fontes-lista"}, RE.classes.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.metodo + (x.nota ? " " + x.nota : "")))));
+    c.appendChild(el("p", {class: "nota", text: "Ficaram de fora por falta de dado público diário: multimercado, imobiliário (FII), participações (FIP) e ações no exterior. Entram quando houver uma fonte confiável."}));
   }
   function abaIdeias(r) {
     const L0 = (AN.ideias || {})[r] || [];
@@ -3502,11 +3611,11 @@ function visaoPosicionamento() {
   const T = POS.teses || [];
   const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
   const sits = T.map(situacaoTese);
-  topo.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Cenário-base do comitê:"}),
+  topo.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Cenário-base:"}),
     [["Otimista", "verde"], ["Base", "azul"], ["Pessimista", "vermelho"]].map(([c, cor]) => el("span", {class: `pill ${cor}${c === POS.cenario_base ? " cheio" : " apagado"}`, text: c, title: c === POS.cenario_base ? "cenário-base atual" : ""})),
     el("span", {style: "margin-left:auto;color:#586D81;font-size:13px", text: `${T.length} teses: ${["Sustentada", "Atenção", "Revisar"].map((k) => `${sits.filter((x) => x === k).length} ${k.toLowerCase()}`).join(", ")}`})));
-  explica(topo, "cada tese tem indicadores com limites. A cor diz se o indicador sustenta a tese, e não se o mercado está bom: na tese de cautela com os planos CD, a dívida subindo aparece em verde porque reforça a cautela. Ponto cinza = dado manual ainda não preenchido.",
-    "transforma as decisões do comitê em algo que se confere todo dia: quando um indicador cruza o limite, a tese entra na pauta da próxima reunião.");
+  explica(topo, "cada tese tem indicadores com limites. A cor diz se o indicador sustenta a tese, e não se o mercado está bom: numa tese de cautela, a dívida subindo aparece em verde porque reforça a cautela. Ponto cinza = dado manual ainda não preenchido.",
+    "transforma cada tese em algo que se confere todo dia: quando um indicador cruza o limite, vale rever a tese.");
   if (POS.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), POS.aviso));
   T.forEach((t, k) => {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
@@ -3980,9 +4089,9 @@ const VISOES = {
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
     cobertura: () => [CEN.resumo && CEN.resumo.atualizado_em ? `resumo escrito em ${fd(CEN.resumo.atualizado_em)}` : null, `${(CEN.leituras || []).length} publicações nos últimos 30 dias`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: "Fontes do resumo: FGV IBRE (Blog do IBRE e Observatório de Política Fiscal), Banco Central do Brasil, Federal Reserve e Fed de Nova York, BCE, BIS, IFI, Tesouro Nacional e outras citadas em cada ponto. Números: BCB, IBGE, ANBIMA, FRED, BCE, Eurostat, FMI e Yahoo Finance (fonte não oficial). O texto é atualizado em dias úteis; os números, todo dia pela coleta."},
-  posicionamento: {titulo: AN.sintese ? "Posicionamento – análise do cenário e ideias de investimento" : "Posicionamento – teses do comitê", datas: () => [HOJE_PAG], desenhar: visaoPosicionamento,
+  posicionamento: {titulo: AN.sintese ? "Posicionamento – análise do cenário e ideias de investimento" : "Posicionamento – teses acompanhadas", datas: () => [HOJE_PAG], desenhar: visaoPosicionamento,
     cobertura: () => AN.sintese ? `análise de ${fd(AN.atualizado_em)} · números de ${D.gerado}` : [POS.atualizado_em ? `teses revisadas em ${fd(POS.atualizado_em)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
-    rodape: AN.sintese ? "Análise: config/analise.json (texto da data indicada; os números entre parênteses e as tabelas são preenchidos todo dia por scripts/analise_numeros.py). Probabilidades dos cenários são subjetivas. Não é recomendação de investimento." : "Teses e limites: config/posicionamento.json (edite no GitHub). Valores automáticos calculados com os dados das páginas Fiscal, Exterior e Juros: folga = juro real da NTN-B de 10 anos − taxa da meta do BD; prêmio fiscal e dólar contra fundamentos como na página Fiscal; custo do hedge = cupom cambial de 30 dias da B3 − SOFR; AGG com hedge contra o CDI no ano pelo cálculo do índice 80/20. Não é recomendação de investimento."},
+    rodape: AN.sintese ? "Análise: config/analise.json (texto da data indicada; os números entre parênteses e as tabelas são preenchidos todo dia por scripts/analise_numeros.py). Probabilidades dos cenários são subjetivas. Não é recomendação de investimento." : "Teses e limites: config/posicionamento.json (edite no GitHub). Valores automáticos calculados com os dados das páginas Fiscal, Exterior e Juros: folga = juro real da NTN-B de 10 anos − taxa da meta do plano D; prêmio fiscal e dólar contra fundamentos como na página Fiscal; custo do hedge = cupom cambial de 30 dias da B3 − SOFR; AGG com hedge contra o CDI no ano pelo cálculo do índice 80/20. Não é recomendação de investimento."},
   di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
     rodape: "Fonte: B3, arquivos públicos de negócios intradiários (DD-MM-AAAA_NEGOCIOSAVISTA), horário de Brasília. Negócios cancelados excluídos. O \"último\" é o último negócio do dia, não a taxa de ajuste. Contratos pouco líquidos repetem o último preço até haver novo negócio."},
   ntnb: {titulo: "Juro real – NTN-B (ANBIMA) e DAP (B3)", datas: () => Array.from(new Set([...B.ntnb.datas, ...B.dap.datas])).sort(), maxDatas: 260, desenhar: visaoNTNB,
@@ -3994,11 +4103,11 @@ const VISOES = {
   brasil: {titulo: "Brasil – juros e inflação", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => { visaoMacro(d, "brasil"); visaoAgregados(d); },
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = IPCA + taxa do plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
+    rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = índice + taxa de cada plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
   atividade: {titulo: "Brasil – atividade e setor externo", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "atividade"),
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = IPCA + taxa do plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
+    rodape: "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses; meta atuarial = índice + taxa de cada plano (config/metas_atuariais.json). Séries diárias antigas aparecem semanais."},
   exterior: {titulo: "Exterior – mercados e economia global", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "exterior"),
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },

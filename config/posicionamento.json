@@ -1,51 +1,6 @@
 {
-  "_comentario": "Teses acompanhadas pelo comitê e os limites de cada indicador. Edite direto no GitHub. 'auto' = valor calculado pelo site (lista de chaves em README.md). 'manual' = valor preenchido aqui ('valor' número ou null; 'texto' aparece no lugar do número). 'sentido': 'maior' = quanto maior, mais sustenta a tese; 'menor' = quanto menor, mais sustenta. 'verde' e 'amarelo' são os limites. Situação da tese: nenhum vermelho e nenhum amarelo = Sustentada; até 1 vermelho = Atenção; 2 ou mais vermelhos = Revisar. Para fixar a situação à mão, preencha 'situacao_manual'.",
+  "_comentario": "Teses acompanhadas com limites por indicador (formato em README.md). Vazio: a aba Posicionamento mostra a análise de config/analise.json.",
   "atualizado_em": "2026-12-08",
   "cenario_base": "Base",
-  "aviso": "Rascunho inicial: teses tiradas dos estudos de ALM e da Política de Investimentos 2027; limites sugeridos, a confirmar pelo comitê.",
-  "teses": [
-    {
-      "id": "ntnb_bd",
-      "titulo": "Alongar NTN-B marcadas na curva nos planos BD",
-      "planos": "BD, BS e CD BCO",
-      "revisada_em": "2026-12-08",
-      "texto": "Trocar vértices curtos por longos trava taxas bem acima da meta atuarial e reduz o risco de reinvestimento.",
-      "derruba": "Folga abaixo de 1 p.p. sobre a meta ou liquidez abaixo do mínimo.",
-      "situacao_manual": null,
-      "indicadores": [
-        {"nome": "Folga da NTN-B 10 anos sobre a meta do BD (IPCA + 5,21%)", "auto": "folga_ntnb_bd", "unidade": "p.p.", "sentido": "maior", "verde": 1.0, "amarelo": 0.5, "regra": "verde acima de +1,0 p.p.; amarelo acima de +0,5"},
-        {"nome": "Parte da folga que é prêmio fiscal", "auto": "premio_fiscal_ntnb", "unidade": "p.p.", "sentido": "maior", "verde": 1.0, "amarelo": 0.0, "regra": "prêmio alto = taxa travada acima do normal; verde acima de 1,0 p.p."},
-        {"nome": "Juro curto e dólar subindo juntos (correlação de 3 meses)", "auto": "corr_di1_dolar", "unidade": "", "sentido": "menor", "verde": 0.3, "amarelo": 0.6, "regra": "afeta só a marcação a mercado; verde até 0,3; amarelo até 0,6"},
-        {"nome": "Liquidez acima de 6 folhas mensais", "manual": {"valor": null, "texto": "a preencher"}, "unidade": "folhas", "sentido": "maior", "verde": 6, "amarelo": 6, "regra": "Manual de Gestão de Riscos"}
-      ]
-    },
-    {
-      "id": "rf_exterior",
-      "titulo": "Renda fixa no exterior com hedge rende CDI + 0,86%",
-      "planos": "Estudo de taxas 2026",
-      "revisada_em": "2026-12-08",
-      "texto": "A renda fixa global com hedge cambial entrega CDI mais um prêmio e diversifica a carteira.",
-      "derruba": "Custo do hedge alto por muito tempo ou retorno persistentemente abaixo do CDI.",
-      "situacao_manual": null,
-      "indicadores": [
-        {"nome": "AGG com hedge contra o CDI no ano", "auto": "agg_hedge_vs_cdi_ano", "unidade": "p.p.", "sentido": "maior", "verde": 0.0, "amarelo": -1.0, "regra": "verde acima do CDI; amarelo acima de CDI − 1 p.p."},
-        {"nome": "Custo extra do hedge (cupom cambial − SOFR)", "auto": "custo_hedge", "unidade": "p.p.", "sentido": "menor", "verde": 0.5, "amarelo": 1.5, "regra": "verde até 0,5 p.p. ao ano; amarelo até 1,5"},
-        {"nome": "Dólar contra fundamentos", "auto": "dolar_fundamentos", "unidade": "%", "sentido": "menor", "verde": 5.0, "amarelo": 10.0, "regra": "verde até +5%; amarelo até +10%"}
-      ]
-    },
-    {
-      "id": "cd_duracao",
-      "titulo": "Planos CD com duração neutra até o fiscal clarear",
-      "planos": "BAC, CD Puro e RealizePrev",
-      "revisada_em": "2026-12-08",
-      "texto": "Enquanto a dívida sobe e o prêmio fiscal oscila, os planos CD ficam com duração perto do benchmark, sem aposta grande em juros longos.",
-      "derruba": "Pacote fiscal crível aprovado ou prêmio de risco muito acima da média (oportunidade para alongar).",
-      "situacao_manual": null,
-      "indicadores": [
-        {"nome": "Dívida bruta: variação em 12 meses", "auto": "divida_12m", "unidade": "p.p. do PIB", "sentido": "maior", "verde": 1.0, "amarelo": 0.0, "regra": "dívida subindo sustenta a cautela; verde acima de +1 p.p."},
-        {"nome": "Prêmio real Brasil − EUA contra a média de 5 anos", "auto": "premio_real_vs_media", "unidade": "p.p.", "sentido": "menor", "verde": 0.0, "amarelo": 0.5, "regra": "prêmio acima da média pesa contra a cautela; verde até 0"},
-        {"nome": "Pacote fiscal aprovado no Congresso", "manual": {"valor": null, "texto": "pendente"}, "unidade": "", "sentido": "menor", "verde": 0, "amarelo": 0, "regra": "aprovado = revisar para alongar"}
-      ]
-    }
-  ]
+  "teses": []
 }
