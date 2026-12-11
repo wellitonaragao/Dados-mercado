@@ -515,7 +515,7 @@ def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
             x = df.dropna(subset=[c])
             return x[col_data].iloc[-1], float(x[c].iloc[-1])
         metas = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
-        bd = (metas.get("planos") or [None])[0]  # meta de referência
+        bd = (metas.get("planos") or [None])[0]  # plano D (benefício definido)
         r10 = ultcol(fd_, "real10")
         if r10 and bd:
             auto["folga_ntnb_bd"] = (r10[0], r10[1] - bd["taxa"])
@@ -612,7 +612,7 @@ def variantes_8020(cd) -> dict:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import indice_8020 as ix
         v = ix.variantes()
-        K = ("A", "B", "C", "A60", "B60", "C60")
+        K = ("A", "B", "C", "A60", "B60", "C60", "A40", "B40", "C40")
         df = pd.DataFrame({k: v[k] for k in K}).dropna()
         anos = []
         fim = df.groupby(pd.to_datetime(df.index).year).last()
@@ -627,7 +627,7 @@ def variantes_8020(cd) -> dict:
         dt = pd.to_datetime(pd.Series(df.index))
         manter = ((dt >= dt.max() - pd.DateOffset(years=3)) | (pd.Series(df.index) == pd.Series(df.index).groupby(dt.dt.to_period("W")).transform("max"))).values
         d2 = df[manter]
-        return {"variantes": {"d": list(d2.index), **{k: [round(float(x), 4) for x in d2[k]] for k in K}, "anos": anos}}
+        return {"variantes": {"d": list(d2.index), **{k: [round(float(x), 4) for x in d2[k]] for k in K}, "anos": anos, "chaves": list(K)}}
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"variantes do 80/20: {e}")
         return {}

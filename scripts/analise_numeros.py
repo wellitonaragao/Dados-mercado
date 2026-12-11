@@ -113,7 +113,7 @@ def calcular(juros_prob: dict | None = None) -> dict:
             put("juro_real_exante", ((1 + sl / 100) / (1 + out["focus_ipca_12m"][0] / 100) - 1) * 100, 1, out["focus_ipca_12m"][2], "Juro real da Selic sobre o IPCA esperado em 12 meses (%)")
         if "ipca12" in out:
             put("juro_real_expost", ((1 + sl / 100) / (1 + out["ipca12"][0] / 100) - 1) * 100, 1, out["ipca12"][2], "Juro real da Selic sobre o IPCA dos últimos 12 meses (%)")
-    # meta de referência (config/metas_atuariais.json) e folga da NTN-B de 5 anos sobre ela
+    # metas atuariais dos planos D, S e B (config/metas_atuariais.json) e folga da NTN-B de 5 anos sobre a maior
     ma = RAIZ / "config" / "metas_atuariais.json"
     if ma.exists():
         taxas = [p.get("proposta", p.get("taxa")) for p in json.loads(ma.read_text(encoding="utf-8")).get("planos", [])]

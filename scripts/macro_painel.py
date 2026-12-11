@@ -421,8 +421,8 @@ def meta_atuarial(s: pd.DataFrame) -> dict:
             vals.append(((1 + i / 100) * (1 + tx / 100) ** (1 / 12) - 1) * 100)
         df[col] = vals
         tem_hist = bool(p.get("por_ano"))
-        nome = p.get("nome") or f"Meta {p['id']}"
-        series_meta.append({"id": col, "nome": (f"{nome} (índice e taxa de cada ano)" if tem_hist else f"{nome} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
+        nome = f"Meta {p['id']}"
+        series_meta.append({"id": col, "nome": (nome if tem_hist else f"{nome} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
                             "taxa": p["taxa"], "plano": p["id"]})
         for a, x in sorted(p.get("por_ano", {}).items()):
             if isinstance(x, dict):
