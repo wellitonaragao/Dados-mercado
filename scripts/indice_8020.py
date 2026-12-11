@@ -52,9 +52,9 @@ def retorno_total(fecha: pd.Series, div: pd.Series) -> pd.Series:
 def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
     """custo_hedge_aa em % ao ano, somado ao SOFR no denominador do hedge.
 
-    hedge="b3": variante com o custo de mercado do hedge (desde 2015), usando as curvas da B3 de 30 dias:
+    hedge="b3": variante com o custo de mercado do hedge (desde 2008), usando as curvas da B3 de 30 dias:
         r_hedge(t) = (1 + r_AGG(t)) × (1 + pré(t-1))^(1/252) / (1 + cupom_limpo(t-1) × dc / 360) − 1
-    hedge="misto": a conta da B3 quando as curvas existem (desde 2015) e o carrego teórico CDI − SOFR antes.
+    hedge="misto": a conta da B3 quando as curvas existem (desde 2008) e o carrego teórico CDI − SOFR antes.
     """
     acwi = retorno_total(serie("etf_acwi_fechamento"), serie("etf_acwi_dividendos"))
     agg = retorno_total(serie("etf_agg_fechamento"), serie("etf_agg_dividendos"))
@@ -197,7 +197,7 @@ def hedge_brl(idx_usd: pd.Series, hedge: str = "sofr") -> pd.Series:
     """Número-índice em US$ (retorno total) convertido em retorno com hedge para reais, dia a dia:
         r_hedge(t) = (1 + r_US$(t)) × (1 + CDI(t-1)) / (1 + juro_EUA(t-1) × dc / 360) − 1
     Mesma conta da parte de renda fixa do índice 80/20 (juro dos EUA = SOFR; Fed Funds antes de 03/04/2018).
-    hedge="misto": desde 2015 usa o custo de mercado da B3 (curvas de 30 dias),
+    hedge="misto": desde 2008 usa o custo de mercado da B3 (curvas de 30 dias),
         (1 + pré(t-1))^(1/252) / (1 + cupom_limpo(t-1) × dc / 360) no lugar do carrego CDI − SOFR.
     Calendário: dias da PTAX; o preço americano repete o último fechamento nos feriados de lá.
     A data t entra quando o CDI e o juro dos EUA de t-1 já saíram (mesma regra do índice A)."""
@@ -236,7 +236,7 @@ def hedge_brl(idx_usd: pd.Series, hedge: str = "sofr") -> pd.Series:
 
 def _carteira(a: pd.Series, b: pd.Series, pa: float = PESO_ACOES) -> pd.Series:
     """Duas séries de nível no mesmo calendário, rebalanceadas para pa / (1 − pa) no fim de cada mês. Base 100."""
-    df = pd.concat([a, b], axis=1, keys=["a", "b"]).ffill().dropna()
+    df = pd.concat([a, b], axis=1, keys=["a", "b"]).sort_index().ffill().dropna()  # séries com inícios diferentes: ordena antes de preencher
     dt = pd.to_datetime(df.index)
     mes = dt.to_period("M")
     fim_mes = np.r_[mes[1:] != mes[:-1], False]
@@ -252,7 +252,7 @@ def _carteira(a: pd.Series, b: pd.Series, pa: float = PESO_ACOES) -> pd.Series:
 
 def variantes() -> dict[str, pd.Series]:
     """Versões do 80/20 para comparar a questão do hedge (nada é gravado). Hedge a preço de mercado da B3
-    (pré − cupom cambial de 30 dias) desde 2015 e carrego teórico CDI − SOFR antes, em todas as versões:
+    (pré − cupom cambial de 30 dias) desde 2008 e carrego teórico CDI − SOFR antes, em todas as versões:
       A  – atual: 80% ACWI em US$ sem conversão + 20% US Aggregate (AGG) com hedge para R$
       B  – 80% ACWI convertido em R$ (sem hedge) + 20% Global Aggregate (BNDW) com hedge para R$
       C  – 80% ACWI com hedge para R$ + 20% Global Aggregate (BNDW) com hedge para R$

@@ -129,7 +129,7 @@ Séries do BCB usadas (SGS): 13762 e 13761 (dívida bruta), 4513 e 4478 (dívida
 
 ## Índice 80/20 (exterior)
 
-Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOFR, Fed Funds, cupom cambial e taxa pré de 30 dias da B3 (desde 2015) e o índice 80/20 (80% ACWI em US$ + 20% AGG com hedge para R$), com histórico desde 03/2008 e base 100 em 04/01/2010. Coleta às 7h nos dias úteis pelo workflow `coleta-exterior.yml`. Fórmulas e regras em [METODOLOGIA.md](METODOLOGIA.md).
+Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOFR, Fed Funds, cupom cambial e taxa pré de 30 dias da B3 (desde 2008) e o índice 80/20 (80% ACWI em US$ + 20% AGG com hedge para R$), com histórico desde 03/2008 e base 100 em 04/01/2010. Coleta às 7h nos dias úteis pelo workflow `coleta-exterior.yml`. Fórmulas e regras em [METODOLOGIA.md](METODOLOGIA.md).
 
 ## Rotina
 
