@@ -122,7 +122,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 | Chave | Cálculo |
 |---|---|
-| `folga_ntnb_bd` | juro real da NTN-B de 10 anos − taxa da meta de referência (primeira de `config/metas_atuariais.json`) |
+| `folga_ntnb_bd` | juro real da NTN-B de 10 anos − taxa da meta atuarial do plano D (primeiro de `config/metas_atuariais.json`) |
 | `premio_fiscal_ntnb` | prêmio fiscal na NTN-B de 10 anos (página Fiscal) |
 | `corr_di1_dolar` | correlação de 3 meses entre DI de 1 ano e dólar |
 | `dolar_fundamentos` | resíduo do dólar contra fundamentos, em % |
@@ -225,9 +225,9 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - **Mundo agora**: quadro do TradingView (S&P 500 em CFD, Brent, DXY e ouro), com o atraso de cada bolsa de origem.
 - Selos nos cartões: "ao vivo", "15 min" (pode ter atraso) e "sem negócio" (mostra a taxa de ajuste de ontem).
 
-## Meta de referência
+## Metas atuariais por ano
 
-`config/metas_atuariais.json` traz uma meta genérica de IPCA + 5% ao ano, nível comum de meta atuarial, usada só como régua de retorno real (Brasil, Juros e Fiscal). Não é a meta de nenhuma entidade. Meta do mês = (1 + IPCA do mês) × (1 + taxa)^(1/12) − 1. O campo opcional `por_ano` aceita índice (IGP-M ou IPCA) e taxa de cada ano; anos fora dele usam `indexador` e `taxa`.
+`config/metas_atuariais.json`: metas dos planos D, S e B (só a letra, sem o nome real dos planos nem da entidade). Campo `por_ano` de cada plano: índice (IGP-M ou IPCA) e taxa real de cada ano. Meta do mês = (1 + índice do mês) × (1 + taxa)^(1/12) − 1. Anos fora de `por_ano` usam `indexador` e `taxa` (vigentes).
 
 ## Página Bolsa
 
