@@ -69,6 +69,30 @@ with sync_playwright() as p:
             pg.screenshot(path=str(saida / f"{tag}-escuro-resumo.png"))
             relato[f"{tag}-erros"] = erros
             ctx.close()
+        # medidas com animação ligada (Lenis ativo), só na tela larga e no celular
+        for larg, alt in ((1280, 900), (375, 812)):
+            ctx = nav.new_context(viewport={"width": larg, "height": alt})
+            pg = ctx.new_page(); base = f"http://127.0.0.1:{porta}"; tag = f"{nome}-{larg}-animado"
+            pg.goto(base + "/index.html"); esperar(pg)
+            m = {}
+            m["aba_ativa_visivel"] = pg.evaluate("(() => { const a = document.querySelector('nav.abas a.ativa'), b = a && a.parentElement; if (!a) return null; const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.left >= rb.left - 1 && ra.right <= rb.right + 1; })()")
+            m["abas_com_sinal_de_mais"] = pg.evaluate("document.getElementById('abas').classList.contains('mais')")
+            links = pg.locator("aside.indice a")
+            if larg >= 1280 and links.count() >= 3:
+                for k in (0, 2):
+                    pg.mouse.wheel(0, -20000); time.sleep(1.5)
+                    alvo = links.nth(k).get_attribute("href"); links.nth(k).click(); time.sleep(3)
+                    m[f"clique_indice_{k}"] = pg.evaluate(f"(() => ({{alvo: '{alvo}', topo_secao: Math.round(document.querySelector('{alvo}').getBoundingClientRect().top), scrollY: Math.round(scrollY)}}))()")
+            pg.mouse.wheel(0, 2500); time.sleep(2)
+            pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight * 0.5)"); time.sleep(2)
+            m["meio_da_pagina"] = pg.evaluate("""(() => { const n = document.querySelector('nav.abas').getBoundingClientRect(), t = document.querySelector('.ticker');
+                return {abas_topo: Math.round(n.top), abas_base: Math.round(n.bottom), faixa_on: t ? t.classList.contains('on') : null, faixa_topo: t ? Math.round(t.getBoundingClientRect().top) : null}; })()""")
+            pg.screenshot(path=str(saida / f"{tag}-meio.png"))
+            m["th"] = pg.evaluate("(() => { const th = document.querySelector('table:not(.calor) th'); if (!th) return null; const c = getComputedStyle(th); return [c.backgroundColor, c.color]; })()")
+            m["cartao_borda_topo"] = pg.evaluate("(() => { const c = document.querySelector('.cartao'); return c ? getComputedStyle(c).borderTopWidth : null; })()")
+            m["calendario_amostra"] = pg.evaluate("[...document.querySelectorAll('table.cal tbody tr:not(.dia)')].slice(0, 6).map((tr) => [...tr.children].slice(3).map((td) => td.textContent).join(' | '))")
+            relato[tag] = m
+            ctx.close()
     nav.close()
 (saida / "relato.json").write_text(json.dumps(relato, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps(relato, ensure_ascii=False, indent=1))
