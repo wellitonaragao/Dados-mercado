@@ -141,6 +141,10 @@ def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
     # sem consenso, só as divulgações centrais (inflação, emprego, PIB, varejo, produção)
     central = x.evento.str.contains(r"^(?:Core )?CPI$|^CPI \(|Nonfarm|Unemployment Rate|^GDP|Retail Sales$|Industrial Production$|HICP|IPCA|Inflation Rate", case=False, na=False)
     x = x[x.consenso.notna() | central]
+    # a fonte às vezes troca os campos de uma linha (ex.: exportações da China com "28.70M | 30.5% | 23.40M");
+    # com unidades misturadas entre anterior, consenso e resultado, a linha não é confiável e fica fora da tabela
+    unid = x[["anterior", "consenso", "resultado"]].apply(lambda col: col.map(unidade))
+    x = x[unid.apply(lambda r: r.dropna().nunique() <= 1, axis=1)]
     x = x.drop_duplicates(["data_hora", "pais", "evento"]).sort_values("dt")
     x = x.fillna("")
     return [[r.data_hora, r.pais, traduzir(r.evento), r.anterior, r.consenso, r.resultado, fmt_surpresa(r) if r.surpresa != "" else "", r.avaliacao]
