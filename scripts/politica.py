@@ -580,7 +580,7 @@ def noticias() -> pd.DataFrame:
                     dt = datetime.fromisoformat((it.findtext(A + "updated") or it.findtext(A + "published") or "").replace("Z", "+00:00")).astimezone(BR)
                 except Exception:  # noqa: BLE001
                     dt = datetime.now(BR)
-            if not tit or not link:
+            if not tit or not re.match(r"https?://", link):  # só links web (nada de javascript: ou data: vindo do feed)
                 continue
             linhas.append({"data": dt.strftime("%Y-%m-%d"), "hora": dt.strftime("%H:%M"), "fonte": fonte, "titulo": tit, "link": link,
                            "tema": tema(tit, desc[:400])})

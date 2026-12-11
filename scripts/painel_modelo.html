@@ -6,10 +6,11 @@
 <title>Dados de mercado</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.css">
+<!-- bibliotecas com versão fixa e hash de integridade (SRI): se o arquivo no CDN mudar, o navegador não executa -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.css" integrity="sha384-9VfKartDsS1JslP46g7tl/vGOoeks4verjUdNV8QdvLuuXhsHC3Qppa3Njf381nM" crossorigin="anonymous">
 <style>
 :root{
   --azul-900:#00345B;--azul-100:#DDEDFF;--azul-600:#276EAA;
@@ -477,7 +478,11 @@ function datasDe(rows) { return Array.from(new Set(rows.map((r) => r.data))).sor
 function anteriorEm(lista, d, k = 1) { const i = lista.indexOf(d); return i - k >= 0 ? lista[i - k] : null; }
 function el(tag, props = {}, ...filhos) {
   const e = document.createElement(tag);
-  Object.entries(props).forEach(([k, v]) => { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); });
+  Object.entries(props).forEach(([k, v]) => {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k === "href" && !/^(https?:\/\/|[#.]|[\w-]+\.html)/i.test(String(v || "").trim())) e.setAttribute(k, "#");  // links de fora (RSS) só com http(s)
+    else e.setAttribute(k, v);
+  });
   filhos.flat().forEach((f) => f != null && e.append(f));
   return e;
 }
@@ -1195,6 +1200,18 @@ function visaoCredito(d) {
   };
   if (prazos.length) { selectEm(s2, "Prazo (anos)", prazos.map((v) => [String(v), fAnos(v)]), prazos.includes(5) ? "5" : String(prazos[0]), hist); s2.appendChild(g2); hist(prazos.includes(5) ? 5 : prazos[0]); }
 
+  const IC = D.ida_cdi || {};
+  if ((IC.d || []).length) {
+    const sP = secao("Prêmio que o crédito entregou: IDA-DI menos CDI em 12 meses", "Retorno do IDA-DI (índice ANBIMA de debêntures atreladas ao DI) nos 12 meses até cada data, menos o CDI acumulado no mesmo período, em pontos percentuais. Diário nos últimos 3 anos e semanal antes. Fontes: ANBIMA (antes de 26/11/2026, retornos do Quantum Axis) e BCB.");
+    explica(sP, "o spread da curva é o prêmio prometido; esta linha é o prêmio que de fato chegou ao investidor depois das marcações e dos calotes. Abaixo de zero, a carteira de debêntures rendeu menos que o CDI no ano.",
+      "mostra quanto o crédito privado pode devolver em estresse (2020 e o caso Americanas em 2023) contra o pouco que paga nos anos bons: ajuda a calibrar o tamanho da posição.");
+    const rowsP = IC.d.map((x, i) => ({data: x, v: IC.v[i]})), uP = rowsP.filter((o) => o.data <= d).pop();
+    if (uP) leitura(sP, `Nos 12 meses até ${fd(uP.data)}, o IDA-DI rendeu ${L.format("+.2f")(uP.v)} p.p. ${uP.v >= 0 ? "acima" : "abaixo"} do CDI.`);
+    const ESTC = ESTADO.creditoIda || (ESTADO.creditoIda = {});
+    blocoSeries(sP, ESTC, [["p", "IDA-DI − CDI", () => [{nome: "IDA-DI − CDI em 12 meses (p.p.)", cor: COR[0], rows: rowsP}]]],
+      d, {preset: "Tudo", fy: (v) => L.format("+.1f")(v), fTip: (v) => L.format("+.2f")(v) + " p.p.", zero: true, H: 260, aria: "IDA-DI menos CDI em 12 meses"});
+  }
+
   const s3 = secao("Tabela", `Spreads em % a.a. Var. = spread − spread de ${dAnt ? fd(dAnt) : "–"}.`);
   if (rows.length) tabela(s3, ["Prazo (anos)", "AAA", "AA", "A", "Var. AAA (bps)", "Var. AA (bps)", "Var. A (bps)"],
     rows.map((x) => { const a = ant.get(x.prazo_anos);
@@ -1223,7 +1240,7 @@ function visaoIndices(d) {
 
   cartoes(["IMA-B", "IMA-B 5", "IMA-B 5+", "IRF-M", "IMA-S", "IDA - DI", "IDA - IPCA Infraestrutura"].map((nome) => {
     const r = linha(nome); if (!r) return null;
-    return {rot: `${nome} – no dia`, val: fPct(r.var_dia) + "%", var: `Mês ${fPct(r.var_mes)}% · ano ${fPct(r.var_ano)}%`,
+    return {rot: `${nome} – no dia`, val: fPct(r.var_dia) + "%", var: `Mês ${fPct(r.var_mes)}% · ano ${fPct(r.var_ano)}%` + (r.duration_du != null ? ` · duration ${L.format(",.1f")(r.duration_du / 252)} anos` : ""),
       serie: serieIndice(nome).filter((o) => o.data <= d).slice(-40).map((o) => o.numero_indice)};
   }).filter(Boolean));
 
@@ -1491,7 +1508,7 @@ function barrasDesvio(s, itens, cfg) {
 function barrasEmpilhadas(g, cfg) {
   g.replaceChildren();
   const rows = cfg.rows; if (!rows.length) return vazio(g, "Sem dados no período escolhido.");
-  const H = cfg.H || 300, m = {t: 10, r: 12, b: 28, l: 44}, W = Math.max(300, g.clientWidth);
+  const W = Math.max(300, g.clientWidth), H = cfg.H || 300, m = {t: 10, r: W < 600 ? 22 : 12, b: 28, l: 44};  // margem maior no celular: o rótulo do último mês não corta
   const x = d3.scaleBand(rows.map((r) => r.x), [m.l, W - m.r]).padding(0.25);
   const soma = (r, sinal) => d3.sum(r.vals.filter((v) => v != null && sinal * v > 0));
   const y = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => Math.min(soma(r, -1), r.total ?? 0))), Math.max(0, d3.max(rows, (r) => Math.max(soma(r, 1), r.total ?? 0)))], [H - m.b, m.t]).nice();
@@ -1986,7 +2003,7 @@ function visaoMacro(d, parte = null) {
 
   // ---------------- 3. Inflação
   const s3 = secao("Inflação", "Variação acumulada em 12 meses (%), com a meta de inflação (centro e intervalo de tolerância).");
-  explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); fora dela, o Banco Central descumpre a meta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais \"teimosa\" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em \"Credibilidade\", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.",
+  explica(s3, "a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); se a inflação de 12 meses ficar fora dela por seis meses seguidos, o Banco Central descumpre a meta e precisa explicar por carta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais \"teimosa\" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em \"Credibilidade\", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.",
     "as metas atuariais dos planos são IPCA + taxa. Inflação alta aumenta a meta a bater e o passivo dos planos BD; é também o que o Copom olha para decidir a Selic.");
   { const i12b = ult(ipca12), m = i12b ? META_INF.get(+i12b.data.slice(0, 4)) : null, fa = ult(serieSG("focus_ipca_a1").filter((o) => o.data <= d)), sv = ult(serieSG("10844_12m").filter((o) => o.data <= d));
     if (i12b && m) leitura(s3, `IPCA de ${f2(i12b.v)}% em 12 meses até ${mesAno(i12b.data)}, ${i12b.v > m.c + m.b ? `acima do teto da meta (${f1(m.c + m.b)}%; centro de ${f1(m.c)}%)` : i12b.v < m.c - m.b ? `abaixo do piso da meta (${f1(m.c - m.b)}%; centro de ${f1(m.c)}%)` : i12b.v > m.c ? `dentro do intervalo, mas acima do centro da meta (${f1(m.c)}%)` : `dentro do intervalo e abaixo do centro da meta (${f1(m.c)}%)`}.${sv ? ` Serviços em ${f2(sv.v)}%.` : ""}${fa ? ` O Focus espera ${f2(fa.v)}% para o ano seguinte${fa.v > m.c + 0.5 ? ", acima da meta: expectativas ainda desancoradas" : fa.v <= m.c + 0.25 ? ", perto da meta: expectativas ancoradas" : ""}.` : ""}`); }
@@ -2054,10 +2071,11 @@ function visaoMacro(d, parte = null) {
       {nome: "Focus – IPCA dos próximos 12 meses", tracejada: true, rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))}]],
     ["real", "Juro real NTN-B: 2, 5 e 10 anos", () => [{nome: "NTN-B 2 anos", rows: BE.map((r) => ({data: r.data, v: r.real2}))},
       {nome: "NTN-B 5 anos", rows: BE.map((r) => ({data: r.data, v: r.real5}))}, {nome: "NTN-B 10 anos", rows: BE.map((r) => ({data: r.data, v: r.real10}))}]],
-    ["um", "ETTJ 1 ano", () => [
+    ["um", "ETTJ 1 ano (ponta curta)", () => [
     {nome: "Implícita 1 ano (ETTJ, 252 d.u.)", rows: MACRO.infl12.map((r) => ({data: r.data, v: r.implicita}))},
     {nome: "Focus – IPCA dos próximos 12 meses", rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))}]]],
     d, {preset: "5 anos", fy: f2, fTip: (v) => f2(v) + "%", H: 260, aria: "Inflação implícita e Focus"});
+  s4.appendChild(el("p", {class: "nota", text: "A implícita de 1 ano da ETTJ sai da ponta curta da curva real da ANBIMA, que tem poucas NTN-B para se apoiar e carrega a inflação já contratada dos próximos meses (sazonalidade do IPCA). Por isso costuma ficar acima do Focus: serve para ver a direção, não o nível. Para comparar com o Focus, a referência mais firme é a implícita de 2 anos (NTN-B × DI)."}));
   const dIA = ateData(MACRO.inflAnos, d);
   const ia = dIA ? MACRO.inflAnos.filter((r) => r.data === dIA.data) : [];
   if (ia.length) {
@@ -2148,7 +2166,8 @@ function visaoMacro(d, parte = null) {
       return [{nome: "Saldo de vagas em 12 meses (mil)", rows: g("caged_12m")}, {nome: "Saldo no mês (mil)", pontos: true, rows: g("caged_mes")}]; }],
     ["renda", "Renda real", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
       return [{nome: "Rendimento médio real – variação em 12 meses", rows: g("renda_real_12m")}]; }],
-    ["credito", "Crédito", () => [{nome: "Saldo de crédito – variação em 12 meses", rows: serieSG("credito_12m")}, {nome: "Inadimplência (crédito total)", rows: serieSG("21082")}]],
+    ["credito", "Crédito", () => [{nome: "Saldo de crédito – variação em 12 meses", rows: serieSG("credito_12m")}, {nome: "Inadimplência (crédito total)", rows: serieSG("21082")},
+      {nome: "Inadimplência – empresas", tracejada: true, rows: serieSG("21083")}, {nome: "Inadimplência – famílias", pontilhada: true, rows: serieSG("21084")}]],
   ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v) + "%", fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Atividade e contas públicas"});
   pibBrasil(d);
 
@@ -2461,10 +2480,10 @@ function visaoMacro(d, parte = null) {
       if (VR && VR.d && VR.d.length) {
         const sv = el("div"); s8.appendChild(sv);
         sv.appendChild(el("h3", {class: "resumo-tit", text: "Hedge no 80/20: três desenhos possíveis, e o 60/40 para comparar"}));
-        explica(sv, "a versão atual (A) mistura moedas: as ações entram em dólar sem conversão e a renda fixa entra com hedge para reais, somando o carrego CDI − SOFR. Assim, só a parte de renda fixa ganha o diferencial de juros. B converte as ações para reais (o plano sente o câmbio) e troca o US Aggregate pelo Global Aggregate com hedge para reais, como diz a política. C faz hedge de tudo para reais: ações e renda fixa somam o carrego CDI − SOFR e o câmbio sai da conta. O botão 60/40 mostra os mesmos três desenhos com a divisão tradicional de 60% em ações e 40% em renda fixa.",
+        explica(sv, "a versão atual (A) mistura moedas: as ações entram em dólar sem conversão e a renda fixa entra com hedge para reais, somando o carrego do hedge. Assim, só a parte de renda fixa ganha o diferencial de juros. B converte as ações para reais (o plano sente o câmbio) e troca o US Aggregate pelo Global Aggregate com hedge para reais, como diz a política. C faz hedge de tudo para reais: ações e renda fixa somam o carrego do hedge e o câmbio sai da conta. O botão 60/40 mostra os mesmos três desenhos com a divisão tradicional de 60% em ações e 40% em renda fixa.",
           "a escolha muda bastante o retorno do benchmark e, com ele, a avaliação dos gestores do segmento exterior. A política fala em Global Aggregate e MSCI ACWI, sem dizer a moeda nem o hedge: a definição é do comitê.");
         const estV = EM.v8020p || (EM.v8020p = {p: "80"});
-        const NOMES = {A: "A – atual (ações em US$ + US Agg com hedge)", B: "B – ações em R$ + Global Agg com hedge", C: "C – tudo com hedge para R$"};
+        const NOMES = {A: "A – desenho atual (ações em US$ + US Agg com hedge)", B: "B – ações em R$ + Global Agg com hedge", C: "C – tudo com hedge para R$"};
         const lv = (k) => VR.d.map((x, i) => ({data: x, v: VR[k][i]}));
         const caixa = el("div");
         sv.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Pesos:"}), grupoOpcoes([["80", "80/20"], ["60", "60/40"], ["ambos", "80/20 × 60/40"]], estV.p, (v) => { estV.p = v; pintaV(); })));
@@ -2481,7 +2500,7 @@ function visaoMacro(d, parte = null) {
             .map((r) => [String(r[0]) + (String(r[0]) === VR.d[VR.d.length - 1].slice(0, 4) ? ` (até ${fd(VR.d[VR.d.length - 1]).slice(0, 5)})` : ""), ...ks.map((k) => fPct(r[idx[k]]) + "%"), r[7] == null ? "–" : fPct(r[7]) + "%"]));
         };
         pintaV();
-        sv.appendChild(el("p", {class: "nota", text: "Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Hedge pelo carrego teórico CDI − SOFR, como na versão atual; rebalanceamento mensal."}));
+        sv.appendChild(el("p", {class: "nota", text: "Nas três versões, o hedge usa o custo de mercado da B3 (taxa pré menos cupom cambial, 30 dias) desde 2015 e o carrego teórico CDI − SOFR antes disso; por isso a versão A daqui rende um pouco menos que a linha oficial do índice, que usa só o carrego teórico. Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Rebalanceamento mensal."}));
       }
       const HG = IX.hedge;
       if (HG && HG.d && HG.d.length) {
@@ -3402,12 +3421,23 @@ function tabelaTexto(s, cab, linhas) {
   linhas.forEach((r) => tb.appendChild(el("tr", {}, r.map((v, i) => { const td = el("td", {"data-rot": cab[i]}); td.append(v instanceof Node ? v : String(v)); return td; }))));
   s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "texto"}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), tb)));
 }
+// Idade de um texto escrito à mão, em dias úteis até a data da página: cinza até 3, laranja até 7, vermelho depois.
+function seloIdade(dataTexto) {
+  const g = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(D.gerado || "");  // D.gerado vem como dd/mm/aaaa hh:mm
+  if (!dataTexto || !g) return null;
+  const ref = new Date(`${g[3]}-${g[2]}-${g[1]}T12:00:00`), t = new Date(dataTexto.slice(0, 10) + "T12:00:00");
+  let n = 0;
+  for (t.setDate(t.getDate() + 1); t <= ref; t.setDate(t.getDate() + 1)) if (t.getDay() !== 0 && t.getDay() !== 6) n++;
+  const cls = n <= 3 ? "neutro" : n <= 7 ? "amarelo" : "vermelho";
+  return el("span", {class: "pill " + cls, title: "Dias úteis desde que o texto foi escrito. Cinza até 3, laranja até 7, vermelho depois: os números do texto se atualizam sozinhos, a análise não.",
+    text: n === 0 ? "texto de hoje" : `texto de ${n} dia${n > 1 ? "s" : ""} út${n > 1 ? "eis" : "il"} atrás`});
+}
 function visaoAnalise() {
   const est = ESTADO.analise || (ESTADO.analise = {aba: "cenarios"});
   const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
   topo.appendChild(el("div", {class: "meta-analise"},
     ...((AN.cenarios || [])[0] ? [el("span", {class: "pill azul cheio", text: `Cenário-base · ${AN.cenarios[0].prob}%`}), el("b", {style: "color:#00345B", text: AN.cenarios[0].titulo})] : []),
-    el("span", {text: `Texto de ${fd(AN.atualizado_em)} · números de ${D.gerado.slice(0, 10)}`})));
+    el("span", {text: `Texto de ${fd(AN.atualizado_em)} · números de ${D.gerado.slice(0, 10)}`}), seloIdade(AN.atualizado_em)));
   topo.appendChild(el("p", {class: "sintese", text: AN.sintese}));
   if ((AN.mudancas || []).length) topo.appendChild(el("div", {class: "mudancas-an"}, el("b", {text: `O que mudou na análise (${fd(AN.atualizado_em)}):`}), el("ul", {}, AN.mudancas.map((m) => el("li", {text: m})))));
   if (AN.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AN.aviso));
@@ -3699,7 +3729,7 @@ function visaoPoliticaAnalise() {
   const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
   topo.appendChild(el("div", {class: "meta-analise"},
     el("span", {class: "pill azul cheio", text: "Em evidência"}), el("b", {class: "manchete-an", text: AP.manchete || ""}),
-    el("span", {text: `Texto de ${fd(AP.atualizado_em)}${POL.atualizado ? " · dados do Congresso de " + fd(POL.atualizado.slice(0, 10)) : ""}`})));
+    el("span", {text: `Texto de ${fd(AP.atualizado_em)}${POL.atualizado ? " · dados do Congresso de " + fd(POL.atualizado.slice(0, 10)) : ""}`}), seloIdade(AP.atualizado_em)));
   topo.appendChild(el("p", {class: "sintese", text: AP.sintese}));
   if (AP.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AP.aviso));
   const ABAS_P = [["evidencia", "Em evidência"], ["opiniao", "Opinião sobre os projetos"], ["pauta", "Pauta e votações"], ["atuacao", "Atuação dos parlamentares"], ["noticias", "Notícias e fontes"]];
@@ -3860,8 +3890,12 @@ function visaoBolsa(d) {
     explica(s, "o P/L diz quantos anos do lucro atual o preço paga. Sem commodities tira petróleo (exploração e refino), mineração, siderurgia e celulose, cujo lucro segue o preço internacional. O prêmio compara o retorno implícito da bolsa (lucro ÷ preço) com o juro real que o Tesouro paga em 10 anos: quanto menor, menos a bolsa paga pelo risco a mais. Empresas com prejuízo entram com lucro negativo, como no índice.",
       "é o termômetro de preço da bolsa. O lucro é o contábil dos últimos 12 meses, com efeitos que não se repetem: um prejuízo grande (ou um ganho pontual) num trimestre de uma empresa de peso move o P/L do índice inteiro até esse trimestre sair da conta. O P/L sem extremos tira esses casos de forma automática (prejuízo ou P/L acima de 50x); vale olhar a tabela por empresa junto.");
     const DM = PL.dy_mes || {m: [], dy: []}, iMax = DM.dy.length ? d3.maxIndex(DM.dy) : -1;
-    const concentra = iMax >= 0 && DM.dy[iMax] > 0.25 * PLu.dy ? `, dos quais ${f1(DM.dy[iMax])} p.p. vêm de proventos com data-com em ${mesAno(DM.m[iMax])}` : "";
+    const concentra = iMax >= 0 && DM.dy[iMax] > 0.25 * PLu.dy ? `, dos quais ${f1(DM.dy[iMax])} p.p. vêm de proventos com data-com em ${mesAno(DM.m[iMax])}` +
+      (DM.m[iMax].startsWith("2025-12") ? " (muitas empresas anteciparam proventos antes da tributação de dividendos que começou em 2026)" : "") +
+      `; sem esse mês, ${f1(PLu.dy - DM.dy[iMax])}%` : "";
     leitura(s, `Em ${fd(PLu.data)}, com o Ibovespa a ${L.format(",.0f")(PLu.ibov)} pontos, o P/L de 12 meses é ${fX(PLu.pl)}; sem os extremos (papéis com prejuízo ou P/L acima de 50x, que somam ${f1(PLu.peso_extremos)}% do índice), ${fX(PLu.pl_sem_extremos)}. Sem commodities, ${fX(PLu.pl_sem_commodities)}; nas commodities, que pesam ${f1(PLu.peso_commodities)}% do índice, ${fX(PLu.pl_commodities)}. ` +
+      (PLu.pl_sem_vale_petro != null ? `Sem Vale e Petrobras (${f1(PLu.peso_vale_petro)}% do índice), ${fX(PLu.pl_sem_vale_petro)}. ` : "") +
+      (PLu.pl_mediana != null ? `A mediana dos P/L dos papéis com lucro é ${fX(PLu.pl_mediana)}. ` : "") +
       `O lucro sobre o preço, de ${f1(PLu.lucro_preco)}%, fica ${f1(Math.abs(PLu.premio))} p.p. ${PLu.premio >= 0 ? "acima" : "abaixo"} do juro real de 10 anos (${f1(PLu.juro_real_10a)}% em ${fd(PLu.data_juro)}). ` +
       `O dividend yield de 12 meses é de ${f1(PLu.dy)}%${concentra}. ${PLu.papeis_prejuizo} papéis com prejuízo em 12 meses (${f1(PLu.peso_prejuizo)}% do índice).`);
     // setores: fatia do lucro menos fatia do valor
