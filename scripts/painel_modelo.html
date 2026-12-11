@@ -362,6 +362,31 @@ html[data-tema=escuro] .bp-leg,html[data-tema=escuro] .tema .fontes,html[data-te
 html[data-tema=escuro] table.calor th{background:none}html[data-tema=escuro] table.calor td.rot{color:#DCE6F0}html[data-tema=escuro] table.calor td.proj{outline-color:#A9BACB}
 html[data-tema=escuro] .kpi .selo.ok{background:#163B2A;color:#7FD1A0}html[data-tema=escuro] .kpi .selo.atraso{background:#24384D;color:#C5D2DF}html[data-tema=escuro] .kpi .selo.parado{background:#43290F;color:#F2B36B}
 html[data-tema=escuro] nav.abas a{color:#BED9F6}html[data-tema=escuro] nav.abas a.ativa{color:#fff}
+/* ===== ajustes de design (dez/2026): menos peso visual, abas sempre à mão ===== */
+/* o topo recolhe ao rolar e as abas ficam presas no alto da tela */
+header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:20}
+nav.abas{position:relative;top:auto}
+nav.abas .in.mais{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+aside.indice{top:var(--topo-fixo,64px);max-height:calc(100vh - var(--topo-fixo,64px) - 16px)}
+.bloco{scroll-margin-top:var(--topo-fixo,64px)}
+/* faixa de números: some suave na borda em vez de cortar o número */
+.ticker-in{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+/* cartões: borda fina e sombra leve, sem a faixa grossa curva no topo */
+.cartao{border-top:1px solid #E3ECF6}
+.mini>div{border-top:1px solid var(--cinza-200)}
+/* tabelas: cabeçalho claro, linha fina embaixo */
+th{background:#F5F8FB;color:var(--cinza-900);border-bottom:1px solid var(--cinza-200);padding:7px 12px}
+th:first-child,th:last-child{border-radius:0}
+table.cal{width:100%}
+/* topo da página mais calmo no celular */
+@media (max-width:767.98px){.banda .sub{display:none}}
+/* abertura da Selic: começa abaixo das abas e com menos rolagem vazia */
+.selic-stage{height:260svh}
+.selic-pin{top:var(--altura-abas,0px);height:calc(100svh - var(--altura-abas,0px))}
+@media (max-width:767.98px){.selic-stage{height:240svh}}
+html[data-tema=escuro] th{background:#182E44;color:#DCE6F0;border-bottom-color:#2E4458}
+html[data-tema=escuro] .cartao{border-top-color:#24384D}
+html[data-tema=escuro] #regiao-eua{border-top-color:#8CB8E8}
 </style>
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
@@ -3144,6 +3169,16 @@ function frasePrincipal(l, quem) {
 // ---------------- Calendário econômico com consenso (Nasdaq via OpenBB)
 const CALE = D.calendario || {};
 const FUSO_NOTA = "Horários de Brasília.";
+// A fonte manda números no formato americano ("0.5%", "28.70M", "-104.50B"); aqui viram "0,5%", "28,70 mi", "-104,50 bi".
+const ESCALA_BR = {K: " mil", M: " mi", B: " bi", T: " tri"};
+function numBR(v) {
+  if (v == null || v === "") return v;
+  const m = String(v).trim().match(/^([+-]?)([\d,]*\.?\d+)\s*([KMBT%]?)$/i);
+  if (!m || (m[2].includes(",") && !m[2].includes("."))) return v;  // vírgula sem ponto: já está no formato brasileiro (ou é ambíguo)
+  const num = m[2].replace(/,/g, "\u0000").replace(".", ",").replace(/\u0000/g, ".");
+  const suf = m[3] === "%" ? "%" : (ESCALA_BR[m[3].toUpperCase()] || "");
+  return m[1] + num + suf;
+}
 function tabelaCalendario(s, linhas, comSurpresa = true) {
   const tb = el("tbody");
   let diaAnt = "";
@@ -3151,9 +3186,9 @@ function tabelaCalendario(s, linhas, comSurpresa = true) {
     const [dh, pais, ev, ant, cons, res, sur, av] = r;
     const dia = dh.slice(0, 10), hora = dh.slice(11, 16);
     if (dia !== diaAnt) { diaAnt = dia; tb.appendChild(el("tr", {class: "dia"}, el("td", {colspan: comSurpresa ? 7 : 6, text: `${["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][pData(dia).getUTCDay()]}, ${dia.slice(8, 10)}/${dia.slice(5, 7)}`}))); }
-    const cel = [hora === "00:00" ? "–" : hora, pais, ev, ant || "–", cons || "–", res || (dia >= HOJE_PAG ? "a divulgar" : "–")];
+    const cel = [hora === "00:00" ? "–" : hora, pais, ev, numBR(ant) || "–", numBR(cons) || "–", numBR(res) || (dia >= HOJE_PAG ? "a divulgar" : "–")];
     const tr = el("tr", {}, cel.map((v, i) => el("td", {class: i >= 3 ? "num" : "", text: v})));
-    if (comSurpresa) tr.appendChild(el("td", {class: "num"}, sur ? el("span", {class: "pill " + (av === "bom" ? "verde" : av === "ruim" ? "vermelho" : "neutro"), text: sur}) : "–"));
+    if (comSurpresa) tr.appendChild(el("td", {class: "num"}, sur ? el("span", {class: "pill " + (av === "bom" ? "verde" : av === "ruim" ? "vermelho" : "neutro"), text: numBR(sur)}) : "–"));
     tb.appendChild(tr);
   });
   const cab = ["Hora", "País", "Divulgação", "Anterior", "Consenso", "Resultado", ...(comSurpresa ? ["Surpresa"] : [])];
@@ -3387,7 +3422,7 @@ function visaoCenario() {
   conteudo.appendChild(el("div", {class: "leg-setas"}, "A seta diz para onde o tema está indo; a cor diz se isso é bom ou ruim para a economia e os mercados:",
     ...[["bom", "verde = bom"], ["ruim", "vermelho = ruim"], ["atencao", "laranja = atenção"], ["", "cinza = neutro"]].map(([c, t]) => el("span", {class: "tema", style: "display:inline-flex;border:0;padding:0;gap:6px;align-items:center"}, el("span", {class: "ic " + c, style: "width:22px;height:22px"}, el("i", {"data-lucide": "trending-up"})), t))));
   const grade = el("div", {class: "regioes"}); conteudo.appendChild(grade);
-  const CORES = {brasil: "#00345B", eua: "#006940", china: "#006070", mundo: "#586D81"};
+  const CORES = {brasil: "#00345B", eua: "#276EAA", china: "#006070", mundo: "#586D81"};  // cor só identifica a região; verde e vermelho ficam para bom e ruim
   const SETA = {alta: "↑", baixa: "↓", estavel: "→", misto: "↕"};
   const SINAIS = {brasil: (N.brasil || []).find((n) => n.rot === "Sinais de recessão"), eua: (N.eua || []).find((n) => n.rot === "Sinais de recessão")};
   REGIOES.forEach(([id, nome]) => {
@@ -4245,12 +4280,25 @@ function render() {
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
 const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
+// Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
+function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
+function ajustarTopo() {
+  const raiz = document.documentElement, faixa = document.querySelector("header.banda .banda-in"), box = document.getElementById("abas");
+  if (faixa) raiz.style.setProperty("--recolhe", faixa.offsetHeight + "px");
+  raiz.style.setProperty("--topo-fixo", topoFixo() + "px");
+  const nav = document.querySelector("nav.abas"); if (nav) raiz.style.setProperty("--altura-abas", nav.offsetHeight + "px");
+  if (box) box.classList.toggle("mais", box.scrollLeft + box.clientWidth < box.scrollWidth - 4);
+}
 function montarAbas() {
   const box = document.getElementById("abas");
   box.replaceChildren(...ABAS.map(([v, t, ic]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v}, el("i", {"data-lucide": ic}), t);
     if (ARQUIVO[v] === arquivoAtual && (ARQUIVO[v] !== "juros.html" || ARQUIVO[base] === "juros.html")) a.className = "ativa";
     if (ARQUIVO[v] === arquivoAtual) a.onclick = (e) => { e.preventDefault(); if (v !== base && arquivoAtual !== "juros.html") { base = v; selBase.value = v; montarDatas(); render(); } window.scrollTo({top: 0}); };
     return a; }));
+  const ativa = box.querySelector("a.ativa");
+  if (ativa && box.scrollWidth > box.clientWidth) box.scrollLeft = ativa.offsetLeft - (box.clientWidth - ativa.offsetWidth) / 2;
+  if (!box.dataset.ouvindo) { box.dataset.ouvindo = "1"; box.addEventListener("scroll", ajustarTopo, {passive: true}); addEventListener("resize", ajustarTopo, {passive: true}); }
+  ajustarTopo();
   const opcoes = [...selBase.options].filter((o) => ARQUIVO[o.value] === arquivoAtual);
   document.getElementById("ctl-base").style.display = "none";
   const sub = document.getElementById("subabas");
@@ -4266,13 +4314,15 @@ function montarIndice() {
   const ind = document.getElementById("indice"), corpo = document.getElementById("corpo");
   const secs = [...conteudo.querySelectorAll(":scope section.bloco, :scope .regioes > section.bloco")].filter((x) => x.querySelector("h2"));
   if (observador) observador.disconnect();
+  ajustarTopo();
   if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); return; }
   corpo.classList.add("com-indice");
   const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
     return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
-  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); secs[i].scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
+  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (LENIS) LENIS.scrollTo(secs[i], {offset: -topoFixo(), immediate: reduz}); else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
   ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), ...links);
-  observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: "-70px 0px -70% 0px"});
+  observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: `-${topoFixo() + 6}px 0px -70% 0px`});
   secs.forEach((x) => observador.observe(x));
 }
 // ============================================================ busca no site
