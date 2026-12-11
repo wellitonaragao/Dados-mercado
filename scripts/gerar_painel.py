@@ -431,6 +431,8 @@ def cenario(macro: dict, fis: dict) -> dict:
     try:
         cfg_c = RAIZ / "config" / "cenario.json"
         resumo = json.loads(cfg_c.read_text(encoding="utf-8")) if cfg_c.exists() else {}
+        if resumo.get("mostrar_implicacoes") is not True:
+            resumo.pop("implicacoes", None)  # bloco desligado não vai para a página publicada
         sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}
         def var12(serie, rot="em 12 meses", pct=False):
             a, b = _ult(serie), _ult(serie, 365)
@@ -502,7 +504,7 @@ def cenario(macro: dict, fis: dict) -> dict:
 
 
 def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
-    """Teses do comitê (config/posicionamento.json) com os valores automáticos de cada indicador."""
+    """Teses com limites (config/posicionamento.json) com os valores automáticos de cada indicador."""
     try:
         cfg = json.loads((RAIZ / "config" / "posicionamento.json").read_text(encoding="utf-8"))
         auto = {}
@@ -513,7 +515,7 @@ def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
             x = df.dropna(subset=[c])
             return x[col_data].iloc[-1], float(x[c].iloc[-1])
         metas = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
-        bd = next((p for p in metas["planos"] if p["id"] == "BD"), None)
+        bd = (metas.get("planos") or [None])[0]  # meta de referência
         r10 = ultcol(fd_, "real10")
         if r10 and bd:
             auto["folga_ntnb_bd"] = (r10[0], r10[1] - bd["taxa"])
