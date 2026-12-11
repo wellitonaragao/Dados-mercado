@@ -421,16 +421,18 @@ def meta_atuarial(s: pd.DataFrame) -> dict:
             vals.append(((1 + i / 100) * (1 + tx / 100) ** (1 / 12) - 1) * 100)
         df[col] = vals
         tem_hist = bool(p.get("por_ano"))
-        series_meta.append({"id": col, "nome": (f"Meta {p['id']} (índice e taxa de cada ano)" if tem_hist else f"Meta {p['id']} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
+        nome = p.get("nome") or f"Meta {p['id']}"
+        series_meta.append({"id": col, "nome": (f"{nome} (índice e taxa de cada ano)" if tem_hist else f"{nome} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
                             "taxa": p["taxa"], "plano": p["id"]})
         for a, x in sorted(p.get("por_ano", {}).items()):
             if isinstance(x, dict):
                 evolucao.setdefault(a, {})[p["id"]] = [x.get("indice", "IPCA"), float(x["taxa"])]
-        evolucao.setdefault(str(date.today().year), {})[p["id"]] = [cfg.get("indexador", "IPCA"), float(p["taxa"])]
+        if tem_hist:
+            evolucao.setdefault(str(date.today().year), {})[p["id"]] = [cfg.get("indexador", "IPCA"), float(p["taxa"])]
         if p.get("proposta") is not None and abs(float(p["proposta"]) - float(p["taxa"])) > 1e-9:
             colp = f"meta_{p['id']}_proposta"
             df[colp] = [((1 + i / 100) * (1 + float(p["proposta"]) / 100) ** (1 / 12) - 1) * 100 for i in df.ipca]
-            series_meta.append({"id": colp, "nome": f"Meta {p['id']} proposta (IPCA + {p['proposta']:.2f}%)".replace(".", ","),
+            series_meta.append({"id": colp, "nome": f"{nome} proposta (IPCA + {p['proposta']:.2f}%)".replace(".", ","),
                                 "taxa": p["proposta"], "plano": p["id"], "proposta": True})
     df["CDI"] = [cdi.get(m, np.nan) for m in meses]
     for idx in INDICES_META:
