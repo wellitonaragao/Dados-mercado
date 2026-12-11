@@ -287,12 +287,26 @@ def pib() -> None:
 # ---------------------------------------------------------------- leilões do Tesouro
 def leiloes() -> None:
     url = "https://sisweb.tesouro.gov.br/apex/cosis/rleiloes/arquivos/todos/desc/historico-leiloes-todos.xls"
-    for tentativa in range(3):  # às vezes o Tesouro devolve uma página HTML no lugar da planilha; tenta de novo
-        conteudo = _get(url).content
-        if conteudo[:4] in (b"\xd0\xcf\x11\xe0", b"PK\x03\x04"):  # assinatura de .xls e de .xlsx
-            break
+    # Às vezes o Tesouro devolve uma página HTML no lugar da planilha; tenta de novo e, se não vier, mostra no log o que veio.
+    sessao = requests.Session()
+    sessao.headers.update(CAB)
+    resposta = None
+    for tentativa in range(3):
+        try:
+            resposta = sessao.get(url, timeout=120)
+            if resposta.status_code == 200 and resposta.content[:4] in (b"\xd0\xcf\x11\xe0", b"PK\x03\x04"):  # .xls e .xlsx
+                conteudo = resposta.content
+                break
+        except requests.RequestException as e:
+            print(f"  Leilões: tentativa {tentativa + 1}: {str(e)[:120]}")
         time.sleep(30 * (tentativa + 1))
     else:
+        # Mostra no log o que voltou no lugar da planilha, para saber se é instabilidade, bloqueio ou endereço novo.
+        if resposta is not None:
+            titulo = re.search(rb"<title[^>]*>(.*?)</title>", resposta.content[:20000], re.I | re.S)
+            print(f"  Leilões: HTTP {resposta.status_code}, {resposta.headers.get('Content-Type', '?')}, "
+                  f"{len(resposta.content)} bytes, endereço final {resposta.url}, "
+                  f"título {titulo.group(1).decode('utf-8', 'replace').strip()[:100] if titulo else '(sem título)'}")
         raise RuntimeError("o Tesouro devolveu uma página no lugar da planilha de leilões (site instável); o arquivo anterior foi mantido")
     x = pd.ExcelFile(io.BytesIO(conteudo))
     cols = ["data", "titulo", "tipo", "volta", "liquidacao", "vencimento", "oferta", "taxa_media", "taxa_corte",
