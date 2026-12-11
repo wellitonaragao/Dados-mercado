@@ -37,7 +37,7 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | EMBI+ Brasil | JP Morgan via Ipeadata | 1994 (encerrada em 07/2024) | risco-país histórico |
 | Calendário de divulgações | IBGE (API de calendário), Federal Reserve, Copom (estimado) | próximos 150 dias | agenda |
 | Captação líquida e patrimônio dos fundos por classe (sem fundos de cotas) | CVM (informe diário e cadastro RCVM 175) | 2021 | fluxo da indústria de fundos |
-| Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta de referência (IPCA + 5%) × CDI e IMA |
+| Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta atuarial dos planos × CDI e IMA |
 
 A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais recentes nessas consultas (a exceção é o quadro resumo do IMA, que tem série histórica pública). Por isso a coleta é diária: um dia que a rotina perder pode não ter como ser recuperado depois.
 
@@ -49,7 +49,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `posicionamento.html` | Posicionamento | Análise do cenário e ideias de investimento (`config/analise.json`); opcionalmente, teses com indicadores e limites em `config/posicionamento.json` |
 | `politica.html` | Política (terceira aba) | Resumos do que está em evidência no Senado, na Câmara, no Congresso, na Presidência e no Judiciário, opinião sobre as propostas em tramitação (impacto em contas públicas, juros, câmbio, inflação, bolsa, crédito e atividade) e, em abas, pauta, votações, andamento, atuação dos parlamentares e notícias; texto em `config/analise_politica.json` |
 | `juros.html` | Juros e títulos | DI1, juro real (NTN-B e DAP), curva de juros ANBIMA (ETTJ), curvas de crédito, índices ANBIMA (IMA e IDA) |
-| `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor, meta de referência × benchmarks |
+| `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor, meta atuarial × benchmarks |
 | `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM); termômetro de recessão do Brasil |
 | `fiscal.html` | Fiscal | ver abaixo; inclui os leilões de NTN-B |
 | `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, termômetro de recessão dos EUA, risco, commodities, índice 80/20 com o custo real do hedge (cupom cambial da B3) |
@@ -99,7 +99,7 @@ Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os d
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
 | `dados/macro/pib_ibge.csv` | PIB, taxa acumulada em 4 trimestres |
 | `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
-| `config/metas_atuariais.json` | Meta de referência genérica (IPCA + 5%) usada como régua de retorno real nas páginas Brasil, Juros e Fiscal |
+| `config/metas_atuariais.json` | Metas atuariais dos planos D, S e B (vigente, proposta e taxa de cada ano), usadas nas páginas Brasil e Fiscal |
 | Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
 
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
