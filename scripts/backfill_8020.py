@@ -12,8 +12,13 @@ Checagens (se falhar, nada é salvo e o script sai com código 2):
 - nos primeiros dias de 2010, os fechamentos baixados agora têm de bater com os já salvos (mesma fonte e formato).
 Saltos diários grandes (out/2008) são listados para conferência, sem bloquear.
 
+Opção --b3: estende também o cupom cambial limpo e a taxa pré de 30 dias da B3 (arquivo TaxaSwap), que a
+coleta diária só tem desde 2015, para o período de 2008 a 2014. Mesma leitura de scripts/coletar.py
+(curva DOC, cupom limpo DI × dólar, antes de 04/2022); confere jan/2015 com o já salvo.
+
 Uso:
   python scripts/backfill_8020.py            # baixa e grava
+  python scripts/backfill_8020.py --b3       # só o cupom cambial e a pré da B3 de 2008 a 2014
   python scripts/backfill_8020.py --testar   # só baixa e confere, sem gravar
 """
 from __future__ import annotations
@@ -42,10 +47,50 @@ def baixar() -> dict[str, pd.Series]:
     return d
 
 
+def b3(testar: bool) -> int:
+    """Cupom cambial limpo e pré de 30 dias (B3 TaxaSwap) de 2008 a 2014; só acrescenta datas antes de 2015."""
+    from concurrent.futures import ThreadPoolExecutor
+    dias = [x.date() for x in pd.bdate_range(DESDE, "2015-01-31")]
+    with ThreadPoolExecutor(8) as ex:
+        res = [r for r in ex.map(lambda d: c.tentar(c._taxaswap, d, n=2, espera=5), dias) if r]
+    if not res:
+        print("B3 não devolveu nenhum arquivo TaxaSwap entre 2008 e 2014; nada gravado.")
+        return 0
+    idx = [x for x, _, _ in res]
+    novos = {"cupom_limpo_30d": pd.Series([y for _, y, _ in res], index=idx).round(4),
+             "pre_30d": pd.Series([z for _, _, z in res], index=idx).round(4)}
+    erros, gravar = [], {}
+    for nome, s in novos.items():
+        antigo = c.ler(nome)
+        salvo = antigo.set_index("data").valor.astype(float)
+        comum = s.index.intersection(salvo.index)
+        dif = [(d, float(salvo[d]), float(s[d])) for d in comum if abs(float(salvo[d]) - float(s[d])) > 1e-3]
+        print(f"  {nome}: {len(comum)} datas de jan/2015 conferidas, {len(dif)} diferentes")
+        if dif or not len(comum):
+            erros.append(f"{nome}: conferência de jan/2015 falhou {dif[:3]}")
+        novo = s[(s.index < salvo.index.min())]
+        d = pd.to_datetime(novo.index)
+        buraco = np.busday_count(d[:-1].values.astype("datetime64[D]"), d[1:].values.astype("datetime64[D]")) if len(novo) > 1 else np.array([0])
+        print(f"  {nome}: {len(novo)} datas de {novo.index[0] if len(novo) else '-'} a {novo.index[-1] if len(novo) else '-'}; maior buraco {buraco.max()} dias úteis")
+        gravar[nome] = (antigo, pd.DataFrame({"data": novo.index, "valor": novo.values, "fonte": c.SERIES[nome][0], "data_coleta": c.COLETA}))
+    if erros:
+        print("Não gravado:\n" + "\n".join(erros))
+        return 2
+    if not testar:
+        for nome, (antigo, novo) in gravar.items():
+            if len(novo):
+                pd.concat([novo, antigo]).sort_values("data").to_csv(c.DADOS / f"{nome}.csv", index=False)
+        print("B3 gravado.")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--testar", action="store_true", help="só baixa e confere, sem gravar")
+    ap.add_argument("--b3", action="store_true", help="só o cupom cambial e a pré da B3 de 2008 a 2014")
     a = ap.parse_args()
+    if a.b3:
+        return b3(a.testar)
     dados = baixar()
 
     erros, avisos, gravar = [], [], {}

@@ -1,0 +1,46 @@
+name: Histórico do índice 80/20 antes de 2010 (uma vez)
+
+# Roda só na branch do PR que estende o histórico, quando o script muda. Baixa 03/2008 a 12/2009,
+# acrescenta em data/ e recalcula o índice. Depois de conferido, este arquivo sai do PR.
+on:
+  push:
+    branches: [indice-8020-desde-2008]
+    paths:
+      - "scripts/backfill_8020.py"
+      - ".github/workflows/backfill-8020.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backfill-8020
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install pandas numpy requests yfinance python-bcb
+
+      - name: Cupom cambial e pré da B3 de 2008 a 2014
+        run: python scripts/backfill_8020.py --b3
+
+      - name: Gravar na branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Nada novo."
+            exit 0
+          fi
+          git commit -m "dados: cupom cambial e pré de 30 dias da B3 de 2008 a 2014"
+          git push
