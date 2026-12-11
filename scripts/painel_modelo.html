@@ -2500,14 +2500,14 @@ function visaoMacro(d, parte = null) {
             .map((r) => [String(r[0]) + (String(r[0]) === VR.d[VR.d.length - 1].slice(0, 4) ? ` (até ${fd(VR.d[VR.d.length - 1]).slice(0, 5)})` : ""), ...ks.map((k) => fPct(r[idx[k]]) + "%"), r[7] == null ? "–" : fPct(r[7]) + "%"]));
         };
         pintaV();
-        sv.appendChild(el("p", {class: "nota", text: "Nas três versões, o hedge usa o custo de mercado da B3 (taxa pré menos cupom cambial, 30 dias) desde 2015 e o carrego teórico CDI − SOFR antes disso; por isso a versão A daqui rende um pouco menos que a linha oficial do índice, que usa só o carrego teórico. Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Rebalanceamento mensal."}));
+        sv.appendChild(el("p", {class: "nota", text: "Nas três versões, o hedge usa o custo de mercado da B3 (taxa pré menos cupom cambial, 30 dias) desde 2008; por isso a versão A daqui rende um pouco menos que a linha oficial do índice, que usa só o carrego teórico. Global Aggregate com hedge pelo ETF BNDW desde 09/2018 (antes, US Aggregate pelo AGG). Rebalanceamento mensal."}));
       }
       const HG = IX.hedge;
       if (HG && HG.d && HG.d.length) {
         const sub = el("div"); s8.appendChild(sub);
         const hs = HG.d.map((x, i) => ({data: x, i})).filter((o) => o.data <= d), ul = hs[hs.length - 1];
         sub.appendChild(el("h3", {class: "resumo-tit", text: "Quanto custa o hedge de verdade"}));
-        explica(sub, "o índice calcula o hedge pelo carrego teórico, CDI − SOFR. Na prática, quem faz o hedge na B3 ganha a taxa pré e paga o cupom cambial, o juro em dólar dentro do Brasil. O cupom costuma ficar acima do SOFR; a diferença é o custo extra do hedge. A linha tracejada verde no gráfico acima mostra o índice com esse custo de mercado (curvas de 30 dias da B3, desde 2015).",
+        explica(sub, "o índice calcula o hedge pelo carrego teórico, CDI − SOFR. Na prática, quem faz o hedge na B3 ganha a taxa pré e paga o cupom cambial, o juro em dólar dentro do Brasil. O cupom costuma ficar acima do SOFR; a diferença é o custo extra do hedge. A linha tracejada verde no gráfico acima mostra o índice com esse custo de mercado (curvas de 30 dias da B3, desde 2008).",
           "se o custo extra ficar alto por muito tempo, a renda fixa no exterior com hedge rende menos que o índice indica, e a comparação com o CDI fica pior.");
         if (ul) leitura(sub, `Em ${fd(ul.data)}, o cupom cambial de 30 dias está em ${f2(HG.cupom[ul.i])}% ao ano, ${f2(HG.custo[ul.i])} p.p. acima do SOFR (${f2(HG.sofr[ul.i])}%). O carrego do hedge na B3 (pré − cupom) é ${f2(HG.carrego_b3[ul.i])}% ao ano, contra ${f2(HG.carrego_livro[ul.i])}% no carrego teórico (CDI − SOFR).`);
         const lin = (k) => HG.d.map((x, i) => ({data: x, v: HG[k][i]}));

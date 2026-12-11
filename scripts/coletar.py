@@ -9,7 +9,7 @@ Séries:
   (retorno total, como coletado no dia) e dividendos na data ex.
 - PTAX venda (BCB SGS 1) e CDI diário (BCB SGS 12, % ao dia).
 - SOFR e Fed Funds efetivo (FRED, fredgraph.csv, sem chave).
-- Cupom cambial limpo e taxa pré de 30 dias (B3, arquivo TaxaSwap, desde 2015): custo real do hedge cambial.
+- Cupom cambial limpo e taxa pré de 30 dias (B3, arquivo TaxaSwap; coleta diária desde 2015, 2008–2014 por backfill_8020.py --b3): custo real do hedge cambial.
 
 Validações das linhas novas (se falhar, nada é salvo e o script sai com código 2):
 - data repetida;
