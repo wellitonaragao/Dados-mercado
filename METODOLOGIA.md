@@ -12,7 +12,8 @@ Carteira de referência do segmento exterior.
   `dc` = dias corridos entre t−1 e t. Antes de 03/04/2018 o SOFR é trocado pelo Fed Funds efetivo.
 - **Rebalanceamento:** volta a 80/20 no fechamento do último dia útil de cada mês. Entre essas datas, os pesos andam com o mercado.
 - **Calendário:** dias úteis brasileiros (datas da PTAX). Nos feriados dos EUA, os preços repetem o último fechamento.
-- **Base:** 100 em 04/01/2010.
+- **Base:** 100 em 04/01/2010. Nessa data a carteira também volta a 80/20, como no primeiro dia da série publicada, de modo que tudo de 2010 em diante é idêntico ao que já estava salvo.
+- **Histórico antes da base:** desde 28/03/2008, início do ETF ACWI (`scripts/backfill_8020.py`, rodado uma vez, mesmas fontes e mesma conta). Os níveis antes de 04/01/2010 ficam na mesma escala (a série chega a 100 na data-base). Em 2008–2009 o carrego do hedge usa o Fed Funds efetivo; na crise de 2008 o cupom cambial na B3 ficou muito acima do juro americano, então o carrego teórico CDI − Fed Funds tende a superestimar o ganho do hedge nesse período.
 
 ### Variante com o custo de mercado do hedge (B3)
 
