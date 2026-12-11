@@ -4321,8 +4321,9 @@ function montarIndice() {
   corpo.classList.add("com-indice");
   const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
     return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
-  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(secs[i], {offset: -topoFixo(), immediate: reduz, force: true}); } else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
+  links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // o Lenis também ouve cliques em links "#": paramos aqui para valer só esta rolagem, que desconta as abas presas
+    if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(secs[i].getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); } else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
   ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), ...links);
   observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: `-${topoFixo() + 6}px 0px -70% 0px`});
   secs.forEach((x) => observador.observe(x));
@@ -4419,7 +4420,7 @@ const Busca = (() => {
     for (let p = u; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
     const alvo = u;
     const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches, topo = (document.querySelector("nav.abas")?.getBoundingClientRect().height || 0) + 70;
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(alvo, {offset: -topo, immediate: reduz, force: true}); } else { const y = alvo.getBoundingClientRect().top + scrollY - topo; scrollTo({top: y, behavior: reduz ? "auto" : "smooth"}); }
+    if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(alvo.getBoundingClientRect().top + scrollY - topo), {immediate: reduz, force: true}); } else { const y = alvo.getBoundingClientRect().top + scrollY - topo; scrollTo({top: y, behavior: reduz ? "auto" : "smooth"}); }
     document.querySelectorAll(".busca-alvo").forEach((x) => x.classList.remove("busca-alvo"));
     alvo.classList.add("busca-alvo");
     setTimeout(() => alvo.classList.remove("busca-alvo"), 2600);
