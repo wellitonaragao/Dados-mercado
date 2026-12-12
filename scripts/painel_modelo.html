@@ -269,6 +269,17 @@ html,body{overflow-x:clip}
   .sl-dica{bottom:calc(12px + var(--sl-fora,0px))}.sl-dica span{display:none}
   .sl-barras{margin-top:12px}
 }
+/* voltar ao topo */
+#btn-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:18;width:48px;height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#fff;color:var(--azul-900);border:1px solid var(--cinza-200);box-shadow:0 2px 8px rgba(0,52,91,.15);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s cubic-bezier(0.16,1,0.3,1),transform .2s cubic-bezier(0.16,1,0.3,1),visibility 0s linear .2s}
+#btn-topo.visivel{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#btn-topo:hover{background:var(--cinza-50);border-color:var(--azul-600)}
+#btn-topo:focus-visible{outline:2px solid var(--azul-600);outline-offset:3px}
+#btn-topo svg{width:20px;height:20px}
+@media (min-width:1024px){#btn-topo{right:24px;bottom:24px}}
+@media (prefers-reduced-motion:reduce){#btn-topo{transition:none;transform:none}}
+html[data-tema=escuro] #btn-topo{background:#13263A;color:#E6EEF6;border-color:#4A5F74;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+html[data-tema=escuro] #btn-topo:hover{background:#182E44;border-color:#8CB8E8}
+html[data-tema=escuro] #btn-topo:focus-visible{outline-color:#8CB8E8}
 /* busca */
 nav.abas .nav-in{max-width:1280px;margin:0 auto;display:flex;align-items:stretch;padding-right:16px}
 nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
@@ -478,6 +489,7 @@ html[data-tema=escuro] .cartao{border-top-color:#24384D}
   <main><div class="subabas" id="subabas" role="tablist" aria-label="Ver"></div><div id="conteudo"></div></main></div>
   <p class="rodape" id="rodape"></p>
 </div>
+<button type="button" id="btn-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i data-lucide="arrow-up"></i></button>
 
 <script>
 const D = /*__DADOS__*/null;
@@ -3261,6 +3273,25 @@ const QUADRO = new Set();
 const REDUZIDO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, anchors: true}) : null;
 (function laco(t) { LENIS?.raf(t); QUADRO.forEach((f) => f()); requestAnimationFrame(laco); })(0);
+
+// voltar ao topo: aparece depois de uma tela de rolagem, some enquanto o gráfico da Selic ocupa a tela
+(function botaoTopo() {
+  const b = document.getElementById("btn-topo"); if (!b) return;
+  let vis = null;
+  QUADRO.add(() => {
+    const st = document.querySelector(".selic-stage:not(.parado)"), vh = innerHeight;
+    let palco = false;
+    if (st) { const r = st.getBoundingClientRect(); palco = r.top <= topoFixo() + 1 && r.bottom > vh; }
+    const v = scrollY > vh * 0.9 && !palco;
+    if (v !== vis) { vis = v; b.classList.toggle("visivel", v); }
+  });
+  b.onclick = () => {
+    if (LENIS) LENIS.scrollTo(0, {force: true, duration: 1.2}); else scrollTo({top: 0, behavior: REDUZIDO ? "auto" : "smooth"});
+    // o foco vai para a aba aberta, no topo, para quem navega pelo teclado
+    const alvo = document.querySelector("#abas a.ativa") || document.querySelector("#abas a");
+    alvo?.focus({preventScroll: true});
+  };
+})();
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), faixaDe = (v, a, b) => limitar((v - a) / (b - a)), saida3 = (t) => 1 - (1 - t) ** 3;
 
 // ============================================================ cotações ao vivo (lidas pelo navegador de quem abre a página; o site continua estático)
@@ -3413,12 +3444,15 @@ function palcoSelic(S) {
   const JANELA = [0.04, 0.8];
   const valorEm = (pts, k) => pts[Math.min(pts.length - 1, Math.round(k * (pts.length - 1)))];
   // com "reduzir movimento", o palco abre já desenhado e ocupa uma tela só
-  let atual = -1, ultimo = -1, pMax = REDUZIDO ? 1 : 0, fora = -1;
+  let atual = -1, ultimo = -1, fora = -1, forcado = false;
   if (REDUZIDO) st.classList.add("parado");
   // atalho para quem abre o site todo dia: pula a animação e deixa o gráfico completo
-  st.querySelector(".sl-pular").onclick = () => { pMax = 1; render();
+  // enquanto a página desce até os números, o gráfico fica completo; depois volta a seguir a rolagem
+  st.querySelector(".sl-pular").onclick = () => { forcado = true; render();
+    const solta = () => { forcado = false; ["wheel", "touchstart", "keydown"].forEach((e) => removeEventListener(e, solta)); };
+    setTimeout(() => ["wheel", "touchstart", "keydown"].forEach((e) => addEventListener(e, solta, {passive: true})), 50);
     const y = Math.round(st.getBoundingClientRect().bottom + scrollY - topoFixo());
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(y, {force: true}); } else scrollTo({top: y, behavior: "smooth"});
+    if (LENIS) { LENIS.resize(); LENIS.scrollTo(y, {force: true, onComplete: () => { forcado = false; }}); } else { scrollTo({top: y, behavior: "smooth"}); forcado = false; }
     document.querySelector(".pagina")?.setAttribute("tabindex", "-1"); document.querySelector(".pagina")?.focus({preventScroll: true}); };
   const render = () => {
     const r = st.getBoundingClientRect(), vh = innerHeight;
@@ -3426,8 +3460,8 @@ function palcoSelic(S) {
     // com o topo da página ainda aberto, o palco passa da tela: sobe o conteúdo e a dica nessa mesma medida
     const f = Math.max(0, Math.round(r.top + pin.offsetHeight - vh));
     if (f !== fora) { fora = f; pin.style.setProperty("--sl-fora", f + "px"); }
-    // o desenho só avança: depois de chegar ao fim, subir a página não volta a Selic para o começo
-    const p = Math.max(pMax, r.bottom < 0 ? 1 : limitar(-r.top / Math.max(1, r.height - vh))); pMax = p;
+    // o desenho segue a rolagem: desce e desenha, sobe e desfaz (com "reduzir movimento", fica completo)
+    const p = REDUZIDO || forcado || r.bottom < 0 ? 1 : limitar(-r.top / Math.max(1, r.height - vh));
     if (Math.abs(p - ultimo) < 0.00005) return; ultimo = p;
     const u = faixaDe(p, ...JANELA) * 4, ativo = limitar(Math.floor(u), 0, 3);
     legs.forEach((path, i) => { const k = saida3(limitar(u - i)); path.style.strokeDashoffset = String(1 - k);
