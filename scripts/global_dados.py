@@ -47,6 +47,7 @@ ATIVOS = {
     "EMB": ("Dívida emergente em US$ – ETF EMB", "Renda fixa", "USD", "total"),
     "HYG": ("High yield EUA – ETF HYG", "Renda fixa", "USD", "total"),
     "GC=F": ("Ouro (US$/onça)", "Outros", "USD", "preco"),
+    "BZ=F": ("Petróleo Brent – futuro mais próximo (US$/barril)", "Outros", "USD", "preco"),  # ICE; troca de vencimento todo mês
     "IVVB11.SA": ("IVVB11 – S&P 500 em reais na B3", "Outros", "BRL", "preco"),
 }
 # câmbio para levar tudo a US$: (ticker, True se o ticker é "US$ por 1 unidade da moeda")
