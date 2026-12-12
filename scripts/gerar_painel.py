@@ -505,7 +505,10 @@ def cenario(macro: dict, fis: dict) -> dict:
                 _num("Juro do BCE (depósito)", _ult((gl.get("euro") or {}).get("dfr")), "{:.2f}%", var12((gl.get("euro") or {}).get("dfr")), "BCE"),
                 _num("Inflação da Zona do Euro", _ult((gl.get("euro") or {}).get("hicp")), "{:.1f}%", "", "Eurostat"),
                 _num("Bolsas globais (ACWI, US$)", _ult(ativo("ACWI")), "{:.2f}", var12(ativo("ACWI"), pct=True), "Yahoo"),
-                _num("Petróleo Brent", _ult(ex.get("DCOILBRENTEU")), "US$ {:.1f}", var12(ex.get("DCOILBRENTEU"), pct=True), "FRED"),
+                # Brent do dia = futuro mais próximo da ICE (o mesmo que os gráficos de mercado mostram). O Brent à vista
+                # (Dated Brent, EIA via FRED) sai uma vez por semana, com atraso, e em crise fica bem acima do futuro.
+                _num("Petróleo Brent (futuro)", _ult(ativo("BZ=F")), "US$ {:.1f}", var12(ativo("BZ=F"), pct=True), "ICE via Yahoo"),
+                _num("Brent à vista (semanal)", _ult(ex.get("DCOILBRENTEU")), "US$ {:.1f}", "Dated Brent, sai com atraso", "EIA via FRED"),
                 _num("VIX", _ult(ex.get("VIXCLS")), "{:.1f}", "", "Cboe"),
                 {"rot": f"PIB mundial {ano} (FMI)", "val": _br(f"{fmi('WEOWORLD', 'NGDP_RPCH', ano):.1f}%"), "data": "", "var": "projeção", "fonte": "FMI"} if fmi("WEOWORLD", "NGDP_RPCH", ano) is not None else None,
             ],
