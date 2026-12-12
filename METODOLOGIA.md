@@ -12,17 +12,19 @@ Carteira de referência para investimentos no exterior.
   `dc` = dias corridos entre t−1 e t. Antes de 03/04/2018 o SOFR é trocado pelo Fed Funds efetivo.
 - **Rebalanceamento:** volta a 80/20 no fechamento do último dia útil de cada mês. Entre essas datas, os pesos andam com o mercado.
 - **Calendário:** dias úteis brasileiros (datas da PTAX). Nos feriados dos EUA, os preços repetem o último fechamento.
-- **Base:** 100 em 04/01/2010.
+- **Base:** 100 em 04/01/2010. Nessa data a carteira também volta a 80/20, como no primeiro dia da série publicada, de modo que tudo de 2010 em diante é idêntico ao que já estava salvo.
+- **Histórico antes da base:** desde 28/03/2008, início do ETF ACWI (`scripts/backfill_8020.py`, rodado uma vez, mesmas fontes e mesma conta). Os níveis antes de 04/01/2010 ficam na mesma escala (a série chega a 100 na data-base). Em 2008–2009 o carrego do hedge usa o Fed Funds efetivo. Com o custo de mercado da B3 (variante abaixo), 2008 (desde 28/03) fica em −27,2% em vez de −27,0%: o cupom cambial chegou a 19 p.p. acima do Fed Funds em 23/10/2008, mas na média do ano ficou 1,9 p.p. acima, e a renda fixa pesa 20%.
 
 ### Variante com o custo de mercado do hedge (B3)
 
-O índice oficial usa o carrego teórico (CDI − SOFR). Na prática, quem faz o hedge na B3 recebe a taxa pré e paga o cupom cambial, o juro em dólar dentro do Brasil, que costuma ficar acima do SOFR. A variante, calculada desde 2015, troca o carrego:
+O índice oficial usa o carrego teórico (CDI − SOFR). Na prática, quem faz o hedge na B3 recebe a taxa pré e paga o cupom cambial, o juro em dólar dentro do Brasil, que costuma ficar acima do SOFR. A variante, calculada desde 2008 (curvas da B3 de 2008 a 2014 baixadas uma vez por `scripts/backfill_8020.py --b3`; a coleta diária começou em 2015), troca o carrego:
 
 `r_hedge_B3(t) = (1 + r_AGG(t)) × (1 + pré(t−1))^(1/252) / (1 + cupom(t−1) × dc / 360) − 1`
 
 - `pré`: curva PRE (DI × pré) do arquivo TaxaSwap da B3, interpolada em 30 dias corridos, % ao ano base 252.
 - `cupom`: cupom cambial limpo da curva DCP do mesmo arquivo, em 30 dias corridos, % ao ano linear base 360. A curva DCP só existe desde abril de 2022; antes, usa a curva DOC (DI × dólar, cupom limpo), que tem o mesmo valor no prazo de 30 dias.
 - **Custo extra do hedge** = cupom − SOFR.
+- Antes de 2015 o cupom de 30 dias da curva DOC oscila muito de um dia para o outro (74 saltos acima de 3 p.p. de 2008 a 2014, contra 1 depois), sobretudo na virada do mês e na crise de 2008; o efeito no índice é pequeno, porque cada dia pesa 1/360 do carrego anual.
 
 A variante não é gravada como série oficial; é recalculada a cada geração da página.
 
