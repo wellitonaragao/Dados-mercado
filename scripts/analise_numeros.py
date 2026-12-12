@@ -94,11 +94,22 @@ def calcular(juros_prob: dict | None = None) -> dict:
         u = e[e.data == e.data.max()].set_index("dias_uteis")
         dE = e.data.max()
         def em(du, col):
-            return float(u.at[du, col]) if du in u.index else None
+            return float(u.at[du, col]) if du in u.index and pd.notna(u.at[du, col]) else None
+
+        def em_d(du, col):
+            # vértice sem valor no último dia (curva publicada mais curta): usa o dia mais recente que o tem
+            v = em(du, col)
+            if v is not None:
+                return v, dE
+            x = e[(e.dias_uteis == du)].dropna(subset=[col]).sort_values("data")
+            return (float(x[col].iloc[-1]), x.data.iloc[-1]) if len(x) else (None, dE)
         for anos, du in ((1, 252), (2, 504), (3, 756), (5, 1260), (10, 2520)):
-            put(f"di_{anos}a", em(du, "nominal"), 2, dE, f"Juro prefixado de {anos} ano{'s' if anos > 1 else ''} (ANBIMA)")
-            put(f"real_{anos}a", em(du, "real"), 2, dE, f"Juro real de {anos} ano{'s' if anos > 1 else ''} (NTN-B, ANBIMA)")
-            put(f"impl_{anos}a", em(du, "implicita"), 2, dE, f"Inflação implícita de {anos} ano{'s' if anos > 1 else ''}")
+            v, d = em_d(du, "nominal")
+            put(f"di_{anos}a", v, 2, d, f"Juro prefixado de {anos} ano{'s' if anos > 1 else ''} (ANBIMA)")
+            v, d = em_d(du, "real")
+            put(f"real_{anos}a", v, 2, d, f"Juro real de {anos} ano{'s' if anos > 1 else ''} (NTN-B, ANBIMA)")
+            v, d = em_d(du, "implicita")
+            put(f"impl_{anos}a", v, 2, d, f"Inflação implícita de {anos} ano{'s' if anos > 1 else ''}")
         n1, n2 = em(252, "nominal"), em(504, "nominal")
         if n1 and n2:
             fwd = ((1 + n2 / 100) ** 2 / (1 + n1 / 100) - 1) * 100

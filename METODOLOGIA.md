@@ -196,6 +196,7 @@ Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de
 
 - O texto fica em `config/analise.json` e vale para a data em `atualizado_em`. Ele é escrito a partir dos números do site, do resumo diário do cenário (notícias) e de relatórios de gestoras e corretoras citados em "Fontes".
 - Números entre chaves no texto, como `{di_1a}`, são preenchidos todo dia por `scripts/analise_numeros.py` com o dado mais recente: juros prefixados, reais e inflação implícita (ETTJ da ANBIMA, 1 a 10 anos), taxa a termo de 1 ano daqui a 1 ano = (1 + taxa de 2 anos)² ÷ (1 + taxa de 1 ano) − 1, Focus, SGS, spreads de crédito ANBIMA, índices IMA e IDA no ano, FRED, prêmio de prazo ACM, OCDE, Yahoo e as probabilidades do Copom (opções da B3) e do Fed (futuros de Fed Funds).
+- Quando a ANBIMA publica a curva do dia mais curta (sem um vértice, como o de 10 anos), o número desse vértice usa o dia mais recente que o tem, com essa data na lista de números.
 - As probabilidades dos cenários são subjetivas. Não é recomendação de investimento.
 
 ## Divisão no mapa da inflação
