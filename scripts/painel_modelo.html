@@ -369,6 +369,51 @@ header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:20}
   .subabas::-webkit-scrollbar{display:none}
   .subabas button{flex:none}
 }
+/* ===== celular (dez/2026) ===== */
+.rola-antes{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+.rola-ambos{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.kpi .selo{font-size:12px}
+table.calor td.rot small{font-size:12px}
+@media (max-width:767.98px){
+  /* tabelas largas: a primeira coluna fica parada enquanto o resto rola */
+  .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:not(.dia)>td:first-child,.tabela-wrap>table:not(.calor):not(.texto):not(.termo) thead th:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #E3ECF6}
+  .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:not(.dia)>td:first-child{background:#fff}
+  .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:nth-child(even):not(.dia)>td:first-child{background:var(--cinza-50)}
+  html[data-tema=escuro] .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:not(.dia)>td:first-child{background:#13263A;box-shadow:1px 0 0 #24384D}
+  html[data-tema=escuro] .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:nth-child(even):not(.dia)>td:first-child{background:#162B40}
+  html[data-tema=escuro] .tabela-wrap>table:not(.calor):not(.texto):not(.termo) thead th:first-child{box-shadow:1px 0 0 #2E4458}
+  /* termômetro fiscal: cada indicador vira um cartão em vez de uma coluna espremida */
+  table.termo{width:100%}
+  table.termo thead{display:none}
+  table.termo tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:12px 0;border-bottom:1px solid #E3ECF6;background:none!important}
+  table.termo td{display:block;border:0;padding:1px 0;max-width:none!important;text-align:left;white-space:normal}
+  table.termo .t-bloco{order:1;font-size:13px;color:var(--cinza-600)}
+  table.termo .t-dir{order:2;justify-self:end;font-size:13px}
+  table.termo .t-ind{order:3;grid-column:1/-1;font-weight:600;color:var(--azul-900);font-size:15px;line-height:1.35;margin-top:2px}
+  table.termo .t-val{order:4;grid-column:1/-1;font-size:14px;line-height:1.45}
+  table.termo .t-regra{order:5;grid-column:1/-1;font-size:13px;color:var(--cinza-600);line-height:1.45;margin-top:2px}
+  table.termo .t-regra::before{content:"Regra: ";font-weight:600}
+  table.termo .t-data{order:6;grid-column:1/-1;font-size:13px;color:var(--cinza-600)}
+  table.termo .t-data::before{content:"Dado de ";font-weight:600}
+  html[data-tema=escuro] table.termo tr{border-bottom-color:#24384D}
+  html[data-tema=escuro] table.termo .t-ind{color:#E6EEF6}
+  html[data-tema=escuro] table.termo .t-bloco,html[data-tema=escuro] table.termo .t-regra,html[data-tema=escuro] table.termo .t-data{color:#A9BACB}
+  /* campos: 16px evita o zoom automático do iPhone ao tocar */
+  input[type=date],input[type=number],select{font-size:16px}
+}
+@media (pointer:coarse){
+  /* alvos de toque de pelo menos 44px */
+  .pick{min-height:44px;padding:0 14px;font-size:14px}
+  .picks{gap:8px}
+  .pick input{width:16px;height:16px}
+  input[type=date],input[type=number]{min-height:44px;padding:0 10px}
+  .explica summary{min-height:44px}
+  details:not(.evento):not(.explica)>summary{padding:12px 0}
+  .bloco h2 a.pill{position:relative}
+  .bloco h2 a.pill::after{content:"";position:absolute;inset:-12px -6px}
+  .lista-leituras li{padding:8px 0}
+  .lista-leituras a{display:inline-block;padding:4px 0}
+}
 /* faixa de números: some suave na borda em vez de cortar o número */
 .ticker-in{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 table.cal{width:100%}
@@ -2810,11 +2855,11 @@ function visaoFiscal(d) {
       const bola = el("span", {style: `display:inline-block;width:12px;height:12px;border-radius:50%;background:${COR_S[r.cor] || "#AEBDCB"};vertical-align:-1px;margin-right:6px`});
       const txt = "text-align:left;white-space:normal";
       const corDir = r.dir.startsWith("↑") ? "#137E4B" : r.dir.startsWith("↓") ? "#B43938" : "#586D81";
-      tb.appendChild(el("tr", {}, el("td", {}, bola, r.grupo), el("td", {text: r.nome + (r.comoLer ? " *" : ""), title: r.comoLer || "", style: txt + ";max-width:330px"}), el("td", {text: r.val, style: txt + ";max-width:260px"}),
-        el("td", {text: r.dir, style: `color:${corDir};font-weight:600`}),
-        el("td", {text: r.data.endsWith("-01") && FIS.mensal.some((m) => m.mes === r.data) ? mesAno(r.data) : fd(r.data)}), el("td", {text: r.ref, style: txt + ";max-width:240px"})));
+      tb.appendChild(el("tr", {}, el("td", {class: "t-bloco"}, bola, r.grupo), el("td", {class: "t-ind", text: r.nome + (r.comoLer ? " *" : ""), title: r.comoLer || "", style: txt + ";max-width:330px"}), el("td", {class: "t-val", text: r.val, style: txt + ";max-width:260px"}),
+        el("td", {class: "t-dir", text: r.dir, style: `color:${corDir};font-weight:600`}),
+        el("td", {class: "t-data", text: r.data.endsWith("-01") && FIS.mensal.some((m) => m.mes === r.data) ? mesAno(r.data) : fd(r.data)}), el("td", {class: "t-regra", text: r.ref, style: txt + ";max-width:240px"})));
     });
-    s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, ["Bloco", "Indicador", "Valor", "Em 3 meses", "Dado de", "Regra"].map((c, i) => el("th", [1, 2, 5].includes(i) ? {text: c, style: "text-align:left"} : {text: c})))), tb)));
+    s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "termo"}, el("thead", {}, el("tr", {}, ["Bloco", "Indicador", "Valor", "Em 3 meses", "Dado de", "Regra"].map((c, i) => el("th", [1, 2, 5].includes(i) ? {text: c, style: "text-align:left"} : {text: c})))), tb)));
     const notas = regras.filter((r) => r.comoLer);
     if (notas.length) s.appendChild(el("p", {class: "sub nota", text: notas.map((r) => `* ${r.nome}: ${r.comoLer}`).join(" ")}));
   }
@@ -4292,9 +4337,17 @@ const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Pos
 // Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
 function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
 // Barra que rola para o lado: some suave na borda direita enquanto há mais itens para ver
-function marcarMais(b) { b.classList.toggle("rola-mais", b.scrollLeft + b.clientWidth < b.scrollWidth - 4); }
+function marcarMais(b) {
+  const dir = b.scrollLeft + b.clientWidth < b.scrollWidth - 4, esq = b.scrollLeft > 4 && !b.classList.contains("tabela-wrap");
+  b.classList.toggle("rola-mais", dir && !esq); b.classList.toggle("rola-antes", esq && !dir); b.classList.toggle("rola-ambos", esq && dir);
+}
+// Tabelas largas: marca as que rolam para o lado sempre que a página redesenha ou a tela muda de tamanho
+let marcaPend = 0;
+function marcarTabelas() { if (marcaPend) return; marcaPend = requestAnimationFrame(() => { marcaPend = 0; document.querySelectorAll(".tabela-wrap:not([style*=max-height])").forEach(marcarMais); }); }
+new MutationObserver(marcarTabelas).observe(document.documentElement, {childList: true, subtree: true});
+addEventListener("resize", marcarTabelas, {passive: true});
 function centrar(b, item) { if (b && item && b.scrollWidth > b.clientWidth) b.scrollLeft = item.offsetLeft - b.offsetLeft - (b.clientWidth - item.offsetWidth) / 2; }
-addEventListener("scroll", (e) => { const b = e.target; if (b && b.matches && b.matches("#abas, .subabas")) marcarMais(b); }, {capture: true, passive: true});
+addEventListener("scroll", (e) => { const b = e.target; if (b && b.matches && b.matches("#abas, .subabas, .tabela-wrap:not([style*=max-height])")) marcarMais(b); }, {capture: true, passive: true});
 function ajustarTopo() {
   const raiz = document.documentElement, faixa = document.querySelector("header.banda .banda-in"), box = document.getElementById("abas");
   if (faixa) raiz.style.setProperty("--recolhe", faixa.offsetHeight + "px");
