@@ -244,22 +244,29 @@ html,body{overflow-x:clip}
 .sl-barras i{display:block;width:34px;height:3px;border-radius:2px;background:#15446A}
 .sl-barras i.on{background:#69B186}
 .sl-dupla{display:flex;gap:28px;margin-top:18px;opacity:0}
+.sl-dupla .dif b{color:#fff}
 .sl-dupla div{font-size:13px;color:#98BFE7}
 .sl-dupla b{display:block;font-size:30px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sl-dupla .foc b{color:#98BFE7}.sl-dupla .mer b{color:#69B186}
 .sl-svg{width:100%;height:auto;max-height:72svh;overflow:visible}
-.sl-svg text{fill:#71869A;font-size:13px;font-family:var(--fonte)}
-.sl-dica{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:12.5px;color:#71869A;letter-spacing:.08em}
+.sl-svg text{fill:#93A9BF;font-size:18px;font-family:var(--fonte)}
+.selic-pin{padding-bottom:var(--sl-fora,0px)}
+.sl-dica{position:absolute;left:50%;bottom:calc(20px + var(--sl-fora,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:#93A9BF;letter-spacing:.08em;white-space:nowrap}
+.sl-pular{font:inherit;font-size:14px;letter-spacing:0;color:#DDEDFF;background:transparent;border:1px solid #276EAA;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),border-color .2s cubic-bezier(0.16,1,0.3,1)}
+.sl-pular:hover{background:#0E3352;border-color:#98BFE7}
+.sl-pular:focus-visible{outline:2px solid #98BFE7;outline-offset:3px}
+.selic-stage.parado{height:auto}.selic-stage.parado .selic-pin{position:relative;top:0}.selic-stage.parado .sl-dica{display:none}
 @media (max-width:767.98px){
   .selic-stage{height:240svh}
-  .selic-pin{grid-template-columns:1fr;grid-template-rows:auto auto auto;grid-template-areas:"topo" "svg" "base";align-content:center;row-gap:12px;padding:16px}
+  .selic-pin{grid-template-columns:1fr;grid-template-rows:auto auto auto;grid-template-areas:"topo" "svg" "base";align-content:center;row-gap:12px;padding:16px 16px calc(16px + var(--sl-fora,0px))}
   .sl-topo,.sl-base{align-self:auto}
-  .sl-svg text{font-size:30px}.sl-svg text.par{display:none}
+  .sl-svg text{font-size:34px}.sl-svg text.par{display:none}
   .sl-num{font-size:64px}
   .sl-quando{margin-bottom:8px}
   .sl-passo p{font-size:14.5px}
   .sl-svg{max-height:40svh}
-  .sl-dupla{gap:20px;margin-top:10px}.sl-dupla b{font-size:24px}
+  .sl-dupla{gap:18px;margin-top:10px}.sl-dupla b{font-size:24px}
+  .sl-dica{bottom:calc(12px + var(--sl-fora,0px))}.sl-dica span{display:none}
   .sl-barras{margin-top:12px}
 }
 /* busca */
@@ -3327,10 +3334,10 @@ function palcoSelic(S) {
       <p class="sl-num" aria-hidden="true"><span class="v">${br(H[0][1])}</span><small>%</small></p>
       <p class="sl-quando" aria-hidden="true"></p></div><div class="sl-base">
       <div class="sl-passo" aria-live="polite"><h3></h3><p></p></div>
-      <div class="sl-dupla" aria-hidden="true"><div class="foc">Focus<b>–</b></div><div class="mer">Mercado (curva)<b>–</b></div></div>
+      <div class="sl-dupla" aria-hidden="true"><div class="foc">Focus<b>–</b></div><div class="mer">Mercado (curva)<b>–</b></div><div class="dif">Diferença<b>–</b></div></div>
       <div class="sl-barras">${PASSOS.map(() => "<i></i>").join("")}</div></div>
     <svg class="sl-svg" viewBox="0 0 1000 520" role="img" aria-label="Selic mensal desde ${H[0][0].slice(0, 4)} e os caminhos projetados pelo Focus e pela curva de juros até ${fUlt[0].slice(0, 4)}"></svg>
-    <div class="sl-dica" aria-hidden="true">role para desenhar</div></div>`;
+    <div class="sl-dica"><span aria-hidden="true">role para desenhar</span><button type="button" class="sl-pular">Ir para os números do dia</button></div></div>`;
   document.querySelector(".pagina").before(st);
   const svg = st.querySelector("svg"), NS = "http://www.w3.org/2000/svg";
   const a0 = +H[0][0].slice(0, 4), a1 = +fUlt[0].slice(0, 4) + 1;
@@ -3348,19 +3355,32 @@ function palcoSelic(S) {
   const pernas = [0, 1, 2].map((i) => H.slice(cortes[i], cortes[i + 1] + 1));
   mk("path", {d: caminho(degraus(H)), fill: "none", stroke: "#fff", "stroke-opacity": .08, "stroke-width": 1.5, "stroke-dasharray": "3 6"});
   const legs = pernas.map((p) => mk("path", {d: caminho(degraus(p)), fill: "none", stroke: "#DDEDFF", "stroke-width": 2.5, "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1}));
+  const faixa = mk("path", {d: caminho(S.mercado) + " " + caminho([...S.focus].reverse()).replace("M", "L") + " Z", fill: "#DDEDFF", "fill-opacity": 0, stroke: "none"});
   const pf = mk("path", {d: caminho(S.focus), fill: "none", stroke: "#98BFE7", "stroke-width": 2.5, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1});
   const pm = mk("path", {d: caminho(S.mercado), fill: "none", stroke: "#69B186", "stroke-width": 3, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1});
-  const rotF = mk("text", {x: X(fUlt[0]) + 8, y: Y(fUlt[1]) + 5, opacity: 0}); rotF.textContent = "Focus"; rotF.style.fill = "#98BFE7";
-  const rotM = mk("text", {x: X(mUlt[0]) + 8, y: Y(mUlt[1]) + 5, opacity: 0}); rotM.textContent = "Mercado"; rotM.style.fill = "#69B186";
+  // rótulos no fim de cada linha, alinhados pela direita: o de cima fica acima da linha e o de baixo, abaixo (no celular não são cortados)
+  const mAcima = mUlt[1] >= fUlt[1], rot = (txt, x, y, acima, cor) => { const t = mk("text", {x, y: y + (acima ? -12 : 12), "text-anchor": "end", "dominant-baseline": acima ? "auto" : "hanging", opacity: 0}); t.textContent = txt; t.style.fill = cor; return t; };
+  const rotF = rot("Focus", X(fUlt[0]), Y(fUlt[1]), !mAcima, "#98BFE7");
+  const rotM = rot("Mercado", X(mUlt[0]), Y(mUlt[1]), mAcima, "#69B186");
   const rider = document.createElementNS(NS, "g"); rider.innerHTML = '<circle r="12" fill="#69B186" opacity=".25"/><circle r="5" fill="#fff"/>'; svg.appendChild(rider);
   const num = st.querySelector(".sl-num .v"), quando = st.querySelector(".sl-quando"), pt = st.querySelector(".sl-passo h3"), pb = st.querySelector(".sl-passo p");
-  const barras = [...st.querySelectorAll(".sl-barras i")], dupla = st.querySelector(".sl-dupla"), [bf, bm] = dupla.querySelectorAll("b"), dica = st.querySelector(".sl-dica");
+  const barras = [...st.querySelectorAll(".sl-barras i")], dupla = st.querySelector(".sl-dupla"), [bf, bm, bd] = dupla.querySelectorAll("b"), dica = st.querySelector(".sl-dica"), pin = st.querySelector(".selic-pin");
   const JANELA = [0.04, 0.8];
   const valorEm = (pts, k) => pts[Math.min(pts.length - 1, Math.round(k * (pts.length - 1)))];
-  let atual = -1, ultimo = -1, pMax = 0;
+  // com "reduzir movimento", o palco abre já desenhado e ocupa uma tela só
+  let atual = -1, ultimo = -1, pMax = REDUZIDO ? 1 : 0, fora = -1;
+  if (REDUZIDO) st.classList.add("parado");
+  // atalho para quem abre o site todo dia: pula a animação e deixa o gráfico completo
+  st.querySelector(".sl-pular").onclick = () => { pMax = 1; render();
+    const y = Math.round(st.getBoundingClientRect().bottom + scrollY - topoFixo());
+    if (LENIS) { LENIS.resize(); LENIS.scrollTo(y, {force: true}); } else scrollTo({top: y, behavior: "smooth"});
+    document.querySelector(".pagina")?.setAttribute("tabindex", "-1"); document.querySelector(".pagina")?.focus({preventScroll: true}); };
   const render = () => {
     const r = st.getBoundingClientRect(), vh = innerHeight;
     if (r.top > vh) return;
+    // com o topo da página ainda aberto, o palco passa da tela: sobe o conteúdo e a dica nessa mesma medida
+    const f = Math.max(0, Math.round(r.top + pin.offsetHeight - vh));
+    if (f !== fora) { fora = f; pin.style.setProperty("--sl-fora", f + "px"); }
     // o desenho só avança: depois de chegar ao fim, subir a página não volta a Selic para o começo
     const p = Math.max(pMax, r.bottom < 0 ? 1 : limitar(-r.top / Math.max(1, r.height - vh))); pMax = p;
     if (Math.abs(p - ultimo) < 0.00005) return; ultimo = p;
@@ -3372,8 +3392,10 @@ function palcoSelic(S) {
     pf.style.strokeDashoffset = String(1 - k4); pm.style.strokeDashoffset = String(1 - k4);
     rotF.setAttribute("opacity", k4 > .95 ? 1 : 0); rotM.setAttribute("opacity", k4 > .95 ? 1 : 0);
     dupla.style.opacity = String(faixaDe(k4, .2, .8));
-    bf.textContent = br(valorEm(S.focus, k4)[1]) + "%"; bm.textContent = br(valorEm(S.mercado, k4)[1]) + "%";
-    dica.style.opacity = String(1 - faixaDe(p, 0, .06));
+    const vf = valorEm(S.focus, k4)[1], vm = valorEm(S.mercado, k4)[1];
+    bf.textContent = br(vf) + "%"; bm.textContent = br(vm) + "%"; bd.textContent = (vm - vf >= 0 ? "+" : "−") + br(Math.abs(vm - vf), 1) + " p.p.";
+    faixa.setAttribute("fill-opacity", (.08 * faixaDe(k4, .5, 1)).toFixed(3));
+    const od = 1 - faixaDe(p, 0, .06); dica.style.opacity = String(od); dica.style.visibility = od > 0 ? "visible" : "hidden";
     if (ativo !== atual) { atual = ativo; pt.textContent = PASSOS[ativo].t; pb.textContent = PASSOS[ativo].b; barras.forEach((b, i) => b.classList.toggle("on", i <= ativo)); }
   };
   QUADRO.add(render);
