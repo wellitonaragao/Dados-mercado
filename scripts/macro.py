@@ -160,11 +160,16 @@ def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
 
 
 # ---------------------------------------------------------------- SGS
+# Séries que o BCB revisa por inteiro a cada divulgação (ajuste sazonal refeito): sempre baixa o histórico todo,
+# senão o arquivo mistura a versão nova dos últimos meses com a antiga do resto.
+SGS_REVISAO_TOTAL = {24364}
+
+
 def sgs(desde: date) -> None:
     hoje = hoje_brasilia()
     partes = []
     for cod, (nome, per) in SGS.items():
-        ini = desde
+        ini = date(2000, 1, 1) if cod in SGS_REVISAO_TOTAL else desde
         while ini <= hoje:
             fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
             url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
@@ -346,12 +351,16 @@ def focus_mensal(desde: date) -> None:
 
 
 # ---------------------------------------------------------------- cenário externo (FRED)
+FRED_REVISAO_TOTAL = {"NFCI"}
+
+
 def externo(desde: date) -> None:
     partes = []
     c = PASTA / "externo_fred.csv"
     ja = set(pd.read_csv(c, usecols=["codigo"]).codigo) if c.exists() else set()
     for cod, nome in FRED.items():
-        ini = desde if cod in ja else date(1990, 1, 1)  # série nova: baixa o histórico inteiro na primeira vez
+        # série nova: baixa o histórico inteiro na primeira vez; o NFCI é revisto por inteiro toda semana
+        ini = desde if cod in ja and cod not in FRED_REVISAO_TOTAL else date(1971, 1, 1)
         # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
         txt = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}&cosd={ini.isoformat()}", cab={}).text
         df = pd.read_csv(io.StringIO(txt))
