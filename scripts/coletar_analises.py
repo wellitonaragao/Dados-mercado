@@ -195,57 +195,48 @@ def _ebp() -> list[pd.DataFrame]:
     return out
 
 
-SF_PAGINA = "https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/"
+# Fed de SF: https://www.frbsf.org/research-and-insights/data-and-indicators/supply-and-demand-driven-pce-inflation/
+
+
+def _mes_sf(x) -> pd.Timestamp:
+    """Datas do Fed de SF vêm como "2026m10"; aceita também datas comuns."""
+    m = re.fullmatch(r"(\d{4})m(\d{1,2})", str(x).strip().lower())
+    if m:
+        return pd.Timestamp(int(m.group(1)), int(m.group(2)), 1)
+    return pd.to_datetime(x, errors="coerce")
 
 
 def _pce_sf() -> list[pd.DataFrame]:
-    # endereços publicados na página (vistos em 12/12/2026); a página às vezes chega sem os links para servidores
-    conhecidos = ["https://www.frbsf.org/wp-content/uploads/supply-demand-pce-inflation.xlsx",
-                  "https://www.frbsf.org/wp-content/uploads/supply-demand-pce-headline-yoy-chart-3.csv"]
-    try:
-        html = get(SF_PAGINA).text
-    except Exception as e:  # noqa: BLE001
-        print(f"  SF Fed: página fora do ar ({e})")
-        html = ""
-    achados = re.findall(r"[\"'(]([^\"'()\s]+?\.(?:xlsx|xls|csv)(?:\?[^\"'()\s]*)?)[\"')]", html, flags=re.I)
-    links = list(dict.fromkeys(urljoin(SF_PAGINA, u.replace("\\/", "/")) for u in achados))
-    print(f"  SF Fed: {len(html)} bytes, links de dados: {links[:6]}")
-    links = [u for u in links if "supply" in u.lower() or "pce" in u.lower()] + conhecidos
-    for u in links:
+    """Contribuições de oferta, demanda e ambíguo para o PCE cheio em 12 meses (Shapiro, Fed de São Francisco).
+    A planilha completa tem as colunas "Demand-driven Inflation (headline, y/y)" etc.; o CSV do gráfico 3 é o mesmo dado só dos últimos anos."""
+    fontes = ["https://www.frbsf.org/wp-content/uploads/supply-demand-pce-inflation.xlsx",
+              "https://www.frbsf.org/wp-content/uploads/supply-demand-pce-headline-yoy-chart-3.csv"]
+    erro = None
+    for u in fontes:
         try:
             conteudo = get(u).content
+            b = pd.read_csv(io.BytesIO(conteudo)) if u.endswith(".csv") else pd.read_excel(io.BytesIO(conteudo))
+            cols = {str(c).strip().lower(): c for c in b.columns}
+            def col(chave):
+                cand = [c for k, c in cols.items() if chave in k and ("headline, y/y" in k or "(" not in k)]
+                if not cand:
+                    raise ValueError(f"sem coluna {chave}: {list(b.columns)}")
+                return cand[0]
+            datas = b[b.columns[0]].map(_mes_sf)
+            out = []
+            for cod, chave in (("PCE_OFERTA", "supply"), ("PCE_DEMANDA", "demand"), ("PCE_AMBIGUO", "ambiguous")):
+                v = pd.to_numeric(b[col(chave)], errors="coerce")
+                df = pd.DataFrame({"codigo": cod, "data": datas, "valor": v}).dropna()
+                df["data"] = df.data.dt.strftime("%Y-%m-%d")
+                out.append(df)
+            if min(len(x) for x in out) < 12:
+                raise ValueError("menos de 12 meses")
+            print(f"  SF Fed: {u.rsplit('/', 1)[-1]}, {len(out[0])} meses até {out[0].data.max()}")
+            return out
         except Exception as e:  # noqa: BLE001
-            print(f"  SF Fed: {u} falhou ({e})")
-            continue
-        e_csv = u.lower().split("?")[0].endswith(".csv")
-        abas = {"csv": pd.read_csv(io.BytesIO(conteudo), header=None)} if e_csv else pd.read_excel(io.BytesIO(conteudo), sheet_name=None, header=None)
-        print(f"  SF Fed: {u.rsplit('/', 1)[-1]}: abas {list(abas)}")
-        # índice cheio em 12 meses primeiro (a página do Fed de SF mostra também núcleo e variação mensal anualizada)
-        nota = lambda n: (("core" in n.lower() or "núcleo" in n.lower()), not any(k in n.lower() for k in ("yoy", "y/y", "12", "year", "annual")))  # noqa: E731
-        for nome, b in sorted(abas.items(), key=lambda kv: nota(str(kv[0]))):
-            for i in range(min(20, len(b))):
-                linha = [str(x).strip().lower() for x in b.iloc[i].values]
-                js = [j for j, x in enumerate(linha) if "supply" in x]
-                jd = [j for j, x in enumerate(linha) if "demand" in x]
-                if not js or not jd:
-                    continue
-                ja = [j for j, x in enumerate(linha) if "ambig" in x]
-                dados = b.iloc[i + 1:]
-                datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce", format="mixed")
-                ok = datas.notna()
-                if ok.sum() < 12:
-                    continue
-                # prefere a versão "12 meses" (contribuição para a inflação anual do PCE), quando a planilha tem várias
-                pref = lambda js_: next((j for j in js_ if "12" in linha[j] or "y/y" in linha[j] or "year" in linha[j]), js_[0])  # noqa: E731
-                out = []
-                for cod, jj in (("PCE_OFERTA", js), ("PCE_DEMANDA", jd), ("PCE_AMBIGUO", ja)):
-                    if not jj:
-                        continue
-                    v = pd.to_numeric(dados.iloc[:, pref(jj)], errors="coerce")
-                    out.append(pd.DataFrame({"codigo": cod, "data": datas[ok].dt.to_period("M").dt.to_timestamp().dt.strftime("%Y-%m-%d"), "valor": v[ok]}).dropna())
-                print(f"  SF Fed: aba {nome}, colunas {[linha[pref(js)], linha[pref(jd)]]}, {ok.sum()} meses até {datas.max():%Y-%m}")
-                return out
-    raise ValueError("SF Fed: arquivo sem colunas de oferta e demanda")
+            erro = e
+            print(f"  SF Fed: {u.rsplit('/', 1)[-1]} não serviu ({e})")
+    raise ValueError(f"SF Fed: {erro}")
 
 
 def eua() -> None:
