@@ -1,0 +1,31 @@
+name: Auditoria das séries
+# Confere os dados guardados contra as fontes originais. Só roda quando alguém pede (Actions > Auditoria das séries > Run workflow).
+# Não grava nada no repositório: o relatório fica no log e no artefato "auditoria".
+on:
+  workflow_dispatch:
+    inputs:
+      grupos:
+        description: "Grupos (vazio = todos): sgs focus fred yahoo anbima b3 outros"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/auditoria.py $GRUPOS
+        env:
+          GRUPOS: ${{ inputs.grupos }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria
+          path: auditoria/
