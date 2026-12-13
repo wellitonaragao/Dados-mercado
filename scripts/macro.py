@@ -520,7 +520,8 @@ def atualizar(historico: bool = False) -> int:
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
-        ("Prêmio de prazo ACM", premio_prazo),  # EMBI+ (embi) fora da coleta: a série parou em 07/2024 ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
+        # EMBI+ (embi) fora da coleta: a série parou em 07/2024
+        ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
         ("Cenário global", _global),
         ("Comparação entre países (BIS, OCDE, IBGE)", _mundo),
