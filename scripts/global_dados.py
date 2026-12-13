@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import io
 import json
+import time
 from datetime import date
 from pathlib import Path
 
@@ -92,10 +93,32 @@ def mercados() -> None:
     x = yf.download(tick, start="2000-01-01", progress=False, auto_adjust=False, actions=True, threads=True)
     fecha = x["Close"].copy()
     fecha.index = fecha.index.strftime("%Y-%m-%d")
+    dv = x["Dividends"].copy()
+    dv.index = dv.index.strftime("%Y-%m-%d")
+    # O download em paralelo às vezes falha num ticker ("database is locked" no cache do yfinance); tenta esses de novo, um a um.
+    for t in [t for t in tick if t not in fecha or fecha[t].notna().sum() == 0]:
+        for tentativa in range(2):
+            try:
+                h = yf.Ticker(t).history(start="2000-01-01", auto_adjust=False, actions=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"  Yahoo {t}: {e}")
+                h = None
+            if h is not None and len(h):
+                h.index = h.index.tz_localize(None).strftime("%Y-%m-%d")
+                h = h[~h.index.duplicated(keep="last")]
+                fecha = fecha.reindex(fecha.index.union(h.index))
+                fecha[t] = h["Close"]
+                dv = dv.reindex(dv.index.union(h.index))
+                dv[t] = h["Dividends"] if "Dividends" in h else 0.0
+                break
+            time.sleep(5)
     fecha = fecha[~fecha.index.duplicated(keep="last")]
+    # O Yahoo às vezes devolve uma cotação de câmbio no sábado ou no domingo; o painel trabalha só com dias de semana.
+    fecha = fecha[pd.to_datetime(fecha.index).dayofweek < 5]
     caminho = PASTA / "mercados_globais.csv"
     if caminho.exists():  # se o Yahoo falhar em um ticker hoje, mantém o histórico guardado
         antigo = pd.read_csv(caminho, index_col="data")
+        antigo = antigo[pd.to_datetime(antigo.index).dayofweek < 5]
         fecha = fecha.combine_first(antigo)
     fecha = fecha.sort_index().dropna(how="all")
     vazios = [t for t in tick if t not in fecha or fecha[t].notna().sum() == 0]
@@ -103,8 +126,6 @@ def mercados() -> None:
     fecha.index.name = "data"
     PASTA.mkdir(parents=True, exist_ok=True)
     fecha.to_csv(caminho)
-    dv = x["Dividends"].copy()
-    dv.index = dv.index.strftime("%Y-%m-%d")
     dv = dv.stack().rename("dividendo").reset_index()
     dv.columns = ["data", "ticker", "dividendo"]
     dv = dv[dv.dividendo > 0]
