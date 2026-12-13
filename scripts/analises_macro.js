@@ -138,7 +138,7 @@
         "Hiato de crédito (padrão do BIS e de Basileia III para o colchão contracíclico): crédito total ÷ PIB de 12 meses menos sua tendência de longo prazo, por filtro HP unilateral (lambda 400 mil, trimestral; só usa o passado de cada data). Impulso de crédito: quanto o crédito novo em 12 meses mudou em relação aos 12 meses anteriores, em % do PIB." + (C.bis ? " Linha do BIS: estimativa oficial publicada pelo Banco de Compensações Internacionais." : ""));
       explica(s, "hiato acima de 2 p.p. é o sinal que Basileia usa para acender o alerta de crédito excessivo (risco de crise bancária à frente); muito negativo = crédito encolhendo em relação à economia. O impulso antecipa a atividade: quando o crédito novo acelera, consumo e investimento costumam vir atrás.",
         "crédito acelerando sustenta lucros de bancos e varejo e o spread de crédito privado; crédito travando antecede inadimplência maior e é sinal para encurtar o risco em debêntures.");
-      leitura(s, `Em ${mesAno(u.data)}, o crédito era ${pct(u.razao)} do PIB e o hiato estava em ${fSin(u.hiato)} p.p. (${u.hiato > 2 ? "acima do alerta de Basileia" : u.hiato > -2 ? "perto da tendência" : "crédito abaixo da tendência"}). O impulso de crédito em ${mesAno(u.data_imp)} foi de ${fSin2(u.impulso)} p.p. do PIB: o crédito novo está ${u.impulso > 0 ? "acelerando" : "desacelerando"}.`);
+      leitura(s, `Em ${mesAno(u.data)}, o crédito era ${pct(u.razao)} do PIB e o hiato estava em ${fSin(u.hiato)} p.p. (${u.hiato > 2 ? "acima do alerta de Basileia" : u.hiato > -2 ? "perto da tendência" : "crédito abaixo da tendência"}). O impulso de crédito em ${mesAno(u.data_imp)} foi de ${fSin2(u.impulso)} p.p. do PIB: o crédito novo está ${u.impulso > 0 ? "acelerando" : "desacelerando"}.${C.bis && C.bis.v && C.bis.v.length ? ` O BIS, que soma todo o crédito ao setor privado (inclusive dívida externa e títulos), calcula ${fSin(C.bis.v[C.bis.v.length - 1])} p.p. em ${mesAno(C.bis.d[C.bis.d.length - 1])}, com uma medida de crédito mais ampla que a do site.` : ""}`);
       blocoSeries(s, est("credito"), [
         ["h", "Hiato de crédito (p.p. do PIB)", () => [{nome: "Hiato (cálculo do site)", cor: COR[0], rows: serie(C.hiato)}, ...(C.bis ? [{nome: "Hiato (BIS)", cor: COR[1], tracejada: true, rows: serie(C.bis)}] : [])]],
         ["r", "Crédito ÷ PIB e tendência", () => [{nome: "Crédito ÷ PIB (%)", cor: COR[0], rows: serie(C.razao)}, {nome: "Tendência (HP unilateral)", cor: COR[1], tracejada: true, rows: serie(C.tendencia)}]],
@@ -224,10 +224,10 @@
         "ajuda a ler o próximo passo do Fed (demanda forte segura cortes) e o risco de recessão nos EUA, que mexe com bolsa global, dólar e o índice 80/20.");
       const ult = (x) => x && x.v.length ? x.v[x.v.length - 1] : null, uD = (x) => x && x.d.length ? x.d[x.d.length - 1] : null;
       const partes = [];
-      if (temPCE) partes.push(`No PCE de ${mesAno(uD(E.pce_demanda))}, demanda contribui ${f2(ult(E.pce_demanda))} p.p. e oferta ${f2(ult(E.pce_oferta))} p.p.`);
+      if (temPCE) partes.push(`No PCE de ${mesAno(uD(E.pce_demanda))}, demanda contribui ${f2(ult(E.pce_demanda))} p.p., oferta ${f2(ult(E.pce_oferta))} p.p.${E.pce_ambiguo ? ` e a parte ambígua ${f2(ult(E.pce_ambiguo))} p.p.` : ""}.`);
       if (E.gscpi) partes.push(`GSCPI em ${f2(ult(E.gscpi))} (${mesAno(uD(E.gscpi))}).`);
       if (E.ebp) partes.push(`Excess bond premium em ${f2(ult(E.ebp))} p.p. (${mesAno(uD(E.ebp))}).`);
-      if (E.gdpnow) partes.push(`GDPNow: ${pct(ult(E.gdpnow))} anualizado (${fd(uD(E.gdpnow))}).`);
+      if (E.gdpnow) { const dg = uD(E.gdpnow); partes.push(`GDPNow: PIB de ${pct(ult(E.gdpnow))} anualizado no ${Math.floor((+dg.slice(5, 7) - 1) / 3) + 1}º trimestre de ${dg.slice(0, 4)}.`); }
       leitura(s, partes.join(" "));
       blocoSeries(s, est("euaExtra"), [
         ...(temPCE ? [["pce", "PCE: oferta × demanda", () => [{nome: "Demanda", cor: COR[0], rows: serie(E.pce_demanda)}, {nome: "Oferta", cor: COR[1], rows: serie(E.pce_oferta)}, ...(E.pce_ambiguo ? [{nome: "Ambíguo", cor: CINZA, tracejada: true, rows: serie(E.pce_ambiguo)}] : [])]]] : []),
