@@ -53,12 +53,19 @@ def reg(grupo, serie, arquivo, status, detalhe="", salvo_data="", salvo_valor=No
     print(f"  [{status}] {grupo} | {serie} | {detalhe}")
 
 
-def get(url, tent=4, cab=None, **kw):
+def get(url, tent=6, cab=None, json_ok=False, **kw):
     ult = None
     for i in range(tent):
         try:
             r = requests.get(url, headers=CAB if cab is None else cab, timeout=120, **kw)
             if r.status_code == 200:
+                if json_ok:
+                    try:
+                        r.json()
+                    except ValueError:
+                        ult = "resposta não é JSON"
+                        time.sleep(5 * (i + 1))
+                        continue
                 return r
             ult = f"HTTP {r.status_code}"
         except requests.RequestException as e:
@@ -93,14 +100,20 @@ def comparar(grupo, serie, arquivo, salvo: pd.Series, fonte: pd.Series, tol_abs=
     lim = np.maximum(tol_abs, tol_rel * b.abs())
     ruins = dif[dif > lim]
     # buracos: datas recentes que a fonte tem e o arquivo não (dentro do período já coberto)
-    ini_b = (pd.Timestamp(salvo.index.max()) - pd.Timedelta(days=janela_buracos)).strftime("%Y-%m-%d")
-    buracos = [d for d in fonte.index if ini_b <= d <= salvo.index.max() and d not in salvo.index]
-    novos = fonte[fonte.index > salvo.index.max()]
+    if janela_buracos:
+        ini_b = (pd.Timestamp(salvo.index.max()) - pd.Timedelta(days=janela_buracos)).strftime("%Y-%m-%d")
+        buracos = [d for d in fonte.index if ini_b <= d <= salvo.index.max() and d not in salvo.index]
+    else:
+        buracos = []
+    novos = fonte[fonte.index > salvo.index.max()] if janela_buracos else fonte.iloc[:0]
     partes = []
     status = "ok"
     if len(ruins):
         ex = ", ".join(f"{d}: salvo {fmt(a[d])} x fonte {fmt(b[d])}" for d in list(ruins.index[-3:]))
-        recentes = ruins[ruins.index >= (pd.Timestamp(salvo.index.max()) - pd.Timedelta(days=60)).strftime("%Y-%m-%d")]
+        try:
+            recentes = ruins[ruins.index >= (pd.Timestamp(salvo.index.max()) - pd.Timedelta(days=60)).strftime("%Y-%m-%d")]
+        except (ValueError, TypeError):
+            recentes = ruins
         if revisavel and len(recentes) < len(ruins):
             status = "revisado"
             partes.append(f"{len(ruins)} de {len(comum)} valores diferem (revisões da fonte; {len(recentes)} nos últimos 60 dias). Ex.: {ex}")
@@ -133,7 +146,7 @@ def g_sgs():
         x = s[s.codigo == cod].set_index("data").valor
         try:
             if per == "M":
-                js = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json").json()
+                js = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json", json_ok=True).json()
             else:  # diária: últimos ~3 anos inteiros + 3 janelas antigas sorteadas
                 js = []
                 janelas = [(HOJE - timedelta(days=1100), HOJE)]
@@ -142,7 +155,7 @@ def g_sgs():
                 for ini, fim in janelas:
                     try:
                         js += get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
-                                  f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}").json()
+                                  f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}", json_ok=True).json()
                     except RuntimeError:
                         pass
             f = pd.DataFrame(js)
@@ -160,7 +173,7 @@ def g_sgs():
     for arq, cod in (("ptax_venda", 1), ("cdi_diario", 12)):
         try:
             js = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
-                     f"&dataInicial={HOJE - timedelta(days=3000):%d/%m/%Y}&dataFinal={HOJE:%d/%m/%Y}").json()
+                     f"&dataInicial={HOJE - timedelta(days=3000):%d/%m/%Y}&dataFinal={HOJE:%d/%m/%Y}", json_ok=True).json()
             f = pd.DataFrame(js)
             f.index = pd.to_datetime(f.data, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")
             x = ler(DATA / f"{arq}.csv", dtype={"data": str}).set_index("data").valor
@@ -230,6 +243,8 @@ def g_focus():
                     f["ano"] = f.ano.astype(str)
                 partes.append(f)
             f = pd.concat(partes)
+            if "indicador" in f and "indicador" in x:
+                f = f[f.indicador.isin(set(x.indicador))]
             xs = x[x.data.isin(amostra)]
             m = xs.merge(f, on=["data"] + chaves, how="outer", suffixes=("_s", "_f"), indicator=True)
             so_fonte = m[m._merge == "right_only"]
@@ -379,8 +394,12 @@ def g_yahoo():
             ("CNY=X", "DEXCHUS", 1, 0.01), ("HKD=X", "DEXHKUS", 1, 0.01), ("BZ=F", "DCOILBRENTEU", 1, 0.05)]
     for t, cod, _, tol in cruz:
         try:
+            if t not in m:
+                reg("Yahoo x FRED (independente)", f"{t} x {cod}", "dados/macro/mercados_globais.csv", "aviso",
+                    f"{t} ainda não está no arquivo (entra na próxima coleta)")
+                continue
             fr = fred_csv(cod)
-            x = m[t].dropna() if t in m else pd.Series(dtype=float)
+            x = m[t].dropna()
             ini = (HOJE - timedelta(days=365)).isoformat()
             x, fr2 = x[x.index >= ini], fr[fr.index >= ini]
             comum = x.index.intersection(fr2.index)
@@ -487,8 +506,10 @@ def g_b3():
             if xs.empty:
                 reg("B3", f"ajustes DI1/DAP {d}", "dados/b3/ajustes.csv", "atrasado", f"a B3 tem {len(fs)} contratos e o arquivo nenhum", "", None, d, None)
                 continue
+            falta = sorted(set(fs.index) - set(xs.index))
             comparar("B3", f"ajustes DI1/DAP {d} (taxa de ajuste por contrato)", "dados/b3/ajustes.csv",
-                     xs.taxa_ajuste.rename(lambda c: f"{d} {c}"), fs.taxa_ajuste.rename(lambda c: f"{d} {c}"), 1e-6, 0, janela_buracos=0)
+                     xs.taxa_ajuste, fs.taxa_ajuste, 1e-6, 0, janela_buracos=0,
+                     nota=f"{len(falta)} contratos da B3 faltam no arquivo: {falta[:5]}" if falta else "")
         except Exception as e:  # noqa: BLE001
             reg("B3", f"ajustes {d}", "dados/b3/ajustes.csv", "erro_fonte", str(e)[:160])
     # DI1/DAP negócios: a B3 tem o último pregão que falta?
@@ -525,7 +546,7 @@ def g_b3():
         d0 = sorted(set(e.data) & set(x.data))[-1]
         ee = e[e.data == d0].sort_values("dias_uteis")
         xs = x[(x.data == d0) & x.contrato.str.startswith("DI1")].copy()
-        bd = np.busday_count(np.datetime64(d0), xs.vencimento.values.astype("datetime64[D]"))
+        bd = np.busday_count(np.datetime64(d0), np.array(xs.vencimento.tolist(), dtype="datetime64[D]"))
         xs["du"] = bd
         xs = xs[(xs.du > 120) & (xs.du < 2500) & (xs.contratos_abertos > 50000)]
         xs["ettj"] = np.interp(xs.du, ee.dias_uteis, ee.nominal)
