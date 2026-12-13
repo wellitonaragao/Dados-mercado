@@ -280,6 +280,120 @@ html,body{overflow-x:clip}
 html[data-tema=escuro] #btn-topo{background:#13263A;color:#E6EEF6;border-color:#4A5F74;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 html[data-tema=escuro] #btn-topo:hover{background:#182E44;border-color:#8CB8E8}
 html[data-tema=escuro] #btn-topo:focus-visible{outline-color:#8CB8E8}
+/* ferramentas das seções: menu com baixar dados, imagem, tela cheia, link e imprimir */
+.bloco{position:relative}
+.bloco.com-ferr>h2:first-child{padding-right:52px}
+button.ferr{position:absolute;top:12px;right:12px;width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--cinza-600)}
+button.ferr:hover,button.ferr[aria-expanded=true]{background:var(--cinza-50);border-color:var(--cinza-200);color:var(--azul-900)}
+button.ferr svg{width:20px;height:20px}
+.menu-ferr{position:absolute;top:60px;right:12px;z-index:25;min-width:260px;max-width:calc(100% - 24px);background:#fff;border:1px solid var(--cinza-200);border-radius:10px;box-shadow:0 8px 24px rgba(0,52,91,.16);padding:6px;display:flex;flex-direction:column}
+.menu-ferr button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:6px;background:transparent;text-align:left;font-size:14.5px;color:var(--cinza-900)}
+.menu-ferr button:hover,.menu-ferr button:focus-visible{background:var(--cinza-50);color:var(--azul-900)}
+.menu-ferr button:focus-visible{outline:2px solid var(--azul-600);outline-offset:-2px}
+.menu-ferr button svg{width:18px;height:18px;flex:none;color:var(--cinza-600)}
+.menu-ferr hr{border:0;border-top:1px solid var(--cinza-200);margin:4px 6px}
+#aviso-rapido{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,8px);background:var(--azul-900);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,52,91,.25);opacity:0;visibility:hidden;transition:opacity .2s cubic-bezier(0.16,1,0.3,1),transform .2s cubic-bezier(0.16,1,0.3,1),visibility 0s linear .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#aviso-rapido.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+/* tela cheia: a seção cobre a página e os gráficos se redesenham na largura nova */
+html.tem-cheio{overflow:hidden}
+.bloco.cheio{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;border:0;overflow:auto;overscroll-behavior:contain;padding:20px max(24px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.bloco.cheio>h2:first-child{padding-right:104px}
+button.fechar-cheio{position:absolute;top:12px;right:62px;height:44px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;background:var(--azul-900);color:#fff;border:0;font-weight:600}
+button.fechar-cheio svg{width:18px;height:18px}
+@media (max-width:600px){button.fechar-cheio .txt{display:none}button.fechar-cheio{width:44px;padding:0;justify-content:center}.bloco.cheio>h2:first-child{padding-right:100px}}
+/* índice da página no celular: botão Seções e lista que sobe de baixo */
+#btn-secoes{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:18;height:48px;min-height:48px;padding:0 18px 0 14px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:var(--azul-900);color:#fff;border:0;font-size:15px;font-weight:600;box-shadow:0 2px 8px rgba(0,52,91,.22);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s cubic-bezier(0.16,1,0.3,1),transform .2s cubic-bezier(0.16,1,0.3,1),visibility 0s linear .2s}
+#btn-secoes.visivel{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#btn-secoes svg{width:19px;height:19px}
+#btn-secoes:focus-visible{outline:2px solid var(--azul-600);outline-offset:3px}
+@media (min-width:1101px){#btn-secoes{display:none}}
+@media (prefers-reduced-motion:reduce){#btn-secoes,#aviso-rapido{transition:none;transform:none}#aviso-rapido{transform:translateX(-50%)}}
+#secoes-dlg{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:560px;max-height:78vh;border:0;border-radius:16px 16px 0 0;padding:0;background:#fff;color:var(--cinza-900);box-shadow:0 -8px 24px rgba(0,52,91,.18)}
+#secoes-dlg::backdrop{background:rgba(11,23,36,.45)}
+#secoes-dlg .cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 20px;border-bottom:1px solid var(--cinza-200)}
+#secoes-dlg .cab h2{margin:0;font-size:17px}
+#secoes-dlg .fechar{width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--cinza-600)}
+#secoes-dlg .lista{overflow-y:auto;overscroll-behavior:contain;max-height:calc(78vh - 58px);padding:6px 0 calc(14px + env(safe-area-inset-bottom))}
+#secoes-dlg .lista a{display:flex;align-items:center;min-height:44px;padding:8px 20px;color:var(--cinza-900);text-decoration:none;border-left:3px solid transparent;font-size:15px;line-height:1.3}
+#secoes-dlg .lista a.atual{border-left-color:var(--azul-900);color:var(--azul-900);font-weight:600;background:var(--cinza-50)}
+#secoes-dlg .lista a:focus-visible{outline:2px solid var(--azul-600);outline-offset:-2px}
+#secoes-dlg .grupo-tit{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--cinza-600);padding:14px 20px 4px}
+/* tabelas ordenáveis: o título da coluna vira botão */
+th.ordenavel{padding:0}
+button.ordena{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;padding:7px 12px;border:0;border-radius:0;background:transparent;font:inherit;font-weight:600;color:inherit;white-space:nowrap}
+button.ordena:hover{background:rgba(0,52,91,.05)}
+button.ordena:focus-visible{outline:2px solid var(--azul-600);outline-offset:-2px}
+button.ordena .seta{display:inline-block;width:10px;text-align:center;color:var(--cinza-600)}
+th.ordenavel:not([aria-sort]) .seta::after{content:"↕";opacity:.45}
+th[aria-sort=ascending] .seta::after{content:"↑"}
+th[aria-sort=descending] .seta::after{content:"↓"}
+/* o que mudou desde a última visita, no Resumo */
+.desde-visita{margin-top:14px;padding:12px 14px;border:1px solid var(--cinza-200);border-left:3px solid var(--azul-900);border-radius:8px;background:var(--cinza-50)}
+.desde-visita .dv-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.desde-visita .dv-tit{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--azul-900);font-size:15px}
+.desde-visita .dv-tit svg{width:18px;height:18px}
+.desde-visita ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;font-size:14px;font-variant-numeric:tabular-nums}
+.desde-visita li b{font-weight:600;margin-right:4px}
+.desde-visita .dv-nada{margin:6px 0 0;font-size:14px;color:var(--cinza-600)}
+.desde-visita button{font-size:13.5px}
+/* curva animada: reproduzir e barra de datas */
+.anim-ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.anim-ctl button.play{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--azul-900);color:#fff;border:0;font-weight:600}
+.anim-ctl button.play svg{width:16px;height:16px}
+.anim-ctl input[type=range]{flex:1 1 220px;min-width:180px;accent-color:var(--azul-900);height:44px;margin:0}
+.anim-ctl output{font-weight:700;color:var(--azul-900);font-variant-numeric:tabular-nums;min-width:88px}
+/* simulador fiscal: controles deslizantes */
+.sim-campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 22px;margin:12px 0}
+.campo-sim label{display:block;font-size:13.5px;color:var(--cinza-600);margin-bottom:2px}
+.campo-sim .cs-ctl{display:flex;align-items:center;gap:10px}
+.campo-sim input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--azul-900)}
+.campo-sim input[type=number]{width:76px;min-height:44px;font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--cinza-300);border-radius:6px;font-variant-numeric:tabular-nums}
+.sim-cen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.sim-cen>span{font-size:14px;color:var(--cinza-600);margin-right:4px}
+.so-impressao{display:none}
+html[data-tema=escuro] button.ferr{background:transparent;border-color:transparent;color:#A9BACB}
+html[data-tema=escuro] button.ferr:hover,html[data-tema=escuro] button.ferr[aria-expanded=true]{background:#182E44;border-color:#4A5F74;color:#E6EEF6}
+html[data-tema=escuro] .menu-ferr,html[data-tema=escuro] #secoes-dlg{background:#13263A;border-color:#24384D;color:#DCE6F0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+html[data-tema=escuro] .menu-ferr button{background:transparent;color:#DCE6F0}
+html[data-tema=escuro] .menu-ferr button:hover,html[data-tema=escuro] .menu-ferr button:focus-visible{background:#182E44;color:#fff}
+html[data-tema=escuro] .menu-ferr button svg,html[data-tema=escuro] #secoes-dlg .fechar{color:#A9BACB;background:transparent}
+html[data-tema=escuro] .menu-ferr hr,html[data-tema=escuro] #secoes-dlg .cab{border-color:#24384D}
+html[data-tema=escuro] #aviso-rapido,html[data-tema=escuro] #btn-secoes,html[data-tema=escuro] button.fechar-cheio,html[data-tema=escuro] .anim-ctl button.play{background:#8CB8E8;color:#0B1724;border:0}
+html[data-tema=escuro] #secoes-dlg .lista a{color:#DCE6F0}
+html[data-tema=escuro] #secoes-dlg .lista a.atual{background:#182E44;color:#fff;border-left-color:#8CB8E8}
+html[data-tema=escuro] #secoes-dlg .grupo-tit{color:#A9BACB}
+html[data-tema=escuro] th button.ordena{background:transparent;border:0;color:inherit}
+html[data-tema=escuro] th button.ordena:hover{background:rgba(255,255,255,.06)}
+html[data-tema=escuro] button.ordena .seta{color:#A9BACB}
+html[data-tema=escuro] .desde-visita{background:#102236;border-color:#24384D;border-left-color:#8CB8E8}
+html[data-tema=escuro] .desde-visita .dv-tit,html[data-tema=escuro] .anim-ctl output{color:#E6EEF6}
+html[data-tema=escuro] .campo-sim label{color:#A9BACB}
+html[data-tema=escuro] .anim-ctl input[type=range],html[data-tema=escuro] .campo-sim input[type=range]{accent-color:#8CB8E8}
+.tip small.dv{color:var(--cinza-600);font-size:12px;font-weight:400}
+.tip .nota-tip{font-size:12px;color:var(--cinza-600);margin-top:4px}
+.tip .ev{border-top:1px solid var(--cinza-200);margin-top:5px;padding-top:4px;font-weight:600;color:var(--azul-900)}
+html[data-tema=escuro] .tip small.dv,html[data-tema=escuro] .tip .nota-tip{color:#A9BACB}
+html[data-tema=escuro] .tip .ev{color:#E6EEF6;border-top-color:#24384D}
+/* impressão: só o conteúdo, em fundo branco, com os gráficos na largura da folha */
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff!important;color:#242F3A!important}
+  nav.abas,#subabas,.subabas,aside.indice,#btn-topo,#btn-secoes,#secoes-dlg,button.ferr,.menu-ferr,button.fechar-cheio,#aviso-rapido,.ticker,.busca,#btn-busca,#btn-tema,.banda .seletores,.atalhos,.anim-ctl,.sim-cen,.sim-campos,.sl-pular,.sl-dica,.desde-visita button,.tip,.faixa,.mundo-agora{display:none!important}
+  .so-impressao{display:block;font-size:12px;color:#586D81;margin:0 0 10px;padding:0 24px}
+  .banda{background:#fff!important;color:#00345B!important}.banda h1{color:#00345B!important}.banda .rotulo,.banda .sub{color:#586D81!important}
+  .pagina{max-width:none;padding:0}
+  .corpo.com-indice{display:block!important}
+  .bloco,.bloco.cheio{position:static;box-shadow:none!important;border:1px solid #CCD7E3!important;border-radius:8px;padding:12px 14px;margin:0 0 10px;overflow:visible}
+  .bloco>h2:first-child{padding-right:0!important}
+  h2,h3{break-after:avoid}
+  .grafico,.legenda,.cartao,.kpi,tr,.leitura{break-inside:avoid}
+  .grafico svg{width:100%!important;height:auto!important}
+  .tabela-wrap{max-height:none!important;overflow:visible!important}
+  a{color:inherit;text-decoration:none}
+  .selic-stage{display:none!important}  /* o palco escuro da Selic é feito para a tela: no papel gasta uma página inteira de tinta */
+  body.imprime-uma #conteudo>:not(.imprimir):not(:has(.imprimir)){display:none!important}
+  body.imprime-uma .regioes>:not(.imprimir){display:none!important}
+}
 /* busca */
 nav.abas .nav-in{max-width:1280px;margin:0 auto;display:flex;align-items:stretch;padding-right:16px}
 nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
@@ -490,6 +604,8 @@ html[data-tema=escuro] .cartao{border-top-color:#24384D}
   <p class="rodape" id="rodape"></p>
 </div>
 <button type="button" id="btn-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i data-lucide="arrow-up"></i></button>
+<button type="button" id="btn-secoes" aria-haspopup="dialog" aria-controls="secoes-dlg"><i data-lucide="list"></i><span>Seções</span></button>
+<dialog id="secoes-dlg" aria-labelledby="secoes-tit" data-lenis-prevent><div class="cab"><h2 id="secoes-tit">Nesta página</h2><button type="button" class="fechar" aria-label="Fechar a lista de seções"><i data-lucide="x"></i></button></div><nav class="lista" aria-label="Seções desta página"></nav></dialog>
 
 <script>
 const D = /*__DADOS__*/null;
@@ -572,8 +688,13 @@ const SECOES_PAGINA = [
 ];
 let PARTE = null;  // página da aba Macro sendo desenhada (null = todas)
 const daParte = (titulo) => { if (!PARTE) return true; const g = SECOES_PAGINA.find(([, ts]) => ts.some((t) => titulo.startsWith(t))); return g ? g[0] === PARTE : false; };
+// estado das ferramentas de página (tela cheia, índice do celular, impressão)
+let CHEIO = null, INDICE = {secs: [], textos: []}, IMPRIMINDO = false;
 function secao(titulo, sub) {
   const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null);
+  s.dataset.cheia = "1";  // pode abrir em tela cheia: a seção já nasce cobrindo a tela e os gráficos medem a largura nova
+  if (CHEIO && String(titulo).trim() === CHEIO) { s.classList.add("cheio"); s.setAttribute("data-lenis-prevent", ""); }
+  if (IMPRIMINDO && tituloImpresso && String(titulo).trim() === tituloImpresso) s.classList.add("imprimir");  // a seção escolhida continua marcada se a página redesenhar na impressão
   if (daParte(titulo)) conteudo.appendChild(s);  // seção de outra página: desenhada fora da tela e descartada
   return s;
 }
@@ -651,13 +772,20 @@ function linhas(g, cfg) {
   const todos = series.flatMap((s) => s.pts);
   const xs = todos.map((p) => p.x);
   const x = (cfg.tipoX === "linear" ? d3.scaleLinear() : cfg.tipoX === "time" ? d3.scaleTime() : d3.scaleUtc())
-    .domain(d3.extent(xs)).range([m.l, W - m.r]);
+    .domain(cfg.xDom || d3.extent(xs)).range([m.l, W - m.r]);
   let ys = todos.map((p) => p.y);
   if (cfg.banda) cfg.banda.forEach((b) => ys.push(b.lo, b.hi));
   // zero no eixo só quando ajuda a leitura: a série cruza o zero ou fica perto dele.
   // Séries longe do zero (DI de 13% a 15%, dívida de 70% a 80% do PIB) usam a faixa dos dados, para a linha não ficar achatada.
   if (cfg.zero) { const [lo, hi] = d3.extent(ys.filter((v) => v != null)); if (lo != null && (lo <= 0 || hi <= 0 || lo < 0.5 * (hi - lo) || cfg.zero === "sempre")) ys.push(0); }
-  const y = d3.scaleLinear(d3.extent(ys.filter((v) => v != null)), [H - m.b, m.t]).nice();
+  // marcos de eventos e variação no período: só em séries históricas (eixo de datas que termina até hoje)
+  const dom = x.domain().map(Number);
+  const historico = cfg.tipoX !== "linear" && xs.some((v) => v instanceof Date) && dom[1] <= Date.now() + 40 * 864e5;
+  const marcosAqui = historico && cfg.marcos !== false && dom[1] - dom[0] > 60 * 864e5 ? MARCOS.filter(([dt]) => +dt >= dom[0] && +dt <= dom[1]) : [];
+  const verMarcos = MARCOS_ON && marcosAqui.length > 0;
+  if (verMarcos) m.t = 26;
+  g._dados = {series, rotX: cfg.rotX || (cfg.tipoX === "linear" ? "Eixo" : "Data"), marcos: marcosAqui.length > 0};
+  const y = d3.scaleLinear(cfg.yDom || d3.extent(ys.filter((v) => v != null)), [H - m.b, m.t]).nice();
   const nx = cfg.nx ? cfg.nx(W) : (W < 600 ? 5 : 10);
   const eixoX = d3.axisBottom(x).tickFormat(cfg.fx).tickSizeOuter(0);
   // marcas do eixo X só dentro do período desenhado (antes podiam sair à esquerda do gráfico)
@@ -668,6 +796,15 @@ function linhas(g, cfg) {
   if (cfg.banda && cfg.banda.length) {
     const b = cfg.banda.slice().sort((a, c) => a.x - c.x);
     svg.append("path").attr("fill", "#DDEDFF").attr("d", d3.area((p) => x(p.x), (p) => y(p.lo), (p) => y(p.hi)).defined((p) => p.lo != null && p.hi != null)(b));
+  }
+  if (verMarcos) {
+    const gm = svg.append("g").attr("aria-hidden", "true"); let fim = -Infinity;
+    marcosAqui.forEach(([dt, nome]) => {
+      const px = x(dt);
+      gm.append("line").attr("x1", px).attr("x2", px).attr("y1", m.t - 6).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("stroke-dasharray", "2 4");
+      const w = nome.length * 6.4, dir = px + 4 + w > W - m.r, x0 = dir ? px - 4 - w : px + 4;
+      if (x0 >= fim + 10 && x0 >= 0) { gm.append("text").attr("x", dir ? px - 4 : px + 4).attr("y", 14).attr("text-anchor", dir ? "end" : "start").attr("font-size", 12).attr("fill", "#586D81").text(nome); fim = x0 + w; }
+    });
   }
   const linha = d3.line((p) => x(p.x), (p) => y(p.y)).defined((p) => p.y != null);
   series.forEach((s) => {
@@ -686,8 +823,13 @@ function linhas(g, cfg) {
   const guia = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("visibility", "hidden");
   const marcas = svg.append("g");
   const tip = el("div", {class: "tip"}); tip.hidden = true; g.appendChild(tip);
-  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent")
-    .on("pointermove", (ev) => {
+  const passoX = d3.median(d3.pairs(xsU, (a2, b2) => b2 - a2)) || 0;
+  const variacao = historico && cfg.variacao !== false, fD = cfg.fDelta || cfg.fy;
+  const iniDe = new Map(series.map((s) => [s, s.pts.filter((p) => p.y != null).sort((a, b) => a.x - b.x)[0]]));
+  const esconder = () => { tip.hidden = true; guia.attr("visibility", "hidden"); marcas.selectAll("circle").remove(); };
+  g._esconder = esconder;
+  // no celular, arrastar o dedo de lado lê o gráfico; arrastar para cima ou para baixo continua rolando a página
+  const mover = (ev) => {
       const [px, py] = d3.pointer(ev, g);
       const alvo = +x.invert(px);
       const xv = d3.least(xsU, (v) => Math.abs(v - alvo)); if (xv === undefined) return;
@@ -703,16 +845,28 @@ function linhas(g, cfg) {
       }).filter((o) => o.p && o.p.y != null);
       marcas.selectAll("circle").data(aqui).join("circle").attr("r", 3.5).attr("cx", (o) => x(o.p.x)).attr("cy", (o) => y(o.p.y)).attr("fill", (o) => o.s.cor);
       tip.replaceChildren(el("div", {class: "th", text: cfg.tituloTip(xv, aqui)}));
+      let comVar = null;
       aqui.forEach((o) => {
         const a = el("span", {text: o.s.nome}); a.style.color = o.s.cor;
-        tip.appendChild(el("div", {class: "tr"}, a, el("span", {text: (cfg.fTip || cfg.fy)(o.p.y, o.p)})));
+        const v = el("span", {text: (cfg.fTip || cfg.fy)(o.p.y, o.p)}), p0 = variacao ? iniDe.get(o.s) : null;
+        // entre parênteses: quanto a série andou desde o começo do período do gráfico
+        if (p0 && +p0.x !== +o.p.x) { const dv = o.p.y - p0.y; v.appendChild(el("small", {class: "dv", text: ` (${dv >= 0 ? "+" : "−"}${fD(Math.abs(dv))})`})); comVar = comVar == null ? +p0.x : Math.min(comVar, +p0.x); }
+        tip.appendChild(el("div", {class: "tr"}, a, v));
       });
       (cfg.extraTip ? cfg.extraTip(xv) : []).forEach(([a, b]) => tip.appendChild(el("div", {class: "tr"}, el("span", {text: a}), el("span", {text: b}))));
+      if (comVar != null) tip.appendChild(el("div", {class: "nota-tip", text: `Entre parênteses: variação desde ${fData(new Date(comVar))}`}));
+      if (verMarcos) { const tol = Math.max(3 * 864e5, passoX * 0.6), evt = marcosAqui.find(([dt]) => Math.abs(+dt - xv) <= tol);
+        if (evt) tip.appendChild(el("div", {class: "tr ev"}, el("span", {text: evt[1]}), el("span", {text: fData(evt[0])}))); }
       tip.hidden = false;
-      const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; if (left < 0) left = 0;
-      tip.style.left = left + "px"; tip.style.top = Math.max(0, py - 10) + "px";
-    })
-    .on("pointerleave", () => { tip.hidden = true; guia.attr("visibility", "hidden"); marcas.selectAll("circle").remove(); });
+      const w = tip.offsetWidth, ht = tip.offsetHeight; let left = px + 14, top = Math.max(0, py - 10);
+      if (left + w > W) left = px - w - 14; if (left < 0) left = 0;
+      if (ev.pointerType === "touch") { left = Math.max(0, Math.min(W - w, px - w / 2)); top = py - ht - 36 >= 0 ? py - ht - 36 : py + 36; }
+      tip.style.left = left + "px"; tip.style.top = top + "px";
+  };
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent").style("touch-action", "pan-y")
+    .on("pointermove", mover)
+    .on("pointerdown", (ev) => { if (ev.pointerType !== "mouse") mover(ev); })
+    .on("pointerleave", (ev) => { if (ev.pointerType !== "touch") esconder(); });
 }
 
 // Botão liga/desliga do "Período ótimo": quando ligado, o início do período acompanha a data
@@ -1030,6 +1184,11 @@ function visaoDI1(d) {
   linhas(areaGrafico(s3), {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva DI1 de fechamento em várias datas", series: ser3,
     tituloTip: (xv, aqui) => aqui.length ? rotFut(aqui[0].p.c, aqui[0].p.v) : ""});
 
+  // curva ao longo do tempo
+  const sAn = secao("Curva DI1 ao longo do tempo", "Aperte Reproduzir para ver a curva de fechamento mudar pregão a pregão, ou arraste a barra até uma data. Contratos com 500 negócios ou mais em cada pregão.");
+  curvaAnimada(sAn, b.datas.filter((z) => z <= d).slice(-250), (z) => futDia(b, z).filter((o) => o.negocios >= 500).map((o) => ({x: pData(o.vencimento), y: o.ultimo})),
+    {est: ((ESTADO.anim ||= {}).di1 ||= {}), linhas: {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva DI1 ao longo do tempo", tituloTip: (xv) => "Vencimento " + d3.utcFormat("%m/%Y")(new Date(xv))}});
+
   // mapa de calor
   const sCal = secao("Variação diária por vértice (bps)", "Último negócio do pregão menos o do pregão anterior, para os contratos de janeiro com 100 negócios ou mais.");
   const diasCal = b.datas.filter((z) => z <= d).slice(-16);
@@ -1093,6 +1252,11 @@ function visaoNTNB(d) {
     banda: tit.map((x) => ({x: pData(x.vencimento), lo: x.int_inf_d0, hi: x.int_sup_d0})), series: tit.length ? ser1 : [],
     tituloTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? rotNTNB(x.vencimento) : fData(new Date(xv)); },
     extraTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? [...(x.int_inf_d0 != null ? [["Intervalo", `${f2(x.int_inf_d0)} – ${f2(x.int_sup_d0)}`]] : []), ["PU", "R$ " + f6(x.pu)], ...(x.duration_anos != null ? [["Duration", L.format(",.2f")(x.duration_anos) + " anos"]] : [])] : []; }});
+
+  // curva ao longo do tempo
+  const sAn = secao("Curva de NTN-B ao longo do tempo", "Aperte Reproduzir para ver a taxa indicativa da ANBIMA mudar dia a dia, ou arraste a barra até uma data.");
+  curvaAnimada(sAn, n.datas.filter((z) => z <= d).slice(-250), (z) => doDia(n, z).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa})),
+    {est: ((ESTADO.anim ||= {}).ntnb ||= {}), linhas: {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f4(v) + "%", aria: "Curva de NTN-B ao longo do tempo", tituloTip: (xv) => "Vencimento " + d3.utcFormat("%m/%Y")(new Date(xv))}});
 
   // DAP intradiário
   const s2 = secao("Movimento do DAP (cupom de IPCA)", "O DAP é o equivalente negociado em bolsa da NTN-B e vence no dia 15 do mês, como ela. Escolha os contratos e o período; contratos com 20 negócios ou mais na data.");
@@ -1186,6 +1350,15 @@ function visaoETTJ(d) {
   linhas(areaGrafico(s1), {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: `ETTJ ANBIMA de ${dRef ? fd(dRef) : ""}`,
     vazio: "A ETTJ de fechamento desta data ainda não foi publicada (a ANBIMA divulga à noite).", series: ser1,
     tituloTip: (xv) => `${fAnos(xv)} anos (${fInt(Math.round(xv * 252))} d.u.)`});
+
+  // curva ao longo do tempo
+  const sAn = secao("Curva ANBIMA ao longo do tempo", "Aperte Reproduzir para ver a curva de fechamento mudar dia a dia, ou arraste a barra até uma data.");
+  const estAn = ((ESTADO.anim ||= {}).ettj ||= {k: "real"}), boxAn = el("div");
+  const montaAn = () => { boxAn.replaceChildren();
+    curvaAnimada(boxAn, e.datas.filter((z) => z <= d).slice(-250), (z) => doDia(e, z).filter((x) => x[estAn.k] != null).map((x) => ({x: anos(x.dias_uteis), y: x[estAn.k]})),
+      {est: estAn, linhas: {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: "ETTJ ANBIMA ao longo do tempo", tituloTip: (xv) => `${fAnos(xv)} anos`}}); icones(); };
+  selectEm(sAn, "Curva", [["real", "Real (IPCA)"], ["nominal", "Nominal (pré)"], ["implicita", "Inflação implícita"]], estAn.k, (k) => { estAn.k = k; montaAn(); });
+  sAn.appendChild(boxAn); montaAn();
 
   // 12h
   const s2 = secao("Curva das 12h", "ETTJ intradiária publicada pela ANBIMA às 12h, comparada com o fechamento do dia anterior e, quando já publicado, com o fechamento do dia.");
@@ -3137,34 +3310,59 @@ function visaoFiscal(d) {
   // ---------------- simulador da dívida
   {
     const s = secao("Simulador da dívida bruta", "Projeção simples da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + juro real) ÷ (1 + crescimento real) − primário. Valores iniciais: dívida bruta mais recente, juro real implícito da dívida bruta em 12 meses, crescimento e primário projetados pelo Focus (anos seguintes repetem o último). Ignora câmbio, ajustes patrimoniais e operações do Banco Central.");
-    explica(s, "mude os campos para ver a trajetória. O número em destaque é o primário que mantém a dívida estável com o juro e o crescimento escolhidos.",
+    explica(s, "arraste os controles ou escolha um cenário pronto para ver a trajetória. O número em destaque é o primário que mantém a dívida estável com o juro e o crescimento escolhidos.",
       "mostra quanto esforço fiscal falta, em % do PIB, para a dívida parar de subir: a principal pergunta por trás do prêmio dos juros longos.");
     const E = EF.sim;
     const fP = (a) => { const r = focusUlt("Resultado primário", a); return r ? r.v : null; };
     const fG = (a) => { const r = focusUlt("PIB Total", a); return r ? r.v : null; };
-    if (E.ref !== d) { E.ref = d;
-      E.d0 = db ? +db.v.toFixed(1) : 80; const ir = ultM("i_real_bruta"); E.r = ir ? +ir.v.toFixed(1) : 6;
-      E.g = +(d3.mean([fG(ano + 1), fG(ano + 2), fG(ano + 3)].filter((v) => v != null)) || 2).toFixed(1);
-      E.p = [1, 2, 3].map((k) => fP(ano + k) != null ? +fP(ano + k).toFixed(2) : 0); E.pLongo = E.p[2]; }
-    const campo = (rot, k, idx, passo = 0.1) => { const i = el("input", {type: "number", step: String(passo), value: String(idx == null ? E[k] : E[k][idx]), style: "width:80px"});
-      i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); if (!isNaN(v)) { if (idx == null) E[k] = v; else E[k][idx] = v; desenhar(); } };
-      return el("label", {class: "controle"}, rot, i); };
-    s.appendChild(el("div", {class: "atalhos"}, campo("Dívida inicial (% PIB)", "d0"), campo("Juro real (% a.a.)", "r"), campo("PIB real (% a.a.)", "g"),
-      campo(`Primário ${ano + 1}`, "p", 0), campo(`${ano + 2}`, "p", 1), campo(`${ano + 3}`, "p", 2), campo("Primário depois", "pLongo")));
-    const bt = el("button", {text: "Usar o juro real da NTN-B de 10 anos"}); bt.onclick = () => { if (r10) { E.r = +r10.v.toFixed(2); render(); } };
-    const bt2 = el("button", {text: "Voltar aos valores iniciais"}); bt2.onclick = () => { E.ref = null; render(); };
-    s.appendChild(el("div", {class: "atalhos"}, bt, bt2));
-    const destaque = el("div", {class: "leitura"}), g = el("div", {class: "grafico"}), tw = el("div");
-    s.append(destaque, g, tw);
+    const iniciais = () => { const o = {d0: db ? +db.v.toFixed(1) : 80}; const ir = ultM("i_real_bruta"); o.r = ir ? +ir.v.toFixed(1) : 6;
+      o.g = +(d3.mean([fG(ano + 1), fG(ano + 2), fG(ano + 3)].filter((v) => v != null)) || 2).toFixed(1);
+      o.p = [1, 2, 3].map((k) => fP(ano + k) != null ? +fP(ano + k).toFixed(2) : 0); o.pLongo = o.p[2]; return o; };
+    const I0 = iniciais();
+    const aplicar = (o) => { E.d0 = o.d0; E.r = o.r; E.g = o.g; E.p = o.p.slice(); E.pLongo = o.pLongo; };
+    if (E.ref !== d) { E.ref = d; aplicar(I0); E.cen = "focus"; }
+    const pEstDe = (o) => o.d0 * (o.r - o.g) / (100 + o.g);
+    const controles = [];
+    const CENARIOS = [
+      ["focus", "Valores iniciais (Focus)", () => I0],
+      ...(r10 ? [["ntnb", "Juro da NTN-B 10 anos", () => ({...I0, r: +r10.v.toFixed(2)})]] : []),
+      ["juro2", "Juro real 2 p.p. maior", () => ({...I0, r: +(I0.r + 2).toFixed(2)})],
+      ...(IFI.primario_estabiliza != null ? [["ifi", `Primário da IFI (${f1(IFI.primario_estabiliza)}%)`, () => ({...I0, p: [0, 1, 2].map(() => IFI.primario_estabiliza), pLongo: IFI.primario_estabiliza})]] : []),
+      ["gradual", "Ajuste de 0,5 p.p. por ano", () => ({...I0, p: [0, 1, 2].map((k) => +(I0.p[0] + 0.5 * k).toFixed(2)), pLongo: +(I0.p[0] + 1.5).toFixed(2)})],
+      ["estavel", "Primário que estabiliza", () => { const pe = +pEstDe(I0).toFixed(2); return {...I0, p: [pe, pe, pe], pLongo: pe}; }],
+    ];
+    const botoesCen = CENARIOS.map(([id, t, f]) => { const bt = el("button", {type: "button", class: "opcao", text: t});
+      bt.onclick = () => { aplicar(f()); E.cen = id; controles.forEach((ler) => ler()); pintarCen(); desenhar(); }; return [id, bt]; });
+    const pintarCen = () => botoesCen.forEach(([id, bt]) => bt.setAttribute("aria-pressed", E.cen === id ? "true" : "false"));
+    const LIM = {d0: [30, 150, 0.1], r: [-2, 12, 0.1], g: [-3, 6, 0.1], p: [-4, 6, 0.1], pLongo: [-4, 6, 0.1]};
+    const campo = (rot, k, idx) => {
+      const [mi, ma, pa] = LIM[k], val = () => idx == null ? E[k] : E[k][idx], id = `sim-${k}${idx == null ? "" : idx}`;
+      const r = el("input", {type: "range", id, min: String(mi), max: String(ma), step: String(pa)});
+      const nu = el("input", {type: "number", min: String(mi), max: String(ma), step: String(pa), inputmode: "decimal", "aria-label": rot + ", valor exato"});
+      const por = (v) => { if (idx == null) E[k] = v; else E[k][idx] = v; E.cen = null; pintarCen(); desenhar(); };
+      r.oninput = () => { const v = +r.value; nu.value = String(v); por(v); };
+      nu.oninput = () => { const v = parseFloat(String(nu.value).replace(",", ".")); if (!isNaN(v)) { r.value = String(v); por(v); } };
+      const ler = () => { r.value = String(val()); nu.value = String(val()); }; ler(); controles.push(ler);
+      return el("div", {class: "campo-sim"}, el("label", {for: id, text: rot}), el("div", {class: "cs-ctl"}, r, nu));
+    };
+    s.appendChild(el("div", {class: "sim-cen"}, el("span", {text: "Cenários prontos:"}), ...botoesCen.map(([, bt]) => bt)));
+    s.appendChild(el("div", {class: "sim-campos"}, campo("Dívida inicial (% do PIB)", "d0"), campo("Juro real (% a.a.)", "r"), campo("PIB real (% a.a.)", "g"),
+      campo(`Primário ${ano + 1} (% do PIB)`, "p", 0), campo(`Primário ${ano + 2} (% do PIB)`, "p", 1), campo(`Primário ${ano + 3} (% do PIB)`, "p", 2), campo("Primário depois (% do PIB)", "pLongo")));
+    pintarCen();
+    const destaque = el("div", {class: "leitura"}), leg = el("div"), g = el("div", {class: "grafico"}), tw = el("div");
+    s.append(destaque, leg, g, tw);
     function desenhar() {
-      const pts = [{a: ano, v: E.d0}];
-      for (let k = 1; k <= 10; k++) { const p = k <= 3 ? E.p[k - 1] : E.pLongo; const ant = pts[k - 1].v; pts.push({a: ano + k, v: ant * (1 + E.r / 100) / (1 + E.g / 100) - p}); }
-      const pEst = E.d0 * (E.r - E.g) / (100 + E.g);
-      destaque.replaceChildren(el("b", {text: "Resultado: "}), `com juro real de ${f1(E.r)}% e PIB crescendo ${f1(E.g)}%, a dívida vai de ${f1(E.d0)}% para ${f1(pts[10].v)}% do PIB em ${ano + 10}. ` +
-        `Para estabilizar, seria preciso superávit primário de ${f2(pEst)}% do PIB por ano.`);
-      linhas(g, {fx: d3.utcFormat("%Y"), nx: () => 10, fy: (v) => f1(v), fTip: (v) => f1(v) + "% PIB", H: 260, aria: "Simulação da dívida",
-        series: [{nome: "Dívida bruta simulada", cor: COR[0], largura: 2, pts: pts.map((o) => ({x: new Date(Date.UTC(o.a, 0, 1)), y: o.v}))},
-          {nome: "Estável", cor: CINZA, tracejada: true, pts: pts.map((o) => ({x: new Date(Date.UTC(o.a, 0, 1)), y: E.d0}))}],
+      const traj = (o) => { const pts = [{a: ano, v: o.d0}]; for (let k = 1; k <= 10; k++) { const p = k <= 3 ? o.p[k - 1] : o.pLongo; pts.push({a: ano + k, v: pts[k - 1].v * (1 + o.r / 100) / (1 + o.g / 100) - p}); } return pts; };
+      const pts = traj(E), base = traj(I0), pEst = pEstDe(E);
+      const mudou = JSON.stringify([E.d0, E.r, E.g, E.p, E.pLongo]) !== JSON.stringify([I0.d0, I0.r, I0.g, I0.p, I0.pLongo]);
+      destaque.replaceChildren(el("b", {text: "Resultado: "}), `com juro real de ${f1(E.r)}% e PIB crescendo ${f1(E.g)}%, a dívida vai de ${f1(E.d0)}% para ${f1(pts[10].v)}% do PIB em ${ano + 10}` +
+        (mudou ? ` (com os valores iniciais, iria para ${f1(base[10].v)}%)` : "") + `. Para estabilizar, seria preciso superávit primário de ${f2(pEst)}% do PIB por ano.`);
+      const dt = (a) => new Date(Date.UTC(a, 0, 1));
+      const ser = [{nome: "Dívida bruta simulada", cor: COR[0], largura: 2.5, pts: pts.map((o) => ({x: dt(o.a), y: o.v}))},
+        ...(mudou ? [{nome: "Com os valores iniciais (Focus)", cor: COR[1], pontilhada: true, pts: base.map((o) => ({x: dt(o.a), y: o.v}))}] : []),
+        {nome: "Dívida estável", cor: CINZA, tracejada: true, pts: pts.map((o) => ({x: dt(o.a), y: E.d0}))}];
+      leg.replaceChildren(); legenda(leg, ser.map((x) => [x.nome, x]));
+      linhas(g, {fx: d3.utcFormat("%Y"), nx: () => 10, fy: (v) => f1(v), fTip: (v) => f1(v) + "% PIB", H: 280, aria: "Simulação da dívida", series: ser,
         tituloTip: (xv) => String(new Date(xv).getUTCFullYear())});
       tw.replaceChildren(); tabela(tw, ["Ano", ...pts.map((o) => String(o.a))], [["Dívida (% PIB)", ...pts.map((o) => f1(o.v))]]);
     }
@@ -3276,14 +3474,17 @@ const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: tr
 
 // voltar ao topo: aparece depois de uma tela de rolagem, some enquanto o gráfico da Selic ocupa a tela
 (function botaoTopo() {
-  const b = document.getElementById("btn-topo"); if (!b) return;
-  let vis = null;
+  const b = document.getElementById("btn-topo"), bs = document.getElementById("btn-secoes"); if (!b) return;
+  let vis = null, visS = null;
   QUADRO.add(() => {
     const st = document.querySelector(".selic-stage:not(.parado)"), vh = innerHeight;
     let palco = false;
     if (st) { const r = st.getBoundingClientRect(); palco = r.top <= topoFixo() + 1 && r.bottom > vh; }
     const v = scrollY > vh * 0.9 && !palco;
     if (v !== vis) { vis = v; b.classList.toggle("visivel", v); }
+    // Seções: só no celular e no tablet, quando a página tem índice
+    const vs = !!bs && INDICE.secs.length >= 5 && innerWidth <= 1100 && scrollY > vh * 0.6 && !palco && !CHEIO;
+    if (vs !== visS) { visS = vs; bs.classList.toggle("visivel", vs); }
   });
   b.onclick = () => {
     if (LENIS) LENIS.scrollTo(0, {force: true, duration: 1.2}); else scrollTo({top: 0, behavior: REDUZIDO ? "auto" : "smooth"});
@@ -3348,6 +3549,7 @@ function numerosDia(N) {
       return el("div", {class: "kpi"}, el("div", {class: "r", title: x.rot, text: nome}), el("div", {class: "v", text: x.val}),
         el("div", {class: "d", title: x.data ? "Dado de " + fdt(x.data) : "", text: x.var || (x.data ? "em " + fdt(x.data) : " ")})); })));
   });
+  try { desdeVisita(box, NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot); return x ? [nome, x.val] : null; }).filter(Boolean)); } catch (e) { /* segue */ }
   conteudo.appendChild(box);
   const tkIb = el("b", {text: "–"}), tkUs = el("b", {text: "–"});
   const tk = el("div", {class: "ticker", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, el("span", {class: "it"}, "Ibovespa", tkIb), el("span", {class: "it"}, "Dólar", tkUs), NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot);
@@ -3456,12 +3658,12 @@ function palcoSelic(S) {
     document.querySelector(".pagina")?.setAttribute("tabindex", "-1"); document.querySelector(".pagina")?.focus({preventScroll: true}); };
   const render = () => {
     const r = st.getBoundingClientRect(), vh = innerHeight;
-    if (r.top > vh) return;
+    if (r.top > vh && !IMPRIMINDO) return;
     // com o topo da página ainda aberto, o palco passa da tela: sobe o conteúdo e a dica nessa mesma medida
     const f = Math.max(0, Math.round(r.top + pin.offsetHeight - vh));
     if (f !== fora) { fora = f; pin.style.setProperty("--sl-fora", f + "px"); }
     // o desenho segue a rolagem: desce e desenha, sobe e desfaz (com "reduzir movimento", fica completo)
-    const p = REDUZIDO || forcado || r.bottom < 0 ? 1 : limitar(-r.top / Math.max(1, r.height - vh));
+    const p = REDUZIDO || forcado || IMPRIMINDO || r.bottom < 0 ? 1 : limitar(-r.top / Math.max(1, r.height - vh));
     if (Math.abs(p - ultimo) < 0.00005) return; ultimo = p;
     const u = faixaDe(p, ...JANELA) * 4, ativo = limitar(Math.floor(u), 0, 3);
     legs.forEach((path, i) => { const k = saida3(limitar(u - i)); path.style.strokeDashoffset = String(1 - k);
@@ -4363,7 +4565,7 @@ function render() {
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
   if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); ordenarSecoes(); glossario(); montarIndice(); }
-  icones();
+  enfeitar(); icones();
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
@@ -4377,7 +4579,7 @@ function marcarMais(b) {
 }
 // Tabelas largas: marca as que rolam para o lado sempre que a página redesenha ou a tela muda de tamanho
 let marcaPend = 0;
-function marcarTabelas() { if (marcaPend) return; marcaPend = requestAnimationFrame(() => { marcaPend = 0; document.querySelectorAll(".tabela-wrap:not([style*=max-height])").forEach(marcarMais); }); }
+function marcarTabelas() { if (marcaPend) return; marcaPend = requestAnimationFrame(() => { marcaPend = 0; document.querySelectorAll(".tabela-wrap:not([style*=max-height])").forEach(marcarMais); tabelasOrdenaveis(); }); }
 new MutationObserver(marcarTabelas).observe(document.documentElement, {childList: true, subtree: true});
 addEventListener("resize", marcarTabelas, {passive: true});
 function centrar(b, item) { if (b && item && b.scrollWidth > b.clientWidth) b.scrollLeft = item.offsetLeft - b.offsetLeft - (b.clientWidth - item.offsetWidth) / 2; }
@@ -4417,7 +4619,7 @@ function montarIndice() {
   const secs = [...conteudo.querySelectorAll(":scope section.bloco, :scope .regioes > section.bloco")].filter((x) => x.querySelector("h2"));
   if (observador) observador.disconnect();
   ajustarTopo();
-  if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); return; }
+  if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); INDICE = {secs: [], textos: []}; return; }
   corpo.classList.add("com-indice");
   const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
     return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
@@ -4425,6 +4627,7 @@ function montarIndice() {
     // o Lenis também ouve cliques em links "#": paramos aqui para valer só esta rolagem, que desconta as abas presas
     if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(secs[i].getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); } else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
   ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), ...links);
+  INDICE = {secs, textos: links.map((a) => a.textContent)};
   observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: `-${topoFixo() + 6}px 0px -70% 0px`});
   secs.forEach((x) => observador.observe(x));
 }
@@ -4577,12 +4780,340 @@ window.addEventListener("hashchange", () => { const b = ALIAS[location.hash.repl
     COR.splice(0, COR.length, ...(e ? COR_ESCURO : COR_CLARO)); pinta(); render(); };
   pinta();
 })();
+// ============================================================ marcos de eventos nos gráficos de série histórica
+// Datas que mudaram o rumo dos mercados; aparecem como linhas finas nos gráficos com eixo de datas (dá para esconder no menu da seção).
+const MARCOS = [["2008-09-15", "Quebra do Lehman"], ["2013-05-22", "Taper tantrum"], ["2015-09-09", "Perda do grau de investimento"], ["2016-08-31", "Impeachment"],
+  ["2016-10-19", "Copom começa a cortar"], ["2017-05-18", "Joesley Day"], ["2018-10-28", "Eleição"], ["2020-03-11", "Pandemia"], ["2021-03-17", "Copom começa a subir"],
+  ["2022-02-24", "Guerra na Ucrânia"], ["2022-03-16", "Fed começa a subir"], ["2022-10-30", "Eleição"], ["2023-08-02", "Copom começa a cortar"],
+  ["2024-09-18", "Fed corta e Copom sobe"], ["2025-04-02", "Tarifas dos EUA"], ["2026-10-04", "Eleição (1º turno)"]].map(([d, n]) => [pData(d), n]);
+let MARCOS_ON = true;
+try { MARCOS_ON = localStorage.getItem("marcos") !== "nao"; } catch (e) { /* sem armazenamento */ }
+// esconde as dicas abertas por toque quando a pessoa toca fora do gráfico
+document.addEventListener("pointerdown", (e) => document.querySelectorAll(".grafico").forEach((g) => { if (g._esconder && !g.contains(e.target)) g._esconder(); }), {passive: true});
+
+// ============================================================ números escritos em português (ordenar tabelas, comparar valores)
+const MES_ORD = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+function numeroDe(txt) {
+  const t = String(txt == null ? "" : txt).replace(/ /g, " ").trim();
+  if (!t || /^[–—-]$/.test(t)) return null;
+  let m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})/); if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+  m = t.match(/^(\d{2})\/(\d{2})\/(\d{2})$/); if (m) return Date.UTC(2000 + +m[3], +m[2] - 1, +m[1]);
+  m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  m = t.toLowerCase().match(/^(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\/(\d{4}|\d{2})$/); if (m) return Date.UTC(m[2].length === 2 ? 2000 + +m[2] : +m[2], MES_ORD.indexOf(m[1]), 1);
+  m = t.match(/^(\d{2})\/(\d{2})$/); if (m) return +m[2] * 100 + +m[1];
+  m = t.replace(/^(R\$|US\$|€)\s*/, "").match(/^([+\-−]?)\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/);
+  if (!m) return null;
+  return (m[1] === "-" || m[1] === "−" ? -1 : 1) * parseFloat(m[2].replace(/\./g, "") + "." + (m[3] || "0"));
+}
+
+// ============================================================ tabelas ordenáveis: tocar no título da coluna ordena (maior primeiro nos números)
+const vazioCel = (v) => v == null || v === "" || /^[–—-]$/.test(v);
+function tabelasOrdenaveis() {
+  document.querySelectorAll("#conteudo .tabela-wrap > table:not(.calor):not(.cal):not([data-ordem])").forEach((t) => {
+    t.dataset.ordem = "0";
+    const cab = t.tHead && t.tHead.rows.length === 1 ? t.tHead.rows[0] : null, corpo = t.tBodies[0];
+    if (!cab || !corpo || t.tBodies.length !== 1 || corpo.rows.length < 3) return;
+    if ([...cab.cells].some((c) => c.colSpan > 1 || c.rowSpan > 1 || c.hasAttribute("aria-sort") || c.querySelector("button, a, input, select"))) return;
+    if ([...corpo.rows].some((r) => r.classList.contains("dia") || r.cells.length !== cab.cells.length || [...r.cells].some((c) => c.colSpan > 1 || c.rowSpan > 1))) return;
+    t.dataset.ordem = "1";
+    [...corpo.rows].forEach((r, i) => { r._i = i; });
+    [...cab.cells].forEach((th, k) => {
+      const al = getComputedStyle(th).textAlign;
+      const b = el("button", {type: "button", class: "ordena", title: "Ordenar por esta coluna"}, el("span", {text: th.textContent}), el("span", {class: "seta", "aria-hidden": "true"}));
+      b.style.justifyContent = al === "left" || al === "start" ? "flex-start" : al === "center" ? "center" : "flex-end";
+      th.replaceChildren(b); th.classList.add("ordenavel");
+      b.onclick = () => ordenarTabela(t, k, th);
+    });
+  });
+}
+function ordenarTabela(t, k, th) {
+  const corpo = t.tBodies[0], rows = [...corpo.rows];
+  const vals = rows.map((r) => (r.cells[k] ? r.cells[k].textContent : "").trim()), nums = vals.map(numeroDe);
+  const cheios = vals.filter((v) => !vazioCel(v)).length, numerico = cheios > 0 && nums.filter((v) => v != null).length >= cheios * 0.6;
+  const primeiro = numerico ? "descending" : "ascending", segundo = numerico ? "ascending" : "descending";
+  const atual = th.getAttribute("aria-sort"), prox = !atual ? primeiro : atual === primeiro ? segundo : null;
+  [...t.tHead.rows[0].cells].forEach((c) => c.removeAttribute("aria-sort"));
+  let ordem;
+  if (!prox) ordem = rows.slice().sort((a, b) => a._i - b._i);
+  else {
+    th.setAttribute("aria-sort", prox);
+    const s = prox === "ascending" ? 1 : -1;
+    const itens = rows.map((r, i) => ({r, v: numerico ? nums[i] : vals[i], vazio: numerico ? nums[i] == null : vazioCel(vals[i])}));
+    itens.sort((a, b) => {
+      if (a.vazio !== b.vazio) return a.vazio ? 1 : -1;  // vazios sempre no fim
+      if (a.vazio) return a.r._i - b.r._i;
+      const c = numerico ? a.v - b.v : String(a.v).localeCompare(String(b.v), "pt-BR", {numeric: true, sensitivity: "base"});
+      return c * s || a.r._i - b.r._i;
+    });
+    ordem = itens.map((x) => x.r);
+  }
+  corpo.append(...ordem);
+}
+
+// ============================================================ ferramentas de cada seção
+
+function tituloSecao(sec) {
+  const h = sec && sec.querySelector(":scope > h2"); if (!h) return "";
+  return (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).trim();
+}
+function aviso(txt) {
+  let t = document.getElementById("aviso-rapido");
+  if (!t) { t = el("div", {id: "aviso-rapido", role: "status", "aria-live": "polite"}); document.body.appendChild(t); }
+  t.textContent = txt; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2400);
+}
+function baixar(nome, blob) {
+  // o href vai direto (el() troca endereços que não são http por "#", por segurança dos links de fora)
+  const a = el("a", {download: nome}); a.href = URL.createObjectURL(blob); a.style.display = "none"; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+const nomeArq = (t) => (t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "grafico");
+const numCSV = (v) => v == null || isNaN(v) ? "" : String(+(+v).toFixed(6)).replace(".", ",");
+function csvDoGrafico(dd) {
+  const xs = new Map(); dd.series.forEach((s) => s.pts.forEach((p) => { if (p.x != null) xs.set(+p.x, p.x); }));
+  const ord = [...xs.keys()].sort((a, b) => a - b), data = ord.length && xs.get(ord[0]) instanceof Date;
+  const col = dd.series.map((s) => new Map(s.pts.filter((p) => p.y != null).map((p) => [+p.x, p.y])));
+  return [[dd.rotX || (data ? "Data" : "Eixo"), ...dd.series.map((s) => s.nome || "Série")],
+    ...ord.map((k) => [data ? d3.utcFormat("%Y-%m-%d")(xs.get(k)) : numCSV(xs.get(k)), ...col.map((c) => numCSV(c.get(k)))])];
+}
+const csvDaTabela = (t) => [...t.rows].filter((r) => !r.classList.contains("dia")).map((r) => [...r.cells].map((c) => c.textContent.trim()));
+// ponto e vírgula e vírgula decimal: abre direto no Excel em português
+const paraCSV = (linhas) => "﻿" + linhas.map((l) => l.map((c) => { const s = String(c == null ? "" : c); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(";")).join("\r\n");
+async function imagemDoGrafico(sec, svg, tit) {
+  try {
+    const W = +svg.getAttribute("width") || svg.clientWidth, H = +svg.getAttribute("height") || svg.clientHeight;
+    const cl = svg.cloneNode(true), orig = [svg, ...svg.querySelectorAll("*")], copia = [cl, ...cl.querySelectorAll("*")];
+    orig.forEach((o, i) => { const cs = getComputedStyle(o), c = copia[i];
+      ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-dashoffset", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "text-anchor", "dominant-baseline", "visibility", "display"]
+        .forEach((p) => { const v = cs.getPropertyValue(p); if (v) c.style.setProperty(p, v); });
+      c.style.setProperty("font-family", "'Source Sans 3', Arial, sans-serif"); });
+    cl.setAttribute("xmlns", "http://www.w3.org/2000/svg"); cl.setAttribute("width", W); cl.setAttribute("height", H);
+    const esc = Math.max(2, Math.ceil(devicePixelRatio || 1)), fonte = "'Source Sans 3', Arial, sans-serif", escuro = ESCURO();
+    const fundo = escuro ? "#13263A" : "#FFFFFF", corT = escuro ? "#E6EEF6" : "#00345B", corS = escuro ? "#A9BACB" : "#586D81";
+    const itens = [...sec.querySelectorAll(".legenda span")].map((sp) => { const i = sp.querySelector("i"); return {t: sp.textContent.trim(), c: i ? getComputedStyle(i).borderTopColor : corS}; }).filter((x) => x.t);
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    ctx.font = `13px ${fonte}`;
+    const linhasLeg = []; let lin = [], larg = 0;
+    itens.forEach((x) => { const w = 22 + ctx.measureText(x.t).width + 16; if (larg + w > W - 24 && lin.length) { linhasLeg.push(lin); lin = []; larg = 0; } lin.push({...x, w}); larg += w; });
+    if (lin.length) linhasLeg.push(lin);
+    const topo = 44 + linhasLeg.length * 20, alt = topo + H + 30;
+    cv.width = W * esc; cv.height = alt * esc; ctx.scale(esc, esc);
+    ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, alt);
+    ctx.fillStyle = corT; ctx.font = `700 17px ${fonte}`; ctx.textBaseline = "alphabetic"; ctx.fillText(tit, 12, 26);
+    ctx.font = `13px ${fonte}`;
+    linhasLeg.forEach((l, k) => { let x0 = 12; const y0 = 50 + k * 20;
+      l.forEach((x) => { ctx.strokeStyle = x.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y0 - 4); ctx.lineTo(x0 + 16, y0 - 4); ctx.stroke();
+        ctx.fillStyle = corS; ctx.fillText(x.t, x0 + 22, y0); x0 += x.w; }); });
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)], {type: "image/svg+xml;charset=utf-8"}));
+    const img = new Image();
+    await new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; img.src = url; });
+    ctx.drawImage(img, 0, topo, W, H); URL.revokeObjectURL(url);
+    ctx.fillStyle = corS; ctx.font = `12px ${fonte}`; ctx.fillText("Dados de mercado" + (dataSel ? " · dados de " + fd(dataSel) : ""), 12, topo + H + 20);
+    cv.toBlob((b) => { if (b) { baixar(nomeArq(tit) + ".png", b); aviso("Imagem baixada"); } else aviso("Não deu para gerar a imagem neste navegador"); }, "image/png");
+  } catch (e) { aviso("Não deu para gerar a imagem neste navegador"); }
+}
+async function copiarLink(tit) {
+  const u = new URL(location.href); u.search = ""; u.searchParams.set("sec", tit.split(" – ")[0].split(": ")[0]);
+  const url = u.toString();
+  try { history.replaceState(null, "", url); } catch (e) { /* segue */ }
+  try { await navigator.clipboard.writeText(url); aviso("Link da seção copiado"); }
+  catch (e) { aviso("O link da seção está na barra de endereço"); }
+}
+function telaCheia(tit) {
+  const antes = CHEIO; CHEIO = tit;
+  document.documentElement.classList.toggle("tem-cheio", !!tit);
+  if (tit) LENIS?.stop(); else LENIS?.start();
+  render();
+  const sec = [...conteudo.querySelectorAll("section.bloco")].find((s) => tituloSecao(s) === (tit || antes));
+  if (tit) {
+    if (!sec || !sec.classList.contains("cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); LENIS?.start(); aviso("Esta seção não abre em tela cheia"); return; }
+    sec.scrollTop = 0; sec.querySelector(".fechar-cheio")?.focus();
+  } else if (sec) {
+    const y = Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo());
+    if (LENIS) { LENIS.resize(); LENIS.scrollTo(y, {immediate: true, force: true}); } else scrollTo(0, y);
+    sec.querySelector(".ferr")?.focus({preventScroll: true});
+  }
+}
+let MENU = null;
+function fecharMenu(foco = true) {
+  if (!MENU) return;
+  const b = MENU._botao; MENU.remove(); MENU = null;
+  document.removeEventListener("pointerdown", foraMenu, true); document.removeEventListener("keydown", teclaMenu, true);
+  b.setAttribute("aria-expanded", "false"); if (foco && b.isConnected) b.focus();
+}
+function foraMenu(e) { if (MENU && !MENU.contains(e.target) && !MENU._botao.contains(e.target)) fecharMenu(false); }
+function teclaMenu(e) {
+  if (!MENU) return;
+  const itens = [...MENU.querySelectorAll("button")], i = itens.indexOf(document.activeElement);
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fecharMenu(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); itens[(i + 1) % itens.length].focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); itens[(i - 1 + itens.length) % itens.length].focus(); }
+  else if (e.key === "Home") { e.preventDefault(); itens[0].focus(); }
+  else if (e.key === "End") { e.preventDefault(); itens[itens.length - 1].focus(); }
+  else if (e.key === "Tab") fecharMenu(false);
+}
+function abrirMenu(sec, b, tit) {
+  if (MENU) { const era = MENU._botao; fecharMenu(false); if (era === b) return; }
+  const g = [...sec.querySelectorAll(".grafico")].find((x) => x._dados && x.isConnected), svg = sec.querySelector(".grafico svg"), tab = sec.querySelector(".tabela-wrap table");
+  const itens = [];
+  if (g) itens.push(["download", "Baixar dados do gráfico (CSV)", () => { baixar(nomeArq(tit) + ".csv", new Blob([paraCSV(csvDoGrafico(g._dados))], {type: "text/csv;charset=utf-8"})); aviso("Dados baixados"); }]);
+  if (tab) itens.push(["table", "Baixar a tabela (CSV)", () => { baixar(nomeArq(tit) + "-tabela.csv", new Blob([paraCSV(csvDaTabela(tab))], {type: "text/csv;charset=utf-8"})); aviso("Tabela baixada"); }]);
+  if (svg) itens.push(["image", "Baixar imagem do gráfico (PNG)", () => imagemDoGrafico(sec, svg, tit)]);
+  if (sec.dataset.cheia && sec.querySelector(".grafico")) itens.push(sec.classList.contains("cheio") ? ["minimize-2", "Sair da tela cheia", () => telaCheia(null)] : ["maximize-2", "Ver em tela cheia", () => telaCheia(tit)]);
+  itens.push(["link", "Copiar link desta seção", () => copiarLink(tit)]);
+  if (g && g._dados.marcos) itens.push(["flag", MARCOS_ON ? "Esconder marcos de eventos" : "Mostrar marcos de eventos", () => {
+    MARCOS_ON = !MARCOS_ON; try { localStorage.setItem("marcos", MARCOS_ON ? "sim" : "nao"); } catch (e) { /* segue */ }
+    render(); aviso(MARCOS_ON ? "Marcos de eventos à mostra" : "Marcos de eventos escondidos"); }]);
+  itens.push(null, ["printer", "Imprimir esta seção", () => imprimir(sec)], ["file-text", "Imprimir a aba inteira", () => imprimir(null)]);
+  MENU = el("div", {class: "menu-ferr", role: "menu", "aria-label": "Opções: " + tit}, itens.map((x) => {
+    if (!x) return el("hr", {role: "separator"});
+    const [ic, t, f] = x, bt = el("button", {type: "button", role: "menuitem"}, el("i", {"data-lucide": ic}), t);
+    bt.onclick = () => { fecharMenu(false); f(); }; return bt; }));
+  MENU._botao = b; sec.appendChild(MENU); b.setAttribute("aria-expanded", "true"); icones();
+  document.addEventListener("pointerdown", foraMenu, true); document.addEventListener("keydown", teclaMenu, true);
+  MENU.querySelector("button")?.focus();
+}
+function ferramentasSecoes() {
+  conteudo.querySelectorAll("section.bloco").forEach((sec) => {
+    const h = sec.querySelector(":scope > h2"); if (!h || sec.querySelector(":scope > .ferr")) return;
+    const tit = tituloSecao(sec); if (!tit) return;
+    const b = el("button", {type: "button", class: "ferr", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Mais opções: " + tit, title: "Baixar, tela cheia, link e imprimir"}, el("i", {"data-lucide": "ellipsis"}));
+    b.onclick = (e) => { e.stopPropagation(); abrirMenu(sec, b, tit); };
+    sec.classList.add("com-ferr"); h.after(b);
+    if (sec.classList.contains("cheio")) {
+      const f = el("button", {type: "button", class: "fechar-cheio", "aria-label": "Sair da tela cheia"}, el("i", {"data-lucide": "minimize-2"}), el("span", {class: "txt", text: "Sair da tela cheia"}));
+      f.onclick = () => telaCheia(null); h.after(f);
+    }
+  });
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && CHEIO && !MENU && !document.querySelector("dialog[open]")) telaCheia(null); });
+
+// ============================================================ índice da página no celular
+
+function irParaSecao(sec) {
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); }
+  else scrollTo({top: Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo()), behavior: reduz ? "auto" : "smooth"});
+  const h = sec.querySelector(":scope > h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); }
+}
+(function secoesCelular() {
+  const b = document.getElementById("btn-secoes"), dlg = document.getElementById("secoes-dlg"); if (!b || !dlg) return;
+  const lista = dlg.querySelector(".lista");
+  b.onclick = () => {
+    const secs = INDICE.secs.filter((s) => s.isConnected); if (!secs.length) return;
+    const topo = topoFixo() + 48; let atual = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= topo) atual = i; });
+    const grupoDe = new Map(); let gr = null;
+    conteudo.querySelectorAll("h2.grupo-secoes, section.bloco").forEach((x) => { if (x.matches("h2.grupo-secoes")) gr = x.textContent; else grupoDe.set(x, gr); });
+    lista.replaceChildren(); let grAnt = null;
+    secs.forEach((s, i) => {
+      const g = grupoDe.get(s); if (g && g !== grAnt) lista.appendChild(el("div", {class: "grupo-tit", text: g})); grAnt = g;
+      const a = el("a", {href: "#" + s.id, text: INDICE.textos[INDICE.secs.indexOf(s)] || tituloSecao(s)});
+      if (i === atual) { a.classList.add("atual"); a.setAttribute("aria-current", "true"); }
+      a.onclick = (e) => { e.preventDefault(); dlg.close(); irParaSecao(s); };
+      lista.appendChild(a);
+    });
+    LENIS?.stop(); dlg.showModal();
+    const at = lista.querySelector("a.atual"); if (at) { at.focus(); at.scrollIntoView({block: "center"}); }
+  };
+  dlg.querySelector(".fechar").onclick = () => dlg.close();
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => { if (!CHEIO) LENIS?.start(); });
+})();
+
+// ============================================================ impressão: aba inteira ou uma seção, em fundo claro
+let temaAntesImpressao = null, tituloImpresso = null;
+function imprimir(sec) {
+  document.querySelectorAll(".imprimir").forEach((x) => x.classList.remove("imprimir"));
+  tituloImpresso = sec ? tituloSecao(sec) : null;
+  if (sec) { sec.classList.add("imprimir"); document.body.classList.add("imprime-uma"); } else document.body.classList.remove("imprime-uma");
+  window.print();
+}
+addEventListener("beforeprint", () => {
+  if (IMPRIMINDO) return; IMPRIMINDO = true;
+  if (ESCURO()) { temaAntesImpressao = "escuro"; delete document.documentElement.dataset.tema; COR.splice(0, COR.length, ...COR_CLARO); render();
+    if (tituloImpresso) [...conteudo.querySelectorAll("section.bloco")].find((s) => tituloSecao(s) === tituloImpresso)?.classList.add("imprimir"); }
+  let info = document.getElementById("info-impressao");
+  if (!info) { info = el("p", {id: "info-impressao", class: "so-impressao"}); (document.querySelector("header.banda") || document.querySelector(".pagina"))?.after(info); }
+  const h = new Date();
+  info.textContent = `Dados de ${dataSel ? fd(dataSel) : "–"} · impresso em ${String(h.getDate()).padStart(2, "0")}/${String(h.getMonth() + 1).padStart(2, "0")}/${h.getFullYear()} · ${location.href.split("?")[0]}`;
+  document.querySelectorAll("#conteudo svg[width][height]:not([viewBox])").forEach((s) => s.setAttribute("viewBox", `0 0 ${s.getAttribute("width")} ${s.getAttribute("height")}`));
+  document.querySelectorAll(".selic-stage").forEach((s) => s.classList.add("parado"));
+  QUADRO.forEach((f) => f());
+});
+addEventListener("afterprint", () => {
+  IMPRIMINDO = false; tituloImpresso = null;
+  document.body.classList.remove("imprime-uma"); document.querySelectorAll(".imprimir").forEach((x) => x.classList.remove("imprimir"));
+  if (temaAntesImpressao) { temaAntesImpressao = null; document.documentElement.dataset.tema = "escuro"; COR.splice(0, COR.length, ...COR_ESCURO); render(); }
+  else if (!REDUZIDO) document.querySelectorAll(".selic-stage").forEach((s) => s.classList.remove("parado"));
+});
+
+// ============================================================ o que mudou desde a última visita (guardado só neste navegador)
+function desdeVisita(box, vals) {
+  const chave = "dm_visita", agora = {gerado: D.gerado || "", em: new Date().toISOString(), vals: Object.fromEntries(vals)};
+  let st = {}; try { st = JSON.parse(localStorage.getItem(chave) || "{}") || {}; } catch (e) { st = {}; }
+  if (!st.atual || st.atual.gerado !== agora.gerado) { if (st.atual) st.anterior = st.atual; st.atual = agora; }
+  try { localStorage.setItem(chave, JSON.stringify(st)); } catch (e) { return; }
+  const ant = st.anterior; if (!ant || !ant.vals) return;
+  const q = new Date(ant.em), dois = (n) => String(n).padStart(2, "0");
+  const quando = isNaN(q) ? "" : ` de ${dois(q.getDate())}/${dois(q.getMonth() + 1)}, às ${dois(q.getHours())}h${dois(q.getMinutes())}`;
+  const mud = vals.map(([n, v]) => [n, ant.vals[n], v]).filter(([, a, v]) => a != null && a !== v);
+  const ok = el("button", {type: "button", text: "Marcar como visto"});
+  const bloco = el("div", {class: "desde-visita"}, el("div", {class: "dv-cab"}, el("div", {class: "dv-tit"}, el("i", {"data-lucide": "history"}), `Desde a sua visita${quando}`), ok),
+    mud.length ? el("ul", {}, mud.map(([n, a, v]) => el("li", {}, el("b", {text: n}), `${a} → ${v}`))) : el("p", {class: "dv-nada", text: "Os números do dia não mudaram."}));
+  ok.onclick = () => { try { const s2 = JSON.parse(localStorage.getItem(chave) || "{}"); delete s2.anterior; localStorage.setItem(chave, JSON.stringify(s2)); } catch (e) { /* segue */ }
+    bloco.remove(); aviso("Pronto: na próxima atualização, a comparação recomeça daqui"); };
+  box.appendChild(bloco);
+}
+
+// ============================================================ curva que anda no tempo: reproduzir passa pelas datas e a curva se redesenha
+function curvaAnimada(s, datas, curvaDe, cfg) {
+  s._parar?.();
+  if (datas.length < 3) { s.appendChild(el("p", {class: "sub", text: "Ainda há poucas datas para animar a curva; ela ganha mais dias a cada coleta."})); return; }
+  const est = cfg.est, ult = datas[datas.length - 1];
+  if (est.ref !== ult || est.i == null || est.i >= datas.length) { est.ref = ult; est.i = datas.length - 1; }
+  const cache = new Map(), pts = (d) => { if (!cache.has(d)) cache.set(d, curvaDe(d).filter((p) => p.y != null)); return cache.get(d); };
+  const todas = datas.flatMap(pts); if (!todas.length) return;
+  const xDom = d3.extent(todas, (p) => p.x), yDom = d3.extent(todas, (p) => p.y), ini = datas[0];
+  legenda(s, [["Curva na data escolhida", {cor: COR[0]}], [`Curva em ${fd(ini)}, a primeira data`, {cor: CINZA, tracejada: true}]]);
+  const bPlay = el("button", {type: "button", class: "play"});
+  const faixa = el("input", {type: "range", min: "0", max: String(datas.length - 1), step: "1", value: String(est.i), "aria-label": "Data da curva"});
+  const rot = el("output", {class: "anim-data"});
+  s.appendChild(el("div", {class: "anim-ctl"}, bPlay, faixa, rot));
+  const g = areaGrafico(s);
+  const desenha = () => {
+    const d = datas[est.i]; rot.textContent = fd(d); faixa.value = String(est.i); faixa.setAttribute("aria-valuetext", fd(d));
+    linhas(g, {...cfg.linhas, xDom, yDom, marcos: false, variacao: false, series: [
+      {nome: `Em ${fd(ini)}`, cor: CINZA, tracejada: true, pts: pts(ini)},
+      {nome: `Em ${fdc(d)}`, cor: COR[0], largura: 2.5, pontos: true, pts: pts(d)}]});
+  };
+  let timer = null;
+  const botao = (tocando) => { bPlay.replaceChildren(el("i", {"data-lucide": tocando ? "pause" : "play"}), el("span", {text: tocando ? "Pausar" : "Reproduzir"})); icones(); };
+  const parar = () => { if (timer) { clearInterval(timer); timer = null; } if (bPlay.isConnected) botao(false); };
+  const passo = Math.max(60, Math.min(400, Math.round(9000 / datas.length)));
+  bPlay.onclick = () => {
+    if (timer) return parar();
+    if (est.i >= datas.length - 1) est.i = 0;
+    botao(true); desenha();
+    timer = setInterval(() => { est.i++; desenha(); if (est.i >= datas.length - 1) parar(); }, passo);
+  };
+  faixa.oninput = () => { if (timer) parar(); est.i = +faixa.value; desenha(); };
+  s._parar = parar; PARAR_VIVO.push(parar);
+  botao(false); desenha();
+}
+
+// ============================================================ depois de cada desenho da página
+function enfeitar() {
+  if (CHEIO && !conteudo.querySelector(".bloco.cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); LENIS?.start(); }
+  ferramentasSecoes(); tabelasOrdenaveis();
+  if (MENU && !MENU.isConnected) { document.removeEventListener("pointerdown", foraMenu, true); document.removeEventListener("keydown", teclaMenu, true); MENU = null; }
+}
+
 montarDatas(); render(); Busca.chegada();
 // chegada por um atalho para uma seção (?sec=<id>), por exemplo o termômetro de recessão
 try { const sec = new URLSearchParams(location.search).get("sec"), alvo = sec && (document.getElementById(sec) || [...conteudo.querySelectorAll("h2, h3")].find((h) => h.textContent.trim().startsWith(sec)));
   if (alvo) setTimeout(() => alvo.scrollIntoView({block: "start"}), 60); } catch (e) { /* segue */ }
 let largura = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; render(); } });
+window.addEventListener("resize", () => { if (IMPRIMINDO) return; if (Math.abs(window.innerWidth - largura) > 30) { largura = window.innerWidth; render(); } });
 </script>
 </body>
 </html>
