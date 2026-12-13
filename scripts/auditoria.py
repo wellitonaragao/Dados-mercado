@@ -524,7 +524,9 @@ def g_b3():
                 try:
                     with requests.Session() as s:
                         _, c = b3_futuros.baixar(s, tk, d)
-                    if c:
+                    n = len(b3_futuros.ler_zip(c)) if c else 0
+                    print(f"  B3 {prod} {tk} {d}: arquivo {'vazio' if not c else f'com {len(c)} bytes'}, {n} linhas")
+                    if n:
                         faltam.append(d.isoformat())
                 except Exception as e:  # noqa: BLE001
                     print(f"  B3 {prod} {d}: {e}")
