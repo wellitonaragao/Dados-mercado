@@ -405,7 +405,7 @@ def main(n: int) -> None:
     paginas["brasil"]["agregados"] = agregados_seguro()
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
-        paginas[nome]["analises"] = an.get(nome, {})
+        paginas[nome]["analises"] = {nome: an.get(nome, {})}
     SAIDA.parent.mkdir(exist_ok=True)
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}

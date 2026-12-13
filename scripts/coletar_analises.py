@@ -31,11 +31,11 @@ OK: list[str] = []
 FALHAS: list[str] = []
 
 
-def get(url: str, **kw) -> requests.Response:
+def get(url: str, cab: dict | None = None, **kw) -> requests.Response:
     ult = None
     for t in range(4):
         try:
-            r = requests.get(url, headers=CAB, timeout=90, **kw)
+            r = requests.get(url, headers=CAB if cab is None else cab, timeout=90, **kw)
             if r.status_code == 200 and r.content:
                 return r
             ult = f"HTTP {r.status_code}"
@@ -102,7 +102,9 @@ def _ler_hlw(conteudo: bytes) -> pd.DataFrame:
                         pais_atual = pais_linha[j]
                     colunas.append((pais_atual.lower(), nome))
                 dados = bruto.iloc[i + 1:].reset_index(drop=True)
-                datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce")
+                datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce", format="mixed")
+                print(f"  HLW: aba {aba}, cabeçalho na linha {i}, {len(dados)} linhas, datas válidas {datas.notna().sum()}, "
+                      f"última {datas.max()}; colunas {[c for c in colunas if c[1] and c[1] != 'nan'][:12]}")
                 out = []
                 for pais_nome, rotulo in (("united states", "EUA"), ("u.s.", "EUA"), ("us", "EUA"), ("canada", "Canadá"), ("euro area", "Zona do Euro")):
                     jr = [j for j, (p, n) in enumerate(colunas) if pais_nome in p and ("rstar" in n or n == "r*")]
@@ -141,7 +143,8 @@ def hlw() -> None:
 
 # ------------------------------------------------------------------ EUA: GDPNow, GSCPI, EBP, PCE oferta/demanda
 def _fred(cod: str) -> pd.DataFrame:
-    t = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}").text
+    # o FRED recusa User-Agent de navegador vindo de servidores (ver macro.py); vai com o padrão do requests
+    t = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}", cab={}).text
     df = pd.read_csv(io.StringIO(t))
     df.columns = ["data", "valor"]
     df["valor"] = pd.to_numeric(df.valor, errors="coerce")
@@ -181,14 +184,29 @@ SF_PAGINA = "https://www.frbsf.org/research-and-insights/data-and-indicators/sup
 
 
 def _pce_sf() -> list[pd.DataFrame]:
-    html = get(SF_PAGINA).text
-    links = [urljoin(SF_PAGINA, u) for u in re.findall(r'href="([^"]+\.(?:xlsx|xls|csv))"', html, flags=re.I)]
-    if not links:
-        raise ValueError("SF Fed: página sem link de dados")
+    # endereços publicados na página (vistos em 12/12/2026); a página às vezes chega sem os links para servidores
+    conhecidos = ["https://www.frbsf.org/wp-content/uploads/supply-demand-pce-inflation.xlsx",
+                  "https://www.frbsf.org/wp-content/uploads/supply-demand-pce-headline-yoy-chart-3.csv"]
+    try:
+        html = get(SF_PAGINA).text
+    except Exception as e:  # noqa: BLE001
+        print(f"  SF Fed: página fora do ar ({e})")
+        html = ""
+    achados = re.findall(r"[\"'(]([^\"'()\s]+?\.(?:xlsx|xls|csv)(?:\?[^\"'()\s]*)?)[\"')]", html, flags=re.I)
+    links = list(dict.fromkeys(urljoin(SF_PAGINA, u.replace("\\/", "/")) for u in achados))
+    print(f"  SF Fed: {len(html)} bytes, links de dados: {links[:6]}")
+    links = [u for u in links if "supply" in u.lower() or "pce" in u.lower()] + conhecidos
     for u in links:
-        conteudo = get(u).content
+        try:
+            conteudo = get(u).content
+        except Exception as e:  # noqa: BLE001
+            print(f"  SF Fed: {u} falhou ({e})")
+            continue
         abas = pd.read_excel(io.BytesIO(conteudo), sheet_name=None, header=None) if not u.lower().endswith(".csv") else {"csv": pd.read_csv(io.BytesIO(conteudo), header=None)}
-        for nome, b in abas.items():
+        print(f"  SF Fed: {u.rsplit('/', 1)[-1]}: abas {list(abas)}")
+        # índice cheio em 12 meses primeiro (a página do Fed de SF mostra também núcleo e variação mensal anualizada)
+        nota = lambda n: (("core" in n.lower() or "núcleo" in n.lower()), not any(k in n.lower() for k in ("yoy", "y/y", "12", "year", "annual")))  # noqa: E731
+        for nome, b in sorted(abas.items(), key=lambda kv: nota(str(kv[0]))):
             for i in range(min(20, len(b))):
                 linha = [str(x).strip().lower() for x in b.iloc[i].values]
                 js = [j for j, x in enumerate(linha) if "supply" in x]
@@ -199,7 +217,7 @@ def _pce_sf() -> list[pd.DataFrame]:
                 dados = b.iloc[i + 1:]
                 datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce", format="mixed")
                 ok = datas.notna()
-                if ok.sum() < 50:
+                if ok.sum() < 12:
                     continue
                 # prefere a versão "12 meses" (contribuição para a inflação anual do PCE), quando a planilha tem várias
                 pref = lambda js_: next((j for j in js_ if "12" in linha[j] or "y/y" in linha[j] or "year" in linha[j]), js_[0])  # noqa: E731
@@ -209,7 +227,7 @@ def _pce_sf() -> list[pd.DataFrame]:
                         continue
                     v = pd.to_numeric(dados.iloc[:, pref(jj)], errors="coerce")
                     out.append(pd.DataFrame({"codigo": cod, "data": datas[ok].dt.to_period("M").dt.to_timestamp().dt.strftime("%Y-%m-%d"), "valor": v[ok]}).dropna())
-                print(f"  SF Fed: aba {nome}, colunas {[linha[pref(js)], linha[pref(jd)]]}")
+                print(f"  SF Fed: aba {nome}, colunas {[linha[pref(js)], linha[pref(jd)]]}, {ok.sum()} meses até {datas.max():%Y-%m}")
                 return out
     raise ValueError("SF Fed: arquivo sem colunas de oferta e demanda")
 
