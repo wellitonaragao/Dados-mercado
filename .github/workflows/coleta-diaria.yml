@@ -51,6 +51,12 @@ jobs:
             python scripts/rotina.py
           fi
 
+      # Dados das análises macro (Fed de Nova York, Fed, Fed de São Francisco, BIS e dispersão do Focus).
+      # Se uma fonte falhar, o script mantém o arquivo anterior e a página sai sem aquela linha.
+      - name: Coletar dados das análises macro
+        continue-on-error: true
+        run: python scripts/coletar_analises.py
+
       # Grava os dados antes de gerar a página. Se alguém publicou no main durante a coleta, traz essas mudanças
       # (rebase; em conflito de dados vale o que acabou de ser coletado) e tenta de novo, para não perder a rodada.
       - name: Gravar os dados no repositório

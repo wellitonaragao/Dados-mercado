@@ -131,6 +131,30 @@ def macro_seguro() -> dict:
         return {}
 
 
+def analises_seguro() -> dict:
+    """Análises macro (scripts/analises_macro.py): cada uma é independente; se falhar, a seção some e a execução fica marcada."""
+    try:
+        import analises_macro
+        r = analises_macro.montar()
+        FALHAS.extend(f"análises macro – {f}" for f in analises_macro.FALHAS)
+        return r
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"análises macro: {e}")
+        return {}
+
+
+def com_analises(modelo: str) -> str:
+    """Junta o desenho das análises macro (scripts/analises_macro.js) ao modelo, antes do primeiro desenho da página."""
+    js = RAIZ / "scripts" / "analises_macro.js"
+    marca = "montarDatas(); render(); Busca.chegada();"
+    if not js.exists() or marca not in modelo:
+        FALHAS.append("análises macro: scripts/analises_macro.js ausente ou modelo sem o ponto de entrada")
+        return modelo
+    return modelo.replace(marca, js.read_text(encoding="utf-8") + "\n" + marca, 1)
+
+
 def juros_prob_seguro(macro: dict) -> dict:
     """Probabilidades das próximas decisões do Fed (futuros de Fed Funds) e do Copom (opções da B3)."""
     try:
@@ -348,7 +372,7 @@ def main(n: int) -> None:
         "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
         "macro": macro_seguro(),
     }
-    modelo = MODELO.read_text(encoding="utf-8")
+    modelo = com_analises(MODELO.read_text(encoding="utf-8"))
     vazio = {"colunas": [], "linhas": [], "grade": []}
     bases = ("di1", "dap", "ntnb", "ettj", "ettj12", "credito", "ima", "ima_carteira", "ida", "ida_rating")
     macro = dados["macro"] or {}
@@ -379,6 +403,9 @@ def main(n: int) -> None:
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
+    an = analises_seguro()
+    for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
+        paginas[nome]["analises"] = an.get(nome, {})
     SAIDA.parent.mkdir(exist_ok=True)
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
