@@ -100,6 +100,8 @@ Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os d
 | `dados/macro/pib_ibge.csv` | PIB, taxa acumulada em 4 trimestres |
 | `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
 | `config/metas_atuariais.json` | Metas atuariais dos planos D, S e B (vigente, proposta e taxa de cada ano), usadas nas páginas Brasil e Fiscal |
+| `dados/macro/focus_dispersao.csv`, `rstar_hlw.csv`, `eua_indicadores.csv`, `bis_hiato_credito.csv` | Insumos das análises macro (ver METODOLOGIA.md, "Análises macro"): dispersão do Focus de IPCA, r* do Fed de Nova York, GDPNow, GSCPI, excess bond premium, PCE por oferta e demanda e hiato de crédito do BIS. Coletados por `scripts/coletar_analises.py` |
+| `config/juro_neutro.json` | Estimativas publicadas do juro real neutro do Brasil (nome, valor, data e fonte), mostradas na análise do juro neutro. Atualizar à mão quando sair estimativa nova |
 | Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
 
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
