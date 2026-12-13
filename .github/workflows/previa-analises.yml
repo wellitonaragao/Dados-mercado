@@ -24,6 +24,9 @@ jobs:
       - run: python scripts/previa_prints.py
       - name: Gravar prints na branch da prévia
         run: |
+          mkdir -p previa/fontes
+          curl -sL -o previa/fontes/sf-yoy.csv "https://www.frbsf.org/wp-content/uploads/supply-demand-pce-headline-yoy-chart-3.csv" || true
+          curl -sL -o previa/fontes/sf.xlsx "https://www.frbsf.org/wp-content/uploads/supply-demand-pce-inflation.xlsx" || true
           cp -r dados/macro previa/dados-coletados 2>/dev/null || true
           cd previa
           git init -q -b previa-analises-macro
