@@ -9,6 +9,7 @@ Treasuries do FRED x Tesouro americano, PTAX do SGS x serviço PTAX do BCB, DI1 
 
 Uso:
     python scripts/auditoria.py                 # tudo; relatório em auditoria/relatorio.md e auditoria/resultado.csv
+    (no GitHub: Actions > Auditoria das séries > Run workflow)
     python scripts/auditoria.py sgs fred        # só alguns grupos
 
 Status:
