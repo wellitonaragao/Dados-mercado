@@ -207,11 +207,12 @@
       explica(s, "juro real do Fed acima do r* = política restritiva. Fed Funds acima da regra = Fed mais duro do que a regra pede, o que costuma anteceder cortes quando a inflação cede.",
         "o juro americano é a referência do dólar e do custo de capital no mundo: um Fed restritivo por mais tempo pressiona o real, encarece o hedge e reduz o espaço para a Selic cair.");
       const ult = (x) => x && x.v.length ? x.v[x.v.length - 1] : null, uD = (x) => x && x.d.length ? x.d[x.d.length - 1] : null;
-      if (E.rstar) leitura(s, `O r* mais recente (${mesAno(uD(E.rstar))}) é ${pct(ult(E.rstar))}; o juro real do Fed em ${mesAno(uD(E.juro_real_fed))} é ${pct(ult(E.juro_real_fed))}, ${ult(E.juro_real_fed) > ult(E.rstar) ? `${f1(ult(E.juro_real_fed) - ult(E.rstar))} p.p. acima do neutro: política restritiva` : "abaixo do neutro: política estimulativa"}.${E.taylor_hlw ? ` A regra de Taylor com esse r* pede Fed Funds de ${pct(ult(E.taylor_hlw))}, contra ${pct(ult(E.fed_funds))}.` : ""}`);
+      const rstarRecente = E.rstar && uD(E.rstar) >= "2020-01-01";
+      if (rstarRecente) leitura(s, `O r* mais recente (${mesAno(uD(E.rstar))}) é ${pct(ult(E.rstar))}; o juro real do Fed em ${mesAno(uD(E.juro_real_fed))} é ${pct(ult(E.juro_real_fed))}, ${ult(E.juro_real_fed) > ult(E.rstar) ? `${f1(ult(E.juro_real_fed) - ult(E.rstar))} p.p. acima do neutro: política restritiva` : "abaixo do neutro: política estimulativa"}.${E.taylor_hlw ? ` A regra de Taylor com esse r* pede Fed Funds de ${pct(ult(E.taylor_hlw))}, contra ${pct(ult(E.fed_funds))}.` : ""}`);
       else nota(s, "O r* do Fed de Nova York entra na próxima coleta; por enquanto, só o juro real do Fed.");
       blocoSeries(s, est("rstar"), [
-        ["r", "Juro real × r*", () => [{nome: "Juro real do Fed (Fed Funds − núcleo PCE)", cor: COR[0], rows: serie(E.juro_real_fed)}, ...(E.rstar ? [{nome: "r* (Holston-Laubach-Williams)", cor: COR[1], rows: serie(E.rstar)}] : [])]],
-        ...(E.taylor_hlw ? [["t", "Fed Funds × regra", () => [{nome: "Fed Funds efetivo", cor: COR[0], rows: serie(E.fed_funds)}, {nome: "Regra de Taylor com o r*", cor: COR[1], rows: serie(E.taylor_hlw)}]]] : []),
+        ["r", "Juro real × r*", () => [{nome: "Juro real do Fed (Fed Funds − núcleo PCE)", cor: COR[0], rows: serie(E.juro_real_fed)}, ...(rstarRecente ? [{nome: "r* (Holston-Laubach-Williams)", cor: COR[1], rows: serie(E.rstar)}] : [])]],
+        ...(rstarRecente && E.taylor_hlw ? [["t", "Fed Funds × regra", () => [{nome: "Fed Funds efetivo", cor: COR[0], rows: serie(E.fed_funds)}, {nome: "Regra de Taylor com o r*", cor: COR[1], rows: serie(E.taylor_hlw)}]]] : []),
       ], d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Juro neutro dos EUA"});
       out.push(s);
     }
@@ -275,7 +276,7 @@
       "mostra quais classes costumam ganhar no regime em que estamos e para onde o rastro aponta. É média histórica, com poucos ciclos: serve para checar se a carteira está coerente com o regime, não como regra de alocação.");
     const linha = R.tabela.find((t) => t.regime === a.reg) || {ativos: {}};
     const rank = Object.entries(linha.ativos).filter(([k, v]) => v && k !== "CDI").sort((p, q) => q[1].sobre_cdi - p[1].sobre_cdi);
-    leitura(s, `Em ${mesAno(a.mes + "-01")}, o regime é ${a.reg}: o crescimento do IBC-Br ${a.dc >= 0 ? "acelera" : "desacelera"} (${fSin2(a.dc)} p.p. em 3 meses, a ${pct(a.cres)} em 12 meses) e a inflação dos núcleos ${a.di >= 0 ? "acelera" : "desacelera"} (${fSin2(a.di)} p.p., a ${pct(a.infl)}). Nesse regime, desde ${R.inicio.slice(0, 4)}, ${rank.length ? `o melhor foi ${rank[0][0]} (${fSin(rank[0][1].sobre_cdi)} p.p. ao ano sobre o CDI) e o pior, ${rank[rank.length - 1][0]} (${fSin(rank[rank.length - 1][1].sobre_cdi)} p.p.)` : "não há meses suficientes"}.`);
+    leitura(s, `Em ${mesAno(a.mes + "-01")}, o regime é ${a.reg}: o crescimento do IBC-Br ${a.dc >= 0 ? "acelera" : "desacelera"} (${fSin2(a.dc)} p.p. em 3 meses, a ${pct(a.cres)} em 12 meses) e a inflação dos núcleos ${a.di >= 0 ? "acelera" : "desacelera"} (${fSin2(a.di)} p.p., a ${pct(a.infl)})${Math.min(Math.abs(a.dc), Math.abs(a.di)) < 0.1 ? "; o ponto está quase na fronteira entre dois regimes, então a classificação pode mudar com o próximo dado" : ""}. Nesse regime, desde ${R.inicio.slice(0, 4)}, ${rank.length ? `o melhor foi ${rank[0][0]} (${fSin(rank[0][1].sobre_cdi)} p.p. ao ano sobre o CDI) e o pior, ${rank[rank.length - 1][0]} (${fSin(rank[rank.length - 1][1].sobre_cdi)} p.p.)` : "não há meses suficientes"}.`);
     const g = el("div", {class: "grafico"}); s.appendChild(g); relogio(g, R);
     if (!est("regimes").modo) est("regimes").modo = "sobre_cdi";
     const caixa = el("div");

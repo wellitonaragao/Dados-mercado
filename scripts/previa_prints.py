@@ -25,7 +25,7 @@ with sync_playwright() as p:
         for tema in ("claro", "escuro"):
             if tela == "celular" and tema == "escuro":
                 continue
-            ctx = nav.new_context(viewport=vp, device_scale_factor=2 if tela == "celular" else 1)
+            ctx = nav.new_context(viewport=vp, device_scale_factor=2 if tela == "celular" else 1, locale="pt-BR", timezone_id="America/Sao_Paulo")
             if tema == "escuro":
                 ctx.add_init_script("try{localStorage.setItem('tema','escuro')}catch(e){}")
             for arq, ancora, titulos in ALVOS:
@@ -35,6 +35,8 @@ with sync_playwright() as p:
                 pg.on("console", lambda m, erros=erros: erros.append(m.text) if m.type == "error" else None)
                 pg.goto((RAIZ / "docs" / arq).as_uri() + "#" + ancora, wait_until="networkidle")
                 pg.wait_for_timeout(2500)
+                # cabeçalho fixo some só no print, para não cobrir o topo das seções
+                pg.add_style_tag(content="header,nav,.topo,#btn-topo{position:static!important}")
                 largura = pg.evaluate("document.documentElement.scrollWidth")
                 for t in titulos:
                     sec = pg.locator("section.bloco", has=pg.locator("h2", has_text=t)).first
@@ -44,7 +46,7 @@ with sync_playwright() as p:
                         sec.scroll_into_view_if_needed()
                         pg.wait_for_timeout(400)
                         item["largura_secao"] = sec.evaluate("e => e.scrollWidth - e.clientWidth")
-                        nome = f"{tela}-{tema}-{arq.split('.')[0]}-{t.split(':')[0].replace(' ', '-').lower()}.png"
+                        nome = f"{tela}-{tema}-{arq.split('.')[0]}-{t.replace(':', '').replace(' ', '-').lower()}.png"
                         sec.screenshot(path=str(SAIDA / nome))
                         item["print"] = nome
                     relatorio.append(item)
