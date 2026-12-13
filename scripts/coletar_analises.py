@@ -87,11 +87,26 @@ HLW_XLSX = "https://www.newyorkfed.org/medialibrary/media/research/economists/wi
 
 
 def _ler_hlw(conteudo: bytes) -> pd.DataFrame:
+    """Fica com a aba que chega à data mais recente (arquivos de tempo real trazem uma aba por safra)."""
+    xl = pd.ExcelFile(io.BytesIO(conteudo))
+    melhores = []
+    for aba in xl.sheet_names:
+        try:
+            melhores.append(_ler_hlw_aba(xl, aba))
+        except ValueError:
+            continue
+    if not melhores:
+        raise ValueError("planilha do HLW sem coluna de r*")
+    r = max(melhores, key=lambda df: (df.data.max(), len(df)))
+    print(f"  HLW: {len(xl.sheet_names)} abas; usada a que vai até {r.data.max()}")
+    return r
+
+
+def _ler_hlw_aba(xl: pd.ExcelFile, aba: str) -> pd.DataFrame:
     """A planilha traz, por país, colunas de r*, crescimento tendencial g e z; às vezes o hiato do produto.
     Procura a linha de cabeçalho e as colunas pelo nome, sem depender da posição."""
-    xl = pd.ExcelFile(io.BytesIO(conteudo))
-    for aba in xl.sheet_names:
-        bruto = xl.parse(aba, header=None)
+    if True:
+        bruto = pd.read_excel(xl, sheet_name=aba, header=None)
         for i in range(min(15, len(bruto))):
             linha = [str(x).strip().lower() for x in bruto.iloc[i].values]
             if any("rstar" in x or x in ("r*", "r-star") for x in linha):
@@ -103,8 +118,6 @@ def _ler_hlw(conteudo: bytes) -> pd.DataFrame:
                     colunas.append((pais_atual.lower(), nome))
                 dados = bruto.iloc[i + 1:].reset_index(drop=True)
                 datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce", format="mixed")
-                print(f"  HLW: aba {aba}, cabeçalho na linha {i}, {len(dados)} linhas, datas válidas {datas.notna().sum()}, "
-                      f"última {datas.max()}; colunas {[c for c in colunas if c[1] and c[1] != 'nan'][:12]}")
                 out = []
                 for pais_nome, rotulo in (("united states", "EUA"), ("u.s.", "EUA"), ("us", "EUA"), ("canada", "Canadá"), ("euro area", "Zona do Euro")):
                     jr = [j for j, (p, n) in enumerate(colunas) if pais_nome in p and ("rstar" in n or n == "r*")]
@@ -128,7 +141,9 @@ def hlw() -> None:
     urls = [HLW_XLSX]
     try:
         html = get(HLW_PAGINA).text
-        urls = [urljoin(HLW_PAGINA, u) for u in re.findall(r'href="([^"]+\.xlsx)"', html) if "laubach" in u.lower() or "hlw" in u.lower()] + urls
+        achados = [urljoin(HLW_PAGINA, u) for u in re.findall(r'href="([^"]+\.xlsx)"', html) if "laubach" in u.lower() or "hlw" in u.lower()]
+        urls = sorted(achados, key=lambda u: "current" not in u.lower()) + urls  # estimativas atuais antes das de tempo real
+        print(f"  HLW: arquivos na página: {[u.rsplit('/', 1)[-1] for u in achados]}")
     except Exception as e:  # noqa: BLE001
         print(f"  página do r* fora do ar ({e}); tentando o endereço conhecido")
     erro = None
@@ -202,7 +217,8 @@ def _pce_sf() -> list[pd.DataFrame]:
         except Exception as e:  # noqa: BLE001
             print(f"  SF Fed: {u} falhou ({e})")
             continue
-        abas = pd.read_excel(io.BytesIO(conteudo), sheet_name=None, header=None) if not u.lower().endswith(".csv") else {"csv": pd.read_csv(io.BytesIO(conteudo), header=None)}
+        e_csv = u.lower().split("?")[0].endswith(".csv")
+        abas = {"csv": pd.read_csv(io.BytesIO(conteudo), header=None)} if e_csv else pd.read_excel(io.BytesIO(conteudo), sheet_name=None, header=None)
         print(f"  SF Fed: {u.rsplit('/', 1)[-1]}: abas {list(abas)}")
         # índice cheio em 12 meses primeiro (a página do Fed de SF mostra também núcleo e variação mensal anualizada)
         nota = lambda n: (("core" in n.lower() or "núcleo" in n.lower()), not any(k in n.lower() for k in ("yoy", "y/y", "12", "year", "annual")))  # noqa: E731
