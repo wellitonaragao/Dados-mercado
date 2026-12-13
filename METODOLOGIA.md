@@ -309,3 +309,52 @@ Regra = juro neutro real + inflação em 12 meses + 0,5 × (inflação − meta)
 ## Primário que estabiliza a dívida, por país (página Exterior)
 
 p* = d × (r − g) ÷ (1 + g), com d = dívida bruta do governo geral no ano corrente, r = juro nominal implícito e g = crescimento nominal do PIB, ambos pela média dos 5 anos seguintes projetados pelo FMI (WEO e Fiscal Monitor, via DataMapper). Juro implícito do ano t = (primário − nominal)ₜ ÷ dívidaₜ₋₁ × (1 + gₜ). Crescimento nominal = (1 + PIB real) × (1 + inflação média ao consumidor) − 1, porque o DataMapper não publica o deflator do PIB. Folga = primário projetado (média dos mesmos 5 anos) − p*; positiva = dívida cai. Conceito de dívida do FMI: no Brasil inclui os títulos na carteira do Banco Central.
+
+## Análises macro (Brasil, Atividade, Fiscal, Exterior, Juros e Posicionamento)
+
+Cálculos em `scripts/analises_macro.py` (só numpy e pandas, com os dados já gravados), gráficos e textos em `scripts/analises_macro.js`
+(juntado ao modelo pelo `gerar_painel.py` antes do primeiro desenho) e coleta das fontes de fora em `scripts/coletar_analises.py`
+(passo da coleta diária; se uma fonte falha, fica o arquivo anterior e a página sai sem aquela linha). Cada análise que falha
+vai para a lista de falhas da geração e some da página, sem derrubar o resto.
+
+- **Juro neutro em faixa (Brasil).** Quatro medidas mensais do juro real neutro: Focus (Selic esperada para daqui a 4 anos ÷ IPCA
+  esperado no mesmo ano), NTN-B (juro real a termo de 5 anos começando em 5, interpolado pela duration; existe só desde 2021,
+  quando a base passa a ter NTN-B curtas, e inclui prêmio de prazo), estimativas publicadas (`config/juro_neutro.json`; a da IFI,
+  mediana de 25 estimativas, foi lida em reportagem sobre a nota técnica de 04/12/2026) e o parâmetro de 5% da regra de Taylor
+  do site. A faixa vai da menor à maior. A regra de Taylor é linear no neutro, então a faixa da regra é a linha do site deslocada.
+  Referências: Laubach e Williams (2003), Holston, Laubach e Williams (2017), BCB (box do RPM sobre o juro neutro), IFI.
+- **Ancoragem das expectativas (Brasil).** Sensibilidade da expectativa de IPCA de 3 anos à frente à do ano corrente:
+  regressão das variações semanais das medianas do Focus em janela móvel de 104 semanas, sem as semanas de virada de ano
+  (Gürkaynak, Levin e Swanson, 2010). Distância das expectativas de 1, 2 e 3 anos à meta de cada ano. Dispersão: desvio-padrão
+  entre as instituições (Olinda, `focus_dispersao.csv`).
+- **Curva de Phillips dos preços livres (Brasil).** Trimestral desde 2004: IPCA livres (SGS 11428) contra inflação do trimestre
+  anterior e expectativa do Focus 12 meses (soma dos dois igual a 1), hiato do IBC-Br (filtro HP, lambda 1600, defasado),
+  variação do IC-Br (commodities em reais, no trimestre e no anterior) e sazonais centradas. Mínimos quadrados com erros de
+  Newey-West (4 defasagens). Contribuições somadas em 4 trimestres. Formato do RPM do BCB. O hiato sai fraco nesta versão
+  simples (o BCB usa hiato de modelo semiestrutural).
+- **Prêmio de prazo do DI (Juros).** Curva zero mensal do DI1 (taxas de ajuste da B3 no último pregão de cada mês, desde 2015,
+  interpolação flat forward em dias úteis, vértices de 1 a 120 meses com 21 dias úteis por mês) e modelo de Adrian, Crump e
+  Moench (2013) com 3 componentes principais. Prêmio = taxa ajustada menos a taxa sem risco de prazo. Fatores de Nelson-Siegel
+  com lambda fixo (Diebold e Li, 2006). O prêmio dos EUA continua vindo do Fed de Nova York (`premio_prazo_acm.csv`).
+- **Nowcast do PIB (Atividade).** Fator comum da variação em 12 meses de IBC-Br, PIM, PMC, PMS (com ajuste), Caged e crédito
+  real, desde 2012: componentes principais para as cargas, AR(1) no fator e filtro de Kalman para os meses que faltam
+  (Giannone, Reichlin e Small, 2008). Ponte trimestral para o PIB sobre o mesmo trimestre do ano anterior, sem os trimestres de
+  2020T2 a 2021T2. Faixa = 1,64 erro-padrão da ponte.
+- **Hiato de crédito (Atividade).** Crédito total (SGS 20539) ÷ PIB de 12 meses (SGS 4382), trimestral, menos a tendência por
+  HP unilateral com lambda 400 mil (padrão do BIS e de Basileia III, mínimo de 20 trimestres). Impulso de crédito: variação em
+  12 meses do fluxo de crédito novo de 12 meses, em % do PIB (Biggs, Mayer e Pick, 2009). Linha do BIS quando disponível.
+- **Leque da dívida (Fiscal).** Dívida bruta do governo geral com a equação de dinâmica da dívida. Cenário central do Focus
+  (dívida, primário, PIB e IPCA); o juro implícito sai da própria trajetória do Focus. Choques: erros conjuntos de 12 meses do
+  juro implícito, do crescimento nominal e do primário desde 2010, com persistência AR(1), 5.000 sorteios (semente fixa).
+  Formato da análise estocástica do FMI (Sovereign Risk and Debt Sustainability Framework, 2022). O horizonte vai até o último
+  ano com Focus de PIB e IPCA.
+- **EUA (Exterior).** r* de Holston, Laubach e Williams (Fed de Nova York); juro real do Fed = Fed Funds efetivo − núcleo do PCE
+  em 12 meses; regra de Taylor com esse r* e hiato pela lei de Okun (desemprego natural de 4,2%). GDPNow (Fed de Atlanta, via
+  FRED), GSCPI (Fed de Nova York), excess bond premium e spread GZ (Gilchrist e Zakrajšek, 2012; atualização do Fed) e
+  inflação do PCE por oferta e demanda (Shapiro, Fed de São Francisco).
+- **Regimes de crescimento e inflação (Posicionamento).** Crescimento: IBC-Br (média de 3 meses sobre 1 ano antes) contra 3
+  meses atrás. Inflação: média dos 7 núcleos do IPCA em 12 meses contra 3 meses atrás. Quatro quadrantes (relógio de
+  investimento, Merrill Lynch 2004). Retornos mensais com o regime de 2 meses antes (o que se conhecia na época), anualizados,
+  e excesso sobre o CDI. Classes: CDI, IMA-B, IMA-B 5, IRF-M, IDA-DI, IDA-IPCA, Ibovespa, dólar (PTAX) e índice 80/20.
+  Regimes com menos de 12 meses não entram. Poucos ciclos: é referência, não regra de alocação.
+
