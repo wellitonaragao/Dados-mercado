@@ -67,6 +67,14 @@ function abrir(arquivo, hash) {
           rolagem: tem("Emissões, resgates"), leiloes: tem("Monitor de leilões"), expect: tem("Expectativas fiscais"), renuncias: tem("Gastos tributários"), entenda: tem("Entenda as estatísticas fiscais"),
           fontes: tem("Catálogo das fontes fiscais"), explica: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
+      if (hash === "economia") {  // inflação, atividade, trabalho e nowcasts (etapa 06)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        r.er = {divulg: tem("Últimas divulgações"), doze: tem("Inflação em 12 meses"), saar: tem("Ritmo recente"), nucleos: tem("Os sete núcleos"), cat: tem("Serviços, bens industriais"),
+          contrib: tem("Contribuição de cada grupo"), dif: tem("Difusão"), saz: tem("Sazonalidade do IPCA"), pib: tem("PIB por componente"), mensais: tem("Indicadores mensais"),
+          energia: tem("Energia e comércio exterior"), conf: tem("Confiança do consumidor"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
+          entenda: tem("Entenda: inflação"), fontes: tem("Fontes, limitações"), temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+      }
       if (r.pagina === "fiscal.html") {  // simulador da dívida ampliado (etapa 05)
         const ch = d.getElementById("sim-choque");
         if (ch) { const sec = ch.closest("section"), t0 = sec.querySelector(".leitura").textContent; ch.value = "2"; ch.dispatchEvent(new dom.window.Event("input"));
@@ -89,6 +97,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
+  if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -125,6 +134,12 @@ if (process.argv[2] === "--pagina") {
       if (!(v.diff >= 3)) problemas.push("política monetária: comparação de comunicados vazia");
       if (!v.taylorMudou) problemas.push("política monetária: regra de Taylor não reagiu ao juro neutro");
       if (!v.diagMudou) problemas.push("política monetária: diagrama não reagiu ao clique");
+    }
+    if (p === "atividade.html#economia") {
+      const v = r.er || {};
+      ["divulg", "doze", "saar", "nucleos", "cat", "contrib", "dif", "saz", "pib", "mensais", "energia", "conf", "trab", "renda", "nowcast", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`economia real: seção ${k} ausente`); });
+      if (!(v.temas >= 30)) problemas.push(`economia real: ${v.temas || 0} explicações`);
+      if (!(v.graficos >= 15)) problemas.push(`economia real: ${v.graficos || 0} gráficos`);
     }
     if (p === "fiscal.html#divida") {
       const v = r.pf || {};
