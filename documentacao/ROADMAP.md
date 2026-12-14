@@ -1,0 +1,46 @@
+# Roadmap
+
+Ordem oficial definida pelo dono do repositório em 14/12/2026. Cada etapa segue o mesmo ciclo: ponto de volta, implementação, testes, padrão educacional, conferência da coleta automática, merge e relatório.
+
+Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
+
+## Fundação
+
+- [~] **00. Diagnóstico e arquitetura.** Diagnóstico (`DIAGNOSTICO.md`), arquitetura alvo (`ARQUITETURA.md`), fontes e licenças (`FONTES.md`), instruções permanentes (`AGENTS.md`), auditoria educacional inicial, primeiros testes.
+- [ ] **01. Redesign e componentes educacionais.** Design system neutro e trocável (tokens CSS, Inter e IBM Plex Mono, claro e escuro), navegação lateral recolhível, seletor de nível (Essencial, Analista, Avançado) salvo no navegador, botão "Entenda este indicador" e painel lateral ligados a `secao()`, glossário, exportação SVG, modo apresentação, página "Sobre a plataforma". Identidade definitiva só depois da escolha do dono.
+- [ ] **15. Infraestrutura e catálogo de dados.** Catálogo de séries e de conhecimento em `config/catalogo/`, testes de fontes, camada validada, relatório e página de qualidade dos dados, dados sob demanda por seção, Data Explorer, vintages para séries revisadas.
+
+## Núcleo da plataforma
+
+- [ ] **02. Dashboard executivo (Market Overview).** Painel de variações (dia, semana, mês, ano), curvas nominal e real, heatmap, Focus, agenda, radar, "O que mudou?" por regras transparentes, percentis históricos.
+- [ ] **03. Renda fixa e curvas de juros.** Preserva toda a base de DI futuro. Vértices constantes, NS/NSS, forwards, movimentos da curva, PCA, Selic implícita por reunião do Copom, curva real e inflação implícita, calculadoras (carry, roll-down, duration, DV01, choques).
+- [ ] **04. Política monetária brasileira.** Monitor do Focus, monitor do Copom (calendário, ciclos, comparação de textos), regra de Taylor didática, simulador de transmissão.
+- [ ] **05. Fiscal brasileiro.** DBGG, DLSP, DPF, primário e nominal, gestão da dívida, leilões, expectativas fiscais, simulador de sustentabilidade da dívida.
+- [ ] **06. Inflação e atividade econômica.** IPCA e núcleos, difusão, sazonalidade, PIB, IBC-Br, mercado de trabalho, nowcasts simples sem look-ahead.
+
+## Expansão internacional
+
+- [ ] **07. Global Macro.** EUA detalhado (juros, inflação, emprego, condições financeiras, Fed), Zona do Euro, China, Japão, Reino Unido, comparações com unidades harmonizadas.
+- [ ] **08. Liquidez, fluxos e commodities.** Balanço dos bancos centrais, proxy de liquidez líquida do Fed (documentada como proxy), fluxo estrangeiro, COT, curvas de commodities.
+- [ ] **09. Crédito privado.** Debêntures, CRI e CRA, IDA, spreads, IG e HY internacionais, simulador de perda esperada com PDs marcadas como ilustrativas.
+
+## Diferenciação analítica
+
+- [ ] **10. Indicadores proprietários.** Condições financeiras Brasil, estresse fiscal, surpresas, regimes, com validação fora da amostra e versão do modelo.
+- [ ] **11. Quant Lab.** Estatística e finanças no navegador ou pré-calculadas no Actions, estudos prontos com avisos de interpretação.
+- [ ] **14. Macro Academy.** Trilhas em três níveis, aulas com estrutura fixa, laboratórios, estudos de caso sem viés retrospectivo, quizzes com progresso local.
+
+## Inteligência institucional
+
+- [ ] **12. Research e inteligência artificial.** Briefing diário por regras determinísticas, monitor de comunicação dos bancos centrais; IA e APIs pagas só como avaliação escrita, sem implementação.
+- [ ] **13. Investimentos institucionais.** Benchmarks, juro real contra meta atuarial, cenários, monitor regulatório (CMN, PREVIC, CNPC), camada educacional. Nada interno de entidades no repositório público. Macroalocação (otimização, fronteira, restrições) e simuladores de ALM saíram do escopo em 14/12/2026, a pedido do dono.
+
+## Controle de qualidade
+
+- [ ] **16. Auditoria completa.** Achados classificados por severidade com evidência, correções incrementais, testes refeitos, declaração honesta do que não pôde ser testado.
+
+## Decisões pendentes do dono do repositório
+
+1. Identidade e nome (propostas no relatório da etapa 00).
+2. Redistribuição de dados da B3 e da ANBIMA (ver `FONTES.md`).
+3. Manter ou trocar fontes não oficiais (Yahoo).
