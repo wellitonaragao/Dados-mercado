@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, etapa 02: visão geral do mercado (página inicial)
+
+- Novo bloco na página inicial, logo depois de "O mundo agora": monitor de mercado com 30 indicadores em quatro grupos (juros no Brasil, mercados e commodities, juros e risco nos EUA, crédito e condições financeiras). Cada linha traz último valor, data, variação no dia, semana, mês e ano (só as que a frequência da série permite), percentil em 10 anos e gráfico de 12 meses, com botão para a ficha do indicador.
+- Mapa de calor das variações, colorido pelo tamanho do movimento em desvios-padrão da própria série.
+- "O que mudou? Sinais dos números": movimentos fora do comum, revisões do Focus, inclinação das curvas, divulgações recentes com explicação expansível, próximos eventos e mudanças de cenário. Cada bloco mostra a regra usada; nenhuma frase atribui causa.
+- Curvas de juros hoje e há um mês (nominal e real no Brasil, inflação implícita e Treasuries), indicadores em extremos históricos, monitores (Focus, radar, fiscal, condições globais, agenda) e "Entenda o cenário".
+- Personalização local: a pessoa escolhe indicadores e blocos; a escolha fica só no navegador.
+- Novos arquivos: `config/visao_geral.json` (indicadores, fontes, regras e textos) e `scripts/visao_geral.py` (cálculos). Oito fichas novas no catálogo (CDI, Ibovespa, S&P 500, dólar global, commodities, Fed Funds, Treasuries, VIX).
+- Novos testes: `testes/test_visao_geral.py` (17) e a visão geral no teste de fumaça.
+- Nenhum coletor, dado histórico ou workflow de coleta foi alterado. A visão usa só arquivos já coletados.
+
 ## 14/12/2026, etapa 15: infraestrutura e catálogo de dados
 
 - `config/catalogo/series.json`: um registro por arquivo de dados (85), com fonte, coletor, tipo (realizado, expectativa, estimativa, preço de mercado, histórico importado), unidade, frequência, se a fonte revisa e se a exportação está liberada. Fontes com redistribuição restrita (B3, ANBIMA, Yahoo, FRED, Nasdaq, J.P. Morgan, FGV, notícias) não oferecem download.

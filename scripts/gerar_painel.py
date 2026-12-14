@@ -287,6 +287,19 @@ def calendario_seguro() -> dict:
         return {}
 
 
+def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
+    """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import visao_geral
+        return visao_geral.montar(macro, cal, agenda)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"visão geral do mercado: {e}")
+        return {}
+
+
 def selic_traj_segura() -> dict:
     """Trajetória da Selic para o painel que se desenha na rolagem (página Resumo)."""
     try:
@@ -403,7 +416,8 @@ def main(n: int) -> None:
     mundo = mundo_seguro()
     ult = lambda linhas: [l for l in linhas if linhas and l[0] == linhas[-1][0]]  # noqa: E731
     paginas = {
-        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", ""), "agenda": agenda_proxima(macro)},
+        "index": {"macro": {}, "cenario": cenario(macro, fis), "calendario": {"semana": cal.get("semana", []), "fonte": cal.get("fonte", ""), "agenda": (ag := agenda_proxima(macro))},
+                  "visao": visao_segura(macro, cal, ag),
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi()},  # juros e títulos

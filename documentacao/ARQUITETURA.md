@@ -67,7 +67,14 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Teste das fontes**: continua com o `auditoria.yml` (manual), que compara o que está gravado com a fonte. A etapa 15 não criou um segundo teste de fontes.
 - **Camadas físicas** (`bruto/`, `validado/`, `analitico/`) não foram criadas: os CSVs continuam onde estão, porque mover arquivos quebraria coletores e endereços usados por terceiros. A validação acontece nos testes e na página Dados.
 
-### O que não muda
+### O que a etapa 02 entregou
+
+- **Visão geral do mercado** na página inicial. `scripts/visao_geral.py` lê os CSVs já coletados (`bcb_sgs`, `externo_fred`, `mercados_globais`, Focus anual e 12 meses) e as curvas que o site já monta a partir dos ajustes da B3 e da ANBIMA. Calcula variações, percentis e as regras do "O que mudou?" na geração do site; o navegador só desenha.
+- **Configuração em JSON** (`config/visao_geral.json`): lista dos indicadores com fonte, unidade, frequência, tipo de variação (bps para taxas, % para preços, pontos para índices de nível), ficha do catálogo e se é expectativa; limiares das regras; textos de "Entenda o cenário" e das divulgações. Mudar uma regra ou incluir um indicador não exige mexer em código.
+- **Regras** (todas visíveis na página): movimento fora do comum quando a variação do dia passa de 2 desvios-padrão dos últimos 252 pregões; revisão do Focus quando a mediana muda mais que o limiar em 4 semanas; inclinação relevante quando a diferença entre 10 anos e 1 ano (Brasil) ou 10 e 2 anos (EUA) muda 25 ou 15 bps em um mês; extremo quando o percentil em 10 anos passa de 95 ou fica abaixo de 5 (destaque a partir de 90 e 10); séries com menos de 5 anos de histórico e expectativas ficam fora dos extremos.
+- **Variações**: cada janela procura o último dado até a data de referência, com folga (7 dias para dia e semana, 10 para mês, 40 para séries mensais). Sem referência dentro da folga, a célula fica vazia; nunca vira zero nem repete o valor anterior.
+- **Personalização** salva no `localStorage` (chave `visao_geral`), sem conta e sem servidor.
+
 
 - Os workflows de coleta, o horário, os arquivos de `dados/` e `data/` e o endereço do site.
 - As funções que hoje alimentam as páginas continuam até serem substituídas uma a uma.
