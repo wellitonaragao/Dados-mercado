@@ -78,7 +78,28 @@ def mes(aaaamm: str, mapa: pd.DataFrame) -> pd.DataFrame:
     for c in ["captacao", "resgate", "pl"]:
         out[c] = (out[c] / 1e6).round(3)
     out["liquida"] = (out.captacao - out.resgate).round(3)
-    return out[["data", "grupo", "captacao", "resgate", "liquida", "pl", "fundos"]]
+    return sem_dias_parciais(out[["data", "grupo", "captacao", "resgate", "liquida", "pl", "fundos"]])
+
+
+def sem_dias_parciais(out: pd.DataFrame, fracao: float = 0.5) -> pd.DataFrame:
+    """Tira do fim do mês os dias em que poucos fundos já entregaram o informe.
+
+    A CVM publica o dia mais recente aos poucos: no começo só alguns fundos aparecem, e a soma sai perto de zero,
+    o que pareceria uma captação nula. Um dia no fim do arquivo com menos da metade dos fundos da mediana do mês
+    fica de fora; como o mês é baixado inteiro de novo a cada coleta, o dia volta quando estiver completo.
+    """
+    if out.empty:
+        return out
+    por_dia = out.groupby("data").fundos.sum().sort_index()
+    corte = por_dia.median() * fracao
+    parciais = []
+    for dia, n in por_dia[::-1].items():
+        if n >= corte:
+            break
+        parciais.append(dia)
+    if parciais:
+        print(f"  CVM: {len(parciais)} dia(s) ainda incompleto(s) na fonte, fora até completar: {', '.join(sorted(parciais))}")
+    return out[~out.data.isin(parciais)]
 
 
 def atualizar(inicio: str | None = None) -> None:
