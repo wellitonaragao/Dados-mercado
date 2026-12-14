@@ -6,8 +6,8 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Fundação
 
-- [~] **00. Diagnóstico e arquitetura.** Diagnóstico (`DIAGNOSTICO.md`), arquitetura alvo (`ARQUITETURA.md`), fontes e licenças (`FONTES.md`), instruções permanentes (`AGENTS.md`), auditoria educacional inicial, primeiros testes.
-- [ ] **01. Redesign e componentes educacionais.** Design system neutro e trocável (tokens CSS, Inter e IBM Plex Mono, claro e escuro), navegação lateral recolhível, seletor de nível (Essencial, Analista, Avançado) salvo no navegador, botão "Entenda este indicador" e painel lateral ligados a `secao()`, glossário, exportação SVG, modo apresentação, página "Sobre a plataforma". Identidade definitiva só depois da escolha do dono.
+- [x] **00. Diagnóstico e arquitetura.** Diagnóstico (`DIAGNOSTICO.md`), arquitetura alvo (`ARQUITETURA.md`), fontes e licenças (`FONTES.md`), instruções permanentes (`AGENTS.md`), auditoria educacional inicial, primeiros testes.
+- [~] **01. Redesign e componentes educacionais.** Feito: fontes Inter e IBM Plex Mono, catálogo central (`config/catalogo/`) com fichas em três níveis e glossário, botão "Entenda este indicador" com painel lateral, seletor de nível salvo no navegador, glossário clicável, exportação SVG, modo apresentação, página "Sobre a plataforma" com cobertura educacional, favicon e slogan. Fica para as etapas 02 e 15, junto com os módulos que os usam: navegação lateral recolhível, comparação de séries, cursor compartilhado, transformações (base 100, %, bps) e listas de acompanhamento.
 - [ ] **15. Infraestrutura e catálogo de dados.** Catálogo de séries e de conhecimento em `config/catalogo/`, testes de fontes, camada validada, relatório e página de qualidade dos dados, dados sob demanda por seção, Data Explorer, vintages para séries revisadas.
 
 ## Núcleo da plataforma
@@ -41,6 +41,6 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Decisões pendentes do dono do repositório
 
-1. Identidade e nome (propostas no relatório da etapa 00).
+1. ~~Identidade e nome.~~ Decidido em 14/12/2026: fica **Dados de Mercado**, com o slogan "Mais do que acompanhar o mercado. Entender o mercado."
 2. Redistribuição de dados da B3 e da ANBIMA (ver `FONTES.md`).
 3. Manter ou trocar fontes não oficiais (Yahoo).
