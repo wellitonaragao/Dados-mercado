@@ -418,7 +418,8 @@ def calendario() -> None:
     """Próximas divulgações: IBGE (API de calendário), reuniões do Fed (página do Fed). As do Copom saem do painel."""
     hoje = hoje_brasilia()
     fim = hoje + timedelta(days=150)
-    js = _get(f"https://servicodados.ibge.gov.br/api/v3/calendario/?qtd=500&de={hoje:%m-%d-%Y}&ate={fim:%m-%d-%Y}").json()
+    ini = hoje - timedelta(days=10)  # guarda os últimos 10 dias: o calendário da semana mostra o que saiu nos últimos 3 dias úteis
+    js = _get(f"https://servicodados.ibge.gov.br/api/v3/calendario/?qtd=500&de={ini:%m-%d-%Y}&ate={fim:%m-%d-%Y}").json()
     nomes = {"Índice Nacional de Preços ao Consumidor Amplo": "IPCA", "Índice Nacional de Preços ao Consumidor Amplo 15": "IPCA-15",
              "Índice Nacional de Preços ao Consumidor": "INPC", "Pesquisa Industrial Mensal: Produção Física - Brasil": "Produção industrial (PIM)",
              "Pesquisa Mensal de Comércio": "Varejo (PMC)", "Pesquisa Mensal de Serviços": "Serviços (PMS)",
@@ -448,7 +449,7 @@ def calendario() -> None:
     except Exception as e:
         print(f"  calendário do Fed: {e}")
     df = pd.DataFrame(linhas)
-    df = df[(df.data >= hoje.isoformat())].drop_duplicates().sort_values("data")
+    df = df[(df.data >= ini.isoformat())].drop_duplicates().sort_values("data")
     df.to_csv(PASTA / "calendario.csv", index=False)
     print(f"  Calendário: {len(df)} eventos")
 

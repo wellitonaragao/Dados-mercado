@@ -195,19 +195,34 @@ def oficiais_na_semana(macro: dict, semana: list) -> list:
             # o feed já trouxe a mesma divulgação (depois de publicada, com resultado): fica a linha da Nasdaq
             if (r.data, r.pais) in ja and any(k in txt[(r.data, r.pais)] for k in ("ipca", "inflação", "cpi")) and ev.startswith(("IPCA", "INPC")):
                 continue
-            anterior = consenso = ""
+            anterior = consenso = resultado = ""
             base = ev.split(" (")[0]
             cod = {"IPCA": 433, "INPC": 188, "IPCA-15": 7478}.get(base)
             if cod:
-                x = sgs[sgs.codigo == cod].sort_values("data")
-                if len(x):
+                x = sgs[sgs.codigo == cod].sort_values("data").reset_index(drop=True)
+                ref_mes = (pd.Timestamp(r.data) - pd.DateOffset(months=1)).strftime("%Y-%m-01")
+                i = x.index[x.data == ref_mes]
+                if len(i) and r.data <= hoje.strftime("%Y-%m-%d"):  # já divulgado: resultado do mês e o anterior
+                    resultado = f"{x.valor[i[0]]:.2f}%"
+                    anterior = f"{x.valor[i[0] - 1]:.2f}%" if i[0] > 0 else ""
+                elif len(x):
                     anterior = f"{x.valor.iloc[-1]:.2f}%"
             if base in FOCUS_MENSAL:
                 ref = (pd.Timestamp(r.data) - pd.DateOffset(months=1)).strftime("%Y-%m-01")
                 f = foc[(foc.indicador == FOCUS_MENSAL[base]) & (foc.mes == ref) & (foc.data < r.data)].sort_values("data")
                 if len(f):
                     consenso = f"{f.mediana.iloc[-1]:.2f}%"
-            novos.append([f"{r.data} {HORA_OFICIAL.get(r.fonte, '')}".strip(), r.pais, ev, anterior, consenso, "", "", ""])
+            novos.append([f"{r.data} {HORA_OFICIAL.get(r.fonte, '')}".strip(), r.pais, ev, anterior, consenso, resultado, "", ""])
+        # decisões do Copom que já saíram dentro da janela: Selic anterior, mediana do Focus para a reunião e decisão
+        cp = pd.read_csv(RAIZ / "dados" / "macro" / "copom.csv", dtype={"data": str}).dropna(subset=["selic"]).sort_values("data").reset_index(drop=True)
+        fr = pd.read_csv(RAIZ / "dados" / "macro" / "focus_selic_reunioes.csv", dtype={"data": str})
+        for i, c in cp[(cp.data >= ini) & (cp.data < fim)].iterrows():
+            k = int((cp.data.str[:4] == c.data[:4])[: i + 1].sum())
+            f = fr[(fr.reuniao == f"R{k}/{c.data[:4]}") & (fr.data < c.data)].sort_values("data")
+            novos_c = [f"{c.data} 18:30", "Brasil", f"Decisão do Copom ({k}ª reunião de {c.data[:4]})",
+                       f"{cp.selic[i - 1]:.2f}%" if i > 0 else "", f"{f.mediana.iloc[-1]:.2f}%" if len(f) else "", f"{c.selic:.2f}%", "", ""]
+            if not any(n[2].startswith("Decisão do Copom") and n[0][:10] == c.data for n in novos):
+                novos.append(novos_c)
         return sorted(semana + novos, key=lambda x: x[0])
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"calendário oficial na semana: {e}")

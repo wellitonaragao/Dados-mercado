@@ -681,7 +681,7 @@ function el(tag, props = {}, ...filhos) {
 const conteudo = document.getElementById("conteudo");
 // Em qual página fica cada seção da antiga aba Macro (pelo começo do título).
 const SECOES_PAGINA = [
-  ["brasil", ["Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Condições financeiras no Brasil", "Meta atuarial", "Agregados monetários"]],
+  ["brasil", ["Agenda – próximas", "Selic", "Decisões do Copom", "Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Condições financeiras no Brasil", "Meta atuarial", "Agregados monetários"]],
   ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "PIB por componente", "Câmbio e reservas", "Câmbio real efetivo", "Fluxo cambial", "Fluxo da indústria de fundos"]],
   ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Mapa da inflação no mundo", "Mapa da atividade no mundo", "Meta de inflação e juro real no mundo", "Bancos centrais contra a regra de Taylor", "Dívida pública no mundo", "Primário que estabiliza a dívida", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Crescimento dos EUA por componente", "Curva dos Treasuries", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
@@ -2085,11 +2085,11 @@ function visaoMacro(d, parte = null) {
   // ---------------- Agenda
   { const CAL = tabObj(MC.calendario).filter((r) => r.data >= d).slice(0, 12);
     if (CAL.length) {
-      const sA = secao("Agenda – próximas divulgações", "Reuniões do Copom e do Fed e divulgações do IBGE. Fontes: Banco Central, Federal Reserve e calendário do IBGE.");
+      const sA = secao("Agenda – próximas divulgações", "Reuniões do Copom e do Fed e divulgações do IBGE e, abaixo, a semana do Brasil (Focus, atas, IGPs, atividade). Fontes: Banco Central, Federal Reserve, calendário do IBGE e Nasdaq.");
       explica(sA, "os eventos que mais mexem com juros e câmbio nas próximas semanas. As datas do Copom marcadas como estimadas seguem o calendário do ano anterior até o Banco Central publicar o novo.");
       tabela(sA, ["Data", "Evento", "País"], CAL.map((r) => [fd(r.data), r.evento, r.pais]));
       if ((CALE.semana || []).length) {
-        sA.appendChild(el("h3", {class: "resumo-tit", text: "Divulgações do Brasil com o consenso do mercado"}));
+        sA.appendChild(el("h3", {class: "resumo-tit", text: "Brasil na semana: divulgações e consenso do mercado"}));
         sA.appendChild(el("p", {class: "sub", text: `Últimos 3 dias úteis e próximos 7 dias. ${FUSO_NOTA} Fonte: ${CALE.fonte}.`}));
         tabelaCalendario(sA, CALE.semana);
       }
