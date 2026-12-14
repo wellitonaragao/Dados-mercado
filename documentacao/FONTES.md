@@ -25,6 +25,16 @@
 | Nasdaq (via OpenBB) | Calendário com consenso | Não oficial | Sim | A verificar | Médio |
 | ICE (Brent futuro) | Brent futuro | Via Yahoo | Sim | Dado proprietário da ICE | Alto |
 
+## Renda fixa (etapa 03)
+
+A aba de curva e ferramentas usa só fontes que o repositório já coletava. Conferido em 14/12/2026:
+
+- **B3**: taxa de ajuste (preço de referência) e negócios do DI1 e das NTN-B nos arquivos públicos do site, sem chave. As condições da linha B3 acima valem aqui. O serviço pago de dados da B3 (UP2DATA) não é usado nem pressuposto.
+- **Banco Central**: calendário das reuniões do Copom (página do Copom, calendário de 2027 divulgado em 23/06/2026), Selic e CDI no SGS e Focus no Olinda, todos abertos.
+- **Tesouro Nacional**: a calculadora segue a metodologia de cálculo dos títulos públicos ofertados no Tesouro Direto (cupom de 10% a.a. da NTN-F e 6% a.a. da NTN-B, pagos semestralmente; base de 252 dias úteis). Simplificação documentada: a calculadora usa anos de 252 dias úteis e não o calendário exato de cupons nem o truncamento oficial.
+- **ANBIMA**: a ETTJ pública já coletada serve só para conferir a curva real calculada aqui. A API de dados da ANBIMA (Feed) exige contrato e não é usada nem pressuposta. As condições da linha ANBIMA acima valem aqui.
+- **FRED**: juro real de 10 anos dos EUA (TIPS) para a comparação internacional, com as condições da linha FRED acima.
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.

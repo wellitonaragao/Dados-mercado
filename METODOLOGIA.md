@@ -358,6 +358,32 @@ vai para a lista de falhas da geração e some da página, sem derrubar o resto.
   e excesso sobre o CDI. Classes: CDI, IMA-B, IMA-B 5, IRF-M, IDA-DI, IDA-IPCA, Ibovespa, dólar (PTAX) e índice 80/20.
   Regimes com menos de 12 meses não entram. Poucos ciclos: é referência, não regra de alocação.
 
+## Curva e ferramentas de renda fixa (página Juros, etapa 03)
+
+Cálculos em `scripts/renda_fixa.py`, testados em `testes/test_renda_fixa.py`. Convenção brasileira: taxas ao ano em base de 252 dias úteis, capitalização composta, `du` contado com os feriados nacionais.
+
+**Fator e taxa.** Em palavras: quanto R$ 1 vira até o vencimento. Fórmula: `fator = (1 + taxa)^(du/252)`. O contrato de DI1 vale R$ 100.000 no vencimento, então `PU = 100.000 / fator`. DV01 é quanto o PU muda quando a taxa sobe 0,01 ponto: `DV01 ≈ PU × (du/252) / (1 + taxa) × 0,0001`.
+
+**Vértices constantes (interpolação flat-forward).** Em palavras: entre dois contratos, supõe-se que o juro de cada dia é o mesmo. Fórmula: o logaritmo do fator varia em linha reta com os dias úteis entre os dois vencimentos; a taxa no vértice sai do fator. Não há extrapolação além do último contrato.
+
+**Taxa a termo.** O juro implícito entre duas datas: `termo = [fator(du2) / fator(du1)]^(252/(du2−du1)) − 1`.
+
+**Nelson-Siegel e Svensson (NSS).** Em palavras: uma curva suave com poucos parâmetros (nível, inclinação e uma ou duas "barrigas"). Fórmula NS: `y(t) = b0 + b1·(1−e^(−t/τ))/(t/τ) + b2·[(1−e^(−t/τ))/(t/τ) − e^(−t/τ)]`; o Svensson soma um segundo termo de curvatura com `τ2`. Os τ são procurados numa grade e os b por mínimos quadrados. O erro médio (em bps) aparece na página. Referências: Nelson e Siegel (1987), Svensson (1994).
+
+**Movimentos e regimes.** Variação em bps de cada vértice por janela. Com o vértice de 1 ano como curto e o de 10 anos como longo: queda nos dois com o curto caindo mais é bull steepening; alta com o longo subindo mais é bear steepening; e assim por diante. Movimentos menores que o limiar (5 bps) contam como estáveis; diferenças pequenas entre curto e longo, como paralelos. É uma descrição do formato, não uma explicação de causa.
+
+**Percentil, z-score, volatilidade e PCA.** Percentil e z-score contra os últimos 10 anos do próprio vértice. Volatilidade: desvio-padrão das variações diárias em bps nos últimos 3 e 12 meses, anualizado por √252. PCA: componentes principais das variações diárias dos vértices nos últimos 3 anos; os três primeiros costumam ser lidos como nível, inclinação e curvatura (Litterman e Scheinkman, 1991).
+
+**Selic implícita.** Em palavras: qual trajetória do CDI, mudando só nas datas do Copom, melhor reproduz as taxas dos contratos de DI1. Fórmula: o CDI é constante entre a vigência de uma decisão (dia útil seguinte à reunião) e a próxima; os níveis saem de mínimos quadrados ponderados pelos contratos em aberto, com uma penalidade de suavização (λ = 10) sobre saltos entre reuniões. Selic = CDI + diferença CDI–Selic observada. O controle de prêmio subtrai `prêmio × anos` para mostrar a trajetória sem um prêmio hipotético. Não é previsão nem probabilidade das decisões.
+
+**Curva real.** Os parâmetros de Svensson são ajustados aos preços das NTN-B (fluxos de cupom de 6% a.a. em base semestral), minimizando o erro de preço ponderado pela duration. Vértices e termos reais saem da curva ajustada.
+
+**Inflação implícita.** `(1 + nominal) / (1 + real) − 1` no mesmo prazo. Inclui expectativa, prêmio de risco de inflação e efeitos de liquidez; a página não separa essas partes. O Focus no mesmo prazo usa a mediana de 12 meses no primeiro ano e as medianas anuais depois, proporcionais aos dias de cada ano.
+
+**Duration, convexidade e choques.** Duration de Macaulay = média dos prazos ponderada pelo valor presente dos fluxos; modificada = Macaulay / (1 + taxa). Aproximação de preço: `ΔP/P ≈ −Dmod·Δy + ½·Conv·Δy²`. Os choques comparam esse valor com o preço recalculado exatamente.
+
+**Carry e roll-down.** Retorno em um horizonte se a curva ficar parada: o título "anda" para um prazo menor e é remarcado à taxa daquele prazo. Ponto de equilíbrio: alta de taxa que zera o ganho sobre o CDI no período.
+
 ## Visão geral do mercado (página inicial)
 
 O que mede: onde estão os principais preços e taxas, quanto andaram e se o nível é comum ou raro na própria história. Por que importa: num só lugar a pessoa vê o que mexeu e decide onde aprofundar. Como interpretar: variação em bps para taxas, % para preços e pontos para índices de nível (VIX, NFCI); o percentil diz em que parte dos últimos 10 anos o valor está (90 quer dizer acima de 90% das observações). Limitações: percentil alto não é sinal de que vai cair; a série do Brent e do ouro vem de contratos futuros e pode pular na troca de vencimento; os spreads ICE BofA só têm 3 anos no FRED e ficam fora dos extremos; o consenso do calendário vem da fonte e às vezes traz unidade diferente do resultado.
