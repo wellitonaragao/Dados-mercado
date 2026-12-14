@@ -1,0 +1,649 @@
+{
+  "versao": 1,
+  "descricao": "Visão geral do mercado (etapa 02): indicadores do monitor, regras do 'O que mudou?' e textos educativos. Cada indicador aponta para uma série já coletada pelo projeto; nenhuma série nova é baixada aqui.",
+  "janela_percentil_anos": 10,
+  "historico_minimo_anos": 5,
+  "regras": {
+    "movimento_z_minimo": 2.0,
+    "movimento_janela_pregoes": 252,
+    "movimento_max": 6,
+    "movimento_dias_max": 5,
+    "inclinacao_bps_br": 25,
+    "inclinacao_bps_eua": 15,
+    "focus_semanas": 4,
+    "focus_limiares": {
+      "IPCA": 0.1,
+      "Selic": 0.25,
+      "PIB Total": 0.1,
+      "Câmbio": 0.05
+    },
+    "extremo_alto": 95,
+    "extremo_baixo": 5,
+    "destaque_alto": 90,
+    "destaque_baixo": 10,
+    "decisao_juros_dias": 35
+  },
+  "grupos": [
+    [
+      "juros_br",
+      "Juros e inflação no Brasil"
+    ],
+    [
+      "mercados",
+      "Bolsa, câmbio e commodities"
+    ],
+    [
+      "juros_eua",
+      "Juros e risco nos EUA"
+    ],
+    [
+      "credito",
+      "Crédito e condições financeiras"
+    ]
+  ],
+  "indicadores": [
+    {
+      "id": "selic",
+      "nome": "Selic (meta)",
+      "grupo": "juros_br",
+      "origem": {
+        "sgs": 432
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "Banco Central (SGS 432)",
+      "ficha": "selic",
+      "link": "brasil.html",
+      "padrao": true
+    },
+    {
+      "id": "cdi",
+      "nome": "CDI",
+      "grupo": "juros_br",
+      "origem": {
+        "sgs": 4389
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "Banco Central (SGS 4389)",
+      "ficha": "cdi",
+      "link": "brasil.html",
+      "padrao": true
+    },
+    {
+      "id": "ipca12",
+      "nome": "IPCA em 12 meses",
+      "grupo": "juros_br",
+      "origem": {
+        "sgs": 13522
+      },
+      "tipo": "taxa",
+      "unidade": "%",
+      "freq": "mensal",
+      "fonte": "IBGE via Banco Central (SGS 13522)",
+      "ficha": "ipca",
+      "link": "brasil.html",
+      "padrao": true
+    },
+    {
+      "id": "focus_ipca_ano",
+      "nome": "Focus: IPCA esperado para {ano}",
+      "grupo": "juros_br",
+      "origem": {
+        "focus_anual": "IPCA",
+        "ano": 0
+      },
+      "tipo": "taxa",
+      "unidade": "%",
+      "freq": "semanal",
+      "fonte": "Banco Central (Focus, mediana)",
+      "ficha": "focus",
+      "link": "brasil.html",
+      "padrao": true,
+      "expectativa": true
+    },
+    {
+      "id": "focus_ipca_prox",
+      "nome": "Focus: IPCA esperado para {ano}",
+      "grupo": "juros_br",
+      "origem": {
+        "focus_anual": "IPCA",
+        "ano": 1
+      },
+      "tipo": "taxa",
+      "unidade": "%",
+      "freq": "semanal",
+      "fonte": "Banco Central (Focus, mediana)",
+      "ficha": "focus",
+      "link": "brasil.html",
+      "padrao": true,
+      "expectativa": true
+    },
+    {
+      "id": "focus_ipca12",
+      "nome": "Focus: IPCA dos próximos 12 meses",
+      "grupo": "juros_br",
+      "origem": {
+        "focus_12m": "IPCA"
+      },
+      "tipo": "taxa",
+      "unidade": "%",
+      "freq": "semanal",
+      "fonte": "Banco Central (Focus, mediana)",
+      "ficha": "focus",
+      "link": "brasil.html",
+      "padrao": false,
+      "expectativa": true
+    },
+    {
+      "id": "di1",
+      "nome": "DI futuro 1 ano",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "curva_di",
+        "col": "di1"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "B3 (ajustes do DI1), prazo fixo calculado pelo site",
+      "ficha": "di_futuro",
+      "link": "juros.html",
+      "padrao": true,
+      "nota": "Taxa em prazo fixo calculada pelo site a partir das taxas de ajuste dos contratos de DI1 (interpolação flat-forward, sem extrapolar)."
+    },
+    {
+      "id": "di2",
+      "nome": "DI futuro 2 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "curva_di",
+        "col": "di2"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "B3 (ajustes do DI1), prazo fixo calculado pelo site",
+      "ficha": "di_futuro",
+      "link": "juros.html",
+      "padrao": true,
+      "nota": "Taxa em prazo fixo calculada pelo site a partir das taxas de ajuste dos contratos de DI1 (interpolação flat-forward, sem extrapolar)."
+    },
+    {
+      "id": "di5",
+      "nome": "DI futuro 5 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "curva_di",
+        "col": "di5"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "B3 (ajustes do DI1), prazo fixo calculado pelo site",
+      "ficha": "di_futuro",
+      "link": "juros.html",
+      "padrao": true,
+      "nota": "Taxa em prazo fixo calculada pelo site a partir das taxas de ajuste dos contratos de DI1 (interpolação flat-forward, sem extrapolar)."
+    },
+    {
+      "id": "di10",
+      "nome": "DI futuro 10 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "curva_di",
+        "col": "di10"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "B3 (ajustes do DI1), prazo fixo calculado pelo site",
+      "ficha": "di_futuro",
+      "link": "juros.html",
+      "padrao": true,
+      "nota": "Taxa em prazo fixo calculada pelo site a partir das taxas de ajuste dos contratos de DI1 (interpolação flat-forward, sem extrapolar)."
+    },
+    {
+      "id": "real5",
+      "nome": "Juro real NTN-B 5 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "implicita_di",
+        "col": "real5"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a. + IPCA",
+      "freq": "diária",
+      "fonte": "ANBIMA (taxas indicativas), prazo fixo calculado pelo site",
+      "ficha": "juro_real",
+      "link": "juros.html",
+      "padrao": true
+    },
+    {
+      "id": "real10",
+      "nome": "Juro real NTN-B 10 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "implicita_di",
+        "col": "real10"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a. + IPCA",
+      "freq": "diária",
+      "fonte": "ANBIMA (taxas indicativas), prazo fixo calculado pelo site",
+      "ficha": "juro_real",
+      "link": "juros.html",
+      "padrao": true
+    },
+    {
+      "id": "be5",
+      "nome": "Inflação implícita 5 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "implicita_di",
+        "col": "be5"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "B3 e ANBIMA, cálculo do site",
+      "ficha": "inflacao_implicita",
+      "link": "juros.html",
+      "padrao": true
+    },
+    {
+      "id": "be10",
+      "nome": "Inflação implícita 10 anos",
+      "grupo": "juros_br",
+      "origem": {
+        "macro": "implicita_di",
+        "col": "be10"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "B3 e ANBIMA, cálculo do site",
+      "ficha": "inflacao_implicita",
+      "link": "juros.html",
+      "padrao": false
+    },
+    {
+      "id": "ibov",
+      "nome": "Ibovespa",
+      "grupo": "mercados",
+      "origem": {
+        "global": "^BVSP"
+      },
+      "tipo": "preco",
+      "unidade": "pontos",
+      "freq": "diária",
+      "fonte": "B3 via Yahoo Finance",
+      "ficha": "ibovespa",
+      "link": "bolsa.html",
+      "padrao": true
+    },
+    {
+      "id": "ptax",
+      "nome": "Dólar (PTAX)",
+      "grupo": "mercados",
+      "origem": {
+        "sgs": 1
+      },
+      "tipo": "preco",
+      "unidade": "R$",
+      "freq": "diária",
+      "fonte": "Banco Central (SGS 1)",
+      "ficha": "cambio",
+      "link": "brasil.html",
+      "padrao": true
+    },
+    {
+      "id": "dolar_global",
+      "nome": "Dólar global (índice amplo do Fed)",
+      "grupo": "mercados",
+      "origem": {
+        "fred": "DTWEXBGS"
+      },
+      "tipo": "preco",
+      "unidade": "índice",
+      "freq": "diária",
+      "fonte": "Federal Reserve via FRED (DTWEXBGS)",
+      "ficha": "dolar_global",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "sp500",
+      "nome": "S&P 500",
+      "grupo": "mercados",
+      "origem": {
+        "global": "^GSPC"
+      },
+      "tipo": "preco",
+      "unidade": "pontos",
+      "freq": "diária",
+      "fonte": "S&P Dow Jones Indices via Yahoo Finance",
+      "ficha": "sp500",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "brent",
+      "nome": "Petróleo Brent (futuro)",
+      "grupo": "mercados",
+      "origem": {
+        "global": "BZ=F"
+      },
+      "tipo": "preco",
+      "unidade": "US$/barril",
+      "freq": "diária",
+      "fonte": "ICE via Yahoo Finance",
+      "ficha": "commodities",
+      "link": "exterior.html",
+      "padrao": true,
+      "nota": "Contrato futuro mais próximo do vencimento; a troca de contrato pode criar saltos que não são movimento de preço."
+    },
+    {
+      "id": "minerio",
+      "nome": "Minério de ferro",
+      "grupo": "mercados",
+      "origem": {
+        "fred": "PIORECRUSDM"
+      },
+      "tipo": "preco",
+      "unidade": "US$/t",
+      "freq": "mensal",
+      "fonte": "FMI via FRED (PIORECRUSDM)",
+      "ficha": "commodities",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "ouro",
+      "nome": "Ouro (futuro)",
+      "grupo": "mercados",
+      "origem": {
+        "global": "GC=F"
+      },
+      "tipo": "preco",
+      "unidade": "US$/onça",
+      "freq": "diária",
+      "fonte": "COMEX via Yahoo Finance",
+      "ficha": "commodities",
+      "link": "exterior.html",
+      "padrao": true,
+      "nota": "Contrato futuro mais próximo do vencimento; a troca de contrato pode criar saltos que não são movimento de preço."
+    },
+    {
+      "id": "fed_funds",
+      "nome": "Fed Funds (teto da meta)",
+      "grupo": "juros_eua",
+      "origem": {
+        "fred": "DFEDTARU"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "Federal Reserve via FRED (DFEDTARU)",
+      "ficha": "fed_funds",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "ust2",
+      "nome": "Treasury 2 anos",
+      "grupo": "juros_eua",
+      "origem": {
+        "fred": "DGS2"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "Tesouro dos EUA via FRED (DGS2)",
+      "ficha": "treasury",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "ust10",
+      "nome": "Treasury 10 anos",
+      "grupo": "juros_eua",
+      "origem": {
+        "fred": "DGS10"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a.",
+      "freq": "diária",
+      "fonte": "Tesouro dos EUA via FRED (DGS10)",
+      "ficha": "treasury",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "tips10",
+      "nome": "Juro real EUA 10 anos (TIPS)",
+      "grupo": "juros_eua",
+      "origem": {
+        "fred": "DFII10"
+      },
+      "tipo": "taxa",
+      "unidade": "% a.a. + CPI",
+      "freq": "diária",
+      "fonte": "Tesouro dos EUA via FRED (DFII10)",
+      "ficha": "treasury",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "vix",
+      "nome": "VIX",
+      "grupo": "juros_eua",
+      "origem": {
+        "fred": "VIXCLS"
+      },
+      "tipo": "nivel",
+      "unidade": "pontos",
+      "freq": "diária",
+      "fonte": "Cboe via FRED (VIXCLS)",
+      "ficha": "vix",
+      "link": "exterior.html",
+      "padrao": true
+    },
+    {
+      "id": "hy",
+      "nome": "Spread high yield EUA",
+      "grupo": "credito",
+      "origem": {
+        "fred": "BAMLH0A0HYM2"
+      },
+      "tipo": "taxa",
+      "unidade": "p.p.",
+      "freq": "diária",
+      "fonte": "ICE BofA via FRED (BAMLH0A0HYM2)",
+      "ficha": "spread_credito",
+      "link": "exterior.html",
+      "padrao": true,
+      "nota": "O FRED só distribui os últimos 3 anos desta série; por isso ela não entra nos extremos históricos."
+    },
+    {
+      "id": "ig",
+      "nome": "Spread grau de investimento EUA",
+      "grupo": "credito",
+      "origem": {
+        "fred": "BAMLC0A0CM"
+      },
+      "tipo": "taxa",
+      "unidade": "p.p.",
+      "freq": "diária",
+      "fonte": "ICE BofA via FRED (BAMLC0A0CM)",
+      "ficha": "spread_credito",
+      "link": "exterior.html",
+      "padrao": false,
+      "nota": "O FRED só distribui os últimos 3 anos desta série; por isso ela não entra nos extremos históricos."
+    },
+    {
+      "id": "latam",
+      "nome": "Spread corporativo América Latina",
+      "grupo": "credito",
+      "origem": {
+        "fred": "BAMLEMRLCRPILAOAS"
+      },
+      "tipo": "taxa",
+      "unidade": "p.p.",
+      "freq": "diária",
+      "fonte": "ICE BofA via FRED (BAMLEMRLCRPILAOAS)",
+      "ficha": "spread_credito",
+      "link": "exterior.html",
+      "padrao": true,
+      "nota": "O FRED só distribui os últimos 3 anos desta série; por isso ela não entra nos extremos históricos."
+    },
+    {
+      "id": "nfci",
+      "nome": "Condições financeiras EUA (NFCI)",
+      "grupo": "credito",
+      "origem": {
+        "fred": "NFCI"
+      },
+      "tipo": "nivel",
+      "unidade": "índice (0 = média)",
+      "freq": "semanal",
+      "fonte": "Fed de Chicago via FRED (NFCI)",
+      "ficha": "condicoes_financeiras",
+      "link": "exterior.html",
+      "padrao": true
+    }
+  ],
+  "entenda_cenario": [
+    {
+      "titulo": "Inflação e juros",
+      "texto": "Quando a inflação corrente e as expectativas do Focus ficam acima da meta, o Banco Central tende a manter ou subir a Selic. Os DI futuros curtos antecipam esse caminho; por isso costumam reagir primeiro a uma surpresa no IPCA."
+    },
+    {
+      "titulo": "Atividade e política monetária",
+      "texto": "Uma economia aquecida, com desemprego baixo e salários em alta, pressiona preços, sobretudo de serviços. Atividade mais fraca abre espaço para cortes. O Copom olha os dois lados antes de decidir."
+    },
+    {
+      "titulo": "Fiscal e juros longos",
+      "texto": "Dívida crescente e déficits maiores elevam o risco que o investidor exige para emprestar ao governo por prazos longos. Esse risco aparece no DI de 10 anos e no juro real das NTN-B, mesmo quando a Selic não muda."
+    },
+    {
+      "titulo": "Câmbio",
+      "texto": "O real reage ao diferencial de juros entre Brasil e EUA, ao preço das commodities que o país exporta, à percepção de risco fiscal e ao humor global. Dólar mais caro encarece importados e pode pressionar a inflação."
+    },
+    {
+      "titulo": "Juros dos EUA e o resto do mundo",
+      "texto": "O Fed define o custo do dinheiro em dólar. Treasuries mais altas e um dólar global forte costumam apertar as condições financeiras de emergentes, com saída de capital, moeda mais fraca e bolsa pressionada."
+    },
+    {
+      "titulo": "Preços dos ativos",
+      "texto": "Bolsa reflete lucros esperados descontados pelos juros; juros reais mais altos reduzem o valor presente dos lucros. Spreads de crédito e o VIX medem quanto o investidor cobra para correr risco: quando sobem juntos, o mercado está mais avesso a risco."
+    }
+  ],
+  "divulgacoes": [
+    {
+      "chaves": [
+        "IPCA"
+      ],
+      "nome": "IPCA",
+      "o_que": "Índice oficial de inflação ao consumidor do Brasil, divulgado pelo IBGE.",
+      "mede": "A variação de preços de uma cesta de consumo das famílias com renda de 1 a 40 salários mínimos.",
+      "por_que": "É a medida usada na meta de inflação; orienta as decisões do Copom.",
+      "surpresa": "Acima do consenso: mais pressão para juros altos. Abaixo: mais espaço para cortes. Vale olhar serviços e núcleos, que mostram a tendência.",
+      "ativos": "DI futuros curtos, NTN-B curtas (pelo carregamento da inflação), câmbio e bolsa doméstica.",
+      "junto": "Núcleos, serviços subjacentes, índice de difusão e Focus."
+    },
+    {
+      "chaves": [
+        "IPCA-15"
+      ],
+      "nome": "IPCA-15",
+      "o_que": "Prévia do IPCA, com coleta de meados do mês anterior a meados do mês de referência.",
+      "mede": "A mesma cesta do IPCA em uma janela deslocada.",
+      "por_que": "Antecipa a leitura do IPCA cheio e ajusta as projeções do mercado.",
+      "surpresa": "Acima do consenso tende a elevar as projeções do IPCA e os DI curtos; abaixo, o contrário.",
+      "ativos": "DI futuros curtos e NTN-B curtas.",
+      "junto": "Projeções do Focus mensal e os núcleos."
+    },
+    {
+      "chaves": [
+        "PIB",
+        "GDP"
+      ],
+      "nome": "PIB",
+      "o_que": "Produto Interno Bruto: o valor de tudo o que a economia produz no período.",
+      "mede": "O crescimento da atividade, por setor e por componente de demanda.",
+      "por_que": "Mostra se a economia está acima ou abaixo do ritmo que não pressiona a inflação.",
+      "surpresa": "Crescimento acima do esperado pode significar mais pressão inflacionária e juros mais altos; abaixo, o contrário. Revisões dos trimestres anteriores também contam.",
+      "ativos": "Juros, bolsa e câmbio.",
+      "junto": "Consumo, investimento, hiato do produto e mercado de trabalho."
+    },
+    {
+      "chaves": [
+        "Payroll",
+        "Nonfarm Payrolls",
+        "Emprego não agrícola"
+      ],
+      "nome": "Payroll (EUA)",
+      "o_que": "Relatório de emprego dos EUA, do BLS.",
+      "mede": "Vagas criadas fora do setor agrícola, taxa de desemprego e salários.",
+      "por_que": "Emprego e salários pesam nas decisões do Fed.",
+      "surpresa": "Mais empregos ou salários acima do consenso costumam elevar as Treasuries e o dólar; números fracos, o contrário. Revisões de meses anteriores podem mudar a leitura.",
+      "ativos": "Treasuries, dólar global, bolsas e, por tabela, juros e câmbio no Brasil.",
+      "junto": "Pedidos de seguro-desemprego, vagas abertas (JOLTS) e salários."
+    },
+    {
+      "chaves": [
+        "CPI",
+        "Inflação ao consumidor (CPI)"
+      ],
+      "nome": "CPI",
+      "o_que": "Índice de preços ao consumidor (nos EUA, do BLS).",
+      "mede": "A inflação ao consumidor, cheia e sem alimentos e energia (núcleo).",
+      "por_que": "Orienta as apostas sobre os juros do Fed (nos EUA) ou de outros bancos centrais.",
+      "surpresa": "Núcleo acima do consenso tende a elevar as Treasuries e o dólar; abaixo, a reduzir.",
+      "ativos": "Treasuries, dólar global, bolsas e moedas emergentes.",
+      "junto": "PCE (medida preferida do Fed), salários e expectativas de inflação."
+    },
+    {
+      "chaves": [
+        "Copom"
+      ],
+      "nome": "Decisão do Copom",
+      "o_que": "Reunião do Comitê de Política Monetária do Banco Central.",
+      "mede": "Define a meta da Selic e sinaliza os próximos passos no comunicado e, depois, na ata.",
+      "por_que": "A Selic é o piso dos juros da economia.",
+      "surpresa": "Decisão ou sinalização mais dura que o precificado pelo mercado eleva os DI; mais branda, reduz.",
+      "ativos": "DI futuros, câmbio, bolsa e renda fixa pós-fixada.",
+      "junto": "Ata da semana seguinte, Relatório de Política Monetária e Focus."
+    },
+    {
+      "chaves": [
+        "FOMC",
+        "Fed",
+        "Decisão do Fed"
+      ],
+      "nome": "Decisão do Fed (FOMC)",
+      "o_que": "Reunião do comitê de política monetária do Federal Reserve.",
+      "mede": "Define o intervalo dos Fed Funds e, em algumas reuniões, publica projeções dos membros.",
+      "por_que": "O custo do dinheiro em dólar afeta fluxos para todo o mundo.",
+      "surpresa": "Tom mais duro que o esperado tende a elevar Treasuries curtas e o dólar; mais brando, o contrário.",
+      "ativos": "Treasuries, dólar global, bolsas globais e ativos emergentes.",
+      "junto": "Projeções dos membros (dot plot), entrevista do presidente e ata."
+    },
+    {
+      "chaves": [
+        "Focus",
+        "Boletim Focus"
+      ],
+      "nome": "Boletim Focus",
+      "o_que": "Pesquisa semanal do Banco Central com as projeções de economistas.",
+      "mede": "A mediana das expectativas para inflação, Selic, PIB, câmbio e fiscal.",
+      "por_que": "Mostra se as expectativas estão ancoradas na meta, um ponto central para o Copom.",
+      "surpresa": "Não há consenso para o Focus; o que importa é a direção das revisões de uma semana para outra.",
+      "ativos": "DI futuros e NTN-B, sobretudo os vértices de 1 a 3 anos.",
+      "junto": "Inflação implícita nos títulos e a curva de juros."
+    }
+  ]
+}

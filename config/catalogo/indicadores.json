@@ -269,7 +269,8 @@
    "id": "spread_credito",
    "nome": "Spread de crédito privado (ANBIMA)",
    "visoes": [
-    "credito"
+    "credito",
+    "cenario"
    ],
    "secoes": [
     "Spread de crédito por prazo",
@@ -370,7 +371,8 @@
    "id": "ipca",
    "nome": "IPCA (inflação oficial)",
    "visoes": [
-    "brasil"
+    "brasil",
+    "cenario"
    ],
    "secoes": [
     "Inflação mensal",
@@ -470,7 +472,8 @@
    "id": "inflacao_implicita",
    "nome": "Inflação implícita",
    "visoes": [
-    "brasil"
+    "brasil",
+    "cenario"
    ],
    "secoes": [
     "Inflação implícita × Focus"
@@ -518,7 +521,8 @@
    "id": "juro_real",
    "nome": "Juro real ex-ante e ex-post",
    "visoes": [
-    "brasil"
+    "brasil",
+    "cenario"
    ],
    "secoes": [
     "Juro real – ex-ante e ex-post",
@@ -762,7 +766,8 @@
    "nome": "Câmbio (real e reservas)",
    "visoes": [
     "brasil",
-    "exterior"
+    "exterior",
+    "cenario"
    ],
    "secoes": [
     "Câmbio e reservas",
@@ -810,7 +815,8 @@
    "nome": "Condições financeiras",
    "visoes": [
     "brasil",
-    "exterior"
+    "exterior",
+    "cenario"
    ],
    "secoes": [
     "Condições financeiras no Brasil",
@@ -850,6 +856,389 @@
     "referencias": [
      "Hatzius, J. et al. (2010). Financial Conditions Indexes: A Fresh Look after the Financial Crisis. NBER Working Paper 16150",
      "Federal Reserve Bank of Chicago, National Financial Conditions Index"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "cdi",
+   "nome": "CDI",
+   "visoes": [
+    "cenario",
+    "indices"
+   ],
+   "secoes": [
+    "Prêmio que o crédito entregou"
+   ],
+   "fonte": "B3 (apuração do DI de um dia); série 4389 do SGS do Banco Central",
+   "unidade": "% ao ano, base 252 dias úteis",
+   "frequencia": "Diária (dias úteis)",
+   "data_base": "Dia útil de referência",
+   "licenca": "Dados abertos do Banco Central; citar a fonte",
+   "relacionados": [
+    "selic",
+    "di_futuro",
+    "ima"
+   ],
+   "essencial": {
+    "o_que_e": "É a taxa média dos empréstimos de um dia entre bancos, lastreados em depósitos interbancários.",
+    "o_que_mede": "O custo do dinheiro no mercado interbancário de um dia para o outro.",
+    "por_que_importa": "É a referência de rentabilidade da renda fixa pós-fixada, de fundos e do custo de oportunidade de qualquer investimento em reais.",
+    "alta": "Os juros de curto prazo subiram, quase sempre acompanhando a Selic: a renda fixa pós-fixada passa a render mais.",
+    "queda": "Os juros de curto prazo caíram, em geral depois de cortes da Selic: aplicações pós-fixadas rendem menos."
+   },
+   "analista": {
+    "como_calculado": "A B3 calcula a média das operações de DI de um dia registradas, ponderada pelo volume, e publica a taxa anualizada em base 252 dias úteis.",
+    "por_que_acompanham": "Serve de régua para comparar o retorno de fundos, CDBs, debêntures e da própria carteira.",
+    "historico": "Acompanha a Selic de perto e costuma ficar um pouco abaixo da Selic efetiva, cerca de 0,1 ponto percentual.",
+    "influencias": "Decisões do Copom e a liquidez do sistema bancário.",
+    "analisar_junto": "Selic, DI futuro e inflação, para medir o juro real.",
+    "impactos_economia": "Define o custo do crédito de curto prazo e o retorno da poupança financeira das famílias.",
+    "impactos_mercados": "Quanto maior o CDI, mais alto o retorno mínimo que bolsa e outros ativos de risco precisam oferecer.",
+    "aplicacoes": "Benchmark de fundos e de carteiras de renda fixa, cálculo do custo de oportunidade e do retorno acumulado."
+   },
+   "avancado": {
+    "formula": "Fator diário = (1 + CDI/100)^(1/252); retorno acumulado = produto dos fatores diários − 1.",
+    "limitacoes": "É uma taxa de um dia: não diz nada sobre os juros futuros, que estão no DI futuro.",
+    "erros_comuns": "Somar taxas anuais em vez de compor os fatores diários, ou comparar com a Selic meta sem lembrar a pequena diferença.",
+    "referencias": [
+     "B3, Metodologia de cálculo da Taxa DI (www.b3.com.br)",
+     "Banco Central do Brasil, SGS série 4389 (www3.bcb.gov.br/sgspub)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "ibovespa",
+   "nome": "Ibovespa",
+   "visoes": [
+    "cenario",
+    "bolsa"
+   ],
+   "secoes": [
+    "Ibovespa e fluxo estrangeiro",
+    "Ibovespa em reais e em dólar"
+   ],
+   "fonte": "B3 (índice); série diária via Yahoo Finance",
+   "unidade": "Pontos",
+   "frequencia": "Diária (pregões)",
+   "data_base": "Fechamento do pregão",
+   "licenca": "Índice da B3; preços via Yahoo Finance para uso informativo",
+   "relacionados": [
+    "cdi",
+    "cambio",
+    "sp500"
+   ],
+   "essencial": {
+    "o_que_e": "É o principal índice de ações da bolsa brasileira.",
+    "o_que_mede": "O desempenho médio de uma carteira teórica com as ações mais negociadas da B3.",
+    "por_que_importa": "Resume como o mercado avalia o lucro futuro das maiores empresas do país e o apetite por risco no Brasil.",
+    "alta": "As ações das empresas da carteira valorizaram em média: mais otimismo com lucros ou juros menores.",
+    "queda": "As ações perderam valor em média: menos otimismo com lucros, juros maiores ou aversão a risco."
+   },
+   "analista": {
+    "como_calculado": "A B3 revê a carteira a cada quatro meses e pondera cada ação pelo valor de mercado das ações em circulação, com limites de peso; os proventos são reinvestidos.",
+    "por_que_acompanham": "É a medida mais usada do mercado de ações brasileiro e serve de referência para fundos de ações.",
+    "historico": "Criado em 1968; teve quedas fortes em 2008 e em março de 2020.",
+    "influencias": "Juros domésticos, câmbio, preços de commodities, lucros das empresas e fluxo de capital estrangeiro.",
+    "analisar_junto": "CDI, DI futuro longo, dólar, minério e petróleo.",
+    "impactos_economia": "Bolsa em alta facilita a captação das empresas e tende a melhorar a confiança.",
+    "impactos_mercados": "Movimentos fortes costumam vir junto com mudanças nos juros longos e no câmbio.",
+    "aplicacoes": "Benchmark de fundos de ações, avaliação de risco da carteira e leitura do apetite por risco no Brasil."
+   },
+   "avancado": {
+    "formula": "Índice = Σ (preço × quantidade teórica de cada ação) ÷ redutor, que mantém o índice contínuo nas trocas de carteira e em eventos societários.",
+    "limitacoes": "Concentrado em poucos setores, como bancos, commodities e petróleo; não representa toda a economia.",
+    "erros_comuns": "Comparar pontos de datas distantes sem considerar a inflação ou somar retornos em vez de compô-los.",
+    "referencias": [
+     "B3, Metodologia do Índice Bovespa (www.b3.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "sp500",
+   "nome": "S&P 500",
+   "visoes": [
+    "cenario",
+    "exterior"
+   ],
+   "secoes": [
+    "Bolsas e benchmarks globais"
+   ],
+   "fonte": "S&P Dow Jones Indices; série diária via Yahoo Finance",
+   "unidade": "Pontos",
+   "frequencia": "Diária (pregões)",
+   "data_base": "Fechamento do pregão em Nova York",
+   "licenca": "Índice da S&P Dow Jones Indices; preços via Yahoo Finance para uso informativo",
+   "relacionados": [
+    "ibovespa",
+    "treasury",
+    "vix"
+   ],
+   "essencial": {
+    "o_que_e": "É o índice das 500 maiores empresas de capital aberto dos EUA.",
+    "o_que_mede": "O desempenho das ações americanas de grande porte.",
+    "por_que_importa": "É a referência das bolsas globais: seu humor costuma contagiar outros mercados, inclusive o brasileiro.",
+    "alta": "As grandes empresas americanas valorizaram em média: mais otimismo com lucros ou juros menores.",
+    "queda": "As ações americanas caíram em média: menos otimismo, juros maiores ou aversão a risco."
+   },
+   "analista": {
+    "como_calculado": "Ponderado pelo valor de mercado das ações em circulação; um comitê decide a entrada e a saída das empresas.",
+    "por_que_acompanham": "Mostra o apetite global por risco e o valor que o mercado dá aos lucros das empresas americanas.",
+    "historico": "Lançado em 1957; teve quedas fortes em 2000 a 2002, em 2008, em 2020 e em 2022.",
+    "influencias": "Lucros, juros dos Treasuries, dólar e expectativas sobre o Fed.",
+    "analisar_junto": "Treasury 10 anos, juro real dos TIPS, VIX e dólar global.",
+    "impactos_economia": "Riqueza das famílias americanas e confiança.",
+    "impactos_mercados": "Quedas fortes tendem a vir com alta do VIX e do dólar e fuga de ativos emergentes.",
+    "aplicacoes": "Benchmark de investimentos no exterior, leitura do ciclo global e gestão de risco."
+   },
+   "avancado": {
+    "formula": "Índice = Σ (preço × ações em circulação ajustadas) ÷ divisor.",
+    "limitacoes": "Concentração crescente em poucas empresas de tecnologia; preço em dólares, sem efeito do câmbio para o investidor brasileiro.",
+    "erros_comuns": "Comparar com o Ibovespa sem considerar a variação do dólar.",
+    "referencias": [
+     "S&P Dow Jones Indices, S&P U.S. Indices Methodology (www.spglobal.com/spdji)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "dolar_global",
+   "nome": "Dólar global (índice amplo do Fed)",
+   "visoes": [
+    "cenario",
+    "brasil",
+    "exterior"
+   ],
+   "secoes": [
+    "Câmbio e reservas"
+   ],
+   "fonte": "Federal Reserve (série H.10) via FRED, código DTWEXBGS",
+   "unidade": "Índice (jan/2006 = 100)",
+   "frequencia": "Diária, publicada semanalmente",
+   "data_base": "Dia de referência",
+   "licenca": "FRED: uso pessoal e não comercial com citação",
+   "relacionados": [
+    "cambio",
+    "treasury",
+    "fed_funds"
+   ],
+   "essencial": {
+    "o_que_e": "É um índice do valor do dólar contra as moedas dos principais parceiros comerciais dos EUA.",
+    "o_que_mede": "Se o dólar está forte ou fraco no mundo, não só contra o real.",
+    "por_que_importa": "Dólar forte no mundo costuma apertar as condições financeiras de países emergentes, inclusive o Brasil.",
+    "alta": "O dólar se fortaleceu no mundo: pressão sobre moedas emergentes e commodities.",
+    "queda": "O dólar perdeu força no mundo: alívio para moedas emergentes."
+   },
+   "analista": {
+    "como_calculado": "Média ponderada pelo comércio das taxas de câmbio do dólar contra cerca de 26 moedas; os pesos são revistos todo ano.",
+    "por_que_acompanham": "Ajuda a separar o que é movimento global do dólar do que é específico do real.",
+    "historico": "Ganhou força em 2008, em 2014 e 2015 e em 2022.",
+    "influencias": "Juros dos EUA comparados aos de outros países, aversão global a risco e crescimento relativo.",
+    "analisar_junto": "PTAX, Treasuries, Fed Funds e preços de commodities.",
+    "impactos_economia": "Dólar forte encarece dívidas em dólar e tende a baratear commodities.",
+    "impactos_mercados": "Real costuma se enfraquecer quando o dólar global sobe, mas fatores locais podem dominar.",
+    "aplicacoes": "Separar fatores globais e locais do câmbio e avaliar o risco de ativos emergentes."
+   },
+   "avancado": {
+    "formula": "Índice = índice anterior × Π (variação do câmbio contra a moeda j)^wj, com wj o peso no comércio.",
+    "limitacoes": "Os pesos refletem o comércio, não os fluxos financeiros; a série é publicada com defasagem de alguns dias.",
+    "erros_comuns": "Confundir com o DXY, que usa só seis moedas e pesos fixos.",
+    "referencias": [
+     "Federal Reserve, Foreign Exchange Rates H.10, Broad index (www.federalreserve.gov)",
+     "Loretan, M. (2005). Indexes of the Foreign Exchange Value of the Dollar. Federal Reserve Bulletin, inverno de 2005"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "commodities",
+   "nome": "Commodities (petróleo, minério e ouro)",
+   "visoes": [
+    "cenario",
+    "exterior"
+   ],
+   "secoes": [
+    "Commodities"
+   ],
+   "fonte": "ICE e COMEX (futuros, via Yahoo Finance); FMI (minério, via FRED)",
+   "unidade": "US$ por barril, tonelada ou onça",
+   "frequencia": "Diária (futuros); mensal (minério do FMI)",
+   "data_base": "Fechamento do pregão; mês de referência no minério",
+   "licenca": "Preços via Yahoo Finance para uso informativo; FRED: uso pessoal e não comercial com citação",
+   "relacionados": [
+    "cambio",
+    "ibovespa",
+    "ipca"
+   ],
+   "essencial": {
+    "o_que_e": "São os preços internacionais de matérias-primas negociadas no mundo todo.",
+    "o_que_mede": "Quanto custam petróleo Brent, minério de ferro e ouro em dólares.",
+    "por_que_importa": "O Brasil exporta minério e petróleo: os preços afetam câmbio, contas externas, inflação e o lucro de empresas grandes da bolsa.",
+    "alta": "Matéria-prima mais cara: pode pressionar a inflação, mas melhora a receita de exportadores.",
+    "queda": "Matéria-prima mais barata: alivia a inflação, mas reduz a receita de exportadores."
+   },
+   "analista": {
+    "como_calculado": "Brent e ouro: contrato futuro mais próximo do vencimento. Minério: preço mensal de referência do FMI para o minério de ferro importado pela China.",
+    "por_que_acompanham": "Ligam a economia mundial ao Brasil pelo comércio exterior e pela inflação.",
+    "historico": "O Brent passou de US$ 140 em 2008 e caiu abaixo de US$ 20 em abril de 2020.",
+    "influencias": "Demanda da China e do mundo, oferta (OPEP+ e mineradoras), dólar global e conflitos.",
+    "analisar_junto": "Câmbio, Ibovespa, IPCA (combustíveis e alimentos) e termos de troca.",
+    "impactos_economia": "Afetam a inflação de combustíveis e a renda das exportações.",
+    "impactos_mercados": "Mexem com o real e com ações de petróleo e mineração.",
+    "aplicacoes": "Cenários de inflação e de câmbio, análise de empresas exportadoras e proteção contra inflação (ouro)."
+   },
+   "avancado": {
+    "formula": "Variação = preço de hoje ÷ preço anterior − 1. O futuro contínuo junta contratos com vencimentos diferentes.",
+    "limitacoes": "A troca do contrato futuro pode criar saltos que não são movimento de preço; o minério do FMI sai uma vez por mês e com atraso.",
+    "erros_comuns": "Comparar o futuro do Brent com o Brent à vista (Dated Brent), que é outro preço.",
+    "referencias": [
+     "FMI, Primary Commodity Prices (www.imf.org)",
+     "ICE Futures Europe, Brent Crude Futures (www.ice.com)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "fed_funds",
+   "nome": "Fed Funds",
+   "visoes": [
+    "cenario",
+    "exterior"
+   ],
+   "secoes": [
+    "Fed: probabilidades"
+   ],
+   "fonte": "Federal Reserve via FRED (DFEDTARU, DFEDTARL e DFF)",
+   "unidade": "% ao ano",
+   "frequencia": "Diária; meta muda nas reuniões do FOMC",
+   "data_base": "Data de vigência",
+   "licenca": "FRED: uso pessoal e não comercial com citação",
+   "relacionados": [
+    "treasury",
+    "dolar_global",
+    "selic"
+   ],
+   "essencial": {
+    "o_que_e": "É a taxa básica de juros dos EUA, definida pelo Federal Reserve.",
+    "o_que_mede": "O custo do dinheiro de um dia para o outro entre bancos americanos.",
+    "por_que_importa": "Define o custo do dinheiro em dólar para o mundo todo e influencia fluxos de capital para emergentes.",
+    "alta": "O Fed está apertando para conter a inflação: dólar tende a se fortalecer e condições financeiras globais apertam.",
+    "queda": "O Fed está afrouxando: alívio para condições financeiras globais e para ativos de risco."
+   },
+   "analista": {
+    "como_calculado": "O FOMC fixa um intervalo de 0,25 ponto; a taxa efetiva é a média ponderada das operações do dia. O monitor mostra o teto do intervalo.",
+    "por_que_acompanham": "Mostra a direção da política monetária da maior economia do mundo.",
+    "historico": "Ficou perto de zero entre 2008 e 2015 e entre 2020 e 2022; subiu até 5,25% a 5,50% em 2023.",
+    "influencias": "Inflação e mercado de trabalho dos EUA.",
+    "analisar_junto": "Treasury 2 anos, inflação dos EUA (PCE e CPI) e dólar global.",
+    "impactos_economia": "Juros maiores freiam o crédito e a demanda nos EUA.",
+    "impactos_mercados": "Muda as Treasuries curtas, o dólar e o diferencial de juros com o Brasil.",
+    "aplicacoes": "Leitura do ciclo global, diferencial de juros e custo do hedge cambial."
+   },
+   "avancado": {
+    "formula": "Taxa efetiva = média ponderada pelo volume das operações de fed funds do dia.",
+    "limitacoes": "O teto do intervalo não é a taxa praticada; o caminho futuro está nos contratos futuros de Fed Funds.",
+    "erros_comuns": "Ler o nível sem comparar com a inflação: o que importa para a economia é o juro real.",
+    "referencias": [
+     "Federal Reserve, Policy Tools: Federal Funds Rate (www.federalreserve.gov)",
+     "Federal Reserve Bank of New York, Effective Federal Funds Rate (www.newyorkfed.org)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "treasury",
+   "nome": "Treasuries (juros dos EUA)",
+   "visoes": [
+    "cenario",
+    "exterior"
+   ],
+   "secoes": [
+    "Curva dos Treasuries"
+   ],
+   "fonte": "Tesouro dos EUA via FRED (DGS2, DGS10 e DFII10)",
+   "unidade": "% ao ano",
+   "frequencia": "Diária (dias úteis nos EUA)",
+   "data_base": "Dia de referência",
+   "licenca": "FRED: uso pessoal e não comercial com citação",
+   "relacionados": [
+    "fed_funds",
+    "dolar_global",
+    "sp500"
+   ],
+   "essencial": {
+    "o_que_e": "São os títulos da dívida do governo americano e seus juros para cada prazo.",
+    "o_que_mede": "Quanto o governo dos EUA paga para tomar dinheiro por 2 ou 10 anos; nos TIPS, o juro acima da inflação.",
+    "por_que_importa": "São a referência de juro sem risco do mundo: definem o piso de retorno exigido de todos os outros ativos.",
+    "alta": "Juros americanos subiram: dinheiro mais caro no mundo, pressão sobre bolsas e moedas emergentes.",
+    "queda": "Juros americanos caíram: alívio para ativos de risco e para emergentes."
+   },
+   "analista": {
+    "como_calculado": "Taxas de prazo constante da curva par do Tesouro dos EUA, interpoladas a partir dos títulos negociados; os TIPS dão o juro real.",
+    "por_que_acompanham": "O 2 anos reflete a expectativa para o Fed; o 10 anos soma expectativas de juros e prêmio de prazo.",
+    "historico": "O 10 anos ficou perto de 0,5% em 2020 e chegou a cerca de 5% em outubro de 2023.",
+    "influencias": "Expectativas para o Fed, inflação, oferta de títulos, déficit americano e demanda por proteção.",
+    "analisar_junto": "Fed Funds, inflação implícita dos EUA, prêmio de prazo e dólar global.",
+    "impactos_economia": "Juros longos mais altos encarecem hipotecas e investimento.",
+    "impactos_mercados": "Afetam o valor das ações (desconto dos lucros), o dólar e o custo de captação de emergentes.",
+    "aplicacoes": "Diferencial de juros com o Brasil, avaliação de ações e de títulos no exterior."
+   },
+   "avancado": {
+    "formula": "Juro real (TIPS) ≈ juro nominal − inflação implícita de mesmo prazo.",
+    "limitacoes": "A taxa é de títulos recém-emitidos e interpolada; o prêmio de prazo não é observado diretamente.",
+    "erros_comuns": "Ler o 10 anos só como previsão dos juros do Fed, esquecendo o prêmio de prazo.",
+    "referencias": [
+     "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (home.treasury.gov)",
+     "Gürkaynak, R., Sack, B. e Wright, J. (2007). The U.S. Treasury yield curve: 1961 to the present. Journal of Monetary Economics 54(8)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "vix",
+   "nome": "VIX",
+   "visoes": [
+    "cenario",
+    "exterior"
+   ],
+   "secoes": [
+    "Risco e condições financeiras"
+   ],
+   "fonte": "Cboe via FRED (VIXCLS)",
+   "unidade": "Pontos (volatilidade anualizada em %)",
+   "frequencia": "Diária",
+   "data_base": "Fechamento do pregão",
+   "licenca": "FRED: uso pessoal e não comercial com citação",
+   "relacionados": [
+    "sp500",
+    "condicoes_financeiras",
+    "spread_credito"
+   ],
+   "essencial": {
+    "o_que_e": "É o índice de volatilidade esperada para as ações americanas nos próximos 30 dias.",
+    "o_que_mede": "Quanto o mercado de opções está pagando por proteção contra oscilações do S&P 500.",
+    "por_que_importa": "É o termômetro mais conhecido do medo nos mercados globais.",
+    "alta": "Mais medo e mais procura por proteção: costuma vir com quedas nas bolsas.",
+    "queda": "Mais calma: o mercado cobra menos por proteção."
+   },
+   "analista": {
+    "como_calculado": "Calculado pela Cboe a partir dos preços de opções de compra e de venda do S&P 500 com vencimentos próximos de 30 dias.",
+    "por_que_acompanham": "Resume o risco percebido em um número que muda em tempo real.",
+    "historico": "Passou de 80 pontos em 2008 e em março de 2020.",
+    "influencias": "Choques econômicos e financeiros, surpresas de política monetária e eventos geopolíticos.",
+    "analisar_junto": "S&P 500, spreads de crédito e condições financeiras.",
+    "impactos_economia": "Picos longos de volatilidade tendem a frear decisões de investimento.",
+    "impactos_mercados": "Picos costumam coincidir com alta do dólar e saída de emergentes.",
+    "aplicacoes": "Gestão de risco, momento de exposição a ações e leitura do humor global."
+   },
+   "avancado": {
+    "formula": "VIX = 100 × √(variância implícita em 30 dias), obtida de uma cesta de opções do S&P 500 com pesos pelo preço de exercício.",
+    "limitacoes": "É expectativa embutida em preços de opções, não previsão; níveis baixos não garantem calma.",
+    "erros_comuns": "Ler o VIX como previsão da direção da bolsa: ele mede oscilação esperada, não o sentido.",
+    "referencias": [
+     "Cboe, VIX Index White Paper (www.cboe.com)"
     ]
    },
    "revisao": "2026-12-14"

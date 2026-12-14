@@ -358,3 +358,13 @@ vai para a lista de falhas da geração e some da página, sem derrubar o resto.
   e excesso sobre o CDI. Classes: CDI, IMA-B, IMA-B 5, IRF-M, IDA-DI, IDA-IPCA, Ibovespa, dólar (PTAX) e índice 80/20.
   Regimes com menos de 12 meses não entram. Poucos ciclos: é referência, não regra de alocação.
 
+## Visão geral do mercado (página inicial)
+
+O que mede: onde estão os principais preços e taxas, quanto andaram e se o nível é comum ou raro na própria história. Por que importa: num só lugar a pessoa vê o que mexeu e decide onde aprofundar. Como interpretar: variação em bps para taxas, % para preços e pontos para índices de nível (VIX, NFCI); o percentil diz em que parte dos últimos 10 anos o valor está (90 quer dizer acima de 90% das observações). Limitações: percentil alto não é sinal de que vai cair; a série do Brent e do ouro vem de contratos futuros e pode pular na troca de vencimento; os spreads ICE BofA só têm 3 anos no FRED e ficam fora dos extremos; o consenso do calendário vem da fonte e às vezes traz unidade diferente do resultado.
+
+- Variações: último dado contra o último dado disponível até a data de referência (dia anterior, 7 dias antes, um mês antes, 31/12 do ano anterior), com folga de 7, 7, 10 e 40 dias. Sem referência dentro da folga, a célula fica vazia.
+- Percentil: posição do último valor entre as observações dos últimos 10 anos, empates contando metade; exige 20 observações.
+- Movimento fora do comum: variação do dia dividida pelo desvio-padrão das 252 variações anteriores; aparece a partir de 2.
+- Mapa de calor: variação da janela dividida pelo desvio-padrão de uma variação de um passo vezes a raiz do número de passos.
+- Revisões do Focus: mediana de hoje contra a de 4 semanas antes, para o ano corrente e o seguinte; limiares de 0,10 p.p. (IPCA, PIB), 0,25 p.p. (Selic) e R$ 0,05 (câmbio).
+- Tudo está em `config/visao_geral.json` e é calculado por `scripts/visao_geral.py`, testado em `testes/test_visao_geral.py`.
