@@ -93,3 +93,11 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Configuração** em `config/politica_monetaria.json`: regras (janelas de revisão, limiar de desancoragem, vértices da reação, anos do estudo), lista de palavras do tom, nós e ligações do diagrama de transmissão, quadro de impactos nos investimentos, 10 temas e referências. As metas de inflação continuam só em `config/metas_inflacao.json`.
 - **Cálculos no Python, interação no navegador**: ciclos, tom, comparação de textos, reação e estudo dos ciclos são calculados na geração. A regra de Taylor e o diagrama reagem no navegador.
 
+### O que a etapa 05 entregou
+
+- **Coletor** `scripts/fiscal_divida.py`, chamado por `scripts/macro.py atualizar` (coleta diária) depois do fiscal antigo: acha o anexo mais recente do Relatório Mensal da Dívida pelas páginas do Tesouro Transparente, lê emissões e resgates e fatores de variação pelo CKAN, e baixa as planilhas da IFI, do Prisma Fiscal e dos gastos tributários. Cada parte falha sozinha e entra na contagem de erros da coleta; uma planilha com formato inesperado levanta erro em vez de gravar dado errado.
+- **Módulo** `scripts/politica_fiscal.py`: monta o bloco `pf` da página Fiscal só com arquivos já coletados. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Configuração** em `config/politica_fiscal.json`: cenários do simulador, quadro dos conceitos, notas de abrangência, 10 temas, catálogo de fontes e referências.
+- **Simulador no navegador**: a conta da dívida roda na página com a mesma fórmula do Python (`primario_estabilizador`, `decompor`), conferida pelos testes.
+
+
