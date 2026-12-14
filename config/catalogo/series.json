@@ -1046,6 +1046,116 @@
    "frequencia": "anual",
    "revisoes": "sim (cada relatório é guardado à parte)",
    "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/ipca_grupos.csv",
+   "nome": "IPCA por grupo: variação no mês e peso",
+   "fonte": "IBGE (SIDRA, tabelas 1419 e 7060)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "% no mês e peso em %",
+   "frequencia": "mensal",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/ipp.csv",
+   "nome": "IPP (preços ao produtor, indústrias extrativas e de transformação)",
+   "fonte": "IBGE (SIDRA, tabela 6904)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "% no mês e em 12 meses",
+   "frequencia": "mensal",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/pib_trimestral.csv",
+   "nome": "PIB trimestral por componente da demanda e da oferta",
+   "fonte": "IBGE (SIDRA, tabela 5932)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "% contra o trimestre anterior (com ajuste) e contra o mesmo trimestre do ano anterior",
+   "frequencia": "trimestral",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/varejo_ampliado.csv",
+   "nome": "PMC: volume do varejo ampliado, com ajuste sazonal",
+   "fonte": "IBGE (SIDRA, tabela 8881)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "índice (2022 = 100)",
+   "frequencia": "mensal",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/pnad.csv",
+   "nome": "PNAD Contínua: subutilização, massa de rendimento real, participação e informalidade",
+   "fonte": "IBGE (SIDRA, tabelas 6438, 6392, 6461 e 8529)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "% e R$ milhões, conforme o indicador",
+   "frequencia": "trimestre móvel e trimestral, conforme o indicador",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/energia_carga.csv",
+   "nome": "Carga de energia do SIN, média mensal",
+   "fonte": "ONS (dados abertos)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "MW médio",
+   "frequencia": "mensal (mês corrente parcial, coluna dias)",
+   "revisoes": "não (o mês corrente é completado dia a dia)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/comex.csv",
+   "nome": "Exportações e importações de bens (valor FOB)",
+   "fonte": "MDIC (Comex Stat)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "US$",
+   "frequencia": "mensal",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/sgs_extra.csv",
+   "nome": "Confiança do consumidor e concessões de crédito dessazonalizadas",
+   "fonte": "Banco Central (SGS 4393, 24439, 24440 e 24441)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "índice e R$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/nowcasts.csv",
+   "nome": "Nowcasts do IPCA do mês e do PIB do trimestre, guardados a cada mudança",
+   "fonte": "Cálculo próprio com dados do IBGE e do Banco Central",
+   "coletor": "scripts/economia_painel.py",
+   "tipo": "estimativa",
+   "unidade": "% no mês (IPCA) e % no trimestre (PIB)",
+   "frequencia": "diária (só quando a previsão muda)",
+   "revisoes": "não (cada versão é guardada com a data do cálculo)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/revisoes.csv",
+   "nome": "Valores da economia real revisados pelas fontes (valor anterior e novo)",
+   "fonte": "Cálculo próprio a partir das coletas",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "registro",
+   "unidade": "conforme o arquivo de origem",
+   "frequencia": "quando houver revisão",
+   "revisoes": "não (só acrescenta)",
+   "exportacao_liberada": true
   }
  ]
 }

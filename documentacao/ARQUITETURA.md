@@ -100,4 +100,10 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Configuração** em `config/politica_fiscal.json`: cenários do simulador, quadro dos conceitos, notas de abrangência, 10 temas, catálogo de fontes e referências.
 - **Simulador no navegador**: a conta da dívida roda na página com a mesma fórmula do Python (`primario_estabilizador`, `decompor`), conferida pelos testes.
 
+### O que a etapa 06 entregou
+
+- **Coletor** `scripts/economia_real.py`, chamado por `scripts/macro.py atualizar` antes do fluxo da B3: SIDRA (IPCA por grupo, IPP, PIB trimestral, PMC ampliada, PNAD), ONS (carga de energia), Comex Stat (POST na API pública) e SGS (confiança e concessões, em janelas de 10 anos). Cada parte falha sozinha e entra na contagem de erros. A gravação troca as linhas pela chave e manda o valor antigo de qualquer linha revisada para `dados/economia/revisoes.csv`.
+- **Módulo** `scripts/economia_painel.py`: monta o bloco `er` da página Atividade com os arquivos já coletados, calcula os nowcasts e a avaliação fora da amostra e guarda os nowcasts correntes em `dados/economia/nowcasts.csv` só quando mudam. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Configuração** em `config/economia_real.json`: notas, limitações por divulgação, 11 temas, fontes e referências.
+
 

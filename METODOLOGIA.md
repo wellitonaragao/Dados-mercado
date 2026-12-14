@@ -439,3 +439,31 @@ Cálculos em `scripts/politica_fiscal.py`, testados em `testes/test_fiscal_divid
 
 **Simulador.** Valores iniciais: DBGG mais recente, custo nominal = (1 + juro real implícito) × (1 + IPCA médio esperado no Focus nos próximos 3 anos) − 1, crescimento e inflação do Focus. O choque de juros incide só sobre a parcela da DPF atrelada à Selic (LFT, do anexo 2.4), como aproximação de quanto do custo muda logo. Os cenários otimista e adverso são hipóteses fixas na configuração (por exemplo, custo 1,5 ponto menor e crescimento 0,5 ponto maior), não previsões nem probabilidades. Mexer em qualquer controle marca o cenário como personalizado. A página não marca nenhum nível de dívida como limite: não existe um número que, sozinho, separe dívida sustentável de insustentável.
 
+
+## Inflação, atividade e trabalho (página Atividade, etapa 06)
+
+Cálculos em `scripts/economia_painel.py`, coleta em `scripts/economia_real.py`, testes em `testes/test_economia_real.py`. Textos, notas, limitações e fontes em `config/economia_real.json`.
+
+**Taxas.** Inflação em 12 meses = produto de (1 + variação mensal ÷ 100) nos últimos 12 meses, menos 1. Nunca soma de taxas. A média de 3 meses anualizada = [(1 + m1)(1 + m2)(1 + m3)]^4 − 1, sobre as variações mensais já sem a sazonalidade.
+
+**Ajuste sazonal do site.** Aditivo e feito só com o passado: no mês t, o fator do mês do calendário é a média da série nesse mês nos 8 anos anteriores a t menos a média das doze médias mensais da mesma janela. Pede pelo menos 5 anos e os 12 meses presentes na janela; sem isso, o mês fica vazio. Não é o X-13 do IBGE: serve para ler o ritmo recente sem usar informação do futuro. PIB, IBC-Br, PIM, PMC, PMS e concessões já vêm dessazonalizados pela fonte e não passam por esse ajuste.
+
+**Contribuições.** Contribuição do grupo = variação do grupo no mês × peso do grupo no mês ÷ 100, em pontos percentuais, com os pesos que o IBGE publica (tabelas 1419 até 2019 e 7060 desde 2020). A soma das nove contribuições bate com o índice geral, com diferença de arredondamento (o teste aceita até 0,06 p.p.).
+
+**Difusão, núcleos e categorias.** Números publicados pelo BCB no SGS, sem recálculo. A média dos núcleos é a média simples dos sete.
+
+**Sazonalidade.** Para cada mês do calendário, a média do IPCA nesse mês nos 10 anos que terminam um ano antes do último dado, ao lado do valor do ano anterior e do ano corrente, para comparar o dado mais recente com o que é comum na época.
+
+**Divulgações.** A leitura é feita por regras fixas sobre os números (comparação com o mês ou trimestre anterior, com a média histórica e com a meta, percentil no histórico). As implicações para a política monetária são as relações usuais da literatura, ditas como possibilidade, não como previsão.
+
+**Carga de energia.** Média mensal da carga diária do SIN, somando os quatro subsistemas e só nos dias em que os quatro estão no arquivo do ONS. O mês corrente é parcial; a coluna `dias` diz quantos dias entraram.
+
+**PNAD.** Desocupação, rendimento e massa do SGS e do SIDRA. Subutilização = (desocupados + subocupados por insuficiência de horas + força de trabalho potencial) ÷ força de trabalho ampliada × 100 (tabela 6438). Participação e informalidade são trimestrais (tabelas 6461 e 8529). **Caged:** saldo do mês = variação do estoque de empregos formais do SGS 28763; a média de 3 meses suaviza o ruído.
+
+**Nowcast do IPCA.** Três modelos para o mês ainda não divulgado: (1) sazonal, média do mesmo mês nos 5 anos anteriores; (2) ponte com o IPCA-15, regressão do IPCA no IPCA-15 do mesmo mês estimada só com meses anteriores ao alvo, desde 2001, usada quando o IPCA-15 do mês já saiu; (3) Focus, mediana do IPCA do mês na última pesquisa até quatro dias depois do fim do mês, antes da divulgação do IBGE.
+
+**Nowcast do PIB.** Variação do PIB com ajuste contra o trimestre anterior. Os indicadores mensais viram médias trimestrais e variação contra o trimestre anterior; no trimestre corrente, os meses que faltam repetem o último valor de cada índice, e a página diz quantos meses já saíram. Modelos: AR(1) do próprio PIB; ponte com o IBC-Br; ponte com PIM, PMC e PMS; fator comum (primeiro componente principal dos quatro indicadores padronizados com dados até o alvo); U-MIDAS (as três variações mensais do IBC-Br no trimestre como regressores, sem restrição de pesos, Foroni, Marcellino e Schumacher, 2015). Todas as regressões por mínimos quadrados com pelo menos 16 trimestres anteriores ao alvo.
+
+**Avaliação fora da amostra.** Para cada mês desde 2012 (IPCA) e cada trimestre desde 2014 (PIB), cada modelo é reestimado só com dados anteriores ao alvo e a previsão é comparada com o realizado: RMSE, MAE e viés. O IPCA também é comparado na amostra comum aos três modelos, e o PIB também sem 2020. É uma avaliação em pseudo tempo real: usa as séries como estão hoje, já revisadas, então o erro de quem prevê na hora tende a ser um pouco maior. O modelo de fatores dinâmicos (DFM, Giannone, Reichlin e Small, 2008) foi avaliado e adiado, porque só faz sentido com vintages reais e mais séries mensais.
+
+**Versões guardadas.** O nowcast corrente de cada modelo é gravado em `dados/economia/nowcasts.csv` com a data do cálculo sempre que muda. Valores que IBGE, BCB ou MDIC revisam em arquivos já gravados vão para `dados/economia/revisoes.csv` com o valor anterior e o novo; os arquivos antigos do repositório guardam as versões pelo histórico do Git.

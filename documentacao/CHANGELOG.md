@@ -2,6 +2,19 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, etapa 06: inflação, atividade e mercado de trabalho
+
+- Nova aba "Economia real – inflação, atividade e trabalho" na página Atividade (`atividade.html#economia`), com 17 blocos e "Entenda" nos blocos que têm ficha.
+- Últimas divulgações (IPCA, núcleos, IPCA-15, INPC, IGP-M, PIB, IBC-Br, PIM, PMC, PMS, desocupação e Caged), cada uma com leitura automática por regras, posição no histórico, possíveis implicações para a política monetária e limitações.
+- Inflação: 12 meses de IPCA, IPCA-15, INPC, IGP-M, IPP e média dos núcleos com a banda da meta; média de 3 meses dessazonalizada e anualizada; os sete núcleos do BC; serviços, industriais, alimentação no domicílio, monitorados e livres; contribuição de cada grupo para o IPCA do mês (variação × peso); difusão; sazonalidade de cada mês.
+- Atividade: PIB por componente da demanda e da oferta (t/t−1 com ajuste e interanual), IBC-Br, PIM, PMC (restrita e ampliada) e PMS em base comum, carga de energia do ONS (mês corrente marcado como parcial), exportações e importações do Comex Stat, confiança do consumidor e concessões de crédito dessazonalizadas.
+- Trabalho: desocupação, subutilização, participação, informalidade, rendimento e massa de rendimento real da PNAD Contínua e saldo do Novo Caged (série do SGS).
+- Nowcasts simples e transparentes: IPCA do mês (sazonal, ponte com o IPCA-15, Focus da véspera) e PIB do trimestre (AR(1), pontes com o IBC-Br e com PIM, PMC e PMS, fator comum, U-MIDAS). Erro fora da amostra de cada modelo, só com dados anteriores a cada previsão. Cada nowcast fica guardado em `dados/economia/nowcasts.csv` quando muda. O DFM foi avaliado e adiado (motivo na página).
+- "Entenda: inflação, atividade e trabalho" com os 11 temas pedidos, cada um com exemplo, mais fontes (integradas e pendentes, com o motivo), limitações e referências.
+- Novo coletor `scripts/economia_real.py`, chamado pela coleta diária: IPCA por grupo, IPP, PIB trimestral, PMC ampliada e PNAD no SIDRA, carga do ONS, Comex Stat e SGS 4393, 24439, 24440 e 24441. Quando a fonte revisa um valor já gravado, o valor anterior vai para `dados/economia/revisoes.csv`. Dez arquivos novos em `dados/economia/`, registrados no catálogo de séries.
+- Novos arquivos: `scripts/economia_painel.py`, `config/economia_real.json`, `testes/test_economia_real.py` (22 testes). Cinco fichas novas, duas fichas antigas ligadas à aba e 16 termos no glossário. A aba entra no teste de fumaça.
+- Nenhum dado histórico foi apagado; as séries que já existiam (SGS, IBGE de atividade, Focus) são lidas, não copiadas.
+
 ## 14/12/2026, etapa 05: política fiscal e dívida pública
 
 - Nova aba "Fiscal – dívida, leilões e expectativas" na página Fiscal (`fiscal.html#divida`), com 11 blocos e "Entenda" em cada um.

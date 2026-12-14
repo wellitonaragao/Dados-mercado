@@ -472,6 +472,12 @@ def _fiscal_divida() -> None:
         raise RuntimeError("uma ou mais fontes da dívida e das expectativas fiscais falharam (ver acima)")
 
 
+def _economia_real() -> None:
+    import economia_real
+    if economia_real.atualizar():
+        raise RuntimeError("uma ou mais fontes da economia real falharam (ver acima)")
+
+
 def _b3_participacao() -> None:
     import b3_participacao
     if b3_participacao.atualizar():
@@ -543,6 +549,7 @@ def atualizar(historico: bool = False) -> int:
         ("Comparação entre países (BIS, OCDE, IBGE)", _mundo),
         ("Fiscal", _fiscal),
         ("Política fiscal: dívida, emissões, IFI, Prisma e gastos tributários", _fiscal_divida),
+        ("Economia real: inflação por grupo, PIB, PNAD, energia, comércio exterior e nowcasts", _economia_real),
         ("Fluxo por investidor (B3)", _b3_participacao),
         ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),
         ("Política (Câmara e Senado)", _politica),

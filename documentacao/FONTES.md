@@ -55,11 +55,21 @@ Testadas de fato por sondas no GitHub Actions em 14/12/2026 (o ambiente local n�
 - **Receita Federal, Demonstrativo dos Gastos Tributários**: planilhas das bases efetivas e do PLOA, localizadas pela página de relatórios de renúncia. São estimativas da Receita, marcadas como tal no catálogo.
 - **Avaliadas e não integradas**, com o motivo na página: SICONFI (dados por ente e por demonstrativo, que pedem uma etapa própria), garantias da União (só uma parte dos passivos contingentes), Siga Brasil (consulta interativa sem forma automatizável testada) e resultado estrutural da SPE (sem série em planilha localizada).
 
+## Inflação, atividade e trabalho (etapa 06)
+
+Testadas de fato por sondas no GitHub Actions em 14/12/2026, todas abertas, gratuitas e sem chave. Condição de uso: citar a fonte.
+
+- **IBGE, SIDRA**: IPCA por grupo (tabelas 1419 e 7060, variação e peso), IPP (6904), PIB trimestral por componente (5932), PMC ampliada (8881) e PNAD Contínua (6438, 6392, 6461 e 8529).
+- **Banco Central, SGS**: confiança do consumidor (4393) e concessões de crédito dessazonalizadas (24439, 24440 e 24441), além das séries que a coleta já tinha (IPCA, IPCA-15, INPC, IGP-M, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento e Novo Caged). O nome de cada código foi conferido no catálogo de dados abertos do BCB.
+- **ONS, dados abertos**: carga de energia diária por subsistema (arquivos anuais em CSV). Só entram dias com os quatro subsistemas.
+- **MDIC, Comex Stat**: exportações e importações mensais em US$ FOB pela API pública.
+- **Avaliadas e não integradas**, com o motivo na página: serviços subjacentes (não há série no SGS), Novo Caged direto do Ministério do Trabalho (arquivos grandes por competência; o saldo vem do SGS), vendas de combustíveis da ANP e índices de confiança da FGV, CNI e CNC (no Ipeadata; licença de redistribuição a conferir).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
 
-Brasil: SICONFI, Siga Brasil, Comex Stat, ANP, ONS, CONAB, Receita Federal, Ministério do Trabalho (Novo Caged direto).
+Brasil: SICONFI, Siga Brasil, ANP, CONAB, Ministério do Trabalho (Novo Caged direto).
 Internacional: ALFRED (vintages), World Bank, U.S. Treasury Fiscal Data, BLS, BEA, EIA, CFTC (COT), USDA, Bank of Japan, Bank of England, Chicago Fed, fontes oficiais chinesas (NBS, PBoC).
 
 ## Regra para novas fontes
