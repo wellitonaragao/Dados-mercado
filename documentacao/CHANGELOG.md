@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, etapa 15: infraestrutura e catálogo de dados
+
+- `config/catalogo/series.json`: um registro por arquivo de dados (85), com fonte, coletor, tipo (realizado, expectativa, estimativa, preço de mercado, histórico importado), unidade, frequência, se a fonte revisa e se a exportação está liberada. Fontes com redistribuição restrita (B3, ANBIMA, Yahoo, FRED, Nasdaq, J.P. Morgan, FGV, notícias) não oferecem download.
+- `scripts/catalogo_series.py`: calcula a situação de cada arquivo sem alterá-lo.
+- Nova página Dados (`dados.html`): qualidade dos dados, catálogo pesquisável e explorador que baixa o CSV só quando pedido.
+- `scripts/vintage.py`: versão de um arquivo numa data, a partir do histórico do Git.
+- Fundos CVM: o dia ainda incompleto na fonte não entra mais como captação perto de zero.
+- Teste de fumaça das 11 páginas no workflow de testes (`testes/fumaca/`), mais os testes `test_catalogo_series.py` e `test_cvm_fluxos.py`.
+- Nenhum dado histórico foi apagado ou reescrito; horários e workflows de coleta não mudaram.
+
 ## 14/12/2026, etapa 01: redesign e camada educacional
 
 - Nome mantido: Dados de Mercado, com o slogan "Mais do que acompanhar o mercado. Entender o mercado." Favicon novo.
