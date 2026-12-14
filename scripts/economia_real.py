@@ -48,18 +48,28 @@ SGS_EXTRA = {4393: "Índice de Confiança do Consumidor", 24439: "Concessões de
 
 
 # ---------------------------------------------------------------- utilidades
-def _get(url: str, tentativas: int = 4, **kw) -> requests.Response:
+def _get(url: str, tentativas: int = 4, json_ok: bool = False, **kw) -> requests.Response:
+    """GET com novas tentativas. Com json_ok, só aceita resposta que seja JSON (o BCB às vezes responde 200 com página de erro)."""
+    motivo = "sem resposta"
     for i in range(tentativas):
         try:
             r = requests.get(url, headers=CAB, timeout=180, **kw)
             if r.status_code == 200:
-                return r
-            if r.status_code == 404:
-                break
-        except requests.RequestException:
-            pass
+                if not json_ok:
+                    return r
+                try:
+                    r.json()
+                    return r
+                except ValueError:
+                    motivo = f"resposta não é JSON ({r.headers.get('Content-Type', '?')})"
+            else:
+                motivo = f"HTTP {r.status_code}"
+                if r.status_code == 404:
+                    break
+        except requests.RequestException as e:
+            motivo = type(e).__name__
         time.sleep(6 * (i + 1))
-    raise RuntimeError(f"falha ao acessar {url}")
+    raise RuntimeError(f"falha ao acessar {url} ({motivo})")
 
 
 def ler_sidra(js: list[dict]) -> pd.DataFrame:
@@ -220,7 +230,14 @@ def sgs_extra() -> None:
     partes = []
     for cod, nome in SGS_EXTRA.items():
         try:
-            dados = _get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json").json()
+            dados = []
+            for ini in range(1990, date.today().year + 1, 10):  # o BCB limita cada consulta a 10 anos
+                fim = min(date.today(), date(ini + 9, 12, 31))
+                try:
+                    dados += _get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
+                                  f"&dataInicial=01/01/{ini}&dataFinal={fim:%d/%m/%Y}", tentativas=3, json_ok=True).json()
+                except RuntimeError as e:  # janela antes do início da série responde erro; segue para a próxima
+                    print(f"  SGS {cod} {ini}-{fim.year}: {e}")
         except Exception as e:  # noqa: BLE001
             print(f"  aviso: SGS {cod}: {e}")
             continue
