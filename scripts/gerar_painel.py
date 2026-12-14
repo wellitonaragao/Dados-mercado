@@ -416,11 +416,20 @@ def main(n: int) -> None:
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
+        "sobre": {"macro": {}},                                                      # Sobre a plataforma
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}
+    try:  # catálogo educacional (fichas e glossário); se faltar, o site segue sem as fichas
+        import catalogo
+        cat = catalogo.carregar(modelo)
+    except Exception as e:  # noqa: BLE001
+        print(f"Catálogo educacional não carregado: {e}")
+        cat = {"fichas": [], "glossario": {}, "cobertura": None}
+    for c in paginas.values():
+        c["catalogo"] = cat
     SAIDA.parent.mkdir(exist_ok=True)
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}

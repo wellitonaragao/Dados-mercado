@@ -1,0 +1,858 @@
+{
+ "versao": "2026-12-14",
+ "fichas": [
+  {
+   "id": "selic",
+   "nome": "Taxa Selic",
+   "visoes": [
+    "cenario",
+    "brasil"
+   ],
+   "secoes": [
+    "Selic: Copom, Focus e curva de juros",
+    "Selic no fim do ano",
+    "Decisões do Copom",
+    "Copom: probabilidades"
+   ],
+   "fonte": "Banco Central do Brasil (Copom define a meta; a taxa efetiva vem do sistema Selic). Séries SGS 432 (meta) e 11 (diária).",
+   "unidade": "% ao ano, base 252 dias úteis",
+   "frequencia": "Meta revista nas 8 reuniões anuais do Copom; taxa efetiva apurada todo dia útil",
+   "data_base": "Data da decisão (meta) ou do dia útil (taxa efetiva)",
+   "licenca": "Dados abertos do Banco Central; citar a fonte",
+   "relacionados": [
+    "di_futuro",
+    "ipca",
+    "focus",
+    "juro_real",
+    "regra_taylor"
+   ],
+   "essencial": {
+    "o_que_e": "É a taxa básica de juros da economia brasileira, o principal instrumento do Banco Central para controlar a inflação.",
+    "o_que_mede": "O custo do dinheiro de um dia para o outro entre bancos, em operações garantidas por títulos públicos.",
+    "por_que_importa": "Serve de piso para quase todos os outros juros: financiamentos, cartão, CDI, renda fixa e o custo da dívida pública.",
+    "alta": "O Banco Central está apertando: quer esfriar a demanda para trazer a inflação de volta à meta. Crédito fica mais caro e a renda fixa pós-fixada passa a render mais.",
+    "queda": "O Banco Central está afrouxando, em geral porque a inflação cedeu ou a atividade perdeu força. Crédito fica mais barato e ativos de risco tendem a ganhar atratividade."
+   },
+   "analista": {
+    "como_calculado": "O Copom vota a meta em reunião. A taxa efetiva é a média dos juros das operações compromissadas de um dia lastreadas em títulos federais registradas no Selic, ponderada pelo volume.",
+    "por_que_acompanham": "A trajetória esperada da Selic define a curva de juros, o retorno do CDI, o preço de títulos prefixados e o desconto aplicado a ações e imóveis.",
+    "historico": "A meta chegou a 26,5% em 2003, ficou em 14,25% entre 2015 e 2016 e teve a mínima da série, 2%, entre agosto de 2020 e março de 2021. O gráfico mostra o valor atual.",
+    "influencias": "Inflação corrente e esperada, hiato do produto, câmbio, política fiscal, juros externos e o balanço de riscos do Copom.",
+    "analisar_junto": "Focus para Selic e IPCA, curva de DI futuro, juro real ex-ante, núcleos de inflação e a comunicação do Copom.",
+    "impactos_economia": "Os efeitos sobre crédito, consumo e investimento aparecem com defasagem; sobre a inflação, o efeito pleno costuma levar mais de um ano, segundo os modelos do próprio Banco Central.",
+    "impactos_mercados": "Mexe primeiro na ponta curta da curva de DI. Surpresas na decisão costumam mover câmbio, bolsa e a parte longa da curva pelo canal de expectativas.",
+    "aplicacoes": "Base para o CDI, para o custo de oportunidade de qualquer investimento e para comparar o retorno esperado de títulos prefixados e indexados."
+   },
+   "avancado": {
+    "formula": "Taxa efetiva diária: média ponderada pelo volume das taxas das operações de um dia. Fator diário = (1 + Selic)^(1/252).",
+    "limitacoes": "A meta só muda nas reuniões; entre elas, o que muda é a expectativa, que aparece na curva de DI e no Focus, não na Selic.",
+    "erros_comuns": "Confundir Selic meta com taxa efetiva (costuma ficar 0,10 p.p. abaixo) e ler a Selic nominal sem descontar a inflação esperada.",
+    "referencias": [
+     "Banco Central do Brasil, página 'Taxa Selic' e atas do Copom (www.bcb.gov.br)",
+     "Banco Central do Brasil, Relatório de Política Monetária (trimestral)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "di_futuro",
+   "nome": "DI futuro (DI1)",
+   "visoes": [
+    "di1",
+    "cenario"
+   ],
+   "secoes": [
+    "Curva de DI ao vivo",
+    "Curva do dia em cinco momentos",
+    "Movimento dos vértices",
+    "Curva de fechamento: comparação",
+    "Curva DI1 ao longo do tempo",
+    "Variação diária por vértice",
+    "Histórico de um vértice",
+    "Resumo do pregão por contrato"
+   ],
+   "fonte": "B3, arquivos públicos de negócios e de preços de referência (ajustes)",
+   "unidade": "% ao ano, base 252 dias úteis; variações em pontos-base (bps)",
+   "frequencia": "Negócios a cada minuto do pregão; ajuste uma vez ao dia",
+   "data_base": "Data do pregão; cada contrato vence no 1º dia útil do mês de vencimento",
+   "licenca": "Termos da B3 restringem redistribuição; ver documentacao/FONTES.md",
+   "relacionados": [
+    "selic",
+    "inclinacao",
+    "ettj",
+    "focus"
+   ],
+   "essencial": {
+    "o_que_e": "Contrato da B3 em que se negocia hoje a taxa de juros média de um dia (o CDI) que vai vigorar até uma data futura.",
+    "o_que_mede": "Quanto o mercado cobra hoje para emprestar até cada vencimento. Juntando os vencimentos, forma a curva de juros prefixados.",
+    "por_que_importa": "É o termômetro mais rápido do que o mercado espera para a Selic e da percepção de risco do país.",
+    "alta": "Taxas subindo indicam que o mercado espera Selic mais alta ou cobra mais prêmio por risco (inflação, fiscal, exterior). Títulos prefixados perdem valor.",
+    "queda": "Taxas caindo indicam expectativa de Selic menor ou menos risco percebido. Títulos prefixados se valorizam."
+   },
+   "analista": {
+    "como_calculado": "Cada negócio fecha uma taxa. O preço do contrato (PU) é 100.000 descontado por essa taxa até o vencimento. O ajuste diário da B3 é o preço de referência do fechamento.",
+    "por_que_acompanham": "Gestores usam o DI para fazer hedge, tomar posição em juros e medir quanto corte ou alta da Selic já está no preço.",
+    "historico": "A base guardada neste site começa em novembro de 2026 para negócios intradiários; o histórico de ajustes é maior. Veja as datas no seletor.",
+    "influencias": "Decisões e comunicação do Copom, dados de inflação e atividade, câmbio, notícias fiscais, Treasuries e fluxo estrangeiro.",
+    "analisar_junto": "Focus da Selic, inclinação entre vértices, NTN-B e inflação implícita, dólar e Treasuries de 10 anos.",
+    "impactos_economia": "A curva serve de base para o custo do crédito de prazo mais longo e para a precificação de dívida de empresas.",
+    "impactos_mercados": "Move a marcação a mercado de fundos de renda fixa, o valor presente usado em ações e a atratividade do real para o investidor estrangeiro.",
+    "aplicacoes": "Hedge de carteiras prefixadas, estimativa da Selic implícita, cálculo de prêmio de prazo e comparação com o Focus."
+   },
+   "avancado": {
+    "formula": "PU = 100.000 / (1 + taxa)^(du/252), em que du é o número de dias úteis até o vencimento. DV01 ≈ PU × du/252 / (1 + taxa) × 0,0001.",
+    "limitacoes": "A taxa de um vencimento mistura expectativa de Selic e prêmio de risco; sem um modelo, não dá para separar as duas partes. Vencimentos pouco líquidos podem ter último negócio distante do ajuste.",
+    "erros_comuns": "Ler a taxa como previsão da Selic, ignorar o prêmio de prazo e comparar o último negócio com o ajuste de outro horário.",
+    "referencias": [
+     "B3, especificações do contrato futuro de taxa média de DI de um dia (www.b3.com.br)",
+     "Fabozzi, F. J. Bond Markets, Analysis and Strategies. Pearson"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "ntnb",
+   "nome": "NTN-B (Tesouro IPCA+)",
+   "visoes": [
+    "ntnb",
+    "fiscal"
+   ],
+   "secoes": [
+    "Curva de NTN-B",
+    "Histórico das NTN-B",
+    "NTN-B – taxas ANBIMA",
+    "Variação diária da taxa indicativa",
+    "Quanto do juro da NTN-B",
+    "Leilões de NTN-B"
+   ],
+   "fonte": "ANBIMA (taxas indicativas do mercado secundário) e Tesouro Nacional (leilões)",
+   "unidade": "Taxa real em % ao ano, base 252",
+   "frequencia": "Diária (dias úteis)",
+   "data_base": "Data de referência da ANBIMA",
+   "licenca": "Termos da ANBIMA: ver documentacao/FONTES.md",
+   "relacionados": [
+    "dap",
+    "juro_real",
+    "inflacao_implicita",
+    "ipca"
+   ],
+   "essencial": {
+    "o_que_e": "Título público que paga a inflação medida pelo IPCA mais uma taxa de juro fixa. É o Tesouro IPCA+ do Tesouro Direto.",
+    "o_que_mede": "A taxa da NTN-B é o juro real que o mercado exige do governo, acima da inflação, para cada prazo.",
+    "por_que_importa": "Mostra quanto se ganha de verdade, protegido da inflação. Fundos de pensão e seguradoras usam como referência para metas atuariais.",
+    "alta": "O juro real exigido subiu: títulos já comprados perdem valor na marcação a mercado, mas quem compra agora trava um retorno real maior.",
+    "queda": "O juro real exigido caiu: títulos já comprados se valorizam e novas compras travam um retorno real menor."
+   },
+   "analista": {
+    "como_calculado": "O valor nominal é corrigido pelo IPCA (VNA). As NTN-B com cupom pagam 6% ao ano sobre esse valor, em duas parcelas. A taxa indicativa é a referência que a ANBIMA calcula com informações de instituições do mercado.",
+    "por_que_acompanham": "É a principal medida de juro real de mercado no Brasil e a base para comparar ativos indexados à inflação.",
+    "historico": "Os juros reais foram excepcionalmente baixos em 2020 e passaram de 7% nos vencimentos longos em momentos de estresse fiscal, como 2015 e o fim de 2024. O gráfico mostra o nível atual.",
+    "influencias": "Selic esperada, risco fiscal, oferta de títulos nos leilões do Tesouro, juros reais americanos e demanda de investidores de longo prazo.",
+    "analisar_junto": "DAP da B3, inflação implícita, Focus de IPCA, leilões do Tesouro e Treasuries indexados (TIPS).",
+    "impactos_economia": "Juro real alto encarece a dívida pública e o investimento de longo prazo.",
+    "impactos_mercados": "Define o desconto real aplicado a ações e a infraestrutura, e a atratividade de debêntures indexadas ao IPCA.",
+    "aplicacoes": "Casamento de passivos atuariais, comparação com a meta atuarial, construção de carteira de juro real e leitura do prêmio fiscal."
+   },
+   "avancado": {
+    "formula": "Preço = VNA × cotação, e cotação = soma dos fluxos (cupom e principal, em % do VNA) descontados por (1 + taxa)^(du/252).",
+    "limitacoes": "A taxa indicativa é uma referência estimada, não um negócio fechado. O IPCA tem defasagem: o VNA usa a inflação projetada (prévia ANBIMA) até a divulgação oficial.",
+    "erros_comuns": "Somar taxa real e inflação em vez de multiplicar os fatores, e confundir ganho de marcação a mercado com retorno até o vencimento.",
+    "referencias": [
+     "Tesouro Nacional, metodologia de cálculo dos títulos públicos federais (www.tesourotransparente.gov.br)",
+     "ANBIMA, metodologia de precificação de títulos públicos (www.anbima.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "dap",
+   "nome": "DAP (futuro de cupom de IPCA)",
+   "visoes": [
+    "ntnb"
+   ],
+   "secoes": [
+    "Movimento do DAP",
+    "DAP – resumo do pregão"
+   ],
+   "fonte": "B3, arquivos públicos de negócios",
+   "unidade": "Taxa real em % ao ano, base 252",
+   "frequencia": "Negócios intradiários",
+   "data_base": "Data do pregão",
+   "licenca": "Termos da B3 restringem redistribuição; ver documentacao/FONTES.md",
+   "relacionados": [
+    "ntnb",
+    "juro_real",
+    "di_futuro"
+   ],
+   "essencial": {
+    "o_que_e": "Contrato futuro da B3 em que se negocia o juro real, acima do IPCA, até uma data futura.",
+    "o_que_mede": "O mesmo que a taxa da NTN-B, mas negociado em bolsa e ao longo do dia.",
+    "por_que_importa": "Mostra em tempo real como o juro real reage a notícias, antes da taxa de fechamento da ANBIMA.",
+    "alta": "O mercado passou a exigir juro real maior para aquele prazo.",
+    "queda": "O mercado passou a exigir juro real menor para aquele prazo."
+   },
+   "analista": {
+    "como_calculado": "Cada negócio fecha uma taxa real. Os vencimentos acompanham as datas das NTN-B, o que permite comparar os dois diretamente.",
+    "por_que_acompanham": "É o instrumento usado para fazer hedge de NTN-B e para operar juro real sem comprar o título.",
+    "historico": "A base intradiária deste site é recente; o seletor de datas mostra o período disponível.",
+    "influencias": "As mesmas da NTN-B: Selic esperada, inflação esperada, fiscal e juros externos.",
+    "analisar_junto": "Taxa indicativa da NTN-B do mesmo vencimento, DI futuro e inflação implícita.",
+    "impactos_economia": "O mesmo que o juro real das NTN-B.",
+    "impactos_mercados": "Diferenças grandes entre DAP e NTN-B costumam refletir liquidez ou pressão de oferta nos leilões.",
+    "aplicacoes": "Hedge de carteiras de NTN-B e leitura intradiária do juro real."
+   },
+   "avancado": {
+    "formula": "Preço em pontos = 100.000 / (1 + taxa real)^(du/252); o valor em reais de cada ponto é atualizado pela inflação, conforme a especificação da B3.",
+    "limitacoes": "Liquidez concentrada em poucos vencimentos; nos demais o último negócio pode estar desatualizado.",
+    "erros_comuns": "Comparar DAP e NTN-B de vencimentos diferentes ou de horários diferentes.",
+    "referencias": [
+     "B3, especificações do contrato futuro de cupom de IPCA (www.b3.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "ettj",
+   "nome": "Curva de juros ANBIMA (ETTJ)",
+   "visoes": [
+    "ettj"
+   ],
+   "secoes": [
+    "Curvas de fechamento",
+    "Curva ANBIMA ao longo do tempo",
+    "Curva das 12h",
+    "Comparação entre datas",
+    "Taxa de fechamento por vértice",
+    "Vértices"
+   ],
+   "fonte": "ANBIMA, Estrutura a Termo das Taxas de Juros",
+   "unidade": "% ao ano, base 252",
+   "frequencia": "Diária, fechamento e prévia das 12h",
+   "data_base": "Data de referência da ANBIMA",
+   "licenca": "Termos da ANBIMA: ver documentacao/FONTES.md",
+   "relacionados": [
+    "di_futuro",
+    "ntnb",
+    "inflacao_implicita",
+    "inclinacao"
+   ],
+   "essencial": {
+    "o_que_e": "Curvas que mostram o juro para cada prazo, estimadas pela ANBIMA a partir dos títulos públicos.",
+    "o_que_mede": "O juro prefixado, o juro real e a inflação implícita para qualquer prazo, mesmo entre os vencimentos existentes.",
+    "por_que_importa": "É a curva de referência usada para precificar ativos e descontar fluxos de caixa no Brasil.",
+    "alta": "A curva subiu: juros maiores em todos ou em parte dos prazos, o que reduz o valor presente de fluxos futuros.",
+    "queda": "A curva caiu: juros menores, o que aumenta o valor presente de fluxos futuros."
+   },
+   "analista": {
+    "como_calculado": "A ANBIMA ajusta um modelo paramétrico (Svensson) às taxas dos títulos públicos prefixados e indexados ao IPCA. A inflação implícita sai da comparação entre as duas curvas.",
+    "por_que_acompanham": "Permite comparar prazos que não têm título, calcular taxas a termo e marcar a mercado carteiras e passivos.",
+    "historico": "A base deste site começa em 26/11/2026; antes disso não há registro guardado aqui.",
+    "influencias": "As mesmas do DI futuro e das NTN-B.",
+    "analisar_junto": "DI futuro, NTN-B, inflação implícita e Focus.",
+    "impactos_economia": "Referência para o custo de capital de longo prazo.",
+    "impactos_mercados": "Mudanças de nível e de inclinação mudam o valor de carteiras de renda fixa conforme a duration.",
+    "aplicacoes": "Desconto de fluxos de passivos atuariais, cálculo de taxas a termo e de duration."
+   },
+   "avancado": {
+    "formula": "Svensson: y(t) = β1 + β2·[(1−e^(−λ1t))/(λ1t)] + β3·[(1−e^(−λ1t))/(λ1t) − e^(−λ1t)] + β4·[(1−e^(−λ2t))/(λ2t) − e^(−λ2t)].",
+    "limitacoes": "É um modelo ajustado: pode diferir de taxas negociadas, sobretudo nos extremos da curva.",
+    "erros_comuns": "Tratar a curva estimada como preço negociado e extrapolar para prazos muito além do último título.",
+    "referencias": [
+     "Svensson, L. (1994). Estimating and Interpreting Forward Interest Rates: Sweden 1992–1994. NBER Working Paper 4871",
+     "Nelson, C.; Siegel, A. (1987). Parsimonious Modeling of Yield Curves. Journal of Business 60(4)",
+     "ANBIMA, metodologia da ETTJ (www.anbima.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "spread_credito",
+   "nome": "Spread de crédito privado (ANBIMA)",
+   "visoes": [
+    "credito"
+   ],
+   "secoes": [
+    "Spread de crédito por prazo",
+    "Histórico do spread",
+    "Prêmio que o crédito entregou"
+   ],
+   "fonte": "ANBIMA, Sistema Curvas de Crédito; IDA (Índice de Debêntures ANBIMA)",
+   "unidade": "Pontos percentuais ao ano sobre a curva soberana",
+   "frequencia": "Diária",
+   "data_base": "Data de referência da ANBIMA",
+   "licenca": "Termos da ANBIMA: ver documentacao/FONTES.md",
+   "relacionados": [
+    "ettj",
+    "di_futuro",
+    "ima"
+   ],
+   "essencial": {
+    "o_que_e": "O juro extra que uma empresa paga acima do governo para pegar dinheiro emprestado pelo mesmo prazo.",
+    "o_que_mede": "Quanto o mercado cobra pelo risco de calote e pela menor liquidez das debêntures, por nota de crédito (AAA, AA, A).",
+    "por_que_importa": "Mostra se o investidor está sendo bem pago pelo risco de crédito.",
+    "alta": "Os investidores passaram a cobrar mais pelo risco das empresas: crédito mais caro, debêntures antigas perdem valor.",
+    "queda": "O risco das empresas está sendo cobrado mais barato: emissões ficam mais fáceis, e o retorno extra para quem compra agora diminui."
+   },
+   "analista": {
+    "como_calculado": "A ANBIMA estima curvas de spread zero-cupom sobre a curva soberana a partir de debêntures que ela precifica, separadas por rating.",
+    "por_que_acompanham": "Gestores de crédito usam o spread para decidir quando comprar crédito e para comparar emissões.",
+    "historico": "Spreads abriram com força em 2020 e no início de 2023, após o caso Americanas. A base deste site mostra o período guardado.",
+    "influencias": "Inadimplência das empresas, demanda de fundos de crédito, oferta de emissões, Selic e eventos de crédito relevantes.",
+    "analisar_junto": "IDA-DI contra CDI, curva de juros e captação de fundos de crédito.",
+    "impactos_economia": "Spread alto encarece o investimento das empresas.",
+    "impactos_mercados": "Mexe nas cotas de fundos de crédito e na emissão de novas debêntures.",
+    "aplicacoes": "Avaliar se o prêmio compensa o risco, comparar com o histórico e dimensionar carteiras de crédito."
+   },
+   "avancado": {
+    "formula": "Spread(t) = taxa zero-cupom da curva de crédito(t) − taxa zero-cupom da curva soberana(t), para o mesmo prazo t.",
+    "limitacoes": "Baseia-se em preços estimados, não em negócios; o mercado secundário de debêntures é pouco líquido. Não separa risco de calote e prêmio de liquidez.",
+    "erros_comuns": "Tratar o spread como perda esperada e comparar spreads de ratings diferentes como se fossem o mesmo risco.",
+    "referencias": [
+     "ANBIMA, metodologia das Curvas de Crédito e do IDA (www.anbima.com.br)",
+     "Duffie, D.; Singleton, K. (2003). Credit Risk. Princeton University Press"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "ima",
+   "nome": "Índices de renda fixa ANBIMA (IMA e IDA)",
+   "visoes": [
+    "indices"
+   ],
+   "secoes": [
+    "Desempenho acumulado",
+    "Yield, duration, PMR e convexidade",
+    "Retorno diário",
+    "IMA – quadro resumo",
+    "IDA e IDA LIQ",
+    "IDA por rating",
+    "Carteira teórica do IMA"
+   ],
+   "fonte": "ANBIMA",
+   "unidade": "Número-índice; retorno em %",
+   "frequencia": "Diária",
+   "data_base": "Data de referência da ANBIMA",
+   "licenca": "Termos da ANBIMA: ver documentacao/FONTES.md",
+   "relacionados": [
+    "ntnb",
+    "ettj",
+    "spread_credito"
+   ],
+   "essencial": {
+    "o_que_e": "Índices que medem o retorno de carteiras teóricas de títulos públicos (IMA) e de debêntures (IDA).",
+    "o_que_mede": "Quanto teria rendido uma carteira que tivesse todos os títulos daquele grupo, na proporção do mercado.",
+    "por_que_importa": "São os principais benchmarks da renda fixa no Brasil, usados para avaliar fundos e políticas de investimento.",
+    "alta": "Os títulos do índice se valorizaram, em geral porque os juros caíram ou porque o carrego se acumulou.",
+    "queda": "Os títulos do índice perderam valor, em geral porque os juros subiram."
+   },
+   "analista": {
+    "como_calculado": "Carteira teórica ponderada pelo valor de mercado dos títulos em circulação, com regras de entrada e saída. Subíndices: IRF-M (prefixados), IMA-B (IPCA), IMA-S (Selic); IDA-DI, IDA-IPCA.",
+    "por_que_acompanham": "Comparar o retorno de um fundo com o índice certo mostra se o gestor agregou valor.",
+    "historico": "A série pública do IMA começa em 2001; nesta página o histórico mais antigo aparece em frequência semanal.",
+    "influencias": "Movimento da curva de juros, carrego, spreads de crédito (no IDA) e a duration de cada índice.",
+    "analisar_junto": "Duration e yield do índice, curva de juros, CDI e meta atuarial.",
+    "impactos_economia": "Indireto: reflete as condições de financiamento do governo e das empresas.",
+    "impactos_mercados": "Fundos que seguem o índice compram e vendem na mudança da carteira teórica.",
+    "aplicacoes": "Benchmark de fundos e de políticas de investimento, e comparação com a meta atuarial."
+   },
+   "avancado": {
+    "formula": "Índice(t) = Índice(t−1) × Σ wi × (Pi(t) + cupons) / Pi(t−1), com pesos wi pelo valor de mercado.",
+    "limitacoes": "Carteira teórica sem custos de transação; o IDA depende de preços estimados de ativos pouco líquidos.",
+    "erros_comuns": "Comparar índices de durations diferentes sem ajustar pelo risco de taxa.",
+    "referencias": [
+     "ANBIMA, metodologia do IMA e do IDA (www.anbima.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "ipca",
+   "nome": "IPCA (inflação oficial)",
+   "visoes": [
+    "brasil"
+   ],
+   "secoes": [
+    "Inflação mensal",
+    "Inflação",
+    "Surpresas de inflação",
+    "Mapa da inflação no mundo"
+   ],
+   "fonte": "IBGE (Sistema Nacional de Índices de Preços ao Consumidor); série SGS 433",
+   "unidade": "Variação % no mês e em 12 meses",
+   "frequencia": "Mensal; IPCA-15 como prévia no meio do mês",
+   "data_base": "Mês de referência",
+   "licenca": "Dados abertos do IBGE; citar a fonte",
+   "relacionados": [
+    "selic",
+    "focus",
+    "inflacao_implicita",
+    "juro_real"
+   ],
+   "essencial": {
+    "o_que_e": "O índice oficial de inflação do Brasil, usado na meta do Banco Central.",
+    "o_que_mede": "Quanto subiram, em média, os preços de uma cesta de bens e serviços consumida pelas famílias.",
+    "por_que_importa": "Corrói o poder de compra e orienta a Selic, salários, aluguéis e títulos indexados.",
+    "alta": "Os preços subiram mais rápido. Se a alta persistir ou se espalhar, o Banco Central tende a manter ou subir os juros.",
+    "queda": "Os preços subiram mais devagar ou caíram. Abre espaço para juros menores se a melhora for duradoura."
+   },
+   "analista": {
+    "como_calculado": "O IBGE coleta preços em áreas urbanas de várias regiões e pondera cada item pelo peso no orçamento de famílias com renda de 1 a 40 salários mínimos, segundo a Pesquisa de Orçamentos Familiares.",
+    "por_que_acompanham": "Define a meta de inflação (3% ao ano desde 2025, com tolerância de 1,5 p.p.) e a correção das NTN-B.",
+    "historico": "Passou de 10% em 12 meses em 2015 e em 2021–2022. A média de longo prazo desde o Plano Real fica bem acima da meta atual.",
+    "influencias": "Câmbio, preços de alimentos e energia, preços administrados, mercado de trabalho, expectativas e hiato do produto.",
+    "analisar_junto": "Núcleos, difusão, serviços subjacentes, IPCA-15, Focus e inflação implícita.",
+    "impactos_economia": "Inflação alta reduz a renda real e aumenta a incerteza para investir.",
+    "impactos_mercados": "Surpresas mexem na curva de juros, nas NTN-B e no câmbio.",
+    "aplicacoes": "Correção de passivos atuariais, cálculo do juro real e avaliação de ativos indexados."
+   },
+   "avancado": {
+    "formula": "Índice tipo Laspeyres modificado: variação = Σ wi × variação do item i, com pesos atualizados pela variação relativa de preços.",
+    "limitacoes": "Cesta urbana de um perfil de renda; sazonalidade forte em alguns grupos; itens voláteis (alimentos, energia) dominam meses isolados.",
+    "erros_comuns": "Somar taxas mensais em vez de compor, e ler um mês isolado como tendência.",
+    "referencias": [
+     "IBGE, Sistema Nacional de Índices de Preços ao Consumidor: métodos de cálculo (www.ibge.gov.br)",
+     "Banco Central do Brasil, Relatório de Política Monetária"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "focus",
+   "nome": "Relatório Focus",
+   "visoes": [
+    "brasil",
+    "fiscal",
+    "cenario"
+   ],
+   "secoes": [
+    "Expectativas de mercado – Focus",
+    "O que o mercado projeta (Focus)"
+   ],
+   "fonte": "Banco Central do Brasil, Sistema de Expectativas de Mercado (API Olinda)",
+   "unidade": "Mediana das projeções, nas unidades de cada variável",
+   "frequencia": "Semanal, divulgado às segundas-feiras; dados diários no sistema",
+   "data_base": "Data de corte da pesquisa",
+   "licenca": "Dados abertos do Banco Central; citar a fonte",
+   "relacionados": [
+    "selic",
+    "ipca",
+    "inflacao_implicita"
+   ],
+   "essencial": {
+    "o_que_e": "Pesquisa semanal do Banco Central com as previsões de economistas de bancos, gestoras e consultorias.",
+    "o_que_mede": "O que o mercado espera para inflação, Selic, PIB, câmbio e contas públicas.",
+    "por_que_importa": "O Banco Central acompanha se as expectativas estão ancoradas na meta, e o mercado usa o Focus como consenso.",
+    "alta": "Projeções subindo, para a inflação, sinalizam expectativas se afastando da meta e pressionam por juros mais altos.",
+    "queda": "Projeções caindo, para a inflação, sinalizam expectativas voltando para a meta."
+   },
+   "analista": {
+    "como_calculado": "As instituições cadastradas informam suas projeções no sistema do Banco Central. O relatório mostra a mediana e outras estatísticas. Há também o Top 5, com quem mais acertou.",
+    "por_que_acompanham": "Mostra o cenário-base do mercado e o grau de desancoragem das expectativas.",
+    "historico": "Em períodos de estresse, as expectativas longas se afastaram da meta, como em 2015 e 2024. O gráfico mostra a trajetória.",
+    "influencias": "Dados recentes, comunicação do Copom, câmbio e notícias fiscais.",
+    "analisar_junto": "Inflação implícita, curva de DI e atas do Copom.",
+    "impactos_economia": "Expectativas desancoradas tornam a inflação mais persistente.",
+    "impactos_mercados": "Revisões fortes costumam acompanhar movimentos da curva de juros.",
+    "aplicacoes": "Cenário-base para projeções de passivos, metas e retornos esperados."
+   },
+   "avancado": {
+    "formula": "Mediana das projeções válidas na data de corte; o sistema também publica média, desvio-padrão, mínimo e máximo.",
+    "limitacoes": "Algumas instituições demoram a atualizar; a mediana pode reagir com atraso. É expectativa de analistas, não preço de mercado.",
+    "erros_comuns": "Ler o Focus como previsão do Banco Central e comparar datas de corte diferentes.",
+    "referencias": [
+     "Banco Central do Brasil, Relatório Focus e Sistema de Expectativas de Mercado (www.bcb.gov.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "inflacao_implicita",
+   "nome": "Inflação implícita",
+   "visoes": [
+    "brasil"
+   ],
+   "secoes": [
+    "Inflação implícita × Focus"
+   ],
+   "fonte": "Cálculo do site a partir de DI futuro (B3) ou ETTJ prefixada e NTN-B (ANBIMA)",
+   "unidade": "% ao ano",
+   "frequencia": "Diária",
+   "data_base": "Data de referência das curvas",
+   "licenca": "Dados derivados; ver fontes das curvas",
+   "relacionados": [
+    "ntnb",
+    "di_futuro",
+    "focus",
+    "ipca"
+   ],
+   "essencial": {
+    "o_que_e": "A inflação que o mercado embute nos preços ao comparar o juro prefixado com o juro real do mesmo prazo.",
+    "o_que_mede": "Quanto de inflação faria um título prefixado e um IPCA+ renderem a mesma coisa.",
+    "por_que_importa": "Mostra a inflação esperada pelo mercado em tempo real, mais o prêmio que se cobra pelo risco de inflação.",
+    "alta": "O mercado passou a esperar mais inflação ou a cobrar mais prêmio por esse risco.",
+    "queda": "O mercado passou a esperar menos inflação ou a cobrar menos prêmio."
+   },
+   "analista": {
+    "como_calculado": "Divide-se o fator do juro prefixado pelo fator do juro real do mesmo prazo e subtrai-se 1.",
+    "por_que_acompanham": "Ajuda a escolher entre prefixado e IPCA+: se a inflação ficar acima da implícita, o IPCA+ rende mais.",
+    "historico": "Fica normalmente acima do Focus por causa do prêmio de risco; a diferença aumenta em momentos de incerteza.",
+    "influencias": "Expectativas de inflação, prêmio de risco inflacionário e diferenças de liquidez entre títulos.",
+    "analisar_junto": "Focus de IPCA, meta de inflação e câmbio.",
+    "impactos_economia": "Implícita alta sinaliza dificuldade de ancorar expectativas.",
+    "impactos_mercados": "Orienta a escolha entre prefixados e indexados.",
+    "aplicacoes": "Decisão prefixado contra IPCA+ e leitura da credibilidade da política monetária."
+   },
+   "avancado": {
+    "formula": "π implícita = (1 + i prefixado) / (1 + r real) − 1, para o mesmo prazo.",
+    "limitacoes": "Mistura expectativa e prêmio de risco; diferenças de liquidez e de convenção (datas e base de dias) distorcem a comparação.",
+    "erros_comuns": "Ler a implícita como previsão pura e usar a diferença simples (i − r) em vez da razão dos fatores.",
+    "referencias": [
+     "Fisher, I. (1930). The Theory of Interest. Macmillan",
+     "ANBIMA, metodologia da ETTJ (www.anbima.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "juro_real",
+   "nome": "Juro real ex-ante e ex-post",
+   "visoes": [
+    "brasil"
+   ],
+   "secoes": [
+    "Juro real – ex-ante e ex-post",
+    "Meta de inflação e juro real no mundo"
+   ],
+   "fonte": "Cálculo do site com Selic, swaps/DI e Focus (Banco Central) e IPCA (IBGE)",
+   "unidade": "% ao ano",
+   "frequencia": "Diária (ex-ante) e mensal (ex-post)",
+   "data_base": "Data do cálculo",
+   "licenca": "Dados derivados de fontes abertas",
+   "relacionados": [
+    "selic",
+    "focus",
+    "ipca",
+    "regra_taylor"
+   ],
+   "essencial": {
+    "o_que_e": "O juro descontada a inflação. Ex-ante usa a inflação esperada; ex-post usa a que de fato aconteceu.",
+    "o_que_mede": "O quanto a política de juros está apertada ou frouxa de verdade.",
+    "por_que_importa": "Um juro nominal alto pode ser frouxo se a inflação for ainda mais alta. O juro real mostra o efeito sobre a economia.",
+    "alta": "A política está mais apertada: desestimula crédito e consumo.",
+    "queda": "A política está mais frouxa: estimula crédito e consumo."
+   },
+   "analista": {
+    "como_calculado": "Ex-ante: juro prefixado de 12 meses dividido pela inflação esperada para 12 meses (Focus). Ex-post: juro acumulado nos últimos 12 meses dividido pelo IPCA acumulado no mesmo período.",
+    "por_que_acompanham": "Comparar com o juro neutro indica se a política é contracionista ou expansionista.",
+    "historico": "O Brasil tem um dos juros reais mais altos do mundo há décadas. O gráfico mostra o nível atual.",
+    "influencias": "Selic, expectativas de inflação e inflação corrente.",
+    "analisar_junto": "Estimativas de juro neutro, hiato do produto e Regra de Taylor.",
+    "impactos_economia": "Juro real acima do neutro tende a reduzir a inflação com defasagem.",
+    "impactos_mercados": "Juro real alto atrai capital para renda fixa e encarece o custo de capital das empresas.",
+    "aplicacoes": "Avaliar o aperto monetário e comparar o retorno real do CDI com outras classes."
+   },
+   "avancado": {
+    "formula": "r = (1 + i) / (1 + π) − 1 (equação de Fisher).",
+    "limitacoes": "O juro neutro não é observável e suas estimativas variam muito. O ex-post olha para trás.",
+    "erros_comuns": "Usar i − π em vez da razão dos fatores e comparar ex-ante de um país com ex-post de outro.",
+    "referencias": [
+     "Laubach, T.; Williams, J. (2003). Measuring the Natural Rate of Interest. Review of Economics and Statistics 85(4)",
+     "Banco Central do Brasil, boxes sobre taxa neutra no Relatório de Política Monetária"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "regra_taylor",
+   "nome": "Regra de Taylor",
+   "visoes": [
+    "brasil",
+    "exterior"
+   ],
+   "secoes": [
+    "Regra de Taylor",
+    "Bancos centrais contra a regra de Taylor"
+   ],
+   "fonte": "Cálculo do site com dados do Banco Central, IBGE e bancos centrais estrangeiros",
+   "unidade": "% ao ano",
+   "frequencia": "Mensal ou trimestral, conforme os dados",
+   "data_base": "Data dos dados de inflação e hiato",
+   "licenca": "Dados derivados",
+   "relacionados": [
+    "selic",
+    "juro_real",
+    "ipca"
+   ],
+   "essencial": {
+    "o_que_e": "Uma fórmula simples que sugere qual deveria ser a taxa de juros dado o nível de inflação e de atividade.",
+    "o_que_mede": "Se o juro do banco central está acima ou abaixo de uma referência mecânica.",
+    "por_que_importa": "Ajuda a ver se a política está apertada ou frouxa sem depender da opinião de ninguém.",
+    "alta": "A regra sugere juros maiores: inflação acima da meta ou economia aquecida.",
+    "queda": "A regra sugere juros menores: inflação abaixo da meta ou economia fraca."
+   },
+   "analista": {
+    "como_calculado": "Soma o juro neutro, a inflação e respostas a dois desvios: inflação contra a meta e atividade contra o potencial.",
+    "por_que_acompanham": "Serve de referência para comparar bancos centrais e para discutir se a política está atrasada.",
+    "historico": "Foi proposta por John Taylor em 1993 para descrever o Fed.",
+    "influencias": "Os parâmetros escolhidos: juro neutro, pesos e medida de hiato mudam muito o resultado.",
+    "analisar_junto": "Juro real, hiato do produto e expectativas de inflação.",
+    "impactos_economia": "Não tem efeito direto; é uma régua de comparação.",
+    "impactos_mercados": "Grandes desvios entre regra e juro de mercado alimentam apostas de mudança de rumo.",
+    "aplicacoes": "Construção de cenários para a Selic e comparação entre países."
+   },
+   "avancado": {
+    "formula": "i = r* + π + 0,5(π − π*) + 0,5(y − y*), em que r* é o juro neutro real, π* a meta e (y − y*) o hiato do produto.",
+    "limitacoes": "O juro neutro e o hiato não são observáveis; versões com pesos diferentes dão respostas diferentes. Não é recomendação de política.",
+    "erros_comuns": "Tratar o resultado como 'Selic correta' sem olhar para a incerteza dos parâmetros.",
+    "referencias": [
+     "Taylor, J. B. (1993). Discretion versus Policy Rules in Practice. Carnegie-Rochester Conference Series on Public Policy 39"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "inclinacao",
+   "nome": "Inclinação da curva e taxas a termo",
+   "visoes": [
+    "brasil",
+    "di1"
+   ],
+   "secoes": [
+    "Curva de juros: inclinação e taxas a termo"
+   ],
+   "fonte": "Cálculo do site a partir do DI futuro (B3)",
+   "unidade": "Pontos-base (bps) e % ao ano",
+   "frequencia": "Diária",
+   "data_base": "Data do pregão",
+   "licenca": "Dados derivados; ver termos da B3",
+   "relacionados": [
+    "di_futuro",
+    "selic",
+    "ettj"
+   ],
+   "essencial": {
+    "o_que_e": "A diferença entre o juro longo e o juro curto, e o juro implícito entre duas datas futuras.",
+    "o_que_mede": "Se o mercado espera juros mais altos ou mais baixos adiante e quanto prêmio cobra pelo prazo.",
+    "por_que_importa": "A forma da curva antecipa mudanças de ciclo de juros e humor sobre risco.",
+    "alta": "Curva mais inclinada: o mercado cobra mais pelo prazo ou espera juros maiores no futuro.",
+    "queda": "Curva menos inclinada ou invertida: o mercado espera cortes adiante ou cobra menos pelo prazo."
+   },
+   "analista": {
+    "como_calculado": "Inclinação: taxa longa menos taxa curta. Taxa a termo: o juro entre duas datas que iguala investir no prazo longo a investir no curto e reaplicar.",
+    "por_que_acompanham": "Separar níveis e inclinação ajuda a montar posições de juros e a ler a política monetária esperada.",
+    "historico": "No Brasil, a curva costuma inverter no fim de ciclos de alta da Selic.",
+    "influencias": "Expectativas de Selic, risco fiscal, prêmio de prazo e juros externos.",
+    "analisar_junto": "Focus da Selic, DI futuro por vértice e NTN-B.",
+    "impactos_economia": "Curva muito inclinada encarece o crédito longo.",
+    "impactos_mercados": "Estratégias de inclinação (comprar um vértice e vender outro) dependem desse indicador.",
+    "aplicacoes": "Posições de inclinação, leitura do ciclo e estimativa de prêmio de prazo."
+   },
+   "avancado": {
+    "formula": "Termo entre t1 e t2: f = [(1 + r2)^(t2/252) / (1 + r1)^(t1/252)]^(252/(t2 − t1)) − 1, com t em dias úteis.",
+    "limitacoes": "A taxa a termo mistura expectativa e prêmio de prazo.",
+    "erros_comuns": "Interpretar curva invertida como sinal mecânico de recessão, o que vale mais para os EUA do que para o Brasil.",
+    "referencias": [
+     "Adrian, T.; Crump, R.; Moench, E. (2013). Pricing the Term Structure with Linear Regressions. Journal of Financial Economics 110(1)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "divida_bruta",
+   "nome": "Dívida bruta do governo geral (DBGG)",
+   "visoes": [
+    "fiscal",
+    "exterior"
+   ],
+   "secoes": [
+    "A conta fecha?",
+    "O que está fazendo a dívida subir",
+    "Simulador da dívida bruta",
+    "Dívida pública no mundo",
+    "Primário que estabiliza a dívida",
+    "Termômetro fiscal"
+   ],
+   "fonte": "Banco Central do Brasil, Estatísticas Fiscais (metodologia a partir de 2008); FMI para comparações",
+   "unidade": "% do PIB",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados abertos do Banco Central; citar a fonte",
+   "relacionados": [
+    "resultado_primario",
+    "selic",
+    "ntnb"
+   ],
+   "essencial": {
+    "o_que_e": "Tudo o que União, estados e municípios devem, comparado ao tamanho da economia.",
+    "o_que_mede": "O peso da dívida pública em relação ao PIB.",
+    "por_que_importa": "Dívida alta e crescente aumenta o risco percebido e o juro que o governo e o país pagam.",
+    "alta": "A dívida cresceu mais rápido que a economia: juros altos, déficits ou PIB fraco.",
+    "queda": "A dívida cresceu menos que a economia: superávits, PIB forte ou juros reais baixos."
+   },
+   "analista": {
+    "como_calculado": "Soma a dívida dos três níveis de governo, incluindo as operações compromissadas do Banco Central, e divide pelo PIB dos últimos 12 meses.",
+    "por_que_acompanham": "A trajetória da dívida influencia o prêmio de risco, o juro real longo e o câmbio.",
+    "historico": "Superou 85% do PIB em 2020. A comparação com outros países precisa considerar o custo e o prazo da dívida.",
+    "influencias": "Resultado primário, juro real pago, crescimento do PIB, câmbio e operações do Banco Central.",
+    "analisar_junto": "Resultado primário, juro implícito da dívida, crescimento nominal e prêmio nas NTN-B.",
+    "impactos_economia": "Dívida em trajetória de alta pode exigir juros maiores e limitar a política fiscal.",
+    "impactos_mercados": "Afeta o prêmio fiscal na curva de juros, a NTN-B longa e o real.",
+    "aplicacoes": "Avaliar risco soberano, prêmio de prazo e cenários para juros longos."
+   },
+   "avancado": {
+    "formula": "Δd ≈ d × (r − g)/(1 + g) − s, em que r é o juro real implícito, g o crescimento real e s o primário em % do PIB. Primário que estabiliza: s* = d × (r − g)/(1 + g).",
+    "limitacoes": "Não existe um nível de dívida/PIB que sirva de limite universal; a sustentabilidade depende do custo, do prazo, da moeda e de quem detém a dívida.",
+    "erros_comuns": "Comparar países sem olhar o custo da dívida e misturar dívida bruta com dívida líquida.",
+    "referencias": [
+     "Blanchard, O. (2004). Fiscal Dominance and Inflation Targeting: Lessons from Brazil. NBER Working Paper 10389",
+     "Banco Central do Brasil, Estatísticas Fiscais (www.bcb.gov.br)",
+     "FMI, Fiscal Monitor"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "resultado_primario",
+   "nome": "Resultado primário",
+   "visoes": [
+    "fiscal"
+   ],
+   "secoes": [
+    "Qualidade do primário do governo central"
+   ],
+   "fonte": "Tesouro Nacional (Resultado do Tesouro Nacional) e Banco Central (NFSP)",
+   "unidade": "R$ e % do PIB",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados abertos; citar a fonte",
+   "relacionados": [
+    "divida_bruta"
+   ],
+   "essencial": {
+    "o_que_e": "Receitas menos despesas do governo, sem contar os juros da dívida.",
+    "o_que_mede": "Se o governo gasta mais ou menos do que arrecada antes de pagar juros.",
+    "por_que_importa": "É a parte do resultado fiscal que o governo controla diretamente e o que estabiliza a dívida.",
+    "alta": "Superávit maior: ajuda a conter a dívida.",
+    "queda": "Superávit menor ou déficit: a dívida tende a crescer mais."
+   },
+   "analista": {
+    "como_calculado": "Abaixo da linha (Banco Central): variação da dívida sem juros. Acima da linha (Tesouro): receitas menos despesas primárias.",
+    "por_que_acompanham": "Mostra o cumprimento da meta fiscal e a qualidade do ajuste (receita recorrente ou extraordinária).",
+    "historico": "O setor público consolidado teve déficits primários de 2014 a 2020, com o pico em 2020.",
+    "influencias": "Arrecadação, atividade, despesas obrigatórias, receitas extraordinárias e regras fiscais.",
+    "analisar_junto": "Dívida bruta, metas do arcabouço fiscal e Focus fiscal.",
+    "impactos_economia": "Primário fraco aumenta a necessidade de financiamento.",
+    "impactos_mercados": "Surpresas fiscais mexem no prêmio de risco da curva longa e no câmbio.",
+    "aplicacoes": "Avaliar a sustentabilidade da dívida e o risco fiscal."
+   },
+   "avancado": {
+    "formula": "Primário = NFSP nominal − juros nominais apropriados.",
+    "limitacoes": "Receitas e despesas extraordinárias distorcem a leitura; acima e abaixo da linha diferem por discrepância estatística.",
+    "erros_comuns": "Comparar o resultado do governo central com o do setor público consolidado.",
+    "referencias": [
+     "Tesouro Nacional, Resultado do Tesouro Nacional (www.tesourotransparente.gov.br)",
+     "Banco Central do Brasil, Estatísticas Fiscais"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "cambio",
+   "nome": "Câmbio (real e reservas)",
+   "visoes": [
+    "brasil",
+    "exterior"
+   ],
+   "secoes": [
+    "Câmbio e reservas",
+    "Câmbio real efetivo"
+   ],
+   "fonte": "Banco Central do Brasil (PTAX, reservas internacionais) e BIS (câmbio efetivo)",
+   "unidade": "R$ por US$; índice; US$ bilhões",
+   "frequencia": "Diária (PTAX); mensal (efetivo real)",
+   "data_base": "Data ou mês de referência",
+   "licenca": "Dados abertos; citar a fonte",
+   "relacionados": [
+    "selic",
+    "divida_bruta"
+   ],
+   "essencial": {
+    "o_que_e": "O preço do dólar em reais e as reservas em moeda estrangeira do Banco Central.",
+    "o_que_mede": "O valor da moeda brasileira frente a outras moedas e o colchão de proteção do país.",
+    "por_que_importa": "O câmbio afeta inflação, competitividade das exportações e o retorno de investimentos no exterior.",
+    "alta": "O dólar subiu (real mais fraco): importados ficam mais caros e a inflação tende a subir.",
+    "queda": "O dólar caiu (real mais forte): importados ficam mais baratos e a inflação tende a ceder."
+   },
+   "analista": {
+    "como_calculado": "PTAX: média das cotações dos dealers em quatro janelas do dia, calculada pelo Banco Central. Câmbio efetivo real: média ponderada pelo comércio, descontada a inflação relativa.",
+    "por_que_acompanham": "É um dos principais canais de transmissão de choques externos para o Brasil.",
+    "historico": "O real teve depreciações fortes em 2002, 2008, 2015 e 2020.",
+    "influencias": "Diferencial de juros, preços de commodities, risco fiscal, apetite global por risco e fluxo de capitais.",
+    "analisar_junto": "Dólar global, commodities, prêmio de risco e diferencial de juros.",
+    "impactos_economia": "Repasse para preços e efeito na balança comercial.",
+    "impactos_mercados": "Define o retorno em reais de ativos no exterior e influencia a bolsa e os juros.",
+    "aplicacoes": "Hedge cambial, avaliação de investimentos no exterior e cenários de inflação."
+   },
+   "avancado": {
+    "formula": "Câmbio real efetivo = Π (Ei × Pi* / P)^wi, em que Ei é o câmbio nominal contra o parceiro i, Pi* o nível de preços do parceiro, P o doméstico e wi o peso no comércio.",
+    "limitacoes": "O câmbio efetivo real depende dos pesos e dos índices de preços escolhidos; não indica sozinho um valor justo.",
+    "erros_comuns": "Confundir sentido da cotação (alta do R$/US$ é real mais fraco) e olhar só o nominal.",
+    "referencias": [
+     "Banco Central do Brasil, metodologia da PTAX (www.bcb.gov.br)",
+     "BIS, effective exchange rate indices (www.bis.org)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "condicoes_financeiras",
+   "nome": "Condições financeiras",
+   "visoes": [
+    "brasil",
+    "exterior"
+   ],
+   "secoes": [
+    "Condições financeiras no Brasil",
+    "Risco e condições financeiras"
+   ],
+   "fonte": "Chicago Fed (NFCI) via FRED e cálculo do site para o Brasil",
+   "unidade": "Índice padronizado (zero = média)",
+   "frequencia": "Semanal (NFCI) e diária (Brasil)",
+   "data_base": "Data de referência",
+   "licenca": "FRED: uso pessoal e não comercial com citação",
+   "relacionados": [
+    "selic",
+    "cambio",
+    "spread_credito"
+   ],
+   "essencial": {
+    "o_que_e": "Um resumo, em um número, de quão fácil ou difícil está conseguir dinheiro e assumir risco nos mercados.",
+    "o_que_mede": "Juros, spreads, câmbio, bolsa e volatilidade combinados.",
+    "por_que_importa": "Condições apertadas freiam a economia mesmo sem mudança nos juros oficiais.",
+    "alta": "Condições mais apertadas: crédito mais caro, ativos de risco em baixa.",
+    "queda": "Condições mais folgadas: crédito mais fácil, ativos de risco em alta."
+   },
+   "analista": {
+    "como_calculado": "Padroniza várias séries financeiras e combina com pesos. O NFCI de Chicago usa mais de cem medidas; positivo indica condições mais apertadas que a média.",
+    "por_que_acompanham": "Ajuda a ver se o aperto monetário está chegando à economia e se há estresse nos mercados.",
+    "historico": "Os índices disparam em crises, como 2008 e março de 2020.",
+    "influencias": "Juros, spreads de crédito, volatilidade, câmbio e preços de ações.",
+    "analisar_junto": "Selic, curva de juros, spreads e câmbio.",
+    "impactos_economia": "Aperto nas condições financeiras costuma anteceder desaceleração do crédito e da atividade.",
+    "impactos_mercados": "Picos sinalizam estresse e aumento de correlação entre ativos de risco.",
+    "aplicacoes": "Gestão de risco, timing de exposição a risco e leitura do ciclo."
+   },
+   "avancado": {
+    "formula": "Índice = Σ wi × zi, com zi as séries padronizadas e pesos por modelo fatorial ou regressão.",
+    "limitacoes": "O resultado depende das séries e dos pesos; índices diferentes podem divergir. Não prevê crises sozinho.",
+    "erros_comuns": "Comparar níveis de índices com metodologias diferentes.",
+    "referencias": [
+     "Hatzius, J. et al. (2010). Financial Conditions Indexes: A Fresh Look after the Financial Crisis. NBER Working Paper 16150",
+     "Federal Reserve Bank of Chicago, National Financial Conditions Index"
+    ]
+   },
+   "revisao": "2026-12-14"
+  }
+ ]
+}
