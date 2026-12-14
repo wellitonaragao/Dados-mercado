@@ -63,13 +63,16 @@ Testadas de fato por sondas no GitHub Actions em 14/12/2026, todas abertas, grat
 - **Banco Central, SGS**: confiança do consumidor (4393) e concessões de crédito dessazonalizadas (24439, 24440 e 24441), além das séries que a coleta já tinha (IPCA, IPCA-15, INPC, IGP-M, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento e Novo Caged). O nome de cada código foi conferido no catálogo de dados abertos do BCB.
 - **ONS, dados abertos**: carga de energia diária por subsistema (arquivos anuais em CSV). Só entram dias com os quatro subsistemas.
 - **MDIC, Comex Stat**: exportações e importações mensais em US$ FOB pela API pública.
-- **Avaliadas e não integradas**, com o motivo na página: serviços subjacentes (não há série no SGS), Novo Caged direto do Ministério do Trabalho (arquivos grandes por competência; o saldo vem do SGS), vendas de combustíveis da ANP e índices de confiança da FGV, CNI e CNC (no Ipeadata; licença de redistribuição a conferir).
+- **Ipeadata (API OData v4)**: ICEI da CNI (geral, condições atuais e expectativas), ICF e ICEC da CNC com ajuste sazonal e confiança da construção da FGV IBRE. Os códigos foram conferidos no catálogo de metadados do Ipeadata. A republicação no site foi autorizada pelo dono do projeto em 14/12/2026; o crédito a cada instituição aparece na tabela, no gráfico e no rodapé, e a exportação desse arquivo fica bloqueada no catálogo de séries.
+- **ANP, dados abertos**: vendas de derivados de petróleo e biocombustíveis por estado (CSV anual, decimal com vírgula). O coletor procura o link atual na página da ANP e usa o endereço conhecido se não achar. Dado aberto, citar a fonte.
+- **Banco Central, SGS 4393**: o índice é o de confiança do consumidor da Fecomercio SP (valores idênticos à série FCESP12_IIC12 do Ipeadata), e a página agora diz isso.
+- **Avaliadas e não integradas**, com o motivo na página: serviços subjacentes (não há série no SGS), Novo Caged direto do Ministério do Trabalho (arquivos grandes por competência; o mesmo saldo vem do SGS) e confiança do consumidor, da indústria, do comércio e de serviços da FGV IBRE (o portal pede cadastro e essas séries não estão no Ipeadata).
 
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
 
-Brasil: SICONFI, Siga Brasil, ANP, CONAB, Ministério do Trabalho (Novo Caged direto).
+Brasil: SICONFI, Siga Brasil, CONAB, Ministério do Trabalho (Novo Caged direto).
 Internacional: ALFRED (vintages), World Bank, U.S. Treasury Fiscal Data, BLS, BEA, EIA, CFTC (COT), USDA, Bank of Japan, Bank of England, Chicago Fed, fontes oficiais chinesas (NBS, PBoC).
 
 ## Regra para novas fontes

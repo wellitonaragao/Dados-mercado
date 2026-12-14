@@ -72,7 +72,7 @@ function abrir(arquivo, hash) {
         const tem = (t) => tits.some((x) => x.startsWith(t));
         r.er = {divulg: tem("Últimas divulgações"), doze: tem("Inflação em 12 meses"), saar: tem("Ritmo recente"), nucleos: tem("Os sete núcleos"), cat: tem("Serviços, bens industriais"),
           contrib: tem("Contribuição de cada grupo"), dif: tem("Difusão"), saz: tem("Sazonalidade do IPCA"), pib: tem("PIB por componente"), mensais: tem("Indicadores mensais"),
-          energia: tem("Energia e comércio exterior"), conf: tem("Confiança do consumidor"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
+          energia: tem("Energia e comércio exterior"), conf: tem("Confiança de famílias e empresas"), credito: tem("Concessões de crédito com ajuste sazonal"), anp: tem("Vendas de combustíveis (ANP)"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
           entenda: tem("Entenda: inflação"), fontes: tem("Fontes, limitações"), temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
       if (r.pagina === "fiscal.html") {  // simulador da dívida ampliado (etapa 05)
@@ -137,9 +137,9 @@ if (process.argv[2] === "--pagina") {
     }
     if (p === "atividade.html#economia") {
       const v = r.er || {};
-      ["divulg", "doze", "saar", "nucleos", "cat", "contrib", "dif", "saz", "pib", "mensais", "energia", "conf", "trab", "renda", "nowcast", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`economia real: seção ${k} ausente`); });
+      ["divulg", "doze", "saar", "nucleos", "cat", "contrib", "dif", "saz", "pib", "mensais", "energia", "conf", "credito", "anp", "trab", "renda", "nowcast", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`economia real: seção ${k} ausente`); });
       if (!(v.temas >= 30)) problemas.push(`economia real: ${v.temas || 0} explicações`);
-      if (!(v.graficos >= 15)) problemas.push(`economia real: ${v.graficos || 0} gráficos`);
+      if (!(v.graficos >= 17)) problemas.push(`economia real: ${v.graficos || 0} gráficos`);
     }
     if (p === "fiscal.html#divida") {
       const v = r.pf || {};

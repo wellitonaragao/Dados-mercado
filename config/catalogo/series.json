@@ -1126,11 +1126,33 @@
   },
   {
    "arquivo": "dados/economia/sgs_extra.csv",
-   "nome": "Confiança do consumidor e concessões de crédito dessazonalizadas",
-   "fonte": "Banco Central (SGS 4393, 24439, 24440 e 24441)",
+   "nome": "Confiança do consumidor (Fecomercio SP) e concessões de crédito dessazonalizadas",
+   "fonte": "Banco Central (SGS 4393: confiança do consumidor da Fecomercio SP; SGS 24439, 24440 e 24441: concessões)",
    "coletor": "scripts/economia_real.py",
    "tipo": "realizado",
    "unidade": "índice e R$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/economia/confianca.csv",
+   "nome": "Confiança de empresas e famílias: ICEI (CNI), ICF e ICEC (CNC) e construção (FGV IBRE)",
+   "fonte": "Ipeadata (séries CNI12_ICEIGER12, CNI12_ICEICA12, CNI12_ICEIEXP12, CNC12_ICFAJ12, CNC12_ICECAJ12 e FGV12_ICSTCA12); dados das próprias instituições, republicados com crédito por decisão do dono do site em 14/12/2026",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "índice (escala de cada instituição)",
+   "frequencia": "mensal",
+   "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
+   "exportacao_liberada": false
+  },
+  {
+   "arquivo": "dados/economia/anp_vendas.csv",
+   "nome": "Vendas de combustíveis pelas distribuidoras, total do Brasil por produto",
+   "fonte": "ANP, dados abertos de vendas de derivados de petróleo e biocombustíveis (soma dos 27 estados feita pelo site)",
+   "coletor": "scripts/economia_real.py",
+   "tipo": "realizado",
+   "unidade": "m³",
    "frequencia": "mensal",
    "revisoes": "sim (registradas em dados/economia/revisoes.csv)",
    "exportacao_liberada": true

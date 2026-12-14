@@ -456,11 +456,70 @@ def bloco_atividade() -> dict:
     con = pd.DataFrame({"total": sgs(24439), "pj": sgs(24440), "pf": sgs(24441)}) / 1000
     if len(icc):
         out["confianca"] = _ds(icc.loc["2010-01-01":])
+    out.update(bloco_confianca(icc))
+    out.update(bloco_combustiveis())
     if not con.dropna(how="all").empty:
         con = con.loc["2014-01-01":].reset_index(names="data")
         con["data"] = con.data.dt.strftime("%Y-%m-%d")
         out["concessoes"] = tab(con, ["data", "total", "pf", "pj"], 1)
     return out
+
+
+CONF_NOMES = {"fecomercio": ("Consumidor – Fecomercio SP", "Fecomercio SP, via SGS 4393", None),
+              "icf": ("Intenção de consumo das famílias (ICF)", "CNC, via Ipeadata", 100),
+              "icei": ("Empresário industrial (ICEI)", "CNI, via Ipeadata", 50),
+              "icec": ("Empresário do comércio (ICEC)", "CNC, via Ipeadata", 100),
+              "icst": ("Construção", "FGV IBRE, via Ipeadata", None)}
+CONF_DESDE = "2013-01-01"  # início comum: o ICF e o ICEC da CNC começam em jan/2013
+
+
+def padronizar(s: pd.Series, desde: str = CONF_DESDE) -> pd.Series:
+    """Distância da média em desvios-padrão, com média e desvio de todo o período desde `desde` (não é previsão)."""
+    x = s.loc[desde:]
+    return (x - x.mean()) / x.std() if len(x) > 12 and x.std() > 0 else pd.Series(dtype=float)
+
+
+def bloco_confianca(icc: pd.Series) -> dict:
+    c = _csv(ECO / "confianca.csv")
+    ser = {"fecomercio": icc}
+    if not c.empty:
+        for k in ("icf", "icei", "icec", "icst"):
+            d = c[c.indicador == k]
+            if len(d):
+                s = pd.Series(pd.to_numeric(d.valor).values, index=pd.to_datetime(d.data)).sort_index()
+                ser[k] = s[~s.index.duplicated(keep="last")]
+    ser = {k: v.dropna() for k, v in ser.items() if len(v.dropna())}
+    if len(ser) < 2:
+        return {}
+    z = pd.DataFrame({k: padronizar(v) for k, v in ser.items()}).loc[CONF_DESDE:].reset_index(names="data")
+    z["data"] = z.data.dt.strftime("%Y-%m-%d")
+    linhas = []
+    for k, s in ser.items():
+        nome, fonte, neutro = CONF_NOMES[k]
+        zz = padronizar(s)
+        linhas.append([nome, fonte, s.index.max().strftime("%Y-%m-%d"), _r(s.iloc[-1], 1), _r(s.iloc[-1] - s.iloc[-2], 1) if len(s) > 1 else None,
+                       neutro, _r(zz.iloc[-1], 2) if len(zz) else None])
+    return {"confianca_z": tab(z, ["data", *ser.keys()], 2),
+            "confianca_tabela": {"colunas": ["Índice", "Fonte", "Mês", "Valor", "Variação no mês (pontos)", "Linha neutra da fonte", "Desvios da média desde 2013"],
+                                 "linhas": linhas}}
+
+
+def bloco_combustiveis() -> dict:
+    a = _csv(ECO / "anp_vendas.csv")
+    if a.empty:
+        return {}
+    lg = a.pivot_table(index="data", columns="produto", values="valor").sort_index()
+    lg.index = pd.to_datetime(lg.index)
+    if {"gasolina_c", "etanol_hidratado"} <= set(lg.columns):
+        lg["ciclo_otto"] = lg.gasolina_c + lg.etanol_hidratado  # soma simples de volumes (m³), sem equivalência energética
+    tri = lg.rolling(3).sum()
+    yoy = (tri / tri.shift(12) - 1) * 100  # 3 meses contra os mesmos 3 meses do ano anterior: tira a sazonalidade
+    cols = [c for c in ["diesel", "ciclo_otto", "gasolina_c", "etanol_hidratado", "glp", "qav"] if c in lg.columns]
+    y = yoy[cols].loc["2014-01-01":].reset_index(names="data")
+    y["data"] = y.data.dt.strftime("%Y-%m-%d")
+    m = (lg[cols] / 1e3).loc["2019-01-01":].reset_index(names="data")  # mil m³
+    m["data"] = m.data.dt.strftime("%Y-%m-%d")
+    return {"combustiveis_yoy": tab(y, ["data", *cols], 1), "combustiveis_mil_m3": tab(m, ["data", *cols], 1)}
 
 
 def bloco_trabalho() -> dict:

@@ -6147,12 +6147,34 @@ function visaoEconomia(d) {
       const cx = erUlt(erSer(AT.comex, "saldo_12m")); if (cx) leitura(s, `Nos 12 meses até ${mesAno(cx.d)}, o saldo comercial de bens somou US$ ${erN(cx.y, 1)} bilhões.`); }
     explica(s, "consumo de energia acompanha a produção industrial e o clima; importações sobem com a demanda interna e o câmbio. Os valores do Comex Stat são em dólar e não descontam preços.", "ajudam a confirmar o que os indicadores do IBGE mostram e afetam o câmbio.");
   }
-  if (AT.confianca || AT.concessoes) {
-    const s = secao("Confiança do consumidor e concessões de crédito", "Índice de Confiança do Consumidor (SGS 4393) e concessões de crédito com ajuste sazonal em R$ bilhões por mês (SGS 24439 total, 24441 pessoas físicas e 24440 pessoas jurídicas).");
-    if (AT.confianca) { const g = el("div", {class: "grafico"}); s.appendChild(el("p", {class: "sub", text: "Confiança do consumidor (índice)"})); s.appendChild(g); pmLinhas(g, [{nome: "Confiança do consumidor", cor: COR[2], pts: erPar(AT.confianca)}], {aria: "Confiança do consumidor", H: 220, fTip: (v) => f1(v)}); }
-    if (AT.concessoes) { s.appendChild(el("p", {class: "sub", text: "Concessões de crédito com ajuste (R$ bilhões por mês)"})); const g = el("div", {class: "grafico"}); s.appendChild(g);
-      pmLinhas(g, [{nome: "Total", cor: COR[0], largura: 2.5, pts: erSer(AT.concessoes, "total")}, {nome: "Pessoas físicas", cor: COR[1], pts: erSer(AT.concessoes, "pf")}, {nome: "Pessoas jurídicas", cor: COR[3], pts: erSer(AT.concessoes, "pj")}], {aria: "Concessões de crédito", H: 240, fTip: (v) => f1(v) + " bi"}); }
-    explica(s, "confiança é pesquisa de opinião e antecipa decisões de consumo; concessões mostram quanto crédito novo entra na economia a cada mês, em valores nominais.", "juros altos reduzem as concessões com alguns meses de defasagem: é um dos canais da política monetária.");
+  if (AT.confianca_tabela) {
+    const s = secao("Confiança de famílias e empresas", "Pesquisas de opinião: consumidor da Fecomercio SP (SGS 4393), intenção de consumo das famílias (ICF) e empresário do comércio (ICEC) da CNC, empresário industrial (ICEI) da CNI e construção da FGV IBRE, as quatro últimas pelo Ipeadata. Cada instituição usa sua própria escala.");
+    const tb = AT.confianca_tabela;
+    tabela(s, tb.colunas, tb.linhas.map((r) => [r[0], r[1], mesAno(r[2]), erN(r[3], 1), r[4] == null ? "–" : (r[4] > 0 ? "+" : "") + erN(r[4], 1), r[5] == null ? "não definida" : String(r[5]), r[6] == null ? "–" : (r[6] > 0 ? "+" : "") + erN(r[6], 2)]));
+    const nomes = {fecomercio: "Consumidor (Fecomercio SP)", icf: "Famílias (ICF, CNC)", icei: "Indústria (ICEI, CNI)", icec: "Comércio (ICEC, CNC)", icst: "Construção (FGV)"};
+    const z = AT.confianca_z;
+    if (z) { s.appendChild(el("p", {class: "sub", text: "Distância da média desde 2013, em desvios-padrão (0 = média do período)"}));
+      erGrafico(s, est, "confz", z.colunas.slice(1).map((k, i) => ({nome: nomes[k] || k, cor: COR[i % COR.length], largura: k === "icei" ? 2.5 : 1.6, pts: erSer(z, k)})), {aria: "Confiança padronizada", fTip: (v) => (v > 0 ? "+" : "") + f2(v) + " dp", zero: true}, "99"); }
+    const ab = tb.linhas.filter((r) => r[6] != null && r[6] < -0.5).map((r) => r[0]), ac = tb.linhas.filter((r) => r[6] != null && r[6] > 0.5).map((r) => r[0]);
+    leitura(s, (ab.length ? `Abaixo da média do período em mais de meio desvio: ${ab.join("; ")}. ` : "") + (ac.length ? `Acima em mais de meio desvio: ${ac.join("; ")}. ` : "") + (!ab.length && !ac.length ? "Todos os índices estão a menos de meio desvio da média desde 2013." : ""));
+    explica(s, "cada índice vem de uma pesquisa com perguntas sobre a situação atual e as expectativas. A linha neutra é a que a própria fonte define (50 no ICEI, 100 no ICF e no ICEC); para comparar escalas diferentes, o gráfico mostra quantos desvios-padrão cada índice está da sua média desde 2013.", "confiança costuma mudar antes do consumo, da produção e do investimento, mas é opinião: às vezes cai sem que a atividade acompanhe.");
+    erNota(s, "confianca");
+  }
+  if (AT.concessoes) {
+    const s = secao("Concessões de crédito com ajuste sazonal", "Crédito novo concedido no mês, com ajuste sazonal, em R$ bilhões (SGS 24439 total, 24441 pessoas físicas e 24440 pessoas jurídicas).");
+    const g = el("div", {class: "grafico"}); s.appendChild(g);
+    pmLinhas(g, [{nome: "Total", cor: COR[0], largura: 2.5, pts: erSer(AT.concessoes, "total")}, {nome: "Pessoas físicas", cor: COR[1], pts: erSer(AT.concessoes, "pf")}, {nome: "Pessoas jurídicas", cor: COR[3], pts: erSer(AT.concessoes, "pj")}], {aria: "Concessões de crédito", H: 240, fTip: (v) => f1(v) + " bi"});
+    explica(s, "concessões mostram quanto crédito novo entra na economia a cada mês, em valores nominais.", "juros altos reduzem as concessões com alguns meses de defasagem: é um dos canais da política monetária.");
+  }
+  if (AT.combustiveis_yoy) {
+    const s = secao("Vendas de combustíveis (ANP)", "Vendas das distribuidoras em todo o Brasil, em m³, somadas pelo site a partir dos dados por estado da ANP. Variação dos últimos 3 meses contra os mesmos 3 meses do ano anterior, em %.");
+    const nomes = {diesel: "Óleo diesel", ciclo_otto: "Gasolina C + etanol hidratado", gasolina_c: "Gasolina C", etanol_hidratado: "Etanol hidratado", glp: "GLP (gás de cozinha)", qav: "Querosene de aviação"};
+    const y = AT.combustiveis_yoy, cols = y.colunas.slice(1);
+    erGrafico(s, est, "anp", cols.map((k, i) => ({nome: nomes[k] || k, cor: COR[i % COR.length], largura: (k === "diesel" || k === "ciclo_otto") ? 2.5 : 1.4, pts: erSer(y, k, "2016-01-01")})), {aria: "Vendas de combustíveis, 3 meses contra um ano antes", fTip: (v) => f1(v) + "%", zero: true}, "10");
+    const d = erUlt(erSer(y, "diesel")), o = erUlt(erSer(y, "ciclo_otto"));
+    if (d) leitura(s, `Nos 3 meses até ${mesAno(d.d)}, as vendas de diesel ficaram ${erPct(d.y, 1)} contra o mesmo período do ano anterior${o ? ` e as de gasolina C mais etanol hidratado, ${erPct(o.y, 1)}` : ""}.`);
+    explica(s, "diesel move caminhões, máquinas agrícolas e ônibus e por isso acompanha a produção e o frete; gasolina e etanol acompanham o uso de carros. Gasolina C e etanol hidratado são somados em volume: um litro de etanol rende menos que um de gasolina, então a soma é só uma aproximação do consumo de combustível dos carros.", "sai antes do PIB e de parte das pesquisas do IBGE e confirma ou contradiz o que elas mostram.");
+    erNota(s, "anp");
   }
 
   // ---------------------------------------------------------- 4. trabalho
@@ -6260,7 +6282,7 @@ const VISOES = {
   economia: {titulo: "Economia real – inflação, atividade e trabalho", datas: () => [ER.gerado_com || HOJE_PAG], desenhar: visaoEconomia,
     cobertura: () => { const IN = ER.inflacao || {}, ip = IN.doze ? IN.doze.linhas[IN.doze.linhas.length - 1][0] : null, P = (ER.atividade || {}).pib, de = ((ER.trabalho || {}).desocupacao || []).slice(-1)[0];
       return [ip ? `IPCA até ${mesAno(ip)}` : null, P ? `PIB até ${mesAno(P.trimestres[P.trimestres.length - 1])}` : null, de ? `PNAD até ${mesAno(de[0])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: IBGE (IPCA por grupo, IPP, Contas Nacionais Trimestrais, PIM, PMC, PMS e PNAD Contínua, via SIDRA), Banco Central do Brasil (SGS: IPCA, IPCA-15, INPC, IGP-M da FGV, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento, estoque do Novo Caged, confiança do consumidor e concessões; Focus), ONS (carga de energia) e MDIC (Comex Stat). Ajuste sazonal da inflação, contribuições, subutilização, saldo do Caged e nowcasts calculados em scripts/economia_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento."},
+    rodape: "Fontes: IBGE (IPCA por grupo, IPP, Contas Nacionais Trimestrais, PIM, PMC, PMS e PNAD Contínua, via SIDRA), Banco Central do Brasil (SGS: IPCA, IPCA-15, INPC, IGP-M da FGV, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento, estoque do Novo Caged, confiança do consumidor da Fecomercio SP e concessões; Focus), Ipeadata (confiança da CNI, da CNC e da construção da FGV IBRE, republicada com crédito a cada instituição), ANP (vendas de combustíveis), ONS (carga de energia) e MDIC (Comex Stat). Ajuste sazonal da inflação, contribuições, subutilização, saldo do Caged e nowcasts calculados em scripts/economia_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento."},
   exterior: {titulo: "Exterior – mercados e economia global", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => visaoMacro(d, "exterior"),
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },

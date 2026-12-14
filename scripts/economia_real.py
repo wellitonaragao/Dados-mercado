@@ -4,8 +4,13 @@ Fontes, todas públicas e gratuitas, testadas pela rede em 14/12/2026 (testes/so
 - IBGE, SIDRA: IPCA por grupo com variação e peso (tabelas 1419 e 7060), IPP da indústria geral (6904),
   PIB trimestral dessazonalizado e interanual por componente (5932), comércio varejista ampliado (8881),
   PNAD Contínua: subutilização composta (6438), participação (6461), informalidade (8529) e massa real (6392).
-- Banco Central, SGS: índice de confiança do consumidor (4393) e concessões de crédito dessazonalizadas
-  (24439 total, 24440 pessoas jurídicas, 24441 pessoas físicas). Nomes conferidos no portal de dados abertos do BC.
+- Banco Central, SGS: índice de confiança do consumidor da Fecomercio SP (4393; conferido em 14/12/2026 contra a série
+  FCESP12_IIC12 do Ipeadata, valores idênticos) e concessões de crédito dessazonalizadas (24439 total, 24440 pessoas
+  jurídicas, 24441 pessoas físicas). Nomes conferidos no portal de dados abertos do BC.
+- Ipeadata (API OData pública): confiança do empresário industrial (ICEI, CNI), intenção de consumo das famílias (ICF)
+  e confiança do empresário do comércio (ICEC), ambos da CNC, e confiança da construção (FGV IBRE). Republicação
+  autorizada pelo dono do site em 14/12/2026, com crédito a cada instituição; o arquivo não fica liberado para exportação.
+- ANP, dados abertos: vendas mensais de combustíveis pelas distribuidoras, por estado e produto (m³), somadas para o Brasil.
 - ONS, dados abertos: carga de energia diária por subsistema (CARGA_ENERGIA_{ano}.csv), somada para o SIN.
 - MDIC, Comex Stat (API pública): exportações e importações mensais de bens, valor FOB em US$.
 
@@ -19,6 +24,7 @@ Ao fim, os nowcasts do mês e do trimestre correntes são acrescentados a dados/
 from __future__ import annotations
 
 import io
+import re
 import sys
 import time
 from datetime import date
@@ -42,7 +48,7 @@ GRUPOS_IPCA = {7169: "Índice geral", 7170: "Alimentação e bebidas", 7445: "Ha
 # PIB, classificação 11255 (tabela 5932)
 COMPONENTES_PIB = {90707: "PIB", 93404: "Consumo das famílias", 93405: "Consumo do governo", 93406: "Investimento (FBCF)",
                    93407: "Exportações", 93408: "Importações", 90687: "Agropecuária", 90691: "Indústria", 90696: "Serviços"}
-SGS_EXTRA = {4393: "Índice de Confiança do Consumidor", 24439: "Concessões de crédito dessazonalizadas – total (R$ milhões)",
+SGS_EXTRA = {4393: "Índice de Confiança do Consumidor – Fecomercio SP", 24439: "Concessões de crédito dessazonalizadas – total (R$ milhões)",
              24440: "Concessões de crédito dessazonalizadas – pessoas jurídicas (R$ milhões)",
              24441: "Concessões de crédito dessazonalizadas – pessoas físicas (R$ milhões)"}
 
@@ -282,6 +288,76 @@ def sgs_extra() -> None:
     print(f"  SGS (confiança e concessões): {len(out)} linhas")
 
 
+# ---------------------------------------------------------------- confiança (Ipeadata) e combustíveis (ANP)
+IPEA = "http://www.ipeadata.gov.br/api/odata4/"
+# códigos conferidos na lista de metadados do Ipeadata em 14/12/2026 (sondagem testes/sondas da etapa 06, pacote confiança)
+CONFIANCA = {"CNI12_ICEIGER12": ("icei", "ICEI – confiança do empresário industrial, geral", "CNI"),
+             "CNI12_ICEICA12": ("icei_atual", "ICEI – condições atuais", "CNI"),
+             "CNI12_ICEIEXP12": ("icei_expectativas", "ICEI – expectativas", "CNI"),
+             "CNC12_ICFAJ12": ("icf", "ICF – intenção de consumo das famílias, com ajuste sazonal", "CNC"),
+             "CNC12_ICECAJ12": ("icec", "ICEC – confiança do empresário do comércio, com ajuste sazonal", "CNC"),
+             "FGV12_ICSTCA12": ("icst", "Confiança da construção, com ajuste sazonal", "FGV IBRE")}
+
+
+def confianca() -> None:
+    partes = []
+    for cod, (chave, nome, fonte) in CONFIANCA.items():
+        try:
+            v = _get(f"{IPEA}ValoresSerie(SERCODIGO='{cod}')", json_ok=True).json().get("value", [])
+        except Exception as e:  # noqa: BLE001
+            print(f"  aviso: Ipeadata {cod}: {e}")
+            continue
+        d = pd.DataFrame(v)
+        if d.empty:
+            continue
+        partes.append(pd.DataFrame({"indicador": chave, "serie": nome, "fonte": fonte, "codigo_ipeadata": cod,
+                                    "data": d.VALDATA.str[:7] + "-01", "valor": pd.to_numeric(d.VALVALOR, errors="coerce").round(2)}))
+        time.sleep(1)
+    if not partes:
+        raise RuntimeError("Ipeadata sem resposta")
+    out = pd.concat(partes).dropna(subset=["valor"])
+    _gravar("confianca.csv", out, ["indicador", "data"])
+    print(f"  Confiança (Ipeadata): {out.indicador.nunique()} índices, até {out.data.max()[:7]}")
+
+
+ANP_PAGINA = "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis"
+ANP_ARQUIVO = ("https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/"
+               "vendas-combustiveis-m3-1990-2025.csv")
+MESES_ANP = {m: i for i, m in enumerate(["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"], 1)}
+PRODUTOS_ANP = {"ÓLEO DIESEL": "diesel", "GASOLINA C": "gasolina_c", "ETANOL HIDRATADO": "etanol_hidratado", "GLP": "glp",
+                "QUEROSENE DE AVIAÇÃO": "qav", "ÓLEO COMBUSTÍVEL": "oleo_combustivel"}
+
+
+def anp_brasil(txt: str) -> pd.DataFrame:
+    """Arquivo da ANP (ANO;MÊS;GRANDE REGIÃO;UNIDADE DA FEDERAÇÃO;PRODUTO;VENDAS, decimal com vírgula) → total do Brasil por mês e produto.
+
+    Um mês só entra se trouxer as 27 unidades da federação para o produto: um mês parcial somaria menos e pareceria queda."""
+    d = pd.read_csv(io.StringIO(txt), sep=";", dtype=str)
+    d.columns = [c.strip().upper() for c in d.columns]
+    d["vendas"] = pd.to_numeric(d.VENDAS.str.replace(".", "", regex=False).str.replace(",", ".", regex=False), errors="coerce")
+    d["produto"] = d.PRODUTO.str.strip().map(PRODUTOS_ANP)
+    d["data"] = d.ANO.str.strip() + "-" + d["MÊS"].str.strip().map(MESES_ANP).map("{:02d}".format) + "-01"
+    d = d.dropna(subset=["produto", "vendas"])
+    g = d.groupby(["data", "produto"]).agg(vendas_m3=("vendas", "sum"), ufs=("UNIDADE DA FEDERAÇÃO", "nunique")).reset_index()
+    g = g[g.ufs == 27]
+    return g[["data", "produto", "vendas_m3"]].assign(vendas_m3=lambda x: x.vendas_m3.round(1))
+
+
+def anp() -> None:
+    url = ANP_ARQUIVO
+    try:  # o nome do arquivo muda quando a ANP fecha um ano; procura o link atual na página
+        achados = re.findall(r'href="([^"]*vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-[^"]+\.csv)"', _get(ANP_PAGINA).text)
+        if achados:
+            url = sorted(set(achados))[-1]
+    except Exception as e:  # noqa: BLE001
+        print(f"  aviso: página da ANP: {e}; usando o endereço conhecido")
+    out = anp_brasil(_get(url).content.decode("utf-8-sig"))
+    if out.empty:
+        raise RuntimeError("arquivo da ANP sem linhas reconhecidas")
+    _gravar("anp_vendas.csv", out.rename(columns={"vendas_m3": "valor"}), ["data", "produto"])
+    print(f"  ANP: vendas de {out.produto.nunique()} combustíveis até {out.data.max()[:7]}")
+
+
 # ---------------------------------------------------------------- trabalho
 def pnad() -> None:
     linhas = []
@@ -324,6 +400,7 @@ def atualizar() -> int:
     for nome, f in (("IPCA por grupo (IBGE)", ipca_grupos), ("IPP (IBGE)", ipp), ("PIB trimestral (IBGE)", pib_componentes),
                     ("Varejo ampliado (IBGE)", varejo_ampliado), ("PNAD Contínua (IBGE)", pnad), ("Carga de energia (ONS)", energia),
                     ("Comércio exterior (Comex Stat)", comercio_exterior), ("Confiança e concessões (SGS)", sgs_extra),
+                    ("Confiança de empresas e famílias (Ipeadata)", confianca), ("Vendas de combustíveis (ANP)", anp),
                     ("Nowcasts", guardar_nowcasts)):
         try:
             f()
