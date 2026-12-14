@@ -1,23 +1,17 @@
-"""Sonda temporária, rodada 3: roda o coletor global_macro e o FRED só com as séries novas."""
-import shutil, subprocess, sys
+"""Sonda temporária, rodada 5: leilões recentes e anunciados, crus."""
+import json
 from pathlib import Path
+import requests
 OUT = Path("testes/sondas/saida07"); OUT.mkdir(parents=True, exist_ok=True)
-r = subprocess.run([sys.executable, "scripts/global_macro.py"], capture_output=True, text=True, timeout=1500)
-log = r.stdout + "\n" + r.stderr[-4000:]
-sys.path.insert(0, "scripts")
-import macro, requests
-novos = ["DFII5", "DFII30", "T5YIE", "JTSJOL", "JTSQUR", "JTSHIL", "UNEMPLOY", "CES0500000003", "PCEC96", "INDPRO", "TCU",
-         "BUSLOANS", "TOTALSL", "GDP", "FDHBFIN", "GFDEBTN", "WTREGEN"]
-for c in novos:
-    log += f"\nFRED {c} no dicionário: {c in macro.FRED}"
-fr = OUT / "fred"; fr.mkdir(exist_ok=True)
-for c in novos:
-    try:
-        r2 = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={c}", timeout=120)
-        (fr / f"{c}.csv").write_text(r2.text)
-    except Exception as e:
-        log += f"\nFRED {c} erro {e}"
-(OUT / "log_global.txt").write_text(log)
-dst = OUT / "global"; dst.mkdir(exist_ok=True)
-for f in Path("dados/global").glob("*.csv"):
-    shutil.copy(f, dst / f.name)
+FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service"
+log = []
+for ep, q in [("/v1/accounting/od/auctions_query", {"sort": "-auction_date", "page[size]": 25}),
+              ("/v1/accounting/od/auctions_query", {"sort": "-record_date", "page[size]": 5}),
+              ("/v1/accounting/od/upcoming_auctions", {"sort": "-record_date", "page[size]": 10})]:
+    r = requests.get(FD + ep, params=q, timeout=120)
+    j = r.json()
+    log.append(f"## {ep} {q} {r.status_code} meta={json.dumps(j.get('meta', {}).get('total-count'))}")
+    for x in j.get("data", []):
+        log.append(json.dumps({k: x.get(k) for k in ["record_date", "auction_date", "security_type", "security_term", "bid_to_cover_ratio",
+                                                     "high_yield", "high_investment_rate", "offering_amt", "total_accepted", "announcemt_date"]}))
+(OUT / "leiloes_crus.txt").write_text("\n".join(log))
