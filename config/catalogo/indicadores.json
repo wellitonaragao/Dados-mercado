@@ -377,13 +377,18 @@
    "nome": "IPCA (inflação oficial)",
    "visoes": [
     "brasil",
-    "cenario"
+    "cenario",
+    "economia"
    ],
    "secoes": [
     "Inflação mensal",
     "Inflação",
     "Surpresas de inflação",
-    "Mapa da inflação no mundo"
+    "Mapa da inflação no mundo",
+    "Inflação em 12 meses: IPCA, IPCA-15, INPC, IGP-M, IPP e núcleos",
+    "Contribuição de cada grupo para o IPCA do mês",
+    "Sazonalidade do IPCA",
+    "Últimas divulgações"
    ],
    "fonte": "IBGE (Sistema Nacional de Índices de Preços ao Consumidor); série SGS 433",
    "unidade": "Variação % no mês e em 12 meses",
@@ -1663,11 +1668,13 @@
    "id": "credito_bancario",
    "nome": "Crédito: saldo, concessões, taxas, spread e inadimplência",
    "visoes": [
-    "monetaria"
+    "monetaria",
+    "economia"
    ],
    "secoes": [
     "Crédito: estoque, concessões, taxas, spread e inadimplência",
-    "Ciclos passados: o que aconteceu depois"
+    "Ciclos passados: o que aconteceu depois",
+    "Confiança do consumidor e concessões de crédito"
    ],
    "fonte": "Banco Central do Brasil, estatísticas de crédito (SGS 20539, 20631, 20714, 20783, 21082 a 21084)",
    "unidade": "R$ bilhões; % ao ano; % da carteira",
@@ -2131,6 +2138,246 @@
     "erros_comuns": "Somar relatórios diferentes e tratar toda a renúncia como receita que voltaria integralmente ao cortar o benefício.",
     "referencias": [
      "Receita Federal, Demonstrativo dos Gastos Tributários (www.gov.br/receitafederal)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "nucleos_inflacao",
+   "nome": "Núcleos de inflação, difusão e grupos do IPCA",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "Os sete núcleos do Banco Central",
+    "Serviços, bens industriais, alimentação, monitorados e livres",
+    "Difusão: quantos itens subiram",
+    "Ritmo recente: média de 3 meses dessazonalizada e anualizada"
+   ],
+   "fonte": "Banco Central do Brasil (SGS 4466, 11426, 11427, 16121, 16122, 27838, 27839, 21379, 10844, 27863, 27864, 4449 e 11428), calculados sobre o IPCA do IBGE",
+   "unidade": "Variação % no mês; difusão em % dos itens",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência do IPCA",
+   "licenca": "Dados abertos do Banco Central; citar a fonte",
+   "relacionados": [
+    "ipca",
+    "selic",
+    "desancoragem"
+   ],
+   "essencial": {
+    "o_que_e": "Medidas que tiram do IPCA os itens mais voláteis ou suavizam os choques, para mostrar a tendência da inflação.",
+    "o_que_mede": "A parte mais persistente da alta de preços. A difusão mede a fatia dos itens da cesta que subiram no mês.",
+    "por_que_importa": "O Banco Central olha os núcleos para separar choques passageiros (alimentos, energia) da inflação que tende a ficar.",
+    "alta": "A inflação de fundo acelerou; choques podem estar se espalhando para outros preços. Tende a pesar a favor de juros altos.",
+    "queda": "A inflação de fundo perdeu força; quando dura vários meses, abre espaço para cortes de juros."
+   },
+   "analista": {
+    "como_calculado": "Há três famílias: exclusão (EX0 a EX3 tiram grupos de itens), médias aparadas (MA e MS cortam as caudas da distribuição das variações, com e sem suavização) e dupla ponderação (DP reduz o peso dos itens mais voláteis). O site mostra também serviços, bens industriais, alimentação no domicílio, monitorados e livres.",
+    "por_que_acompanham": "A média dos núcleos e serviços são as medidas que o Copom cita para avaliar a inflação subjacente.",
+    "historico": "Os núcleos variam menos que o índice cheio e reagem com atraso aos choques de câmbio e de alimentos.",
+    "influencias": "Mercado de trabalho, expectativas, câmbio, inércia (reajustes indexados) e hiato do produto.",
+    "analisar_junto": "IPCA cheio, média de 3 meses dessazonalizada e anualizada, Focus e mercado de trabalho.",
+    "impactos_economia": "Núcleos altos por muito tempo sinalizam inflação disseminada, mais difícil de reduzir.",
+    "impactos_mercados": "Surpresas nos núcleos e em serviços costumam mexer mais na curva de juros do que surpresas em alimentos.",
+    "aplicacoes": "Avaliar se uma alta do IPCA é passageira antes de mudar a visão sobre juros e títulos indexados."
+   },
+   "avancado": {
+    "formula": "Variação de um núcleo = Σ wi × vi apenas sobre os itens mantidos (exclusão), ou sobre a distribuição aparada das variações (médias aparadas). A taxa anualizada de 3 meses é ((1+m1)(1+m2)(1+m3))^4 − 1 sobre médias dessazonalizadas.",
+    "limitacoes": "Cada núcleo erra de um jeito: exclusões fixas podem deixar de fora choques que viraram tendência; médias aparadas dependem do corte escolhido. O ajuste sazonal do site é simples, feito só com o passado, e não é o do IBGE.",
+    "erros_comuns": "Ler um núcleo isolado como verdade e comparar variação mensal sem tirar a sazonalidade.",
+    "referencias": [
+     "Banco Central do Brasil, Relatório de Política Monetária (www.bcb.gov.br/publicacoes/rpm)",
+     "IBGE, Sistema Nacional de Índices de Preços ao Consumidor: métodos de cálculo (www.ibge.gov.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "pib_brasil",
+   "nome": "PIB do Brasil e componentes",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "PIB por componente"
+   ],
+   "fonte": "IBGE, Contas Nacionais Trimestrais (SIDRA, tabela 5932)",
+   "unidade": "Variação % contra o trimestre anterior (com ajuste sazonal) e contra o mesmo trimestre do ano anterior",
+   "frequencia": "Trimestral, cerca de dois meses depois do fim do trimestre",
+   "data_base": "Trimestre de referência",
+   "licenca": "Dados abertos do IBGE; citar a fonte",
+   "relacionados": [
+    "ibc_br",
+    "nowcast",
+    "selic"
+   ],
+   "essencial": {
+    "o_que_e": "O valor de tudo o que a economia produziu no trimestre, medido em volume.",
+    "o_que_mede": "O crescimento da produção, visto pela demanda (consumo, investimento, governo, exportações e importações) e pela oferta (agropecuária, indústria e serviços).",
+    "por_que_importa": "Mostra se a economia cresce acima ou abaixo da sua capacidade, o que afeta emprego, inflação e lucros das empresas.",
+    "alta": "A economia acelerou. Se o crescimento passa da capacidade por vários trimestres, a inflação tende a subir.",
+    "queda": "A economia perdeu força; reduz a pressão sobre preços e pode abrir espaço para juros menores."
+   },
+   "analista": {
+    "como_calculado": "O IBGE combina pesquisas de produção, comércio, serviços e comércio exterior em um sistema de contas nacionais; a série com ajuste sazonal permite comparar trimestres seguidos.",
+    "por_que_acompanham": "É a medida mais completa da atividade e a base para estimar o hiato do produto usado pelo Banco Central.",
+    "historico": "Os dados de cada trimestre são revistos nas divulgações seguintes e quando sai a conta anual; o site guarda os valores revisados em um arquivo próprio.",
+    "influencias": "Juros, crédito, renda, confiança, safra, preços de commodities e política fiscal.",
+    "analisar_junto": "IBC-Br, produção industrial, varejo, serviços, mercado de trabalho e nowcasts.",
+    "impactos_economia": "Crescimento forte aumenta emprego e arrecadação; crescimento fraco reduz renda e investimento.",
+    "impactos_mercados": "Surpresas mexem na curva de juros, no câmbio e nas ações ligadas à economia doméstica.",
+    "aplicacoes": "Calibrar cenários de crescimento, receita de empresas e trajetória de juros."
+   },
+   "avancado": {
+    "formula": "Variação t/t−1 = (PIB com ajuste no trimestre ÷ PIB com ajuste no trimestre anterior − 1) × 100; a interanual compara com o mesmo trimestre do ano anterior, sem ajuste.",
+    "limitacoes": "Sai com atraso de cerca de dois meses e é revisado; o ajuste sazonal é refeito a cada divulgação e pode mudar trimestres passados.",
+    "erros_comuns": "Confundir a variação contra o trimestre anterior com a interanual, e tratar a primeira divulgação como definitiva.",
+    "referencias": [
+     "IBGE, Contas Nacionais Trimestrais: nota metodológica (www.ibge.gov.br)",
+     "Banco Central do Brasil, Relatório de Política Monetária (www.bcb.gov.br/publicacoes/rpm)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "ibc_br",
+   "nome": "IBC-Br e indicadores mensais de atividade",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "Indicadores mensais de atividade",
+    "Energia e comércio exterior"
+   ],
+   "fonte": "Banco Central do Brasil (IBC-Br, SGS 24364), IBGE (PIM, PMC e PMS), ONS (carga de energia) e MDIC (Comex Stat)",
+   "unidade": "Índices com ajuste sazonal (2019 = 100 no gráfico), MW médio e US$",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados abertos das fontes; citar a fonte",
+   "relacionados": [
+    "pib_brasil",
+    "nowcast"
+   ],
+   "essencial": {
+    "o_que_e": "Indicadores que saem todo mês e mostram a atividade antes do PIB.",
+    "o_que_mede": "Produção da indústria, vendas do varejo, volume de serviços, consumo de energia, comércio exterior e o IBC-Br, que o Banco Central monta para acompanhar o PIB mês a mês.",
+    "por_que_importa": "Dão uma leitura da economia meses antes do PIB oficial.",
+    "alta": "A atividade ganhou força no mês.",
+    "queda": "A atividade perdeu força no mês; uma queda isolada pode ser ruído, várias seguidas indicam tendência."
+   },
+   "analista": {
+    "como_calculado": "PIM, PMC e PMS são pesquisas amostrais do IBGE; o IBC-Br combina indicadores de agropecuária, indústria, serviços e impostos com pesos parecidos com os do PIB.",
+    "por_que_acompanham": "São a principal entrada dos nowcasts do PIB.",
+    "historico": "São voláteis mês a mês e revisados quando sai o mês seguinte.",
+    "influencias": "Juros, crédito, renda, câmbio, dias úteis e choques pontuais (greves, clima).",
+    "analisar_junto": "PIB, confiança, crédito e mercado de trabalho.",
+    "impactos_economia": "Mostram o ritmo da economia em tempo quase real.",
+    "impactos_mercados": "Surpresas mudam as apostas para a Selic e para o PIB do trimestre.",
+    "aplicacoes": "Ajustar cenários de crescimento sem esperar o PIB."
+   },
+   "avancado": {
+    "formula": "Média do trimestre contra a média do trimestre anterior aproxima a variação trimestral do PIB.",
+    "limitacoes": "O IBC-Br não é o PIB e pode divergir dele; a carga de energia do mês corrente é parcial; o comércio exterior em dólar mistura preço e quantidade.",
+    "erros_comuns": "Ler a variação de um único mês como tendência e comparar meses sem ajuste sazonal.",
+    "referencias": [
+     "Banco Central do Brasil, Relatório de Política Monetária (www.bcb.gov.br/publicacoes/rpm)",
+     "IBGE, notas metodológicas da PIM, PMC e PMS (www.ibge.gov.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "mercado_trabalho",
+   "nome": "Mercado de trabalho: PNAD Contínua e Novo Caged",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "Mercado de trabalho",
+    "Renda e emprego formal"
+   ],
+   "fonte": "IBGE (PNAD Contínua, via SGS e SIDRA) e Ministério do Trabalho e Emprego (Novo Caged, via SGS 28763)",
+   "unidade": "% da força de trabalho, R$ e número de vínculos",
+   "frequencia": "Mensal (trimestre móvel na PNAD); alguns indicadores trimestrais",
+   "data_base": "Trimestre móvel ou mês de referência",
+   "licenca": "Dados abertos do IBGE, do Banco Central e do Ministério do Trabalho; citar a fonte",
+   "relacionados": [
+    "nucleos_inflacao",
+    "selic",
+    "pib_brasil"
+   ],
+   "essencial": {
+    "o_que_e": "Indicadores de emprego, desemprego e renda.",
+    "o_que_mede": "A PNAD Contínua é uma pesquisa domiciliar que cobre emprego formal e informal; o Caged registra admissões e desligamentos com carteira assinada.",
+    "por_que_importa": "Um mercado de trabalho apertado sustenta o consumo, mas pressiona salários e a inflação de serviços.",
+    "alta": "Desemprego em alta indica economia esfriando e menos pressão sobre salários.",
+    "queda": "Desemprego em queda e renda real em alta indicam demanda forte e possível pressão sobre a inflação de serviços."
+   },
+   "analista": {
+    "como_calculado": "A taxa de desocupação é desocupados ÷ força de trabalho; a subutilização soma desocupados, subocupados por insuficiência de horas e força de trabalho potencial, dividido pela força de trabalho ampliada.",
+    "por_que_acompanham": "O Banco Central acompanha o mercado de trabalho para avaliar o hiato e a inflação de serviços.",
+    "historico": "A PNAD começou em 2012; o Novo Caged mudou de método em 2020, o que impede comparar com o Caged antigo sem cuidado.",
+    "influencias": "Atividade, juros, demografia, regras trabalhistas e informalidade.",
+    "analisar_junto": "Inflação de serviços, rendimento real, massa salarial e PIB.",
+    "impactos_economia": "Renda e emprego determinam o consumo das famílias.",
+    "impactos_mercados": "Dados fortes de emprego tendem a empurrar a curva de juros para cima.",
+    "aplicacoes": "Avaliar o risco de inflação de serviços e o fôlego do consumo."
+   },
+   "avancado": {
+    "formula": "Desocupação = desocupados ÷ (ocupados + desocupados) × 100; saldo do Caged = admissões − desligamentos.",
+    "limitacoes": "A PNAD usa trimestres móveis, que se sobrepõem e suavizam viradas; o Caged não capta o emprego informal e recebe declarações fora do prazo.",
+    "erros_comuns": "Comparar trimestres móveis vizinhos como se fossem independentes e somar o saldo do Caged com a variação da PNAD.",
+    "referencias": [
+     "IBGE, PNAD Contínua: notas metodológicas (www.ibge.gov.br)",
+     "Ministério do Trabalho e Emprego, Novo Caged (www.gov.br/trabalho-e-emprego)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "nowcast",
+   "nome": "Nowcasts do IPCA e do PIB",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "Nowcasts"
+   ],
+   "fonte": "Cálculo próprio com dados do IBGE e do Banco Central (IPCA, IPCA-15, Focus, IBC-Br, PIM, PMC e PMS)",
+   "unidade": "% no mês (IPCA) e % no trimestre com ajuste (PIB)",
+   "frequencia": "Recalculado a cada coleta; versões guardadas em dados/economia/nowcasts.csv",
+   "data_base": "Data do cálculo",
+   "licenca": "Cálculo próprio a partir de dados abertos",
+   "relacionados": [
+    "ipca",
+    "pib_brasil",
+    "ibc_br",
+    "focus"
+   ],
+   "essencial": {
+    "o_que_e": "Estimativas do dado do mês ou do trimestre que ainda não foi divulgado, feitas com o que já saiu.",
+    "o_que_mede": "O IPCA do mês corrente e a variação do PIB do trimestre corrente.",
+    "por_que_importa": "Ajuda a antecipar a divulgação oficial e a medir surpresas.",
+    "alta": "A estimativa subiu porque saiu um dado mais forte.",
+    "queda": "A estimativa caiu porque saiu um dado mais fraco."
+   },
+   "analista": {
+    "como_calculado": "IPCA: média do mesmo mês nos últimos 5 anos, regressão sobre o IPCA-15 e mediana do Focus da véspera. PIB: AR(1), pontes com o IBC-Br e com PIM, PMC e PMS, um fator comum e um U-MIDAS com os três meses do IBC-Br. Os meses ainda não divulgados repetem o último valor.",
+    "por_que_acompanham": "Modelos simples e transparentes servem de referência para comparar com o mercado.",
+    "historico": "O erro de cada modelo é medido fora da amostra: cada previsão usa só os dados anteriores ao mês ou trimestre previsto.",
+    "influencias": "Disponibilidade dos dados mensais e revisões das séries.",
+    "analisar_junto": "Focus, IPCA-15, IBC-Br e o próprio dado quando sair.",
+    "impactos_economia": "Nenhum direto; é uma ferramenta de leitura.",
+    "impactos_mercados": "A diferença entre o dado oficial e o esperado é o que mexe nos preços.",
+    "aplicacoes": "Antecipar surpresas e calibrar cenários de curto prazo."
+   },
+   "avancado": {
+    "formula": "Pontes: y = a + b·x estimado por mínimos quadrados com trimestres anteriores; fator: primeiro componente principal dos quatro indicadores padronizados; U-MIDAS: y = a + b1·m1 + b2·m2 + b3·m3.",
+    "limitacoes": "É uma estimativa, não um dado. A avaliação usa as séries já revisadas (pseudo tempo real), o que deixa o erro medido um pouco otimista. O modelo de fatores dinâmicos (DFM) foi avaliado e adiado.",
+    "erros_comuns": "Tratar o nowcast como previsão oficial ou como probabilidade.",
+    "referencias": [
+     "Giannone, Reichlin e Small (2008), Nowcasting: the real-time informational content of macroeconomic data, Journal of Monetary Economics",
+     "Foroni, Marcellino e Schumacher (2015), Unrestricted mixed data sampling (MIDAS), Journal of the Royal Statistical Society A"
     ]
    },
    "revisao": "2026-12-14"
