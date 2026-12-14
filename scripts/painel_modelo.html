@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dados de mercado</title>
+<title>Dados de Mercado</title>
+<meta name="description" content="Dados de Mercado: mais do que acompanhar o mercado, entender o mercado. Dados públicos, análise e educação econômica.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2300345B%27/%3E%3Cpath d=%27M6 22 L12 16 L17 19 L26 9%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- bibliotecas com versão fixa e hash de integridade (SRI): se o arquivo no CDN mudar, o navegador não executa -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
@@ -16,7 +19,8 @@
   --azul-900:#00345B;--azul-100:#DDEDFF;--azul-600:#276EAA;
   --verde-700:#006940;--petroleo-700:#006070;
   --cinza-50:#F0F8FF;--cinza-200:#CCD7E3;--cinza-300:#AEBDCB;--cinza-400:#8FA1B2;--cinza-600:#586D81;--cinza-900:#242F3A;
-  --fonte:"Source Sans 3",Tahoma,Verdana,sans-serif;
+  --fonte:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fonte-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--fonte);color:var(--cinza-900);background:#F5F8FB;font-size:15px;-webkit-font-smoothing:antialiased}
@@ -549,6 +553,75 @@ html[data-tema=escuro] .pill.azul:not(.cheio),html[data-tema=escuro] .pill.neutr
 .regiao-fontes{font-size:12px;color:#586D81;margin:-2px 0 10px}
 html[data-tema=escuro] .regiao-fontes{color:#A9BACB}
 html[data-tema=escuro] .cartao{border-top-color:#24384D}
+
+/* ===== Etapa 01: camada educacional, glossário, apresentação e página Sobre ===== */
+.banda .rotulo .slogan{text-transform:none;letter-spacing:0;font-weight:500;color:#BED9F6}
+@media (max-width:767.98px){.banda .rotulo .slogan{display:none}}
+table td,.cartoes,.ticker{font-variant-numeric:tabular-nums}
+code,.mono{font-family:var(--fonte-mono);font-size:.92em}
+button.entenda{position:absolute;top:12px;right:60px;height:44px;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cinza-200);border-radius:10px;background:#fff;color:var(--azul-900);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button.entenda:hover{background:var(--cinza-50);border-color:var(--azul-600)}
+button.entenda svg{width:18px;height:18px}
+.bloco.com-entenda>h2:first-child{padding-right:170px}
+@media (max-width:767.98px){button.entenda{width:44px;padding:0;justify-content:center}button.entenda .txt{display:none}.bloco.com-entenda>h2:first-child{padding-right:108px}}
+dialog.painel-lateral{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:100%;width:min(520px,100%);max-width:100%;border:0;border-left:1px solid var(--cinza-200);padding:0;background:#fff;color:var(--cinza-900);overflow:hidden;display:none;flex-direction:column}
+dialog.painel-lateral[open]{display:flex}
+dialog.painel-lateral::backdrop{background:rgba(0,26,46,.35)}
+.ed-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--cinza-200)}
+.ed-cab h2{margin:2px 0 0;font-size:20px;color:var(--azul-900)}
+.ed-rotulo{margin:0;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--cinza-600)}
+.ed-cab .fechar{width:44px;height:44px;min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--cinza-600);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ed-cab .fechar:hover{background:var(--cinza-50);border-color:var(--cinza-200)}
+.ed-corpo{overflow-y:auto;padding:14px 20px 28px;flex:1}
+.niveis{display:flex;border:1px solid var(--cinza-200);border-radius:10px;overflow:hidden;margin:4px 0 16px}
+.niveis button{flex:1;min-height:44px;border:0;border-right:1px solid var(--cinza-200);background:#fff;color:var(--cinza-900);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.niveis button:last-child{border-right:0}
+.niveis button[aria-pressed=true]{background:var(--azul-900);color:#fff}
+.niveis button:focus-visible{outline:2px solid var(--azul-600);outline-offset:-3px}
+.ed-corpo h3{font-size:14px;margin:16px 0 4px;color:var(--azul-900)}
+.ed-corpo p{margin:0 0 6px;line-height:1.55}
+.ed-corpo .formula{font-family:var(--fonte-mono);font-size:13.5px;background:var(--cinza-50);border:1px solid var(--cinza-200);border-radius:8px;padding:10px 12px;line-height:1.5;overflow-x:auto}
+.ed-meta{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:18px 0 0;padding:12px 0 0;border-top:1px solid var(--cinza-200);font-size:13.5px}
+.ed-meta dt{color:var(--cinza-600);font-weight:600}.ed-meta dd{margin:0}
+.ed-rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ed-rel button{min-height:36px;border:1px solid var(--cinza-200);border-radius:18px;background:#fff;color:var(--azul-900);font:inherit;font-size:13.5px;padding:4px 12px;cursor:pointer}
+@media (pointer:coarse){.ed-rel button{min-height:44px}}
+.ed-rel button:hover{border-color:var(--azul-600)}
+.ed-aviso{font-size:13px;color:var(--cinza-600);margin-top:16px}
+.gl-busca{width:100%;min-height:44px;border:1px solid var(--cinza-300);border-radius:10px;padding:8px 12px;font:inherit;margin-bottom:12px}
+.gl-lista dt{font-weight:700;color:var(--azul-900);margin-top:12px}.gl-lista dd{margin:2px 0 0;line-height:1.5}
+.gl-lista .alvo{background:var(--azul-100);border-radius:6px;padding:2px 6px;margin:-2px -6px}
+abbr.termo{cursor:help}
+html.apresentacao header.banda .banda-in,html.apresentacao aside.indice,html.apresentacao .faixa,html.apresentacao #btn-secoes,html.apresentacao #btn-topo,html.apresentacao .rodape,html.apresentacao button.ferr,html.apresentacao .subabas{display:none!important}
+html.apresentacao body{font-size:17px}
+html.apresentacao .bloco>h2:first-child{font-size:24px}
+html.apresentacao .corpo{display:block}
+html.apresentacao .pagina{max-width:1400px}
+#sair-apresentacao{position:fixed;right:16px;bottom:16px;z-index:60;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--cinza-200);background:#fff;color:var(--azul-900);font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+#sair-apresentacao svg{width:18px;height:18px}
+.sobre-pilares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0}
+@media (max-width:900px){.sobre-pilares{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.sobre-pilares{grid-template-columns:1fr}}
+.sobre-pilares>div{border:1px solid var(--cinza-200);border-radius:10px;padding:14px}
+.sobre-pilares b{display:block;color:var(--azul-900);font-size:13px;letter-spacing:.4px}
+.sobre-pilares strong{display:block;font-size:16px;margin:2px 0 6px}
+.sobre-texto p,.sobre-texto li{line-height:1.6;max-width:78ch}
+.cobertura-barra{height:10px;border-radius:5px;background:var(--cinza-200);overflow:hidden;max-width:420px;margin:6px 0 4px}
+.cobertura-barra>i{display:block;height:100%;background:var(--azul-600)}
+html[data-tema=escuro] button.entenda,html[data-tema=escuro] #sair-apresentacao,html[data-tema=escuro] .ed-rel button{background:#13263A;border-color:#4A5F74;color:#E6EEF6}
+html[data-tema=escuro] dialog.painel-lateral{background:#0F2133;color:#DCE6F0;border-color:#24384D}
+html[data-tema=escuro] .ed-cab,html[data-tema=escuro] .ed-meta{border-color:#24384D}
+html[data-tema=escuro] .ed-cab h2,html[data-tema=escuro] .ed-corpo h3,html[data-tema=escuro] .gl-lista dt,html[data-tema=escuro] .sobre-pilares b{color:#9CC8F2}
+html[data-tema=escuro] .ed-rotulo,html[data-tema=escuro] .ed-meta dt,html[data-tema=escuro] .ed-aviso{color:#A9BACB}
+html[data-tema=escuro] .niveis,html[data-tema=escuro] .niveis button{border-color:#4A5F74}
+html[data-tema=escuro] .niveis button{background:#13263A;color:#DCE6F0}
+html[data-tema=escuro] .niveis button[aria-pressed=true]{background:#9CC8F2;color:#0B1A28}
+html[data-tema=escuro] .ed-corpo .formula{background:#13263A;border-color:#24384D}
+html[data-tema=escuro] .gl-busca{background:#13263A;border-color:#4A5F74;color:#E6EEF6}
+html[data-tema=escuro] .gl-lista .alvo{background:#1C3A57}
+html[data-tema=escuro] .sobre-pilares>div{border-color:#24384D}
+html[data-tema=escuro] .ed-cab .fechar{color:#A9BACB}
+@media print{button.entenda,#btn-glossario,#btn-apresentar,#sair-apresentacao,dialog.painel-lateral{display:none!important}}
 </style>
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
@@ -556,8 +629,8 @@ html[data-tema=escuro] .cartao{border-top-color:#24384D}
 <header class="banda">
   <div class="banda-in">
     <div>
-      <div class="rotulo">Dados de mercado</div>
-      <h1 id="titulo">Dados de mercado</h1>
+      <div class="rotulo">Dados de Mercado <span class="slogan">· Mais do que acompanhar o mercado. Entender o mercado.</span></div>
+      <h1 id="titulo">Dados de Mercado</h1>
       <p class="sub" id="cobertura"></p>
     </div>
     <div class="seletores">
@@ -582,6 +655,9 @@ html[data-tema=escuro] .cartao{border-top-color:#24384D}
           <option value="exterior">Exterior – mercados e economia global</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
           </optgroup>
+          <optgroup label="Plataforma">
+          <option value="sobre">Sobre a plataforma</option>
+          </optgroup>
         </select>
       </label>
       <label class="controle">Data <select id="sel-data"></select></label>
@@ -589,6 +665,8 @@ html[data-tema=escuro] .cartao{border-top-color:#24384D}
   </div>
   <nav class="abas" aria-label="Páginas"><div class="nav-in"><div class="in" id="abas"></div>
     <button type="button" id="btn-tema" aria-pressed="false" title="Alternar modo noturno"><i data-lucide="moon"></i><span class="txt">Modo noturno</span></button>
+    <button type="button" id="btn-glossario" aria-haspopup="dialog" title="Glossário de termos"><i data-lucide="book-open"></i><span class="txt">Glossário</span></button>
+    <button type="button" id="btn-apresentar" aria-pressed="false" title="Modo apresentação: uma seção por vez, setas para navegar"><i data-lucide="presentation"></i><span class="txt">Apresentar</span></button>
     <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button></div>
     <div class="busca" id="busca" role="dialog" aria-label="Buscar no site" hidden>
       <div class="busca-cab"><i data-lucide="search"></i><input type="search" id="busca-q" aria-label="Buscar no site" placeholder="Buscar: Selic, petróleo, NTN-B, Irã…" autocomplete="off" spellcheck="false" aria-describedby="busca-dica" aria-controls="busca-res">
@@ -605,6 +683,8 @@ html[data-tema=escuro] .cartao{border-top-color:#24384D}
 </div>
 <button type="button" id="btn-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i data-lucide="arrow-up"></i></button>
 <button type="button" id="btn-secoes" aria-haspopup="dialog" aria-controls="secoes-dlg"><i data-lucide="list"></i><span>Seções</span></button>
+<dialog id="painel-ed" class="painel-lateral" aria-labelledby="ed-tit" data-lenis-prevent><div class="ed-cab"><div><p class="ed-rotulo" id="ed-rotulo">Entenda este indicador</p><h2 id="ed-tit"></h2></div><button type="button" class="fechar" aria-label="Fechar o painel"><i data-lucide="x"></i></button></div><div class="ed-corpo" id="ed-corpo"></div></dialog>
+<button type="button" id="sair-apresentacao" hidden><i data-lucide="x"></i><span>Sair da apresentação</span></button>
 <dialog id="secoes-dlg" aria-labelledby="secoes-tit" data-lenis-prevent><div class="cab"><h2 id="secoes-tit">Nesta página</h2><button type="button" class="fechar" aria-label="Fechar a lista de seções"><i data-lucide="x"></i></button></div><nav class="lista" aria-label="Seções desta página"></nav></dialog>
 
 <script>
@@ -4410,7 +4490,176 @@ function visaoAgregados(d) {
   s.appendChild(el("p", {class: "nota", text: "Prévia: histórico de jan/2017 a out/2026 lido do Banco Central. Na rotina, entra na coleta diária do SGS (série mensal; o dado novo sai por volta do dia 25)."}));
 }
 
+// ============================================================ camada educacional (etapa 01)
+// Fichas do catálogo central (config/catalogo/indicadores.json), em três níveis. O nível escolhido fica salvo no navegador.
+const CAT = D.catalogo || {fichas: [], glossario: {}};
+const FICHAS = Object.fromEntries((CAT.fichas || []).map((f) => [f.id, f]));
+const NIVEIS = [["essencial", "Essencial"], ["analista", "Analista"], ["avancado", "Avançado"]];
+let NIVEL = (() => { try { const v = localStorage.getItem("nivel"); return NIVEIS.some(([k]) => k === v) ? v : "essencial"; } catch (e) { return "essencial"; } })();
+// Ficha de uma seção: o padrão mais longo que bate com o começo do título, entre as fichas desta visão.
+function fichaDe(titulo) {
+  const t = String(titulo || "").trim(); let melhor = null, tam = 0;
+  (CAT.fichas || []).forEach((f) => { if (f.visoes && f.visoes.length && !f.visoes.includes(base)) return;
+    (f.secoes || []).forEach((p) => { if ((t === p || t.startsWith(p)) && p.length > tam) { melhor = f; tam = p.length; } }); });
+  return melhor;
+}
+const PERGUNTAS = {
+  essencial: [["o_que_e", "O que é"], ["o_que_mede", "O que mede"], ["por_que_importa", "Por que importa"], ["alta", "Quando sobe"], ["queda", "Quando cai"]],
+  analista: [["como_calculado", "Como é calculado"], ["por_que_acompanham", "Por que economistas e gestores acompanham"], ["historico", "Comportamento histórico"], ["influencias", "O que pode influenciá-lo"],
+    ["analisar_junto", "Com o que analisar junto"], ["impactos_economia", "Impactos na economia"], ["impactos_mercados", "Impactos nos mercados"], ["aplicacoes", "Aplicações em investimentos"]],
+  avancado: [["formula", "Fórmula e convenções"], ["limitacoes", "Limitações"], ["erros_comuns", "Erros comuns de interpretação"], ["referencias", "Onde aprofundar"]],
+};
+const PAINEL = document.getElementById("painel-ed"), ED_CORPO = document.getElementById("ed-corpo");
+let PAINEL_ORIGEM = null;
+function abrirPainel(rotulo, titulo, origem) {
+  document.getElementById("ed-rotulo").textContent = rotulo; document.getElementById("ed-tit").textContent = titulo;
+  if (!PAINEL.open) { PAINEL_ORIGEM = origem || document.activeElement; LENIS?.stop(); PAINEL.showModal(); }
+  ED_CORPO.scrollTop = 0; icones();
+}
+PAINEL.addEventListener("close", () => { LENIS?.start(); if (PAINEL_ORIGEM && PAINEL_ORIGEM.isConnected) PAINEL_ORIGEM.focus({preventScroll: true}); PAINEL_ORIGEM = null; });
+PAINEL.querySelector(".fechar").onclick = () => PAINEL.close();
+PAINEL.addEventListener("click", (e) => { if (e.target === PAINEL) PAINEL.close(); });  // clique fora do painel fecha
+function seletorNivel(aoMudar) {
+  const box = el("div", {class: "niveis", role: "group", "aria-label": "Nível de profundidade"});
+  NIVEIS.forEach(([k, t]) => { const b = el("button", {type: "button", text: t, "aria-pressed": k === NIVEL ? "true" : "false"});
+    b.onclick = () => { NIVEL = k; try { localStorage.setItem("nivel", k); } catch (e) { /* segue */ } aoMudar(); }; box.append(b); });
+  return box;
+}
+function abrirFicha(id, origem) {
+  const f = FICHAS[id]; if (!f) return;
+  const desenhar = () => {
+    const ate = NIVEIS.findIndex(([k]) => k === NIVEL), partes = [seletorNivel(desenhar)];
+    // cada nível soma ao anterior: o Analista vê também o Essencial, e o Avançado vê tudo
+    NIVEIS.slice(0, ate + 1).forEach(([k]) => (PERGUNTAS[k] || []).forEach(([c, t]) => {
+      const v = (f[k] || {})[c]; if (!v || (Array.isArray(v) && !v.length)) return;
+      partes.push(el("h3", {text: t}));
+      if (Array.isArray(v)) partes.push(el("ul", {}, v.map((r) => el("li", {text: r}))));
+      else partes.push(el("p", {class: c === "formula" ? "formula" : "", text: v}));
+    }));
+    const meta = [["Quem divulga", f.fonte], ["Unidade", f.unidade], ["Frequência", f.frequencia], ["Data-base", f.data_base], ["Uso dos dados", f.licenca], ["Ficha revista em", f.revisao ? fd(f.revisao) : null]].filter((x) => x[1]);
+    partes.push(el("dl", {class: "ed-meta"}, meta.flatMap(([a, b]) => [el("dt", {text: a}), el("dd", {text: b})])));
+    const rel = (f.relacionados || []).filter((r) => FICHAS[r]);
+    if (rel.length) { partes.push(el("h3", {text: "Indicadores relacionados"}));
+      partes.push(el("div", {class: "ed-rel"}, rel.map((r) => { const b = el("button", {type: "button", text: FICHAS[r].nome}); b.onclick = () => abrirFicha(r); return b; }))); }
+    partes.push(el("p", {class: "ed-aviso", text: "Conteúdo informativo e educacional. Não é recomendação de investimento."}));
+    ED_CORPO.replaceChildren(...partes);
+    const atual = ED_CORPO.querySelector('.niveis [aria-pressed="true"]'); if (atual && PAINEL.open && document.activeElement?.closest?.(".niveis")) atual.focus();
+  };
+  desenhar(); abrirPainel("Entenda este indicador", f.nome, origem);
+}
+function abrirGlossario(termo, origem) {
+  const g = CAT.glossario || {}, chaves = Object.keys(g).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const q = el("input", {type: "search", class: "gl-busca", placeholder: "Filtrar termos", "aria-label": "Filtrar termos do glossário", autocomplete: "off"});
+  const lista = el("dl", {class: "gl-lista"});
+  const desenhar = () => { const f = q.value.trim().toLowerCase();
+    lista.replaceChildren(...chaves.filter((k) => !f || k.toLowerCase().includes(f) || g[k].toLowerCase().includes(f)).flatMap((k) => {
+      const dt = el("dt", {text: k}); if (termo && k.toLowerCase() === termo.toLowerCase()) dt.classList.add("alvo"); return [dt, el("dd", {text: g[k]})]; })); };
+  q.oninput = () => { termo = null; desenhar(); };
+  desenhar(); ED_CORPO.replaceChildren(q, lista, el("p", {class: "ed-aviso", text: `${chaves.length} termos. Os termos sublinhados nos textos das páginas abrem aqui.`}));
+  abrirPainel("Glossário", "Termos usados no site", origem);
+  const alvo = lista.querySelector(".alvo"); if (alvo) alvo.scrollIntoView({block: "center"}); else q.focus();
+}
+document.getElementById("btn-glossario").onclick = (e) => abrirGlossario(null, e.currentTarget);
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("abbr.termo"); if (a) abrirGlossario(a.textContent.trim(), a); });
+document.addEventListener("keydown", (e) => { const a = e.target.closest && e.target.closest("abbr.termo"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirGlossario(a.textContent.trim(), a); } });
+// Botão "Entenda" nas seções que têm ficha
+function botoesEntenda() {
+  conteudo.querySelectorAll("section.bloco").forEach((sec) => {
+    if (sec.querySelector(":scope > .entenda")) return;
+    const h = sec.querySelector(":scope > h2"); if (!h) return;
+    const f = fichaDe(tituloSecao(sec) || h.textContent); if (!f) return;
+    const b = el("button", {type: "button", class: "entenda", "aria-haspopup": "dialog", "aria-label": "Entenda este indicador: " + f.nome, title: "Entenda este indicador"}, el("i", {"data-lucide": "graduation-cap"}), el("span", {class: "txt", text: "Entenda"}));
+    b.onclick = (e) => { e.stopPropagation(); abrirFicha(f.id, b); };
+    sec.classList.add("com-entenda"); h.after(b);
+  });
+}
+// Imagem vetorial (SVG) do gráfico, com título, legenda e fonte
+function svgDoGrafico(sec, svg, tit) {
+  try {
+    const W = +svg.getAttribute("width") || svg.clientWidth, H = +svg.getAttribute("height") || svg.clientHeight;
+    const cl = svg.cloneNode(true), orig = [svg, ...svg.querySelectorAll("*")], copia = [cl, ...cl.querySelectorAll("*")];
+    orig.forEach((o, i) => { const cs = getComputedStyle(o), c = copia[i];
+      ["fill", "stroke", "stroke-width", "stroke-dasharray", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "text-anchor", "dominant-baseline", "visibility", "display"]
+        .forEach((p) => { const v = cs.getPropertyValue(p); if (v) c.style.setProperty(p, v); });
+      c.style.setProperty("font-family", "Inter, Arial, sans-serif"); });
+    const ns = "http://www.w3.org/2000/svg", escuro = ESCURO(), corT = escuro ? "#E6EEF6" : "#00345B", corS = escuro ? "#A9BACB" : "#586D81";
+    const itens = [...sec.querySelectorAll(".legenda span")].map((sp) => { const i = sp.querySelector("i"); return {t: sp.textContent.trim(), c: i ? getComputedStyle(i).borderTopColor : corS}; }).filter((x) => x.t);
+    const ctx = document.createElement("canvas").getContext("2d"); ctx.font = "13px Inter, Arial, sans-serif";
+    const linhas = []; let lin = [], larg = 0;
+    itens.forEach((x) => { const w = 22 + ctx.measureText(x.t).width + 16; if (larg + w > W - 24 && lin.length) { linhas.push(lin); lin = []; larg = 0; } lin.push({...x, w}); larg += w; });
+    if (lin.length) linhas.push(lin);
+    const topo = 44 + linhas.length * 20, alt = topo + H + 30;
+    const raiz = document.createElementNS(ns, "svg"), mk = (t, a, txt) => { const n = document.createElementNS(ns, t); Object.entries(a).forEach(([k, v]) => n.setAttribute(k, v)); if (txt != null) n.textContent = txt; return n; };
+    raiz.setAttribute("xmlns", ns); raiz.setAttribute("width", W); raiz.setAttribute("height", alt); raiz.setAttribute("viewBox", `0 0 ${W} ${alt}`); raiz.setAttribute("font-family", "Inter, Arial, sans-serif");
+    raiz.append(mk("rect", {width: W, height: alt, fill: escuro ? "#13263A" : "#FFFFFF"}), mk("text", {x: 12, y: 26, "font-size": 17, "font-weight": 700, fill: corT}, tit));
+    linhas.forEach((l, k) => { let x0 = 12; const y0 = 50 + k * 20; l.forEach((x) => { raiz.append(mk("line", {x1: x0, y1: y0 - 4, x2: x0 + 16, y2: y0 - 4, stroke: x.c, "stroke-width": 3}), mk("text", {x: x0 + 22, y: y0, "font-size": 13, fill: corS}, x.t)); x0 += x.w; }); });
+    cl.setAttribute("x", 0); cl.setAttribute("y", topo); cl.setAttribute("width", W); cl.setAttribute("height", H); raiz.append(cl);
+    raiz.append(mk("text", {x: 12, y: topo + H + 20, "font-size": 12, fill: corS}, "Dados de Mercado" + (dataSel ? " · dados de " + fd(dataSel) : "")));
+    baixar(nomeArq(tit) + ".svg", new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(raiz)], {type: "image/svg+xml;charset=utf-8"})); aviso("Imagem vetorial baixada");
+  } catch (e) { aviso("Não deu para gerar a imagem vetorial neste navegador"); }
+}
+// Modo apresentação: uma seção por vez na tela; setas ou Page Up/Down navegam; Esc sai.
+const BTN_APRES = document.getElementById("btn-apresentar"), SAIR_APRES = document.getElementById("sair-apresentacao");
+function apresentar(liga) {
+  document.documentElement.classList.toggle("apresentacao", liga); BTN_APRES.setAttribute("aria-pressed", liga ? "true" : "false");
+  SAIR_APRES.hidden = !liga; ajustarTopo(); if (liga) { aviso("Apresentação: use as setas para trocar de seção e Esc para sair"); SAIR_APRES.focus(); }
+}
+BTN_APRES.onclick = () => apresentar(!document.documentElement.classList.contains("apresentacao"));
+SAIR_APRES.onclick = () => { apresentar(false); BTN_APRES.focus(); };
+document.addEventListener("keydown", (e) => {
+  if (!document.documentElement.classList.contains("apresentacao") || document.querySelector("dialog[open]") || MENU || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === "Escape") { e.preventDefault(); apresentar(false); BTN_APRES.focus(); return; }
+  const prox = ["ArrowRight", "ArrowDown", "PageDown"].includes(e.key), ant = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key); if (!prox && !ant) return;
+  const secs = [...conteudo.querySelectorAll("section.bloco")].filter((x) => x.offsetParent); if (!secs.length) return;
+  e.preventDefault(); const y = topoFixo() + 4;
+  let i = secs.findIndex((x) => x.getBoundingClientRect().top > y + 2); if (i < 0) i = secs.length;
+  const alvo = prox ? secs[Math.min(i, secs.length - 1)] : secs[Math.max(0, i - 2)];
+  const top = Math.round(alvo.getBoundingClientRect().top + scrollY - topoFixo());
+  if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true}); } else scrollTo({top, behavior: "smooth"});
+});
+// ============================================================ página Sobre a plataforma
+function visaoSobre() {
+  const p = (t) => el("p", {text: t}), ul = (xs) => el("ul", {}, xs.map((x) => el("li", {text: x})));
+  const bloco = (tit, ...filhos) => { const s = secao(tit); const d = el("div", {class: "sobre-texto"}, ...filhos); s.append(d); return s; };
+  bloco("Propósito", p("Mais do que acompanhar o mercado. Entender o mercado."),
+    p("O Dados de Mercado reúne dados públicos de economia e finanças, organiza séries históricas e explica o que cada número mede, por que importa e como interpretá-lo. A ideia é que quem usa o site consiga observar os dados, entender seus fundamentos, analisar as relações entre eles e chegar às próprias conclusões."));
+  const pil = secao("Quatro pilares");
+  pil.append(el("div", {class: "sobre-pilares"}, [["DATA", "Dados", "Fontes públicas e oficiais, séries históricas organizadas e metodologia transparente."],
+    ["ANALYTICS", "Inteligência analítica", "Análises macroeconômicas, relações entre variáveis e contexto histórico."],
+    ["ACADEMY", "Educação", "Explicações em três níveis ao lado de cada indicador, glossário e conteúdos de estudo."],
+    ["STRATEGY", "Aplicação prática", "Renda fixa, cenários, gestão de riscos e investimentos institucionais."]]
+    .map(([a, b, c]) => el("div", {}, el("b", {text: a}), el("strong", {text: b}), el("span", {text: c})))));
+  bloco("Filosofia", ul(["Nenhum dado relevante sem contexto.", "Nenhuma análise sem explicação.", "Nenhum modelo sem metodologia."]),
+    p("Dados realizados, expectativas, estimativas e cenários hipotéticos aparecem sempre identificados como tais. Correlação não é apresentada como causalidade."));
+  bloco("Público", p("Estudantes de economia e finanças, candidatos a certificações (como CFA, CGA e CGE), economistas, analistas, gestores de recursos, profissionais de fundos de pensão e investidores que querem aprofundar o conhecimento."));
+  bloco("Fontes de dados", p("Banco Central do Brasil, IBGE, Tesouro Nacional, B3, ANBIMA, CVM, Federal Reserve e Fed regionais (via FRED), BIS, BCE, Eurostat, FMI, OCDE, Ipeadata, FGV IBRE, Câmara dos Deputados e Senado Federal, entre outras. Algumas séries internacionais vêm de fontes não oficiais (como o Yahoo Finance) e são identificadas assim no rodapé de cada página."),
+    p("A lista completa, com as condições de uso de cada fonte, está no repositório, em documentacao/FONTES.md."));
+  bloco("Transparência e metodologia", p("Cada página informa no rodapé a fonte, a unidade e a data dos dados. As metodologias dos cálculos próprios estão no arquivo METODOLOGIA.md do repositório, e o código que coleta e calcula tudo é aberto."),
+    p("A coleta roda automaticamente todos os dias úteis no GitHub Actions. Dados ausentes ficam ausentes: o site não preenche lacunas com zero, com o valor anterior ou com estimativas sem avisar."));
+  bloco("Limitações", ul(["Fontes podem atrasar, revisar ou interromper séries. Algumas bases públicas da B3 e da ANBIMA só ficam disponíveis por poucos dias, então o histórico guardado aqui começa na data em que a coleta começou.",
+    "Indicadores calculados pelo site (como curvas interpoladas e índices próprios) dependem de hipóteses descritas na metodologia.",
+    "Modelos e simulações são simplificações e não preveem o futuro."]));
+  bloco("Caráter educacional e independência", p("O conteúdo é informativo, analítico e educacional. Não constitui recomendação individualizada de investimento, oferta ou solicitação de compra ou venda de qualquer ativo. Decisões de investimento devem considerar objetivos, restrições e o perfil de cada investidor."),
+    p("As análises não são patrocinadas e não dependem de emissores, gestoras ou intermediários."));
+  bloco("Correções e atualização", p("Erros encontrados são corrigidos no código e registrados no histórico de alterações do repositório (documentacao/CHANGELOG.md). Séries revisadas pela fonte são atualizadas na coleta seguinte."));
+  const cob = CAT.cobertura, sc = secao("Cobertura educacional", "Quantas seções do site já têm a ficha completa \"Entenda este indicador\".");
+  if (cob && cob.total) {
+    const pct = Math.round(100 * cob.com_ficha / cob.total);
+    sc.append(el("p", {text: `${cob.com_ficha} de ${cob.total} seções (${pct}%) têm ficha. O catálogo tem ${(CAT.fichas || []).length} fichas e ${Object.keys(CAT.glossario || {}).length} termos no glossário.`}),
+      el("div", {class: "cobertura-barra", role: "img", "aria-label": `${pct}% das seções com ficha`}, el("i", {style: `width:${pct}%`})));
+    const lista = secao("Fichas disponíveis");
+    lista.append(seletorNivelGlobal(), el("div", {class: "ed-rel"}, (CAT.fichas || []).map((f) => { const b = el("button", {type: "button", text: f.nome}); b.onclick = () => abrirFicha(f.id, b); return b; })));
+    if (cob.sem_ficha && cob.sem_ficha.length) { const sf = secao("Seções ainda sem ficha", "Serão cobertas nas próximas etapas.");
+      sf.append(el("details", {}, el("summary", {text: `Ver as ${cob.sem_ficha.length} seções`}), el("ul", {}, cob.sem_ficha.map((t) => el("li", {text: t}))))); }
+  } else sc.append(p("A contagem é feita quando o site é gerado."));
+}
+function seletorNivelGlobal() {
+  const box = el("div", {}, el("p", {text: "Nível de profundidade das explicações, salvo neste navegador:"}));
+  const redesenhar = () => box.replaceChildren(box.firstChild, seletorNivel(redesenhar)); redesenhar(); return box;
+}
 const VISOES = {
+  sobre: {titulo: "Sobre a plataforma", datas: () => [HOJE_PAG], desenhar: visaoSobre, cobertura: () => `página gerada em ${D.gerado}`,
+    rodape: "Dados de Mercado: conteúdo informativo, analítico e educacional. Não constitui recomendação individualizada de investimentos. Código e metodologia abertos no GitHub."},
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
     cobertura: () => [CEN.resumo && CEN.resumo.atualizado_em ? `resumo escrito em ${fd(CEN.resumo.atualizado_em)}` : null, `${(CEN.leituras || []).length} publicações nos últimos 30 dias`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: "Fontes do resumo: FGV IBRE (Blog do IBRE e Observatório de Política Fiscal), Banco Central do Brasil, Federal Reserve e Fed de Nova York, BCE, BIS, IFI, Tesouro Nacional e outras citadas em cada ponto. Números: BCB, IBGE, ANBIMA, FRED, BCE, Eurostat, FMI e Yahoo Finance (fonte não oficial). O texto é atualizado em dias úteis; os números, todo dia pela coleta."},
@@ -4456,7 +4705,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", credito: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html"};
+  brasil: "brasil.html", atividade: "atividade.html", exterior: "exterior.html", fiscal: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", sobre: "sobre.html"};
 const ALIAS = {macro: "brasil"};  // links antigos
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -4498,40 +4747,7 @@ function ordenarSecoes() {
   marca.replaceWith(frag); if (resto.length) conteudo.append(...resto);
 }
 // Glossário: na primeira vez que um termo técnico aparece nos textos da página, ganha uma explicação ao passar o mouse (ou tocar).
-const GLOSSARIO = {
-  "bps": "pontos-base: 100 bps = 1 ponto percentual",
-  "p.p.": "pontos percentuais: diferença entre duas taxas (de 10% para 12% = +2 p.p.)",
-  "carrego": "quanto uma posição rende só com a passagem do tempo, sem mudança de preço",
-  "hedge": "proteção contra a variação do câmbio (ou de outro preço)",
-  "cupom cambial": "juro em dólar pago dentro do Brasil, negociado na B3",
-  "SOFR": "taxa de juro de um dia nos EUA, usada como referência do custo do dólar",
-  "duration": "prazo médio dos pagamentos de um título, em anos; mede quanto o preço reage à taxa",
-  "DV01": "quanto o preço muda quando a taxa sobe 0,01 ponto",
-  "spread": "diferença entre duas taxas, por exemplo entre a taxa de uma debênture e a do título público",
-  "ETTJ": "estrutura a termo das taxas de juros: a curva de juros por prazo",
-  "DAP": "contrato futuro de cupom de IPCA da B3 (juro real negociado em bolsa)",
-  "DI1": "contrato futuro de taxa DI da B3: a curva de juros prefixados",
-  "inclinação": "diferença entre os juros longos e os curtos; positiva quando os longos pagam mais",
-  "prêmio de prazo": "parte do juro longo que remunera o risco de ficar mais tempo, além da Selic esperada",
-  "inflação implícita": "inflação que o mercado embute ao comparar o juro prefixado com o juro real",
-  "juro real": "juro descontada a inflação",
-  "NFSP": "necessidade de financiamento do setor público: o déficit do governo",
-  "resultado primário": "receitas menos despesas do governo, sem contar os juros da dívida",
-  "hiato do produto": "distância entre o PIB e o que a economia consegue produzir sem pressionar a inflação",
-  "Regra de Taylor": "fórmula que estima a Selic adequada a partir da inflação e da atividade",
-  "dominância fiscal": "quando a dívida pública limita o efeito dos juros sobre a inflação",
-  "yield": "taxa de retorno de um título até o vencimento",
-  "payroll": "criação de vagas de emprego nos EUA, divulgada todo mês",
-  "PCE": "índice de preços ao consumidor usado como meta pelo Fed",
-  "HICP": "índice de preços ao consumidor da Zona do Euro",
-  "NFCI": "índice de condições financeiras do Fed de Chicago: acima de zero, condições mais apertadas",
-  "drawdown": "queda acumulada desde o último pico",
-  "volatilidade": "quanto o retorno oscila; desvio padrão anualizado",
-  "Sharpe": "retorno acima do CDI dividido pela volatilidade",
-  "marcação a mercado": "atualização do preço do título pelo valor de mercado do dia",
-  "consenso": "mediana das previsões dos analistas para o dado",
-  "Período ótimo": "começa na data em que todas as séries marcadas passam a ter dados",
-};
+const GLOSSARIO = (D.catalogo && D.catalogo.glossario) || {};
 function glossario() {
   const usados = new Set(), chaves = Object.keys(GLOSSARIO).sort((a, b) => b.length - a.length);
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -4555,7 +4771,7 @@ function render() {
   const v = VISOES[base];
   document.getElementById("titulo").textContent = v.titulo;
   document.getElementById("rodape").textContent = v.rodape;
-  document.title = `${v.titulo} – Dados de mercado`;
+  document.title = `${v.titulo} – Dados de Mercado`;
   const corpo = document.getElementById("corpo"), antes = corpo.classList.contains("com-indice");
   PARTE = null;
   conteudo.replaceChildren();
@@ -4569,7 +4785,7 @@ function render() {
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["sobre", "Sobre", "info"]];
 // Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
 function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
 // Barra que rola para o lado: some suave na borda direita enquanto há mais itens para ver
@@ -4885,9 +5101,9 @@ async function imagemDoGrafico(sec, svg, tit) {
     orig.forEach((o, i) => { const cs = getComputedStyle(o), c = copia[i];
       ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-dashoffset", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "text-anchor", "dominant-baseline", "visibility", "display"]
         .forEach((p) => { const v = cs.getPropertyValue(p); if (v) c.style.setProperty(p, v); });
-      c.style.setProperty("font-family", "'Source Sans 3', Arial, sans-serif"); });
+      c.style.setProperty("font-family", "Inter, Arial, sans-serif"); });
     cl.setAttribute("xmlns", "http://www.w3.org/2000/svg"); cl.setAttribute("width", W); cl.setAttribute("height", H);
-    const esc = Math.max(2, Math.ceil(devicePixelRatio || 1)), fonte = "'Source Sans 3', Arial, sans-serif", escuro = ESCURO();
+    const esc = Math.max(2, Math.ceil(devicePixelRatio || 1)), fonte = "Inter, Arial, sans-serif", escuro = ESCURO();
     const fundo = escuro ? "#13263A" : "#FFFFFF", corT = escuro ? "#E6EEF6" : "#00345B", corS = escuro ? "#A9BACB" : "#586D81";
     const itens = [...sec.querySelectorAll(".legenda span")].map((sp) => { const i = sp.querySelector("i"); return {t: sp.textContent.trim(), c: i ? getComputedStyle(i).borderTopColor : corS}; }).filter((x) => x.t);
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
@@ -4907,7 +5123,7 @@ async function imagemDoGrafico(sec, svg, tit) {
     const img = new Image();
     await new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; img.src = url; });
     ctx.drawImage(img, 0, topo, W, H); URL.revokeObjectURL(url);
-    ctx.fillStyle = corS; ctx.font = `12px ${fonte}`; ctx.fillText("Dados de mercado" + (dataSel ? " · dados de " + fd(dataSel) : ""), 12, topo + H + 20);
+    ctx.fillStyle = corS; ctx.font = `12px ${fonte}`; ctx.fillText("Dados de Mercado" + (dataSel ? " · dados de " + fd(dataSel) : ""), 12, topo + H + 20);
     cv.toBlob((b) => { if (b) { baixar(nomeArq(tit) + ".png", b); aviso("Imagem baixada"); } else aviso("Não deu para gerar a imagem neste navegador"); }, "image/png");
   } catch (e) { aviso("Não deu para gerar a imagem neste navegador"); }
 }
@@ -4957,7 +5173,10 @@ function abrirMenu(sec, b, tit) {
   const itens = [];
   if (g) itens.push(["download", "Baixar dados do gráfico (CSV)", () => { baixar(nomeArq(tit) + ".csv", new Blob([paraCSV(csvDoGrafico(g._dados))], {type: "text/csv;charset=utf-8"})); aviso("Dados baixados"); }]);
   if (tab) itens.push(["table", "Baixar a tabela (CSV)", () => { baixar(nomeArq(tit) + "-tabela.csv", new Blob([paraCSV(csvDaTabela(tab))], {type: "text/csv;charset=utf-8"})); aviso("Tabela baixada"); }]);
+  const ficha = fichaDe(tit);
+  if (ficha) itens.push(["graduation-cap", "Entenda este indicador", () => abrirFicha(ficha.id, b)]);
   if (svg) itens.push(["image", "Baixar imagem do gráfico (PNG)", () => imagemDoGrafico(sec, svg, tit)]);
+  if (svg) itens.push(["file-code", "Baixar imagem vetorial (SVG)", () => svgDoGrafico(sec, svg, tit)]);
   if (sec.dataset.cheia && sec.querySelector(".grafico")) itens.push(sec.classList.contains("cheio") ? ["minimize-2", "Sair da tela cheia", () => telaCheia(null)] : ["maximize-2", "Ver em tela cheia", () => telaCheia(tit)]);
   itens.push(["link", "Copiar link desta seção", () => copiarLink(tit)]);
   if (g && g._dados.marcos) itens.push(["flag", MARCOS_ON ? "Esconder marcos de eventos" : "Mostrar marcos de eventos", () => {
@@ -5104,7 +5323,7 @@ function curvaAnimada(s, datas, curvaDe, cfg) {
 // ============================================================ depois de cada desenho da página
 function enfeitar() {
   if (CHEIO && !conteudo.querySelector(".bloco.cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); LENIS?.start(); }
-  ferramentasSecoes(); tabelasOrdenaveis();
+  ferramentasSecoes(); botoesEntenda(); tabelasOrdenaveis();
   if (MENU && !MENU.isConnected) { document.removeEventListener("pointerdown", foraMenu, true); document.removeEventListener("keydown", teclaMenu, true); MENU = null; }
 }
 
