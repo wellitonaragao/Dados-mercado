@@ -72,6 +72,7 @@ O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `teste
 | `config/` | parâmetros editáveis à mão (metas, cenário, referências) |
 | `config/catalogo/` | catálogo central: `indicadores.json` e `glossario.json` (etapa 01), `series.json` com um registro por arquivo de dados (etapa 15) |
 | `scripts/catalogo_series.py`, `scripts/vintage.py` | situação de cada arquivo de dados e versão de um arquivo numa data |
+| `config/visao_geral.json`, `scripts/visao_geral.py` | indicadores, regras e cálculos da visão geral do mercado na página inicial (etapa 02) |
 | `testes/fumaca/` | teste de fumaça das páginas geradas (Node + jsdom); roda no workflow de testes |
 | `documentacao/` | arquitetura, fontes, roadmap, diagnóstico e changelog |
 | `docs/` | saída gerada do site (não versionada; está no `.gitignore`) |

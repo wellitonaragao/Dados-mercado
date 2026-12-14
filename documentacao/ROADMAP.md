@@ -12,7 +12,7 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Núcleo da plataforma
 
-- [ ] **02. Dashboard executivo (Market Overview).** Painel de variações (dia, semana, mês, ano), curvas nominal e real, heatmap, Focus, agenda, radar, "O que mudou?" por regras transparentes, percentis históricos.
+- [x] **02. Dashboard executivo (Market Overview).** Feito: monitor de 30 indicadores com variações por frequência e percentil em 10 anos, mapa de calor, "O que mudou?" por regras públicas (`config/visao_geral.json`), curvas hoje contra um mês atrás, extremos, monitores, "Entenda o cenário", explicação das principais divulgações e personalização local. Fica para depois: spreads de crédito privado no Brasil no monitor (a curva de crédito da ANBIMA só tem histórico desde 11/2026; entra na etapa 09) e mudança de cenário a partir do arquivo de cenário mantido à mão (hoje só regras sobre os números).
 - [ ] **03. Renda fixa e curvas de juros.** Preserva toda a base de DI futuro. Vértices constantes, NS/NSS, forwards, movimentos da curva, PCA, Selic implícita por reunião do Copom, curva real e inflação implícita, calculadoras (carry, roll-down, duration, DV01, choques).
 - [ ] **04. Política monetária brasileira.** Monitor do Focus, monitor do Copom (calendário, ciclos, comparação de textos), regra de Taylor didática, simulador de transmissão.
 - [ ] **05. Fiscal brasileiro.** DBGG, DLSP, DPF, primário e nominal, gestão da dívida, leilões, expectativas fiscais, simulador de sustentabilidade da dívida.

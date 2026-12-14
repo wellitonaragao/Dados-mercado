@@ -27,6 +27,13 @@ function abrir(arquivo) {
       const d = dom.window.document, r = {pagina: path.basename(arquivo), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
+      if (r.pagina === "index.html") {  // visão geral do mercado (etapa 02)
+        r.vg = {linhas: d.querySelectorAll("table.vg-tab tbody tr").length, mapa: d.querySelectorAll(".vg-mapa-l:not(.cab)").length,
+          mudou: d.querySelectorAll(".vg-mudou").length, curvas: d.querySelectorAll(".vg-curva svg").length, entenda: d.querySelectorAll(".vg-ent").length};
+        const bi = d.querySelector(".vg-info"); if (bi) { bi.click(); r.vg.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; d.getElementById("painel-ed").close(); }
+        const cb = d.querySelector(".vg-pers-in input[data-id]"), salvar = [...d.querySelectorAll(".vg-pers-in button")].find((x) => x.textContent === "Salvar");
+        if (cb && salvar) { cb.checked = !cb.checked; salvar.click(); try { r.vg.pref = JSON.parse(dom.window.localStorage.getItem("visao_geral") || "{}"); } catch (e) { r.vg.pref = null; } }
+      }
       d.getElementById("btn-glossario").click(); r.glossario = d.querySelectorAll("#ed-corpo .gl-lista dt").length;
       const lb = d.querySelector(".link-botao");
       if (lb && r.pagina === "dados.html") { lb.click(); setTimeout(() => { r.explorador = !!d.querySelector(".expl-area svg"); ok(r); }, 500); }
@@ -50,6 +57,16 @@ if (process.argv[2] === "--pagina") {
     if (!r.secoes) problemas.push("nenhuma seção desenhada");
     if (!r.glossario) problemas.push("glossário vazio");
     if (COM_FICHA.has(p) && (!r.entenda || !r.ficha)) problemas.push("sem botão Entenda ou ficha não abriu");
+    if (p === "index.html") {
+      const v = r.vg || {};
+      if (!(v.linhas >= 15)) problemas.push(`monitor de mercado com ${v.linhas || 0} linhas`);
+      if (!(v.mapa >= 15)) problemas.push("mapa de calor vazio");
+      if (v.mudou !== 6) problemas.push(`"O que mudou?" com ${v.mudou || 0} de 6 blocos`);
+      if (!(v.curvas >= 3)) problemas.push("curvas não desenhadas");
+      if (!v.entenda) problemas.push("Entenda o cenário vazio");
+      if (!v.ficha) problemas.push("ficha do monitor não abriu");
+      if (!v.pref || !Array.isArray(v.pref.ocultos) || !v.pref.ocultos.length) problemas.push("personalização não foi salva");
+    }
     if (p === "dados.html" && !r.explorador) problemas.push("explorador não desenhou o gráfico");
     console.log(`${problemas.length ? "FALHOU" : "ok"}  ${p}: ${r.secoes} seções, ${r.entenda} botões Entenda${problemas.length ? " | " + problemas.join(" | ") : ""}`);
     if (problemas.length) falhou = true;
