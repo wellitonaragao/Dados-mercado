@@ -2,6 +2,21 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, etapa 05: política fiscal e dívida pública
+
+- Nova aba "Fiscal – dívida, leilões e expectativas" na página Fiscal (`fiscal.html#divida`), com 11 blocos e "Entenda" em cada um.
+- Três medidas da dívida lado a lado (DBGG e DLSP do BCB, DPF do Tesouro), com o quadro do que cada uma inclui.
+- Gestão da dívida a partir do anexo do Relatório Mensal da Dívida: custo médio do estoque e das emissões contra a Selic, custo por título, prazo médio, parcela que vence em 12 meses, composição por indexador, detentores (inclusive não-residentes), cronograma de vencimentos, emissões e resgates, taxa de rolagem em 12 meses, reserva de liquidez e fatores de variação do estoque.
+- Monitor de leilões: ofertado contra aceito, colocação, taxa média e de corte, diferença em bps para a taxa indicativa do secundário no mesmo dia (menos LFT) e resumo mensal por grupo de título.
+- Expectativas fiscais em uma tabela que diz a abrangência de cada linha: Focus, Prisma Fiscal, IFI, FMI e a meta do governo, mais o gráfico das revisões do Prisma e da IFI.
+- Gastos tributários (renúncias) do Demonstrativo da Receita Federal.
+- Simulador da dívida bruta refeito no lugar do antigo: conta nominal com juros, inflação, crescimento, primário por ano e ajuste estoque-fluxo, choque de juros sobre a parcela flutuante, cenários otimista, base, adverso e personalizado, horizonte de 5 a 30 anos, tabela de sensibilidade e decomposição ano a ano. A página não marca nenhum nível de dívida como limite.
+- "Entenda as estatísticas fiscais" com 10 temas e um exemplo numérico em cada, mais o catálogo das fontes fiscais (integradas e avaliadas, com o motivo das que ficaram de fora).
+- Novo coletor `scripts/fiscal_divida.py`, chamado pela coleta diária: anexo do RMD, emissões e resgates e fatores de variação do Tesouro Transparente, projeções da IFI, Prisma Fiscal e gastos tributários. Sete arquivos novos em `dados/fiscal/`, registrados no catálogo de séries.
+- Novos arquivos: `scripts/politica_fiscal.py`, `config/politica_fiscal.json`, `testes/test_fiscal_divida.py` (18 testes). Cinco fichas novas no catálogo e dez termos no glossário. A aba e o simulador entram no teste de fumaça.
+- O Prisma Fiscal passa a datar cada envio pelo nome da aba: a planilha oficial repete o mês anterior na célula "Mês de envio" de três abas (Ago2024, Out2024 e Nov2024).
+- Nenhum dado histórico foi apagado. A tabela de leilões e o fiscal que já existiam continuam iguais.
+
 ## 14/12/2026, etapa 04: política monetária brasileira
 
 - Nova aba "Política monetária – Copom, Focus e transmissão" na página Brasil (`brasil.html#monetaria`), com 20 blocos e "Entenda" em cada um.
