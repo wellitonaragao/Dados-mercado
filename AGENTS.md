@@ -1,0 +1,80 @@
+# Instruções permanentes para agentes de programação
+
+Vale para qualquer agente (Claude Code, Codex, Copilot etc.) que trabalhe neste repositório. `CLAUDE.md` aponta para cá.
+
+## O que é o projeto
+
+**Dados de Mercado**: plataforma estática (GitHub Pages) de inteligência macroeconômica, mercados, renda fixa e educação financeira, feita só com dados públicos e ferramentas gratuitas. Quatro pilares, que toda mudança deve respeitar:
+
+1. **Dados confiáveis**: fonte, unidade, frequência, data-base e última atualização de cada série.
+2. **Inteligência analítica**: indicadores e modelos transparentes e reproduzíveis.
+3. **Educação econômica**: toda análise relevante explica o que é, o que mede, como é calculada, por que importa, como interpretar, com o que se relaciona e quais são suas limitações.
+4. **Aplicação prática em investimentos**: sem apresentar resultado estatístico como recomendação.
+
+## Antes de qualquer etapa
+
+1. Ler, nesta ordem: `AGENTS.md`, `documentacao/ARQUITETURA.md`, `METODOLOGIA.md`, `documentacao/FONTES.md`, `documentacao/ROADMAP.md`, `documentacao/CHANGELOG.md`, `README.md` e `.ux-profile.md` (para qualquer mudança visual).
+2. Identificar o estágio atual (ROADMAP) e o que já existe. Não reconstruir o que existe.
+3. Implementar só o escopo da etapa pedida.
+4. Rodar os testes (`python -m pytest testes`) e gerar o site (`python scripts/gerar_painel.py`) antes de abrir o PR.
+5. Atualizar a documentação afetada e acrescentar uma entrada no `documentacao/CHANGELOG.md`.
+6. Ao concluir, informar: alterações, arquivos criados e modificados, fontes verificadas, testes executados, limitações e pendências.
+
+## Regras que não mudam
+
+- **Dados**: não inventar dados, endpoints ou séries. Não usar dados fictícios em produção. Exemplos hipotéticos só em simuladores e sempre rotulados como hipotéticos.
+- **Ausências**: nunca preencher dado ausente com zero, valor anterior ou estimativa sem marcar. Um ponto ausente fica ausente.
+- **Histórico**: preservar todos os arquivos de `dados/` e `data/`. Coletores só acrescentam ou corrigem com registro. Séries sujeitas a revisão guardam a versão (coluna ou arquivo de vintages).
+- **Fontes**: priorizar fontes oficiais, gratuitas e automatizáveis. Conferir os termos de uso antes de publicar. Fonte não oficial (ex.: Yahoo) fica marcada como tal.
+- **Realizado × expectativa × estimativa × cenário**: sempre identificados separadamente na página.
+- **Causalidade**: não afirmar causa sem evidência. Usar "pode", "historicamente", "costuma" com o contexto.
+- **Custos**: nenhuma dependência paga, API paga ou serviço com chave sem autorização explícita do dono do repositório.
+- **Segredos**: nunca gravar chave, token ou dado privado no repositório (ele é público) nem no HTML.
+- **Dados institucionais**: nada de carteiras, passivos, participantes ou documentos internos de qualquer entidade. Só dados públicos e exemplos hipotéticos.
+- **Visual**: modo claro e escuro sempre; acessibilidade WCAG 2.1 AA; cor nunca é a única forma de transmitir informação; alta de juros ou inflação não é "verde" por padrão.
+- **Coleta automática**: não quebrar `.github/workflows/coleta-diaria.yml`, `coleta-exterior.yml` e `pagina.yml`. Depois de mexer em `scripts/`, rodar `gerar_painel.py` localmente e conferir que todas as páginas saem.
+- **Destrutivo**: nada de apagar dados, reescrever histórico do git ou reestruturar tudo de uma vez sem aprovação.
+
+## Padrão educacional (vale para todo módulo)
+
+Filosofia: **nenhum dado relevante sem contexto, nenhuma análise sem explicação, nenhum modelo sem metodologia.**
+
+Cada indicador, gráfico, tabela ou modelo relevante tem uma ficha no catálogo central (`config/catalogo/`) que responde, de forma específica ao indicador (nada genérico):
+
+1. O que é. 2. O que mede. 3. Quem divulga. 4. Como é calculado. 5. Frequência. 6. Por que importa. 7. Por que economistas e gestores acompanham. 8. Como interpretar uma alta. 9. Como interpretar uma queda. 10. Comportamento histórico. 11. O que pode influenciá-lo. 12. Com o que analisar junto. 13. Impactos potenciais na economia. 14. Impactos potenciais nos mercados. 15. Aplicações em investimentos. 16. Limitações. 17. Erros comuns de interpretação. 18. Onde aprofundar (referências reais e verificáveis).
+
+Três níveis de profundidade, escolhidos pelo usuário e salvos no navegador: **Essencial** (linguagem acessível, analogias, por que importa), **Analista** (interpretação, relações, transmissão, contexto histórico, aplicações) e **Avançado** (fórmulas, hipóteses, convenções, modelos, referências acadêmicas, limitações estatísticas).
+
+O conteúdo aparece na própria página (ícone de informação, botão "Entenda este indicador", painel lateral, glossário contextual), não só na Academia. Não inventar referências, fórmulas, episódios ou conceitos; texto original, sem copiar material protegido. Cenários hipotéticos sempre rotulados.
+
+## Critérios obrigatórios de aceitação
+
+Nenhum módulo analítico é dado como concluído enquanto qualquer item abaixo estiver pendente:
+
+- [ ] Dados validados (fonte conferida, datas, unidades, ausências tratadas sem preenchimento silencioso).
+- [ ] Metodologia documentada (`METODOLOGIA.md` ou `documentacao/`).
+- [ ] Explicações educacionais disponíveis na interface, nos três níveis.
+- [ ] Relações econômicas contextualizadas, sem causalidade afirmada sem evidência.
+- [ ] Limitações explícitas.
+- [ ] Exemplos numéricos conferidos (teste automatizado quando houver cálculo).
+- [ ] Integração com o glossário e com a Academia funcionando (links de ida e volta).
+- [ ] Componentes visuais testados em 375 px e 1280 px, modo claro e escuro.
+
+O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `testes/test_catalogo.py` confere que as fichas do catálogo têm os campos obrigatórios.
+
+## Onde fica cada coisa
+
+| Caminho | Papel |
+|---|---|
+| `scripts/` | coletores (`rotina.py`, `macro.py`, `anbima.py`, `b3_*.py`...), montadores de página (`*_painel.py`) e o gerador (`gerar_painel.py`) |
+| `scripts/painel_modelo.html` | modelo único de todas as páginas (CSS + JS com D3) |
+| `dados/`, `data/` | base histórica em CSV, gravada pelo GitHub Actions |
+| `config/` | parâmetros editáveis à mão (metas, cenário, referências) |
+| `config/catalogo/` | catálogo central de indicadores e conteúdo educacional (a partir da etapa 01) |
+| `documentacao/` | arquitetura, fontes, roadmap, diagnóstico e changelog |
+| `docs/` | saída gerada do site (não versionada; está no `.gitignore`) |
+| `testes/` | testes automatizados (pytest) |
+
+## Fluxo de entrega
+
+Branch por etapa (`etapa-NN-nome`), PR com o modelo Antes/Depois, merge na `main` só com testes passando e o site gerado sem erro. O `pagina.yml` republica o site sozinho quando `scripts/` muda na `main`.
