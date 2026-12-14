@@ -110,13 +110,41 @@ def _sidra(caminho: str) -> pd.DataFrame:
     return ler_sidra(_get(f"{SIDRA}/{caminho}").json())
 
 
-def _gravar(nome: str, df: pd.DataFrame, chaves: list[str]) -> None:
-    """Grava trocando as linhas com as mesmas chaves; linhas antigas que a fonte não mandou de novo ficam."""
+def revisoes(nome: str, antigo: pd.DataFrame, novo: pd.DataFrame, chaves: list[str], hoje: str) -> pd.DataFrame:
+    """Linhas já gravadas cujo valor a fonte mudou: uma linha por chave e coluna, com o valor antigo e o novo."""
+    if antigo.empty or novo.empty:
+        return pd.DataFrame()
+    cols = [c for c in novo.columns if c not in chaves and c in antigo.columns]
+    a = antigo.astype({c: str for c in chaves}).set_index(chaves)
+    n = novo.astype({c: str for c in chaves}).set_index(chaves)
+    comuns = a.index.intersection(n.index)
+    linhas = []
+    for c in cols:
+        va = pd.to_numeric(a.loc[comuns, c], errors="coerce")
+        vn = pd.to_numeric(n.loc[comuns, c], errors="coerce")
+        dif = (va - vn).abs() > 1e-9
+        for k in comuns[dif.values]:
+            k = k if isinstance(k, tuple) else (k,)
+            linhas.append({"data_coleta": hoje, "arquivo": nome, "chave": "|".join(k), "coluna": c,
+                           "valor_anterior": va.loc[k if len(k) > 1 else k[0]], "valor_novo": vn.loc[k if len(k) > 1 else k[0]]})
+    return pd.DataFrame(linhas)
+
+
+def _gravar(nome: str, df: pd.DataFrame, chaves: list[str], registrar: bool = True) -> None:
+    """Grava trocando as linhas com as mesmas chaves; linhas antigas que a fonte não mandou de novo ficam.
+
+    Quando a fonte revisa um valor já gravado, o valor anterior vai para dados/economia/revisoes.csv antes de ser trocado,
+    para que as versões antigas não se percam (PIB, PNAD e séries dessazonalizadas são revisados com frequência)."""
     caminho = PASTA / nome
     PASTA.mkdir(parents=True, exist_ok=True)
     df = df.dropna(subset=[c for c in df.columns if c in ("valor",)])
     if caminho.exists():
         antigo = pd.read_csv(caminho, dtype=str)
+        rev = revisoes(nome, antigo, df, chaves, hoje_brasilia().isoformat()) if registrar else pd.DataFrame()
+        if not rev.empty:
+            arq_rev = PASTA / "revisoes.csv"
+            rev.to_csv(arq_rev, mode="a", header=not arq_rev.exists(), index=False)
+            print(f"  {nome}: {len(rev)} valores revisados pela fonte (ver dados/economia/revisoes.csv)")
         novas = set(map(tuple, df[chaves].astype(str).values))
         antigo = antigo[[tuple(x) not in novas for x in antigo[chaves].values]]
         df = pd.concat([antigo, df.astype({c: str for c in chaves})], ignore_index=True)
@@ -196,7 +224,7 @@ def energia() -> None:
         raise RuntimeError("ONS sem resposta")
     out = pd.concat(partes)
     out["carga_mwmed"] = out.carga_mwmed.round(1)
-    _gravar("energia_carga.csv", out, ["data"])
+    _gravar("energia_carga.csv", out, ["data"], registrar=False)  # o mês corrente cresce dia a dia; não é revisão
     print(f"  Carga de energia (ONS): {len(out)} meses atualizados")
 
 
@@ -237,7 +265,8 @@ def sgs_extra() -> None:
                     dados += _get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
                                   f"&dataInicial=01/01/{ini}&dataFinal={fim:%d/%m/%Y}", tentativas=3, json_ok=True).json()
                 except RuntimeError as e:  # janela antes do início da série responde erro; segue para a próxima
-                    print(f"  SGS {cod} {ini}-{fim.year}: {e}")
+                    if "HTTP 404" not in str(e):
+                        print(f"  SGS {cod} {ini}-{fim.year}: {e}")
         except Exception as e:  # noqa: BLE001
             print(f"  aviso: SGS {cod}: {e}")
             continue

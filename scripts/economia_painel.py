@@ -83,7 +83,8 @@ def anualizada(s: pd.Series, n: int = 3) -> pd.Series:
 
 def dessazonalizar(s: pd.Series, anos: int = 8) -> pd.Series:
     """Ajuste sazonal aditivo simples, só com passado: para cada mês t, o fator do mês do calendário é a média da série
-    naquele mês nos `anos` anos anteriores a t menos a média de todos os meses da mesma janela. Sem dado suficiente
+    naquele mês nos `anos` anos anteriores a t menos a média das doze médias mensais da mesma janela (assim um ano
+    incompleto na janela não distorce o nível). Sem dado suficiente
     (menos de 5 anos antes de t), o mês fica sem valor. Não é o X-13 do IBGE; serve para ler a inflação recente
     sem a sazonalidade e sem usar informação do futuro."""
     s = s.dropna()
@@ -93,7 +94,10 @@ def dessazonalizar(s: pd.Series, anos: int = 8) -> pd.Series:
         mesmo = jan[jan.index.month == t.month]
         if len(mesmo) < 5:
             continue
-        out[t] = s[t] - (mesmo.mean() - jan.mean())
+        medias = jan.groupby(jan.index.month).mean()
+        if len(medias) < 12:
+            continue
+        out[t] = s[t] - (mesmo.mean() - medias.mean())
     return pd.Series(out, dtype=float)
 
 
@@ -231,7 +235,7 @@ MODELOS_PIB = {"ar1": "AR(1) do próprio PIB", "ponte_ibc": "Ponte com o IBC-Br"
 def nowcast_pib(y: pd.Series, qq: pd.DataFrame, um: pd.DataFrame, alvo: pd.Timestamp, minimo: int = 16) -> dict:
     """Previsões da variação do PIB (t/t−1, com ajuste) no trimestre `alvo`, estimadas com trimestres anteriores."""
     out = {}
-    hist = y[y.index < alvo].dropna()
+    hist = y[y.index < alvo].dropna().rename("_y")  # nome próprio, para não colidir com as colunas dos indicadores
     # AR(1)
     ar = pd.concat([hist, hist.shift(1)], axis=1).dropna()
     if len(ar) >= minimo and len(hist):
