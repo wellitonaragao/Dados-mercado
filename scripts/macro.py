@@ -144,6 +144,24 @@ FRED = {
     "A006RY2Q224SBEA": "PIB EUA – contribuição do investimento privado (p.p.)",
     "A822RY2Q224SBEA": "PIB EUA – contribuição do governo (p.p.)",
     "A019RY2Q224SBEA": "PIB EUA – contribuição das exportações líquidas (p.p.)",
+    # etapa 07 (Global Macro): EUA detalhado
+    "DFII5": "Treasury 5 anos real – TIPS (% a.a.)",
+    "DFII30": "Treasury 30 anos real – TIPS (% a.a.)",
+    "T5YIE": "Inflação implícita EUA 5 anos (%)",
+    "JTSJOL": "Vagas abertas EUA – JOLTS (mil)",
+    "JTSQUR": "Taxa de pedidos de demissão EUA – JOLTS (%)",
+    "JTSHIL": "Contratações EUA – JOLTS (mil)",
+    "UNEMPLOY": "Desempregados EUA (mil)",
+    "CES0500000003": "Salário médio por hora EUA, setor privado (US$)",
+    "PCEC96": "Consumo real das famílias EUA (US$ bilhões de 2017, anualizado)",
+    "INDPRO": "Produção industrial EUA (índice 2017 = 100)",
+    "TCU": "Utilização da capacidade instalada EUA (%)",
+    "BUSLOANS": "Crédito comercial e industrial dos bancos EUA (US$ bilhões)",
+    "TOTALSL": "Crédito ao consumidor EUA (US$ milhões)",
+    "GDP": "PIB nominal EUA (US$ bilhões, anualizado)",
+    "FDHBFIN": "Dívida federal EUA nas mãos de estrangeiros (US$ bilhões)",
+    "GFDEBTN": "Dívida pública federal EUA (US$ milhões)",
+    "WTREGEN": "Conta do Tesouro no Fed – TGA (US$ milhões, quarta-feira)",
 }
 
 
@@ -478,6 +496,12 @@ def _economia_real() -> None:
         raise RuntimeError("uma ou mais fontes da economia real falharam (ver acima)")
 
 
+def _global_macro() -> None:
+    import global_macro
+    if global_macro.atualizar():
+        raise RuntimeError("uma ou mais fontes do Global Macro falharam (ver acima)")
+
+
 def _b3_participacao() -> None:
     import b3_participacao
     if b3_participacao.atualizar():
@@ -550,6 +574,7 @@ def atualizar(historico: bool = False) -> int:
         ("Fiscal", _fiscal),
         ("Política fiscal: dívida, emissões, IFI, Prisma e gastos tributários", _fiscal_divida),
         ("Economia real: inflação por grupo, PIB, PNAD, energia, comércio exterior e nowcasts", _economia_real),
+        ("Global Macro: Tesouro americano, TIC, OCDE, BIS, FMI e Banco Mundial", _global_macro),
         ("Fluxo por investidor (B3)", _b3_participacao),
         ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),
         ("Política (Câmara e Senado)", _politica),
