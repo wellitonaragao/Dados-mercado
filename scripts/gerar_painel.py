@@ -287,6 +287,19 @@ def calendario_seguro() -> dict:
         return {}
 
 
+def renda_fixa_segura() -> dict:
+    """Curva e ferramentas de renda fixa da página Juros (scripts/renda_fixa.py); se falhar, a página segue sem a aba."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import renda_fixa
+        return renda_fixa.montar()
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"curva e ferramentas de renda fixa: {e}")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -420,7 +433,7 @@ def main(n: int) -> None:
                   "visao": visao_segura(macro, cal, ag),
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
-        "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi()},  # juros e títulos
+        "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi(), "rf": renda_fixa_segura()},  # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp), "prob_hist": prob_hist(), "retorno_esperado": retorno_seguro()},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},

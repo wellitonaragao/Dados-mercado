@@ -9,12 +9,12 @@ const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|N
 const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html"]);
 const pasta = process.argv[2] || "../../docs";
 
-function abrir(arquivo) {
+function abrir(arquivo, hash) {
   return new Promise((ok) => {
     let html = fs.readFileSync(arquivo, "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
     const erros = [], vc = new VirtualConsole();
     vc.on("jsdomError", (e) => { const t = String((e && e.message) || e); if (!IGNORAR.test(t)) erros.push(t.slice(0, 300)); });
-    const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/" + path.basename(arquivo), virtualConsole: vc,
+    const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/" + path.basename(arquivo) + (hash ? "#" + hash : ""), virtualConsole: vc,
       beforeParse(w) {
         w.matchMedia = () => ({matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}});
         w.ResizeObserver = class { observe() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} };
@@ -24,7 +24,7 @@ function abrir(arquivo) {
         w.fetch = async () => ({ok: true, json: async () => [], text: async () => "data,valor\n2026-01-02,1.5\n2026-01-05,\n2026-01-06,1.7\n"});
       }});
     setTimeout(() => {
-      const d = dom.window.document, r = {pagina: path.basename(arquivo), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
+      const d = dom.window.document, r = {pagina: path.basename(arquivo) + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
       if (r.pagina === "index.html") {  // visão geral do mercado (etapa 02)
@@ -33,6 +33,19 @@ function abrir(arquivo) {
         const bi = d.querySelector(".vg-info"); if (bi) { bi.click(); r.vg.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; d.getElementById("painel-ed").close(); }
         const cb = d.querySelector(".vg-pers-in input[data-id]"), salvar = [...d.querySelectorAll(".vg-pers-in button")].find((x) => x.textContent === "Salvar");
         if (cb && salvar) { cb.checked = !cb.checked; salvar.click(); try { r.vg.pref = JSON.parse(dom.window.localStorage.getItem("visao_geral") || "{}"); } catch (e) { r.vg.pref = null; } }
+      }
+      if (hash === "curva") {  // curva e ferramentas de renda fixa (etapa 03)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        r.rf = {curva: tem("Curva prefixada (DI1)"), selic: tem("Selic implícita na curva"), real: tem("Curva real (NTN-B)"), implicita: tem("Inflação implícita"),
+          calc: tem("Calculadora de títulos"), carry: tem("Carry e roll-down"), choques: tem("Choques na curva"), comparacao: tem("Prefixado, pós-fixado"),
+          entenda: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+        const taxa = d.getElementById("rf-taxa");
+        if (taxa) { const sec = taxa.closest("section"), t0 = [...sec.querySelectorAll(".leitura")].map((x) => x.textContent).join("|");
+          taxa.value = "20"; taxa.dispatchEvent(new dom.window.Event("input")); r.rf.calcMudou = [...sec.querySelectorAll(".leitura")].map((x) => x.textContent).join("|") !== t0; }
+        const pr = d.getElementById("rf-premio");
+        if (pr) { const tb = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"), t0 = tb && tb.textContent; pr.value = "30"; pr.dispatchEvent(new dom.window.Event("input"));
+          const tb2 = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"); r.rf.premioMudou = !!tb2 && tb2.textContent !== t0; }
       }
       d.getElementById("btn-glossario").click(); r.glossario = d.querySelectorAll("#ed-corpo .gl-lista dt").length;
       const lb = d.querySelector(".link-botao");
@@ -45,13 +58,15 @@ function abrir(arquivo) {
 // Cada página roda num processo próprio, porque o jsdom não para as animações de uma página fechada.
 const {execFileSync} = require("child_process");
 if (process.argv[2] === "--pagina") {
-  abrir(process.argv[3]).then((r) => { process.stdout.write(JSON.stringify(r)); process.exit(0); });
+  abrir(process.argv[3], process.argv[4]).then((r) => { process.stdout.write(JSON.stringify(r)); process.exit(0); });
 } else {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
+  if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
-    try { r = JSON.parse(execFileSync(process.execPath, [__filename, "--pagina", path.join(pasta, p)], {encoding: "utf8", maxBuffer: 1 << 24, timeout: 120000})); }
+    const [arq, hash] = p.split("#");
+    try { r = JSON.parse(execFileSync(process.execPath, [__filename, "--pagina", path.join(pasta, arq), ...(hash ? [hash] : [])], {encoding: "utf8", maxBuffer: 1 << 24, timeout: 120000})); }
     catch (e) { r = {pagina: p, secoes: 0, entenda: 0, glossario: 0, erros: ["a página não terminou de abrir: " + String(e.message).slice(0, 200)]}; }
     const problemas = [...r.erros];
     if (!r.secoes) problemas.push("nenhuma seção desenhada");
@@ -66,6 +81,14 @@ if (process.argv[2] === "--pagina") {
       if (!v.entenda) problemas.push("Entenda o cenário vazio");
       if (!v.ficha) problemas.push("ficha do monitor não abriu");
       if (!v.pref || !Array.isArray(v.pref.ocultos) || !v.pref.ocultos.length) problemas.push("personalização não foi salva");
+    }
+    if (p === "juros.html#curva") {
+      const v = r.rf || {};
+      ["curva", "selic", "real", "implicita", "calc", "carry", "choques", "comparacao"].forEach((k) => { if (!v[k]) problemas.push(`renda fixa: seção ${k} ausente`); });
+      if (!(v.entenda >= 15)) problemas.push(`renda fixa: ${v.entenda || 0} explicações`);
+      if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
+      if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
+      if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
     }
     if (p === "dados.html" && !r.explorador) problemas.push("explorador não desenhou o gráfico");
     console.log(`${problemas.length ? "FALHOU" : "ok"}  ${p}: ${r.secoes} seções, ${r.entenda} botões Entenda${problemas.length ? " | " + problemas.join(" | ") : ""}`);

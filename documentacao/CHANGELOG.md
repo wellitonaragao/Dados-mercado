@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, etapa 03: renda fixa e curvas de juros
+
+- Nova aba "Curva e ferramentas de renda fixa" na página Juros (`juros.html#curva`), com 19 blocos e "Entenda" em cada um.
+- Curva prefixada (DI1): taxa de ajuste oficial da B3 e último negócio separados, curvas Nelson-Siegel e Svensson ajustadas a cada dia, vértices constantes (3 meses a 10 anos) por interpolação flat-forward, taxas a termo, fatores de desconto, PU, DV01, contratos em aberto, volume (do último resumo diário disponível, com a data) e aviso de baixa liquidez.
+- Movimentos da curva por janela em bps, com classificação (bull/bear steepening e flattening, paralelo), inclinações, borboleta, percentil e z-score em 10 anos, volatilidade por vértice e componentes principais (nível, inclinação, curvatura).
+- Selic implícita por reunião do Copom, com o calendário oficial de 2027 (`config/copom_calendario.json`), dias úteis, diferença CDI–Selic e um controle de prêmio que a pessoa ajusta. Comparação com o Focus por reunião e no fim de cada ano, e revisões semanais. A página diz que não é previsão nem probabilidade.
+- Curva real a partir das NTN-B (ajuste de Svensson pelos preços), vértices reais, taxas a termo reais, valor relativo por título, inflação implícita contra o Focus no mesmo prazo, conferência com a ETTJ da ANBIMA e juro real de 10 anos no Brasil e nos EUA.
+- Ferramentas: calculadora de LTN, NTN-F e NTN-B (preço, duration, convexidade, DV01, gráfico preço contra taxa com animação), carry e roll-down, choques paralelos, de inclinação e de borboleta (exato contra duration) e comparação prefixado, pós e IPCA+ com os pontos de equilíbrio.
+- "Entenda a renda fixa": 10 temas com exemplo numérico (`config/renda_fixa.json`). Cinco fichas novas no catálogo (estrutura a termo, movimentos da curva, Selic implícita, duration e convexidade, carry e roll-down) e quatro fichas antigas ligadas à aba nova.
+- Novos arquivos: `scripts/renda_fixa.py`, `config/renda_fixa.json`, `config/copom_calendario.json`, `testes/test_renda_fixa.py` (29 testes independentes dos cálculos). A aba entra no teste de fumaça, que confere se a calculadora e o prêmio da Selic reagem.
+- A base histórica de DI futuro e de NTN-B não foi alterada. A aba só lê os arquivos já coletados; nenhum coletor ou horário de coleta mudou.
+
 ## 14/12/2026, etapa 02: visão geral do mercado (página inicial)
 
 - Novo bloco na página inicial, logo depois de "O mundo agora": monitor de mercado com 30 indicadores em quatro grupos (juros no Brasil, mercados e commodities, juros e risco nos EUA, crédito e condições financeiras). Cada linha traz último valor, data, variação no dia, semana, mês e ano (só as que a frequência da série permite), percentil em 10 anos e gráfico de 12 meses, com botão para a ficha do indicador.
