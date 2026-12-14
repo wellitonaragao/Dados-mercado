@@ -47,6 +47,19 @@ function abrir(arquivo, hash) {
         if (pr) { const tb = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"), t0 = tb && tb.textContent; pr.value = "30"; pr.dispatchEvent(new dom.window.Event("input"));
           const tb2 = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"); r.rf.premioMudou = !!tb2 && tb2.textContent !== t0; }
       }
+      if (hash === "monetaria") {  // política monetária (etapa 04)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        r.pm = {painel: tem("Política monetária hoje"), expect: tem("Monitor de expectativas"), desanc: tem("Desancoragem"), copom: tem("Calendário e histórico de decisões do Copom"),
+          ciclos: tem("Ciclos de alta e de corte"), tom: tem("Tom da comunicação"), com: tem("Comunicados do Copom"), reacao: tem("Reação do mercado"), taylor: tem("Regra de Taylor interativa"),
+          transm: tem("Mecanismos de transmissão"), estudo: tem("Ciclos passados"), entenda: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length,
+          diff: d.querySelectorAll(".pm-diff p").length};
+        const nt = d.getElementById("pm-neutro");
+        if (nt) { const sec = nt.closest("section"), t0 = [...sec.querySelectorAll(".leitura")].map((x) => x.textContent).join("|");
+          nt.value = "8"; nt.dispatchEvent(new dom.window.Event("input")); r.pm.taylorMudou = [...sec.querySelectorAll(".leitura")].map((x) => x.textContent).join("|") !== t0; }
+        const no = d.querySelectorAll(".pm-no")[2];
+        if (no) { const i0 = d.querySelector(".pm-diag-info").textContent; no.dispatchEvent(new dom.window.MouseEvent("click", {bubbles: true})); r.pm.diagMudou = d.querySelector(".pm-diag-info").textContent !== i0; }
+      }
       d.getElementById("btn-glossario").click(); r.glossario = d.querySelectorAll("#ed-corpo .gl-lista dt").length;
       const lb = d.querySelector(".link-botao");
       if (lb && r.pagina === "dados.html") { lb.click(); setTimeout(() => { r.explorador = !!d.querySelector(".expl-area svg"); ok(r); }, 500); }
@@ -62,6 +75,7 @@ if (process.argv[2] === "--pagina") {
 } else {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
+  if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -89,6 +103,15 @@ if (process.argv[2] === "--pagina") {
       if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
+    }
+    if (p === "brasil.html#monetaria") {
+      const v = r.pm || {};
+      ["painel", "expect", "desanc", "copom", "ciclos", "tom", "com", "reacao", "taylor", "transm", "estudo"].forEach((k) => { if (!v[k]) problemas.push(`política monetária: seção ${k} ausente`); });
+      if (!(v.entenda >= 18)) problemas.push(`política monetária: ${v.entenda || 0} explicações`);
+      if (!(v.graficos >= 10)) problemas.push(`política monetária: ${v.graficos || 0} gráficos`);
+      if (!(v.diff >= 3)) problemas.push("política monetária: comparação de comunicados vazia");
+      if (!v.taylorMudou) problemas.push("política monetária: regra de Taylor não reagiu ao juro neutro");
+      if (!v.diagMudou) problemas.push("política monetária: diagrama não reagiu ao clique");
     }
     if (p === "dados.html" && !r.explorador) problemas.push("explorador não desenhou o gráfico");
     console.log(`${problemas.length ? "FALHOU" : "ok"}  ${p}: ${r.secoes} seções, ${r.entenda} botões Entenda${problemas.length ? " | " + problemas.join(" | ") : ""}`);

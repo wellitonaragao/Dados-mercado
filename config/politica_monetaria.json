@@ -1,0 +1,306 @@
+{
+ "_sobre": "Parâmetros, regras e textos do módulo de política monetária (etapa 04, página Brasil, aba Política monetária). Mudar uma regra ou um texto não exige mexer em código. As metas de inflação de cada ano vêm da tabela META_INFLACAO de scripts/macro_painel.py (fonte única para todo o site).",
+ "regras": {
+  "revisoes_semanas": [
+   1,
+   4,
+   13
+  ],
+  "desancoragem_pp": 0.5,
+  "reacao_vertices_du": [
+   252,
+   504,
+   1260
+  ],
+  "anos_estudo_ciclos": 24,
+  "anos_focus": 4
+ },
+ "tom": {
+  "_sobre": "Contagem transparente de palavras. Pontuação = (termos de aperto − termos de afrouxamento) ÷ total de termos encontrados, de −1 a +1. É uma medida grosseira: palavras mudam de sentido com o contexto, e a página mostra os termos achados em cada documento para que a contagem possa ser conferida.",
+  "aperto": [
+   "elevação",
+   "elevar",
+   "elevou",
+   "ajuste adicional",
+   "vigilante",
+   "vigilância",
+   "não hesitará",
+   "desancoragem",
+   "desancoradas",
+   "pressões inflacionárias",
+   "riscos de alta",
+   "assimetria altista",
+   "restritiva",
+   "contracionista",
+   "prolongado",
+   "cautela",
+   "firmeza",
+   "aumento da taxa"
+  ],
+  "afrouxamento": [
+   "redução",
+   "reduzir",
+   "reduziu",
+   "flexibilização",
+   "corte",
+   "cortes",
+   "arrefecimento",
+   "desinflação",
+   "riscos de baixa",
+   "ancoradas",
+   "convergência",
+   "moderação",
+   "afrouxamento",
+   "queda da taxa",
+   "espaço para"
+  ]
+ },
+ "transmissao": {
+  "_sobre": "Diagrama dos canais de transmissão. O sinal de cada ligação diz para onde o quadro de chegada tende a ir depois de uma alta da Selic, com tudo o mais constante (num corte, o contrário); na prática depende das condições listadas. Não há elasticidades inventadas: a parte quantitativa da página é só o comportamento observado em ciclos passados.",
+  "nos": [
+   {
+    "id": "selic",
+    "titulo": "Selic",
+    "x": 0,
+    "y": 1,
+    "serie": "selic"
+   },
+   {
+    "id": "juros",
+    "titulo": "Juros de mercado (curva de DI)",
+    "x": 1,
+    "y": 0,
+    "serie": "di1a"
+   },
+   {
+    "id": "expect",
+    "titulo": "Expectativas de inflação",
+    "x": 1,
+    "y": 1,
+    "serie": "focus12m"
+   },
+   {
+    "id": "cambio",
+    "titulo": "Câmbio",
+    "x": 1,
+    "y": 2,
+    "serie": "ptax"
+   },
+   {
+    "id": "credito",
+    "titulo": "Crédito (custo e volume)",
+    "x": 2,
+    "y": 0,
+    "serie": "taxa_credito"
+   },
+   {
+    "id": "ativos",
+    "titulo": "Preços de ativos e riqueza",
+    "x": 2,
+    "y": 1,
+    "serie": null
+   },
+   {
+    "id": "demanda",
+    "titulo": "Consumo e investimento (demanda)",
+    "x": 3,
+    "y": 1,
+    "serie": "ibc"
+   },
+   {
+    "id": "inflacao",
+    "titulo": "Inflação",
+    "x": 4,
+    "y": 1,
+    "serie": "ipca12m"
+   }
+  ],
+  "ligacoes": [
+   {
+    "de": "selic",
+    "para": "juros",
+    "sinal": "+",
+    "texto": "a curva de DI embute a trajetória esperada da Selic; uma alta, ou a expectativa dela, sobe os juros de mercado",
+    "condicao": "depende de quanto da alta já estava no preço"
+   },
+   {
+    "de": "selic",
+    "para": "expect",
+    "sinal": "−",
+    "texto": "um banco central firme tende a ancorar as expectativas",
+    "condicao": "depende da credibilidade e do cenário fiscal"
+   },
+   {
+    "de": "selic",
+    "para": "cambio",
+    "sinal": "−",
+    "texto": "juros mais altos atraem capital e tendem a valorizar o real (dólar mais barato)",
+    "condicao": "depende do diferencial de juros com o exterior e do risco-país"
+   },
+   {
+    "de": "juros",
+    "para": "credito",
+    "sinal": "−",
+    "texto": "crédito mais caro reduz concessões, com spreads que podem subir junto",
+    "condicao": "crédito direcionado (rural, imobiliário, BNDES) responde menos"
+   },
+   {
+    "de": "juros",
+    "para": "ativos",
+    "sinal": "−",
+    "texto": "juros mais altos descontam mais os fluxos futuros: bolsa e títulos longos tendem a cair",
+    "condicao": "depende de lucros e do prêmio de risco"
+   },
+   {
+    "de": "credito",
+    "para": "demanda",
+    "sinal": "−",
+    "texto": "menos crédito e mais poupança reduzem consumo e investimento",
+    "condicao": "efeito leva meses e depende do endividamento das famílias"
+   },
+   {
+    "de": "ativos",
+    "para": "demanda",
+    "sinal": "−",
+    "texto": "riqueza menor reduz o consumo",
+    "condicao": "canal mais fraco no Brasil, onde poucas famílias têm ações"
+   },
+   {
+    "de": "cambio",
+    "para": "inflacao",
+    "sinal": "−",
+    "texto": "real mais forte barateia importados e commodities em reais",
+    "condicao": "repasse cambial muda com o ciclo e com a ociosidade"
+   },
+   {
+    "de": "expect",
+    "para": "inflacao",
+    "sinal": "−",
+    "texto": "expectativas mais baixas moderam reajustes de preços e salários",
+    "condicao": "relevante em preços indexados e contratos"
+   },
+   {
+    "de": "demanda",
+    "para": "inflacao",
+    "sinal": "−",
+    "texto": "demanda mais fraca abre ociosidade (hiato negativo) e desacelera os preços",
+    "condicao": "é o canal mais lento; o Copom fala em horizonte relevante de um ano e meio"
+   }
+  ]
+ },
+ "impactos": {
+  "_sobre": "Relações típicas, não regras. Cada linha diz em que condições a relação costuma valer.",
+  "linhas": [
+   {
+    "indicador": "Alta da Selic acima do esperado",
+    "renda_fixa": "pós-fixados rendem mais; prefixados e NTN-B curtos perdem com a alta das taxas",
+    "renda_variavel": "pressão de baixa, mais em setores endividados e de consumo",
+    "credito": "crédito mais caro; spreads podem subir",
+    "cambio": "tende a valorizar o real",
+    "condicoes": "o efeito depende de quanto já estava no preço da curva"
+   },
+   {
+    "indicador": "Expectativas de inflação subindo (desancoragem)",
+    "renda_fixa": "inflação implícita e juros longos sobem; NTN-B protegem o principal",
+    "renda_variavel": "aumenta o prêmio de risco exigido",
+    "credito": "eleva o custo de captação",
+    "cambio": "costuma vir com real mais fraco",
+    "condicoes": "pior quando acompanhada de piora fiscal"
+   },
+   {
+    "indicador": "Hiato do produto negativo (economia fraca)",
+    "renda_fixa": "abre espaço para cortes: prefixados tendem a se beneficiar",
+    "renda_variavel": "lucros mais fracos, mas juros menores ajudam o múltiplo",
+    "credito": "inadimplência tende a subir",
+    "cambio": "efeito ambíguo",
+    "condicoes": "o hiato é estimado com grande incerteza e é revisado"
+   },
+   {
+    "indicador": "Juro real acima do neutro",
+    "renda_fixa": "carregar pós e IPCA+ paga bem, mas o ciclo de cortes que vier valoriza prefixados",
+    "renda_variavel": "concorrência da renda fixa pesa sobre a bolsa",
+    "credito": "condições restritivas, concessões desaceleram",
+    "cambio": "diferencial de juros alto ajuda o real",
+    "condicoes": "o juro neutro não é observável; estimativas variam bastante"
+   },
+   {
+    "indicador": "Comunicação mais dura (hawkish)",
+    "renda_fixa": "juros curtos sobem",
+    "renda_variavel": "costuma pesar no curto prazo",
+    "credito": "sinaliza crédito mais caro à frente",
+    "cambio": "tende a valorizar o real",
+    "condicoes": "o mercado reage à surpresa em relação ao que esperava, não ao tom em si"
+   }
+  ]
+ },
+ "entenda": [
+  {
+   "id": "metas",
+   "titulo": "Como funciona o sistema de metas de inflação",
+   "texto": "O Conselho Monetário Nacional (CMN) define a meta e o intervalo de tolerância; o Banco Central usa a Selic para cumpri-la. Desde 2025 a meta é contínua: 3% ao ano, com tolerância de 1,5 ponto para cima ou para baixo. Ela é considerada descumprida se a inflação em 12 meses ficar fora do intervalo por seis meses seguidos; aí o presidente do BC escreve uma carta aberta explicando as causas e o que fará.",
+   "exemplo": "Se o IPCA em 12 meses ficar acima de 4,5% de janeiro a junho, a meta é descumprida em junho e a carta é publicada."
+  },
+  {
+   "id": "copom",
+   "titulo": "Como o Banco Central define a Selic",
+   "texto": "O Copom, formado pelo presidente e pelos diretores do BC, se reúne oito vezes por ano. No fim do segundo dia divulga a decisão num comunicado; a ata, com o raciocínio detalhado, sai na terça-feira da semana seguinte. Para manter a taxa do dia a dia perto da meta, o BC compra e vende títulos públicos no mercado aberto (operações compromissadas).",
+   "exemplo": "Na reunião de 9/12/2026 o Copom manteve a Selic em 13,75%; a nova taxa, quando muda, vale a partir do dia útil seguinte."
+  },
+  {
+   "id": "taxas",
+   "titulo": "Selic meta, Selic efetiva e CDI",
+   "texto": "A Selic meta é a decidida pelo Copom. A Selic efetiva (ou over) é a taxa média das operações de um dia lastreadas em títulos públicos, registradas no sistema Selic; o BC a mantém perto da meta, e na prática ela fica cerca de 0,10 ponto abaixo. O CDI é a taxa média dos empréstimos de um dia entre bancos, calculada pela B3, e anda praticamente junto com a Selic efetiva. É o CDI que remunera a maioria dos investimentos pós-fixados.",
+   "exemplo": "Em 11/12/2026, com a Selic meta em 13,75%, a Selic efetiva estava em 13,65% e o CDI em 13,65%."
+  },
+  {
+   "id": "curva",
+   "titulo": "Como o BC influencia os juros de mercado",
+   "texto": "O BC controla diretamente só a taxa de um dia. Os juros mais longos, da curva de DI e dos títulos públicos, refletem a trajetória que o mercado espera para a Selic, mais um prêmio pelo risco de prazo. Por isso a comunicação pesa tanto: sinalizar os próximos passos já muda os juros de hoje.",
+   "exemplo": "Se o mercado passa a esperar cortes em 2027, o DI de dois anos cai antes do primeiro corte acontecer."
+  },
+  {
+   "id": "postura",
+   "titulo": "Política contracionista e expansionista",
+   "texto": "A política é contracionista quando o juro real está acima do juro neutro, a taxa que não acelera nem freia a economia; esfria a demanda e a inflação. É expansionista quando está abaixo. Um juro alto em termos nominais não é necessariamente contracionista: depende da inflação esperada.",
+   "exemplo": "Selic de 13,75% com inflação esperada de 4,5% dá juro real perto de 8,9%, acima de estimativas do neutro em torno de 5% a 6%: política contracionista."
+  },
+  {
+   "id": "canais",
+   "titulo": "Como os juros afetam crédito, consumo, investimento, inflação e câmbio",
+   "texto": "Juros mais altos encarecem o crédito e estimulam a poupança, o que reduz consumo e investimento. Também reduzem o valor presente dos ativos, atraem capital estrangeiro (o que tende a valorizar o real e baratear importados) e ajudam a ancorar as expectativas. Tudo isso desacelera a inflação, mas com defasagem.",
+   "exemplo": "Veja o diagrama de transmissão nesta aba: cada caixa leva ao dado que mede aquele canal."
+  },
+  {
+   "id": "neutro",
+   "titulo": "Taxa neutra, hiato do produto e desancoragem",
+   "texto": "A taxa neutra é o juro real compatível com a economia crescendo no potencial e a inflação estável; não é observável e as estimativas variam. O hiato do produto é a diferença entre o PIB efetivo e o potencial: positivo indica economia aquecida e pressão inflacionária. Há desancoragem quando as expectativas de inflação se afastam da meta e deixam de voltar para ela.",
+   "exemplo": "Se o Focus projeta 4,8% para daqui a dois anos com meta de 3%, as expectativas estão desancoradas."
+  },
+  {
+   "id": "tom",
+   "titulo": "Hawkish, dovish e forward guidance",
+   "texto": "Hawkish (falcão) descreve uma comunicação mais preocupada com a inflação, que sugere juros mais altos ou por mais tempo. Dovish (pomba) descreve o contrário, mais atenta à atividade. Forward guidance é quando o banco central sinaliza seus próximos passos para guiar as expectativas, como quando o Copom antecipa a direção ou o ritmo da próxima reunião.",
+   "exemplo": "\"O Comitê não hesitará em retomar o ciclo de ajuste\" é linguagem hawkish; \"antevê redução de mesma magnitude\" é forward guidance."
+  },
+  {
+   "id": "defasagens",
+   "titulo": "Por que a transmissão demora",
+   "texto": "Contratos de crédito, salários e preços não se ajustam de uma vez; empresas e famílias mudam planos aos poucos. Por isso o Copom decide olhando a inflação projetada num horizonte relevante cerca de um ano e meio à frente, e não a inflação de hoje.",
+   "exemplo": "No comunicado de dezembro de 2026 o horizonte relevante era o segundo trimestre de 2028."
+  },
+  {
+   "id": "taylor",
+   "titulo": "Por que a regra de Taylor não prevê o Copom",
+   "texto": "A regra de Taylor resume em uma conta o que um banco central costuma fazer: juro neutro mais a inflação, mais um ajuste pelo desvio da inflação em relação à meta e pelo hiato. Serve de referência, mas depende de duas variáveis não observáveis (neutro e hiato), de pesos escolhidos à mão e ignora riscos, câmbio, fiscal e o que já foi feito. O Copom não segue uma regra mecânica.",
+   "exemplo": "Mude o juro neutro de 5% para 6% no simulador: a Selic sugerida sobe um ponto inteiro, só por essa hipótese."
+  }
+ ],
+ "referencias": [
+  "Banco Central do Brasil. Copom: comunicados, atas e Relatório de Política Monetária. https://www.bcb.gov.br/publicacoes/rpm",
+  "Banco Central do Brasil. Sistema de metas para a inflação. https://www.bcb.gov.br/controleinflacao/metainflacao",
+  "Decreto nº 12.079, de 26 de junho de 2024 (meta contínua).",
+  "Taylor, J. B. (1993). Discretion versus policy rules in practice. Carnegie-Rochester Conference Series on Public Policy, 39, 195–214.",
+  "Mishkin, F. S. (1995). Symposium on the monetary transmission mechanism. Journal of Economic Perspectives, 9(4), 3–10.",
+  "Banco Central do Brasil. Sistema de Expectativas de Mercado (Focus): metodologia e dados abertos. https://olinda.bcb.gov.br"
+ ]
+}

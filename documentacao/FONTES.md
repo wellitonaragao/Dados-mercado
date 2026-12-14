@@ -35,6 +35,15 @@ A aba de curva e ferramentas usa só fontes que o repositório já coletava. Con
 - **ANBIMA**: a ETTJ pública já coletada serve só para conferir a curva real calculada aqui. A API de dados da ANBIMA (Feed) exige contrato e não é usada nem pressuposta. As condições da linha ANBIMA acima valem aqui.
 - **FRED**: juro real de 10 anos dos EUA (TIPS) para a comparação internacional, com as condições da linha FRED acima.
 
+## Política monetária (etapa 04)
+
+Testadas de fato por uma sonda no GitHub Actions em 14/12/2026 (o ambiente local não acessa o BC), todas abertas e sem chave:
+
+- **Banco Central, SGS**: 1178 (Selic efetiva diária, desde 2000), 1788 (base monetária), 17633 (recolhimentos compulsórios), 1839 (operações compromissadas nos agregados monetários), 20631 (concessões de crédito), 20714 (taxa média de juros do crédito) e 20783 (spread médio), mensais. Crédito disponível desde 03/2011. As séries mensais podem ser revisadas; a coleta regrava a janela recente.
+- **Banco Central, Expectativas (Olinda)**: `ExpectativasMercadoAnuais` e `ExpectativasMercadoSelic`, com mediana, média, desvio-padrão, mínimo, máximo e número de respondentes.
+- **Banco Central, Copom**: comunicados e atas pela API pública do site do BC (`/api/servico/sitebcb/copom/comunicados`, `comunicados_detalhes`, `atas` e `atas_detalhes`). Os textos são documentos públicos do BC; a página mostra trechos e liga para a íntegra.
+- A exportação dessas séries fica liberada no catálogo. Uma série do SGS com o estoque das compromissadas do próprio BC não foi confirmada na sonda; por isso a página usa o componente das compromissadas nos agregados monetários (SGS 1839) e diz isso.
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
