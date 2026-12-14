@@ -59,7 +59,8 @@
    "nome": "DI futuro (DI1)",
    "visoes": [
     "di1",
-    "cenario"
+    "cenario",
+    "curva"
    ],
    "secoes": [
     "Curva de DI ao vivo",
@@ -69,7 +70,8 @@
     "Curva DI1 ao longo do tempo",
     "Variação diária por vértice",
     "Histórico de um vértice",
-    "Resumo do pregão por contrato"
+    "Resumo do pregão por contrato",
+    "Contratos de DI1"
    ],
    "fonte": "B3, arquivos públicos de negócios e de preços de referência (ajustes)",
    "unidade": "% ao ano, base 252 dias úteis; variações em pontos-base (bps)",
@@ -115,7 +117,8 @@
    "nome": "NTN-B (Tesouro IPCA+)",
    "visoes": [
     "ntnb",
-    "fiscal"
+    "fiscal",
+    "curva"
    ],
    "secoes": [
     "Curva de NTN-B",
@@ -123,7 +126,8 @@
     "NTN-B – taxas ANBIMA",
     "Variação diária da taxa indicativa",
     "Quanto do juro da NTN-B",
-    "Leilões de NTN-B"
+    "Leilões de NTN-B",
+    "Curva real (NTN-B)"
    ],
    "fonte": "ANBIMA (taxas indicativas do mercado secundário) e Tesouro Nacional (leilões)",
    "unidade": "Taxa real em % ao ano, base 252",
@@ -473,10 +477,12 @@
    "nome": "Inflação implícita",
    "visoes": [
     "brasil",
-    "cenario"
+    "cenario",
+    "curva"
    ],
    "secoes": [
-    "Inflação implícita × Focus"
+    "Inflação implícita × Focus",
+    "Inflação implícita: curva"
    ],
    "fonte": "Cálculo do site a partir de DI futuro (B3) ou ETTJ prefixada e NTN-B (ANBIMA)",
    "unidade": "% ao ano",
@@ -522,11 +528,14 @@
    "nome": "Juro real ex-ante e ex-post",
    "visoes": [
     "brasil",
-    "cenario"
+    "cenario",
+    "curva"
    ],
    "secoes": [
     "Juro real – ex-ante e ex-post",
-    "Meta de inflação e juro real no mundo"
+    "Meta de inflação e juro real no mundo",
+    "Vértices reais",
+    "Juro real no Brasil e nos EUA"
    ],
    "fonte": "Cálculo do site com Selic, swaps/DI e Focus (Banco Central) e IPCA (IBGE)",
    "unidade": "% ao ano",
@@ -1239,6 +1248,259 @@
     "erros_comuns": "Ler o VIX como previsão da direção da bolsa: ele mede oscilação esperada, não o sentido.",
     "referencias": [
      "Cboe, VIX Index White Paper (www.cboe.com)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "estrutura_termo",
+   "nome": "Estrutura a termo das taxas de juros (curva)",
+   "visoes": [
+    "curva"
+   ],
+   "secoes": [
+    "Curva prefixada (DI1)",
+    "Vértices, taxas a termo e fatores de desconto"
+   ],
+   "fonte": "B3 (taxas de ajuste do DI1, arquivos públicos); cálculos próprios em scripts/renda_fixa.py",
+   "unidade": "% ao ano, base 252 dias úteis; prazos em dias úteis ou anos",
+   "frequencia": "Diária, após a divulgação dos ajustes da B3",
+   "data_base": "Data do pregão; prazos contados em dias úteis com o calendário de feriados nacionais",
+   "licenca": "Dados derivados de B3, ANBIMA e Banco Central; ver documentacao/FONTES.md",
+   "relacionados": [
+    "di_futuro",
+    "ettj",
+    "inclinacao",
+    "selic"
+   ],
+   "essencial": {
+    "o_que_e": "É a relação entre o prazo de um empréstimo e a taxa de juros cobrada por ele, desenhada como uma curva do prazo mais curto ao mais longo.",
+    "o_que_mede": "Quanto o mercado cobra hoje para emprestar por 3 meses, 1 ano, 5 anos ou 10 anos, em taxa prefixada ao ano.",
+    "por_que_importa": "Todo título prefixado, financiamento de prazo longo e cálculo de valor presente usa essa curva como referência de desconto.",
+    "alta": "A curva inteira subindo indica expectativa de Selic maior ou prêmio de risco maior; títulos prefixados perdem valor.",
+    "queda": "A curva caindo indica expectativa de Selic menor ou menos prêmio; títulos prefixados se valorizam."
+   },
+   "analista": {
+    "como_calculado": "Parte das taxas de ajuste de todos os vencimentos de DI1. Entre dois vencimentos, a interpolação é flat-forward: o logaritmo do fator de juros é linear no prazo, o que equivale a uma taxa a termo constante no trecho. Os modelos Nelson-Siegel e Nelson-Siegel-Svensson são ajustados por mínimos quadrados para dar uma curva suave.",
+    "por_que_acompanham": "Gestores usam a curva para precificar títulos, medir prêmio de prazo, comparar a Selic implícita com o Focus e montar posições de inclinação.",
+    "historico": "A base de ajustes do DI1 guardada no projeto começa em 2015; os percentis da página usam os últimos 10 anos, com uma observação por semana antes do último ano.",
+    "influencias": "Política monetária esperada, inflação, risco fiscal, juros externos, câmbio, liquidez e fluxo de investidores estrangeiros.",
+    "analisar_junto": "Selic implícita, Focus, NTN-B e inflação implícita, inclinações e a curva dos Treasuries.",
+    "impactos_economia": "Define o custo do crédito de prazo longo, o custo de rolagem da dívida pública e a taxa de desconto de projetos de investimento.",
+    "impactos_mercados": "Move a marcação de fundos de renda fixa, o preço de ações (pela taxa de desconto) e a atratividade relativa entre classes de ativos.",
+    "aplicacoes": "Precificação de títulos prefixados, cálculo de taxas a termo para planejar reinvestimento, análise de carry e roll-down e testes de estresse."
+   },
+   "avancado": {
+    "formula": "Fator até du dias úteis: F(du) = (1 + r)^(du/252). Flat-forward: ln F(du) linear entre vencimentos. Termo entre t1 e t2: f = [F(t2)/F(t1)]^(252/(t2 − t1)) − 1. Fator de desconto = 1/F(du). NSS: r(t) = β0 + β1·(1 − e^(−t/τ1))/(t/τ1) + β2·[(1 − e^(−t/τ1))/(t/τ1) − e^(−t/τ1)] + β3·[(1 − e^(−t/τ2))/(t/τ2) − e^(−t/τ2)]; NS é o caso sem o termo de β3.",
+    "limitacoes": "Vencimentos pouco negociados podem ter taxa de ajuste pouco informativa; os modelos suavizam a curva e podem errar alguns bps nas pontas; a taxa embute expectativa e prêmio juntos.",
+    "erros_comuns": "Ler a taxa de um prazo como previsão da Selic, comparar taxas de bases diferentes (252 contra 360 dias) e misturar taxa com cupom com taxa zero-cupom.",
+    "referencias": [
+     "Nelson, C. R.; Siegel, A. F. (1987). Parsimonious Modeling of Yield Curves. Journal of Business 60(4), 473–489",
+     "Svensson, L. E. O. (1994). Estimating and Interpreting Forward Interest Rates: Sweden 1992–1994. NBER Working Paper 4871",
+     "ANBIMA, Metodologia da Estrutura a Termo das Taxas de Juros (www.anbima.com.br)",
+     "Tuckman, B.; Serrat, A. Fixed Income Securities. Wiley"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "movimentos_curva",
+   "nome": "Movimentos da curva: inclinação, curvatura e componentes principais",
+   "visoes": [
+    "curva"
+   ],
+   "secoes": [
+    "Movimentos da curva por janela",
+    "Inclinações e borboleta",
+    "Nível e volatilidade por vértice",
+    "Componentes principais da curva"
+   ],
+   "fonte": "B3 (taxas de ajuste do DI1); cálculos próprios em scripts/renda_fixa.py",
+   "unidade": "Pontos-base (1 bp = 0,01 ponto percentual); volatilidade em bps ao ano",
+   "frequencia": "Diária",
+   "data_base": "Data do pregão; janelas contadas a partir da data mais recente",
+   "licenca": "Dados derivados de B3, ANBIMA e Banco Central; ver documentacao/FONTES.md",
+   "relacionados": [
+    "estrutura_termo",
+    "inclinacao",
+    "di_futuro",
+    "selic_implicita"
+   ],
+   "essencial": {
+    "o_que_e": "É a descrição de como a curva de juros mudou: se subiu ou caiu por inteiro, se ficou mais ou menos inclinada e se o meio andou diferente das pontas.",
+    "o_que_mede": "A variação de cada prazo da curva numa janela, a diferença entre prazos (inclinação), a curvatura (borboleta) e quanto cada prazo costuma oscilar.",
+    "por_que_importa": "Ajuda a entender que tipo de notícia moveu o mercado: política monetária costuma mexer mais nos prazos curtos; risco fiscal e prêmio, nos longos.",
+    "alta": "Inclinação subindo (steepening) indica longos subindo mais ou caindo menos que os curtos, em geral por mais prêmio de prazo ou expectativa de juros maiores adiante.",
+    "queda": "Inclinação caindo (flattening) indica curtos subindo mais ou longos caindo mais, em geral por política monetária mais dura agora ou menos prêmio nos longos."
+   },
+   "analista": {
+    "como_calculado": "As variações são a diferença da taxa spot de cada vértice entre duas datas. O regime compara 1 ano com 10 anos: bull se o lado dominante caiu, bear se subiu; steepening ou flattening pelo sinal da mudança da inclinação; abaixo de 5 bps de diferença, movimento paralelo. A PCA usa as variações diárias de 6 vértices nos últimos 3 anos.",
+    "por_que_acompanham": "Gestores de renda fixa montam posições de inclinação e curvatura e medem o risco da carteira pelos fatores que mais explicam a curva.",
+    "historico": "Percentis e z-scores usam os últimos 10 anos de ajustes do DI1; no Brasil, o fator de nível costuma explicar mais de 90% da variância diária.",
+    "influencias": "Decisões e comunicação do Copom, surpresas de inflação, notícias fiscais, juros americanos e fluxo de estrangeiros.",
+    "analisar_junto": "Selic implícita, Focus, inflação implícita e a inclinação dos Treasuries.",
+    "impactos_economia": "Uma curva mais inclinada encarece o crédito de prazo longo em relação ao curto e afeta a estratégia de emissão do Tesouro.",
+    "impactos_mercados": "Muda o desempenho relativo de títulos curtos e longos e de fundos de duration diferente.",
+    "aplicacoes": "Montagem de trades de inclinação e borboleta, testes de estresse por fator e leitura do tipo de choque que o mercado sofreu."
+   },
+   "avancado": {
+    "formula": "Inclinação a–b = taxa(b) − taxa(a). Borboleta 2-5-10 = 2·r(5) − r(2) − r(10). Volatilidade anualizada = desvio-padrão das variações diárias × √252. Percentil = fração das observações abaixo do valor atual. Z = (valor − média)/desvio. PCA: autovetores da matriz de covariância das variações diárias.",
+    "limitacoes": "A classificação de regime depende do par de vértices escolhido e do limiar de 5 bps; a PCA muda conforme a janela e pode inverter sinais (aqui normalizados); percentis dependem do período de 10 anos.",
+    "erros_comuns": "Tomar inclinação negativa como sinal certo de recessão, tratar movimentos de 1 a 2 bps como relevantes e comparar volatilidades de janelas diferentes.",
+    "referencias": [
+     "Litterman, R.; Scheinkman, J. (1991). Common Factors Affecting Bond Returns. Journal of Fixed Income 1(1), 54–61",
+     "Tuckman, B.; Serrat, A. Fixed Income Securities. Wiley",
+     "Fabozzi, F. J. Bond Markets, Analysis and Strategies. Pearson"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "selic_implicita",
+   "nome": "Selic implícita na curva de juros",
+   "visoes": [
+    "curva"
+   ],
+   "secoes": [
+    "Selic implícita na curva",
+    "Fim de ano: Selic implícita",
+    "Revisões da Selic implícita"
+   ],
+   "fonte": "B3 (ajustes do DI1), Banco Central (CDI, Selic, Focus e calendário oficial do Copom); cálculo próprio",
+   "unidade": "% ao ano, base 252; mudanças em bps",
+   "frequencia": "Diária para a curva; Focus semanal",
+   "data_base": "Data do pregão; cada ponto vale a partir do dia útil seguinte à decisão do Copom",
+   "licenca": "Dados derivados de B3, ANBIMA e Banco Central; ver documentacao/FONTES.md",
+   "relacionados": [
+    "selic",
+    "focus",
+    "di_futuro",
+    "estrutura_termo"
+   ],
+   "essencial": {
+    "o_que_e": "É a trajetória da Selic que faria as taxas de DI futuro de hoje serem justas, reunião por reunião do Copom, se não houvesse prêmio de risco.",
+    "o_que_mede": "Quanto de alta ou de corte da Selic já está nos preços do mercado de juros para cada reunião.",
+    "por_que_importa": "Mostra se o mercado concorda com o Focus e com o Banco Central, e quanto uma decisão diferente surpreenderia.",
+    "alta": "Selic implícita subindo indica que o mercado passou a precificar juros maiores à frente, ou a cobrar mais prêmio.",
+    "queda": "Selic implícita caindo indica que o mercado passou a precificar cortes, ou cobra menos prêmio."
+   },
+   "analista": {
+    "como_calculado": "O CDI é suposto constante entre as vigências das reuniões. Os níveis de cada trecho saem de mínimos quadrados sobre o logaritmo do fator de juros dos contratos de DI que vencem até dois meses após a última reunião, com peso pela raiz dos contratos em aberto. Uma penalidade pequena sobre mudanças bruscas entre reuniões vizinhas reduz ruído. A Selic é o CDI mais a diferença Selic − CDI observada hoje.",
+    "por_que_acompanham": "É a forma mais usada de traduzir a curva em linguagem de política monetária e de comparar mercado, economistas e cenário próprio.",
+    "historico": "A página calcula a trajetória do dia e, para mostrar revisões, a mesma conta toda semana no último ano para uma reunião fixa.",
+    "influencias": "Dados de inflação e atividade, comunicação do Copom, câmbio, risco fiscal e juros externos.",
+    "analisar_junto": "Focus da Selic por reunião, ata e comunicado do Copom, inflação implícita e inclinação da curva.",
+    "impactos_economia": "A expectativa de juros embutida na curva já afeta o custo do crédito antes de o Copom agir.",
+    "impactos_mercados": "Diferenças grandes entre curva e Focus costumam ser corrigidas por movimento de preço quando a decisão sai.",
+    "aplicacoes": "Avaliar se vale tomar ou dar taxa em vencimentos curtos, comparar com o seu cenário e medir a surpresa de uma decisão."
+   },
+   "avancado": {
+    "formula": "Para cada contrato com du dias úteis: ln F(du) = Σ_k n_k·ln(1 + CDI_k), com n_k dias úteis do trecho k dentro do prazo. Resolve-se min Σ w_i·(ln F_obs,i − ln F_mod,i)² + λ²·Σ (CDI_k − CDI_k−1)²; Selic_k = CDI_k + (Selic − CDI) de hoje. Ajuste por prêmio na página: Selic_k − p × anos até a vigência.",
+    "limitacoes": "A curva embute prêmio de risco e de liquidez que não é separado sem um modelo; o resultado não é probabilidade de decisão; mudanças de poucos bps estão dentro do erro; supõe a diferença Selic − CDI constante.",
+    "erros_comuns": "Ler a trajetória como previsão ou como probabilidade de cada decisão, e comparar com o Focus sem notar que o Focus é mediana de opiniões e a curva é preço com prêmio.",
+    "referencias": [
+     "Banco Central do Brasil, calendário das reuniões do Copom (www.bcb.gov.br)",
+     "B3, especificações do contrato futuro de DI1 (www.b3.com.br)",
+     "Tuckman, B.; Serrat, A. Fixed Income Securities. Wiley"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "duration_convexidade",
+   "nome": "Duration, convexidade e DV01",
+   "visoes": [
+    "curva"
+   ],
+   "secoes": [
+    "Calculadora de títulos públicos",
+    "Choques na curva"
+   ],
+   "fonte": "Cálculo próprio a partir da taxa e do fluxo do título; convenções do Tesouro Nacional (base 252, cupons semestrais)",
+   "unidade": "Anos (duration); % do preço por ponto de taxa (duration modificada); R$ por 1 bp (DV01)",
+   "frequencia": "Calculado na hora, a partir dos valores escolhidos",
+   "data_base": "Data da taxa usada no cálculo",
+   "licenca": "Cálculo próprio, livre para uso com citação da fonte",
+   "relacionados": [
+    "estrutura_termo",
+    "carry_rolldown",
+    "ntnb",
+    "di_futuro"
+   ],
+   "essencial": {
+    "o_que_e": "São medidas de quanto o preço de um título muda quando a taxa de juros muda.",
+    "o_que_mede": "A duration é o prazo médio dos pagamentos; a duration modificada é a variação percentual do preço para 1 ponto de taxa; a convexidade é a curvatura dessa relação; o DV01 é a variação em reais para 1 bp.",
+    "por_que_importa": "Mostram o risco de marcação a mercado: quanto se ganha ou perde antes do vencimento quando os juros se movem.",
+    "alta": "Duration maior significa preço mais sensível: títulos longos e sem cupom oscilam mais.",
+    "queda": "Duration menor significa preço menos sensível: títulos curtos e com cupons altos oscilam menos."
+   },
+   "analista": {
+    "como_calculado": "O preço é a soma dos fluxos descontados pela taxa. A duration de Macaulay é a média dos prazos ponderada pelo valor presente de cada fluxo; a modificada divide por (1 + taxa); a convexidade usa os prazos ao quadrado; o DV01 é a duration modificada vezes o preço vezes 0,0001.",
+    "por_que_acompanham": "São a base para comparar títulos de prazos diferentes, montar hedge com DI futuro e controlar limites de risco de carteiras e planos de previdência.",
+    "historico": "Não há série histórica: a medida depende do título e da taxa do momento. Com juros altos, a duration de um mesmo título é menor.",
+    "influencias": "Prazo até o vencimento, tamanho e frequência dos cupons e nível da taxa.",
+    "analisar_junto": "A curva de juros, o carry e roll-down e os cenários de choque.",
+    "impactos_economia": "Carteiras de bancos, fundos e previdência com duration alta sentem mais as mudanças de juros, o que pode amplificar movimentos.",
+    "impactos_mercados": "Em altas fortes de juros, fundos de duration longa têm perdas de marcação maiores e podem sofrer resgates.",
+    "aplicacoes": "Dimensionar hedge (quantos contratos de DI para proteger uma carteira), casar ativos e passivos e simular perdas em cenários."
+   },
+   "avancado": {
+    "formula": "P = Σ CF_t/(1 + y)^t. Macaulay D = Σ t·CF_t/(1 + y)^t / P. Modificada = D/(1 + y). Convexidade = Σ t(t + 1)·CF_t/(1 + y)^(t+2) / P. DV01 = Dmod × P × 0,0001. ΔP/P ≈ −Dmod·Δy + ½·Conv·Δy².",
+    "limitacoes": "A calculadora usa prazo em anos de 252 dias úteis e cupons exatos a cada meio ano, sem o calendário real de pagamentos e sem as regras de truncamento do Tesouro; a aproximação por duration vale para movimentos pequenos e paralelos.",
+    "erros_comuns": "Somar durations de títulos de curvas diferentes como se fossem o mesmo risco, usar a duration para choques grandes sem a convexidade e confundir duration de Macaulay com a modificada.",
+    "referencias": [
+     "Tesouro Nacional, Metodologia de Cálculo dos Títulos Públicos Federais Ofertados no Tesouro Direto (www.tesourodireto.com.br)",
+     "Fabozzi, F. J. Bond Markets, Analysis and Strategies. Pearson",
+     "Tuckman, B.; Serrat, A. Fixed Income Securities. Wiley"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "carry_rolldown",
+   "nome": "Carry, roll-down e escolha entre indexadores",
+   "visoes": [
+    "curva"
+   ],
+   "secoes": [
+    "Carry e roll-down",
+    "Prefixado, pós-fixado ou IPCA+"
+   ],
+   "fonte": "B3 (curva de DI), ANBIMA (NTN-B) e Banco Central (Focus); cálculo próprio",
+   "unidade": "% no horizonte e bps sobre o CDI",
+   "frequencia": "Diária, com a curva do último pregão",
+   "data_base": "Data da curva usada",
+   "licenca": "Dados derivados de B3, ANBIMA e Banco Central; ver documentacao/FONTES.md",
+   "relacionados": [
+    "estrutura_termo",
+    "duration_convexidade",
+    "inflacao_implicita",
+    "di_futuro"
+   ],
+   "essencial": {
+    "o_que_e": "É o retorno que um título dá se a curva de juros ficar parada: a taxa a mais que o CDI (carry) e o ganho de preço por o título ficar mais curto com o tempo (roll-down).",
+    "o_que_mede": "Quanto uma posição prefixada rende acima do CDI num horizonte e quanto a taxa pode subir antes de esse ganho sumir.",
+    "por_que_importa": "Separa o retorno que vem só da passagem do tempo do retorno que depende de os juros caírem.",
+    "alta": "Carry e roll-down maiores indicam curva mais inclinada: ficar em prefixados rende mais se nada mudar, mas o risco de a curva subir continua.",
+    "queda": "Carry e roll-down menores ou negativos indicam curva plana ou invertida: ficar em prefixados só compensa se os juros caírem."
+   },
+   "analista": {
+    "como_calculado": "Para um título zero-cupom de prazo T e horizonte h: retorno = F(T)/F(T − h) − 1, com a curva de hoje; CDI do período = F(h) − 1. Carry = (1 + r_T)^(h/252) − 1 − CDI do período; roll-down = retorno − CDI − carry. A margem é o excesso dividido pela duration modificada no fim do horizonte.",
+    "por_que_acompanham": "Gestores escolhem os vértices com melhor relação entre retorno com curva parada e risco, e comparam com o cenário de juros.",
+    "historico": "A medida usa só a curva do dia; não há série histórica guardada nesta etapa.",
+    "influencias": "Inclinação da curva, nível dos juros e expectativa de Selic embutida nos prazos curtos.",
+    "analisar_junto": "Selic implícita, inclinações, duration e cenários de choque.",
+    "impactos_economia": "Curvas muito inclinadas atraem investidores para prazos longos, o que ajuda o Tesouro a alongar a dívida.",
+    "impactos_mercados": "Posições de carry tendem a ganhar em períodos calmos e perder de uma vez em choques de juros.",
+    "aplicacoes": "Escolher o prazo de um prefixado, comparar prefixado, pós-fixado e IPCA+ com hipóteses próprias e dimensionar a margem de segurança de uma posição."
+   },
+   "avancado": {
+    "formula": "F(du) = exp(ln F interpolado flat-forward). Retorno(T, h) = F(T)/F(T − h) − 1. Margem ≈ (retorno − CDI)/Dmod(T − h). Comparação de indexadores em n anos: pré = (1 + r_pré)^n − 1; pós = (1 + CDI médio)^n − 1; IPCA+ = [(1 + r_real)(1 + IPCA médio)]^n − 1.",
+    "limitacoes": "Supõe curva parada, sem custos, impostos, risco de crédito ou reinvestimento de cupons; o CDI do período é o que a curva embute, não o que vai acontecer; a comparação de indexadores depende das hipóteses digitadas.",
+    "erros_comuns": "Tratar carry como retorno garantido, ignorar que a curva tende a se mover e comparar indexadores sem considerar a oscilação até o vencimento.",
+    "referencias": [
+     "Tuckman, B.; Serrat, A. Fixed Income Securities. Wiley",
+     "Fabozzi, F. J. Bond Markets, Analysis and Strategies. Pearson"
     ]
    },
    "revisao": "2026-12-14"

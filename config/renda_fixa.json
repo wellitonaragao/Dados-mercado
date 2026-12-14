@@ -1,0 +1,86 @@
+{
+  "versao": 1,
+  "regras": {
+    "limiar_regime_bps": 5,
+    "liquidez_oi_min": 50000,
+    "liquidez_negocios_min": 20,
+    "suavizacao_selic": 10
+  },
+  "entenda": [
+    {
+      "id": "curva",
+      "titulo": "O que é uma curva de juros",
+      "texto": "É a lista das taxas que o mercado cobra hoje para emprestar por prazos diferentes: 3 meses, 1 ano, 5 anos, 10 anos. Ligando os pontos, sai uma linha. No Brasil, a curva prefixada mais usada vem do DI futuro da B3; a curva real (acima da inflação) vem das NTN-B.",
+      "exemplo": "Se o DI de 1 ano está em 13,7% e o de 5 anos em 14,2%, quem empresta por 5 anos pede 0,5 ponto a mais por ano do que quem empresta por 1 ano."
+    },
+    {
+      "id": "di_futuro",
+      "titulo": "Como funciona o contrato de DI futuro",
+      "texto": "No DI1 as partes combinam hoje uma taxa e, até o vencimento, acertam diariamente a diferença entre essa taxa e o CDI que de fato ocorrer. O contrato vale 100.000 pontos no vencimento; o preço de hoje (PU) é esse valor trazido a valor presente pela taxa combinada, contando dias úteis na base 252. Quem 'toma' taxa ganha se os juros subirem; quem 'dá' taxa ganha se caírem.",
+      "exemplo": "Com taxa de 14% e 504 dias úteis até o vencimento: PU = 100.000 / 1,14^(504/252) ≈ 76.947 pontos."
+    },
+    {
+      "id": "longo_selic",
+      "titulo": "Por que os juros longos podem ficar longe da Selic",
+      "texto": "A Selic vale para hoje. A taxa de 5 ou 10 anos embute a Selic média esperada para todo o período e um prêmio por carregar risco por mais tempo (inflação, contas públicas, incerteza). Por isso a curva pode subir com a Selic parada, ou cair antes de o Banco Central cortar.",
+      "exemplo": "Com Selic de 13,75% e o mercado esperando cortes, o DI de 2 anos pode ficar abaixo da Selic; se a preocupação fiscal crescer, o de 10 anos pode subir ao mesmo tempo."
+    },
+    {
+      "id": "spot_forward",
+      "titulo": "Taxa spot, taxa a termo e taxa interna (yield)",
+      "texto": "Spot é a taxa de hoje até um prazo, sem pagamentos no meio (zero-cupom). A taxa a termo é a taxa entre dois prazos futuros que a curva já trava hoje. A taxa interna (yield) de um título com cupons é a taxa única que desconta todos os seus fluxos; ela fica entre as taxas spot dos vários pagamentos.",
+      "exemplo": "1 ano a 13,70% e 2 anos a 13,74% ao ano: o termo de 1 para 2 anos é 1,1374² / 1,1370 − 1 ≈ 13,78% ao ano."
+    },
+    {
+      "id": "preco_taxa",
+      "titulo": "Por que o preço cai quando a taxa sobe",
+      "texto": "O preço de um título é o valor presente do que ele vai pagar. Se a taxa usada para descontar sobe, o valor presente cai. Quanto mais longo o título, maior o efeito, porque o desconto incide por mais tempo.",
+      "exemplo": "Um prefixado que paga R$ 1.000 em 5 anos vale R$ 519 a 14% e R$ 502 a 14,75%: a alta de 0,75 ponto tirou cerca de 3,3% do preço."
+    },
+    {
+      "id": "marcacao",
+      "titulo": "Marcação a mercado e carregamento até o vencimento",
+      "texto": "Quem fica com o título até o vencimento recebe a taxa contratada (se o emissor pagar), aconteça o que acontecer com os juros no caminho. Quem vende antes vende ao preço do dia, que depende da taxa de mercado daquele dia: é a marcação a mercado. Fundos e balanços mostram essa oscilação diariamente.",
+      "exemplo": "Comprou a 14% e a taxa foi a 15%: no papel há perda hoje, mas, levando até o vencimento, o retorno continua 14% ao ano."
+    },
+    {
+      "id": "inclinacao",
+      "titulo": "Como ler inclinação e curvatura",
+      "texto": "Inclinação é a diferença entre um prazo longo e um curto (por exemplo, 10 anos menos 1 ano). Curvatura (borboleta) compara o meio com as pontas: 2 × 5 anos − 2 anos − 10 anos. Curva muito inclinada costuma acompanhar prêmio de risco alto ou expectativa de alta de juros adiante; curva invertida costuma acompanhar expectativa de cortes. São sinais para investigar, não diagnósticos: a mesma forma pode ter causas diferentes.",
+      "exemplo": "Bull steepening: os curtos caem mais que os longos. Bear flattening: os curtos sobem mais que os longos."
+    },
+    {
+      "id": "implicita",
+      "titulo": "Como funciona a inflação implícita",
+      "texto": "Compara a taxa prefixada com a taxa real do mesmo prazo: (1 + pré) ÷ (1 + real) − 1. É a inflação que deixa indiferente quem compra um ou outro. Não é só expectativa: inclui prêmio por risco de inflação, diferença de liquidez entre os mercados e efeitos de método. Para comparar direito, as duas curvas precisam estar na mesma base (aqui, ambas zero-cupom).",
+      "exemplo": "Pré de 14,2% e real de 7,5% em 5 anos: implícita = 1,142 / 1,075 − 1 ≈ 6,2% ao ano."
+    },
+    {
+      "id": "duration",
+      "titulo": "Duration, convexidade e DV01",
+      "texto": "Duration de Macaulay é o prazo médio dos pagamentos, ponderado pelo valor presente. A duration modificada diz quanto o preço muda, em %, para cada 1 ponto percentual na taxa. A convexidade corrige essa aproximação em movimentos grandes: o preço sobe mais na queda do que cai na alta. DV01 é a variação do preço para 0,01 ponto (1 bp).",
+      "exemplo": "Duration modificada de 4: alta de 0,5 ponto faz o preço cair cerca de 2%. Num PU de R$ 50.000, o DV01 fica perto de R$ 20."
+    },
+    {
+      "id": "carry",
+      "titulo": "Carry e roll-down",
+      "texto": "Carry é quanto o título rende acima do custo de financiamento (CDI) se nada mudar. Roll-down é o ganho de preço por 'escorregar' na curva: com o tempo, um título de 3 anos vira de 2 anos e, se a curva for crescente e não mudar, passa a ser descontado por uma taxa menor. Somados, dão o retorno com curva parada, uma referência e não uma previsão.",
+      "exemplo": "Pré de 3 anos a 14,0% com o de 2 anos a 13,7%: se a curva não mudar em um ano, o título passa a ser precificado a 13,7%, ganho extra de preço de cerca de 0,5%."
+    }
+  ],
+  "ferramentas": {
+    "choques_bps": [
+      -200,
+      -100,
+      -50,
+      50,
+      100,
+      200
+    ],
+    "horizontes_meses": [
+      3,
+      6,
+      12
+    ]
+  }
+}

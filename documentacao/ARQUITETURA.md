@@ -78,3 +78,10 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 - Os workflows de coleta, o horário, os arquivos de `dados/` e `data/` e o endereço do site.
 - As funções que hoje alimentam as páginas continuam até serem substituídas uma a uma.
+
+### O que a etapa 03 entregou
+
+- **Módulo de renda fixa** (`scripts/renda_fixa.py`): lê `dados/b3/ajustes.csv` (DI1 e NTN-B), o resumo diário da B3, o Focus, o SGS, o FRED e a ETTJ da ANBIMA já coletados e monta, na geração do site, um único bloco `rf` para a página Juros. Leva cerca de 1 minuto no GitHub Actions; se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração, sem derrubar o resto.
+- **Configuração** em `config/renda_fixa.json` (limiares, liquidez mínima, suavização da Selic implícita, choques, horizontes e os 10 temas do "Entenda a renda fixa") e `config/copom_calendario.json` (datas futuras do Copom, com fonte e data da conferência). As reuniões passadas continuam vindo de `dados/macro/copom.csv`.
+- **Cálculos no Python, interação no navegador**: curvas, ajustes NS/NSS e Svensson, PCA, Selic implícita e históricos são calculados na geração. Calculadora, carry, choques, comparação e o prêmio da Selic são recalculados no navegador a partir das curvas já prontas, sem baixar mais nada.
+- **Nada de dado novo inventado**: onde falta histórico (vértices reais curtos antes de 2022 e 2024), a série começa mais tarde e a página diz por quê.
