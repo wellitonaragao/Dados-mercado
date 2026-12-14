@@ -1,41 +1,41 @@
-"""Sonda temporária: índices de confiança (FGV, CNI, CNC) e vendas de combustíveis da ANP (removida antes do PR)."""
-import json, re, time
+"""Sonda temporária, rodada 2: nomes das séries de confiança (Ipeadata) e formato do arquivo da ANP."""
+import io, json, re
 from pathlib import Path
 import requests
-OUT = Path(__file__).parent / "saida_conf"; OUT.mkdir(exist_ok=True)
+import pandas as pd
 CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; +https://github.com/wellitonaragao/Dados-mercado)"}
-rel = []
-def g(url, **kw):
+OUT = Path("testes/sondas/saida_conf"); OUT.mkdir(parents=True, exist_ok=True)
+L = []
+def p(*a): L.append(" ".join(str(x) for x in a))
+try:
+    r = requests.get("http://www.ipeadata.gov.br/api/odata4/Metadados", headers=CAB, timeout=300)
+    p("## Ipeadata Metadados", r.status_code, len(r.content))
+    vals = r.json()["value"]
+    pad = re.compile(r"confian|ICEI|inten[cç][aã]o de consumo|ICEC|ICF\b|sondagem|expectativa", re.I)
+    for v in vals:
+        nome = v.get("SERNOME") or ""
+        if pad.search(nome) or pad.search(v.get("SERCODIGO") or ""):
+            p(v.get("SERCODIGO"), "|", nome, "|", v.get("FNTSIGLA"), "|", v.get("PERNOME"), "|", v.get("SERMINDATA"), "->", v.get("SERMAXDATA"), "|", v.get("SERSTATUS"))
+except Exception as e:
+    p("ERRO ipea", e)
+for cod in ["4393", "4394", "4395", "7341", "7342", "7343", "1344", "25411"]:
     try:
-        r = requests.get(url, headers=CAB, timeout=120, **kw); return r
+        r = requests.get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json&dataInicial=01/01/2000&dataFinal=31/12/2003", headers=CAB, timeout=60)
+        p("SGS", cod, "inicio", r.status_code, r.text[:120])
     except Exception as e:
-        rel.append(f"ERRO {url}: {e}"); return None
-# Ipeadata: metadados por palavra
-for termo in ["Confiança", "confiança", "ICEI", "ICF", "ICEC", "Intenção de Consumo"]:
-    r = g("http://www.ipeadata.gov.br/api/odata4/Metadados", params={"$filter": f"contains(SERNOME,'{termo}')", "$select": "SERCODIGO,SERNOME,FNTSIGLA,PERNOME,SERMINDATA,SERMAXDATA,SERATUALIZACAO,SERSTATUS"})
-    if r is not None:
-        rel.append(f"## Ipeadata '{termo}' HTTP {r.status_code}")
-        try:
-            for m in r.json().get("value", []): rel.append(json.dumps(m, ensure_ascii=False))
-        except Exception: rel.append(r.text[:500])
-# SGS: confiança FGV/CNI que existam no SGS (consulta de último valor)
-for c in [4393, 4394, 4395, 7341, 7342, 7343, 7344, 7345, 1344, 25411]:
-    r = g(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados/ultimos/2?formato=json")
-    rel.append(f"SGS {c}: {r.status_code if r is not None else ''} {r.text[:150] if r is not None else ''}")
-# ANP: página de dados abertos de vendas
-for u in ["https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis",
-          "https://dados.gov.br/api/publico/conjuntos-dados/vendas-de-derivados-de-petroleo-e-biocombustiveis"]:
-    r = g(u)
-    if r is not None:
-        links = sorted(set(re.findall(r'https?://[^"\'\s<>]+\.(?:csv|zip|xlsx?)', r.text)))
-        rel.append(f"## ANP {u} HTTP {r.status_code} links {len(links)}"); rel += links[:80]
-        (OUT / ("anp_" + str(len(rel)) + ".html")).write_text(r.text[:300000])
-# CNI e CNC: páginas públicas
-for u in ["https://www.portaldaindustria.com.br/estatisticas/icei-indice-de-confianca-do-empresario-industrial/",
-          "https://www.portaldocomercio.org.br/publicacoes/intencao-de-consumo-das-familias-icf",
-          "https://portaldocomercio.org.br/indicadores/"]:
-    r = g(u)
-    if r is not None:
-        links = sorted(set(re.findall(r'https?://[^"\'\s<>]+\.(?:csv|zip|xlsx?)', r.text)))
-        rel.append(f"## {u} HTTP {r.status_code} links {len(links)}"); rel += links[:40]
-(OUT / "relatorio.txt").write_text("\n".join(rel))
+        p("SGS", cod, e)
+for u in ["https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-1990-2025.csv",
+          "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vcs/vendas-combustiveis-segmento-m3.csv"]:
+    try:
+        r = requests.get(u, headers=CAB, timeout=300)
+        p("## ANP", u.rsplit("/", 1)[1], r.status_code, len(r.content), r.headers.get("last-modified"))
+        txt = r.content.decode("utf-8-sig", errors="replace")
+        linhas = txt.splitlines()
+        p("\n".join(linhas[:4])); p("..."); p("\n".join(linhas[-4:]))
+        df = pd.read_csv(io.StringIO(txt), sep=";", dtype=str)
+        p("colunas", list(df.columns))
+        for c in df.columns[:4]:
+            p(c, sorted(df[c].dropna().unique())[-15:])
+    except Exception as e:
+        p("ERRO ANP", u, e)
+(OUT / "relatorio.txt").write_text("\n".join(L))
