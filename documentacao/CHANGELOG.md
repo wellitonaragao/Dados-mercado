@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, etapa 04: política monetária brasileira
+
+- Nova aba "Política monetária – Copom, Focus e transmissão" na página Brasil (`brasil.html#monetaria`), com 20 blocos e "Entenda" em cada um.
+- Indicadores: Selic meta, Selic efetiva e CDI (com a diferença em bps), juro real ex-ante contra o juro neutro implícito no Focus e as estimativas de referência, liquidez (base monetária, compulsórios e operações compromissadas nos agregados), crédito (estoque, concessões em 12 meses, taxa média, spread e inadimplência de pessoas e empresas).
+- Monitor de expectativas: mediana, média, mínimo, máximo, desvio-padrão e respondentes do Focus para IPCA, Selic, PIB e câmbio, revisões em 1, 4 e 13 semanas, histórico desde 2015, horizonte móvel de 12 meses, desancoragem contra a meta e Focus por reunião do Copom contra a Selic implícita na curva de DI.
+- Monitor do Copom: calendário e histórico de decisões desde 2000, ciclos de alta e de corte, tom dos comunicados e das atas por contagem de palavras (regra e lista de palavras na página), comparação frase a frase entre textos seguidos, decisão contra o que a curva precificava na véspera e reação dos vértices de 1, 2 e 5 anos.
+- Modelos: regra de Taylor interativa (juro neutro, peso da inflação e hiato ajustáveis), diagrama interativo da transmissão (canais, sinal e condições) e estudo descritivo do que aconteceu com crédito, atividade, inflação e câmbio depois dos ciclos passados.
+- "Política monetária e os investimentos" (efeitos em renda fixa, bolsa, crédito e câmbio, com condições e limites) e "Entenda a política monetária" com 10 temas.
+- Novo coletor `scripts/monetario.py`, chamado pela coleta diária: SGS 1178, 1788, 17633, 1839, 20631, 20714 e 20783 (`dados/macro/monetario_sgs.csv`), estatísticas completas do Focus anual e por reunião (`focus_estatisticas.csv`, `focus_selic_estatisticas.csv`) e textos dos comunicados e atas do Copom (`copom_textos.json`). Arquivos registrados no catálogo de séries.
+- Novos arquivos: `scripts/politica_monetaria.py`, `config/politica_monetaria.json`, `testes/test_politica_monetaria.py`. Oito fichas novas no catálogo e seis termos no glossário. A aba entra no teste de fumaça, que confere a regra de Taylor e o diagrama.
+- Nenhum dado histórico foi apagado. As decisões antigas sem Selic no `copom.csv` são completadas na leitura com a meta do SGS 432, sem alterar o arquivo.
+
 ## 14/12/2026, etapa 03: renda fixa e curvas de juros
 
 - Nova aba "Curva e ferramentas de renda fixa" na página Juros (`juros.html#curva`), com 19 blocos e "Entenda" em cada um.

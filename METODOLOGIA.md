@@ -394,3 +394,30 @@ O que mede: onde estão os principais preços e taxas, quanto andaram e se o ní
 - Mapa de calor: variação da janela dividida pelo desvio-padrão de uma variação de um passo vezes a raiz do número de passos.
 - Revisões do Focus: mediana de hoje contra a de 4 semanas antes, para o ano corrente e o seguinte; limiares de 0,10 p.p. (IPCA, PIB), 0,25 p.p. (Selic) e R$ 0,05 (câmbio).
 - Tudo está em `config/visao_geral.json` e é calculado por `scripts/visao_geral.py`, testado em `testes/test_visao_geral.py`.
+
+## Política monetária (página Brasil, etapa 04)
+
+Cálculos em `scripts/politica_monetaria.py`, testados em `testes/test_politica_monetaria.py`. Regras ajustáveis em `config/politica_monetaria.json`.
+
+**Juro real ex-ante.** Em palavras: o juro da Selic descontada a inflação que o mercado espera para os próximos 12 meses. Fórmula: `(1 + Selic meta) / (1 + IPCA esperado 12 meses no Focus) − 1`. O ex-post usa o IPCA realizado em 12 meses. É uma medida aproximada: o prazo da Selic é de um dia e o da expectativa é de um ano.
+
+**Juro neutro.** Não é observável. A página mostra duas coisas, sem escolher uma: o juro real implícito no Focus de longo prazo (Selic esperada para daqui a 3 anos descontada do IPCA esperado no mesmo ano), que é uma referência de mercado e não uma estimativa de modelo, e as estimativas de referência publicadas listadas em `config/juro_neutro.json`, com a fonte.
+
+**Liquidez e crédito.** Valores nominais. Variação em 12 meses só onde existe o mesmo mês do ano anterior; meses sem par ficam vazios, nunca zero. Concessões somadas em 12 meses para tirar a sazonalidade.
+
+**Revisões e desancoragem do Focus.** Revisão = mediana de hoje menos a mediana de 1, 4 e 13 semanas antes, no mesmo ano-calendário. Desancoragem = mediana do IPCA de 1 e 2 anos à frente menos a meta do ano. O limiar de 0,5 ponto é didático, para destacar o gráfico; não é um critério oficial do BC.
+
+**Focus contra a curva.** A Selic esperada por reunião no Focus é comparada com a Selic implícita nos contratos de DI1 (método da etapa 03). A diferença mistura expectativa e prêmio de risco; a página não separa os dois.
+
+**Ciclos.** Um ciclo de alta começa na primeira alta depois de um corte (ou de nenhum ciclo) e termina antes do primeiro corte; o de corte, ao contrário. Manutenções não encerram o ciclo. As decisões antigas sem Selic no `copom.csv` usam a meta do SGS 432 no primeiro dia depois da reunião (até 10 dias).
+
+**Tom da comunicação.** Em palavras: quantas palavras e expressões de aperto e de afrouxamento aparecem no texto. Fórmula: `tom = (aperto − afrouxamento) / (aperto + afrouxamento)`, de −1 (só afrouxamento) a +1 (só aperto); sem nenhuma palavra da lista, fica vazio. A lista está na configuração e na página. É uma contagem: não entende negação nem contexto. Ideia próxima de Loughran e McDonald (2011), com lista própria em português.
+
+**Comparação de textos.** Os textos são quebrados em frases e comparados com o algoritmo de sequência mais longa em comum (`difflib` do Python). Frases iguais, alteradas (com as palavras tiradas e incluídas marcadas), novas e removidas. A semelhança é a razão de `difflib` entre os dois textos inteiros.
+
+**Decisão contra o precificado.** Precificado = Selic implícita para a reunião na curva de DI1 do próprio dia da reunião (a taxa de ajuste da B3 é fixada à tarde, antes do anúncio à noite), sem suavização, menos a Selic vigente. Surpresa = decisão − precificado, em bps. Reação = variação dos vértices de 1, 2 e 5 anos do dia da decisão para o dia útil seguinte. Descreve o movimento; não isola a decisão de outras notícias do dia.
+
+**Estudo dos ciclos passados.** Para cada ciclo desde 2003 com 3 ou mais decisões, mede-se a variação de taxa e spread do crédito, concessões, IBC-Br, IPCA em 12 meses, inadimplência e câmbio de 6 meses antes a 24 meses depois do início, e a média por direção quando há 2 ou mais ciclos. É um estudo de eventos descritivo: outros fatores mudaram ao mesmo tempo, então não mede efeito causal da Selic.
+
+**Regra de Taylor interativa.** `i = (1 + r*)·(1 + π) − 1 + φπ·(π − π*) + φy·hiato`, com π o IPCA esperado em 12 meses no Focus, π* o centro da meta do ano, e r*, φπ, φy e a fonte do hiato escolhidos pela pessoa (filtro HP sobre o IBC-Br ou o hiato do Relatório de Política Monetária, quando disponível). Os pesos iniciais de 0,5 são os da proposta original. Taylor (1993). Mostra uma referência; o Copom não segue uma regra fixa.
+

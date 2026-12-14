@@ -936,6 +936,39 @@
    "frequencia": "diária",
    "revisoes": "não",
    "exportacao_liberada": false
+  },
+  {
+   "arquivo": "dados/macro/monetario_sgs.csv",
+   "nome": "Política monetária: Selic efetiva, base monetária, compulsórios, compromissadas nos agregados, concessões, taxa média e spread do crédito (SGS 1178, 1788, 17633, 1839, 20631, 20714, 20783)",
+   "fonte": "Banco Central (SGS)",
+   "coletor": "scripts/monetario.py",
+   "tipo": "realizado",
+   "unidade": "% a.a. (taxas); R$ mil (base, compulsórios, compromissadas); R$ milhões (concessões)",
+   "frequencia": "diária (Selic efetiva) e mensal (demais)",
+   "revisoes": "sim, nas séries mensais de crédito e agregados (a coleta regrava os últimos 150 dias)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/focus_estatisticas.csv",
+   "nome": "Focus: estatísticas das expectativas anuais (mediana, média, desvio, mínimo, máximo e respondentes) de IPCA, Selic, PIB e câmbio",
+   "fonte": "Banco Central (Expectativas)",
+   "coletor": "scripts/monetario.py",
+   "tipo": "expectativa",
+   "unidade": "unidade de cada indicador (% ou R$/US$); respondentes em número de instituições",
+   "frequencia": "diária desde 2015",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/focus_selic_estatisticas.csv",
+   "nome": "Focus: estatísticas da Selic esperada por reunião do Copom",
+   "fonte": "Banco Central (Expectativas)",
+   "coletor": "scripts/monetario.py",
+   "tipo": "expectativa",
+   "unidade": "% a.a.; respondentes em número de instituições",
+   "frequencia": "diária desde 2020",
+   "revisoes": "não",
+   "exportacao_liberada": true
   }
  ]
 }

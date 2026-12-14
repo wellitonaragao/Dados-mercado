@@ -24,7 +24,8 @@
     "ipca",
     "focus",
     "juro_real",
-    "regra_taylor"
+    "regra_taylor",
+    "politica_monetaria"
    ],
    "essencial": {
     "o_que_e": "É a taxa básica de juros da economia brasileira, o principal instrumento do Banco Central para controlar a inflação.",
@@ -429,11 +430,15 @@
    "visoes": [
     "brasil",
     "fiscal",
-    "cenario"
+    "cenario",
+    "monetaria"
    ],
    "secoes": [
     "Expectativas de mercado – Focus",
-    "O que o mercado projeta (Focus)"
+    "O que o mercado projeta (Focus)",
+    "Monitor de expectativas (Focus)",
+    "Histórico das expectativas",
+    "Focus por reunião do Copom"
    ],
    "fonte": "Banco Central do Brasil, Sistema de Expectativas de Mercado (API Olinda)",
    "unidade": "Mediana das projeções, nas unidades de cada variável",
@@ -581,11 +586,13 @@
    "nome": "Regra de Taylor",
    "visoes": [
     "brasil",
-    "exterior"
+    "exterior",
+    "monetaria"
    ],
    "secoes": [
     "Regra de Taylor",
-    "Bancos centrais contra a regra de Taylor"
+    "Bancos centrais contra a regra de Taylor",
+    "Regra de Taylor interativa"
    ],
    "fonte": "Cálculo do site com dados do Banco Central, IBGE e bancos centrais estrangeiros",
    "unidade": "% ao ano",
@@ -1504,6 +1511,387 @@
     ]
    },
    "revisao": "2026-12-14"
+  },
+  {
+   "id": "politica_monetaria",
+   "nome": "Política monetária e decisões do Copom",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Política monetária hoje: Selic meta, efetiva e CDI",
+    "Calendário e histórico de decisões do Copom",
+    "Ciclos de alta e de corte da Selic",
+    "Política monetária e os investimentos"
+   ],
+   "fonte": "Banco Central do Brasil: SGS 432 (meta), 1178 (efetiva), 4389 (CDI); comunicados do Copom",
+   "unidade": "% ao ano; mudanças em pontos-base (bps)",
+   "frequencia": "Meta: a cada reunião (8 por ano); efetiva e CDI: diária",
+   "data_base": "Data da reunião; a nova meta vale a partir do dia útil seguinte",
+   "licenca": "Dados abertos do Banco Central do Brasil, de uso livre com citação da fonte",
+   "revisao": "Não revisada",
+   "relacionados": [
+    "selic",
+    "focus",
+    "regra_taylor",
+    "juro_neutro"
+   ],
+   "essencial": {
+    "o_que_e": "O conjunto de decisões do Banco Central sobre a taxa básica de juros (Selic) para manter a inflação na meta.",
+    "o_que_mede": "A Selic meta decidida pelo Copom, a taxa efetiva das operações de um dia e o CDI, que acompanha a efetiva.",
+    "por_que_importa": "A Selic é o preço do dinheiro na economia: define o rendimento do pós-fixado e serve de base para todas as outras taxas.",
+    "alta": "Alta da Selic encarece o crédito, valoriza o pós-fixado e tende a derrubar preços de prefixados e ações no curto prazo.",
+    "queda": "Corte da Selic barateia o crédito, reduz o rendimento do CDI e tende a valorizar prefixados, NTN-B e ações."
+   },
+   "analista": {
+    "como_calculado": "A meta é decidida em votação pelo Copom. A efetiva é a média ponderada das operações compromissadas de um dia lastreadas em títulos públicos; o CDI é a média dos depósitos interbancários de um dia.",
+    "por_que_acompanham": "Toda a curva de juros, o custo do crédito e o retorno de quase todos os fundos de renda fixa partem dela.",
+    "historico": "Desde 2000 a Selic oscilou entre 2% (2020-2021) e mais de 26% (2003), em ciclos de alta e de corte de meses a anos.",
+    "influencias": "Inflação corrente e esperada, hiato do produto, câmbio, política fiscal, juros externos e o balanço de riscos do Copom.",
+    "analisar_junto": "Focus de Selic e IPCA, Selic implícita na curva de DI, juro real ex-ante e regra de Taylor.",
+    "impactos_economia": "Muda o custo do crédito, o consumo e o investimento e, com defasagem de 6 a 18 meses, a inflação.",
+    "impactos_mercados": "Move a curva de DI, o câmbio e a bolsa, em geral pela diferença entre o decidido e o esperado.",
+    "aplicacoes": "Ajuda a escolher entre pós-fixado, prefixado e IPCA+, e quando alongar ou encurtar a duration da carteira."
+   },
+   "avancado": {
+    "formula": "Ciclo = sequência de decisões na mesma direção, do primeiro movimento ao último antes de uma decisão na direção oposta; manutenções no meio não encerram o ciclo.",
+    "limitacoes": "Antes de 2015 a taxa por reunião vem da meta em vigor no dia seguinte (SGS 432), porque a lista de comunicados não traz a taxa. Reuniões extraordinárias entram como as demais.",
+    "erros_comuns": "Achar que o CDI é igual à meta: fica em torno de 0,10 ponto abaixo. Ler toda manutenção como fim de ciclo.",
+    "referencias": [
+     "Banco Central do Brasil, Relatório de Política Monetária (https://www.bcb.gov.br/publicacoes/rpm)",
+     "Banco Central do Brasil, Copom (https://www.bcb.gov.br/controleinflacao/copom)"
+    ]
+   }
+  },
+  {
+   "id": "juro_neutro",
+   "nome": "Juro neutro e juro real ex-ante",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Juro real ex-ante contra o juro neutro"
+   ],
+   "fonte": "Banco Central (SGS 432) e Focus (API Olinda); estimativas publicadas em config/juro_neutro.json",
+   "unidade": "% ao ano, em termos reais",
+   "frequencia": "Semanal (Focus); estimativas publicadas quando saem",
+   "data_base": "Data do Focus",
+   "licenca": "Dados abertos do Banco Central do Brasil, de uso livre com citação da fonte",
+   "revisao": "O Focus não é revisado; estimativas de neutro mudam a cada publicação",
+   "relacionados": [
+    "juro_real",
+    "regra_taylor",
+    "politica_monetaria"
+   ],
+   "essencial": {
+    "o_que_e": "Juro neutro é a taxa real que não acelera nem freia a economia. O ex-ante é a Selic descontada da inflação esperada.",
+    "o_que_mede": "A distância entre o juro real que vigora e o nível neutro, ou seja, o grau de aperto da política monetária.",
+    "por_que_importa": "Mostra se a política está apertada ou frouxa, mais do que o nível da Selic sozinho.",
+    "alta": "Juro ex-ante subindo acima do neutro indica política mais contracionista, com efeito esperado de desaceleração.",
+    "queda": "Juro ex-ante caindo para perto do neutro indica fim do aperto ou espaço menor para cortes adicionais."
+   },
+   "analista": {
+    "como_calculado": "Ex-ante = (1 + Selic meta) ÷ (1 + IPCA esperado em 12 meses) − 1. A aproximação de mercado do neutro é a Selic real esperada pelo Focus três anos à frente.",
+    "por_que_acompanham": "Gestores usam a diferença para estimar até onde a Selic pode cair ou subir.",
+    "historico": "O juro real ex-ante brasileiro ficou entre perto de zero (2020) e mais de 10% (início dos anos 2000).",
+    "influencias": "Inflação esperada, risco fiscal, produtividade, poupança e juros externos.",
+    "analisar_junto": "Regra de Taylor, hiato do produto, curva de juros real (NTN-B) e expectativas de inflação.",
+    "impactos_economia": "Juro real acima do neutro esfria crédito, consumo e investimento; abaixo, estimula.",
+    "impactos_mercados": "Distância grande e positiva costuma anteceder ciclos de corte, favorecendo prefixados e NTN-B longas.",
+    "aplicacoes": "Ajuda a calibrar quanto de corte de juros ainda é razoável esperar e a avaliar o juro real da NTN-B."
+   },
+   "avancado": {
+    "formula": "Ex-ante = [(1 + i)/(1 + πᵉ) − 1] × 100; neutro de mercado = [(1 + Selicᵉ(t+3))/(1 + IPCAᵉ(t+3)) − 1] × 100.",
+    "limitacoes": "O neutro não é observado e cada método dá um número diferente; a medida do Focus mistura expectativa de neutro com expectativa de política.",
+    "erros_comuns": "Tratar uma estimativa pontual de neutro como verdade; comparar ex-ante com ex-post.",
+    "referencias": [
+     "Laubach, T. e Williams, J. (2003). Measuring the Natural Rate of Interest. Review of Economics and Statistics, 85(4)",
+     "Banco Central do Brasil, Relatório de Política Monetária, boxes sobre taxa de juros neutra"
+    ]
+   }
+  },
+  {
+   "id": "liquidez_monetaria",
+   "nome": "Base monetária, compulsórios e compromissadas",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Liquidez: base monetária, compulsórios e compromissadas"
+   ],
+   "fonte": "Banco Central do Brasil: SGS 1788, 17633 e 1839",
+   "unidade": "R$ bilhões (convertido de R$ mil) e variação em 12 meses (%)",
+   "frequencia": "Mensal",
+   "data_base": "Fim do mês",
+   "licenca": "Dados abertos do Banco Central do Brasil, de uso livre com citação da fonte",
+   "revisao": "Pode ser revisada pelo Banco Central",
+   "relacionados": [
+    "politica_monetaria",
+    "credito_bancario"
+   ],
+   "essencial": {
+    "o_que_e": "Base monetária é o dinheiro emitido mais as reservas dos bancos; compulsórios são a parte dos depósitos que fica presa no Banco Central.",
+    "o_que_mede": "A quantidade de moeda de alta potência e quanto os bancos são obrigados a recolher.",
+    "por_que_importa": "Mostra como o Banco Central administra a liquidez para manter a Selic na meta e como age em crises.",
+    "alta": "Compulsórios subindo retiram dinheiro que poderia virar crédito; base subindo pode refletir demanda por papel-moeda.",
+    "queda": "Redução de compulsórios libera recursos para empréstimos, como em 2008 e 2020."
+   },
+   "analista": {
+    "como_calculado": "Saldos mensais publicados pelo Banco Central no SGS. A variação em 12 meses compara cada mês com o mesmo mês do ano anterior.",
+    "por_que_acompanham": "Em momentos de estresse a liquidez reage antes dos juros.",
+    "historico": "Os compulsórios foram reduzidos em crises (2008, 2020) e elevados em fases de crédito forte.",
+    "influencias": "Sazonalidade (fim de ano), demanda por moeda, operações do Tesouro e do Banco Central.",
+    "analisar_junto": "Selic efetiva contra a meta, crescimento do crédito e condições financeiras.",
+    "impactos_economia": "Afeta a capacidade de os bancos emprestarem e, por isso, o crédito.",
+    "impactos_mercados": "Mudanças em compulsórios costumam ser lidas como sinal sobre o crédito e mexem com ações de bancos.",
+    "aplicacoes": "Ajuda a entender períodos de aperto de liquidez que afetam crédito privado e fundos."
+   },
+   "avancado": {
+    "formula": "Base restrita = papel-moeda emitido + reservas bancárias. Compulsórios = saldo total de recolhimentos obrigatórios.",
+    "limitacoes": "A série 1839 é a parte das compromissadas que entra nos agregados M3 e M4, não o estoque total de compromissadas do Banco Central.",
+    "erros_comuns": "Ler a base como indicador de inflação no regime de metas: o instrumento principal é a taxa.",
+    "referencias": [
+     "Banco Central do Brasil, Notas metodológicas dos agregados monetários",
+     "Mishkin, F. S. (1995). Symposium on the Monetary Transmission Mechanism. Journal of Economic Perspectives, 9(4)"
+    ]
+   }
+  },
+  {
+   "id": "credito_bancario",
+   "nome": "Crédito: saldo, concessões, taxas, spread e inadimplência",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Crédito: estoque, concessões, taxas, spread e inadimplência",
+    "Ciclos passados: o que aconteceu depois"
+   ],
+   "fonte": "Banco Central do Brasil, estatísticas de crédito (SGS 20539, 20631, 20714, 20783, 21082 a 21084)",
+   "unidade": "R$ bilhões; % ao ano; % da carteira",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados abertos do Banco Central do Brasil, de uso livre com citação da fonte",
+   "revisao": "Revisada nas divulgações seguintes",
+   "relacionados": [
+    "politica_monetaria",
+    "spread_credito",
+    "liquidez_monetaria"
+   ],
+   "essencial": {
+    "o_que_e": "O conjunto de empréstimos e financiamentos do sistema financeiro a famílias e empresas.",
+    "o_que_mede": "Quanto há de crédito, quanto se empresta de novo, a que taxa, com que margem e quanto está atrasado.",
+    "por_que_importa": "É o principal canal pelo qual a Selic chega ao consumo e ao investimento.",
+    "alta": "Taxas e spread subindo encarecem o crédito; inadimplência subindo indica famílias e empresas sob pressão.",
+    "queda": "Taxas caindo e concessões crescendo indicam crédito mais fácil, em geral meses depois de cortes da Selic."
+   },
+   "analista": {
+    "como_calculado": "Saldos e concessões em reais; taxa média e spread ponderados pelo volume; inadimplência = parcela com atraso acima de 90 dias. Concessões somadas em 12 meses para tirar a sazonalidade.",
+    "por_que_acompanham": "Mostram se a política monetária está chegando na economia real e se o risco de crédito está mudando.",
+    "historico": "Taxas, spread e concessões começam em 2011 no SGS; a inadimplência subiu em 2015-2016 e voltou a subir em ciclos de alta.",
+    "influencias": "Selic, risco percebido, competição bancária, crédito direcionado e regulação.",
+    "analisar_junto": "Selic, curva de DI, condições financeiras e atividade (IBC-Br).",
+    "impactos_economia": "Crédito mais caro reduz consumo e investimento; inadimplência alta faz bancos emprestarem menos.",
+    "impactos_mercados": "Afeta ações de bancos e varejo e o risco das debêntures.",
+    "aplicacoes": "Ajuda a antecipar a fase do ciclo de crédito e o risco de carteiras de crédito privado."
+   },
+   "avancado": {
+    "formula": "Spread = taxa de aplicação − custo de captação. Variação em 12 meses = (valor do mês ÷ valor de 12 meses antes − 1) × 100.",
+    "limitacoes": "A média junta crédito livre e direcionado; o estudo dos ciclos é descritivo e não isola o efeito dos juros.",
+    "erros_comuns": "Comparar saldo nominal ao longo de muitos anos sem descontar a inflação.",
+    "referencias": [
+     "Banco Central do Brasil, Nota de Estatísticas Monetárias e de Crédito (https://www.bcb.gov.br/estatisticas/estatisticasmonetariascredito)",
+     "Bernanke, B. e Gertler, M. (1995). Inside the Black Box: The Credit Channel of Monetary Policy Transmission. Journal of Economic Perspectives, 9(4)"
+    ]
+   }
+  },
+  {
+   "id": "desancoragem",
+   "nome": "Desancoragem das expectativas de inflação",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Desancoragem: expectativas contra a meta"
+   ],
+   "fonte": "Focus (API Olinda, ExpectativasMercadoAnuais) e metas do CMN",
+   "unidade": "Pontos percentuais (mediana − centro da meta)",
+   "frequencia": "Semanal",
+   "data_base": "Data da pesquisa Focus",
+   "licenca": "Dados abertos do Banco Central do Brasil, de uso livre com citação da fonte",
+   "revisao": "O Focus não é revisado; as metas são definidas pelo CMN",
+   "relacionados": [
+    "focus",
+    "ipca",
+    "politica_monetaria"
+   ],
+   "essencial": {
+    "o_que_e": "Quando o mercado passa a esperar inflação longe da meta mesmo em prazos mais longos.",
+    "o_que_mede": "A diferença entre o IPCA esperado para um ano e o centro da meta daquele ano.",
+    "por_que_importa": "O regime de metas depende de o mercado acreditar que a inflação volta à meta.",
+    "alta": "Distância crescente indica perda de credibilidade e costuma exigir juros mais altos por mais tempo.",
+    "queda": "Distância caindo indica expectativas voltando para a meta, o que abre espaço para cortes."
+   },
+   "analista": {
+    "como_calculado": "Mediana do Focus para o ano seguinte e para dois anos à frente, menos o centro da meta desse ano (Resoluções do CMN; meta contínua de 3% desde 2025 pelo Decreto 12.079/2024).",
+    "por_que_acompanham": "O Copom cita as expectativas de prazo mais longo como sinal principal da credibilidade.",
+    "historico": "Houve desancoragem em 2015-2016, em 2021-2022 e de novo em 2024-2026, sempre seguida de juros altos.",
+    "influencias": "Política fiscal, câmbio, choques de oferta e comunicação do Banco Central.",
+    "analisar_junto": "Inflação implícita nas NTN-B, Focus de Selic e tom do Copom.",
+    "impactos_economia": "Expectativas altas entram em reajustes de preços e salários e tornam a inflação mais persistente.",
+    "impactos_mercados": "Pressiona a inflação implícita e os juros longos.",
+    "aplicacoes": "Orienta a escolha entre prefixado e IPCA+ e a leitura do risco de alta da Selic."
+   },
+   "avancado": {
+    "formula": "Desvio = mediana do IPCA esperado − centro da meta. Limite de 0,5 ponto usado aqui é uma régua didática do site, não do Banco Central.",
+    "limitacoes": "O Focus reflete uma amostra de instituições; mediana não é consenso e respostas podem ficar sem atualização.",
+    "erros_comuns": "Usar o ano corrente, já muito influenciado pela inflação passada, como medida de ancoragem.",
+    "referencias": [
+     "Banco Central do Brasil, Sistema de metas para a inflação (https://www.bcb.gov.br/controleinflacao/metainflacao)",
+     "Decreto nº 12.079, de 26 de junho de 2024 (meta contínua)"
+    ]
+   }
+  },
+  {
+   "id": "comunicacao_copom",
+   "nome": "Comunicação do Copom: tom, comunicados e atas",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Tom da comunicação do Copom",
+    "Comunicados do Copom: o que mudou",
+    "Atas do Copom: o que mudou"
+   ],
+   "fonte": "Banco Central do Brasil, API do site (comunicados e atas do Copom)",
+   "unidade": "Índice de −1 a +1; semelhança entre textos em %",
+   "frequencia": "A cada reunião (comunicado) e cerca de uma semana depois (ata)",
+   "data_base": "Data da reunião; data de publicação da ata",
+   "licenca": "Dados abertos do Banco Central do Brasil, de uso livre com citação da fonte",
+   "revisao": "Textos não revisados",
+   "relacionados": [
+    "politica_monetaria",
+    "reacao_copom"
+   ],
+   "essencial": {
+    "o_que_e": "O que o Copom escreve ao anunciar e ao explicar cada decisão.",
+    "o_que_mede": "Mudanças de redação entre reuniões e o predomínio de vocabulário de aperto ou de afrouxamento.",
+    "por_que_importa": "O mercado reage tanto ao que o Copom diz sobre os próximos passos (forward guidance) quanto à decisão.",
+    "alta": "Índice subindo indica comunicação mais dura (hawkish), com risco de juros mais altos.",
+    "queda": "Índice caindo indica comunicação mais branda (dovish), com sinal de cortes ou fim de altas."
+   },
+   "analista": {
+    "como_calculado": "Comparação frase a frase com o documento anterior (algoritmo de sequências do Python, difflib) e contagem de uma lista fixa de termos de aperto e de afrouxamento.",
+    "por_que_acompanham": "Pequenas mudanças de palavra costumam antecipar mudanças de política.",
+    "historico": "Os comunicados ficaram mais longos e estruturados depois de 2016; antes eram notas curtas.",
+    "influencias": "Dados de inflação, atividade, câmbio, fiscal e o balanço de riscos.",
+    "analisar_junto": "Reação da curva de juros, Focus de Selic e Selic implícita.",
+    "impactos_economia": "Comunicação clara reduz incerteza e ajuda a ancorar expectativas.",
+    "impactos_mercados": "Mudanças de tom movem os vértices curtos e médios do DI e o câmbio.",
+    "aplicacoes": "Ajuda a ajustar a duration da carteira de renda fixa antes da próxima decisão."
+   },
+   "avancado": {
+    "formula": "Índice = (termos de aperto − termos de afrouxamento) ÷ (soma dos dois). Semelhança = razão do difflib entre as listas de frases.",
+    "limitacoes": "Contagem de palavras não entende negações nem contexto. Comunicados curtos antigos ficam de fora; só as últimas 24 atas são guardadas.",
+    "erros_comuns": "Ler o índice como probabilidade de alta ou de corte.",
+    "referencias": [
+     "Banco Central do Brasil, Comunicados e atas do Copom (https://www.bcb.gov.br/publicacoes/atascopom)",
+     "Blinder, A. et al. (2008). Central Bank Communication and Monetary Policy. Journal of Economic Literature, 46(4)"
+    ]
+   }
+  },
+  {
+   "id": "reacao_copom",
+   "nome": "Reação do mercado às decisões do Copom",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Reação do mercado às decisões do Copom"
+   ],
+   "fonte": "B3 (taxas de ajuste do DI1) e Banco Central (decisões e calendário)",
+   "unidade": "Pontos-base (bps)",
+   "frequencia": "A cada reunião, desde 2015",
+   "data_base": "Dia da reunião e dia útil seguinte",
+   "licenca": "Ajustes da B3: termos de uso da B3; decisões: dados abertos do Banco Central",
+   "revisao": "Não revisada",
+   "relacionados": [
+    "comunicacao_copom",
+    "selic_implicita",
+    "di_futuro"
+   ],
+   "essencial": {
+    "o_que_e": "A comparação entre o que a curva de juros esperava e o que o Copom decidiu, e como os juros andaram depois.",
+    "o_que_mede": "A surpresa da decisão e a variação dos vértices de 1, 2 e 5 anos no dia seguinte.",
+    "por_que_importa": "Preços se movem pela diferença entre o esperado e o decidido, não pela decisão em si.",
+    "alta": "Surpresa positiva (decisão mais dura que o preço) costuma subir os juros curtos.",
+    "queda": "Surpresa negativa (mais branda que o preço) costuma derrubar os juros curtos."
+   },
+   "analista": {
+    "como_calculado": "Mudança precificada = Selic implícita na curva de ajuste do dia da reunião para a primeira reunião, sem suavização. Surpresa = decisão − precificado. Reação = vértice no dia útil seguinte − vértice no dia da reunião.",
+    "por_que_acompanham": "Mostra o quanto o mercado antecipa o Copom e em que reuniões houve surpresa.",
+    "historico": "A maior parte das decisões recentes saiu perto do preço; surpresas grandes são raras.",
+    "influencias": "Comunicado, ata, dados divulgados no dia seguinte e notícias externas.",
+    "analisar_junto": "Tom do comunicado, Focus por reunião e Selic implícita.",
+    "impactos_economia": "Surpresas mudam as condições financeiras de uma vez.",
+    "impactos_mercados": "Afetam DI, NTN-B, câmbio e bolsa no curto prazo.",
+    "aplicacoes": "Ajuda a medir o risco de evento de cada reunião para posições em juros."
+   },
+   "avancado": {
+    "formula": "Surpresa = Δdecidido − Δprecificado; reação(n) = taxa(n dias úteis, d+1) − taxa(n, d), em bps.",
+    "limitacoes": "O ajuste da B3 sai antes do anúncio; o método da Selic implícita tem erro de alguns bps; a reação de um dia mistura vários fatores.",
+    "erros_comuns": "Atribuir toda a variação do dia seguinte à decisão.",
+    "referencias": [
+     "Kuttner, K. (2001). Monetary policy surprises and interest rates: evidence from the Fed funds futures market. Journal of Monetary Economics, 47(3)",
+     "B3, metodologia do DI1 (https://www.b3.com.br)"
+    ]
+   }
+  },
+  {
+   "id": "transmissao_monetaria",
+   "nome": "Mecanismos de transmissão da política monetária",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Mecanismos de transmissão: diagrama interativo"
+   ],
+   "fonte": "Literatura econômica e Relatórios de Política Monetária do Banco Central",
+   "unidade": "Relações qualitativas (sem números)",
+   "frequencia": "Conteúdo fixo, revisto com a metodologia",
+   "data_base": "Não se aplica",
+   "licenca": "Texto próprio do projeto, com as referências citadas",
+   "revisao": "Revisado quando a metodologia muda",
+   "relacionados": [
+    "politica_monetaria",
+    "credito_bancario",
+    "desancoragem"
+   ],
+   "essencial": {
+    "o_que_e": "Os caminhos pelos quais a Selic chega à economia: juros de mercado, crédito, câmbio, preços de ativos e expectativas.",
+    "o_que_mede": "Para onde cada variável tende a ir depois de uma mudança da Selic e em que condições.",
+    "por_que_importa": "Explica por que a inflação demora a reagir e por que os mercados reagem antes da economia.",
+    "alta": "Numa alta da Selic, juros de mercado sobem, o real tende a se valorizar e o crédito encarece.",
+    "queda": "Num corte, os sinais se invertem, também com defasagens."
+   },
+   "analista": {
+    "como_calculado": "Diagrama qualitativo; a parte quantitativa está no estudo dos ciclos passados, que é descritivo.",
+    "por_que_acompanham": "Avaliar a força de cada canal ajuda a prever o efeito de uma decisão.",
+    "historico": "As defasagens no Brasil costumam ir de alguns meses (crédito) a mais de um ano (inflação).",
+    "influencias": "Credibilidade, situação fiscal, crédito direcionado e cenário externo mudam a força dos canais.",
+    "analisar_junto": "Crédito, câmbio, expectativas e atividade.",
+    "impactos_economia": "Determina quando e quanto a inflação reage aos juros.",
+    "impactos_mercados": "Explica a sequência típica: juros e câmbio primeiro, crédito depois, atividade e inflação por último.",
+    "aplicacoes": "Ajuda a planejar a carteira para o horizonte em que os efeitos aparecem."
+   },
+   "avancado": {
+    "formula": "Sem fórmula: as ligações e condições estão em config/politica_monetaria.json.",
+    "limitacoes": "Não traz elasticidades; o sentido de cada ligação vale com tudo o mais constante.",
+    "erros_comuns": "Esperar efeito imediato da Selic sobre a inflação.",
+    "referencias": [
+     "Mishkin, F. S. (1995). Symposium on the Monetary Transmission Mechanism. Journal of Economic Perspectives, 9(4)",
+     "Banco Central do Brasil, Relatório de Política Monetária (https://www.bcb.gov.br/publicacoes/rpm)"
+    ]
+   }
   }
  ]
 }

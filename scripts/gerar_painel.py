@@ -287,16 +287,37 @@ def calendario_seguro() -> dict:
         return {}
 
 
+_RF: dict = {}
+
+
 def renda_fixa_segura() -> dict:
-    """Curva e ferramentas de renda fixa da página Juros (scripts/renda_fixa.py); se falhar, a página segue sem a aba."""
+    """Curva e ferramentas de renda fixa da página Juros (scripts/renda_fixa.py); se falhar, a página segue sem a aba.
+    Calculada uma vez por build: a aba Política monetária reaproveita a Selic implícita e a inflação implícita."""
+    if "r" in _RF:
+        return _RF["r"]
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import renda_fixa
-        return renda_fixa.montar()
+        _RF["r"] = renda_fixa.montar()
+        return _RF["r"]
     except Exception as e:  # noqa: BLE001
         import traceback
         traceback.print_exc()
         FALHAS.append(f"curva e ferramentas de renda fixa: {e}")
+        _RF["r"] = {}
+        return {}
+
+
+def politica_monetaria_segura() -> dict:
+    """Aba Política monetária da página Brasil (scripts/politica_monetaria.py, etapa 04); se falhar, a página segue sem a aba."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import politica_monetaria
+        return politica_monetaria.montar(rfdados=renda_fixa_segura())
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"política monetária: {e}")
         return {}
 
 
@@ -447,6 +468,7 @@ def main(n: int) -> None:
         "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
+    paginas["brasil"]["pm"] = politica_monetaria_segura()
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}
