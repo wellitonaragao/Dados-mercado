@@ -46,7 +46,7 @@ Um único lugar alimenta painel lateral, glossário, busca, Data Explorer, Acade
 
 - `config/catalogo/indicadores.json`: ficha por indicador (as 18 perguntas do padrão educacional, em três níveis, mais fonte, unidade, frequência, data-base, licença e seções do site onde aparece).
 - `config/catalogo/glossario.json`: termos curtos com definição e link para a ficha.
-- `config/catalogo/series.json`: catálogo técnico das séries (código oficial, endpoint, unidade, frequência, arquivo, coletor, licença, status).
+- `config/catalogo/series.json`: catálogo técnico das séries, um registro por arquivo de dados (arquivo, nome, fonte, coletor, tipo, unidade, frequência, se a fonte revisa e se a exportação está liberada). Criado na etapa 15. Códigos e endpoints ficam no próprio coletor, que é a referência; o catálogo não os repete para não divergir.
 - `config/catalogo/relacoes.json`: mapa de relações macroeconômicas (origem, destino, mecanismo, defasagem, condições, se é bidirecional).
 - `config/catalogo/episodios.json`: episódios históricos com datas e fontes.
 
@@ -57,6 +57,15 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - `testes/` com pytest: catálogo (campos obrigatórios), cálculos financeiros (preço, duration, DV01, forward, vértices), validações de dados (duplicidade, datas futuras, ausências), geração do site.
 - Workflow de testes em todo PR.
 - `dados/qualidade/relatorio.json` gerado na coleta e mostrado na página "Qualidade dos dados".
+
+### O que a etapa 15 entregou
+
+- **Catálogo das séries** (`config/catalogo/series.json`, 85 arquivos) e `scripts/catalogo_series.py`, que lê cada CSV sem alterá-lo e calcula linhas, colunas, células vazias, linhas repetidas, primeira e última data e a situação: em dia, atrasada, sem coleta automática, histórico importado, série encerrada pela fonte, sem prazo definido ou arquivo ausente. A tolerância de atraso depende da frequência (6 dias corridos para diária, 11 semanal, 75 mensal, 200 trimestral...). Arquivos com várias frequências ficam "sem prazo definido" em vez de receber um prazo inventado.
+- **Página Dados** (`dados.html`): qualidade dos dados, catálogo pesquisável e explorador. O explorador baixa o CSV do repositório só quando a pessoa pede (carregamento sob demanda), desenha a série, mostra células vazias sem preenchê-las e só oferece download quando a fonte libera a redistribuição.
+- **Versões históricas (vintages)**: o Git já guarda cada versão de cada CSV. `scripts/vintage.py ARQUIVO DATA` devolve o arquivo como estava naquela data e `--lista` mostra quando mudou. O histórico do Git começa em 14/12/2026, então versões anteriores não existem; no GitHub Actions é preciso `fetch-depth: 0`. As séries com revisão já registrada pelo coletor continuam em `data/revisoes.csv`.
+- **Teste de fumaça** (`testes/fumaca/`): o workflow de testes gera o site e abre cada página num navegador simulado (jsdom) com as mesmas versões de D3, Lucide e Lenis do CDN. Falha se aparecer erro de JavaScript, se uma página não desenhar seções, se o glossário vier vazio, se a ficha "Entenda" não abrir ou se o explorador não desenhar o gráfico. Não confere a aparência; isso ainda pede um navegador de verdade.
+- **Teste das fontes**: continua com o `auditoria.yml` (manual), que compara o que está gravado com a fonte. A etapa 15 não criou um segundo teste de fontes.
+- **Camadas físicas** (`bruto/`, `validado/`, `analitico/`) não foram criadas: os CSVs continuam onde estão, porque mover arquivos quebraria coletores e endereços usados por terceiros. A validação acontece nos testes e na página Dados.
 
 ### O que não muda
 

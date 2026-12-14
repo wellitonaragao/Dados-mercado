@@ -417,6 +417,7 @@ def main(n: int) -> None:
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
         "sobre": {"macro": {}},                                                      # Sobre a plataforma
+        "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     an = analises_seguro()
@@ -441,6 +442,16 @@ def main(n: int) -> None:
         indice_busca.main()
     except Exception as e:  # noqa: BLE001
         print(f"Índice da busca não gerado: {e}")
+
+
+def dados_seguro() -> dict:
+    """Catálogo das séries com a situação de cada arquivo (página Dados). Se falhar, a página avisa."""
+    try:
+        import catalogo_series
+        return {"series": catalogo_series.situacao()}
+    except Exception as e:  # noqa: BLE001
+        print(f"Catálogo das séries não gerado: {e}")
+        return {"series": []}
 
 
 def ida_menos_cdi() -> dict:
