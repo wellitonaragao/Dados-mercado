@@ -10,6 +10,13 @@ novos = ["DFII5", "DFII30", "T5YIE", "JTSJOL", "JTSQUR", "JTSHIL", "UNEMPLOY", "
          "BUSLOANS", "TOTALSL", "GDP", "FDHBFIN", "GFDEBTN", "WTREGEN"]
 for c in novos:
     log += f"\nFRED {c} no dicionário: {c in macro.FRED}"
+fr = OUT / "fred"; fr.mkdir(exist_ok=True)
+for c in novos:
+    try:
+        r2 = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={c}", timeout=120)
+        (fr / f"{c}.csv").write_text(r2.text)
+    except Exception as e:
+        log += f"\nFRED {c} erro {e}"
 (OUT / "log_global.txt").write_text(log)
 dst = OUT / "global"; dst.mkdir(exist_ok=True)
 for f in Path("dados/global").glob("*.csv"):
