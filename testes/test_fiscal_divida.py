@@ -1,0 +1,210 @@
+"""Etapa 05: coletor da dívida e das expectativas fiscais (scripts/fiscal_divida.py) e cálculos (scripts/politica_fiscal.py).
+
+Os parsers são testados com planilhas sintéticas no formato das oficiais; os testes de integração só rodam quando os
+arquivos coletados existem em dados/fiscal/.
+"""
+import json
+import sys
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from conftest import RAIZ
+
+sys.path.insert(0, str(RAIZ / "scripts"))
+import fiscal_divida as fd  # noqa: E402
+import politica_fiscal as pf  # noqa: E402
+
+FIS = RAIZ / "dados" / "fiscal"
+CFG = json.loads((RAIZ / "config" / "politica_fiscal.json").read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- dinâmica da dívida
+def test_primario_estabilizador_mantem_divida():
+    for d, i, g, pi in [(80, 12, 2, 4), (60, 6, 3, 3), (95, 14, -1, 5), (70, 3, 2, 4)]:
+        p = pf.primario_estabilizador(d, i, g, pi)
+        assert pf.proxima_divida(d, i, g, pi, p) == pytest.approx(d, abs=1e-9)
+
+
+def test_exemplo_da_pagina_educacional():
+    # números usados nos textos de config/politica_fiscal.json (tópico "dinamica")
+    assert pf.fator_crescimento(2, 4) == pytest.approx(1.0608)
+    assert pf.proxima_divida(80, 12, 2, 4, 0) == pytest.approx(84.465, abs=1e-3)
+    assert pf.primario_estabilizador(80, 12, 2, 4) == pytest.approx(4.4646, abs=1e-3)
+    dec = pf.decompor(80, 12, 2, 4, 1)
+    assert dec["juros"] == pytest.approx(9.05, abs=0.01)
+    assert dec["inflacao"] == pytest.approx(-3.08, abs=0.01)
+    assert dec["crescimento"] == pytest.approx(-1.51, abs=0.01)
+    # cada ponto de custo a mais pede cerca de 0,75 p.p. de primário a mais (tópico "estoque_custo")
+    assert pf.primario_estabilizador(80, 12, 2, 4) - pf.primario_estabilizador(80, 11, 2, 4) == pytest.approx(0.754, abs=1e-3)
+
+
+def test_decomposicao_soma_a_variacao():
+    for args in [(80, 12, 2, 4, 1, 0), (90, 10, -1, 6, -0.5, 0.3), (55, 4, 3, 2, 2, -0.2)]:
+        d, i, g, pi, p, sfa = args
+        dec = pf.decompor(*args)
+        partes = dec["juros"] + dec["inflacao"] + dec["crescimento"] + dec["primario"] + dec["ajuste"]
+        assert partes == pytest.approx(dec["total"])
+        assert dec["total"] == pytest.approx(pf.proxima_divida(d, i, g, pi, p, sfa) - d)
+
+
+def test_equivalencia_com_juro_real():
+    # (1 + i)/[(1 + g)(1 + π)] = (1 + r)/(1 + g), com 1 + r = (1 + i)/(1 + π): a conta nominal repete a do simulador antigo
+    d, i, g, pi, p = 80, 12, 2, 4, 0.5
+    r = ((1 + i / 100) / (1 + pi / 100) - 1) * 100
+    assert pf.proxima_divida(d, i, g, pi, p) == pytest.approx(d * (1 + r / 100) / (1 + g / 100) - p)
+
+
+def test_trajetoria_aceita_listas_e_repete_o_ultimo():
+    t = pf.trajetoria(80, 3, 12, 2, 4, [0.5, 1.0])
+    assert len(t) == 4 and t[0] == 80
+    assert t[3] == pytest.approx(pf.proxima_divida(t[2], 12, 2, 4, 1.0))
+    est = pf.trajetoria(80, 10, 12, 2, 4, pf.primario_estabilizador(80, 12, 2, 4))
+    assert max(est) - min(est) < 1e-9
+
+
+# ---------------------------------------------------------------- parsers (planilhas sintéticas)
+def test_rotulos_e_meses():
+    assert fd._rotulo("Previdência 3") == "Previdência"
+    assert fd._rotulo("  LTN   /  NTN-F ") == "LTN / NTN-F"
+    assert fd.mes_rotulo("Out/26") == "2026-10-01"
+    assert fd.mes_rotulo("dez/2015") == "2015-12-01"
+    assert fd.mes_rotulo(datetime(2027, 3, 15)) == "2027-03-01"
+    assert fd.mes_rotulo("Total") is None and fd.mes_rotulo(3.5) is None
+
+
+def test_cronograma_ignora_titulo_com_vencimentos():
+    # o título do anexo 3.4 também contém a palavra "vencimentos"; o cabeçalho é a linha que traz as colunas por título
+    n = np.nan
+    df = pd.DataFrame([
+        [n, n, n, n, n, n, n, n],
+        ["ANEXO 3.4 - CRONOGRAMA DE VENCIMENTOS DA DPMFi", n, n, n, n, n, n, n],
+        [n, n, n, n, n, n, n, "Fechamento de 31/10/2026"],
+        ["Data de Vencimento", "LTN / NTN-F", "LFT", "NTN-B", "NTN-C", "Demais", "TOTAL", "PART %"],
+        [datetime(2026, 11, 1), 0, 0, 100.0, 0, 5.0, 105.0, 0.01],
+        [datetime(2027, 1, 1), 300.0, 0, 0, 2.0, 1.0, 303.0, 0.03],
+    ], dtype=object)
+    c = fd.cronograma(df)
+    assert list(c.columns) == ["data_base", "vencimento", "ltn_ntnf", "lft", "ntnb", "ntnc", "demais", "total"]
+    assert c.data_base.iat[0] == "2026-10-31" and len(c) == 2
+    assert c.ltn_ntnf.iat[1] == 300.0 and c.total.iat[0] == 105.0
+
+
+def test_tabela_pares_le_valor_e_participacao():
+    n = np.nan
+    df = pd.DataFrame([
+        ["ANEXO 2.4", n, n, n, n, n, n],
+        ["Mês", "Prefixado", n, "Taxa Flutuante 1", n, "Total", n],
+        ["Set/26", 100.0, 0.4, 150.0, 0.6, 250.0, 1.0],
+        ["Out/26", 110.0, 0.42, 152.0, 0.58, 262.0, 1.0],
+    ], dtype=object)
+    t = fd.tabela_pares(df, "2.4", "R$ bilhões")
+    assert set(t.serie) == {"Prefixado", "Prefixado (%)", "Taxa Flutuante", "Taxa Flutuante (%)"}  # Total fica de fora
+    v = t[(t.serie == "Taxa Flutuante (%)") & (t.data == "2026-10-01")].valor.iat[0]
+    assert v == pytest.approx(58.0)
+
+
+def test_tabela_linhas_usa_cme_no_43():
+    n = np.nan
+    df = pd.DataFrame([
+        ["ANEXO 4.3", n, n, n, n, n, n],
+        [n, n, n, n, n, n, n],
+        [n, "Set/26", n, n, "Out/26", n, n],
+        [n, "Taxa média", "Var. indexador", "CME", "Taxa média", "Var. indexador", "CME"],
+        ["DPMFi", 13.0, 4.0, 13.5, 13.2, 4.1, 13.9],
+    ], dtype=object)
+    t = fd.tabela_linhas(df, "4.3", ["DPMFi"], "% a.a.")
+    assert dict(zip(t.data, t.valor)) == {"2026-09-01": 13.5, "2026-10-01": 13.9}
+
+
+# ---------------------------------------------------------------- configuração e textos
+def test_config_tem_dez_topicos_com_exemplo():
+    ent = CFG["entenda"]
+    assert len(ent) == 10 and len({t["id"] for t in ent}) == 10
+    for t in ent:
+        assert len(t["texto"]) > 80 and len(t["exemplo"]) > 40, t["id"]
+
+
+def test_sem_limite_universal_de_divida():
+    # Etapa 05: não apresentar um nível de dívida/PIB como limite universal de sustentabilidade
+    assert "Não existe um nível" in CFG["notas"]["limite"]
+    texto = json.dumps(CFG, ensure_ascii=False).lower()
+    for proibido in ("limite de sustentabilidade é", "dívida insustentável acima de", "teto seguro"):
+        assert proibido not in texto
+
+
+def test_fontes_tem_status_e_motivo():
+    for f in CFG["fontes"]:
+        assert f["url"].startswith("https://") and f["status"], f["nome"]
+        if f["status"].startswith("avaliada"):
+            assert len(f.get("motivo", "")) > 30, f["nome"]
+
+
+def test_cenarios_sao_hipoteses():
+    c = CFG["cenarios"]
+    assert "hipótese" in c["otimista"]["nome"].lower() and "hipótese" in c["adverso"]["nome"].lower()
+    assert c["otimista"]["custo_pp"] < 0 < c["adverso"]["custo_pp"]
+
+
+# ---------------------------------------------------------------- integração com os arquivos coletados
+precisa = pytest.mark.skipif(not (FIS / "rmd_divida.csv").exists(), reason="arquivos da etapa 05 ainda não coletados")
+
+
+@precisa
+def test_montar_tem_todos_os_blocos():
+    m = pf.montar()
+    for k in ("medidas", "gestao", "leiloes", "expectativas", "renuncias", "sim", "cfg"):
+        assert m.get(k), k
+    for k in ("custo", "prazo", "vencer12", "composicao", "detentores", "reserva", "cronograma", "emissoes"):
+        assert m["gestao"].get(k), k
+
+
+@precisa
+def test_valores_plausiveis():
+    r = pf.rmd()
+    custo = pf.rmd_largo(r, "4.2", ["DPMFi"]).DPMFi.dropna()
+    assert custo.between(3, 30).all()
+    prazo = pf.rmd_largo(r, "3.7", ["DPF"]).DPF.dropna()
+    assert prazo.between(1, 10).all()
+    comp = pf.rmd_largo(r, "2.4")
+    pct = comp[[c for c in comp.columns if c.endswith("(%)")]].dropna(how="all")
+    assert (pct.sum(axis=1) - 100).abs().max() < 1.0  # participações somam 100%
+    m = pf.montar()
+    v12 = [x[1] for x in m["gestao"]["vencer12"]["linhas"]]
+    assert all(5 < x < 60 for x in v12)
+    assert 0 < m["sim"]["pct_flutuante"] < 100
+
+
+@precisa
+def test_colocacao_e_diferenca_dos_leiloes():
+    rec = pf.montar()["leiloes"]["recentes"]
+    ix = {c: i for i, c in enumerate(rec["colunas"])}
+    for lin in rec["linhas"]:
+        if lin[ix["titulo"]] == "LFT":
+            assert lin[ix["dif_bps"]] is None  # LFT não se compara em bps
+        if lin[ix["oferta"]] and lin[ix["aceita"]] is not None:
+            assert lin[ix["colocacao"]] == pytest.approx(lin[ix["aceita"]] / lin[ix["oferta"]] * 100, abs=0.01)
+
+
+@precisa
+def test_expectativas_trazem_abrangencia():
+    ex = pf.montar()["expectativas"]
+    assert ex["colunas"][:3] == ["Variável", "Fonte", "Abrangência"]
+    assert all(l[2] for l in ex["linhas"])
+    fontes = {l[1].split(" ")[0] for l in ex["linhas"]}
+    assert {"Focus", "Prisma", "IFI", "FMI", "Meta"} <= fontes
+
+
+def test_prisma_usa_o_mes_da_aba():
+    # a célula "Mês de envio" da aba Ago2024 repete julho; o nome da aba decide
+    n = np.nan
+    df = pd.DataFrame([
+        ["Mês de envio:", "Jul/2024", n],
+        ["Previsões Anuais", n, n],
+        ["Variável", "Estatística", 2024],
+        ["Resultado Primário do Governo Central", "Mediana", -30000.0],
+    ], dtype=object)
+    assert fd.ler_prisma_aba(df, "Ago2024").envio.unique().tolist() == ["2024-08-01"]
+    assert fd.ler_prisma_aba(df).envio.unique().tolist() == ["2024-07-01"]

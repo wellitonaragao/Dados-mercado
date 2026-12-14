@@ -75,6 +75,7 @@ O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `teste
 | `config/visao_geral.json`, `scripts/visao_geral.py` | indicadores, regras e cálculos da visão geral do mercado na página inicial (etapa 02) |
 | `config/renda_fixa.json`, `config/copom_calendario.json`, `scripts/renda_fixa.py` | curvas, Selic implícita, curva real, inflação implícita e ferramentas de renda fixa da página Juros (etapa 03) |
 | `config/politica_monetaria.json`, `scripts/politica_monetaria.py`, `scripts/monetario.py` | coleta (SGS monetário e de crédito, Focus completo, textos do Copom) e cálculos da aba de política monetária da página Brasil (etapa 04) |
+| `config/politica_fiscal.json`, `scripts/politica_fiscal.py`, `scripts/fiscal_divida.py` | coleta (anexo do RMD, emissões e resgates, IFI, Prisma Fiscal, gastos tributários) e cálculos da aba de dívida, leilões e expectativas da página Fiscal e do simulador da dívida (etapa 05) |
 | `testes/fumaca/` | teste de fumaça das páginas geradas (Node + jsdom); roda no workflow de testes |
 | `documentacao/` | arquitetura, fontes, roadmap, diagnóstico e changelog |
 | `docs/` | saída gerada do site (não versionada; está no `.gitignore`) |

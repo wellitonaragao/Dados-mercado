@@ -60,6 +60,18 @@ function abrir(arquivo, hash) {
         const no = d.querySelectorAll(".pm-no")[2];
         if (no) { const i0 = d.querySelector(".pm-diag-info").textContent; no.dispatchEvent(new dom.window.MouseEvent("click", {bubbles: true})); r.pm.diagMudou = d.querySelector(".pm-diag-info").textContent !== i0; }
       }
+      if (hash === "divida") {  // dívida, leilões e expectativas (etapa 05)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        r.pf = {medidas: tem("Três medidas da dívida"), custo: tem("Custo da dívida"), prazo: tem("Prazo médio"), comp: tem("Composição por indexador"), crono: tem("Cronograma de vencimentos"),
+          rolagem: tem("Emissões, resgates"), leiloes: tem("Monitor de leilões"), expect: tem("Expectativas fiscais"), renuncias: tem("Gastos tributários"), entenda: tem("Entenda as estatísticas fiscais"),
+          fontes: tem("Catálogo das fontes fiscais"), explica: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+      }
+      if (r.pagina === "fiscal.html") {  // simulador da dívida ampliado (etapa 05)
+        const ch = d.getElementById("sim-choque");
+        if (ch) { const sec = ch.closest("section"), t0 = sec.querySelector(".leitura").textContent; ch.value = "2"; ch.dispatchEvent(new dom.window.Event("input"));
+          r.sim = {mudou: sec.querySelector(".leitura").textContent !== t0, tabelas: sec.querySelectorAll("table").length, pers: !!sec.querySelector('button[aria-pressed="true"]')}; }
+      }
       d.getElementById("btn-glossario").click(); r.glossario = d.querySelectorAll("#ed-corpo .gl-lista dt").length;
       const lb = d.querySelector(".link-botao");
       if (lb && r.pagina === "dados.html") { lb.click(); setTimeout(() => { r.explorador = !!d.querySelector(".expl-area svg"); ok(r); }, 500); }
@@ -76,6 +88,7 @@ if (process.argv[2] === "--pagina") {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
+  if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -112,6 +125,17 @@ if (process.argv[2] === "--pagina") {
       if (!(v.diff >= 3)) problemas.push("política monetária: comparação de comunicados vazia");
       if (!v.taylorMudou) problemas.push("política monetária: regra de Taylor não reagiu ao juro neutro");
       if (!v.diagMudou) problemas.push("política monetária: diagrama não reagiu ao clique");
+    }
+    if (p === "fiscal.html#divida") {
+      const v = r.pf || {};
+      ["medidas", "custo", "prazo", "comp", "crono", "rolagem", "leiloes", "expect", "renuncias", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`dívida: seção ${k} ausente`); });
+      if (!(v.explica >= 19)) problemas.push(`dívida: ${v.explica || 0} explicações`);
+      if (!(v.graficos >= 10)) problemas.push(`dívida: ${v.graficos || 0} gráficos`);
+    }
+    if (p === "fiscal.html") {
+      const v = r.sim || {};
+      if (!v.mudou) problemas.push("simulador: não reagiu ao choque na Selic");
+      if (!(v.tabelas >= 3)) problemas.push(`simulador: ${v.tabelas || 0} tabelas (esperado trajetória, sensibilidade e decomposição)`);
     }
     if (p === "dados.html" && !r.explorador) problemas.push("explorador não desenhou o gráfico");
     console.log(`${problemas.length ? "FALHOU" : "ok"}  ${p}: ${r.secoes} seções, ${r.entenda} botões Entenda${problemas.length ? " | " + problemas.join(" | ") : ""}`);

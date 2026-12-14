@@ -23,7 +23,7 @@ NIVEIS = {
     "avancado": ["formula", "limitacoes", "erros_comuns", "referencias"],
 }
 METADADOS = ["id", "nome", "visoes", "secoes", "fonte", "unidade", "frequencia", "data_base", "licenca", "revisao"]
-VISOES = {"cenario", "posicionamento", "politica", "di1", "ntnb", "ettj", "curva", "credito", "indices", "monetaria",
+VISOES = {"cenario", "posicionamento", "politica", "di1", "ntnb", "ettj", "curva", "credito", "indices", "monetaria", "divida",
           "brasil", "atividade", "fiscal", "exterior", "bolsa", "sobre"}
 
 
