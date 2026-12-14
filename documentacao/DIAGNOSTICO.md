@@ -61,8 +61,10 @@ Achados da etapa 15 (14/12/2026):
 |---|---|---|---|
 | Alto | O dia mais recente dos fundos CVM entrava com poucos fundos e captação perto de zero, porque a CVM publica o dia aos poucos | `cvm_fluxo_fundos.csv`, 11/12/2026: 26 fundos contra cerca de 14 mil nos dias anteriores | O coletor deixa de fora os dias do fim do mês com menos da metade dos fundos da mediana; o mês é baixado de novo a cada coleta e o dia volta completo. Feriados no meio do mês continuam |
 | Médio | `agregados_monetarios.csv` não tem coletor; foi atualizado à mão | Nenhum script grava o arquivo | Marcado como "sem coleta automática" na página Dados. Criar coletor numa etapa futura (04 ou 08) |
-| Médio | Dívida pública federal (`dados/fiscal/dpf.csv`) com último dado de 01/09/2026 | Página Dados, situação "atrasada" | Verificar na fonte se o relatório mensal mudou de formato (pendente; o shell daqui não alcança o Tesouro) |
+| Baixo | Dívida pública federal (`dados/fiscal/dpf.csv`) com último dado de 01/09/2026 aparece como "atrasada" | Auditoria de 14/12/2026: a fonte também termina em 01/09/2026 | O atraso é da publicação do Tesouro, não da coleta. Nada a corrigir no coletor; a página Dados avisa |
 | Baixo | Linhas repetidas conhecidas em `focus_inflacao_12m.csv` e `leiloes_tesouro.csv` | Teste de integridade | Mantidas e listadas na página Dados; nada foi apagado |
+
+Auditoria de 14/12/2026 (workflow `auditoria.yml`, run 49368339349), comparando o que está gravado com a fonte em 201 séries: 133 iguais; 55 com um dia a menos que a fonte (esperado, porque a coleta roda às 19h30 e a auditoria rodou à tarde); 4 com revisões da fonte (dívida bruta e líquida em % do PIB, primário em 12 meses); 5 diferentes por dado do mês corrente ainda em formação, ajuste do Brent do último dia, eventos novos no calendário e um país novo nos juros de bancos centrais; 1 erro passageiro da API do SGS (série 27864). Nenhum dado gravado divergiu da fonte fora desses casos.
 
 ### Desempenho
 
