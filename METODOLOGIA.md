@@ -421,3 +421,21 @@ Cálculos em `scripts/politica_monetaria.py`, testados em `testes/test_politica_
 
 **Regra de Taylor interativa.** `i = (1 + r*)·(1 + π) − 1 + φπ·(π − π*) + φy·hiato`, com π o IPCA esperado em 12 meses no Focus, π* o centro da meta do ano, e r*, φπ, φy e a fonte do hiato escolhidos pela pessoa (filtro HP sobre o IBC-Br ou o hiato do Relatório de Política Monetária, quando disponível). Os pesos iniciais de 0,5 são os da proposta original. Taylor (1993). Mostra uma referência; o Copom não segue uma regra fixa.
 
+## Dívida pública e simulador (página Fiscal, etapa 05)
+
+Cálculos em `scripts/politica_fiscal.py`, testados em `testes/test_fiscal_divida.py`. Textos, cenários e fontes em `config/politica_fiscal.json`.
+
+**Três medidas.** DBGG e DLSP vêm do BCB em % do PIB (SGS 13762 e 4513). A DPF ÷ PIB é cálculo do site: estoque da DPF do Tesouro ÷ PIB acumulado em 12 meses do BCB (SGS 4382), no mesmo mês. As três medem coisas diferentes e não devem ser somadas nem subtraídas.
+
+**Custo, prazo e vencimentos.** Custo médio do estoque e das emissões, prazo médio e composição são os números publicados no anexo do RMD, sem recálculo. Parcela que vence em 12 meses = soma do anexo 3.3 ÷ soma do estoque por indexador no anexo 2.4, cálculo do site.
+
+**Rolagem.** Emissões da DPMFi em 12 meses ÷ resgates da DPMFi em 12 meses × 100. Acima de 100%, o Tesouro emitiu mais do que resgatou no período. A reserva de liquidez tem série própria.
+
+**Leilões.** Um leilão = data, título e vencimento. Colocação = quantidade aceita ÷ quantidade ofertada × 100. A aceita soma a segunda volta e a ofertada é a da primeira, por isso a colocação pode passar de 100%. Taxa zero publicada sem venda vira vazio. Diferença para o secundário = (taxa de corte − taxa indicativa da ANBIMA do mesmo título no mesmo dia) × 100, em bps; na LFT não se calcula, porque a taxa é ágio ou deságio sobre a Selic. A taxa indicativa é do fim do dia e o leilão é de manhã, então a diferença inclui o movimento do dia.
+
+**Expectativas.** Cada linha mostra a abrangência da própria fonte (setor público consolidado, governo central ou governo geral do FMI) e não é convertida de uma para outra. O Prisma publica primário e nominal do governo central em R$ milhões; a conversão para % do PIB é mediana do resultado ÷ mediana do PIB nominal no mesmo envio, uma aproximação do site. Revisões = valor do envio mais recente menos o de envios anteriores, para o mesmo ano.
+
+**Dinâmica da dívida.** Em palavras: a dívida do ano que vem é a de hoje corrigida pelos juros, dividida pelo crescimento nominal do PIB, menos o superávit primário. Fórmula: `d(t+1) = d(t) × (1 + i) ÷ [(1 + g)(1 + π)] − p + ajuste`, com d em % do PIB, i o custo nominal da dívida, g o crescimento real, π a inflação (deflator aproximado pelo IPCA) e p o primário. Primário que estabiliza: `p* = d × (i − γ) ÷ (1 + γ) + ajuste`, com `1 + γ = (1 + g)(1 + π)`. A decomposição separa a variação em juros, inflação, crescimento, primário e ajuste, e as partes somam a variação total. É a conta usual da análise de sustentabilidade da dívida (Blanchard, 1990, OECD Working Paper 79; FMI, guia de 2013 para países com acesso a mercado).
+
+**Simulador.** Valores iniciais: DBGG mais recente, custo nominal = (1 + juro real implícito) × (1 + IPCA médio esperado no Focus nos próximos 3 anos) − 1, crescimento e inflação do Focus. O choque de juros incide só sobre a parcela da DPF atrelada à Selic (LFT, do anexo 2.4), como aproximação de quanto do custo muda logo. Os cenários otimista e adverso são hipóteses fixas na configuração (por exemplo, custo 1,5 ponto menor e crescimento 0,5 ponto maior), não previsões nem probabilidades. Mexer em qualquer controle marca o cenário como personalizado. A página não marca nenhum nível de dívida como limite: não existe um número que, sozinho, separe dívida sustentável de insustentável.
+

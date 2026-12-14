@@ -44,11 +44,22 @@ Testadas de fato por uma sonda no GitHub Actions em 14/12/2026 (o ambiente local
 - **Banco Central, Copom**: comunicados e atas pela API pública do site do BC (`/api/servico/sitebcb/copom/comunicados`, `comunicados_detalhes`, `atas` e `atas_detalhes`). Os textos são documentos públicos do BC; a página mostra trechos e liga para a íntegra.
 - A exportação dessas séries fica liberada no catálogo. Uma série do SGS com o estoque das compromissadas do próprio BC não foi confirmada na sonda; por isso a página usa o componente das compromissadas nos agregados monetários (SGS 1839) e diz isso.
 
+## Política fiscal (etapa 05)
+
+Testadas de fato por sondas no GitHub Actions em 14/12/2026 (o ambiente local não acessa os sites do governo), todas abertas, gratuitas e sem chave. Dados públicos do governo federal; condição de uso: citar a fonte.
+
+- **Tesouro Nacional, Relatório Mensal da Dívida**: o anexo em planilha (zip) da página mensal do RMD no Tesouro Transparente. Dele saem custo médio (anexos 4.2 e 4.3), prazo médio (3.7), vencimentos em 12 meses (3.3), composição por indexador (2.4), detentores (2.7), reserva de liquidez e cronograma de vencimentos (3.4). O endereço do anexo muda a cada mês; o coletor procura o mais recente nas páginas do ano e do mês. Os conjuntos de detentores e de custo no CKAN responderam 404 na sonda, por isso o anexo do RMD é a fonte.
+- **Tesouro Transparente (CKAN)**: emissões e resgates da DPF (tabela 1.1) e fatores de variação do estoque (tabela 2.9).
+- **IFI (Senado)**: planilha de projeções na área de dados da IFI.
+- **Ministério da Fazenda, Prisma Fiscal**: planilha "Estatísticas das previsões consolidadas e série histórica", 133 envios desde 12/2015. O rótulo da dívida bruta mudou ao longo do tempo (a página explica) e três abas trazem o mês de envio errado na célula; o coletor usa o nome da aba.
+- **Receita Federal, Demonstrativo dos Gastos Tributários**: planilhas das bases efetivas e do PLOA, localizadas pela página de relatórios de renúncia. São estimativas da Receita, marcadas como tal no catálogo.
+- **Avaliadas e não integradas**, com o motivo na página: SICONFI (dados por ente e por demonstrativo, que pedem uma etapa própria), garantias da União (só uma parte dos passivos contingentes), Siga Brasil (consulta interativa sem forma automatizável testada) e resultado estrutural da SPE (sem série em planilha localizada).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
 
-Brasil: Prisma Fiscal, IFI (parcialmente em `dados/fiscal/ifi.csv`), SICONFI, Siga Brasil, Comex Stat, ANP, ONS, CONAB, Receita Federal, Ministério do Trabalho (Novo Caged direto).
+Brasil: SICONFI, Siga Brasil, Comex Stat, ANP, ONS, CONAB, Receita Federal, Ministério do Trabalho (Novo Caged direto).
 Internacional: ALFRED (vintages), World Bank, U.S. Treasury Fiscal Data, BLS, BEA, EIA, CFTC (COT), USDA, Bank of Japan, Bank of England, Chicago Fed, fontes oficiais chinesas (NBS, PBoC).
 
 ## Regra para novas fontes
