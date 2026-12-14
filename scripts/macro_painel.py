@@ -866,7 +866,7 @@ def calendario_tab(copom: pd.DataFrame) -> dict:
     for a in (ano, ano + 1):
         for k in range(1, 9):
             d, est = data_reuniao(conhecidas, k, a)
-            if d and d >= hoje:
+            if d and d >= hoje and not (len(copom) and d in set(copom.data)):  # as já realizadas entram pelo copom.csv no calendário da semana
                 linhas.append({"data": d, "evento": f"Decisão do Copom ({k}ª reunião de {a}){' – data estimada' if est else ''}", "pais": "Brasil", "fonte": "Banco Central"})
     df = pd.DataFrame(linhas)
     if df.empty:

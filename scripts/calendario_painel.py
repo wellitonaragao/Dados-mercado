@@ -32,6 +32,10 @@ RE_IMPORTANTE = re.compile(r"\bcpi\b|core cpi|pce|\bgdp\b|nonfarm|non-farm|payro
                            r"consumer confidence|michigan|jobless claims|\bppi\b|interest rate|rate decision|selic|"
                            r"ipca|ibc-br|trade balance|exports|loan prime|hicp|inflation rate|jolts|durable goods|"
                            r"housing starts|tankan|economic activity", re.I)
+# Brasil no calendário da semana (o feed da Nasdaq não dá consenso para a maioria; decisão do Copom vem do calendário oficial)
+RE_BRASIL = re.compile(r"Focus Market Readout|Copom Meeting Minutes|Inflation Report|National Monetary Council|IGP-10|IGP-M|IGP-DI|IPC-Fipe|"
+                       r"Service Sector|IBC-Br|CAGED|Industrial Production|Retail Sales|Trade Balance|Current Account|Budget Surplus|"
+                       r"Gross Debt|Unemployment Rate|^CPI$|Mid-Month CPI|IPCA|^GDP|Consumer confidence|Federal Tax Revenue", re.I)
 REGIOES = {"EUA": ["EUA"], "Zona do Euro": ["Zona do Euro", "Alemanha", "França", "Itália"], "China": ["China"], "Brasil": ["Brasil"]}
 MULT = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
 
@@ -86,6 +90,17 @@ def ler() -> pd.DataFrame:
 
 
 TRADUCAO = [
+    # Brasil (antes das regras gerais, que trocariam parte do nome)
+    (r"BCB Focus Market Readout", "Boletim Focus"), (r"BCB Copom Meeting Minutes", "Ata do Copom"),
+    (r"BCB Inflation Report", "Relatório de Política Monetária"), (r"BCB National Monetary Council Meeting", "Reunião do CMN"),
+    (r"^IGP-10 Inflation Index", "IGP-10"), (r"^IGP-M Inflation Index|^Brazilian IGP-M Inflation", "IGP-M"), (r"^IGP-DI Inflation Index", "IGP-DI"),
+    (r"^IPC-Fipe Inflation Index", "IPC-Fipe"), (r"Brazilian Service Sector Growth", "Volume de serviços (PMS)"),
+    (r"IBC-Br Economic Activity", "Atividade econômica (IBC-Br)"), (r"CAGED Net Payroll Jobs", "Empregos formais (Caged)"),
+    (r"Current Account \(USD\)", "Conta corrente (US$)"), (r"Foreign direct investment \(USD\)", "Investimento direto no país (US$)"),
+    (r"Budget Surplus", "Resultado primário"), (r"Budget Balance", "Resultado nominal"),
+    (r"Gross Debt-to-GDP ratio", "Dívida bruta / PIB"), (r"Net Debt-to-GDP ratio", "Dívida líquida / PIB"),
+    (r"^Mid-Month CPI", "IPCA-15"), (r"Brazilian IPCA Inflation Index SA", "IPCA com ajuste sazonal"), (r"Brazilian PPI", "Preços ao produtor (IPP)"),
+    (r"FGV Consumer confidence", "Confiança do consumidor (FGV)"), (r"Federal Tax Revenue", "Arrecadação federal"),
     (r"ISM Non-Manufacturing PMI|ISM Services PMI|ISM Non-Manufacturing|ISM Services", "ISM de serviços"),
     (r"ISM Manufacturing PMI|ISM Manufacturing", "ISM da indústria"), (r"\bPrices\b", "– preços"),
     (r"^Core CPI", "Núcleo da inflação ao consumidor (CPI)"), (r"^CPI\b", "Inflação ao consumidor (CPI)"),
@@ -138,8 +153,11 @@ def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
           & d.pais.isin(["EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"])]
     # decisões de juros ficam com os calendários oficiais (Copom e Fed na Agenda): a Nasdaq às vezes erra o dia
     x = x[~x.evento.str.contains(RE_JUROS, na=False) & ~x.evento.str.contains(r"Rate Projection|Index, |n\.s\.a|YTD|Diffusion|CAPEX|4-Week|Annualized|Price Index|External Demand|Capital Expenditure|Private Consumption", case=False, na=False)]
-    # sem consenso, só as divulgações centrais (inflação, emprego, PIB, varejo, produção)
-    central = x.evento.str.contains(r"^(?:Core )?CPI$|^CPI \(|Nonfarm|Unemployment Rate|^GDP|Retail Sales$|Industrial Production$|HICP|IPCA|Inflation Rate", case=False, na=False)
+    # Brasil: entram também as datas do Banco Central e da FGV e os dados de atividade, inflação, emprego e contas, mesmo sem consenso
+    br = d[(d.dt >= ini) & (d.dt < fim) & (d.pais == "Brasil") & d.evento.str.contains(RE_BRASIL, na=False)]
+    x = pd.concat([x, br[~br.index.isin(x.index)]])
+    # sem consenso, só as divulgações centrais (inflação, emprego, PIB, varejo, produção) e as do Brasil acima
+    central = (x.pais == "Brasil") | x.evento.str.contains(r"^(?:Core )?CPI$|^CPI \(|Nonfarm|Unemployment Rate|^GDP|Retail Sales$|Industrial Production$|HICP|IPCA|Inflation Rate", case=False, na=False)
     x = x[x.consenso.notna() | central]
     # a fonte às vezes troca os campos de uma linha (ex.: exportações da China com "28.70M | 30.5% | 23.40M");
     # com unidades misturadas entre anterior, consenso e resultado, a linha não é confiável e fica fora da tabela
