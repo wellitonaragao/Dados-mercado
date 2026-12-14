@@ -6,11 +6,12 @@ Fontes, todas públicas e gratuitas, testadas de fato por sondas no GitHub Actio
   resultados de leilões e leilões anunciados.
 - Tesouro americano, TIC: principais detentores estrangeiros de Treasuries (tabela 5, 13 meses; acumulada aqui).
 - OCDE (Main Economic Indicators, DF_KEI; Contas Nacionais Trimestrais, DF_QNA_EXPENDITURE_GROWTH_OECD): desemprego,
-  produção industrial, inflação ao consumidor, juros de 3 meses e de 10 anos, PIB trimestral.
+  produção industrial, juros de 3 meses e de 10 anos, PIB trimestral. Eurostat: desemprego e PIB da Zona do Euro.
 - BIS: crédito ao setor privado não financeiro (% do PIB, WS_TC), câmbio contra o dólar (WS_XRU) e câmbio real
   efetivo (WS_EER).
-- FMI, DataMapper (World Economic Outlook): dívida bruta, resultado nominal, conta corrente, desemprego, PIB e
-  inflação anuais, com as projeções da edição corrente; cada edição nova fica guardada com a data em que foi vista.
+- FMI, DataMapper (World Economic Outlook): conta corrente e desemprego anuais e, só para a Zona do Euro, dívida,
+  resultado nominal, PIB e inflação (os demais países já estão em dados/fiscal/fmi_pares.csv); cada edição nova
+  fica guardada com a data em que foi vista.
 - Banco Mundial (WDI, CC BY 4.0): reservas internacionais totais, anuais.
 
 As séries do FRED da etapa (JOLTS, salários, consumo real, produção industrial, crédito, PIB nominal, detentores
@@ -49,8 +50,10 @@ PAISES = {"USA": ("US", "EUA"), "EA20": ("XM", "Zona do Euro"), "CHN": ("CN", "C
 PRIORIDADE = ["USA", "EA20", "CHN", "JPN", "GBR", "BRA"]
 FMI_COD = {"EA20": "EURO"}  # o FMI chama a Zona do Euro de EURO
 BM_COD = {"EA20": "EMU"}    # o Banco Mundial, de EMU
-FMI_IND = {"GGXWDG_NGDP": "divida_bruta", "GGXCNL_NGDP": "resultado_nominal", "BCA_NGDPD": "conta_corrente",
-           "LUR": "desemprego", "NGDP_RPCH": "pib_real", "PCPIPCH": "inflacao_media"}
+# Dívida, resultado nominal, PIB e inflação média do FMI já vêm em dados/fiscal/fmi_pares.csv (scripts/fiscal.py) para os
+# países; aqui só entra o que falta: conta corrente e desemprego de todos e os quatro indicadores da Zona do Euro.
+FMI_IND = {"BCA_NGDPD": "conta_corrente", "LUR": "desemprego"}
+FMI_SO_EURO = {"GGXWDG_NGDP": "divida_bruta", "GGXCNL_NGDP": "resultado_nominal", "NGDP_RPCH": "pib_real", "PCPIPCH": "inflacao_media"}
 
 MESES = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
                                     "September", "October", "November", "December"], 1)}
@@ -141,7 +144,8 @@ def juros_eua() -> None:
     _gravar("tesouro_juros.csv", out, ["mes", "categoria"])
     d = pd.DataFrame(_fd("/v2/accounting/od/avg_interest_rates", {"filter": "security_type_desc:eq:Marketable",
                          "fields": "record_date,security_desc,avg_interest_rate_amt"}))
-    tx = pd.DataFrame({"mes": d.record_date.str[:7] + "-01", "titulo": d.security_desc, "taxa": d.avg_interest_rate_amt.map(_num)}).dropna()
+    tx = pd.DataFrame({"mes": d.record_date.str[:7] + "-01", "titulo": d.security_desc.str.replace("TotalMarketable", "Total Marketable"),
+                       "taxa": d.avg_interest_rate_amt.map(_num)}).dropna().drop_duplicates(["mes", "titulo"], keep="last")
     _gravar("tesouro_taxa_media.csv", tx, ["mes", "titulo"])
     print(f"  Tesouro EUA, juros da dívida: até {out.mes.max()[:7]}")
 
@@ -161,6 +165,8 @@ def leiloes_eua() -> None:
         d[c] = (d[c] / 1e9).round(4)
     _gravar("tesouro_leiloes.csv", d[CAMPOS_LEILAO], ["auction_date", "security_type", "security_term"])
     p = pd.DataFrame(_fd("/v1/accounting/od/upcoming_auctions", {}))
+    if not p.empty:
+        p = p[p.auction_date >= hoje_brasilia().isoformat()]  # o endpoint também devolve anúncios antigos
     if not p.empty:
         p = p.replace("null", pd.NA)
         p["offering_amt"] = (pd.to_numeric(p.offering_amt, errors="coerce") / 1e9).round(3)
@@ -198,30 +204,53 @@ def tic() -> None:
     print(f"  TIC: {novo.pais.nunique()} linhas por país, até {novo.mes.max()[:7]}")
 
 
-# ---------------------------------------------------------------- OCDE
+# ---------------------------------------------------------------- OCDE e Eurostat
+# Inflação cheia (BIS, dados/macro/inflacao_paises.csv) e juro básico (BIS, juros_bancos_centrais.csv) já são coletados
+# por scripts/mundo.py e scripts/global_dados.py; aqui entram desemprego, produção industrial, juros de mercado e PIB.
 KEI = {("UNEMP", "PT_LF", "_T", "Y", "_Z"): "desemprego", ("PRVM", "GR", "BTE", "Y", "GY"): "producao_industrial",
-       ("CP", "GR", "_Z", "_Z", "GY"): "inflacao", ("IRLT", "PA", "_Z", "_Z", "_Z"): "juro_10a",
-       ("IR3TIB", "PA", "_Z", "_Z", "_Z"): "juro_3m", ("IRSTCI", "PA", "_Z", "_Z", "_Z"): "juro_overnight"}
+       ("IRLT", "PA", "_Z", "_Z", "_Z"): "juro_10a", ("IR3TIB", "PA", "_Z", "_Z", "_Z"): "juro_3m"}
+EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+
+
+def _eurostat(tabela: str, filtro: str, indicador: str) -> pd.DataFrame:
+    j = _get(f"{EUROSTAT}{tabela}?{filtro}").json()
+    inv = {v: t for t, v in j["dimension"]["time"]["category"]["index"].items()}
+    linhas = []
+    for i, v in j.get("value", {}).items():
+        t = inv[int(i)]
+        if "-Q" in t:
+            t = t[:4] + "-" + {"1": "01", "2": "04", "3": "07", "4": "10"}[t[-1]]
+        linhas.append(("EA20", t[:7] + "-01", indicador, v, "Eurostat"))
+    return pd.DataFrame(linhas, columns=["pais", "periodo", "indicador", "valor", "fonte"])
 
 
 def ocde() -> None:
     areas = "+".join(PAISES)
     partes = []
-    txt = _get(f"{OCDE}OECD.SDD.STES,DSD_KEI@DF_KEI,4.0/{areas}.M.UNEMP+PRVM+CP+IRLT+IR3TIB+IRSTCI.....?startPeriod=2000-01&format=csv").text
+    txt = _get(f"{OCDE}OECD.SDD.STES,DSD_KEI@DF_KEI,4.0/{areas}.M.UNEMP+PRVM+IRLT+IR3TIB.....?startPeriod=2000-01&format=csv").text
     k = pd.read_csv(io.StringIO(txt), dtype=str)
     k["ind"] = [KEI.get(t) for t in zip(k.MEASURE, k.UNIT_MEASURE, k.ACTIVITY, k.ADJUSTMENT, k.TRANSFORMATION)]
     k = k[k.ind.notna()]
-    partes.append(pd.DataFrame({"pais": k.REF_AREA, "periodo": k.TIME_PERIOD + "-01", "indicador": k.ind, "valor": pd.to_numeric(k.OBS_VALUE, errors="coerce")}))
+    partes.append(pd.DataFrame({"pais": k.REF_AREA, "periodo": k.TIME_PERIOD + "-01", "indicador": k.ind,
+                                "valor": pd.to_numeric(k.OBS_VALUE, errors="coerce"), "fonte": "OCDE"}))
     time.sleep(5)  # a OCDE limita pedidos seguidos
     txt = _get(f"{OCDE}OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.{areas}.S1.S1.B1GQ._Z._Z._Z.PC.L.G1+GY.?startPeriod=2000-Q1&format=csv").text
     q = pd.read_csv(io.StringIO(txt), dtype=str)
     tri = q.TIME_PERIOD.str[:4] + "-" + q.TIME_PERIOD.str[-1].map({"1": "01", "2": "04", "3": "07", "4": "10"}) + "-01"
     partes.append(pd.DataFrame({"pais": q.REF_AREA, "periodo": tri, "indicador": q.TRANSFORMATION.map({"G1": "pib_tt", "GY": "pib_aa"}),
-                                "valor": pd.to_numeric(q.OBS_VALUE, errors="coerce")}))
+                                "valor": pd.to_numeric(q.OBS_VALUE, errors="coerce"), "fonte": "OCDE"}))
+    # Zona do Euro: a OCDE não traz desemprego nem PIB trimestral da área; vêm do Eurostat
+    for tab_, filtro, ind in [("une_rt_m", "geo=EA20&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&sinceTimePeriod=2000-01", "desemprego"),
+                              ("namq_10_gdp", "geo=EA20&s_adj=SCA&na_item=B1GQ&unit=CLV_PCH_PRE&sinceTimePeriod=2000-Q1", "pib_tt"),
+                              ("namq_10_gdp", "geo=EA20&s_adj=SCA&na_item=B1GQ&unit=CLV_PCH_SM&sinceTimePeriod=2000-Q1", "pib_aa")]:
+        try:
+            partes.append(_eurostat(tab_, filtro, ind))
+        except Exception as e:  # a parte da OCDE continua valendo
+            print(f"  aviso: Eurostat {tab_} ({ind}) falhou: {e}")
     out = pd.concat(partes).dropna()
-    out["valor"] = out.valor.round(4)
-    _gravar("ocde_paises.csv", out, ["indicador", "pais", "periodo"])
-    print(f"  OCDE: {out.indicador.nunique()} indicadores, {out.pais.nunique()} economias")
+    out["valor"] = out.valor.astype(float).round(4)
+    _gravar("paises_indicadores.csv", out[["pais", "periodo", "indicador", "valor", "fonte"]], ["indicador", "pais", "periodo"])
+    print(f"  OCDE e Eurostat: {out.indicador.nunique()} indicadores, {out.pais.nunique()} economias")
 
 
 # ---------------------------------------------------------------- BIS
@@ -249,9 +278,9 @@ def bis() -> None:
 def fmi() -> None:
     hoje = hoje_brasilia().isoformat()
     linhas = []
-    for cod, nome in FMI_IND.items():
+    for cod, nome in {**FMI_IND, **FMI_SO_EURO}.items():
         js = _get(f"https://www.imf.org/external/datamapper/api/v1/{cod}").json().get("values", {}).get(cod) or {}
-        for p in PAISES:
+        for p in (PAISES if cod in FMI_IND else ["EA20"]):
             for ano, v in (js.get(FMI_COD.get(p, p)) or {}).items():
                 if int(ano) >= 2000 and v is not None:
                     linhas.append((nome, p, int(ano), round(float(v), 3)))
@@ -287,7 +316,7 @@ def banco_mundial() -> None:
 def atualizar() -> int:
     erros = 0
     for nome, f in [("Tesouro EUA – dívida", divida_eua), ("Tesouro EUA – receitas e despesas", mts), ("Tesouro EUA – juros", juros_eua),
-                    ("Tesouro EUA – leilões", leiloes_eua), ("TIC – detentores estrangeiros", tic), ("OCDE", ocde), ("BIS", bis),
+                    ("Tesouro EUA – leilões", leiloes_eua), ("TIC – detentores estrangeiros", tic), ("OCDE e Eurostat", ocde), ("BIS", bis),
                     ("FMI WEO", fmi), ("Banco Mundial", banco_mundial)]:
         try:
             f()
