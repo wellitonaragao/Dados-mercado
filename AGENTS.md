@@ -60,7 +60,7 @@ Nenhum módulo analítico é dado como concluído enquanto qualquer item abaixo 
 - [ ] Integração com o glossário e com a Academia funcionando (links de ida e volta).
 - [ ] Componentes visuais testados em 375 px e 1280 px, modo claro e escuro.
 
-O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `testes/test_catalogo.py` confere que as fichas do catálogo têm os campos obrigatórios.
+O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `testes/test_catalogo.py` confere que as fichas do catálogo têm os campos obrigatórios. A partir da etapa 15, todo arquivo novo em `dados/` ou `data/` precisa de registro em `config/catalogo/series.json` (o teste `test_catalogo_series.py` falha sem ele), e o teste de fumaça precisa passar.
 
 ## Onde fica cada coisa
 
@@ -70,7 +70,9 @@ O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `teste
 | `scripts/painel_modelo.html` | modelo único de todas as páginas (CSS + JS com D3) |
 | `dados/`, `data/` | base histórica em CSV, gravada pelo GitHub Actions |
 | `config/` | parâmetros editáveis à mão (metas, cenário, referências) |
-| `config/catalogo/` | catálogo central de indicadores e conteúdo educacional (a partir da etapa 01) |
+| `config/catalogo/` | catálogo central: `indicadores.json` e `glossario.json` (etapa 01), `series.json` com um registro por arquivo de dados (etapa 15) |
+| `scripts/catalogo_series.py`, `scripts/vintage.py` | situação de cada arquivo de dados e versão de um arquivo numa data |
+| `testes/fumaca/` | teste de fumaça das páginas geradas (Node + jsdom); roda no workflow de testes |
 | `documentacao/` | arquitetura, fontes, roadmap, diagnóstico e changelog |
 | `docs/` | saída gerada do site (não versionada; está no `.gitignore`) |
 | `testes/` | testes automatizados (pytest) |

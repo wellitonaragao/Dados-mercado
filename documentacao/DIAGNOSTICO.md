@@ -55,6 +55,17 @@ Classificação: **crítico** (pode publicar dado errado ou perder histórico), 
 | Médio | `requirements.txt` instala OpenBB e Playwright em todos os workflows, inclusive no do 80/20 que não usa | `coleta-exterior.yml` roda `pip install -r requirements.txt` | Separar requisitos por workflow (etapa 15) para reduzir tempo e superfície de dependências |
 | Baixo | Índice da busca nas outras páginas depende do Playwright; sem ele a busca fica só na página aberta | Log do gerador: "Playwright não instalado; pulado" | Gerar o índice da busca a partir do catálogo, sem navegador (etapa 15) |
 
+Achados da etapa 15 (14/12/2026):
+
+| Nível | Problema | Evidência | O que foi feito |
+|---|---|---|---|
+| Alto | O dia mais recente dos fundos CVM entrava com poucos fundos e captação perto de zero, porque a CVM publica o dia aos poucos | `cvm_fluxo_fundos.csv`, 11/12/2026: 26 fundos contra cerca de 14 mil nos dias anteriores | O coletor deixa de fora os dias do fim do mês com menos da metade dos fundos da mediana; o mês é baixado de novo a cada coleta e o dia volta completo. Feriados no meio do mês continuam |
+| Médio | `agregados_monetarios.csv` não tem coletor; foi atualizado à mão | Nenhum script grava o arquivo | Marcado como "sem coleta automática" na página Dados. Criar coletor numa etapa futura (04 ou 08) |
+| Baixo | Dívida pública federal (`dados/fiscal/dpf.csv`) com último dado de 01/09/2026 aparece como "atrasada" | Auditoria de 14/12/2026: a fonte também termina em 01/09/2026 | O atraso é da publicação do Tesouro, não da coleta. Nada a corrigir no coletor; a página Dados avisa |
+| Baixo | Linhas repetidas conhecidas em `focus_inflacao_12m.csv` e `leiloes_tesouro.csv` | Teste de integridade | Mantidas e listadas na página Dados; nada foi apagado |
+
+Auditoria de 14/12/2026 (workflow `auditoria.yml`, run 49368339349), comparando o que está gravado com a fonte em 201 séries: 133 iguais; 55 com um dia a menos que a fonte (esperado, porque a coleta roda às 19h30 e a auditoria rodou à tarde); 4 com revisões da fonte (dívida bruta e líquida em % do PIB, primário em 12 meses); 5 diferentes por dado do mês corrente ainda em formação, ajuste do Brent do último dia, eventos novos no calendário e um país novo nos juros de bancos centrais; 1 erro passageiro da API do SGS (série 27864). Nenhum dado gravado divergiu da fonte fora desses casos.
+
 ### Desempenho
 
 | Nível | Problema | Evidência | Proposta |
