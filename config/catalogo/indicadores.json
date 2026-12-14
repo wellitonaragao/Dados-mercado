@@ -431,7 +431,8 @@
     "brasil",
     "fiscal",
     "cenario",
-    "monetaria"
+    "monetaria",
+    "divida"
    ],
    "secoes": [
     "Expectativas de mercado – Focus",
@@ -683,7 +684,8 @@
    "nome": "Dívida bruta do governo geral (DBGG)",
    "visoes": [
     "fiscal",
-    "exterior"
+    "exterior",
+    "divida"
    ],
    "secoes": [
     "A conta fecha?",
@@ -691,7 +693,8 @@
     "Simulador da dívida bruta",
     "Dívida pública no mundo",
     "Primário que estabiliza a dívida",
-    "Termômetro fiscal"
+    "Termômetro fiscal",
+    "Três medidas da dívida"
    ],
    "fonte": "Banco Central do Brasil, Estatísticas Fiscais (metodologia a partir de 2008); FMI para comparações",
    "unidade": "% do PIB",
@@ -1892,6 +1895,245 @@
      "Banco Central do Brasil, Relatório de Política Monetária (https://www.bcb.gov.br/publicacoes/rpm)"
     ]
    }
+  },
+  {
+   "id": "custo_prazo_dpf",
+   "nome": "Custo médio e prazo médio da Dívida Pública Federal",
+   "visoes": [
+    "divida"
+   ],
+   "secoes": [
+    "Custo da dívida: estoque, emissões novas e Selic",
+    "Prazo médio e dívida que vence em 12 meses"
+   ],
+   "fonte": "Tesouro Nacional, Relatório Mensal da Dívida (anexos 3.3, 3.7, 4.2 e 4.3); Banco Central (Selic, SGS 432)",
+   "unidade": "% ao ano (custo); anos (prazo); % do estoque (vencimento em 12 meses)",
+   "frequencia": "Mensal, cerca de 30 dias após o fim do mês",
+   "data_base": "Último dia do mês de referência do relatório",
+   "licenca": "Dados abertos do Tesouro Nacional; citar a fonte",
+   "relacionados": [
+    "divida_bruta",
+    "selic",
+    "leiloes_tesouro"
+   ],
+   "essencial": {
+    "o_que_e": "O custo médio é a taxa de juros média que o Tesouro paga sobre a dívida; o prazo médio é quanto tempo, em média, falta para a dívida vencer.",
+    "o_que_mede": "Quanto a dívida custa por ano, quanto custam as emissões novas e quanto da dívida precisa ser refinanciada nos próximos 12 meses.",
+    "por_que_importa": "O custo é o juro da conta da dívida/PIB, e o prazo diz quanto o Tesouro depende do mercado a cada momento.",
+    "alta": "Custo subindo encarece a dívida e exige mais primário para estabilizá-la; prazo subindo reduz o risco de refinanciamento.",
+    "queda": "Custo caindo alivia a conta de juros; prazo caindo e mais dívida vencendo em 12 meses aumentam o risco de refinanciamento."
+   },
+   "analista": {
+    "como_calculado": "O Tesouro calcula o custo médio acumulado em 12 meses do estoque e o custo médio das emissões em oferta pública nos últimos 12 meses, por título. O prazo médio pondera o prazo de cada fluxo de pagamento pelo valor.",
+    "por_que_acompanham": "Gestores de renda fixa e analistas fiscais usam o custo para projetar a despesa com juros e o prazo para medir a vulnerabilidade da dívida.",
+    "historico": "O custo da dívida acompanha a Selic com defasagem; o prazo médio subiu de menos de 3 anos no início dos anos 2000 para cerca de 4 anos, com recuos em períodos de estresse.",
+    "influencias": "Selic, inflação (que corrige as NTN-B), câmbio (dívida externa) e a escolha de títulos nos leilões.",
+    "analisar_junto": "Composição por indexador, cronograma de vencimentos, reserva de liquidez e leilões.",
+    "impactos_economia": "Custo maior pressiona o resultado nominal e a dívida; prazo curto deixa o Tesouro mais exposto a choques de juros.",
+    "impactos_mercados": "Quando o mercado cobra mais, o Tesouro tende a vender títulos mais curtos e mais LFT, o que aparece no custo das emissões e no prazo.",
+    "aplicacoes": "Projetar a conta de juros do governo, avaliar o risco fiscal e calibrar o custo nominal no simulador da dívida."
+   },
+   "avancado": {
+    "formula": "Custo médio = taxa interna que iguala o estoque inicial mais emissões aos pagamentos e ao estoque final em 12 meses (metodologia do Tesouro). Parcela que vence em 12 meses = anexo 3.3 ÷ estoque do anexo 2.4 (cálculo do site).",
+    "limitacoes": "O custo do estoque reage devagar e mistura indexadores; o da DPMFi não é o custo da dívida bruta do governo geral, que inclui as compromissadas do Banco Central.",
+    "erros_comuns": "Comparar o custo médio direto com a Selic do dia e esquecer que o prazo médio oficial conta os cupons e por isso é menor que o prazo até o vencimento.",
+    "referencias": [
+     "Tesouro Nacional, Relatório Mensal da Dívida Pública Federal (www.tesourotransparente.gov.br/publicacoes/relatorio-mensal-da-divida-rmd)",
+     "Tesouro Nacional, Plano Anual de Financiamento (www.tesourotransparente.gov.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "composicao_dpf",
+   "nome": "Composição, detentores, vencimentos e liquidez da DPF",
+   "visoes": [
+    "divida"
+   ],
+   "secoes": [
+    "Composição por indexador e quem tem a dívida",
+    "Cronograma de vencimentos",
+    "Emissões, resgates, rolagem e reserva de liquidez"
+   ],
+   "fonte": "Tesouro Nacional, Relatório Mensal da Dívida (anexos 1.1, 2.4, 2.7, 3.4 e 6.1) e Tesouro Transparente (emissões e resgates; fatores de variação)",
+   "unidade": "% do estoque; R$ bilhões; meses de vencimentos",
+   "frequencia": "Mensal",
+   "data_base": "Último dia do mês de referência; cronograma na data de fechamento indicada",
+   "licenca": "Dados abertos do Tesouro Nacional; citar a fonte",
+   "relacionados": [
+    "custo_prazo_dpf",
+    "leiloes_tesouro",
+    "divida_bruta"
+   ],
+   "essencial": {
+    "o_que_e": "Mostra de que tipo é a dívida do Tesouro (prefixada, inflação, Selic, câmbio), quem a carrega, quando vence e quanto caixa o Tesouro guarda.",
+    "o_que_mede": "A exposição da dívida a juros, inflação e câmbio, a concentração de vencimentos e a capacidade de pagar sem ir ao mercado.",
+    "por_que_importa": "Duas dívidas do mesmo tamanho podem ter riscos muito diferentes conforme o indexador, o prazo e quem as financia.",
+    "alta": "Mais dívida em taxa flutuante e mais vencimentos concentrados aumentam a sensibilidade a choques; mais reserva de liquidez dá fôlego.",
+    "queda": "Menos dívida flutuante e vencimentos mais espalhados reduzem o risco; reserva caindo reduz o colchão do Tesouro."
+   },
+   "analista": {
+    "como_calculado": "O Tesouro publica o estoque por indexador e por detentor, o cronograma de vencimentos da dívida em mercado e a reserva de liquidez. O site calcula a taxa de rolagem em 12 meses como emissões ÷ resgates da DPMFi.",
+    "por_que_acompanham": "Agências de risco, gestores e o próprio Tesouro usam esses números para avaliar o risco de refinanciamento e de mercado.",
+    "historico": "A parcela em LFT caiu até meados da década de 2010 e voltou a subir nos períodos de juros altos e estresse; a fatia dos não-residentes oscilou entre cerca de 10% e 20%.",
+    "influencias": "Demanda dos investidores nos leilões, nível da Selic, estratégia do Plano Anual de Financiamento e resgates de grandes vencimentos.",
+    "analisar_junto": "Custo e prazo médio, leilões, prêmio de risco nos juros longos e expectativas fiscais.",
+    "impactos_economia": "Dívida curta e flutuante transmite a alta da Selic direto para a despesa com juros e reduz a eficácia da política monetária.",
+    "impactos_mercados": "Grandes vencimentos podem pressionar a liquidez e as taxas; saída de não-residentes costuma vir com alta do dólar e dos juros.",
+    "aplicacoes": "Antecipar meses de pressão de oferta de títulos e entender a sensibilidade do custo da dívida a choques de juros."
+   },
+   "avancado": {
+    "formula": "Taxa de rolagem (site) = soma de 12 meses das emissões da DPMFi ÷ soma de 12 meses dos resgates da DPMFi × 100. Índice de liquidez (Tesouro) = reserva ÷ média mensal dos vencimentos à frente.",
+    "limitacoes": "A composição oficial agrupa títulos por indexador (LTN e NTN-F juntas); o cronograma muda a cada mês com as novas emissões; a reserva inclui recursos com destinação restrita.",
+    "erros_comuns": "Ler rolagem abaixo de 100% como problema (pode ser escolha do Tesouro de usar caixa) e somar a composição da DPF com a da dívida bruta.",
+    "referencias": [
+     "Tesouro Nacional, Relatório Mensal da Dívida Pública Federal (www.tesourotransparente.gov.br/publicacoes/relatorio-mensal-da-divida-rmd)",
+     "Tesouro Transparente, emissões e resgates e fatores de variação da DPF (www.tesourotransparente.gov.br/ckan)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "leiloes_tesouro",
+   "nome": "Leilões de títulos do Tesouro Nacional",
+   "visoes": [
+    "divida",
+    "fiscal"
+   ],
+   "secoes": [
+    "Monitor de leilões do Tesouro",
+    "Qualidade da dívida e leilões do Tesouro"
+   ],
+   "fonte": "Tesouro Nacional, histórico de leilões; ANBIMA, taxas indicativas (secundário)",
+   "unidade": "Quantidade de títulos, % de colocação, taxas em % a.a., diferença em pontos-base, R$ milhões",
+   "frequencia": "Semanal (leilões de venda às quintas e terças, conforme o cronograma do Tesouro)",
+   "data_base": "Data do leilão",
+   "licenca": "Dados abertos do Tesouro Nacional; taxas ANBIMA com exportação restrita",
+   "relacionados": [
+    "ntnb",
+    "composicao_dpf",
+    "custo_prazo_dpf"
+   ],
+   "essencial": {
+    "o_que_e": "Leilões em que o Tesouro vende títulos públicos a instituições financeiras para financiar e rolar a dívida.",
+    "o_que_mede": "Quanto o Tesouro ofereceu e vendeu, a que taxa, e como essa taxa se compara ao mercado secundário no mesmo dia.",
+    "por_que_importa": "É o termômetro mais direto da disposição do mercado em financiar o governo e do preço que cobra.",
+    "alta": "Colocação alta e taxa de corte perto do secundário indicam demanda firme pelos títulos.",
+    "queda": "Colocação baixa ou corte bem acima do secundário indicam demanda fraca e custo maior para o Tesouro."
+   },
+   "analista": {
+    "como_calculado": "Para cada título e vencimento, o site soma a quantidade aceita (inclusive na segunda volta), divide pela oferta da primeira volta e compara a taxa de corte com a taxa indicativa ANBIMA do mesmo dia.",
+    "por_que_acompanham": "Mesas de renda fixa acompanham leilões para medir a oferta de risco de duration e o apetite do mercado.",
+    "historico": "Em estresses, como 2015, 2020 e o fim de 2024, o Tesouro reduziu lotes de prefixados e NTN-B e vendeu mais LFT.",
+    "influencias": "Volatilidade dos juros, notícias fiscais, fluxo estrangeiro e estratégia do Tesouro para cada leilão.",
+    "analisar_junto": "Curva de juros, prêmio de prazo, composição da dívida e reserva de liquidez.",
+    "impactos_economia": "Financiamento caro ou escasso eleva o custo da dívida e pode forçar o encurtamento do prazo.",
+    "impactos_mercados": "Lotes grandes de títulos longos pressionam as taxas; leilões fracos costumam vir com abertura da curva.",
+    "aplicacoes": "Avaliar o momento de compra de títulos e o risco de oferta na curva."
+   },
+   "avancado": {
+    "formula": "Colocação = quantidade aceita ÷ quantidade ofertada na 1.ª volta × 100. Diferença = (taxa de corte − taxa indicativa ANBIMA) × 100, em pontos-base.",
+    "limitacoes": "A taxa ANBIMA é do fim do dia e o leilão ocorre no meio dele; para LFT, a taxa é ágio ou deságio sobre a Selic e não se compara em bps. Comparação com LTN e NTN-F só desde 26/11/2026.",
+    "erros_comuns": "Ler colocação acima de 100% como erro (a segunda volta permite vender mais) e comparar leilões de títulos com prazos diferentes.",
+    "referencias": [
+     "Tesouro Nacional, resultados dos leilões (sisweb.tesouro.gov.br/apex/cosis/rleiloes)",
+     "ANBIMA, taxas de títulos públicos (www.anbima.com.br)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "expectativas_fiscais",
+   "nome": "Expectativas fiscais comparadas (Focus, Prisma, IFI, FMI e meta)",
+   "visoes": [
+    "divida"
+   ],
+   "secoes": [
+    "Expectativas fiscais: Focus, Prisma Fiscal, IFI, FMI e meta do governo"
+   ],
+   "fonte": "Banco Central (Focus), Ministério da Fazenda (Prisma Fiscal), IFI do Senado (projeções), FMI (World Economic Outlook), LDO (metas)",
+   "unidade": "% do PIB",
+   "frequencia": "Focus semanal; Prisma mensal; IFI e FMI algumas vezes por ano",
+   "data_base": "Data de corte de cada fonte, indicada na seção",
+   "licenca": "Dados públicos de cada fonte; citar a fonte",
+   "relacionados": [
+    "focus",
+    "divida_bruta",
+    "resultado_primario"
+   ],
+   "essencial": {
+    "o_que_e": "Projeções de dívida, primário e nominal feitas por mercado, governo, IFI e FMI, lado a lado.",
+    "o_que_mede": "Quanto cada instituição espera para as contas públicas e quanto essas projeções mudaram ao longo do tempo.",
+    "por_que_importa": "A distância entre a meta e as projeções mostra a credibilidade da política fiscal, que entra no preço dos juros e do câmbio.",
+    "alta": "Projeções de primário subindo e de dívida caindo indicam melhora da confiança nas contas públicas.",
+    "queda": "Projeções de primário caindo e de dívida subindo indicam piora, e costumam vir com prêmio maior nos juros longos."
+   },
+   "analista": {
+    "como_calculado": "O site junta a mediana mais recente do Focus e do Prisma, o cenário base da IFI, o WEO do FMI e a meta da LDO. O Prisma em R$ é convertido para % do PIB pela mediana do PIB nominal do mesmo envio.",
+    "por_que_acompanham": "Economistas e gestores comparam as fontes para separar diferença de conceito de diferença de opinião.",
+    "historico": "Desde 2023, as projeções de mercado para o primário ficaram sistematicamente abaixo das metas do governo central.",
+    "influencias": "Arrecadação, decisões sobre despesas, mudanças de meta, PIB e juros.",
+    "analisar_junto": "Dívida bruta, primário realizado, prêmio fiscal na NTN-B e leilões.",
+    "impactos_economia": "Expectativas piorando tendem a elevar juros longos e câmbio, o que piora a própria dívida.",
+    "impactos_mercados": "Revisões fiscais fortes costumam vir com abertura da curva de juros e alta do dólar.",
+    "aplicacoes": "Montar cenários para a dívida e avaliar o prêmio de risco dos títulos longos."
+   },
+   "avancado": {
+    "formula": "Prisma (% do PIB) = mediana do resultado em R$ ÷ mediana do PIB nominal do mesmo envio × 100 (aproximação do site).",
+    "limitacoes": "Abrangências diferentes: Focus e IFI usam o setor público consolidado; Prisma e meta, o governo central; o FMI usa metodologia própria de governo geral. A razão das medianas não é a mediana das razões.",
+    "erros_comuns": "Comparar a dívida do FMI com a DBGG do BCB e a meta do governo central com o primário consolidado do Focus.",
+    "referencias": [
+     "Ministério da Fazenda, Prisma Fiscal (www.gov.br/fazenda)",
+     "Instituição Fiscal Independente, projeções (www12.senado.leg.br/ifi)",
+     "FMI, World Economic Outlook (www.imf.org)"
+    ]
+   },
+   "revisao": "2026-12-14"
+  },
+  {
+   "id": "gastos_tributarios",
+   "nome": "Gastos tributários (renúncias de receita)",
+   "visoes": [
+    "divida"
+   ],
+   "secoes": [
+    "Gastos tributários"
+   ],
+   "fonte": "Receita Federal, Demonstrativo dos Gastos Tributários (bases efetivas e PLOA)",
+   "unidade": "R$ bilhões, % do PIB e % da arrecadação",
+   "frequencia": "Anual",
+   "data_base": "Ano-calendário de cada estimativa",
+   "licenca": "Dados públicos da Receita Federal; citar a fonte",
+   "relacionados": [
+    "resultado_primario",
+    "expectativas_fiscais"
+   ],
+   "essencial": {
+    "o_que_e": "Estimativa da receita que o governo deixa de arrecadar com isenções, reduções de alíquota e regimes especiais.",
+    "o_que_mede": "O tamanho dos benefícios tributários em reais, em % do PIB e em % da arrecadação.",
+    "por_que_importa": "É um gasto que não aparece na despesa e uma das fontes mais discutidas de ajuste fiscal pelo lado da receita.",
+    "alta": "Renúncias maiores reduzem a arrecadação potencial e dificultam o cumprimento das metas.",
+    "queda": "Renúncias menores ampliam a base de arrecadação, mas podem afetar setores beneficiados."
+   },
+   "analista": {
+    "como_calculado": "A Receita compara a arrecadação com e sem cada benefício, com base nas declarações e em projeções, e publica bases efetivas e a previsão do projeto de lei orçamentária.",
+    "por_que_acompanham": "Analistas fiscais avaliam o espaço para aumento de receita sem subir alíquotas.",
+    "historico": "Os gastos tributários ficaram perto de 4% a 5% do PIB nos últimos anos, com variação conforme novos regimes e revisões de método.",
+    "influencias": "Criação ou fim de benefícios, atividade econômica e mudanças de metodologia da Receita.",
+    "analisar_junto": "Arrecadação, receitas extraordinárias, primário do governo central e metas.",
+    "impactos_economia": "Benefícios mudam preços relativos e a alocação de investimentos; cortá-los aumenta a carga efetiva de alguns setores.",
+    "impactos_mercados": "Propostas de corte de benefícios afetam ações dos setores atingidos e a percepção de risco fiscal.",
+    "aplicacoes": "Avaliar a viabilidade de metas fiscais e o risco de mudanças tributárias para setores específicos."
+   },
+   "avancado": {
+    "formula": "Gasto tributário = arrecadação potencial sem o benefício − arrecadação efetiva, estimado benefício a benefício pela Receita Federal.",
+    "limitacoes": "É estimativa estática: não considera que parte da atividade deixaria de existir sem o benefício. Cada relatório revisa os anteriores.",
+    "erros_comuns": "Somar relatórios diferentes e tratar toda a renúncia como receita que voltaria integralmente ao cortar o benefício.",
+    "referencias": [
+     "Receita Federal, Demonstrativo dos Gastos Tributários (www.gov.br/receitafederal)"
+    ]
+   },
+   "revisao": "2026-12-14"
   }
  ]
 }

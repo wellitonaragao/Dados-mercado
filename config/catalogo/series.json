@@ -969,6 +969,83 @@
    "frequencia": "diária desde 2020",
    "revisoes": "não",
    "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/rmd_divida.csv",
+   "nome": "Relatório Mensal da Dívida: composição por indexador, detentores, vencimento em 12 meses, prazo médio, custo médio do estoque e das emissões e reserva de liquidez (anexos 2.4, 2.7, 3.3, 3.7, 4.2, 4.3 e 6.1)",
+   "fonte": "Tesouro Nacional",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "realizado",
+   "unidade": "R$ bilhões e % (2.4, 2.7, 3.3); anos (3.7); % a.a. (4.2, 4.3); R$ bilhões e meses (6.1)",
+   "frequencia": "mensal",
+   "revisoes": "sim (o arquivo é regravado com o histórico do último anexo; versões anteriores ficam no histórico do git)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/rmd_cronograma.csv",
+   "nome": "Cronograma de vencimentos da DPMFi por título (anexo 3.4 do RMD), guardado por data-base",
+   "fonte": "Tesouro Nacional",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "realizado",
+   "unidade": "R$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "não (cada data-base é guardada)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/emissoes_resgates.csv",
+   "nome": "Emissões e resgates da Dívida Pública Federal",
+   "fonte": "Tesouro Nacional (Tesouro Transparente)",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "realizado",
+   "unidade": "R$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "sim",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/fatores_variacao.csv",
+   "nome": "Fatores de variação da Dívida Pública Federal (estoque, emissão líquida, juros apropriados)",
+   "fonte": "Tesouro Nacional (Tesouro Transparente)",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "realizado",
+   "unidade": "R$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "sim",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/ifi_projecoes.csv",
+   "nome": "Projeções da IFI (cenário base), guardadas por data de atualização",
+   "fonte": "Instituição Fiscal Independente (Senado)",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "expectativa",
+   "unidade": "% do PIB e % a.a., conforme a variável",
+   "frequencia": "algumas vezes por ano",
+   "revisoes": "sim (cada atualização é guardada à parte)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/prisma_fiscal.csv",
+   "nome": "Prisma Fiscal: estatísticas das previsões anuais por mês de envio",
+   "fonte": "Ministério da Fazenda",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "expectativa",
+   "unidade": "R$ milhões, % do PIB e % a.a., conforme a variável",
+   "frequencia": "mensal",
+   "revisoes": "não (cada envio é guardado)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/fiscal/gastos_tributarios.csv",
+   "nome": "Gastos tributários: bases efetivas e previsão da PLOA",
+   "fonte": "Receita Federal",
+   "coletor": "scripts/fiscal_divida.py",
+   "tipo": "estimativa",
+   "unidade": "R$ bilhões, % do PIB e % da arrecadação",
+   "frequencia": "anual",
+   "revisoes": "sim (cada relatório é guardado à parte)",
+   "exportacao_liberada": true
   }
  ]
 }

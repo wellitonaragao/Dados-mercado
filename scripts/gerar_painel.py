@@ -321,6 +321,17 @@ def politica_monetaria_segura() -> dict:
         return {}
 
 
+def politica_fiscal_segura() -> dict:
+    """Aba Dívida, leilões e expectativas da página Fiscal (scripts/politica_fiscal.py, etapa 05); se falhar, a página segue sem a aba."""
+    try:
+        import politica_fiscal
+        return politica_fiscal.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"política fiscal: {e}")
+        print(f"  aviso: política fiscal não montada ({e})")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -469,6 +480,7 @@ def main(n: int) -> None:
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
+    paginas["fiscal"]["pf"] = politica_fiscal_segura()
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}
