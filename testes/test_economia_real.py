@@ -234,3 +234,66 @@ def test_revisao_guarda_valor_anterior(tmp_path, monkeypatch):
     assert len(r) == 1 and r.chave[0] == "2026-06-01|PIB" and r.valor_anterior[0] == 0.4 and r.valor_novo[0] == 0.5
     er._gravar("x.csv", pd.DataFrame({"data": ["2026-09-01"], "componente": ["PIB"], "var": [0.2]}), ["data", "componente"])
     assert len(pd.read_csv(tmp_path / "revisoes.csv")) == 1  # sem mudança, nada novo
+
+
+# ---------------------------------------------------------------- confiança e combustíveis (ANP)
+def _anp_txt(ufs=27, mes="JAN", ano="2026", produto="ÓLEO DIESEL", valor="1.000,5"):
+    cab = "ANO;MÊS;GRANDE REGIÃO;UNIDADE DA FEDERAÇÃO;PRODUTO;VENDAS\n"
+    return cab + "".join(f"{ano};{mes};REGIÃO;UF{i};{produto};{valor}\n" for i in range(ufs))
+
+
+def test_anp_soma_as_27_ufs_com_decimal_de_virgula():
+    d = er.anp_brasil(_anp_txt())
+    assert d.to_dict("records") == [{"data": "2026-01-01", "produto": "diesel", "vendas_m3": 27013.5}]
+
+
+def test_anp_descarta_mes_incompleto():
+    txt = _anp_txt() + _anp_txt(ufs=20, mes="FEV").split("\n", 1)[1]
+    d = er.anp_brasil(txt)
+    assert d.data.tolist() == ["2026-01-01"]  # fevereiro com 20 UFs somaria menos e pareceria queda
+
+
+def test_anp_ignora_produto_fora_da_lista():
+    assert er.anp_brasil(_anp_txt(produto="ASFALTO")).empty
+
+
+def test_padronizar_media_zero_desvio_um():
+    s = mensal(np.random.default_rng(1).normal(50, 5, 200))
+    z = ep.padronizar(s, "2000-01-01")
+    assert abs(z.mean()) < 1e-9 and z.std() == pytest.approx(1)
+    assert ep.padronizar(mensal([1.0] * 30), "2000-01-01").empty  # sem variação não há escala
+
+
+def test_bloco_confianca_e_combustiveis(tmp_path, monkeypatch):
+    datas = pd.date_range("2012-01-01", "2026-10-01", freq="MS").strftime("%Y-%m-%d")
+    conf = pd.concat([pd.DataFrame({"indicador": k, "data": datas, "valor": np.linspace(a, b, len(datas))})
+                      for k, a, b in (("icf", 90, 110), ("icei", 45, 55))])
+    conf.to_csv(tmp_path / "confianca.csv", index=False)
+    anp = pd.concat([pd.DataFrame({"data": datas, "produto": p, "valor": np.linspace(1e6, 2e6, len(datas))})
+                     for p in ("diesel", "gasolina_c", "etanol_hidratado")])
+    anp.to_csv(tmp_path / "anp_vendas.csv", index=False)
+    monkeypatch.setattr(ep, "ECO", tmp_path)
+    icc = pd.Series(np.linspace(80, 120, len(datas)), index=pd.to_datetime(datas))
+    c = ep.bloco_confianca(icc)
+    assert c["confianca_z"]["colunas"][0] == "data" and set(c["confianca_z"]["colunas"][1:]) == {"fecomercio", "icf", "icei"}
+    neutros = {l[0]: l[5] for l in c["confianca_tabela"]["linhas"]}
+    assert neutros["Empresário industrial (ICEI)"] == 50 and neutros["Intenção de consumo das famílias (ICF)"] == 100
+    f = ep.bloco_combustiveis()
+    assert "ciclo_otto" in f["combustiveis_yoy"]["colunas"]
+    ult = f["combustiveis_mil_m3"]["linhas"][-1]
+    cols = f["combustiveis_mil_m3"]["colunas"]
+    assert ult[cols.index("ciclo_otto")] == pytest.approx(ult[cols.index("gasolina_c")] + ult[cols.index("etanol_hidratado")], abs=0.2)
+    assert all(v > 0 for v in f["combustiveis_yoy"]["linhas"][-1][1:])  # série crescente: variação positiva
+
+
+def test_confianca_sem_dados_nao_inventa(tmp_path, monkeypatch):
+    monkeypatch.setattr(ep, "ECO", tmp_path)
+    assert ep.bloco_confianca(pd.Series([100.0, 101.0], index=pd.to_datetime(["2026-01-01", "2026-02-01"]))) == {}
+    assert ep.bloco_combustiveis() == {}
+
+
+def test_fontes_confianca_e_anp_integradas():
+    nomes = {f["nome"]: f["status"] for f in CFG["fontes"]}
+    assert nomes.get("ANP – vendas de derivados de petróleo e biocombustíveis") == "integrada"
+    assert nomes.get("Ipeadata – pesquisas de confiança") == "integrada"
+    assert CFG["notas"].get("confianca") and CFG["notas"].get("anp")

@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 14/12/2026, complemento da etapa 06: confiança e combustíveis
+
+- Com a autorização do dono do projeto para republicar, a aba "Economia real" ganha a confiança do empresário industrial (ICEI, CNI, geral, condições atuais e expectativas), a intenção de consumo das famílias (ICF, CNC), a confiança do empresário do comércio (ICEC, CNC) e a confiança da construção (FGV IBRE), pelo Ipeadata.
+- O índice do SGS 4393 é o de confiança do consumidor da Fecomercio SP; a página agora diz isso.
+- Nova seção "Confiança de famílias e empresas": tabela com valor, variação no mês, linha neutra de cada fonte e distância da média desde 2013, e gráfico das cinco séries padronizadas.
+- Nova seção "Vendas de combustíveis (ANP)": diesel, ciclo Otto, gasolina C, etanol hidratado, GLP e querosene de aviação, com a variação de 3 meses contra um ano antes. O antigo bloco de confiança e crédito virou "Concessões de crédito com ajuste sazonal".
+- O coletor `scripts/economia_real.py` grava `dados/economia/confianca.csv` (2010–nov/2026) e `dados/economia/anp_vendas.csv` (1990–out/2026), com registro de revisões, pela coleta diária. Ambos estão no catálogo de séries.
+- Duas fichas novas (confiança e combustíveis), quatro termos no glossário (ICEI, ICF, ICEC, desvio-padrão), sete testes novos em `testes/test_economia_real.py` (29 no total) e as três seções no teste de fumaça.
+- Ficam de fora: serviços subjacentes (o BC não publica a série), Caged direto do Ministério do Trabalho (o mesmo saldo já vem do SGS) e confiança do consumidor, indústria, comércio e serviços da FGV (portal com cadastro).
+
 ## 14/12/2026, etapa 06: inflação, atividade e mercado de trabalho
 
 - Nova aba "Economia real – inflação, atividade e trabalho" na página Atividade (`atividade.html#economia`), com 17 blocos e "Entenda" nos blocos que têm ficha.

@@ -10,7 +10,9 @@
     "nowcast_ipca": "Três previsões para o IPCA do mês ainda não divulgado: média do mesmo mês nos 5 anos anteriores (ingênuo sazonal), ponte com o IPCA-15 do mesmo mês (regressão estimada só com meses anteriores) e mediana do Focus na última pesquisa até o dia 5 do mês seguinte. Erros fora da amostra: cada mês é previsto só com o que existia antes.",
     "nowcast_pib": "Cinco modelos para a variação do PIB contra o trimestre anterior (com ajuste sazonal): AR(1), ponte com a média trimestral do IBC-Br, ponte com PIM, PMC e PMS, fator comum (primeiro componente principal dos quatro indicadores) e U-MIDAS (as três variações mensais do IBC-Br como regressores separados). Mínimos quadrados com janela crescente; no trimestre corrente, os meses que faltam repetem o último valor de cada índice (hipótese de estabilidade).",
     "pseudo_tempo_real": "Teste em pseudo-tempo real: usa a versão atual das séries, já revisadas. Na época, o PIB e o IBC-Br divulgados eram outros. O erro real de quem previa na hora tende a ser maior que o mostrado aqui.",
-    "dfm": "Fatores dinâmicos (modelo de espaço de estados com filtro de Kalman, como em Giannone, Reichlin e Small, 2008) foram avaliados e ficaram para depois: com quatro indicadores mensais, o ganho esperado sobre o fator estático é pequeno e o modelo exigiria uma biblioteca a mais e mais tempo de coleta. O fator estático já cobre a ideia de resumir vários indicadores num só."
+    "dfm": "Fatores dinâmicos (modelo de espaço de estados com filtro de Kalman, como em Giannone, Reichlin e Small, 2008) foram avaliados e ficaram para depois: com quatro indicadores mensais, o ganho esperado sobre o fator estático é pequeno e o modelo exigiria uma biblioteca a mais e mais tempo de coleta. O fator estático já cobre a ideia de resumir vários indicadores num só.",
+    "confianca": "Desvios-padrão calculados pelo site com a média e o desvio de cada índice entre jan/2013 e o último mês; o número muda um pouco a cada mês novo. As linhas neutras são as publicadas pela CNI (50) e pela CNC (100); a Fecomercio SP e a FGV não usam uma linha neutra fixa neste site.",
+    "anp": "Um mês só entra quando a ANP já publicou os 27 estados para o produto. A ANP revisa meses recentes; valores antigos que mudam ficam registrados em dados/economia/revisoes.csv."
   },
   "limitacoes_divulgacao": {
     "ipca": "Mede o custo de vida das famílias com renda de 1 a 40 salários mínimos nas áreas pesquisadas; a inflação de cada família depende da sua cesta.",
@@ -66,14 +68,15 @@
     {"nome": "IBGE – SIDRA (Contas Nacionais Trimestrais)", "conteudo": "PIB e componentes pela ótica da despesa e da produção, variação contra o trimestre anterior com ajuste e contra o mesmo trimestre do ano anterior (5932)", "url": "https://apisidra.ibge.gov.br", "status": "integrada", "coletor": "scripts/economia_real.py"},
     {"nome": "IBGE – SIDRA (PNAD Contínua)", "conteudo": "subutilização composta (6438), massa de rendimento real (6392), participação (6461) e informalidade (8529)", "url": "https://apisidra.ibge.gov.br", "status": "integrada", "coletor": "scripts/economia_real.py"},
     {"nome": "IBGE – SIDRA (pesquisas mensais)", "conteudo": "PIM, PMC restrito e PMS com ajuste (scripts/macro.py) e PMC ampliado (8881)", "url": "https://apisidra.ibge.gov.br", "status": "integrada", "coletor": "scripts/macro.py e scripts/economia_real.py"},
-    {"nome": "Banco Central do Brasil – SGS", "conteudo": "IPCA, IPCA-15, INPC, IGP-M, sete núcleos, difusão, serviços, bens industriais, alimentação no domicílio, monitorados, livres, IBC-Br, desocupação, rendimento real e estoque do Novo Caged (scripts/macro.py); confiança do consumidor (4393) e concessões dessazonalizadas (24439, 24440, 24441)", "url": "https://www3.bcb.gov.br/sgspub", "status": "integrada", "coletor": "scripts/macro.py e scripts/economia_real.py"},
+    {"nome": "Banco Central do Brasil – SGS", "conteudo": "IPCA, IPCA-15, INPC, IGP-M, sete núcleos, difusão, serviços, bens industriais, alimentação no domicílio, monitorados, livres, IBC-Br, desocupação, rendimento real e estoque do Novo Caged (scripts/macro.py); confiança do consumidor da Fecomercio SP (4393) e concessões dessazonalizadas (24439, 24440, 24441)", "url": "https://www3.bcb.gov.br/sgspub", "status": "integrada", "coletor": "scripts/macro.py e scripts/economia_real.py"},
     {"nome": "Banco Central do Brasil – Focus", "conteudo": "medianas mensais do IPCA, usadas como referência no nowcast", "url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata", "status": "integrada", "coletor": "scripts/macro.py"},
     {"nome": "ONS – dados abertos", "conteudo": "carga de energia diária por subsistema, somada para o SIN", "url": "https://dados.ons.org.br/dataset/carga-energia", "status": "integrada", "coletor": "scripts/economia_real.py"},
     {"nome": "MDIC – Comex Stat", "conteudo": "exportações e importações mensais de bens (valor FOB, US$)", "url": "https://api-comexstat.mdic.gov.br", "status": "integrada", "coletor": "scripts/economia_real.py"},
     {"nome": "Ministério do Trabalho – Novo Caged (saldo oficial)", "conteudo": "saldo oficial com declarações fora do prazo e aberturas por setor", "url": "https://www.gov.br/trabalho-e-emprego", "status": "pendente", "motivo": "os arquivos mensais ficam em planilhas e servidor FTP sem API estável; o site usa a variação do estoque no SGS, que é a mesma base"},
     {"nome": "Banco Central do Brasil – serviços subjacentes", "conteudo": "inflação de serviços sem itens voláteis", "url": "https://www.bcb.gov.br/publicacoes/rpm", "status": "pendente", "motivo": "o BC publica a série nos relatórios, mas não a encontramos no SGS nem no portal de dados abertos; o site não recalcula para não divergir da definição oficial"},
-    {"nome": "ANP – vendas de combustíveis", "conteudo": "vendas mensais por estado", "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis", "status": "pendente", "motivo": "planilhas anuais com layout que muda; fica para uma próxima etapa"},
-    {"nome": "Ipeadata – confiança (FGV, CNI)", "conteudo": "índices de confiança da indústria, construção e comércio", "url": "http://www.ipeadata.gov.br/api/odata4/", "status": "pendente", "motivo": "a API respondeu, mas as séries da FGV têm condições de uso próprias; o site usa por ora só a confiança do consumidor do SGS"}
+    {"nome": "ANP – vendas de derivados de petróleo e biocombustíveis", "conteudo": "vendas mensais das distribuidoras por estado e produto, em m³; o site soma os 27 estados", "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis", "status": "integrada", "coletor": "scripts/economia_real.py"},
+    {"nome": "Ipeadata – pesquisas de confiança", "conteudo": "ICEI da CNI (geral, condições atuais e expectativas), ICF e ICEC da CNC com ajuste sazonal e confiança da construção da FGV IBRE com ajuste; republicadas com crédito a cada instituição por decisão do dono do site (14/12/2026) e sem liberação para exportação", "url": "http://www.ipeadata.gov.br/api/odata4/", "status": "integrada", "coletor": "scripts/economia_real.py"},
+    {"nome": "FGV IBRE – confiança do consumidor, da indústria, do comércio e de serviços", "conteudo": "índices de confiança da FGV fora a construção", "url": "https://portalibre.fgv.br", "status": "pendente", "motivo": "a FGV publica essas séries no portal FGV IBRE, que exige cadastro; só a confiança da construção está aberta no Ipeadata"}
   ],
   "limitacoes": [
     "Os nowcasts são modelos simples, estimados por mínimos quadrados; não são projeções oficiais nem substituem o Focus.",
@@ -81,7 +84,9 @@
     "No trimestre corrente, meses ainda não divulgados repetem o último valor de cada indicador, o que deixa o nowcast mais incerto no início do trimestre.",
     "O ajuste sazonal da inflação (média de 3 meses anualizada) é aditivo e simples; o IBGE e o BC usam X-13.",
     "Saldo do Caged calculado pela variação do estoque; o número oficial pode diferir.",
-    "Serviços subjacentes, confiança da indústria e combustíveis da ANP ainda não estão integrados."
+    "Serviços subjacentes e a confiança da FGV (fora a construção) ainda não estão integrados.",
+    "Confiança é pesquisa de opinião: costuma antecipar a atividade, mas não sempre. A comparação entre índices de instituições diferentes usa a distância de cada um à sua própria média.",
+    "As vendas de combustíveis da ANP medem o que as distribuidoras vendem, não o consumo final do mês; somar gasolina e etanol em volume ignora que o etanol rende menos por litro."
   ],
   "referencias": [
     "IBGE. Sistema Nacional de Índices de Preços ao Consumidor: métodos de cálculo (Série Relatórios Metodológicos).",
@@ -91,6 +96,9 @@
     "Giannone, D.; Reichlin, L.; Small, D. (2008). Nowcasting: the real-time informational content of macroeconomic data. Journal of Monetary Economics, 55(4).",
     "Bańbura, M.; Giannone, D.; Modugno, M.; Reichlin, L. (2013). Now-casting and the real-time data flow. Handbook of Economic Forecasting, vol. 2A.",
     "Foroni, C.; Marcellino, M.; Schumacher, C. (2015). Unrestricted mixed data sampling (MIDAS): MIDAS regressions with unrestricted lag polynomials. Journal of the Royal Statistical Society, Series A, 178(1).",
+    "CNI. Índice de Confiança do Empresário Industrial (ICEI): nota metodológica.",
+    "CNC. Intenção de Consumo das Famílias (ICF) e Índice de Confiança do Empresário do Comércio (Icec): notas metodológicas.",
+    "ANP. Dados abertos de vendas de derivados de petróleo e biocombustíveis: notas explicativas.",
     "Stock, J. H.; Watson, M. W. (2002). Macroeconomic forecasting using diffusion indexes. Journal of Business & Economic Statistics, 20(2)."
   ]
 }
