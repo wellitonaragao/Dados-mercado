@@ -320,7 +320,7 @@ def test_consultas_completas(assistente):
         for k in ("pergunta", "resposta", "fontes", "metodologia", "periodo", "limitacoes", "palavras"):
             assert c.get(k), (c["id"], k)
         assert c["tabela"]["linhas"] and all(len(l) == len(c["tabela"]["colunas"]) for l in c["tabela"]["linhas"])
-    assert len(assistente["estudos"]) >= 5 and all(e["link"].startswith("dados.html?ql=") for e in assistente["estudos"])
+    assert len(assistente["estudos"]) >= 5 and all(e["link"].startswith("academia.html?ql=") for e in assistente["estudos"])
 
 
 def test_ntnb_cortes_confere_com_conta_independente(assistente):
@@ -360,8 +360,10 @@ def test_sem_chaves_nem_segredos():
 
 
 def test_visoes_no_site():
+    """Research saiu em 15/12/2026: a parte educativa foi para a Academia e os bancos centrais para a página Brasil."""
     m = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
-    for v in ("research", "bancoscentrais", "assistente"):
+    for v, arq in (("conceitos", "academia.html"), ("assistente", "academia.html"), ("bancoscentrais", "brasil.html")):
         assert re.search(rf"\b{v}: \{{titulo:", m), v
-        assert f'{v}: "research.html"' in m, v
+        assert f'{v}: "{arq}"' in m, v
         assert f'<option value="{v}">' in m, v
+    assert '"research.html"' not in m

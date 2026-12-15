@@ -1,10 +1,16 @@
 {
-  "_comentario": "Texto da aba Política (resumos por esfera, opinião sobre os projetos, cenários e agenda). Editar à mão e mudar atualizado_em. Entre chaves, números preenchidos todo dia por scripts/analise_numeros.py (mesmas chaves de config/analise.json, mais dbgg e dbgg_var). Em projetos[].impacto: + ajuda, - pesa, ± misto, 0 pouco efeito; id = código da proposta na Câmara ou no Senado (a situação do dia vem de dados/politica/propostas.json). Probabilidades subjetivas.",
+  "_comentario": "Texto da aba Política (resumos por esfera, opinião sobre os projetos, cenários e agenda). Editar à mão e mudar atualizado_em. Entre chaves, números preenchidos todo dia por scripts/analise_numeros.py (mesmas chaves de config/analise.json, mais dbgg e dbgg_var). Em projetos[].impacto: + ajuda, - pesa, ± misto, 0 pouco efeito; id = código da proposta na Câmara ou no Senado (a situação do dia vem de dados/politica/propostas.json). Probabilidades subjetivas. Em opiniao.pontos[].efeito: para economia, bolsa e mercados (juros e câmbio), bom, ruim ou neutro; vira um selo colorido com o texto ao lado de cada ponto. resumo_mercado: o texto corrido do quadro de política do Resumo (parágrafos curtos, só o que mexe com juros, câmbio, bolsa e crédito).",
   "mostrar": true,
   "atualizado_em": "2026-12-15",
   "manchete": "Ajuste fiscal promulgado; Congresso corre para votar o Orçamento antes do recesso",
   "sintese": "O pacote fiscal saiu do Congresso. A Câmara aprovou a PEC do ajuste em dois turnos, em 10/12 (356 a 116) e 11/12 (362 a 121), manteve o texto do Senado nos destaques, e a emenda foi promulgada em 11/12; no mesmo dia o Congresso concluiu a votação do projeto que aumenta tributos. Agora a disputa mudou de lugar: a OAB foi ao STF contra as novas regras de precatórios e de ações previdenciárias, e o Congresso tenta votar a LDO, os vetos e o Orçamento de 2027 até 17/12, antes do recesso de 23/12. A leitura desta página: o risco de o ajuste ser desidratado no Congresso passou; o que pesa daqui até fevereiro é a execução (quanto da economia prevista aparece de fato), o julgamento no STF e o tamanho das emendas no Orçamento.",
-  "aviso": "texto de 15/12/2026, revisto a partir das votações da Câmara e do Senado e das notícias de 11 a 15/12. As abas Pauta e votações, Atuação e Notícias são atualizadas todo dia; os resumos e a opinião, quando o texto for revisto. A opinião avalia só o efeito econômico de cada proposta, sem juízo partidário. Não é recomendação de investimento.",
+  "resumo_mercado": [
+    "O ajuste fiscal saiu do Congresso. A PEC foi promulgada em 11/12 com o texto do Senado mantido, e no mesmo dia terminou a votação do projeto que aumenta tributos. O risco de o pacote ser desidratado passou, e parte do prêmio de risco que estava nos juros longos já saiu.",
+    "Para juros e câmbio, o ponto central é o teto de gasto de 1,8% acima da inflação: é o que a curva mais queria ver e ajuda a segurar os vencimentos longos (o prefixado de 10 anos está em {di_10a}%). Mas o ajuste vem mais de imposto do que de corte de gasto, a dívida segue subindo em 2027 e mais de R$ 35 bilhões dos R$ 161 bilhões previstos dependem de combate a fraudes e de controle de precatórios, que costumam render menos que o previsto.",
+    "Para a bolsa, o efeito mais direto é negativo nos bancos: a CSLL de 25% leva a alíquota total do setor de 45% para 50% e tira cerca de 9% do lucro líquido, e os bancos são perto de um quinto do Ibovespa. O IR de 5% sobre LCI, LCA, CRI e CRA novos encarece a captação do crédito imobiliário e do agro, num ano de Selic em {selic}%.",
+    "Daqui até fevereiro, o que move preço é a execução: a votação da LDO e do Orçamento de 2027 antes do recesso de 23/12 (quanto de receita e de emendas entra), a ação da OAB no STF contra as regras de precatórios e a súmula do STF contra pautas-bomba. No cenário base (60%), o Orçamento passa no limite do prazo e o STF mantém o ajuste; o risco está nas propostas que andam no sentido contrário, como emendas pagas perto das eleições."
+  ],
+  "aviso": "texto de 15/12/2026, revisto a partir das votações da Câmara e do Senado e das notícias de 11 a 15/12. A aba Notícias e o quadro Nos últimos dias são atualizados todo dia; os resumos e a opinião, quando o texto for revisto. A opinião avalia só o efeito econômico de cada proposta, sem juízo partidário. Não é recomendação de investimento.",
   "evidencia": [
     {
       "esfera": "Congresso",
@@ -106,15 +112,30 @@
     "pontos": [
       {
         "titulo": "Bom para os juros longos, mas não estabiliza a dívida sozinho",
-        "texto": "Dos R$ 161 bilhões estimados para 2027, mais de R$ 35 bilhões dependem de combate a fraudes e de controle de precatórios, que costumam render menos que o previsto. O teto de 1,8% acima da inflação é a parte que a curva de juros mais quer ver. Aprovado sem mudanças, ajuda a reduzir a taxa dos vencimentos longos (o prefixado de 10 anos está em {di_10a}%), mas a dívida segue subindo em 2027."
+        "texto": "Dos R$ 161 bilhões estimados para 2027, mais de R$ 35 bilhões dependem de combate a fraudes e de controle de precatórios, que costumam render menos que o previsto. O teto de 1,8% acima da inflação é a parte que a curva de juros mais quer ver. Aprovado sem mudanças, ajuda a reduzir a taxa dos vencimentos longos (o prefixado de 10 anos está em {di_10a}%), mas a dívida segue subindo em 2027.",
+        "efeito": {
+          "economia": "neutro",
+          "bolsa": "bom",
+          "mercados": "bom"
+        }
       },
       {
         "titulo": "Mais imposto sobre bancos e investimentos encarece o crédito",
-        "texto": "Na conta simples, a CSLL de 25% leva a alíquota total dos bancos de 45% para 50%: com o mesmo lucro antes dos impostos, o lucro líquido cai cerca de 9%. Os bancos são perto de um quinto do Ibovespa. O IR de 5% em LCI, LCA, CRI e CRA novos encarece a captação do crédito imobiliário e do agro, e parte disso chega ao tomador. O efeito no total é pequeno, mas vai na direção errada num ano de Selic em {selic}%."
+        "texto": "Na conta simples, a CSLL de 25% leva a alíquota total dos bancos de 45% para 50%: com o mesmo lucro antes dos impostos, o lucro líquido cai cerca de 9%. Os bancos são perto de um quinto do Ibovespa. O IR de 5% em LCI, LCA, CRI e CRA novos encarece a captação do crédito imobiliário e do agro, e parte disso chega ao tomador. O efeito no total é pequeno, mas vai na direção errada num ano de Selic em {selic}%.",
+        "efeito": {
+          "economia": "ruim",
+          "bolsa": "ruim",
+          "mercados": "neutro"
+        }
       },
       {
         "titulo": "O risco está fora do pacote",
-        "texto": "Enquanto o pacote anda, avançam propostas no sentido contrário: emendas pagas perto das eleições, mudanças nas regras de emendas e fundos regionais dando garantia a crédito. Sozinhas são pequenas; juntas, e com o corte de emendas da PEC caindo de 30% para 10%, mostram até onde o Congresso aceita cortar. A segunda rodada de medidas prometida para 2027 vai depender do Congresso que toma posse em 1º/2, e a súmula do STF pode ser o principal freio às pautas-bomba."
+        "texto": "Enquanto o pacote anda, avançam propostas no sentido contrário: emendas pagas perto das eleições, mudanças nas regras de emendas e fundos regionais dando garantia a crédito. Sozinhas são pequenas; juntas, e com o corte de emendas da PEC caindo de 30% para 10%, mostram até onde o Congresso aceita cortar. A segunda rodada de medidas prometida para 2027 vai depender do Congresso que toma posse em 1º/2, e a súmula do STF pode ser o principal freio às pautas-bomba.",
+        "efeito": {
+          "economia": "neutro",
+          "bolsa": "ruim",
+          "mercados": "ruim"
+        }
       }
     ]
   },

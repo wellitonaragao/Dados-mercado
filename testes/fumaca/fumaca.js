@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = requ
 const nm = (p) => fs.readFileSync(path.join(__dirname, "node_modules", p), "utf8");
 const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js"), "lenis.min.js": nm("lenis/dist/lenis.min.js")};
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
-const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html", "institucional.html"]);
+const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html"]);
 const pasta = process.argv[2] || "../../docs";
 
 function abrir(arquivo, hash) {
@@ -27,7 +27,7 @@ function abrir(arquivo, hash) {
       }});
     setTimeout(() => {
       const consulta = hash && hash.startsWith("?") ? hash.split("#")[0] : ""; if (consulta) hash = hash.split("#")[1] || "";  // ?aula=... (etapa 14)
-      const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
+      const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros, ticker: d.querySelectorAll(".ticker .it").length, noticias: !!d.getElementById("ultimas-noticias")};
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
       if (r.pagina === "index.html" || r.pagina === "index.html#monitor") {  // visão geral do mercado (etapa 02); monitor e mapa em aba própria desde 15/12/2026
@@ -61,34 +61,13 @@ function abrir(arquivo, hash) {
           try { r.ac.salvo = !!dom.window.localStorage.getItem("academia_v1"); } catch (e) { r.ac.salvo = false; }
         }
       }
-      if (path.basename(arquivo) === "research.html") {  // Research (etapa 12)
+      if (["conceitos", "assistente", "bancoscentrais"].includes(hash)) {  // partes do antigo Research (Academia e Brasil desde 15/12/2026)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
-        r.rs = {briefing: tem("Briefing macro do dia"), mudou: tem("O que mudou"), entenda: tem("Entenda o impacto"), panorama: tem("Panorama por área"),
+        r.rs = {conceito: tem("Conceito da semana"), mudou: tem("O que mudou"), entenda: tem("Entenda o impacto"), panorama: tem("Panorama por área"),
           eventos: tem("Eventos monetários e fiscais"), regras: tem("Regras e limitações do briefing"), fatos: d.querySelectorAll(".rs-fato").length,
           selos: d.querySelectorAll(".rs-selo").length, bc: tem("Comunicação dos bancos centrais"), copom: tem("Copom: tom do comunicado"), fed: tem("Fed (FOMC): tom do comunicado"),
           metodo: tem("Índice de tom: método e limitações"), assistente: tem("Assistente de pesquisa"), consultas: d.querySelectorAll(".rs-consulta").length,
           tabelas: d.querySelectorAll("section.bloco table").length, graficos: d.querySelectorAll("section.bloco svg").length};
-      }
-      if (path.basename(arquivo) === "institucional.html") {  // Institucional (etapa 13)
-        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
-        r.ins = {secoes: tits.filter((t) => /^(Benchmarks|NTN-B contra|Juro real histórico|Fluxos de uma|Retorno esperado contra|Taxa de juros parâmetro|Cenários:|Normas de|Limites de aplicação|Agenda regulatória|Fundamentos de|Imunização)/.test(t)),
-          graficos: d.querySelectorAll("section.bloco svg").length, tabelas: d.querySelectorAll("section.bloco table").length, aviso: !!d.querySelector(".q-aviso"),
-          entenda: d.querySelectorAll("section.bloco details.explica").length, temas: d.querySelectorAll(".ins-indice a, section.bloco h3").length};
-        if (hash === "cenariosins") {  // a tabela do navegador tem de repetir as contas do Python (mesmas regras)
-          let calc = null; try { calc = JSON.parse(dom.window.eval("JSON.stringify(((INS.cen||{}).hipoteticos||{}).calculados||null)")); } catch (e) { calc = null; }
-          const sec = [...d.querySelectorAll("section.bloco")].find((x) => (x.querySelector("h2") || {}).textContent?.startsWith("Cenários: retorno esperado")), tb = sec && sec.querySelector("table");
-          r.ins.confere = 0; r.ins.diverge = [];
-          let mapa = {}; try { mapa = Object.fromEntries(JSON.parse(dom.window.eval("JSON.stringify(((INS.cen||{}).base||{}).classes.map((c) => [c.classe, c.curto]))"))); } catch (e) { mapa = {}; }
-          if (calc && tb) {
-            const cab = [...tb.querySelectorAll("th")].map((x) => x.textContent.trim()), iE = cab.indexOf("Estresse");
-            for (const tr of tb.querySelectorAll("tbody tr")) {
-              const tds = [...tr.querySelectorAll("td")].map((x) => x.textContent.trim()), curto = mapa[tds[0]];
-              if (iE < 0 || !curto || !(curto in (calc.estresse || {}))) continue;
-              const esperado = calc.estresse[curto], txt = tds[iE] || "", num = txt === "–" ? null : +txt.replace("%", "").replace("−", "-").replace(/\./g, "").replace(",", ".");
-              if (esperado == null ? num == null : Math.abs(num - esperado) < 0.006) r.ins.confere++; else r.ins.diverge.push(`${curto}: ${txt} x ${esperado}`);
-            }
-          }
-        }
       }
       if (hash === "quantlab") {  // Quant Lab (etapa 11)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
@@ -190,14 +169,13 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
-  if (paginas.includes("dados.html")) paginas.push("dados.html#quantlab");  // aba Quant Lab (etapa 11)
+  if (paginas.includes("academia.html")) paginas.push("academia.html#quantlab", "academia.html#conceitos", "academia.html#assistente", "academia.html?q=ntn-b#assistente");  // Quant Lab e partes do Research (Academia desde 15/12/2026)
+  if (paginas.includes("brasil.html")) paginas.push("brasil.html#bancoscentrais");  // bancos centrais (página Brasil desde 15/12/2026)
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#liquidez");  // aba Liquidez global (etapa 08)
   if (paginas.includes("juros.html")) paginas.push("juros.html#creditoprivado");  // aba Crédito privado (etapa 09)
-  if (paginas.includes("institucional.html")) paginas.push("institucional.html#metaatuarial", "institucional.html#cenariosins", "institucional.html#regulatorio", "institucional.html#fundamentos");  // Institucional (etapa 13)
-  if (paginas.includes("research.html")) paginas.push("research.html#bancoscentrais", "research.html#assistente", "research.html?q=ntn-b#assistente");  // Research (etapa 12)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -207,6 +185,7 @@ if (process.argv[2] === "--pagina") {
     const problemas = [...r.erros];
     if (!r.secoes) problemas.push("nenhuma seção desenhada");
     if (!r.glossario) problemas.push("glossário vazio");
+    if (!(r.ticker >= 5)) problemas.push("faixa de números ausente");  // em todas as páginas desde 15/12/2026
     if (COM_FICHA.has(p) && (!r.entenda || !r.ficha)) problemas.push("sem botão Entenda ou ficha não abriu");
     if (p === "index.html") {  // Resumo: curvas, carta do dia e quadro de política; "O que mudou?" e "Entenda o cenário" saíram em 15/12/2026
       const v = r.vg || {};
@@ -214,6 +193,7 @@ if (process.argv[2] === "--pagina") {
       if (v.mudou) problemas.push(`"O que mudou?" voltou ao Resumo (${v.mudou} blocos)`);
       if (!v.carta) problemas.push("resumo do dia (carta) ausente");
       if (!v.politica) problemas.push("quadro de política ausente no Resumo");
+      if (!r.noticias) problemas.push("últimas notícias ausentes no Resumo");
     }
     if (p === "index.html#monitor") {
       const v = r.vg || {};
@@ -230,29 +210,19 @@ if (process.argv[2] === "--pagina") {
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
     }
-    if (p.startsWith("institucional.html")) {  // Institucional (etapa 13)
-      const v = r.ins || {}, h = p.split("#")[1] || "institucional", n = (v.secoes || []).length;
-      const minimo = {institucional: 3, metaatuarial: 5, cenariosins: 4, regulatorio: 3, fundamentos: 2}[h] || 1;
-      if (n < minimo) problemas.push(`institucional ${h}: ${n} de ${minimo} seções`);
-      if (!v.aviso) problemas.push(`institucional ${h}: aviso de uso educacional ausente`);
-      if (!(v.entenda >= minimo)) problemas.push(`institucional ${h}: ${v.entenda || 0} explicações`);
-      if (h !== "regulatorio" && !(v.graficos >= 1)) problemas.push(`institucional ${h}: nenhum gráfico`);
-      if (!(v.tabelas >= 1)) problemas.push(`institucional ${h}: nenhuma tabela`);
-      if (h === "cenariosins") { if (!(v.confere >= 8)) problemas.push(`institucional: só ${v.confere || 0} classes conferem com o Python`); (v.diverge || []).forEach((x) => problemas.push("institucional: estresse diverge " + x)); }
-    }
-    if (p.startsWith("research.html")) {  // Research (etapa 12)
+    if (/#(conceitos|assistente|bancoscentrais)$/.test(p)) {  // partes do antigo Research
       const v = r.rs || {}, h = p.split("#")[1];
-      if (!h) {
-        ["briefing", "mudou", "entenda", "panorama", "eventos", "regras"].forEach((k) => { if (!v[k]) problemas.push(`research: seção ${k} ausente`); });
-        if (!(v.fatos >= 30)) problemas.push(`research: ${v.fatos || 0} fatos no panorama`);
-        if (!(v.selos >= 5)) problemas.push("research: rótulos de fato/hipótese ausentes");
+      if (h === "conceitos") {
+        if (!v.entenda) problemas.push("entenda o momento: seção Entenda o impacto ausente");
+        if (!v.conceito) problemas.push("entenda o momento: conceito da semana ausente");
+        if (!(v.selos >= 3)) problemas.push("entenda o momento: rótulos de fato/hipótese ausentes");
       } else if (h === "bancoscentrais") {
-        ["bc", "copom", "fed", "metodo"].forEach((k) => { if (!v[k]) problemas.push(`research: seção ${k} ausente`); });
-        if (!(v.graficos >= 1)) problemas.push("research: gráfico do tom ausente");
+        ["bc", "copom", "fed", "metodo"].forEach((k) => { if (!v[k]) problemas.push(`bancos centrais: seção ${k} ausente`); });
+        if (!(v.graficos >= 1)) problemas.push("bancos centrais: gráfico do tom ausente");
       } else {
-        if (!v.assistente) problemas.push("research: assistente ausente");
-        if (!(v.consultas >= 1)) problemas.push("research: nenhuma consulta aberta");
-        if (!(v.tabelas >= 1)) problemas.push("research: consulta sem tabela");
+        if (!v.assistente) problemas.push("assistente ausente");
+        if (!(v.consultas >= 1)) problemas.push("assistente: nenhuma consulta aberta");
+        if (!(v.tabelas >= 1)) problemas.push("assistente: consulta sem tabela");
       }
     }
     if (p.startsWith("academia.html")) {  // Macro Academy (etapa 14)
@@ -260,12 +230,13 @@ if (process.argv[2] === "--pagina") {
       if (p.includes("?aula=")) {
         ["formulas", "refs", "op", "salvo"].forEach((k) => { if (!v[k]) problemas.push(`academia: aula sem ${k}`); });
         if (!(v.graficos >= 1)) problemas.push("academia: aula sem gráfico");
+      } else if (["quantlab", "conceitos", "assistente"].includes(h)) { /* conferidos acima */
       } else if (h === "academia" || !h) { if (!(v.aulas >= 40)) problemas.push(`academia: ${v.aulas || 0} aulas listadas`); if (!v.glossario) problemas.push("academia: glossário ausente"); }
       else if (h === "laboratorios" && !v.labs) problemas.push("academia: laboratórios ausentes");
       else if (h === "casos" && !v.casos) problemas.push("academia: estudos de caso ausentes");
       else if (h === "progresso" && !v.progresso) problemas.push("academia: progresso ausente");
     }
-    if (p === "dados.html#quantlab") {
+    if (p === "academia.html#quantlab") {
       const v = r.ql || {};
       ["lab", "estudos", "cuidados", "series", "refs", "leitura", "tutorial", "aviso"].forEach((k) => { if (!v[k]) problemas.push(`quant lab: ${k} ausente`); });
       if (!(v.ferramentas >= 20)) problemas.push(`quant lab: ${v.ferramentas || 0} ferramentas`);

@@ -209,8 +209,29 @@ table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first
 .kpi .d{font-size:12px;color:#586D81;font-variant-numeric:tabular-nums}
 .kpi .d .alta{color:#465768}
 /* faixa que desce ao rolar */
-.ticker{position:fixed;left:0;right:0;z-index:19;background:#fff;border-bottom:1px solid #E3ECF6;box-shadow:0 2px 6px rgba(0,52,91,.06);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
-.ticker.on{transform:none;opacity:1;pointer-events:auto}
+.noticias-car .nt-palco{position:relative}
+.nt-item{display:grid;grid-template-columns:minmax(0,52%) 1fr;gap:20px;align-items:center;text-decoration:none;color:inherit;border-radius:12px;min-height:44px}
+.nt-item:hover h3{text-decoration:underline}.nt-item:focus-visible{outline:3px solid #2E6FB7;outline-offset:3px}
+.nt-foto{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#EAF2FB}
+.nt-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.nt-sem-foto{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#00345B,#1C5A8C);color:#DDEDFF;font-weight:700;font-size:18px}.nt-sem-foto svg{width:36px;height:36px;stroke-width:1.6}
+.nt-txt h3{font-size:22px;line-height:1.3;margin:8px 0 10px;color:#00345B}
+.nt-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#586D81}
+.nt-ir{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:#1C5A8C}.nt-ir svg{width:15px;height:15px}
+.nt-ctl{display:flex;align-items:center;gap:6px;margin-top:12px}
+.nt-bt{width:44px;height:44px;border-radius:22px;border:1px solid #CCD7E3;background:#fff;color:#00345B;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.nt-bt svg{width:20px;height:20px}
+.nt-bt:hover{background:#F0F8FF}.nt-bt[aria-pressed=true]{background:#00345B;color:#fff;border-color:#00345B}
+.nt-cont{font-size:13px;color:#586D81;margin-left:6px;font-variant-numeric:tabular-nums}
+.nt-pontos{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;max-width:50%}.nt-pontos i{width:7px;height:7px;border-radius:4px;background:#CCD7E3}.nt-pontos i.on{background:#00345B;width:18px}
+.nt-origem{margin-top:8px}
+html[data-tema=escuro] .nt-txt h3{color:#E6EEF6}html[data-tema=escuro] .nt-meta,html[data-tema=escuro] .nt-cont{color:#A9BACB}html[data-tema=escuro] .nt-ir{color:#8FC1F0}
+html[data-tema=escuro] .nt-bt{background:#13263A;color:#E6EEF6;border-color:#2E4458}html[data-tema=escuro] .nt-bt[aria-pressed=true]{background:#BED9F6;color:#06111C}
+html[data-tema=escuro] .nt-pontos i{background:#2E4458}html[data-tema=escuro] .nt-pontos i.on{background:#BED9F6}html[data-tema=escuro] .nt-foto{background:#182E44}
+@media (max-width:767.98px){.nt-item{grid-template-columns:1fr;gap:10px}.nt-txt h3{font-size:18px}.nt-pontos{display:none}}
+.pol-texto p{font-size:15.5px;line-height:1.65;margin:0 0 10px;max-width:78ch}.pol-datas{font-size:14px;margin:4px 0 8px}
+.pol-ver a{color:#276EAA;font-weight:600}
+.selos-efeito{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.selo-ef{display:inline-flex;align-items:center;gap:5px}.selo-ef svg{width:14px;height:14px;stroke-width:2.2}
+.ticker{position:relative;z-index:19;background:#fff;border-bottom:1px solid #E3ECF6;box-shadow:0 2px 6px rgba(0,52,91,.06)}
 .ticker-in{max-width:1280px;margin:0 auto;padding:8px 0;white-space:nowrap;overflow:hidden;font-size:13px}
 .ticker-trilho{display:flex;width:max-content;animation:tk-gira var(--dur,80s) linear infinite}
 .ticker-grupo{display:flex;gap:22px;align-items:baseline;padding-right:22px}
@@ -221,7 +242,6 @@ html[data-tema=escuro] .ticker .it small{color:#A9BACB}
 @media (prefers-reduced-motion: reduce){.ticker-trilho{animation:none}.ticker-in{overflow-x:auto}.ticker-grupo+.ticker-grupo{display:none}}
 .ticker .it{color:#586D81}
 .ticker .it b{color:#00345B;font-size:14.5px;font-variant-numeric:tabular-nums;margin-left:4px}
-@media (prefers-reduced-motion: reduce){.ticker{transition:none}}
 /* resumo do dia mais confortável */
 .frase{border:1px solid #E3ECF6;border-left:4px solid #006940;border-radius:12px;padding:18px 22px;font-size:16px;line-height:1.65;box-shadow:0 1px 2px rgba(0,52,91,.05)}
 .frase .lead{display:block;font-size:19px;line-height:1.45;font-weight:600;color:#00345B;margin-bottom:8px}
@@ -845,6 +865,7 @@ html[data-tema=escuro] .ins-pos{color:#7BCB86}html[data-tema=escuro] .ins-neg{co
           <optgroup label="Cenário">
           <option value="brasil">Brasil – juros e inflação</option>
           <option value="monetaria">Política monetária – Copom, Focus e transmissão</option>
+          <option value="bancoscentrais">Comunicação dos bancos centrais – Copom e Fed</option>
           <option value="indicadores">Indicadores próprios – condições financeiras, fiscal, surpresas e regimes</option>
           <option value="atividade">Brasil – atividade e setor externo</option>
           <option value="economia">Economia real – inflação, atividade e trabalho</option>
@@ -855,28 +876,17 @@ html[data-tema=escuro] .ins-pos{color:#7BCB86}html[data-tema=escuro] .ins-neg{co
           <option value="liquidez">Liquidez global – bancos centrais, condições financeiras, fluxos e commodities</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
           </optgroup>
-          <optgroup label="Research">
-          <option value="research">Briefing macro do dia</option>
-          <option value="bancoscentrais">Comunicação dos bancos centrais</option>
-          <option value="assistente">Assistente de pesquisa</option>
-          </optgroup>
-          <optgroup label="Institucional">
-          <option value="institucional">Benchmarks</option>
-          <option value="metaatuarial">Juro real contra a meta atuarial</option>
-          <option value="cenariosins">Cenários</option>
-          <option value="regulatorio">Monitor regulatório</option>
-          <option value="fundamentos">Fundamentos de previdência e ALM</option>
-          </optgroup>
           <optgroup label="Macro Academy">
           <option value="academia">Trilhas e aulas</option>
           <option value="laboratorios">Laboratórios</option>
           <option value="casos">Estudos de caso</option>
+          <option value="conceitos">Entenda o momento</option>
+          <option value="quantlab">Quant Lab – estudos estatísticos e de risco</option>
+          <option value="assistente">Assistente de pesquisa</option>
           <option value="progresso">Seu progresso</option>
           </optgroup>
           <optgroup label="Plataforma">
           <option value="dados">Dados – qualidade, catálogo e explorador</option>
-          <option value="quantlab">Quant Lab – estudos estatísticos e de risco</option>
-          <option value="sobre">Sobre a plataforma</option>
           </optgroup>
         </select>
       </label>
@@ -982,7 +992,7 @@ function el(tag, props = {}, ...filhos) {
 const conteudo = document.getElementById("conteudo");
 // Em qual página fica cada seção da antiga aba Macro (pelo começo do título).
 const SECOES_PAGINA = [
-  ["brasil", ["Selic", "Decisões do Copom", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Condições financeiras no Brasil", "Meta atuarial", "Agregados monetários"]],
+  ["brasil", ["Selic", "Curva de juros: inclinação", "Surpresas de inflação", "Expectativas de mercado", "Inflação", "Juro real", "Regra de Taylor", "Condições financeiras no Brasil", "Meta atuarial", "Agregados monetários"]],
   ["atividade", ["Termômetro de recessão – Brasil", "Atividade", "PIB por componente", "Câmbio e reservas", "Câmbio real efetivo", "Fluxo cambial", "Fluxo da indústria de fundos"]],
   ["exterior", ["Cenário externo", "Bolsas e benchmarks", "Juros e inflação no mundo", "Mapa da inflação no mundo", "Mapa da atividade no mundo", "Meta de inflação e juro real no mundo", "Bancos centrais contra a regra de Taylor", "Dívida pública no mundo", "Primário que estabiliza a dívida", "Projeções do FMI", "Risco e condições", "Commodities", "Economia americana", "Crescimento dos EUA por componente", "Curva dos Treasuries", "Termômetro de recessão – EUA", "Fed: probabilidades", "Surpresas econômicas", "Índice 80/20"]],
   ["fiscal", ["Leilões de NTN-B"]],
@@ -2478,12 +2488,7 @@ function visaoMacro(d, parte = null) {
       dicaOtimo: "Começa na data em que a curva DI e o Focus têm dados", aria: "Selic implícita na curva DI e Focus ao longo do tempo"});
   } else s1b.appendChild(el("div", {class: "vazio", text: "Sem curva DI gravada até esta data."}));
 
-  const s1c = secao("Decisões do Copom", "Últimas reuniões até a data escolhida. Selic meta em % a.a.");
-  explica(s1c, "cada linha é uma reunião do Copom (a cada cerca de 45 dias): a decisão, a Selic que passou a valer e a mudança em pontos-base (100 bps = 1 ponto percentual).");
-  const cop = MACRO.copom.filter((r) => r.data <= d).slice(-12).reverse();
-  if (cop.length) tabela(s1c, ["Reunião", "Data", "Decisão", "Selic", "Variação (bps)"],
-    cop.map((r) => [`${r.reuniao}ª`, fd(r.data), r.decisao, r.selic != null ? f2(r.selic) + "%" : "–", r.var_bps != null ? fBps(r.var_bps) : "–"]));
-  else s1c.appendChild(el("div", {class: "vazio", text: "Sem decisões até esta data."}));
+  // "Decisões do Copom" saiu em 15/12/2026: repetia a tabela "Calendário e histórico de decisões do Copom" da aba Política monetária
 
   // Probabilidades do Copom (opções da B3): saíram desta página e ficam no Resumo (pedido de 15/12/2026), ver copomOpcoes()
 
@@ -3903,7 +3908,6 @@ const PARAR_VIVO = [];
 // ============================================================ Resumo: números do dia e faixa fixa
 const NUM_DIA = [["Brasil", [["brasil", "Selic", "Selic"], ["brasil", "IPCA em 12 meses", "IPCA 12 meses"], ["brasil", "Dólar (PTAX)", "Dólar PTAX"], ["brasil", "Juro real NTN-B 10 anos", "NTN-B 10 anos"]]],
   ["Mundo", [["eua", "Fed Funds", "Fed Funds"], ["eua", "Treasury 10 anos", "Treasury 10 anos"], ["mundo", "Petróleo Brent", "Brent"], ["eua", "Dólar global", "Dólar global"]]]];
-let pararFaixa = null;
 function numerosDia(N) {
   const acha = (reg, rot) => (N[reg] || []).find((x) => x.rot.startsWith(rot));
   const fdt = (s) => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
@@ -3922,51 +3926,126 @@ function numerosDia(N) {
   });
   try { desdeVisita(box, NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot); return x ? [nome, x.val] : null; }).filter(Boolean)); } catch (e) { /* segue */ }
   conteudo.appendChild(box);
-  // faixa em movimento: ao vivo (B3) + fechamento dos indicadores do Resumo; o conteúdo vai duplicado para o giro não ter emenda
-  const IND = Object.fromEntries((VG.indicadores || []).map((i) => [i.id, i]));
-  const TK = {}, mk = (k) => (TK[k] = TK[k] || []);
-  const seta = (txt) => { const v = parseFloat(String(txt || "").replace(/[^\d,+-]/g, "").replace(",", ".")); return isNaN(v) || v === 0 ? "" : v > 0 ? "▲ " : "▼ "; };
-  const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
-  const ITENS_TK = [
-    {k: "ibov", nome: "Ibovespa", val: IND.ibov ? IND.ibov.valor_txt : "–", d: ""}, {k: "dolar", nome: "Dólar", val: IND.ptax ? IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1") : "–", d: ""},
-    {k: "di", nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), val: IND.di2 ? IND.di2.valor_txt : "–", d: ""},
-    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), {k: "dap", nome: "Juro real (DAP)", val: IND.real10 ? IND.real10.valor_txt : "–", d: ""},
-    indTk("selic", "Selic"), indTk("cdi", "CDI"), indTk("ipca12", "IPCA 12 meses"), indTk("be5", "Inflação implícita 5a"), indTk("focus_ipca_prox", "Focus IPCA " + (new Date().getFullYear() + 1)),
-    indTk("sp500", "S&P 500"), indTk("vix", "VIX"), indTk("fed_funds", "Fed Funds"), indTk("ust10", "Treasury 10a"), indTk("dolar_global", "Dólar global"),
-    indTk("brent", "Brent"), indTk("minerio", "Minério"), indTk("ouro", "Ouro"), indTk("hy", "High yield EUA")].filter(Boolean);
-  const itemTk = (x) => { const b = el("b", {text: x.val}), d = el("small", {text: x.d}); mk(x.k).push({b, d}); return el("span", {class: "it"}, x.nome, b, d); };
-  const trilho = el("div", {class: "ticker-trilho"}, el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)), el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)));
-  trilho.style.setProperty("--dur", Math.max(40, ITENS_TK.length * 4.5) + "s");
-  const tkSet = (k, v, d) => (TK[k] || []).forEach((r) => { r.b.textContent = v; if (d != null) r.d.textContent = d; });
-  const tk = el("div", {class: "ticker", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, trilho));
-  document.body.appendChild(tk);
-  const abas = document.querySelector(".abas");
-  const io = new IntersectionObserver(([e]) => { tk.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0); }, {rootMargin: "-60px 0px 0px 0px"});
-  io.observe(box);
-  const pos = () => { tk.style.top = Math.max(0, abas.getBoundingClientRect().bottom) + "px"; };
-  QUADRO.add(pos);
   const hora = box.querySelector(".kpis-hora");
   const selo = (s, txt, cls) => { s.textContent = txt; s.className = "selo " + cls; };
   const sair = ouvirVivo((V) => {
     hora.textContent = V.hora ? `Agora: B3 às ${V.hora.slice(11, 16)} (até 15 min de atraso); demais: fechamento` : "Cotações ao vivo indisponíveis agora; números de fechamento";
-    if (V.ibov) { tiles.ibov.v.textContent = fBR(V.ibov.v, 0); tiles.ibov.dd.textContent = sinalPct(V.ibov.var) + " no dia"; selo(tiles.ibov.sel, "15 min", "atraso"); tkSet("ibov", fBR(V.ibov.v, 0), seta(V.ibov.var) + sinalPct(V.ibov.var).replace(/^[+-]/, "")); }
-    if (V.dolar) { tiles.dolar.v.textContent = "R$ " + fBR(V.dolar.v, 3); tiles.dolar.dd.textContent = sinalPct(V.dolar.var) + " no dia · " + V.dolar.fonte; selo(tiles.dolar.sel, V.dolar.fonte === "à vista" ? "ao vivo" : "15 min", V.dolar.fonte === "à vista" ? "ok" : "atraso"); tkSet("dolar", "R$ " + fBR(V.dolar.v, 3), seta(V.dolar.var) + sinalPct(V.dolar.var).replace(/^[+-]/, "")); }
-    const a = diRef(V.di); if (a) { const x = a.taxa ?? a.ajuste; tiles.di.v.textContent = fBR(x, 3) + "%"; tiles.di.dd.textContent = a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste de ontem" : "ajuste de ontem"; selo(tiles.di.sel, a.taxa != null ? "15 min" : "sem negócio", a.taxa != null ? "atraso" : "parado");  tkSet("di", fBR(x, 2) + "%", a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100).replace(/^\+/, "▲ ").replace(/^[-−]/, "▼ ") : ""); }
-    const r = dapRef(V.dap); if (r) { const x = r.taxa ?? r.ajuste; tiles.dap.v.textContent = fBR(x, 2) + "%"; tiles.dap.dd.textContent = (r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste · " : "ajuste de ontem · ") + rotVenc(r); selo(tiles.dap.sel, r.taxa != null ? "15 min" : "sem negócio hoje", r.taxa != null ? "atraso" : "parado");  tkSet("dap", fBR(x, 2) + "% " + rotVenc(r).slice(4), r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100).replace(/^\+/, "▲ ").replace(/^[-−]/, "▼ ") : ""); }
+    if (V.ibov) { tiles.ibov.v.textContent = fBR(V.ibov.v, 0); tiles.ibov.dd.textContent = sinalPct(V.ibov.var) + " no dia"; selo(tiles.ibov.sel, "15 min", "atraso"); }
+    if (V.dolar) { tiles.dolar.v.textContent = "R$ " + fBR(V.dolar.v, 3); tiles.dolar.dd.textContent = sinalPct(V.dolar.var) + " no dia · " + V.dolar.fonte; selo(tiles.dolar.sel, V.dolar.fonte === "à vista" ? "ao vivo" : "15 min", V.dolar.fonte === "à vista" ? "ok" : "atraso"); }
+    const a = diRef(V.di); if (a) { const x = a.taxa ?? a.ajuste; tiles.di.v.textContent = fBR(x, 3) + "%"; tiles.di.dd.textContent = a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste de ontem" : "ajuste de ontem"; selo(tiles.di.sel, a.taxa != null ? "15 min" : "sem negócio", a.taxa != null ? "atraso" : "parado"); }
+    const r = dapRef(V.dap); if (r) { const x = r.taxa ?? r.ajuste; tiles.dap.v.textContent = fBR(x, 2) + "%"; tiles.dap.dd.textContent = (r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste · " : "ajuste de ontem · ") + rotVenc(r); selo(tiles.dap.sel, r.taxa != null ? "15 min" : "sem negócio hoje", r.taxa != null ? "atraso" : "parado"); }
   });
-  pararFaixa = () => { io.disconnect(); QUADRO.delete(pos); tk.remove(); sair(); };
+  PARAR_VIVO.push(sair);
+}
+// Faixa em movimento no alto de todas as páginas (pedido de 15/12/2026): ao vivo (B3) + fechamento dos indicadores.
+// Fica dentro do cabeçalho fixo, logo abaixo das abas; o conteúdo vai duplicado para o giro não ter emenda.
+function faixaGlobal() {
+  const LST = (D.ticker && D.ticker.length ? D.ticker : (D.visao && D.visao.indicadores) || []);
+  if (!LST.length || document.querySelector(".ticker")) return;
+  const IND = Object.fromEntries(LST.map((i) => [i.id, i]));
+  const TK = {}, mk = (k) => (TK[k] = TK[k] || []);
+  const seta = (txt) => { const v = parseFloat(String(txt || "").replace(/[^\d,+-]/g, "").replace(",", ".")); return isNaN(v) || v === 0 ? "" : v > 0 ? "▲ " : "▼ "; };
+  const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
+  const ITENS_TK = [
+    IND.ibov ? {k: "ibov", nome: "Ibovespa", val: IND.ibov.valor_txt, d: ""} : null, IND.ptax ? {k: "dolar", nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: ""} : null,
+    IND.di2 ? {k: "di", nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), val: IND.di2.valor_txt, d: ""} : null,
+    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", nome: "Juro real (DAP)", val: IND.real10.valor_txt, d: ""} : null,
+    indTk("selic", "Selic"), indTk("cdi", "CDI"), indTk("ipca12", "IPCA 12 meses"), indTk("be5", "Inflação implícita 5a"), indTk("focus_ipca_prox", "Focus IPCA " + (new Date().getFullYear() + 1)),
+    indTk("sp500", "S&P 500"), indTk("vix", "VIX"), indTk("fed_funds", "Fed Funds"), indTk("ust10", "Treasury 10a"), indTk("dolar_global", "Dólar global"),
+    indTk("brent", "Brent"), indTk("minerio", "Minério"), indTk("ouro", "Ouro"), indTk("hy", "High yield EUA")].filter(Boolean);
+  if (!ITENS_TK.length) return;
+  const itemTk = (x) => { const b = el("b", {text: x.val}), d = el("small", {text: x.d}); mk(x.k).push({b, d}); return el("span", {class: "it"}, x.nome, b, d); };
+  const trilho = el("div", {class: "ticker-trilho"}, el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)), el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)));
+  trilho.style.setProperty("--dur", Math.max(40, ITENS_TK.length * 4.5) + "s");
+  const tkSet = (k, v, d) => (TK[k] || []).forEach((r) => { r.b.textContent = v; if (d != null) r.d.textContent = d; });
+  const tk = el("div", {class: "ticker on", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, trilho));
+  const nav = document.querySelector("nav.abas"); if (!nav) return; nav.after(tk);
+  const sb = (v) => v.replace(/^\+/, "▲ ").replace(/^[-−]/, "▼ ");
+  ouvirVivo((V) => {
+    if (V.ibov) tkSet("ibov", fBR(V.ibov.v, 0), seta(V.ibov.var) + sinalPct(V.ibov.var).replace(/^[+-]/, ""));
+    if (V.dolar) tkSet("dolar", "R$ " + fBR(V.dolar.v, 3), seta(V.dolar.var) + sinalPct(V.dolar.var).replace(/^[+-]/, ""));
+    const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste; tkSet("di", fBR(x, 2) + "%", a.taxa != null && a.ajuste != null ? sb(sinalBps((a.taxa - a.ajuste) * 100)) : ""); }
+    const r = dapRef(V.dap || []); if (r) { const x = r.taxa ?? r.ajuste; tkSet("dap", fBR(x, 2) + "% " + rotVenc(r).slice(4), r.taxa != null && r.ajuste != null ? sb(sinalBps((r.taxa - r.ajuste) * 100)) : ""); }
+  });
+  ajustarTopo();
 }
 
-// ============================================================ Resumo: mundo agora (quadro do TradingView, sem cadastro)
-function mundoAgora() {
-  const s = el("section", {class: "bloco mundo-agora"}, el("h2", {text: "Mundo agora"}),
-    el("p", {class: "sub", text: "Cotações do TradingView, que podem ter atraso conforme a bolsa de origem: S&P 500 (CFD), Brent, dólar global (DXY) e ouro. O Treasury de 10 anos não tem cotação gratuita ao vivo; o fechamento está nos Números do dia."}));
-  const caixa = el("div", {class: "tradingview-widget-container"}, el("div", {class: "tradingview-widget-container__widget"}));
-  const sc = document.createElement("script"); sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-tickers.js"; sc.async = true;
-  sc.textContent = JSON.stringify({symbols: [{proName: "FOREXCOM:SPXUSD", title: "S&P 500"}, {proName: "TVC:UKOIL", title: "Brent"},
-    {proName: "CAPITALCOM:DXY", title: "Dólar global"}, {proName: "OANDA:XAUUSD", title: "Ouro"}], isTransparent: true, showSymbolLogo: false, colorTheme: ESCURO() ? "dark" : "light", locale: "br"});
-  caixa.appendChild(sc); s.appendChild(caixa); conteudo.appendChild(s);
+// ============================================================ Resumo: últimas notícias (carrossel; pedido de 15/12/2026)
+// O arquivo vem do ramo "noticias" do repositório, gravado de hora em hora pelo Actions (scripts/ultimas_noticias.py);
+// se não abrir, fica a cópia guardada na geração da página. Cada notícia abre no site do veículo.
+const NT_TEMA = {mercado: ["azul", "Mercado"], politica: ["violeta", "Política"], geopolitica: ["amarelo", "Geopolítica"]};
+function ntURL() {
+  const h = location.hostname, dono = h.endsWith(".github.io") ? h.split(".")[0] : "wellitonaragao";
+  const repo = h.endsWith(".github.io") ? (location.pathname.split("/")[1] || "Dados-mercado") : "Dados-mercado";
+  return `https://raw.githubusercontent.com/${dono}/${repo}/noticias/ultimas.json?h=${new Date().toISOString().slice(0, 13)}`;
 }
+function ntQuando(x) {
+  if (!x.quando) return "";
+  const t = new Date(x.quando), agora = new Date(), min = Math.round((agora - t) / 60000);
+  if (x.so_dia) return t.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"});
+  if (min >= 0 && min < 60) return `há ${Math.max(1, min)} min`;
+  const hh = t.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+  const dia = (d) => d.toLocaleDateString("pt-BR"), ontem = new Date(agora - 864e5);
+  return dia(t) === dia(agora) ? "hoje, " + hh : dia(t) === dia(ontem) ? "ontem, " + hh : t.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + ", " + hh;
+}
+function ultimasNoticias() {
+  const sec = el("section", {class: "bloco noticias-car", id: "ultimas-noticias"}, el("h2", {text: "Últimas notícias"}),
+    el("p", {class: "sub", text: "Mercado, política e geopolítica no g1, no Valor, na Investidor Institucional e no Blog do IBRE (FGV). Atualizado de hora em hora; cada notícia abre no site do veículo."}));
+  conteudo.appendChild(sec);
+  const palco = el("div", {class: "nt-palco", role: "region", "aria-roledescription": "carrossel", "aria-label": "Últimas notícias"});
+  const vivo = el("div", {class: "nt-vivo", "aria-live": "off"});
+  const ant = el("button", {type: "button", class: "nt-bt", "aria-label": "Notícia anterior"}, el("i", {"data-lucide": "chevron-left"}));
+  const pausa = el("button", {type: "button", class: "nt-bt", "aria-label": "Pausar a troca automática", "aria-pressed": "false"}, el("i", {"data-lucide": "pause"}));
+  const prox = el("button", {type: "button", class: "nt-bt", "aria-label": "Próxima notícia"}, el("i", {"data-lucide": "chevron-right"}));
+  const cont = el("span", {class: "nt-cont", "aria-hidden": "true"}), pontos = el("div", {class: "nt-pontos", "aria-hidden": "true"});
+  const rodape = el("p", {class: "nota nt-origem"});
+  palco.append(vivo, el("div", {class: "nt-ctl"}, ant, pausa, prox, cont, pontos));
+  sec.append(palco, rodape);
+  let L = [], i = 0, tm = 0, parado = matchMedia("(prefers-reduced-motion: reduce)").matches, sobre = false;
+  const capa = (x) => {
+    const sem = () => el("div", {class: "nt-sem-foto"}, el("i", {"data-lucide": "newspaper"}), el("span", {text: x.fonte}));
+    if (!x.imagem) return sem();
+    const im = el("img", {src: x.imagem, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer"});
+    im.onerror = () => { im.replaceWith(sem()); icones(); };
+    return im;
+  };
+  function mostrar(k, foco) {
+    if (!L.length) return;
+    i = (k + L.length) % L.length; const x = L[i], [cor, rot] = NT_TEMA[x.tema] || ["neutro", "Notícia"];
+    const a = el("a", {class: "nt-item", href: x.link, target: "_blank", rel: "noopener", "aria-label": `${x.titulo} (${x.fonte}, abre o site do veículo)`},
+      el("div", {class: "nt-foto"}, capa(x)),
+      el("div", {class: "nt-txt"}, el("div", {class: "nt-meta"}, el("span", {class: `pill ${cor}`, text: rot}), el("span", {text: `${x.fonte} · ${ntQuando(x)}`})),
+        el("h3", {text: x.titulo}), el("span", {class: "nt-ir"}, "Ler no ", x.fonte, " ", el("i", {"data-lucide": "external-link"}))));
+    vivo.replaceChildren(a); cont.textContent = `${i + 1} de ${L.length}`;
+    pontos.replaceChildren(...L.map((_, j) => el("i", {class: j === i ? "on" : ""})));
+    icones(); if (foco) a.focus();
+  }
+  const girar = () => { clearTimeout(tm); if (!parado && !sobre && L.length > 1 && sec.isConnected) tm = setTimeout(() => { mostrar(i + 1); girar(); }, 6000); };
+  ant.onclick = () => { mostrar(i - 1); girar(); }; prox.onclick = () => { mostrar(i + 1); girar(); };
+  pausa.onclick = () => { parado = !parado; pausa.setAttribute("aria-pressed", parado ? "true" : "false"); pausa.setAttribute("aria-label", parado ? "Retomar a troca automática" : "Pausar a troca automática");
+    pausa.replaceChildren(el("i", {"data-lucide": parado ? "play" : "pause"})); icones(); vivo.setAttribute("aria-live", parado ? "polite" : "off"); girar(); };
+  if (parado) { pausa.setAttribute("aria-pressed", "true"); pausa.setAttribute("aria-label", "Retomar a troca automática"); pausa.replaceChildren(el("i", {"data-lucide": "play"})); }
+  palco.addEventListener("mouseenter", () => { sobre = true; clearTimeout(tm); }); palco.addEventListener("mouseleave", () => { sobre = false; girar(); });
+  palco.addEventListener("focusin", () => { sobre = true; clearTimeout(tm); }); palco.addEventListener("focusout", (e) => { if (!palco.contains(e.relatedTarget)) { sobre = false; girar(); } });
+  palco.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); mostrar(i + 1, true); } if (e.key === "ArrowLeft") { e.preventDefault(); mostrar(i - 1, true); } });
+  function usar(N, origem) {
+    const novos = (N && N.itens || []).filter((x) => x.titulo && /^https?:/.test(x.link || ""));
+    if (!novos.length) return false;
+    const atual = L[i] && L[i].link; L = novos; const k = L.findIndex((x) => x.link === atual);
+    mostrar(k >= 0 ? k : 0); girar();
+    rodape.textContent = (N.atualizado ? `Lido em ${new Date(N.atualizado).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"})}` : "Manchetes da coleta diária") +
+      (origem === "copia" ? " (cópia guardada na página)" : "") + ". Títulos e fotos são dos veículos; o site não resume nem comenta as notícias.";
+    return true;
+  }
+  const temCopia = usar(D.noticias, "copia");
+  if (!temCopia) vivo.replaceChildren(el("p", {class: "nota", text: "Buscando as últimas notícias…"}));
+  const buscar = () => fetch(ntURL(), {cache: "no-store"}).then((r) => r.ok ? r.json() : null).then((N) => { if (!usar(N, "ramo") && !L.length) vivo.replaceChildren(el("p", {class: "nota", text: "As notícias não abriram agora. Tente de novo mais tarde."})); })
+    .catch(() => { if (!L.length) vivo.replaceChildren(el("p", {class: "nota", text: "As notícias não abriram agora. Tente de novo mais tarde."})); });
+  buscar();
+  const rel = setInterval(() => { if (!sec.isConnected) { clearInterval(rel); clearTimeout(tm); return; } if (!document.hidden) buscar(); }, 30 * 60000);
+  PARAR_VIVO.push(() => { clearInterval(rel); clearTimeout(tm); });
+}
+
 
 // ============================================================ Resumo: a trajetória da Selic se desenha com a rolagem
 // 0,04–0,80  quatro etapas, uma em cada fatia (choque, alívio, novo ciclo, dois caminhos); 0,80–1,00 segura o quadro final
@@ -4252,7 +4331,7 @@ function visaoCenario() {
   const R = CEN.resumo || {}, N = CEN.numeros || {}, LT = CEN.leituras || [];
   palcoSelic(D.selic_traj || {});
   numerosDia(N);
-  mundoAgora();
+  ultimasNoticias();  // "Mundo agora" (TradingView) saiu em 15/12/2026: S&P 500, Brent, dólar global e ouro já passam na faixa do alto da página
   visaoGeral();
   if (R.resumo_geral) {  // em estilo de carta: data por extenso, primeira frase em destaque e parágrafos curtos
     const paras = R.resumo_geral.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -4269,15 +4348,17 @@ function visaoCenario() {
     m.appendChild(el("h2", {text: R.atualizado_em ? `O que mudou na leitura do cenário – ${fd(R.atualizado_em)}` : "O que mudou na leitura do cenário"}));
     m.appendChild(el("ul", {style: "margin:6px 0 0 18px;padding:0;line-height:1.6;font-size:14.5px"}, R.mudancas.map((x) => el("li", {text: x}))));
     m.appendChild(el("p", {class: "sub", style: "margin-top:8px", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})); }
-  { const PR = D.pol_recente || {};
-    if (PR.manchete || (PR.noticias || []).length) {
+  { const PR = D.pol_recente || {};  // texto corrido, só o que mexe com o mercado (pedido de 15/12/2026); listas de votações e notícias ficam na página Política
+    const paras = (PR.resumo_mercado || []).length ? PR.resumo_mercado : (PR.sintese ? [PR.sintese] : []);
+    if (PR.manchete || paras.length) {
       const sp = el("section", {class: "bloco pol-resumo", id: "politica-resumo"}); conteudo.appendChild(sp);
-      sp.appendChild(el("h2", {text: "Política: o que está em jogo"}));
-      sp.appendChild(el("p", {class: "sub", text: `Leitura da página Política (texto de ${PR.texto_em ? fd(PR.texto_em) : "–"}) e, abaixo, votações, pauta e notícias da coleta de ${PR.atualizado ? fd(PR.atualizado.slice(0, 10)) : "hoje"}. Só entram notícias com tema econômico (fiscal e orçamento, tributos, crédito e sistema financeiro, previdência).`}));
+      sp.appendChild(el("h2", {text: "Política: o que importa para o mercado"}));
+      sp.appendChild(el("div", {class: "meta-analise"}, el("span", {text: `Texto de ${PR.texto_em ? fd(PR.texto_em) : "–"}, revisto à mão a partir das votações e das notícias`}), PR.texto_em ? seloIdade(PR.texto_em) : null));
       if (PR.manchete) sp.appendChild(el("p", {class: "manchete pol-manchete", text: PR.manchete}));
-      if (PR.sintese) sp.appendChild(el("p", {text: frasesIniciais(PR.sintese, 2)}));
-      polRecente(sp, PR, true);
-      sp.appendChild(el("p", {class: "sub"}, el("a", {href: "politica.html#politica", text: "Ver a página Política"}), ": opinião sobre cada projeto, cenários e a pauta completa."));
+      sp.appendChild(el("div", {class: "pol-texto"}, paras.map((t) => el("p", {text: t}))));
+      const hoje = (D.gerado || "").slice(0, 10), prox = (PR.agenda || []).filter((x) => x.data && x.data >= hoje).slice(0, 3);
+      if (prox.length) sp.appendChild(el("p", {class: "pol-datas"}, el("b", {text: "Próximas datas: "}), prox.map((x) => `${fd(x.data).slice(0, 5)}, ${x.evento.charAt(0).toLowerCase() + x.evento.slice(1)}`).join("; ") + "."));
+      sp.appendChild(el("p", {class: "sub pol-ver"}, el("a", {href: "politica.html#politica", text: "Ver a página Política"}), ": efeito de cada proposta, cenários e as notícias do dia."));
     } }
   if ((JP.fed || []).length || (JP.copom || []).length) {
     const sj = el("section", {class: "bloco"}); conteudo.appendChild(sj);
@@ -4767,6 +4848,15 @@ function cartaoProjeto(p, areas) {
     el("p", {}, el("b", {text: "Opinião: "}), p.opiniao),
     p.muda ? el("p", {class: "muda"}, el("b", {text: "O que mudaria a leitura: "}), p.muda) : null);
 }
+// Selos de efeito de cada ponto da leitura geral: bom, ruim ou neutro para economia, bolsa e mercados (cor + ícone + texto)
+const EFEITO = {bom: ["verde", "thumbs-up", "bom"], ruim: ["vermelho", "thumbs-down", "ruim"], neutro: ["neutro", "minus", "neutro"]};
+function selosEfeito(e) {
+  if (!e) return null;
+  const its = [["economia", "Economia"], ["bolsa", "Bolsa"], ["mercados", "Juros e câmbio"]].filter(([k]) => EFEITO[e[k]]);
+  if (!its.length) return null;
+  return el("div", {class: "selos-efeito", role: "list", "aria-label": "Efeito esperado"}, its.map(([k, t]) => { const [cor, ic, rot] = EFEITO[e[k]];
+    return el("span", {class: `pill ${cor} selo-ef`, role: "listitem"}, el("i", {"data-lucide": ic}), `${t}: ${rot}`); }));
+}
 function visaoPoliticaAnalise() {
   if (!AP.sintese) return visaoPolitica();
   const est = ESTADO.politicaAn || (ESTADO.politicaAn = {aba: "evidencia"});
@@ -4776,7 +4866,8 @@ function visaoPoliticaAnalise() {
     el("span", {text: `Texto de ${fd(AP.atualizado_em)}${POL.atualizado ? " · dados do Congresso de " + fd(POL.atualizado.slice(0, 10)) : ""}`}), seloIdade(AP.atualizado_em)));
   topo.appendChild(el("p", {class: "sintese", text: AP.sintese}));
   if (AP.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AP.aviso));
-  const ABAS_P = [["evidencia", "Em evidência"], ["opiniao", "Opinião sobre os projetos"], ["pauta", "Pauta e votações"], ["atuacao", "Atuação dos parlamentares"], ["noticias", "Notícias e fontes"]];
+  const ABAS_P = [["evidencia", "Em evidência"], ["opiniao", "Opinião sobre os projetos"], ["noticias", "Notícias e fontes"]];  // Pauta e votações e Atuação saíram (pedido de 15/12/2026)
+  if (!ABAS_P.some(([k]) => k === est.aba)) est.aba = "evidencia";
   const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da página"});
   const corpo = el("div");
   conteudo.append(barra, corpo);
@@ -4797,14 +4888,14 @@ function visaoPoliticaAnalise() {
         el("p", {text: x.texto}), el("p", {}, el("b", {text: "Por que importa: "}), x.por_que),
         (x.links || []).length ? el("p", {class: "fontes-esfera"}, ...x.links.flatMap(([n, h], i) => [i ? " · " : "", linkExt(h, n)])) : null)); });
     if ((AP.agenda || []).length) {
-      const a = bloco("Próximas datas", "O que pode mudar o quadro até a posse do novo Congresso. A pauta completa, atualizada todo dia, está na aba Pauta e votações.");
+      const a = bloco("Próximas datas", "O que pode mudar o quadro até a posse do novo Congresso.");
       tabelaTexto(a, ["Data", "Evento", "Por que importa"], AP.agenda.map((x) => [x.data ? fd(x.data) : "Sem data", x.evento, x.por_que]));
     }
   }
   function abaOpiniao() {
     const O = AP.opiniao, areas = AP.areas || [], P = AP.projetos || [];
     if (O) { const so = bloco(O.titulo, O.resumo);
-      (O.pontos || []).forEach((x) => so.appendChild(el("div", {class: "diag"}, el("h3", {text: x.titulo}), el("p", {text: x.texto})))); }
+      (O.pontos || []).forEach((x) => so.appendChild(el("div", {class: "diag"}, el("h3", {text: x.titulo}), selosEfeito(x.efeito), el("p", {text: x.texto})))); }
     if (P.length) {
       const m = bloco("Impacto de cada proposta", "Efeito esperado se a proposta for aprovada como está hoje, em cada área da economia.");
       explica(m, "Ajuda = melhora a área: contas públicas mais equilibradas, juros e inflação mais baixos, real mais forte, bolsa e crédito mais fortes, mais atividade e emprego. Pesa = o contrário. Misto = efeitos nos dois sentidos. Pouco efeito = não muda o quadro.",
@@ -4834,7 +4925,7 @@ function visaoPoliticaAnalise() {
   const mostrar = () => {
     botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
     corpo.replaceChildren();
-    ({evidencia: abaEvidencia, opiniao: abaOpiniao, pauta: () => dados(["cartoes", "pauta", "votacoes", "andamento"]), atuacao: () => dados(["atuacao"]), noticias: abaNoticias})[est.aba]();
+    ({evidencia: abaEvidencia, opiniao: abaOpiniao, noticias: abaNoticias})[est.aba]();
     icones();
   };
   mostrar();
@@ -5151,7 +5242,7 @@ function abrirEntendaPagina(origem) {
   const partes = [el("p", {text: VISAO_PAGINA[base] || "Esta página reúne os gráficos e tabelas abaixo. Cada um tem o seu botão Entenda, que explica o que ele mostra e como ler."})];
   partes.push(el("h3", {text: `O que aparece nesta página (${secs.length})`}));
   partes.push(el("ol", {class: "ed-secoes"}, secs.map((sx) => { const t = tituloSecao(sx) || sx.querySelector(":scope > h2").textContent, sb = sx.querySelector(":scope > p.sub")?.textContent || "";
-    const a = el("a", {href: "#" + (sx.id || ""), text: t}); a.onclick = (e) => { e.preventDefault(); PAINEL.close(); irParaSecao(sx); };
+    const a = el("a", {href: "#" + (sx.id || ""), text: t}); a.onclick = (e) => { e.preventDefault(); PAINEL.addEventListener("close", () => irParaSecao(sx), {once: true}); PAINEL_ORIGEM = null; PAINEL.close(); };  // rola depois que o painel fecha (o LENIS.start do fechamento cancelava a rolagem)
     return el("li", {}, a, sb ? el("span", {text: " – " + (sb.match(/^.*?[.!?](\s|$)/) || [sb])[0].trim()}) : null); })));
   partes.push(el("p", {class: "ed-aviso", text: "Conteúdo informativo e educacional. Não é recomendação de investimento."}));
   ED_CORPO.replaceChildren(...partes);
@@ -5217,46 +5308,6 @@ document.addEventListener("keydown", (e) => {
   const top = Math.round(alvo.getBoundingClientRect().top + scrollY - topoFixo());
   if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true}); } else scrollTo({top, behavior: "smooth"});
 });
-// ============================================================ página Sobre a plataforma
-function visaoSobre() {
-  const p = (t) => el("p", {text: t}), ul = (xs) => el("ul", {}, xs.map((x) => el("li", {text: x})));
-  const bloco = (tit, ...filhos) => { const s = secao(tit); const d = el("div", {class: "sobre-texto"}, ...filhos); s.append(d); return s; };
-  bloco("Propósito", p("Mais do que acompanhar o mercado. Entender o mercado."),
-    p("O Dados de Mercado reúne dados públicos de economia e finanças, organiza séries históricas e explica o que cada número mede, por que importa e como interpretá-lo. A ideia é que quem usa o site consiga observar os dados, entender seus fundamentos, analisar as relações entre eles e chegar às próprias conclusões."));
-  const pil = secao("Quatro pilares");
-  pil.append(el("div", {class: "sobre-pilares"}, [["DATA", "Dados", "Fontes públicas e oficiais, séries históricas organizadas e metodologia transparente."],
-    ["ANALYTICS", "Inteligência analítica", "Análises macroeconômicas, relações entre variáveis e contexto histórico."],
-    ["ACADEMY", "Educação", "Explicações em três níveis ao lado de cada indicador, glossário e conteúdos de estudo."],
-    ["STRATEGY", "Aplicação prática", "Renda fixa, cenários, gestão de riscos e investimentos institucionais."]]
-    .map(([a, b, c]) => el("div", {}, el("b", {text: a}), el("strong", {text: b}), el("span", {text: c})))));
-  bloco("Filosofia", ul(["Nenhum dado relevante sem contexto.", "Nenhuma análise sem explicação.", "Nenhum modelo sem metodologia."]),
-    p("Dados realizados, expectativas, estimativas e cenários hipotéticos aparecem sempre identificados como tais. Correlação não é apresentada como causalidade."));
-  bloco("Público", p("Estudantes de economia e finanças, candidatos a certificações (como CFA, CGA e CGE), economistas, analistas, gestores de recursos, profissionais de fundos de pensão e investidores que querem aprofundar o conhecimento."));
-  bloco("Fontes de dados", p("Banco Central do Brasil, IBGE, Tesouro Nacional, B3, ANBIMA, CVM, Federal Reserve e Fed regionais (via FRED), BIS, BCE, Eurostat, FMI, OCDE, Ipeadata, FGV IBRE, Câmara dos Deputados e Senado Federal, entre outras. Algumas séries internacionais vêm de fontes não oficiais (como o Yahoo Finance) e são identificadas assim no rodapé de cada página."),
-    p("A lista completa, com as condições de uso de cada fonte, está no repositório, em documentacao/FONTES.md."));
-  bloco("Transparência e metodologia", p("Cada página informa no rodapé a fonte, a unidade e a data dos dados. As metodologias dos cálculos próprios estão no arquivo METODOLOGIA.md do repositório, e o código que coleta e calcula tudo é aberto."),
-    p("A coleta roda automaticamente todos os dias úteis no GitHub Actions. Dados ausentes ficam ausentes: o site não preenche lacunas com zero, com o valor anterior ou com estimativas sem avisar."));
-  bloco("Limitações", ul(["Fontes podem atrasar, revisar ou interromper séries. Algumas bases públicas da B3 e da ANBIMA só ficam disponíveis por poucos dias, então o histórico guardado aqui começa na data em que a coleta começou.",
-    "Indicadores calculados pelo site (como curvas interpoladas e índices próprios) dependem de hipóteses descritas na metodologia.",
-    "Modelos e simulações são simplificações e não preveem o futuro."]));
-  bloco("Caráter educacional e independência", p("O conteúdo é informativo, analítico e educacional. Não constitui recomendação individualizada de investimento, oferta ou solicitação de compra ou venda de qualquer ativo. Decisões de investimento devem considerar objetivos, restrições e o perfil de cada investidor."),
-    p("As análises não são patrocinadas e não dependem de emissores, gestoras ou intermediários."));
-  bloco("Correções e atualização", p("Erros encontrados são corrigidos no código e registrados no histórico de alterações do repositório (documentacao/CHANGELOG.md). Séries revisadas pela fonte são atualizadas na coleta seguinte."));
-  const cob = CAT.cobertura, sc = secao("Cobertura educacional", "Quantas seções do site já têm a ficha completa \"Entenda este indicador\".");
-  if (cob && cob.total) {
-    const pct = Math.round(100 * cob.com_ficha / cob.total);
-    sc.append(el("p", {text: `${cob.com_ficha} de ${cob.total} seções (${pct}%) têm ficha. O catálogo tem ${(CAT.fichas || []).length} fichas e ${Object.keys(CAT.glossario || {}).length} termos no glossário.`}),
-      el("div", {class: "cobertura-barra", role: "img", "aria-label": `${pct}% das seções com ficha`}, el("i", {style: `width:${pct}%`})));
-    const lista = secao("Fichas disponíveis");
-    lista.append(seletorNivelGlobal(), el("div", {class: "ed-rel"}, (CAT.fichas || []).map((f) => { const b = el("button", {type: "button", text: f.nome}); b.onclick = () => abrirFicha(f.id, b); return b; })));
-    if (cob.sem_ficha && cob.sem_ficha.length) { const sf = secao("Seções ainda sem ficha", "Serão cobertas nas próximas etapas.");
-      sf.append(el("details", {}, el("summary", {text: `Ver as ${cob.sem_ficha.length} seções`}), el("ul", {}, cob.sem_ficha.map((t) => el("li", {text: t}))))); }
-  } else sc.append(p("A contagem é feita quando o site é gerado."));
-}
-function seletorNivelGlobal() {
-  const box = el("div", {}, el("p", {text: "Nível de profundidade das explicações, salvo neste navegador:"}));
-  const redesenhar = () => box.replaceChildren(box.firstChild, seletorNivel(redesenhar)); redesenhar(); return box;
-}
 // ============================================================ página Dados: qualidade, catálogo e explorador (etapa 15)
 // O catálogo vem de config/catalogo/series.json; linhas, datas e situação são calculadas quando o site é gerado.
 // O explorador baixa o arquivo escolhido do repositório só quando a pessoa pede (carregamento sob demanda).
@@ -8838,19 +8889,6 @@ function rsLinks(s, links, aulas, caso) {
   if (caso) box.appendChild(el("a", {href: "academia.html?caso=" + encodeURIComponent(caso) + "#casos", text: "Estudo de caso: " + caso}));
   if (box.childNodes.length) s.appendChild(box);
 }
-const RS_CACHE = {};
-function rsBriefingAtual() {
-  const vivo = RS.briefing || null;
-  if (!RS_ST.data || RS_ST.data === "vivo") return vivo;
-  return RS_CACHE[RS_ST.data] || vivo;
-}
-function rsCarregar(dd) {  // briefing de outro dia: arquivo docs/research/AAAA-MM-DD.json, baixado só quando escolhido
-  if (dd === "vivo" || RS_CACHE[dd]) { RS_ST.data = dd; render(); return; }
-  aviso("Carregando o briefing de " + fd(dd) + "…");
-  fetch(((RS.arquivo || {}).pasta || "research/") + dd + ".json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((j) => { RS_CACHE[dd] = j; RS_ST.data = dd; render(); })
-    .catch(() => { aviso("Não foi possível abrir o briefing de " + fd(dd) + "."); RS_ST.data = "vivo"; render(); });
-}
 function rsFato(f) {
   const li = el("li", {class: "rs-fato" + (f.atrasado ? " atrasado" : "")});
   if (f.sem_dados) { li.append(el("b", {text: f.nome + ": "}), "sem dado disponível nesta geração do site."); return li; }
@@ -8866,40 +8904,18 @@ function rsCadeia(passos) {
   return box;
 }
 
-function visaoResearch() {
-  const vivo = RS.briefing;
-  if (!vivo) { secao("Briefing macro do dia", "").appendChild(el("p", {class: "nota", text: "O briefing não foi montado nesta geração do site."})); return; }
-  const arq = RS.arquivo || {datas: []};
-  const b = rsBriefingAtual();
-  const s0 = secao("Briefing macro do dia", `Referência: ${fd(b.data)}, montado em ${b.gerado.slice(8, 10)}/${b.gerado.slice(5, 7)}/${b.gerado.slice(0, 4)} às ${b.gerado.slice(11)} (${b.fuso}). Regras versão ${b.versao_regras}.`);
-  s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Gerado automaticamente. "}), b.aviso));
-  const opcoes = [["vivo", `${fd(vivo.data)} (versão desta página)`], ...(arq.datas || []).map((d) => [d, "Briefing guardado de " + fd(d)])];
-  const sel = el("select", {"aria-label": "Escolher briefing"}); opcoes.forEach(([v, t]) => sel.add(new Option(t, v)));
-  sel.value = RS_ST.data && opcoes.some((o) => o[0] === RS_ST.data) ? RS_ST.data : "vivo";
-  sel.onchange = () => rsCarregar(sel.value);
-  s0.appendChild(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Briefing", sel),
-    el("span", {class: "nota", text: `${(arq.datas || []).length} briefings guardados no histórico (todas as versões ficam em dados/research/briefings no repositório)${b.n_versoes > 1 ? `; este dia teve ${b.n_versoes} versões e a página mostra a última` : ""}.`})));
-  s0.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "tags"}), "Como ler os rótulos"),
+// Entenda o momento (Academia; saiu do Research em 15/12/2026): temas ligados a gatilhos nas séries, conceito da semana e indicador em destaque
+function visaoConceitos() {
+  const b = RS.briefing;
+  if (!b) { secao("Entenda o impacto", "").appendChild(el("p", {class: "nota", text: "Os temas não foram montados nesta geração do site."})); return; }
+  const s2 = secao("Entenda o impacto", `Explicações ligadas a gatilhos fixos nas séries do site (por exemplo, dólar com alta de 3% ou mais em um mês), com os números de ${fd(b.data)}. O mecanismo e a cadeia de transmissão vêm de textos revisados do projeto; as interpretações são hipóteses para conferir com as evidências ao lado.`);
+  s2.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "tags"}), "Como ler os rótulos"),
     el("ul", {class: "rs-legenda"}, Object.entries(b.rotulos || {}).map(([k, t]) => el("li", {}, rsSelo(k), " ", t.split(":").slice(1).join(":").trim())))));
-  (b.notas_editor || []).forEach((n) => s0.appendChild(el("div", {class: "leitura"}, rsSelo("nota_editor"), " ", n)));
-
-  // o que mudou
-  const s1 = secao("O que mudou", "Indicadores que passaram de um limite fixo: movimento do dia pelo menos 2 vezes maior que a oscilação diária típica do último ano, ou valor nos 5% mais altos ou mais baixos dos últimos 10 anos.");
-  const dest = (b.areas || []).flatMap((a) => a.fatos.filter((f) => f.destaque).map((f) => ({a, f})));
-  if (dest.length) s1.appendChild(el("ul", {class: "rs-lista"}, dest.map(({a, f}) => el("li", {}, el("b", {text: a.nome + ": "}), rsSelo("fato"), " ", f.texto, " ", rsSelo("contexto"), " ", f.destaque + "."))));
-  else s1.appendChild(el("p", {text: "Nenhum indicador acompanhado passou dos limites hoje."}));
-  if ((b.mudou_site || []).length) s1.append(el("h3", {class: "rs-h3", text: "Expectativas e cenário (mesmas regras do Resumo)"}), el("ul", {class: "rs-lista"}, b.mudou_site.map((t) => el("li", {}, rsSelo("fato"), " ", t))));
-  if ((b.atrasadas || []).length) s1.appendChild(el("p", {class: "nota", text: "Séries com o último dado mais antigo que o normal para a frequência delas (não entram nos destaques): " + b.atrasadas.join("; ") + "."}));
-  explica(s1, "cada linha traz o número, a data e a fonte. O rótulo Contexto diz por que o número entrou na lista; ele não diz se o movimento é bom ou ruim.",
-    "as regras são as mesmas todos os dias, então o briefing não escolhe o que destacar por opinião. Um dia sem destaques é informação: os mercados ficaram dentro do normal.");
-
-  // entenda o impacto
-  const s2 = secao("Entenda o impacto", "Explicações ligadas a gatilhos fixos (por exemplo, dólar com alta de 3% ou mais em um mês). O mecanismo e a cadeia de transmissão vêm de textos revisados do projeto; as interpretações são hipóteses para conferir com as evidências ao lado.");
   (b.entenda || []).forEach((e) => {
     const c = el("article", {class: "rs-entenda"});
     c.appendChild(el("h3", {text: e.titulo}));
     if (e.disparado) c.appendChild(el("p", {}, el("b", {text: "Gatilho de hoje: "}), rsSelo("fato"), " ", e.gatilho));
-    else c.appendChild(el("p", {class: "nota"}, el("b", {text: "Tema de estudo da semana: "}), "nenhum gatilho disparou hoje, então o briefing traz um tema em rodízio, com os números atuais das séries ligadas a ele."));
+    else c.appendChild(el("p", {class: "nota"}, el("b", {text: "Tema de estudo da semana: "}), "nenhum gatilho disparou hoje, então entra um tema em rodízio, com os números atuais das séries ligadas a ele."));
     c.appendChild(el("p", {}, el("b", {text: "Mecanismo: "}), e.mecanismo));
     c.appendChild(rsCadeia(e.cadeia || []));
     c.appendChild(el("h4", {text: "Leituras possíveis (hipóteses)"}));
@@ -8914,47 +8930,7 @@ function visaoResearch() {
   if (!(b.entenda || []).length) s2.appendChild(el("p", {text: "Sem tema disponível."}));
   explica(s2, "leia a cadeia da esquerda para a direita: cada passo depende do anterior e pode ser interrompido. Compare as hipóteses com as evidências antes de escolher uma.",
     "o mesmo movimento pode ter causas diferentes, e a causa muda a consequência para os investimentos. Ver as alternativas lado a lado evita a primeira explicação que parece boa.");
-
-  // panorama por área
-  const s3 = secao("Panorama por área", "Brasil, EUA, Europa, China, política monetária, fiscal, renda fixa, câmbio, commodities, crédito e liquidez global. Para cada área: os números do dia, por que importam, os mercados ligados e a agenda dos próximos 7 dias.");
-  const areas = b.areas || [];
-  if (!areas.some((a) => a.id === RS_ST.area)) RS_ST.area = "todas";
-  const selA = el("select", {"aria-label": "Área"}, el("option", {value: "todas", text: "Todas as áreas"}), areas.map((a) => el("option", {value: a.id, text: a.nome})));
-  selA.value = RS_ST.area; selA.onchange = () => { RS_ST.area = selA.value; pintarAreas(); };
-  const caixa = el("div", {class: "rs-areas"});
-  s3.append(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Área", selA)), caixa);
-  function pintarAreas() {
-    caixa.replaceChildren();
-    areas.filter((a) => RS_ST.area === "todas" || a.id === RS_ST.area).forEach((a) => {
-      const c = el("article", {class: "rs-area"});
-      c.appendChild(el("h3", {}, a.nome, el("a", {class: "rs-ir", href: a.link, text: "Ver no site"})));
-      c.appendChild(el("ul", {class: "rs-lista"}, a.fatos.map(rsFato)));
-      c.appendChild(el("p", {}, rsSelo("contexto"), " ", el("b", {text: "Por que importa: "}), a.importa));
-      c.appendChild(el("p", {class: "rs-mercados"}, el("b", {text: "Mercados ligados: "}), (a.mercados || []).join(" · ")));
-      if ((a.agenda || []).length) c.append(el("h4", {text: "Para acompanhar (horário de Brasília)"}),
-        el("ul", {class: "rs-lista"}, a.agenda.map((x) => el("li", {}, rsSelo("evento"), " ", `${x.data_hora.slice(8, 10)}/${x.data_hora.slice(5, 7)} ${x.data_hora.slice(11, 16)} · ${x.pais}: ${x.evento}` +
-          (x.anterior ? `; anterior ${x.anterior}` : "") + (x.consenso ? `; consenso ${x.consenso}` : "")))));
-      if ((a.manchetes || []).length) c.append(el("h4", {text: "Manchetes de terceiros (últimos 2 dias)"}),
-        el("ul", {class: "rs-lista"}, a.manchetes.map((m) => el("li", {}, rsSelo("manchete"), " ", m.link ? el("a", {href: m.link, target: "_blank", rel: "noopener", text: m.titulo}) : m.titulo, el("span", {class: "rs-fonte", text: ` ${m.fonte}, ${fd(m.data)}.`})))));
-      caixa.appendChild(c);
-    });
-  }
-  pintarAreas();
-  explica(s3, "cada fato traz a data do último dado: séries mensais ficam semanas atrás das diárias. As manchetes são títulos de veículos e órgãos oficiais coletados pelo site, sem verificação; servem para achar o assunto, não como fato.",
-    "um briefing por área mostra onde o dia foi agitado e onde nada mudou, e liga cada número aos mercados que ele costuma mexer.");
-
-  // eventos
-  if ((b.eventos || []).length) {
-    const s4 = secao("Eventos monetários e fiscais", "Próximas decisões do Copom e do Fed e divulgações fiscais das próximas duas semanas, com o que já se sabe antes do evento.");
-    s4.appendChild(el("ul", {class: "rs-lista"}, b.eventos.map((e) => el("li", {}, rsSelo("evento"), " ", el("b", {text: e.titulo + ". "}), e.texto, " ",
-      e.atual ? [rsSelo("fato"), " ", e.atual, " "] : null, e.expectativa ? [rsSelo("contexto"), " ", e.expectativa, " "] : null,
-      el("a", {href: e.link, text: "Mais no site"}), el("span", {class: "rs-fonte", text: " Fonte do calendário: " + (e.fonte || "–") + "."})))));
-    explica(s4, "a data e a regra de cada evento vêm do calendário oficial; a expectativa do Focus é a mediana do mercado, não uma previsão do site.",
-      "decisões e divulgações concentram as maiores variações dos juros; saber o que já está nos preços ajuda a medir a surpresa.");
-  }
-
-  // educação
-  const s5 = secao("Conceito da semana e indicador em destaque", "O conceito muda a cada semana, em rodízio pelos termos do glossário que têm aula na Macro Academy. O indicador em destaque é, entre as séries do briefing com 5 anos ou mais de histórico, a que está mais longe do meio do próprio histórico.");
+  const s5 = secao("Conceito da semana e indicador em destaque", "O conceito muda a cada semana, em rodízio pelos termos do glossário que têm aula na Academia. O indicador em destaque é, entre as séries acompanhadas com 5 anos ou mais de histórico, a que está mais longe do meio do próprio histórico.");
   const co = b.conceito;
   if (co) s5.appendChild(el("div", {class: "rs-conceito"}, el("h3", {text: "Conceito econômico da semana: " + co.termo}), el("p", {text: co.definicao}),
     el("div", {class: "rs-links"}, (co.aulas || []).map(([id, t]) => el("a", {class: "rs-aula", href: "academia.html?aula=" + encodeURIComponent(id) + "#academia", text: "Aula: " + t})))));
@@ -8963,20 +8939,7 @@ function visaoResearch() {
     el("p", {}, rsSelo("contexto"), " ", di.leitura), el("div", {class: "rs-links"}, el("a", {href: di.link, text: "Ver " + di.area_nome + " no site"}))));
   explica(s5, "o conceito traz a definição do glossário do site e as aulas que o explicam. O percentil do indicador em destaque compara o valor de hoje com os últimos 10 anos da mesma série.",
     "aprender um conceito por semana, ligado aos números do momento, fixa melhor do que ler definições soltas.");
-
-  // regras
-  const s6 = secao("Regras e limitações do briefing", "Como o briefing é montado e o que ele não faz.");
-  s6.appendChild(el("ul", {class: "rs-lista"}, [
-    "Os números vêm das séries já coletadas pelo site (Banco Central, IBGE, B3, ANBIMA, FRED, BCE, BIS, OCDE e Yahoo Finance, este marcado como fonte não oficial).",
-    "Os destaques seguem limites fixos (z do dia de 2 ou mais; percentil de 95 ou mais, ou de 5 ou menos, em 10 anos); séries com dado atrasado não entram.",
-    "Os textos de mecanismo, cadeia e hipóteses foram escritos e revisados no projeto (config/research.json) e só aparecem quando o gatilho correspondente dispara.",
-    "Nenhum modelo de inteligência artificial escreve ou resume o conteúdo. Por isso o briefing não comenta notícias nem explica causas de um dia específico.",
-    "Manchetes de terceiros servem para localizar o assunto; não são conferidas. Notícias com mais de 2 dias não aparecem.",
-    "Cada briefing diário é guardado com data e hora; se as regras ou os dados mudarem no mesmo dia, uma nova versão é acrescentada, sem apagar a anterior.",
-    "Revisão humana: notas do editor e itens ocultados ficam em config/research_revisao.json, com a data do briefing.",
-  ].map((t) => el("li", {text: t}))));
 }
-
 function rsResumoCat(s, rs) {
   if (!rs) return;
   const cats = Object.keys(rs.por_categoria || {});
@@ -9138,480 +9101,16 @@ function visaoAssistente() {
     "perguntas de pesquisa comuns já ficam respondidas com dados atualizados todo dia, com a conta à mostra para quem quiser conferir ou refazer no Quant Lab.");
 }
 
-// ================================================================ Institucional (etapa 13)
-// Ferramentas educacionais para investidores institucionais: benchmarks, juro real contra a meta atuarial, cenários,
-// monitor regulatório e fundamentos de ALM. Só dados públicos e exemplos hipotéticos: nada de carteira, passivo ou
-// participante de entidade real. As contas pesadas (métricas, correlações, durations, choques) vêm prontas de
-// scripts/institucional.py, onde têm testes; o navegador só refaz o que o usuário muda (meta, choques, período do gráfico).
-const INS = (D && D.ins) || {};
-const INS_ST = {jan: "60", series: null, real: "nominal", meta: null, venc: null, choque: 0, reinv: null, durPassivo: 12, cen: null, imun: 0};
-const insN = (v, d = 2) => v == null || !isFinite(v) ? "–" : L.format(`,.${d}f`)(v);
-const insPct = (v, d = 2) => v == null || !isFinite(v) ? "–" : L.format(`,.${d}f`)(v) + "%";
-const pMesI = d3.utcParse("%Y-%m");
-function insAviso(s) {
-  s.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Ferramenta educacional. "}), INS.aviso || ""));
-}
-function insAulas(s, ids, extra) {
-  const mapa = {}; ((D.ac || {}).aulas || []).forEach((a) => { mapa[a.id] = a.titulo; });
-  const titulo = (id) => { if (mapa[id]) return mapa[id]; for (const lst of Object.values(CAT.academia || {})) for (const [i, t] of lst) if (i === id) return t; return id; };
-  const box = el("div", {class: "rs-links"});
-  (ids || []).forEach((id) => box.appendChild(el("a", {class: "rs-aula", href: "academia.html?aula=" + encodeURIComponent(id) + "#academia", text: "Aula: " + titulo(id)})));
-  (extra || []).forEach(([t, h]) => box.appendChild(el("a", {href: h, text: t})));
-  if (box.childNodes.length) s.appendChild(box);
-}
-function insBaixarCSV(nome, linhasCSV) { baixar(nomeArq(nome) + ".csv", new Blob([paraCSV(linhasCSV)], {type: "text/csv;charset=utf-8"})); }
-function insCorTabela(m, ids, nomes) {  // mapa de calor de correlações, com texto legível nos dois temas
-  const esc = ESCURO();
-  const fundo = (v) => v == null ? "transparent" : v >= 0 ? (esc ? `rgba(96,165,250,${Math.abs(v) * 0.75})` : `rgba(29,99,181,${Math.abs(v) * 0.75})`) : (esc ? `rgba(248,113,113,${Math.abs(v) * 0.75})` : `rgba(192,57,43,${Math.abs(v) * 0.75})`);
-  const cor = (v) => v != null && Math.abs(v) > 0.55 ? "#FFFFFF" : (esc ? "#E6EEF6" : "#242F3A");
-  const tb = el("tbody");
-  ids.forEach((a, i) => tb.appendChild(el("tr", {}, el("th", {scope: "row", text: nomes[a] || a}),
-    ids.map((b, j) => { const v = m[i][j], td = el("td", {text: insN(v, 2), title: `${nomes[a] || a} × ${nomes[b] || b}: ${insN(v, 2)}`}); td.style.background = fundo(v); td.style.color = cor(v); return td; }))));
-  return el("div", {class: "tabela-wrap"}, el("table", {class: "calor ins-calor"}, el("thead", {}, el("tr", {}, el("th", {text: ""}), ids.map((b) => el("th", {text: nomes[b] || b})))), tb));
-}
-
-// ---------------------------------------------------------------- 1. Benchmarks
-function visaoInstitucional() {
-  const B = INS.bench || {};
-  const J = (B.janelas || {}).lista || [];
-  if (!(B.series || []).length || !J.length) { secao("Benchmarks: desempenho nas janelas", "Os benchmarks não foram calculados nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
-  const ok = B.series.filter((s) => (s.pts || []).length), nomes = Object.fromEntries(B.series.map((s) => [s.id, s.nome]));
-  const jan = J.find((j) => j.id === INS_ST.jan) || J[J.length - 1];
-  // ---- tabela de métricas
-  const s0 = secao("Benchmarks: desempenho nas janelas", `Retorno, risco e retorno real de cada referência. Todas as janelas terminam em ${fMesAnoT(pMesI(jan.fim))}, o último mês completo comum às séries.`);
-  insAviso(s0);
-  selectEm(s0, "Janela", J.map((j) => [j.id, j.nome]), jan.id, (v) => { INS_ST.jan = v; render(); });
-  const cab = ["Benchmark", "Fonte", "No período", "Ao ano", "Volatilidade a.a.", "Pior queda", "Sharpe", "Retorno real a.a.", "Contra o CDI a.a."];
-  const lin = B.series.map((s) => {
-    const m = (jan.metricas || {})[s.id];
-    const fonte = el("span", {}, s.fonte || "–", s.oficial === false ? el("span", {class: "ins-selo", text: "não oficial", title: "Fonte não oficial: use com cautela"}) : null);
-    if (s.erro) return [s.nome, fonte, el("span", {class: "nota", text: "sem dados nesta geração"}), "", "", "", "", "", ""];
-    if (!m) return [s.nome, fonte, el("span", {class: "nota", text: `série começa em ${fMesAnoT(pMesI(s.inicio))}: não cobre a janela`}), "", "", "", "", "", ""];
-    return [s.nome + (s.moeda !== "R$" ? " (US$)" : ""), fonte, insPct(m.total), insPct(m.anual), insPct(m.vol), insPct(m.drawdown), m.sharpe == null ? "–" : insN(m.sharpe, 2), insPct(m.real_anual), insPct(m.excesso_cdi)];
-  });
-  tabela(s0, cab, lin);
-  s0.appendChild(el("p", {class: "nota"}, el("b", {text: "Ainda sem dados: "}), (B.pendentes || []).map((p) => `${p.nome}: ${p.motivo}`).join(" ")));
-  const bt = el("button", {class: "opcao", type: "button", text: "Baixar a tabela (CSV)"});
-  bt.onclick = () => insBaixarCSV("benchmarks-" + jan.nome, [["Benchmark", "Fonte", "Oficial", "Moeda", "Início", "Fim", "Retorno no período %", "Retorno a.a. %", "Volatilidade a.a. %", "Pior queda %", "Sharpe", "Retorno real a.a. %", "Contra o CDI a.a. %"],
-    ...B.series.map((s) => { const m = (jan.metricas || {})[s.id] || {}; return [s.nome, s.fonte, s.oficial === false ? "não" : "sim", s.moeda, jan.inicio, jan.fim, numCSV(m.total), numCSV(m.anual), numCSV(m.vol), numCSV(m.drawdown), numCSV(m.sharpe), numCSV(m.real_anual), numCSV(m.excesso_cdi)]; })]);
-  s0.appendChild(el("div", {class: "atalhos"}, bt));
-  explica(s0, "cada linha mostra quanto o índice rendeu na janela, quanto isso dá por ano, quanto oscilou (volatilidade dos retornos mensais, anualizada), a pior queda de um pico até o fundo seguinte, o Sharpe (retorno acima do CDI dividido pela volatilidade) e o retorno descontada a inflação (IPCA). Séries em dólar não têm Sharpe nem retorno real em reais.",
-    "o benchmark é a régua contra a qual a carteira de cada segmento é medida. Comparar retorno e risco na mesma janela evita escolher a régua pela janela que favorece a tese. Limitações: o passado não se repete; janelas curtas mudam muito o resultado; índices não pagam custos nem impostos; Yahoo Finance não é fonte oficial.");
-  insAulas(s0, ["inv-risco-retorno", "inv-diversificacao"]);
-
-  // ---- base 100
-  const s1 = secao("Benchmarks: evolução em base 100", `Valor de R$ 100 aplicados no início da janela (${fMesAnoT(pMesI(jan.inicio))}). Escolha as séries e veja em termos nominais ou reais.`);
-  if (!INS_ST.series) INS_ST.series = ["cdi", "imab", "irfm", "ibov", "i8020"].filter((i) => ok.some((s) => s.id === i));
-  const marc = el("div", {class: "ins-marcar", role: "group", "aria-label": "Séries do gráfico"});
-  const opc = [["todas", "Todas"], ...ok.map((s) => [s.id, s.nome])];
-  opc.forEach(([id, nome]) => {
-    const ck = el("input", {type: "checkbox", id: "insck-" + id});
-    ck.checked = id === "todas" ? INS_ST.series.length === ok.length : INS_ST.series.includes(id);
-    ck.onchange = () => {
-      if (id === "todas") INS_ST.series = ck.checked ? ok.map((s) => s.id) : [];
-      else INS_ST.series = ck.checked ? [...INS_ST.series, id] : INS_ST.series.filter((x) => x !== id);
-      render();
-    };
-    marc.appendChild(el("label", {class: "ins-ck"}, ck, " " + nome));
-  });
-  s1.appendChild(marc);
-  selectEm(s1, "Termos", [["nominal", "Nominais"], ["real", "Reais (descontado o IPCA)"]], INS_ST.real, (v) => { INS_ST.real = v; render(); });
-  const ip = new Map(B.ipca || []);
-  const pal = (i) => ({cor: COR[i % COR.length], tracejada: i >= COR.length});
-  const series = ok.filter((s) => INS_ST.series.includes(s.id)).map((s, k) => {
-    const pts = s.pts.filter(([m]) => m >= jan.inicio && m <= jan.fim);
-    if (!pts.length || pts[0][0] !== jan.inicio) return null;
-    const usaReal = INS_ST.real === "real" && s.moeda === "R$";
-    const i0 = ip.get(jan.inicio), v0 = pts[0][1];
-    const out = pts.map(([m, v]) => {
-      let y = v / v0 * 100;
-      if (usaReal) { const i = ip.get(m); y = i && i0 ? y / (i / i0) : null; }
-      return {x: pMesI(m), y};
-    });
-    return {nome: s.nome + (INS_ST.real === "real" && s.moeda !== "R$" ? " (nominal, US$)" : ""), ...pal(ok.indexOf(s)), pts: out};
-  }).filter(Boolean);
-  const g1 = areaGrafico(s1);
-  linhas(g1, {series, fx: fMesAnoT, fy: (v) => insN(v, 0), fTip: (v) => insN(v, 1), tituloTip: (x) => fMesAnoT(x), aria: "Evolução dos benchmarks em base 100", marcos: false, vazio: "Escolha ao menos uma série que cubra a janela inteira."});
-  legenda(s1, series.map((s) => [s.nome, {cor: s.cor, tracejada: s.tracejada}]));
-  explica(s1, "a linha mostra quanto valeriam R$ 100 aplicados no começo da janela, com rendimentos reinvestidos. Em termos reais, o valor é dividido pela inflação acumulada (IPCA), mostrando o ganho de poder de compra. A inclinação é o ritmo de ganho; os degraus para baixo são as quedas.",
-    "um mesmo retorno final pode ter caminhos muito diferentes. Para um plano que paga benefícios todo mês, o caminho importa: quedas fundas perto de um pagamento obrigam a vender na baixa. Limitações: séries em dólar não são convertidas pela inflação brasileira; o índice 80/20 é calculado pelo site.");
-
-  // ---- correlação
-  const s2 = secao("Benchmarks: correlação dos retornos mensais", `Correlação entre os retornos mensais na janela de ${jan.nome} (${fMesAnoT(pMesI(jan.inicio))} a ${fMesAnoT(pMesI(jan.fim))}). Só entram as séries que cobrem a janela inteira.`);
-  if (jan.corr && jan.corr.ids.length >= 2) s2.appendChild(insCorTabela(jan.corr.m, jan.corr.ids, nomes));
-  else s2.appendChild(el("p", {class: "nota", text: "Janela curta demais para calcular correlações (é preciso mais de 12 meses)."}));
-  explica(s2, "a correlação vai de −1 a +1. Perto de +1, os dois índices sobem e caem juntos; perto de 0, não há relação linear; negativa, um tende a subir quando o outro cai. Azul é positiva e vermelho, negativa; quanto mais forte a cor, mais forte a relação.",
-    "diversificar só reduz o risco quando os ativos não andam juntos. A tabela ajuda a ver quais segmentos realmente diversificam a carteira. Limitações: a correlação muda com o tempo e costuma subir nas crises, justamente quando a diversificação faria mais falta; 12 meses é pouco para uma estimativa estável.");
-  insAulas(s2, ["inv-diversificacao", "inv-fronteira"]);
-}
-
-// ---------------------------------------------------------------- 2. Juro real contra a meta atuarial
-function insMeta() {
-  if (INS_ST.meta == null) {
-    let v = null; try { v = parseFloat(localStorage.getItem("ins_meta")); } catch (e) { v = null; }
-    INS_ST.meta = isFinite(v) && v > -5 && v < 20 ? v : ((INS.meta || {}).meta_exemplo || {}).taxa || 5;
-  }
-  return INS_ST.meta;
-}
-function insPreco(fluxos, taxa) { return fluxos.reduce((a, [, t, v]) => a + v / (1 + taxa / 100) ** t, 0); }
-function insDuration(fluxos, taxa) {
-  const p = insPreco(fluxos, taxa), mac = fluxos.reduce((a, [, t, v]) => a + t * v / (1 + taxa / 100) ** t, 0) / p;
-  return {mac, mod: mac / (1 + taxa / 100)};
-}
-function insRetornoAteVenc(fluxos, taxa, reinv) {
-  const p = insPreco(fluxos, taxa), T = fluxos[fluxos.length - 1][1];
-  const fv = fluxos.reduce((a, [, t, v]) => a + v * (1 + reinv / 100) ** (T - t), 0);
-  return ((fv / p) ** (1 / T) - 1) * 100;
-}
-function insParametro(dur, pts) {  // ponto da ETTJ mais próximo da duração arredondada a uma casa; fora do intervalo, o ponto da ponta
-  if (!pts.length) return null;
-  const d = Math.round(dur * 10) / 10;
-  if (d <= pts[0][0]) return pts[0];
-  if (d >= pts[pts.length - 1][0]) return pts[pts.length - 1];
-  return pts.reduce((m, p) => Math.abs(p[0] - d) < Math.abs(m[0] - d) ? p : m, pts[0]);
-}
-function visaoMetaAtuarial() {
-  const M = INS.meta || {}, T = M.titulos || [];
-  if (!T.length) { secao("NTN-B contra a meta atuarial", "As taxas das NTN-B não foram carregadas nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
-  const meta = insMeta();
-  // ---- tabela NTN-B × meta
-  const s0 = secao("NTN-B contra a meta atuarial", `Taxas indicativas da ANBIMA em ${fd(M.data)}, em juro real (IPCA +), contra a meta que você digitar. A meta fica guardada só neste navegador.`);
-  insAviso(s0);
-  s0.appendChild(campoNum("Meta atuarial (IPCA + % a.a.)", "ins-meta", 0, 10, 0.05, meta, (v) => {
-    INS_ST.meta = v; try { localStorage.setItem("ins_meta", String(v)); } catch (e) { /* navegador sem armazenamento: vale só nesta visita */ }
-    clearTimeout(insMeta._t); insMeta._t = setTimeout(render, 300);
-  }));
-  s0.appendChild(el("p", {class: "nota", text: ((M.meta_exemplo || {}).nota || "") + " O valor inicial é hipotético."}));
-  const H = M.hist || {};
-  const prazoRef = (dur) => { const ks = Object.keys(H).map(Number).sort((a, b) => a - b); return ks.length ? ks.reduce((m, k) => Math.abs(k - dur) < Math.abs(m - dur) ? k : m, ks[0]) : null; };
-  const pctl = (k, v) => { const h = (H[k] || []).map((p) => p[1]).filter((x) => x != null); return h.length ? pctRank(h, v) : null; };
-  tabela(s0, ["Vencimento", "Taxa (IPCA +)", "Contra a meta", "Duration (anos)", "Duration modificada", "Percentil no prazo"], T.map((t) => {
-    const k = prazoRef(t.duration), p = k != null ? pctl(String(k), t.taxa) : null, sp = (t.taxa - meta) * 100;
-    return [fd(t.vencimento), insPct(t.taxa, 2), el("span", {class: sp >= 0 ? "ins-pos" : "ins-neg", text: (sp >= 0 ? "+" : "") + insN(sp, 0) + " bps"}), insN(t.duration, 2), insN(t.dmod, 2), p == null ? "–" : `${insN(p, 0)} (prazo de ${k} anos)`];
-  }));
-  const acima = T.filter((t) => t.taxa >= meta).length;
-  leitura(s0, `${acima} de ${T.length} vencimentos pagam hoje juro real igual ou acima da meta de IPCA + ${insN(meta, 2)}%. A duration é calculada pelo site a partir dos fluxos de cada título (a ANBIMA não publicou a duration nesta data).`);
-  explica(s0, "a coluna 'contra a meta' é a diferença, em pontos-base (1 bp = 0,01 ponto percentual), entre a taxa real de cada NTN-B e a meta. Positiva quer dizer que comprar o título hoje e levá-lo até o vencimento rende acima da meta, desde que os cupons sejam reinvestidos à mesma taxa. A duration é o prazo médio dos fluxos, pesado pelo valor presente; a modificada dá a perda aproximada de preço para cada 1 ponto de alta na taxa. O percentil diz em que parte do histórico da taxa de prazo parecido o nível de hoje está (100 = o mais alto já visto).",
-    "a meta atuarial é o retorno real que o plano precisa obter para que os benefícios prometidos fiquem de pé. Quando a NTN-B paga acima da meta, dá para travar parte da necessidade com risco de crédito mínimo; quando paga abaixo, a meta só vem com mais risco. Limitações: a taxa vale para quem leva até o vencimento; antes disso, o preço oscila (marcação a mercado); o reinvestimento dos cupons é incerto; meta e taxa usam bases de cálculo parecidas, mas não idênticas.");
-  insAulas(s0, ["rf-duration", "inv-alm-riscos"]);
-
-  // ---- histórico e percentis
-  const s1 = secao("Juro real histórico: percentis por prazo", "Média mensal do juro real das NTN-B interpolado em prazos fixos, contra a meta digitada.");
-  const pal = {"2": COR[2], "5": COR[0], "10": COR[1], "20": COR[4]};
-  const ks = Object.keys(H).sort((a, b) => +a - +b);
-  const ser = ks.map((k) => ({nome: `${k} anos`, cor: pal[k] || COR[6], pts: (H[k] || []).filter((p) => p[1] != null).map(([m, v]) => ({x: pMesI(m), y: v}))})).filter((s) => s.pts.length);
-  if (ser.length) {
-    const xs = ser.flatMap((s) => s.pts.map((p) => +p.x)), x0 = new Date(d3.min(xs)), x1 = new Date(d3.max(xs));
-    ser.push({nome: "Meta", cor: COR[5], tracejada: true, pts: [{x: x0, y: meta}, {x: x1, y: meta}]});
-  }
-  linhas(areaGrafico(s1), {series: ser, fx: fMesAnoT, fy: (v) => insN(v, 1) + "%", fTip: (v) => insPct(v, 2), tituloTip: (x) => fMesAnoT(x), aria: "Juro real das NTN-B por prazo contra a meta", marcos: false});
-  legenda(s1, ser.map((s) => [s.nome, {cor: s.cor, tracejada: s.tracejada}]));
-  tabela(s1, ["Prazo", "Último mês", "Percentil", "Mínimo", "Mediana", "Máximo", "Meses acima da meta", "Desde"], ks.map((k) => {
-    const h = (H[k] || []).filter((p) => p[1] != null), v = h.map((p) => p[1]); if (!v.length) return [`${k} anos`, "–", "–", "–", "–", "–", "–", "–"];
-    const ult = v[v.length - 1], ord = v.slice().sort((a, b) => a - b);
-    return [`${k} anos`, insPct(ult, 2), insN(pctRank(v, ult), 0), insPct(ord[0], 2), insPct(d3.median(ord), 2), insPct(ord[ord.length - 1], 2), insN(v.filter((x) => x >= meta).length / v.length * 100, 0) + "%", fMesAnoT(pMesI(h[0][0]))];
-  }));
-  explica(s1, "cada linha é o juro real de um prazo fixo (2, 5, 10 ou 20 anos), interpolado entre os vencimentos de NTN-B existentes em cada dia e resumido pela média do mês. A tabela mostra onde o último mês fica no histórico e em quantos meses a taxa esteve acima da meta.",
-    "mostra se a oportunidade de hoje é comum ou rara. Taxas acima da meta por muito tempo facilitam o casamento entre ativo e passivo; períodos longos abaixo pressionam a busca por risco. Limitações: o histórico começa quando há vencimentos suficientes para interpolar; a média do mês esconde a volatilidade diária; percentil alto não garante que a taxa vá cair.");
-
-  // ---- fluxos e choque
-  const s2 = secao("Fluxos de uma NTN-B e choque de taxa", "Escolha um vencimento para ver os cupons, o valor presente de cada fluxo, o efeito de uma mudança na taxa e o retorno até o vencimento com reinvestimento.");
-  const tv = T.find((t) => t.vencimento === INS_ST.venc) || T.find((t) => t.duration >= 8) || T[T.length - 1];
-  INS_ST.venc = tv.vencimento;
-  selectEm(s2, "Vencimento", T.map((t) => [t.vencimento, fd(t.vencimento)]), tv.vencimento, (v) => { INS_ST.venc = v; render(); });
-  if (INS_ST.reinv == null) INS_ST.reinv = Math.round(tv.taxa * 20) / 20;
-  const out = el("div");
-  s2.append(campoNum("Mudança na taxa (bps)", "ins-choque", -300, 300, 10, INS_ST.choque, (v) => { INS_ST.choque = v; pintar(); }),
-    campoNum("Taxa de reinvestimento dos cupons (IPCA + %)", "ins-reinv", 0, 12, 0.05, INS_ST.reinv, (v) => { INS_ST.reinv = v; pintar(); }), out);
-  function pintar() {
-    const f = tv.fluxos, y0 = tv.taxa, y1 = y0 + INS_ST.choque / 100, p0 = insPreco(f, y0), p1 = insPreco(f, y1), dd = insDuration(f, y0);
-    const exato = (p1 / p0 - 1) * 100, aprox = -dd.mod * INS_ST.choque / 100, rv = insRetornoAteVenc(f, y0, INS_ST.reinv);
-    out.replaceChildren();
-    out.appendChild(el("div", {class: "cartoes ins-cartoes"}, [
-      ["Variação do preço (exata)", insPct(exato, 2), `taxa de ${insPct(y0)} para ${insPct(y1)}`],
-      ["Pela duration modificada", insPct(aprox, 2), `erro de ${insN(exato - aprox, 2)} p.p. (convexidade)`],
-      ["Retorno até o vencimento", "IPCA + " + insPct(rv, 2), `cupons reinvestidos a IPCA + ${insPct(INS_ST.reinv)}`],
-      ["Contra a meta", (rv - meta >= 0 ? "+" : "") + insN((rv - meta) * 100, 0) + " bps", `meta de IPCA + ${insPct(meta)}`],
-    ].map(([r, v, x]) => el("div", {class: "cartao"}, el("div", {class: "texto"}, el("div", {class: "rot", text: r}), el("div", {class: "val", text: v}), el("div", {class: "var", text: x}))))));
-    tabela(out, ["Data", "Prazo (anos)", "Fluxo por 1 de VNA", "Valor presente hoje", "Valor presente após o choque"],
-      f.map(([dt, t, v]) => [fd(dt), insN(t, 2), insN(v, 6), insN(v / (1 + y0 / 100) ** t, 6), insN(v / (1 + y1 / 100) ** t, 6)]));
-  }
-  pintar();
-  explica(s2, "a NTN-B paga cupom de 6% ao ano (em duas parcelas semestrais) sobre o valor nominal atualizado pelo IPCA e devolve o principal no vencimento. O preço é a soma dos fluxos trazidos a valor presente pela taxa real. Mexa na taxa para ver o preço mudar: a conta exata e a aproximação pela duration se afastam em choques grandes (convexidade). O retorno até o vencimento só é igual à taxa de compra se os cupons forem reinvestidos à mesma taxa.",
-    "é o mecanismo por trás da imunização: um título com duration parecida com a do passivo oscila de preço junto com o valor presente das obrigações. Limitações: fluxos por 1 de VNA, sem o VNA do dia; base de 365,25 dias corridos em vez da convenção oficial de dias úteis do Tesouro, o que dá pequenas diferenças de preço; sem custos, impostos ou risco de liquidez.");
-  insAulas(s2, ["rf-duration"]);
-
-  // ---- retorno esperado × necessidade
-  const C = (INS.cen || {}).base || {}, cls = C.classes || [];
-  const s3 = secao("Retorno esperado contra a necessidade atuarial", `Retorno esperado de cada classe para ${(C.datas || {}).ano_retorno || "o próximo ano"}, convertido em juro real pelo IPCA do Focus, contra a meta digitada.`);
-  const ipcaF = ((C.macro || []).find((m) => m.id === "IPCA") || {}).v, ip1 = ipcaF && ipcaF.length > 1 ? ipcaF[1] : null;
-  if (!cls.length || ip1 == null) s3.appendChild(el("p", {class: "nota", text: "O retorno esperado por classe não foi calculado nesta geração do site."}));
-  else {
-    tabela(s3, ["Classe", "Retorno esperado nominal", "Em juro real", "Contra a meta", "Método"], cls.map((c) => {
-      if (c.retorno == null) return [c.classe, "–", "–", "–", c.metodo || ""];
-      const real = ((1 + c.retorno / 100) / (1 + ip1 / 100) - 1) * 100, sp = (real - meta) * 100;
-      return [c.classe, insPct(c.retorno, 2), insPct(real, 2), el("span", {class: sp >= 0 ? "ins-pos" : "ins-neg", text: (sp >= 0 ? "+" : "") + insN(sp, 0) + " bps"}), c.metodo || ""];
-    }));
-    s3.appendChild(el("p", {class: "nota", text: `IPCA esperado de ${insPct(ip1)} (Focus de ${fd(C.data_focus)}). A meta é nominal = (1 + IPCA) × (1 + meta real) − 1 = ${insPct(((1 + ip1 / 100) * (1 + meta / 100) - 1) * 100)}.`}));
-  }
-  explica(s3, "o retorno esperado é uma estimativa (carrego de hoje para a renda fixa, prêmio de risco para as ações), não uma promessa. Convertido para juro real, ele é comparado com a meta: positivo quer dizer que a classe, se entregar o esperado, cobre a necessidade do plano naquele ano.",
-    "separa duas ideias que se confundem: retorno esperado (o que a classe deve entregar, com incerteza) e retorno contratado (o que o título garante se levado ao vencimento, como a NTN-B na tabela acima). Uma meta coberta só com retorno esperado carrega o risco de o esperado não acontecer. Limitações: um ano só; sem custos; estimativas do site, explicadas na página de Posicionamento.");
-  insAulas(s3, ["inv-macroalocacao", "inv-risco-retorno"], [["Retorno esperado por classe (Posicionamento)", "posicionamento.html"]]);
-
-  // ---- taxa parâmetro
-  const E = M.ettj || {}, P = E.pontos || [];
-  const s4 = secao("Taxa de juros parâmetro da Previc (ETTJ)", `Taxa parâmetro e intervalo permitido para a taxa de juros real do plano, pela duração do passivo. Exercício ${E.exercicio || "–"}, ${E.data_base || ""}.`);
-  if (!P.length) s4.appendChild(el("p", {class: "nota", text: "Os pontos da ETTJ não foram carregados."}));
-  else {
-    const o = el("div");
-    s4.append(campoNum("Duração do passivo (anos, hipotética)", "ins-dur", 1, 35, 0.5, INS_ST.durPassivo, (v) => { INS_ST.durPassivo = v; pinta(); }), o);
-    const pinta = () => {
-      const p = insParametro(INS_ST.durPassivo, P); o.replaceChildren();
-      if (!p) return;
-      const dentro = meta >= p[2] && meta <= p[3];
-      o.appendChild(el("div", {class: "cartoes ins-cartoes"}, [["Taxa parâmetro", insPct(p[1]), `ponto de ${insN(p[0], 1)} anos`], ["Limite inferior", insPct(p[2]), "70% da taxa parâmetro"], ["Limite superior", insPct(p[3]), "taxa parâmetro + 0,4 p.p."]]
-        .map(([r, v, x]) => el("div", {class: "cartao"}, el("div", {class: "texto"}, el("div", {class: "rot", text: r}), el("div", {class: "val", text: v}), el("div", {class: "var", text: x}))))));
-      leitura(o, `A meta digitada, de ${insPct(meta)}, fica ${dentro ? "dentro" : "fora"} do intervalo de ${insPct(p[2])} a ${insPct(p[3])} para essa duração. Isso é só uma comparação aritmética com a tabela publicada: não verifica conformidade, que depende do estudo de adequação, do atuário e das regras completas da norma.`);
-    };
-    pinta();
-    s4.appendChild(el("details", {class: "ins-det"}, el("summary", {text: `Ver os ${P.length} pontos da tabela`}), (() => { const d = el("div"); tabela(d, ["Duração (anos)", "Taxa parâmetro", "Inferior", "Superior"], P.map((p) => [insN(p[0], 1), insPct(p[1]), insPct(p[2]), insPct(p[3])])); return d; })()));
-    s4.appendChild(el("p", {class: "nota", text: E.nota || ""}));
-  }
-  explica(s4, "a Previc publica todo ano a estrutura a termo de taxa de juros média (ETTJ) e, a partir dela, a taxa parâmetro de cada duração do passivo. A taxa de juros real usada pelo plano para descontar os benefícios deve ficar entre 70% da taxa parâmetro e a taxa parâmetro mais 0,4 ponto, salvo as exceções previstas na norma. Digite uma duração para ver o ponto correspondente.",
-    "a taxa de desconto define o tamanho do passivo: uma taxa maior reduz o valor presente das obrigações, mas exige que os investimentos rendam mais. Limitações: a escolha do ponto pela duração arredondada é a regra da tabela; a norma traz condições adicionais (estudo de convergência, aprovação, exceções) que o site não avalia; confira sempre a portaria do exercício.");
-  insAulas(s4, ["inv-alm-riscos"], [["Normas e limites (monitor regulatório)", "institucional.html#regulatorio"]]);
-}
-
-// ---------------------------------------------------------------- 3. Cenários
-function insCenEstado() {
-  const H = (INS.cen || {}).hipoteticos || {};
-  if (!INS_ST.cen) INS_ST.cen = (H.lista || []).map((c) => ({...c, v: {...c.v}}));
-  return INS_ST.cen;
-}
-function insRetornosCenario(base, ch) {  // mesmas regras de retornos_cenario (scripts/institucional.py)
-  const g = (k) => +ch[k] || 0, dur = base.durations || {}, prazo = +((base.datas || {}).prazo_credito || 0);
-  const DC = {"Prefixados": "IRF-M", "IMA-B 5": "IMA-B 5", "IMA-B 5+": "IMA-B 5+"};
-  const out = {};
-  (base.classes || []).forEach((c) => {
-    const r = c.retorno, cu = c.curto;
-    if (r == null) { out[cu] = null; return; }
-    const dmod = (dur[DC[cu]] || 0) / (1 + r / 100);
-    let x = null;
-    if (cu === "CDI" || cu === "Treasury c/ hedge") x = r + g("selic") / 2;
-    else if (cu === "Prefixados") x = r - dmod * g("nominal");
-    else if (cu === "IMA-B 5" || cu === "IMA-B 5+") x = r + g("ipca") - dmod * g("real");
-    else if (cu.startsWith("Crédito")) x = r + g("selic") / 2 - prazo * g("spread");
-    else if (cu === "Ações Brasil") x = r + g("bolsa");
-    else if (cu === "Treasury s/ hedge") x = ((1 + r / 100) * (1 + g("cambio") / 100) - 1) * 100;
-    out[cu] = x == null ? null : Math.round(x * 100) / 100;
-  });
-  return out;
-}
-function insPremissas(base, cens) {  // linhas [premissa, unidade, base, ...cenários]
-  const ano = (base.anos || [])[1], mac = Object.fromEntries((base.macro || []).map((m) => [m.id, m])), C = base.curvas || {}, sp = base.spreads || {};
-  const v1 = (id) => ((mac[id] || {}).v || [])[1];
-  const lin = [];
-  const add = (nome, un, b, f) => lin.push([nome, un, b, ...cens.map((c) => b == null ? null : f(b, c.v))]);
-  add(`Selic no fim de ${ano}`, "% a.a.", v1("Selic"), (b, v) => b + (+v.selic || 0));
-  add(`IPCA em ${ano}`, "%", v1("IPCA"), (b, v) => b + (+v.ipca || 0));
-  add(`PIB em ${ano}`, "%", v1("PIB Total"), (b, v) => b + (+v.pib || 0));
-  add(`Dólar no fim de ${ano}`, "R$/US$", v1("Câmbio"), (b, v) => b * (1 + (+v.cambio || 0) / 100));
-  Object.entries(C.nominal || {}).forEach(([k, b]) => add(`DI futuro ${k} ano${k === "1" ? "" : "s"}`, "% a.a.", b, (x, v) => x + (+v.nominal || 0)));
-  Object.entries(C.real || {}).forEach(([k, b]) => add(`NTN-B ${k} anos (juro real)`, "% a.a.", b, (x, v) => x + (+v.real || 0)));
-  Object.entries(C.implicita || {}).forEach(([k, b]) => add(`Inflação implícita ${k} anos`, "% a.a.", b, (x, v) => ((1 + (C.nominal[k] + (+v.nominal || 0)) / 100) / (1 + (C.real[k] + (+v.real || 0)) / 100) - 1) * 100));
-  add("Spread de crédito AAA", "p.p.", sp.aaa, (b, v) => b + (+v.spread || 0));
-  add("Spread de crédito AA", "p.p.", sp.aa, (b, v) => b + (+v.spread || 0));
-  add("Retorno extra da bolsa", "p.p.", 0, (b, v) => +v.bolsa || 0);
-  add("Multiplicador das volatilidades", "×", 1, (b, v) => +v.vol || 1);
-  return lin;
-}
-function visaoCenariosIns() {
-  const Cn = INS.cen || {}, base = Cn.base || {}, H = Cn.hipoteticos || {}, R = Cn.risco || {};
-  if (!(base.classes || []).length) { secao("Cenários: premissas", "O cenário base não foi calculado nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
-  const cens = insCenEstado();
-  // ---- premissas e choques editáveis
-  const s0 = secao("Cenários: premissas", `Cenário base de hoje (Focus de ${fd(base.data_focus)}, curvas de ${fd((base.curvas || {}).data_di)}) e três cenários hipotéticos para os próximos 12 meses. Edite os choques: as tabelas recalculam na hora.`);
-  insAviso(s0);
-  s0.appendChild(el("p", {class: "nota", text: H.nota || ""}));
-  const tb = el("tbody");
-  (H.choques || []).forEach((ch) => tb.appendChild(el("tr", {}, el("th", {scope: "row", text: `${ch.nome} (${ch.unidade === "%" ? "%" : ch.unidade === "×" ? "×" : ch.unidade})`}),
-    cens.map((c) => { const inp = el("input", {type: "number", step: ch.id === "vol" ? "0.05" : ch.unidade === "%" ? "1" : "0.25", class: "ins-num", "aria-label": `${ch.nome}, cenário ${c.nome}`, inputmode: "decimal"});
-      inp.value = String(c.v[ch.id]);
-      inp.onchange = () => { const v = parseFloat(String(inp.value).replace(",", ".")); if (isFinite(v)) { c.v[ch.id] = v; render(); } };
-      return el("td", {}, inp); }))));
-  s0.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "ins-choques"}, el("thead", {}, el("tr", {}, el("th", {text: "Choque sobre o base"}), cens.map((c) => el("th", {text: c.nome})))), tb)));
-  s0.appendChild(el("ul", {class: "rs-lista"}, cens.map((c) => el("li", {}, el("b", {text: c.nome + ": "}), c.descricao || ""))));
-  const prem = insPremissas(base, cens);
-  tabela(s0, ["Premissa", "Unidade", "Base", ...cens.map((c) => c.nome)], prem.map(([n, u, b, ...x]) => [n, u, insN(b, 2), ...x.map((v) => insN(v, 2))]));
-  const ret = cens.map((c) => insRetornosCenario(base, c.v));
-  const exp = el("div", {class: "atalhos"});
-  const bJ = el("button", {class: "opcao", type: "button", text: "Baixar premissas (JSON)"}), bC = el("button", {class: "opcao", type: "button", text: "Baixar premissas e retornos (CSV)"}), bR = el("button", {class: "opcao", type: "button", text: "Voltar aos choques originais"});
-  bJ.onclick = () => baixar("cenarios-premissas.json", new Blob([JSON.stringify({gerado: D.gerado, aviso: INS.aviso, base: {data_focus: base.data_focus, curvas: base.curvas, spreads: base.spreads, macro: base.macro, classes: base.classes, durations: base.durations, datas: base.datas},
-    cenarios: cens.map((c, i) => ({id: c.id, nome: c.nome, descricao: c.descricao, choques: c.v, retornos: ret[i]})), premissas: prem.map(([n, u, b, ...x]) => ({premissa: n, unidade: u, base: b, ...Object.fromEntries(cens.map((c, i) => [c.id, x[i]]))})), regras: H.regras, risco: R}, null, 2)], {type: "application/json"}));
-  bC.onclick = () => insBaixarCSV("cenarios-premissas-e-retornos", [["Premissa", "Unidade", "Base", ...cens.map((c) => c.nome)], ...prem.map(([n, u, b, ...x]) => [n, u, numCSV(b), ...x.map(numCSV)]), [],
-    ["Classe", "Unidade", "Base", ...cens.map((c) => c.nome)], ...(base.classes || []).map((c) => [c.classe, "% em 12 meses", numCSV(c.retorno), ...ret.map((r) => numCSV(r[c.curto]))])]);
-  bR.onclick = () => { INS_ST.cen = null; render(); };
-  exp.append(bJ, bC, bR); s0.appendChild(exp);
-  explica(s0, "o cenário base usa só dados de hoje: projeções do Focus para o próximo ano, curvas de juros nominal e real e spreads de crédito. Os outros três somam choques hipotéticos a esse base. A inflação implícita de cada cenário é recalculada pela fórmula de Fisher a partir das curvas chocadas.",
-    "premissas explícitas e exportáveis deixam claro de onde vem cada número de um estudo de macroalocação ou de ALM, e permitem que outras pessoas repitam a conta. Limitações: os choques são ilustrativos, escolhidos à mão, sem probabilidade associada; os cenários não são previsões.");
-  insAulas(s0, ["inv-macroalocacao", "m-selic-fed"]);
-
-  // ---- retornos por classe
-  const s1 = secao("Cenários: retorno esperado por classe em 12 meses", "Retorno do cenário base mais o efeito dos choques, pelas regras abaixo. A volatilidade é a histórica multiplicada pelo fator de cada cenário.");
-  const vol = R.vol || {};
-  tabela(s1, ["Classe", "Base", ...cens.map((c) => c.nome), "Volatilidade histórica", ...cens.map((c) => "Vol. " + c.nome)], (base.classes || []).map((c) => {
-    const vh = vol[c.curto];
-    return [c.classe, insPct(c.retorno), ...ret.map((r) => insPct(r[c.curto])), insPct(vh), ...cens.map((cc) => vh == null ? "–" : insPct(vh * (+cc.v.vol || 1)))];
-  }));
-  s1.appendChild(el("details", {class: "ins-det", open: ""}, el("summary", {text: "Regras do cálculo"}), el("ul", {class: "rs-lista"}, (H.regras || []).map((r) => el("li", {text: r})))));
-  s1.appendChild(el("p", {class: "nota", text: `Durations usadas: ${Object.entries(base.durations || {}).map(([k, v]) => `${k} ${insN(v, 2)} anos`).join(", ")}. Prazo médio do crédito: ${insN((base.datas || {}).prazo_credito, 1)} anos. Retorno base para ${(base.datas || {}).ano_retorno || "o próximo ano"}.`}));
-  explica(s1, "cada classe reage aos choques pelo seu principal fator de risco: o CDI acompanha a Selic, os prefixados e os títulos de inflação perdem preço quando as curvas sobem (duration modificada × choque), o crédito sofre com a alta dos spreads, a bolsa recebe o retorno extra do cenário e a renda fixa americana sem hedge ganha ou perde com o dólar.",
-    "mostra quais classes protegem a carteira em cada cenário, o que alimenta a discussão de macroalocação. Limitações: as regras são lineares e de primeira ordem; ignoram convexidade, o carrego novo depois do choque, efeitos de segunda ordem e a resposta das próprias projeções; a renda fixa americana com hedge recebe só a mudança do CDI.");
-
-  // ---- risco histórico
-  const s2 = secao("Cenários: volatilidade e correlação históricas", `Retornos mensais de ${fMesAnoT(pMesI(R.inicio || "2000-01"))} a ${fMesAnoT(pMesI(R.fim || "2000-01"))} (${R.meses || "–"} meses), pela série que representa cada classe.`);
-  if (R.corr) {
-    s2.appendChild(insCorTabela(R.corr.m, R.corr.ids, {}));
-    const nm = Object.fromEntries(((INS.bench || {}).series || []).map((s) => [s.id, s.nome]));
-    s2.appendChild(el("p", {class: "nota", text: "Séries usadas: " + Object.entries(R.serie || {}).map(([c, s]) => `${c} = ${nm[s] || s}`).join("; ") + ". Crédito AAA e AA usam o mesmo índice (IDA-DI), por isso têm correlação 1. Treasury com hedge usa o retorno do ETF em dólar como aproximação."}));
-  } else s2.appendChild(el("p", {class: "nota", text: "Sem dados suficientes para as correlações."}));
-  explica(s2, "a volatilidade é o desvio-padrão dos retornos mensais, anualizado (× √12). A correlação mede o quanto duas classes andam juntas, de −1 a +1.",
-    "volatilidades e correlações são as entradas de qualquer otimização de carteira e de qualquer simulação de ALM. Limitações: são do passado recente; em crises as correlações entre ativos de risco sobem; o índice de crédito é marcado a mercado e suaviza a volatilidade real dos papéis.");
-  insAulas(s2, ["inv-diversificacao", "inv-fronteira"]);
-
-  // ---- estresse contra o histórico
-  const s3 = secao("Cenários: estresse contra os piores 12 meses do histórico", "O choque do cenário de estresse ao lado do pior movimento em 12 meses já registrado por cada variável.");
-  const est = cens.find((c) => c.id === "estresse") || cens[cens.length - 1];
-  const mapa = {"Selic meta": ["selic", "p.p."], "IPCA em 12 meses": ["ipca", "p.p."], "Dólar (PTAX)": ["cambio", "%"], "DI futuro 1 ano": ["nominal", "p.p."], "NTN-B 5 anos (juro real)": ["real", "p.p."], "Ibovespa": ["bolsa", "p.p."]};
-  tabela(s3, ["Variável", "Pior movimento em 12 meses", "Período", "Desde", `Choque do cenário ${est.nome}`], (Cn.historico || []).map((h) => {
-    const [k] = mapa[h.nome] || [];
-    const ch = k ? est.v[k] : null;
-    return [h.nome, h.valor == null ? "–" : `${h.valor > 0 ? "+" : ""}${insN(h.valor, 2)} ${h.unidade}`, h.inicio ? `${fMesAnoT(pMesI(h.inicio))} a ${fMesAnoT(pMesI(h.fim))}` : "–", h.desde ? fMesAnoT(pMesI(h.desde)) : "–",
-      ch == null ? "–" : `${ch > 0 ? "+" : ""}${insN(ch, 2)} ${h.nome === "Ibovespa" ? "p.p. sobre o retorno esperado" : (mapa[h.nome] || [])[1]}`];
-  }));
-  explica(s3, "compara o tamanho do choque do cenário de estresse com o pior movimento observado em 12 meses no histórico do site (fim de mês). Para o Ibovespa, o histórico é a pior queda em 12 meses e o choque é somado ao retorno esperado.",
-    "um estresse menor que o pior histórico pode ser brando demais; um muito maior pede justificativa. Limitações: o histórico de cada série começa numa data diferente; o pior movimento de uma variável não aconteceu junto com o das outras; estresses de verdade combinam choques de forma coerente.");
-  insAulas(s3, ["inv-alm-riscos"]);
-}
-
-// ---------------------------------------------------------------- 4. Monitor regulatório
-function visaoRegulatorio() {
-  const R = INS.reg || {};
-  if (!(R.normas || []).length) { secao("Normas de investimento em vigor", "As normas não foram carregadas nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
-  const s0 = secao("Normas de investimento em vigor", `Normas do CMN, da Previc e do CNPC que tratam de investimentos, ALM e taxa de juros das EFPC. Conferidas em ${fd(R.revisado_em)} no texto consolidado da Coletânea oficial.`);
-  s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Não é verificação de conformidade. "}), R.aviso || ""));
-  if (R.dias_desde_revisao != null && R.dias_desde_revisao > (R.revisar_a_cada_dias || 180)) s0.appendChild(el("p", {class: "q-aviso nota", role: "alert"}, el("b", {text: "Revisão atrasada: "}), `a lista foi conferida há ${R.dias_desde_revisao} dias. Pode haver norma nova ou alteração que ainda não está aqui.`));
-  if ((R.problemas || []).length) s0.appendChild(el("p", {class: "q-aviso nota", role: "alert"}, el("b", {text: "Problemas na base de normas: "}), R.problemas.join("; ")));
-  (R.normas || []).forEach((n) => {
-    const box = el("div", {class: "rs-conceito ins-norma"});
-    box.append(el("h3", {}, n.nome, el("span", {class: "ins-selo", text: n.orgao}), el("span", {class: "ins-selo ins-ok", text: n.situacao})));
-    box.append(el("p", {}, el("b", {text: "Tema: "}), n.tema || ""), el("p", {}, el("b", {text: "Ementa: "}), n.ementa || ""), el("p", {}, el("b", {text: "Vigência: "}), n.vigencia || ""));
-    if ((n.alteracoes || []).length) box.append(el("p", {}, el("b", {text: "Alterações: "})), el("ul", {class: "rs-lista"}, n.alteracoes.map((a) => el("li", {}, el("b", {text: a.norma + ": "}), a.resumo || ""))));
-    if (n.artigos) box.append(el("p", {}, el("b", {text: "Pontos principais: "}), String(n.artigos)));
-    s0.appendChild(box);
-  });
-  s0.appendChild(el("p", {class: "nota", text: "Fonte: " + (R.fonte || "–")}));
-  explica(s0, "cada cartão traz a norma, o órgão que a editou, o tema, a vigência e as alterações posteriores já incorporadas ao texto. Os pontos principais resumem os artigos mais usados no dia a dia de investimentos.",
-    "a política de investimentos, os limites e a taxa de juros do plano precisam seguir estas normas. Ter o texto em vigor à mão evita usar redação revogada. Limitações: resumo feito pelo site, não substitui a leitura da norma; a lista é revista à mão e pode ficar desatualizada entre uma revisão e outra; não há monitoramento automático do Diário Oficial (o site não conseguiu testar essa fonte).");
-  insAulas(s0, ["inv-alm-riscos", "inv-macroalocacao"]);
-
-  // ---- limites
-  const Lm = R.limites || {};
-  const s1 = secao("Limites de aplicação da Resolução CMN 4.994", "Limites por segmento, por emissor e de concentração, em % dos recursos garantidores do plano (texto com as alterações da Resolução CMN 5.202/2025).");
-  tabela(s1, ["Segmento", "Limite do segmento", "Artigo"], (Lm.segmentos || []).map((s) => [s.segmento, s.limite + "%", s.artigo]));
-  (Lm.segmentos || []).forEach((s) => {
-    if (!(s.itens || []).length) return;
-    const d = el("div"); tabela(d, ["Aplicação", "Limite", "Dispositivo"], s.itens.map((i) => [i.desc, i.limite + "%", i.artigo]));
-    s1.appendChild(el("details", {class: "ins-det"}, el("summary", {text: `${s.segmento}: limites por tipo de aplicação`}), d));
-  });
-  s1.appendChild(el("h3", {class: "rs-h3", text: "Por emissor"}));
-  tabela(s1, ["Emissor", "Limite", "Dispositivo"], (Lm.emissor || []).map((e) => [e.desc, e.limite + "%", e.artigo]));
-  if (Lm.concentracao) s1.appendChild(el("p", {}, el("b", {text: "Concentração: "}), Lm.concentracao));
-  if (Lm.nota) s1.appendChild(el("p", {class: "nota", text: Lm.nota}));
-  explica(s1, "o plano pode aplicar até o limite de cada segmento, e dentro dele até o limite de cada tipo de aplicação. Os limites por emissor e de concentração valem ao mesmo tempo, somando todas as formas de exposição ao mesmo emissor.",
-    "os limites são as fronteiras da macroalocação: o estudo de ALM e a política de investimentos escolhem pontos dentro delas. Limitações: a norma tem exceções, vedações, prazos de enquadramento e regras de cômputo (fundos, derivativos, patrocinador) que a tabela não mostra; uma carteira dentro dos números pode estar desenquadrada por outro motivo, e o site não faz essa verificação.");
-
-  // ---- agenda
-  const s2 = secao("Agenda regulatória", "Datas recorrentes e próximos passos para manter esta página atualizada.");
-  tabela(s2, ["Quando", "O quê"], (R.agenda || []).map((a) => [a.quando, a.o_que]));
-  s2.appendChild(el("p", {class: "nota", text: `Próxima revisão manual da lista sugerida a cada ${R.revisar_a_cada_dias || 180} dias. Última: ${fd(R.revisado_em)}.`}));
-  explica(s2, "lista as publicações que mudam os números desta página (como a ETTJ anual da Previc) e quando costumam sair.",
-    "lembra o que precisa ser conferido de novo. Limitações: só datas recorrentes conhecidas; mudanças extraordinárias de norma não têm data marcada.");
-}
-
-// ---------------------------------------------------------------- 5. Fundamentos e imunização
-function visaoFundamentos() {
-  const E = INS.edu || {}, temas = E.temas || [];
-  const s0 = secao("Fundamentos de previdência e ALM", "Conceitos que ligam os investimentos às obrigações de um plano. Cada tema tem o que é, como aparece na prática, os limites e as aulas da Academia para ir além.");
-  insAviso(s0);
-  const idx = el("nav", {class: "ins-indice", "aria-label": "Temas"});
-  temas.forEach((t) => idx.appendChild(el("a", {href: "#ins-" + t.id, text: t.titulo})));
-  s0.appendChild(idx);
-  temas.forEach((t) => {
-    const box = el("div", {class: "rs-conceito", id: "ins-" + t.id});
-    box.append(el("h3", {text: t.titulo}), el("p", {text: t.texto || ""}), el("p", {}, el("b", {text: "Na prática: "}), t.pratica || ""), el("p", {}, el("b", {text: "Limites: "}), t.limites || ""));
-    insAulas(box, t.aulas);
-    s0.appendChild(box);
-  });
-  explica(s0, "leia os temas em ordem: do que é ALM até os limites da otimização. Os exemplos numéricos desta página usam dados hipotéticos.",
-    "o retorno de uma carteira só faz sentido quando comparado com o que o plano precisa pagar. Limitações: textos introdutórios; o estudo de ALM de cada plano é feito pelo atuário e pela entidade, com dados que não estão no site.");
-
-  // ---- imunização
-  const X = E.exemplo || {};
-  const s1 = secao("Imunização: exemplo hipotético", "Passivo hipotético de 30 pagamentos anuais iguais e três ativos com o mesmo valor presente. Mude a taxa de juros e veja o que acontece com a cobertura (ativo ÷ passivo).");
-  s1.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Dados hipotéticos. "}), X.nota || ""));
-  const y = insMeta() / 100, n = X.anos || 30;
-  const pvL = (r) => { let s = 0; for (let t = 1; t <= n; t++) s += 1 / (1 + r) ** t; return s; };
-  let dL = 0; for (let t = 1; t <= n; t++) dL += t / (1 + y) ** t; dL /= pvL(y);
-  const L0 = pvL(y);
-  const ativos = (X.ativos || []).map((a, i) => ({nome: a.nome, d: a.duration == null ? Math.round(dL * 100) / 100 : a.duration, cor: [COR[2], COR[0], COR[1]][i % 3]}));
-  const cob = (a, dr) => (L0 * (1 + y) ** a.d / (1 + y + dr) ** a.d) / pvL(y + dr) * 100;
-  const out = el("div");
-  s1.append(campoNum("Mudança na taxa de juros real (p.p.)", "ins-imun", -3, 3, 0.25, INS_ST.imun, (v) => { INS_ST.imun = v; pinta(); }), out);
-  const g = areaGrafico(s1);
-  const xs = d3.range(-3, 3.0001, 0.25);
-  linhas(g, {series: ativos.map((a) => ({nome: `${a.nome} (duration ${insN(a.d, 1)})`, cor: a.cor, pts: xs.map((dr) => ({x: dr, y: cob(a, dr / 100)}))})),
-    tipoX: "linear", rotX: "Mudança na taxa (p.p.)", fx: (v) => (v > 0 ? "+" : "") + insN(v, 1), fy: (v) => insN(v, 0) + "%", fTip: (v) => insN(v, 1) + "%", tituloTip: (x) => `Taxa ${x > 0 ? "+" : ""}${insN(x, 2)} p.p.`, aria: "Cobertura do passivo para cada mudança na taxa", marcos: false, variacao: false});
-  legenda(s1, ativos.map((a) => [`${a.nome} (duration ${insN(a.d, 1)})`, {cor: a.cor}]));
-  function pinta() {
-    const dr = INS_ST.imun / 100; out.replaceChildren();
-    tabela(out, ["Ativo", "Duration", "Valor do ativo", "Valor do passivo", "Cobertura"], ativos.map((a) => {
-      const A = L0 * (1 + y) ** a.d / (1 + y + dr) ** a.d, Lv = pvL(y + dr);
-      return [a.nome, insN(a.d, 2), insN(A / L0 * 100, 1), insN(Lv / L0 * 100, 1), el("b", {text: insN(A / Lv * 100, 1) + "%"})];
-    }));
-    out.appendChild(el("p", {class: "nota", text: `Valores em % do valor presente inicial. Passivo descontado à meta digitada na página de juro real (IPCA + ${insPct(y * 100)}); duration do passivo: ${insN(dL, 2)} anos.`}));
-  }
-  pinta();
-  explica(s1, "o passivo e os três ativos começam valendo o mesmo. Quando a taxa muda, o valor presente de cada um muda conforme a sua duration. O ativo com duration igual à do passivo mantém a cobertura perto de 100% para choques pequenos; o curto perde cobertura quando os juros caem (o passivo cresce mais que o ativo) e o longo perde quando os juros sobem.",
-    "é a ideia da imunização e do casamento de fluxos: alinhar a sensibilidade do ativo à do passivo protege a solvência contra mudanças de juros. Limitações: um único fator (taxa real paralela); ativos de pagamento único; sem inflação, mortalidade, contribuições, liquidez ou reinvestimento; a cobertura muda com choques grandes por causa da convexidade.");
-  insAulas(s1, ["inv-alm-riscos", "rf-duration"]);
-}
-
 const VISOES = {
-  institucional: {titulo: "Institucional – benchmarks", datas: () => [HOJE_PAG], desenhar: visaoInstitucional,
-    cobertura: () => `${(((INS.bench || {}).series) || []).filter((s) => (s.pts || []).length).length} benchmarks · até ${(((INS.bench || {}).janelas) || {}).fim || "–"} · página gerada em ${D.gerado}`,
-    rodape: "Índices da ANBIMA e do Banco Central; bolsa e ETFs pelo Yahoo Finance (fonte não oficial). Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
-  metaatuarial: {titulo: "Institucional – juro real contra a meta atuarial", datas: () => [HOJE_PAG], desenhar: visaoMetaAtuarial,
-    cobertura: () => `NTN-B de ${(INS.meta || {}).data ? fd(INS.meta.data) : "–"} · ETTJ Previc ${(((INS.meta || {}).ettj) || {}).exercicio || "–"} · página gerada em ${D.gerado}`,
-    rodape: "Taxas indicativas da ANBIMA; ETTJ da Portaria Previc do exercício; meta de exemplo hipotética. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
-  cenariosins: {titulo: "Institucional – cenários", datas: () => [HOJE_PAG], desenhar: visaoCenariosIns,
-    cobertura: () => `Focus de ${(((INS.cen || {}).base) || {}).data_focus ? fd(INS.cen.base.data_focus) : "–"} · 3 cenários hipotéticos · página gerada em ${D.gerado}`,
-    rodape: "Cenário base pelo Focus (Banco Central), curvas da B3 e da ANBIMA; choques hipotéticos. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
-  regulatorio: {titulo: "Institucional – monitor regulatório", datas: () => [HOJE_PAG], desenhar: visaoRegulatorio,
-    cobertura: () => `${(((INS.reg || {}).normas) || []).length} normas · conferidas em ${(INS.reg || {}).revisado_em ? fd(INS.reg.revisado_em) : "–"} · página gerada em ${D.gerado}`,
-    rodape: "Coletânea de Normas da Previdência Complementar – Entidades Fechadas (MPS/SRPC, 2026). Resumo do site; não é parecer jurídico. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
-  fundamentos: {titulo: "Institucional – fundamentos de previdência e ALM", datas: () => [HOJE_PAG], desenhar: visaoFundamentos,
-    cobertura: () => `${(((INS.edu || {}).temas) || []).length} temas · exemplo hipotético de imunização · página gerada em ${D.gerado}`,
-    rodape: "Textos do site com ligação às aulas da Academia. Números do exemplo são hipotéticos. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
-  research: {titulo: "Research – briefing macro do dia", datas: () => [HOJE_PAG], desenhar: visaoResearch,
-    cobertura: () => `${((RS.briefing || {}).areas || []).length} áreas · ${((RS.arquivo || {}).datas || []).length} briefings guardados · página gerada em ${D.gerado}`,
-    rodape: "Briefing montado por regras fixas (scripts/research.py e config/research.json) com as séries públicas do site; cada fato traz fonte e data. Sem uso de inteligência artificial. Não é recomendação de investimento."},
-  bancoscentrais: {titulo: "Research – comunicação dos bancos centrais", datas: () => [HOJE_PAG], desenhar: visaoBancosCentrais,
+  bancoscentrais: {titulo: "Brasil – comunicação dos bancos centrais", datas: () => [HOJE_PAG], desenhar: visaoBancosCentrais,
     cobertura: () => `${(((RS.bc || {}).copom || {}).tom || []).length} comunicados do Copom · ${(((RS.bc || {}).fed || {}).tom || []).length} comunicados do Fed · página gerada em ${D.gerado}`,
     rodape: "Textos oficiais do Banco Central do Brasil e do Federal Reserve, guardados sem alteração. Índice de tom experimental, feito por contagem de palavras de listas públicas."},
-  assistente: {titulo: "Research – assistente de pesquisa", datas: () => [HOJE_PAG], desenhar: visaoAssistente,
+  assistente: {titulo: "Macro Academy – assistente de pesquisa", datas: () => [HOJE_PAG], desenhar: visaoAssistente,
     cobertura: () => `${((RS.assistente || {}).consultas || []).length} consultas prontas · ${((RS.assistente || {}).estudos || []).length} estudos do Quant Lab · página gerada em ${D.gerado}`,
     rodape: "Consultas calculadas por regras fixas sobre as séries do site, com fontes, metodologia e limitações. A busca escolhe a consulta mais parecida; não há IA interpretando a pergunta."},
+  conceitos: {titulo: "Macro Academy – entenda o momento", datas: () => [HOJE_PAG], desenhar: visaoConceitos,
+    cobertura: () => `${((RS.briefing || {}).entenda || []).length} temas · referência ${(RS.briefing || {}).data ? fd(RS.briefing.data) : "–"} · página gerada em ${D.gerado}`,
+    rodape: "Temas ligados a gatilhos fixos nas séries do site (config/research.json); mecanismos e cadeias de transmissão revisados no projeto; hipóteses marcadas como tais. Sem uso de inteligência artificial. Material educativo: não é recomendação de investimento."},
   academia: {titulo: "Macro Academy – trilhas e aulas", datas: () => [HOJE_PAG], desenhar: visaoAcademia,
     cobertura: () => `${acAulas().length} aulas em ${(ACC.trilhas || []).length} trilhas · ${(ACC.laboratorios || []).length} laboratórios · ${(ACC.casos || []).length} estudos de caso · página gerada em ${D.gerado}`,
     rodape: "Conteúdo original do projeto (config/academia/). Os gráficos usam as séries públicas do site (docs/quantlab.json), com a fonte de cada uma. Material educativo: não é recomendação de investimento."},
@@ -9623,10 +9122,8 @@ const VISOES = {
     rodape: "Sem login e sem envio para servidor: aulas lidas e respostas ficam no armazenamento local do navegador (localStorage)."},
   dados: {titulo: "Dados – qualidade, catálogo e explorador", datas: () => [HOJE_PAG], desenhar: visaoDados, cobertura: () => `situação calculada em ${D.gerado}`,
     rodape: "Catálogo em config/catalogo/series.json. Os arquivos ficam no repositório público do projeto; cada um segue as condições de uso da sua fonte."},
-  quantlab: {titulo: "Quant Lab – estudos estatísticos e de risco", datas: () => [HOJE_PAG], desenhar: visaoQuantLab, cobertura: () => `séries do laboratório geradas em ${D.gerado}`,
+  quantlab: {titulo: "Macro Academy – Quant Lab: estudos estatísticos e de risco", datas: () => [HOJE_PAG], desenhar: visaoQuantLab, cobertura: () => `séries do laboratório geradas em ${D.gerado}`,
     rodape: "Contas feitas no navegador com as séries do site (docs/quantlab.json). Métodos conferidos contra NumPy, SciPy e statsmodels. Resultados descrevem o passado e não são recomendação de investimento."},
-  sobre: {titulo: "Sobre a plataforma", datas: () => [HOJE_PAG], desenhar: visaoSobre, cobertura: () => `página gerada em ${D.gerado}`,
-    rodape: "Dados de Mercado: conteúdo informativo, analítico e educacional. Não constitui recomendação individualizada de investimentos. Código e metodologia abertos no GitHub."},
   monitor: {titulo: "Monitor de mercado e mapa de calor", datas: () => [HOJE_PAG], desenhar: () => visaoGeral("monitor"), cobertura: () => `números de ${VG.gerado || D.gerado}`,
     rodape: "Números da coleta diária (BCB, B3, ANBIMA, FRED, Yahoo Finance e outras fontes citadas em cada indicador). Aba provisória: reúne o monitor e o mapa de calor que ficavam no Resumo."},
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
@@ -9702,13 +9199,13 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", monitor: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", curva: "juros.html", credito: "juros.html", creditoprivado: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", sobre: "sobre.html", dados: "dados.html", quantlab: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", research: "research.html", bancoscentrais: "research.html", assistente: "research.html", institucional: "institucional.html", metaatuarial: "institucional.html", cenariosins: "institucional.html", regulatorio: "institucional.html", fundamentos: "institucional.html"};
-const ALIAS = {macro: "brasil"};  // links antigos
+  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", dados: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", conceitos: "academia.html", quantlab: "academia.html", assistente: "academia.html", bancoscentrais: "brasil.html"};
+const ALIAS = {macro: "brasil", research: "conceitos", sobre: "cenario", institucional: "cenario", metaatuarial: "cenario", cenariosins: "cenario", regulatorio: "cenario", fundamentos: "cenario"};  // links antigos (Research, Institucional e Sobre saíram em 15/12/2026)
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
 let base = (location.hash || "").replace("#", "");
 base = ALIAS[base] || base;
-if (ARQUIVO[base] && ARQUIVO[base] !== arquivoAtual) location.replace(ARQUIVO[base] + "#" + base);
+if (ARQUIVO[base] && ARQUIVO[base] !== arquivoAtual) location.replace(ARQUIVO[base] + location.search + "#" + base);  // mantém ?ql= e ?aula=
 if (!VISOES[base] || ARQUIVO[base] !== arquivoAtual) base = PAG === "juros" ? "di1" : PAG;
 document.querySelectorAll("#sel-base option").forEach((o) => { if (!VISOES[o.value]) o.remove(); });
 let dataSel = null;
@@ -9772,17 +9269,17 @@ function render() {
   const corpo = document.getElementById("corpo"), antes = corpo.classList.contains("com-indice");
   PARTE = null;
   conteudo.replaceChildren();
-  pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null;  // painel da Selic e faixa só existem no Resumo
+  pararPalco?.(); pararPalco = null;  // painel da Selic só existe no Resumo
   PARAR_VIVO.splice(0).forEach((f) => f());
   if (dataSel) { v.desenhar(dataSel); ordenarSecoes(); glossario(); }
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
-  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; pararFaixa?.(); pararFaixa = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); ordenarSecoes(); glossario(); montarIndice(); }
+  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); ordenarSecoes(); glossario(); montarIndice(); }
   enfeitar(); icones();
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["research", "Research", "newspaper"], ["institucional", "Institucional", "building"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"], ["sobre", "Sobre", "info"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"]];
 // Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
 function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
 // Barra que rola para o lado: some suave na borda direita enquanto há mais itens para ver
@@ -9825,7 +9322,7 @@ function ajustarTopo() {
   const raiz = document.documentElement, faixa = document.querySelector("header.banda .banda-in"), box = document.getElementById("abas");
   if (faixa) raiz.style.setProperty("--recolhe", faixa.offsetHeight + "px");
   raiz.style.setProperty("--topo-fixo", topoFixo() + "px");
-  const nav = document.querySelector("nav.abas"); if (nav) raiz.style.setProperty("--altura-abas", nav.offsetHeight + "px");
+  const nav = document.querySelector("nav.abas"), tkf = document.querySelector(".ticker"); if (nav) raiz.style.setProperty("--altura-abas", nav.offsetHeight + (tkf ? tkf.offsetHeight : 0) + "px");
   document.querySelectorAll("#abas, .subabas").forEach(marcarMais);
 }
 function montarAbas() {
@@ -9875,7 +9372,7 @@ const Busca = (() => {
   const painel = document.getElementById("busca"), q = document.getElementById("busca-q"), res = document.getElementById("busca-res"),
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, pedido = null, origem = null, espera = 0;
-  const NOMES = {cenario: "Resumo", monitor: "Resumo – monitor de mercado", quantlab: "Dados – Quant Lab", research: "Research – briefing macro do dia", bancoscentrais: "Research – bancos centrais", assistente: "Research – assistente de pesquisa", institucional: "Institucional – benchmarks", metaatuarial: "Institucional – juro real e meta atuarial", cenariosins: "Institucional – cenários", regulatorio: "Institucional – monitor regulatório", fundamentos: "Institucional – fundamentos de ALM", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
+  const NOMES = {cenario: "Resumo", monitor: "Resumo – monitor de mercado", quantlab: "Macro Academy – Quant Lab", conceitos: "Macro Academy – entenda o momento", bancoscentrais: "Brasil – bancos centrais", assistente: "Macro Academy – assistente de pesquisa", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
     brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", politica: "Política"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };
@@ -10394,6 +9891,7 @@ function enfeitar() {
   if (MENU && !MENU.isConnected) { document.removeEventListener("pointerdown", foraMenu, true); document.removeEventListener("keydown", teclaMenu, true); MENU = null; }
 }
 
+try { faixaGlobal(); } catch (e) { /* sem faixa, segue */ }
 montarDatas(); render(); Busca.chegada();
 // chegada por um atalho para uma seção (?sec=<id>), por exemplo o termômetro de recessão
 try { const sec = new URLSearchParams(location.search).get("sec"), alvo = sec && (document.getElementById(sec) || [...conteudo.querySelectorAll("h2, h3")].find((h) => h.textContent.trim().startsWith(sec)));

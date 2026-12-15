@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026: segunda lista "Melhorias Site"
+
+- Faixa de cotações passa a ficar presa abaixo das abas em todas as páginas (mesmos números do Resumo, com atualização ao vivo de B3 e dólar).
+- "Entenda esta página": os nomes das seções levam até o gráfico na página.
+- Resumo: quadro "Política: o que importa para o mercado" em texto corrido (`resumo_mercado` em `config/analise_politica.json`) com as próximas datas; saíram as listas de votações, pauta e notícias. Novo carrossel "Últimas notícias" logo abaixo de "Números do dia" (troca a cada 6 s, pausa, setas e teclado), com títulos, fotos e links dos veículos (g1, Valor, FGV IBRE e Investidor Institucional), coletados a cada hora por `scripts/ultimas_noticias.py` e `.github/workflows/noticias.yml` no branch `noticias`; enquanto o branch não existe, usa as notícias da coleta diária sem foto.
+- Política: pontos da leitura geral com sinal para economia, bolsa e juros e câmbio (bom, ruim ou neutro; ícone e texto, não só cor). Abas "Pauta e votações" e "Atuação dos parlamentares" saíram (os dados continuam sendo coletados).
+- Macro Academy recebe o Quant Lab (`academia.html#quantlab`), o assistente de pesquisa e a nova visão "Entenda o momento" (conceito da semana, indicador em destaque e guia de impacto, vindos do Research). "Comunicação dos bancos centrais" vai para a página Brasil. Páginas Research, Institucional e Sobre saíram; links antigos redirecionam (`scripts/institucional.py`, `config/institucional.json` e `config/regulatorio.json` removidos).
+- Redundâncias: "Mundo agora" saiu do Resumo (repetia a faixa de cotações) e a tabela "Decisões do Copom" saiu da página Brasil (está na Política monetária).
+- Teste de fumaça confere a faixa em todas as páginas, o carrossel no Resumo e as novas visões da Academia.
+
 ## 15/12/2026: melhorias pedidas na lista "Melhorias Site" (22 itens)
 
 - Resumo: barra de cotações em movimento contínuo (pausa ao passar o mouse; parada para quem pede menos movimento), só "Dólar" no lugar de Dólar e PTAX e mais números (DI de 5 e 10 anos, Selic, CDI, IPCA, inflação implícita, Focus, S&P 500, VIX, Fed Funds, Treasury, dólar global, Brent, minério, ouro e high yield). Texto do dia em formato de carta (data por extenso, abertura e parágrafos). Novo quadro "Política: o que está em jogo" com a manchete, votações dos últimos 7 dias, pauta dos próximos dias e notícias com efeito na economia. As probabilidades do Copom pelas opções da B3 passaram da página Brasil para "Próximas decisões de juros", com explicação.
