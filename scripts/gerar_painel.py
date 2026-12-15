@@ -404,8 +404,22 @@ def quantlab_segura(ip: dict) -> dict:
         return {}
 
 
+def academia_segura() -> dict:
+    """Conteúdo da Macro Academy (etapa 14), lido de config/academia/. Se faltar ou tiver erro, a página abre com aviso."""
+    try:
+        import academia
+        ac = academia.carregar()
+        pr = academia.validar(ac)
+        if pr:
+            FALHAS.append(f"academia: {len(pr)} problemas de estrutura (ex.: {pr[0]})")
+        return academia.para_site(ac)
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"academia: {e}")
+        return {}
+
+
 def com_quantlab(html: str, ativo: bool) -> str:
-    """Põe o núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) e as tabelas de MacKinnon só na página Dados;
+    """Põe o núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) e as tabelas de MacKinnon nas páginas Dados e Academia;
     nas outras páginas o marcador some."""
     marca = "/*__QUANTLAB__*/"
     if not ativo:
@@ -565,6 +579,7 @@ def main(n: int) -> None:
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
         "sobre": {"macro": {}},                                                      # Sobre a plataforma
         "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
+        "academia": {"macro": {}, "ac": academia_segura()},                        # Macro Academy (etapa 14)
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
@@ -583,13 +598,18 @@ def main(n: int) -> None:
     except Exception as e:  # noqa: BLE001
         print(f"Catálogo educacional não carregado: {e}")
         cat = {"fichas": [], "glossario": {}, "cobertura": None}
+    try:  # termo do glossário -> aulas da Macro Academy que o explicam (o glossário de todas as páginas aponta para elas)
+        import academia
+        cat["academia"] = academia.aulas_por_termo(paginas["academia"]["ac"], cat.get("glossario", {}))
+    except Exception as e:  # noqa: BLE001
+        print(f"Ligação glossário-academia não gerada: {e}")
     for c in paginas.values():
         c["catalogo"] = cat
     SAIDA.parent.mkdir(exist_ok=True)
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"
-        html = com_quantlab(modelo, nome == "dados" and bool(conteudo.get("ql")))
+        html = com_quantlab(modelo, (nome == "dados" and bool(conteudo.get("ql"))) or (nome == "academia" and bool(conteudo.get("ac"))))
         saida.write_text(html.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
     try:  # índice da busca nas outras páginas; se falhar, a busca segue só na página aberta

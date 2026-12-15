@@ -1,0 +1,159 @@
+[
+ {"id": "fi-primario", "nivel": "essencial", "titulo": "Receitas, despesas, resultado primário e nominal",
+  "objetivo": "Entender o orçamento público, a diferença entre resultado primário e nominal e como ler os números do Banco Central e do Tesouro.",
+  "introducao": ["O governo arrecada impostos e contribuições e gasta com salários, benefícios, saúde, educação, investimentos e juros da dívida. A diferença entre receitas e despesas, sem contar os juros, é o resultado primário.", "Somando os juros, chega-se ao resultado nominal. O Banco Central publica esses números como Necessidades de Financiamento do Setor Público (NFSP), em que valor positivo é déficit. No site, o primário aparece com sinal trocado: positivo significa superávit."],
+  "conceitos": [
+   {"termo": "Resultado primário", "def": "Receitas menos despesas não financeiras. Superávit primário ajuda a pagar juros e reduzir a dívida."},
+   {"termo": "Resultado nominal", "def": "Primário menos os juros da dívida; mostra quanto o governo precisa se financiar."},
+   {"termo": "NFSP", "def": "Necessidades de Financiamento do Setor Público, apuradas pelo Banco Central pela variação da dívida (abaixo da linha)."},
+   {"termo": "Acima e abaixo da linha", "def": "Acima: soma receitas e despesas (Tesouro). Abaixo: mede o financiamento pela variação da dívida (Banco Central)."},
+   {"termo": "Setor público consolidado", "def": "Governo central, estados, municípios e estatais (exceto Petrobras e Eletrobras, e bancos públicos)."}
+  ],
+  "formulas": [
+   {"nome": "Resultado nominal", "expr": "Nominal = Primário − Juros nominais", "onde": "Todos em % do PIB ou em reais, no mesmo período.", "tipo": "identidade"},
+   {"nome": "Primário em % do PIB (12 meses)", "expr": "Primário_12m / PIB_12m × 100", "onde": "Soma de 12 meses para evitar a sazonalidade da arrecadação.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "Num ano hipotético, a receita é 23% do PIB, a despesa primária 24% e os juros 7%.", "passos": ["Primário: 23 − 24 = −1% do PIB (déficit).", "Nominal: −1 − 7 = −8% do PIB.", "Nas NFSP, esse nominal aparece como +8% (déficit positivo)."], "resultado": "Déficit primário de 1% e déficit nominal de 8% do PIB."},
+  "grafico": {"tipo": "empirico", "series": ["primario_br", "nominal_br"], "desde": "2003-01", "titulo": "Resultado primário e nominal do setor público em 12 meses", "como_ler": "A distância entre as linhas é a conta de juros. O primário saiu de superávits de cerca de 3% do PIB até 2013 para déficits a partir de 2014.", "por_que": "O resultado fiscal define a trajetória da dívida, o prêmio de risco e o espaço para juros mais baixos."},
+  "aplicacao": ["Resultados fiscais piores que o esperado costumam abrir juros futuros longos e o prêmio de risco.", "Ao comparar anos, olhe receitas e despesas extraordinárias, que distorcem o resultado."],
+  "limitacoes": ["Receitas e despesas extraordinárias (concessões, precatórios, dividendos) mudam o resultado de um ano sem mudar a tendência.", "Diferenças de cobertura entre Tesouro e Banco Central geram discrepâncias.", "A convenção de sinal difere entre fontes; confira sempre."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "O primário é superávit de 0,5% do PIB e os juros nominais somam 6,5% do PIB. Qual o resultado nominal, em % do PIB (use sinal negativo para déficit)?", "resposta": -6.0, "tolerancia": 0.01, "casas": 1, "unidade": "% do PIB", "dica": "Nominal = primário − juros.", "explicacao": "0,5 − 6,5 = −6,0% do PIB: déficit nominal de 6% mesmo com superávit primário."},
+   {"tipo": "multipla", "pergunta": "Nas estatísticas de NFSP do Banco Central, um valor positivo significa:", "opcoes": ["Déficit", "Superávit", "Dívida em queda", "Receita acima do previsto"], "certa": 0, "explicacoes": ["Certo: as NFSP medem a necessidade de financiamento; positivo é déficit.", "Superávit aparece como valor negativo nas NFSP.", "NFSP positiva aumenta a dívida, não a reduz.", "As NFSP não comparam com previsões."]}
+  ],
+  "referencias": ["Banco Central do Brasil. Estatísticas fiscais: nota metodológica.", "Tesouro Nacional. Resultado do Tesouro Nacional, notas explicativas.", "Fundo Monetário Internacional. Government Finance Statistics Manual 2014."],
+  "links": [{"visao": "fiscal", "rotulo": "Página Fiscal"}, {"visao": "divida", "rotulo": "Dívida e leilões"}],
+  "laboratorios": [],
+  "termos": ["resultado primário", "NFSP", "gasto tributário", "Prisma Fiscal"]},
+
+ {"id": "fi-divida", "nivel": "analista", "titulo": "Dívida pública: bruta, líquida e sua dinâmica",
+  "objetivo": "Diferenciar dívida bruta e líquida e entender a equação que move a dívida em % do PIB.",
+  "introducao": ["A dívida bruta do governo geral (DBGG) soma o que União, estados e municípios devem. A dívida líquida do setor público (DLSP) desconta ativos, como reservas internacionais e créditos com bancos públicos.", "A razão dívida/PIB muda com o juro real pago, o crescimento do PIB e o resultado primário. A equação da dinâmica da dívida resume essas forças e mostra o primário que estabiliza a dívida."],
+  "conceitos": [
+   {"termo": "DBGG", "def": "Dívida bruta do governo geral, pela metodologia do Banco Central; a mais usada em comparações internacionais."},
+   {"termo": "DLSP", "def": "Dívida líquida do setor público: dívida menos ativos financeiros."},
+   {"termo": "Juro real implícito", "def": "Custo médio real da dívida, que depende de sua composição e não é igual à Selic."},
+   {"termo": "Primário que estabiliza", "def": "Superávit necessário para manter a dívida/PIB constante."},
+   {"termo": "Ajuste patrimonial", "def": "Variações da dívida que não vêm do resultado fiscal, como câmbio e privatizações."}
+  ],
+  "formulas": [
+   {"nome": "Dinâmica da dívida", "expr": "d_(t+1) = d_t · (1 + r) / (1 + g) − s", "onde": "d dívida/PIB, r juro real implícito, g crescimento real do PIB, s primário/PIB (superávit positivo).", "tipo": "identidade"},
+   {"nome": "Primário que estabiliza", "expr": "s* = d · (r − g) / (1 + g)", "onde": "Com r > g, é preciso superávit para estabilizar.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Dívida de 78% do PIB, juro real de 5% e crescimento de 2%.", "passos": ["r − g = 3%.", "s* = 78 × 0,03 / 1,02 = 2,29% do PIB."], "resultado": "É preciso superávit primário de cerca de 2,3% do PIB para estabilizar a dívida."},
+  "grafico": {"tipo": "empirico", "series": ["dbgg", "dlsp"], "desde": "2007-01", "titulo": "Dívida bruta e líquida em % do PIB", "como_ler": "A distância entre as duas vem dos ativos, sobretudo reservas internacionais. A dívida líquida varia com o câmbio porque as reservas são em dólar.", "por_que": "A dívida alta aumenta o risco percebido e a sensibilidade a juros."},
+  "aplicacao": ["Projeções de dívida orientam o prêmio de risco e os juros longos.", "No laboratório, compare cenários de juro e crescimento para ver a sensibilidade."],
+  "limitacoes": ["A equação ignora ajustes patrimoniais, que podem ser grandes.", "Juro, crescimento e primário se influenciam; tratá-los como independentes é simplificação.", "A DBGG do Banco Central difere da medida do FMI, que inclui títulos na carteira do Banco Central."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Dívida de 80% do PIB, juro real de 4% e crescimento de 2%. Qual o primário que estabiliza, em % do PIB?", "resposta": 1.57, "tolerancia": 0.02, "casas": 2, "unidade": "% do PIB", "dica": "Use s* = d × (r − g) / (1 + g).", "explicacao": "80 × 0,02 / 1,02 = 1,57% do PIB."},
+   {"tipo": "multipla", "pergunta": "Por que a dívida líquida brasileira cai quando o real se desvaloriza?", "opcoes": ["As reservas em dólar valem mais em reais e são abatidas da dívida", "O governo paga menos juros", "A dívida bruta diminui", "O PIB cresce mais"], "certa": 0, "explicacoes": ["Certo: o Brasil é credor líquido em dólar; a desvalorização aumenta o valor dos ativos externos.", "A desvalorização não muda diretamente os juros pagos.", "A dívida bruta não cai com a desvalorização; parte dela pode até subir.", "O efeito vem do balanço, não do crescimento."]}
+  ],
+  "referencias": ["Banco Central do Brasil. Estatísticas fiscais: dívida líquida e bruta.", "Fundo Monetário Internacional (2013). Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries.", "Tesouro Nacional. Relatório Anual da Dívida Pública."],
+  "links": [{"visao": "divida", "rotulo": "Dívida e leilões"}, {"visao": "fiscal", "rotulo": "Página Fiscal"}],
+  "laboratorios": ["divida"],
+  "termos": ["DBGG", "DLSP", "primário que estabiliza", "ajuste estoque-fluxo", "DPF"]},
+
+ {"id": "fi-sustentabilidade", "nivel": "avancado", "titulo": "Sustentabilidade da dívida e o papel de r − g",
+  "objetivo": "Avaliar a sustentabilidade da dívida com projeções, entender o papel da diferença entre juro e crescimento e os limites dessa análise.",
+  "introducao": ["Uma dívida é sustentável quando pode ser paga sem ajustes irrealistas. A diferença r − g, entre o juro real e o crescimento real, é decisiva: se é negativa, a dívida tende a cair mesmo com pequenos déficits; se é positiva, exige superávits.", "Blanchard (2019) mostrou que, nos EUA, r − g foi negativa na maior parte da história, o que reduz o custo fiscal da dívida. No Brasil, r − g foi em geral positiva e elevada, o que torna o superávit primário mais necessário."],
+  "conceitos": [
+   {"termo": "Análise de sustentabilidade da dívida", "def": "Projeção da dívida em cenários base e de estresse, como faz o FMI."},
+   {"termo": "Efeito bola de neve", "def": "Parte da variação da dívida causada por r − g."},
+   {"termo": "Gráfico em leque", "def": "Distribuição de trajetórias possíveis da dívida com choques simulados."},
+   {"termo": "Prêmio de risco fiscal", "def": "Parte do juro que reflete o risco de a dívida não ser paga ou ser inflacionada."}
+  ],
+  "formulas": [
+   {"nome": "Variação da dívida decomposta", "expr": "Δd ≈ d·(r − g)/(1 + g) − s + ajuste", "onde": "O primeiro termo é a bola de neve; o segundo, o esforço fiscal; o terceiro, ajustes patrimoniais.", "tipo": "identidade"},
+   {"nome": "Restrição orçamentária intertemporal", "expr": "d_0 = Σ s_t / ∏(1 + r − g)", "onde": "Com r > g, a dívida atual deve igualar o valor presente dos superávits futuros (forma aproximada).", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "Dívida de 80% do PIB, r = 5%, g = 2% e primário zero por dois anos.", "passos": ["Ano 1: 80 × 1,05 / 1,02 = 82,35%.", "Ano 2: 82,35 × 1,05 / 1,02 = 84,77%."], "resultado": "Sem superávit, a dívida sobe quase 5 pontos em dois anos só pelo efeito bola de neve."},
+  "grafico": {"tipo": "empirico", "series": ["dbgg"], "desde": "2007-01", "titulo": "Dívida bruta do governo geral em % do PIB", "como_ler": "Os saltos de 2015 e 2016 e de 2020 vieram de déficits primários e de r − g elevado; as quedas de 2021 e 2022, do crescimento nominal com inflação alta.", "por_que": "A trajetória orienta o risco-país e os juros longos."},
+  "aplicacao": ["Investidores acompanham projeções de dívida do Tesouro, da IFI e do FMI para avaliar o risco fiscal.", "Choques de juros longos aumentam r e pioram a dinâmica, o que pode criar ciclos de piora."],
+  "limitacoes": ["Projeções longas dependem de hipóteses frágeis sobre crescimento e juros.", "Não existe um nível de dívida máximo universal.", "A composição (prazo, indexador, moeda) muda a vulnerabilidade."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Dívida de 70% do PIB, juro real de 6%, crescimento de 1% e superávit primário de 1% do PIB. Qual a dívida no ano seguinte, em % do PIB?", "resposta": 72.47, "tolerancia": 0.03, "casas": 2, "unidade": "% do PIB", "dica": "Use d × (1 + r) / (1 + g) − s.", "explicacao": "70 × 1,06 / 1,01 = 73,47; menos 1 de superávit = 72,47% do PIB."},
+   {"tipo": "multipla", "pergunta": "Se r − g for negativo e o primário for zero, a dívida/PIB tende a:", "opcoes": ["Cair", "Subir", "Ficar constante", "Explodir"], "certa": 0, "explicacoes": ["Certo: com crescimento acima do juro, o PIB cresce mais rápido que a dívida.", "Subiria com r − g positivo.", "Só ficaria constante com r = g e primário zero.", "Explosão exige r − g positivo e déficits."]}
+  ],
+  "referencias": ["Blanchard, O. (2019). Public Debt and Low Interest Rates. American Economic Review, 109(4).", "Fundo Monetário Internacional (2022). Staff Sovereign Risk and Debt Sustainability Framework for Market Access Countries.", "Instituição Fiscal Independente. Relatório de Acompanhamento Fiscal."],
+  "links": [{"visao": "divida", "rotulo": "Dívida e leilões"}, {"visao": "fiscal", "rotulo": "Página Fiscal"}],
+  "laboratorios": ["divida"],
+  "termos": ["primário que estabiliza", "IFI", "teste de estresse", "DBGG"]},
+
+ {"id": "fi-regras", "nivel": "analista", "titulo": "Regras fiscais: do teto de gastos ao arcabouço",
+  "objetivo": "Conhecer as regras fiscais brasileiras recentes e entender por que regras fiscais existem.",
+  "introducao": ["Regras fiscais limitam déficits, despesas ou dívida para dar previsibilidade e reduzir o viés de gastar mais no presente. O Brasil tem a Lei de Responsabilidade Fiscal desde 2000, a regra de ouro na Constituição e metas anuais de primário.", "Em 2016, a Emenda Constitucional 95 criou o teto de gastos, que corrigia a despesa primária federal pela inflação. Em 2023, a Lei Complementar 200 substituiu o teto pelo novo arcabouço fiscal, que liga o crescimento da despesa ao da receita e mantém metas de primário com intervalo de tolerância."],
+  "conceitos": [
+   {"termo": "Teto de gastos (EC 95)", "def": "Limite para a despesa primária federal, corrigido pelo IPCA de 12 meses até junho do ano anterior."},
+   {"termo": "Arcabouço fiscal (LC 200)", "def": "Despesa cresce em termos reais 70% do crescimento real da receita (50% se a meta de primário não for cumprida), entre 0,6% e 2,5% ao ano."},
+   {"termo": "Meta de primário", "def": "Resultado primário fixado na Lei de Diretrizes Orçamentárias, com intervalo de tolerância no arcabouço."},
+   {"termo": "Regra de ouro", "def": "Proíbe operações de crédito acima das despesas de capital, salvo autorização do Congresso."}
+  ],
+  "formulas": [
+   {"nome": "Crescimento real da despesa no arcabouço", "expr": "g_desp = mín(2,5%; máx(0,6%; 0,7 × g_receita))", "onde": "0,7 vira 0,5 se a meta de primário do ano anterior não for cumprida. Versão simplificada: a lei define as janelas de apuração.", "tipo": "convencao"}
+  ],
+  "exemplo": {"enunciado": "A receita real cresceu 2% no período de referência e a meta foi cumprida.", "passos": ["70% de 2% = 1,4%.", "1,4% está entre 0,6% e 2,5%."], "resultado": "A despesa pode crescer 1,4% acima da inflação."},
+  "grafico": {"tipo": "empirico", "series": ["primario_br"], "desde": "2003-01", "titulo": "Resultado primário do setor público em 12 meses", "como_ler": "As mudanças de regra (2016 e 2023) aparecem depois de períodos de deterioração fiscal; a regra sozinha não define o resultado.", "por_que": "A credibilidade das regras afeta o prêmio de risco e os juros longos."},
+  "aplicacao": ["Mudanças ou exceções às regras costumam mover juros longos e câmbio.", "Acompanhe relatórios bimestrais de receitas e despesas para ver se a meta será cumprida."],
+  "limitacoes": ["Exceções e despesas fora da regra reduzem sua eficácia.", "Regras rígidas podem cortar investimento antes de despesas obrigatórias.", "A descrição aqui é simplificada; a lei tem detalhes de apuração e exceções."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "No arcabouço, com a meta cumprida e receita real crescendo 4%, quanto a despesa pode crescer acima da inflação, em %?", "resposta": 2.5, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Calcule 70% da receita e aplique o teto de 2,5%.", "explicacao": "70% de 4% daria 2,8%, mas o limite superior é 2,5%."},
+   {"tipo": "multipla", "pergunta": "Como era corrigido o limite do teto de gastos da EC 95?", "opcoes": ["Pelo IPCA", "Pelo crescimento do PIB", "Pela receita", "Não era corrigido"], "certa": 0, "explicacoes": ["Certo: o teto mantinha a despesa constante em termos reais, corrigida pela inflação.", "O PIB não entrava na regra do teto.", "Ligar a despesa à receita é a lógica do arcabouço de 2023.", "Havia correção anual pela inflação."]}
+  ],
+  "referencias": ["Brasil. Emenda Constitucional nº 95, de 15 de dezembro de 2016.", "Brasil. Lei Complementar nº 200, de 30 de agosto de 2023.", "Brasil. Lei Complementar nº 101, de 4 de maio de 2000 (Lei de Responsabilidade Fiscal).", "Kopits, G. e Symansky, S. (1998). Fiscal Policy Rules. IMF Occasional Paper 162."],
+  "links": [{"visao": "fiscal", "rotulo": "Página Fiscal"}, {"visao": "politica", "rotulo": "Política"}],
+  "laboratorios": [],
+  "termos": ["resultado primário", "IFI", "gasto tributário"]},
+
+ {"id": "fi-dominancia", "nivel": "avancado", "titulo": "Dominância fiscal",
+  "objetivo": "Entender o que é dominância fiscal, por que juros mais altos podem deixar de baixar a inflação e quais sinais observar.",
+  "introducao": ["Em condições normais, o banco central sobe juros e a inflação cai. Sargent e Wallace (1981) mostraram que, se a política fiscal não se ajusta, a dívida acaba sendo paga com inflação, e a política monetária perde força.", "Blanchard (2004) aplicou a ideia ao Brasil de 2002 e 2003: com dívida alta e parte em dólar, juros maiores aumentavam o risco de calote percebido, o real se desvalorizava e a inflação subia, o contrário do pretendido."],
+  "conceitos": [
+   {"termo": "Dominância monetária", "def": "A política fiscal se ajusta para garantir a dívida, e o banco central controla a inflação."},
+   {"termo": "Dominância fiscal", "def": "A política fiscal não se ajusta, e o banco central fica limitado pela dívida."},
+   {"termo": "Risco-país", "def": "Prêmio sobre títulos soberanos em relação aos do Tesouro americano, como o EMBI+."},
+   {"termo": "Teoria fiscal do nível de preços", "def": "Linha teórica em que o nível de preços se ajusta para igualar o valor da dívida ao valor presente dos superávits."}
+  ],
+  "formulas": [
+   {"nome": "Probabilidade de calote implícita (aproximação)", "expr": "p ≈ spread / (1 − taxa de recuperação)", "onde": "Spread anual em decimal; recuperação é a fração paga em caso de calote. Ignora prêmios de liquidez e de aversão a risco.", "tipo": "modelo"},
+   {"nome": "Paridade de juros com risco", "expr": "i ≈ i* + prêmio de risco + depreciação esperada", "onde": "Se o prêmio sobe com os juros, a moeda pode se desvalorizar mesmo com juros maiores.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "O risco-país é 300 pontos-base e supõe-se recuperação de 40%.", "passos": ["Spread = 3% ao ano.", "p ≈ 0,03 / (1 − 0,4) = 5% ao ano."], "resultado": "O mercado precifica algo como 5% ao ano de probabilidade de calote, sob essas hipóteses."},
+  "grafico": {"tipo": "empirico", "series": ["embi"], "desde": "2000-01", "titulo": "Risco-país do Brasil (EMBI+)", "como_ler": "O pico de 2002, acima de 2.000 pontos, coincide com o episódio estudado por Blanchard. A série termina em 2024, quando a publicação no Ipeadata foi interrompida.", "por_que": "O prêmio soberano é o termômetro mais direto do risco fiscal percebido."},
+  "aplicacao": ["Sinais de risco incluem juros longos subindo junto com a Selic, câmbio fraco apesar de juros altos e expectativas de inflação desancoradas.", "Debates sobre dominância fiscal costumam aparecer quando a dívida sobe rápido e o arcabouço fiscal perde credibilidade."],
+  "limitacoes": ["É difícil provar dominância fiscal em tempo real; os sinais também aparecem por outras causas.", "A aproximação da probabilidade de calote ignora prêmios de risco e de liquidez.", "O EMBI+ deixou de ser atualizado no Ipeadata em 2024; outras medidas, como CDS, não são gratuitas."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Spread soberano de 250 pontos-base e recuperação de 50%. Qual a probabilidade anual de calote implícita, em %?", "resposta": 5.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "p ≈ spread / (1 − recuperação).", "explicacao": "0,025 / 0,5 = 0,05, ou 5% ao ano."},
+   {"tipo": "multipla", "pergunta": "Sob dominância fiscal, o que uma alta de juros pode causar, segundo Blanchard (2004)?", "opcoes": ["Desvalorização do câmbio e mais inflação", "Valorização forte do câmbio", "Queda imediata da dívida", "Nenhum efeito sobre o risco-país"], "certa": 0, "explicacoes": ["Certo: juros maiores elevam o custo da dívida e o risco percebido, afastando capital.", "Isso é o normal sem dominância fiscal; o ponto é que o efeito se inverte.", "Juros maiores aumentam o custo da dívida.", "O argumento depende justamente do risco-país subir com os juros."]}
+  ],
+  "referencias": ["Sargent, T. e Wallace, N. (1981). Some Unpleasant Monetarist Arithmetic. Federal Reserve Bank of Minneapolis Quarterly Review, 5(3).", "Blanchard, O. (2004). Fiscal Dominance and Inflation Targeting: Lessons from Brazil. NBER Working Paper 10389.", "Cochrane, J. (2023). The Fiscal Theory of the Price Level. Princeton University Press."],
+  "links": [{"visao": "fiscal", "rotulo": "Página Fiscal"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
+  "laboratorios": [],
+  "termos": ["dominância fiscal", "risco-país", "grau de investimento", "desancoragem"]},
+
+ {"id": "fi-leiloes", "nivel": "essencial", "titulo": "Títulos públicos e leilões do Tesouro",
+  "objetivo": "Conhecer os principais títulos públicos, como o Tesouro se financia por leilões e como ler os resultados.",
+  "introducao": ["O Tesouro Nacional financia o déficit e rola a dívida vendendo títulos em leilões semanais para as instituições financeiras. Os títulos mais comuns são LFT (Selic), LTN e NTN-F (prefixados) e NTN-B (IPCA mais juro real).", "Nos leilões, o Tesouro anuncia quantidades e vencimentos, recebe propostas de taxa e aceita as melhores até a taxa de corte. A demanda e as taxas aceitas mostram o apetite do mercado e o custo da dívida."],
+  "conceitos": [
+   {"termo": "LFT", "def": "Título pós-fixado que paga a Selic; quase sem risco de mercado."},
+   {"termo": "LTN", "def": "Prefixado sem cupom: paga R$ 1.000 no vencimento."},
+   {"termo": "NTN-F", "def": "Prefixado com cupom semestral de 10% ao ano."},
+   {"termo": "NTN-B", "def": "Paga IPCA mais juro real, com cupons semestrais (a NTN-B Principal não tem cupom)."},
+   {"termo": "Taxa de corte", "def": "Maior taxa aceita pelo Tesouro no leilão; propostas acima dela são recusadas."},
+   {"termo": "PU", "def": "Preço unitário do título, em reais."}
+  ],
+  "formulas": [
+   {"nome": "Preço de uma LTN (simplificado)", "expr": "PU = 1.000 / (1 + taxa)^(prazo em anos)", "onde": "A convenção oficial usa dias úteis sobre 252: (1 + taxa)^(du/252).", "tipo": "convencao"}
+  ],
+  "exemplo": {"enunciado": "Uma LTN de 2 anos é vendida à taxa de 12% ao ano.", "passos": ["1,12² = 1,2544.", "PU = 1.000 / 1,2544 = 797,19."], "resultado": "O investidor paga R$ 797,19 e recebe R$ 1.000 em dois anos."},
+  "grafico": {"tipo": "empirico", "series": ["di5a", "di10a"], "desde": "2015-01", "titulo": "Juros prefixados de 5 e 10 anos (DI futuro)", "como_ler": "Os juros longos indicam o custo aproximado de emitir prefixados. Altas fortes, como em 2015 e 2024, encarecem a dívida nova.", "por_que": "O custo de emissão afeta o resultado nominal e a dinâmica da dívida."},
+  "aplicacao": ["Leilões com taxas bem acima do mercado secundário ou com pouca demanda sinalizam estresse.", "O Tesouro ajusta a oferta de prefixados e indexados conforme as condições; o mix afeta o risco da dívida."],
+  "limitacoes": ["O cálculo simplificado ignora dias úteis e arredondamentos oficiais.", "O DI futuro não é a taxa do título; é uma aproximação do custo prefixado.", "O resultado de um leilão isolado pode refletir fatores técnicos."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Qual o PU de uma LTN de 1 ano vendida a 14% ao ano, em reais?", "resposta": 877.19, "tolerancia": 0.05, "casas": 2, "unidade": "R$", "dica": "PU = 1.000 / 1,14.", "explicacao": "1.000 / 1,14 = 877,19."},
+   {"tipo": "multipla", "pergunta": "Qual título protege o investidor de uma inflação acima da esperada?", "opcoes": ["NTN-B", "LTN", "NTN-F", "Nenhum título público"], "certa": 0, "explicacoes": ["Certo: a NTN-B corrige o valor pelo IPCA e paga juro real.", "A LTN paga valor fixo; inflação maior reduz o ganho real.", "A NTN-F também é prefixada.", "A NTN-B foi criada justamente para isso."]}
+  ],
+  "referencias": ["Tesouro Nacional. Características dos títulos públicos federais e metodologia de cálculo.", "Tesouro Nacional. Plano Anual de Financiamento."],
+  "links": [{"visao": "divida", "rotulo": "Dívida e leilões"}, {"visao": "di1", "rotulo": "Juros futuros (DI1)"}],
+  "laboratorios": ["preco_taxa"],
+  "termos": ["PU", "NTN-B", "VNA", "bid-to-cover", "DPMFi", "base 252"]}
+]

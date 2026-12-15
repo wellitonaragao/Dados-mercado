@@ -1,0 +1,159 @@
+[
+ {"id": "inv-risco-retorno", "nivel": "essencial", "titulo": "Risco e retorno",
+  "objetivo": "Medir retorno e risco de um investimento e comparar ativos pelo retorno ajustado ao risco.",
+  "introducao": ["Investimentos com maior retorno esperado costumam ter maior risco. Para comparar, é preciso medir os dois: o retorno médio e a oscilação em torno dele.", "A volatilidade (desvio-padrão dos retornos) é a medida mais usada de risco, mas não é a única. Quedas máximas (drawdown) e perdas em cenários ruins também importam."],
+  "conceitos": [
+   {"termo": "Retorno", "def": "Variação do valor do investimento, incluindo proventos, em um período."},
+   {"termo": "Volatilidade", "def": "Desvio-padrão dos retornos; mede a oscilação."},
+   {"termo": "Drawdown", "def": "Queda do valor desde o pico anterior."},
+   {"termo": "Índice de Sharpe", "def": "Retorno acima da taxa livre de risco por unidade de volatilidade."},
+   {"termo": "Taxa livre de risco", "def": "No Brasil, em geral o CDI."}
+  ],
+  "formulas": [
+   {"nome": "Índice de Sharpe", "expr": "S = (R − R_f) / σ", "onde": "R retorno da carteira, R_f taxa livre de risco e σ volatilidade, no mesmo período.", "tipo": "definicao"},
+   {"nome": "Anualização da volatilidade", "expr": "σ_anual = σ_mensal · √12", "onde": "Supõe retornos independentes entre meses.", "tipo": "convencao"}
+  ],
+  "exemplo": {"enunciado": "Uma carteira rendeu 15% ao ano com volatilidade de 20%; o CDI foi 11%.", "passos": ["Excesso de retorno: 15 − 11 = 4.", "Sharpe: 4 / 20 = 0,2."], "resultado": "Índice de Sharpe de 0,2."},
+  "grafico": {"tipo": "empirico", "series": ["ibov", "cdi"], "tr": {"ibov": "var12", "cdi": "var12"}, "desde": "2009-01", "titulo": "Retorno em 12 meses: Ibovespa e CDI", "como_ler": "O CDI é estável; a bolsa varia muito, com anos bem acima e bem abaixo do CDI.", "por_que": "Mostra a troca entre retorno esperado e risco."},
+  "aplicacao": ["Compare fundos pelo Sharpe e pelo drawdown, não só pelo retorno.", "Use horizontes longos: em períodos curtos o retorno da bolsa é muito ruidoso."],
+  "limitacoes": ["A volatilidade trata ganhos e perdas iguais.", "Retornos passados não garantem retornos futuros.", "O Sharpe pode enganar com retornos assimétricos ou ativos pouco líquidos."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Retorno de 14%, CDI de 10% e volatilidade de 16%. Qual o índice de Sharpe?", "resposta": 0.25, "tolerancia": 0.001, "casas": 2, "dica": "Divida o excesso de retorno pela volatilidade.", "explicacao": "(14 − 10) / 16 = 0,25."},
+   {"tipo": "multipla", "pergunta": "Uma volatilidade mensal de 5% equivale a quanto ao ano, supondo retornos independentes?", "opcoes": ["Cerca de 17%", "60%", "5%", "Cerca de 25%"], "certa": 0, "explicacoes": ["Certo: 5% × √12 ≈ 17,3%.", "Multiplicar por 12 vale para retornos médios, não para volatilidade.", "A volatilidade cresce com o prazo.", "25% seria com √25, não √12."]}
+  ],
+  "referencias": ["Sharpe, W. (1966). Mutual Fund Performance. Journal of Business, 39(1).", "Bodie, Z., Kane, A. e Marcus, A. Investments. McGraw-Hill."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}, {"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": [],
+  "termos": ["volatilidade", "desvio-padrão", "drawdown", "Sharpe", "CDI"]},
+
+ {"id": "inv-diversificacao", "nivel": "essencial", "titulo": "Diversificação e correlação",
+  "objetivo": "Entender por que combinar ativos reduz o risco e como a correlação define esse ganho.",
+  "introducao": ["Diversificar é não colocar todos os ovos na mesma cesta. Quando ativos não se movem juntos, perdas em um são compensadas por ganhos em outro.", "O ganho depende da correlação: quanto menor, maior a redução de risco. Com correlação 1, não há ganho; com correlação negativa, o ganho é maior."],
+  "conceitos": [
+   {"termo": "Diversificação", "def": "Combinar ativos para reduzir o risco sem reduzir proporcionalmente o retorno esperado."},
+   {"termo": "Correlação", "def": "Medida de −1 a 1 de quanto dois retornos andam juntos."},
+   {"termo": "Risco específico", "def": "Risco de um ativo que a diversificação elimina."},
+   {"termo": "Risco sistemático", "def": "Risco comum a todos, que não se diversifica."}
+  ],
+  "formulas": [
+   {"nome": "Variância de dois ativos", "expr": "σ²_p = w²σ₁² + (1 − w)²σ₂² + 2w(1 − w)ρσ₁σ₂", "onde": "w peso no ativo 1 e ρ correlação.", "tipo": "identidade"},
+   {"nome": "N ativos iguais", "expr": "σ²_p = σ²/N + (1 − 1/N)·ρσ²", "onde": "Com N grande, sobra ρσ², o risco que não se diversifica.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "50% em ativo com volatilidade de 20% e 50% em ativo com 8%, correlação 0,2.", "passos": ["0,25 × 400 = 100.", "0,25 × 64 = 16.", "2 × 0,25 × 0,2 × 20 × 8 = 16.", "Variância 132; volatilidade √132 = 11,49%."], "resultado": "Volatilidade de 11,5%, abaixo da média simples de 14%."},
+  "grafico": {"tipo": "lab", "lab": "diversificacao", "titulo": "Laboratório de diversificação", "como_ler": "Diminua a correlação e veja a curva se dobrar para a esquerda: menos risco para o mesmo retorno."},
+  "aplicacao": ["Combine classes com correlações baixas, como renda fixa, ações e exterior.", "Lembre que correlações sobem em crises."],
+  "limitacoes": ["Correlações mudam com o tempo.", "Volatilidade não capta todos os riscos.", "Diversificar demais pode diluir o retorno esperado e aumentar custos."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "50% em cada ativo, volatilidades de 20% e 10% e correlação zero. Qual a volatilidade da carteira, em %?", "resposta": 11.18, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Calcule a variância e tire a raiz.", "explicacao": "0,25 × 400 + 0,25 × 100 = 125; √125 = 11,18%."},
+   {"tipo": "multipla", "pergunta": "Em crises, o que costuma acontecer com as correlações entre ativos de risco?", "opcoes": ["Sobem", "Caem", "Ficam iguais", "Ficam negativas"], "certa": 0, "explicacoes": ["Certo: em vendas generalizadas, os ativos caem juntos.", "Queda de correlação ajudaria a diversificação, o que costuma não ocorrer.", "Há bastante evidência de mudança em crises.", "Algumas proteções, como títulos do Tesouro americano, podem ter correlação negativa, mas não os ativos de risco entre si."]}
+  ],
+  "referencias": ["Markowitz, H. (1952). Portfolio Selection. Journal of Finance, 7(1).", "Longin, F. e Solnik, B. (2001). Extreme Correlation of International Equity Markets. Journal of Finance, 56(2)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "posicionamento", "rotulo": "Posicionamento"}],
+  "laboratorios": ["diversificacao"],
+  "termos": ["diversificação", "correlação", "volatilidade"]},
+
+ {"id": "inv-fronteira", "nivel": "analista", "titulo": "Fronteira eficiente e construção de carteiras",
+  "objetivo": "Montar a fronteira eficiente e entender os limites da otimização de média e variância.",
+  "introducao": ["Markowitz mostrou que, dados retornos esperados, volatilidades e correlações, existe um conjunto de carteiras com o menor risco para cada retorno: a fronteira eficiente.", "Na prática, as estimativas de retorno são muito incertas, e carteiras otimizadas tendem a concentrar nos ativos que foram melhor no passado. Por isso gestores usam limites, ajustes e regras simples."],
+  "conceitos": [
+   {"termo": "Fronteira eficiente", "def": "Conjunto das carteiras com menor risco para cada retorno esperado."},
+   {"termo": "Carteira de mínima variância", "def": "A de menor risco possível."},
+   {"termo": "Carteira tangente", "def": "A de maior Sharpe."},
+   {"termo": "Erro de estimação", "def": "Diferença entre os parâmetros estimados e os verdadeiros; amplificado pelo otimizador."}
+  ],
+  "formulas": [
+   {"nome": "Problema de Markowitz", "expr": "mín wᵀΣw  sujeito a  wᵀμ = μ_alvo, Σw = 1, w ≥ 0", "onde": "Σ matriz de covariância, μ retornos esperados.", "tipo": "modelo"},
+   {"nome": "Peso de mínima variância (2 ativos)", "expr": "w₁ = (σ₂² − ρσ₁σ₂) / (σ₁² + σ₂² − 2ρσ₁σ₂)", "onde": "Peso no ativo 1.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Dois ativos com volatilidades de 20% e 10% e correlação zero.", "passos": ["w₁ = 100 / (400 + 100) = 0,2."], "resultado": "A carteira de mínima variância tem 20% no ativo mais arriscado."},
+  "grafico": {"tipo": "lab", "lab": "fronteira", "titulo": "Fronteira eficiente com dados reais", "como_ler": "Mude o ano inicial e veja as carteiras ótimas mudarem: as médias passadas são instáveis."},
+  "aplicacao": ["Use a fronteira como guia, com limites por ativo e cenários de retorno próprios, não médias históricas.", "Alternativas como pesos iguais ou paridade de risco evitam parte do erro de estimação (DeMiguel et al., 2009)."],
+  "limitacoes": ["Muito sensível aos retornos esperados.", "Ignora custos, liquidez e restrições regulatórias.", "Supõe que média e variância bastam para descrever o risco."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Volatilidades de 15% e 10% e correlação zero. Qual o peso do ativo de 15% na carteira de mínima variância, em %?", "resposta": 30.77, "tolerancia": 0.1, "casas": 2, "unidade": "%", "dica": "Use w₁ = σ₂² / (σ₁² + σ₂²) quando ρ = 0.", "explicacao": "100 / (225 + 100) = 0,3077, ou 30,77%."},
+   {"tipo": "multipla", "pergunta": "Por que carteiras otimizadas com médias históricas costumam decepcionar?", "opcoes": ["Erro de estimação nas médias", "Porque a fórmula de Markowitz está errada", "Porque correlações são sempre zero", "Porque a volatilidade não existe"], "certa": 0, "explicacoes": ["Certo: o otimizador amplifica erros nas médias (Michaud, 1989).", "A matemática está certa; o problema são os insumos.", "Correlações variam, mas raramente são zero.", "A volatilidade é medida e usada; o problema é outro."]}
+  ],
+  "referencias": ["Markowitz, H. (1952). Portfolio Selection. Journal of Finance, 7(1).", "Michaud, R. (1989). The Markowitz Optimization Enigma: Is 'Optimized' Optimal? Financial Analysts Journal, 45(1).", "DeMiguel, V., Garlappi, L. e Uppal, R. (2009). Optimal Versus Naive Diversification. Review of Financial Studies, 22(5)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "indices", "rotulo": "Índices de renda fixa"}],
+  "laboratorios": ["fronteira"],
+  "termos": ["fronteira eficiente", "Sharpe", "sobreajuste (overfitting)"]},
+
+ {"id": "inv-fatores", "nivel": "avancado", "titulo": "Fatores de risco, beta e CAPM",
+  "objetivo": "Entender o CAPM, o beta e os modelos de fatores usados para explicar retornos.",
+  "introducao": ["O CAPM diz que o retorno esperado de um ativo depende só da sua exposição ao mercado, o beta. Ativos que sobem e caem mais que o mercado devem render mais.", "Fama e French mostraram que outros fatores, como tamanho e valor, também explicam retornos. Hoje se fala em fatores como momento, qualidade e baixa volatilidade."],
+  "conceitos": [
+   {"termo": "Beta", "def": "Sensibilidade do retorno do ativo ao retorno do mercado."},
+   {"termo": "Alfa", "def": "Retorno acima do previsto pelo modelo de fatores."},
+   {"termo": "Fatores de risco", "def": "Características comuns que explicam retornos, como mercado, tamanho, valor e momento."},
+   {"termo": "Prêmio de risco de mercado", "def": "Retorno esperado do mercado acima da taxa livre de risco."}
+  ],
+  "formulas": [
+   {"nome": "Beta", "expr": "β = cov(R_i, R_m) / var(R_m)", "onde": "Estimado por regressão dos retornos.", "tipo": "definicao"},
+   {"nome": "CAPM", "expr": "E[R_i] = R_f + β·(E[R_m] − R_f)", "onde": "R_f taxa livre de risco e R_m retorno do mercado.", "tipo": "modelo"},
+   {"nome": "Modelo de três fatores", "expr": "R_i − R_f = α + β_m·MKT + β_s·SMB + β_v·HML + ε", "onde": "SMB tamanho e HML valor.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "Taxa livre 10%, retorno esperado do mercado 16% e beta 1,2.", "passos": ["Prêmio de mercado: 6.", "1,2 × 6 = 7,2.", "10 + 7,2 = 17,2%."], "resultado": "Retorno esperado de 17,2% pelo CAPM."},
+  "grafico": {"tipo": "empirico", "series": ["ibov", "sp500"], "tr": {"ibov": "var12", "sp500": "var12"}, "desde": "2000-01", "titulo": "Retorno em 12 meses: Ibovespa e S&P 500", "como_ler": "Os dois se movem juntos em grandes choques globais, mas divergem em períodos de risco doméstico.", "por_que": "O fator global explica parte relevante do retorno da bolsa brasileira."},
+  "aplicacao": ["Use o beta para estimar o custo de capital de empresas.", "Avalie gestores pelo alfa depois de controlar por fatores."],
+  "limitacoes": ["O CAPM tem baixo poder empírico de explicar retornos.", "Fatores podem desaparecer depois de publicados.", "Betas mudam com o tempo e dependem da janela."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Taxa livre 11%, retorno esperado do mercado 15% e beta 0,8. Qual o retorno esperado pelo CAPM, em %?", "resposta": 14.2, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "R_f + β × prêmio.", "explicacao": "11 + 0,8 × 4 = 14,2%."},
+   {"tipo": "multipla", "pergunta": "Um fundo teve retorno maior que o mercado, mas seu beta é 1,5 e o mercado subiu. O que isso indica?", "opcoes": ["Parte do ganho pode ser só exposição ao mercado, não habilidade", "O gestor certamente tem alfa", "O fundo teve risco menor", "O beta não importa"], "certa": 0, "explicacoes": ["Certo: com beta alto, ele sobe mais quando o mercado sobe.", "Só o alfa, depois de ajustar pelo beta, indica habilidade.", "Beta maior que 1 indica mais risco de mercado.", "O beta explica parte importante do retorno."]}
+  ],
+  "referencias": ["Sharpe, W. (1964). Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk. Journal of Finance, 19(3).", "Fama, E. e French, K. (1993). Common Risk Factors in the Returns on Stocks and Bonds. Journal of Financial Economics, 33(1).", "Harvey, C., Liu, Y. e Zhu, H. (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies, 29(1).", "Ang, A. (2014). Asset Management: A Systematic Approach to Factor Investing. Oxford University Press."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}, {"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": [],
+  "termos": ["beta", "fatores de risco", "regressão linear", "R²"]},
+
+ {"id": "inv-macroalocacao", "nivel": "analista", "titulo": "Macroalocação: do cenário à carteira",
+  "objetivo": "Entender como cenários macroeconômicos orientam a divisão entre classes de ativos, com exemplos hipotéticos.",
+  "introducao": ["Macroalocação é decidir quanto colocar em cada classe de ativos (renda fixa, ações, exterior, outros) a partir do cenário econômico e dos objetivos do investidor.", "O processo combina uma carteira de longo prazo (alocação estratégica) com desvios temporários conforme o cenário (alocação tática). Os números desta aula são hipotéticos e não são recomendação."],
+  "conceitos": [
+   {"termo": "Alocação estratégica", "def": "Divisão de longo prazo entre classes, ligada aos objetivos e restrições."},
+   {"termo": "Alocação tática", "def": "Desvios de curto prazo conforme o cenário."},
+   {"termo": "Rebalanceamento", "def": "Voltar aos pesos-alvo depois de movimentos do mercado."},
+   {"termo": "Regimes macro", "def": "Combinações de crescimento e inflação (por exemplo, crescimento com inflação baixa) que favorecem classes diferentes."}
+  ],
+  "formulas": [
+   {"nome": "Retorno esperado da carteira", "expr": "E[R_p] = Σ w_i · E[R_i]", "onde": "w_i peso da classe i.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Carteira hipotética com 60% em renda fixa (8% esperado) e 40% em ações (12% esperado).", "passos": ["0,6 × 8 = 4,8.", "0,4 × 12 = 4,8.", "Total: 9,6%."], "resultado": "Retorno esperado de 9,6% ao ano, nas hipóteses escolhidas."},
+  "grafico": {"tipo": "empirico", "series": ["ibov", "imab", "indice8020"], "tr": {"ibov": "var12", "imab": "var12", "indice8020": "var12"}, "desde": "2010-01", "titulo": "Retorno em 12 meses: bolsa, IMA-B e índice exterior 80/20", "como_ler": "Classes diferentes lideram em anos diferentes; nenhuma ganha sempre.", "por_que": "Mostra o valor de combinar classes e rebalancear."},
+  "aplicacao": ["Ligue cenários a classes: juros em queda favorecem prefixados e IPCA+ longos; crescimento forte favorece ações.", "Rebalanceie para manter o risco sob controle."],
+  "limitacoes": ["Cenários erram com frequência.", "Mudanças táticas têm custo e podem piorar o resultado.", "Para entidades de previdência, limites legais e o passivo restringem as escolhas."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Carteira hipotética: 30% em ações (14%), 50% em renda fixa (11%) e 20% no exterior (9%). Qual o retorno esperado, em %?", "resposta": 11.5, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Some peso × retorno de cada classe.", "explicacao": "4,2 + 5,5 + 1,8 = 11,5%."},
+   {"tipo": "multipla", "pergunta": "Depois de uma alta forte das ações, o rebalanceamento para os pesos-alvo implica:", "opcoes": ["Vender parte das ações e comprar outras classes", "Comprar mais ações", "Não fazer nada", "Vender toda a renda fixa"], "certa": 0, "explicacoes": ["Certo: as ações ficaram acima do peso-alvo.", "Comprar mais aumentaria o desvio.", "Sem rebalancear, o risco da carteira sobe.", "Vender toda a renda fixa iria contra o alvo."]}
+  ],
+  "referencias": ["Ilmanen, A. (2011). Expected Returns: An Investor's Guide to Harvesting Market Rewards. Wiley.", "Ang, A. (2014). Asset Management: A Systematic Approach to Factor Investing. Oxford University Press.", "Brinson, G., Hood, L. e Beebower, G. (1986). Determinants of Portfolio Performance. Financial Analysts Journal, 42(4)."],
+  "links": [{"visao": "posicionamento", "rotulo": "Posicionamento"}, {"visao": "cenario", "rotulo": "Cenário"}],
+  "laboratorios": ["fronteira"],
+  "termos": ["Goldilocks", "Reflation", "estagflação", "diversificação"]},
+
+ {"id": "inv-alm-riscos", "nivel": "avancado", "titulo": "ALM e gestão de riscos",
+  "objetivo": "Entender a gestão de ativos e passivos (ALM) e medidas de risco como VaR, Expected Shortfall e testes de estresse, com exemplos hipotéticos.",
+  "introducao": ["Para fundos de pensão e seguradoras, o risco não é só a carteira cair, mas ela não cobrir os compromissos. A ALM (gestão de ativos e passivos) busca casar fluxos e sensibilidades de ativos e passivos.", "Medidas como VaR e Expected Shortfall resumem perdas possíveis; testes de estresse avaliam cenários extremos. Todos os números desta aula são hipotéticos."],
+  "conceitos": [
+   {"termo": "ALM", "def": "Gestão conjunta de ativos e passivos para reduzir o risco de descasamento."},
+   {"termo": "VaR", "def": "Perda máxima esperada em um horizonte com certa confiança."},
+   {"termo": "Expected Shortfall", "def": "Perda média nos piores casos além do VaR."},
+   {"termo": "Duration gap", "def": "Diferença entre a duration dos ativos e a dos passivos."},
+   {"termo": "Teste de estresse", "def": "Simulação do efeito de cenários extremos."}
+  ],
+  "formulas": [
+   {"nome": "VaR paramétrico", "expr": "VaR = z_α · σ · V", "onde": "z = 1,645 para 95% e 2,326 para 99%; σ volatilidade no horizonte e V valor da carteira. Supõe retornos normais.", "tipo": "modelo"},
+   {"nome": "Efeito de juros no excedente", "expr": "ΔExcedente ≈ −(D_A·A − D_P·P)·Δy", "onde": "A ativos, P passivos, D durations modificadas.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Carteira hipotética de R$ 100 milhões com volatilidade diária de 1%.", "passos": ["VaR 95% = 1,645 × 0,01 × 100.", "= R$ 1,645 milhão."], "resultado": "Em 95% dos dias, a perda não passaria de cerca de R$ 1,6 milhão, se os retornos fossem normais."},
+  "grafico": {"tipo": "empirico", "series": ["ntnb10"], "desde": "2018-08", "titulo": "Juro real das NTN-B de 10 anos", "como_ler": "Mudanças no juro real longo alteram o valor presente de passivos atuariais e de títulos longos.", "por_que": "É a variável central na ALM de planos de previdência no Brasil."},
+  "aplicacao": ["Casar a duration dos ativos com a dos passivos reduz o efeito de mudanças de juros sobre o excedente.", "Combine VaR com testes de estresse, porque o VaR não mostra o tamanho das perdas extremas."],
+  "limitacoes": ["O VaR paramétrico subestima perdas quando os retornos têm caudas pesadas.", "Passivos atuariais dependem de hipóteses demográficas e de taxa de desconto.", "Os exemplos são hipotéticos; nenhum dado institucional é usado."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Carteira hipotética de R$ 50 milhões, volatilidade diária de 1,2%. Qual o VaR de 99% em 1 dia, em R$ milhões? (use z = 2,326)", "resposta": 1.40, "tolerancia": 0.01, "casas": 2, "unidade": "R$ milhões", "dica": "Multiplique z × σ × V.", "explicacao": "2,326 × 0,012 × 50 = 1,40 milhão."},
+   {"tipo": "multipla", "pergunta": "Um plano tem ativos com duration menor que a dos passivos. Se os juros caírem, o excedente tende a:", "opcoes": ["Diminuir", "Aumentar", "Ficar igual", "Depender só da inflação"], "certa": 0, "explicacoes": ["Certo: os passivos sobem de valor mais que os ativos.", "Aumentaria se a duration dos ativos fosse maior.", "Só ficaria igual com durations casadas.", "Juros reais afetam diretamente o valor presente."]}
+  ],
+  "referencias": ["Jorion, P. Value at Risk: The New Benchmark for Managing Financial Risk. McGraw-Hill.", "Artzner, P., Delbaen, F., Eber, J. e Heath, D. (1999). Coherent Measures of Risk. Mathematical Finance, 9(3).", "Kupiec, P. (1995). Techniques for Verifying the Accuracy of Risk Measurement Models. Journal of Derivatives, 3(2)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "ntnb", "rotulo": "NTN-B"}],
+  "laboratorios": ["duration_convexidade"],
+  "termos": ["ALM", "VaR", "Expected Shortfall", "teste de estresse", "teste de Kupiec", "duration"]}
+]

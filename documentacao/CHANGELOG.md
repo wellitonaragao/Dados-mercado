@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 14: Macro Academy
+
+- Nova página Academia (`academia.html`) com quatro abas: trilhas e aulas, laboratórios, estudos de caso e progresso, no grupo "Macro Academy" do menu.
+- 44 aulas em 7 trilhas (Fundamentos, Política monetária, Política fiscal, Renda fixa, Macro internacional, Gestão de investimentos e Métodos quantitativos) e 3 níveis, com estrutura fixa: objetivo, explicação, conceitos, fórmulas (classificadas como definição, identidade, convenção, modelo ou relação empírica), exemplo numérico, gráfico com dados públicos, aplicação prática, limitações, 2 exercícios, referências e links para as páginas do site.
+- 11 laboratórios interativos: juros compostos, juros reais, inflação acumulada, preço e taxa, duration e convexidade, inflação implícita, regra de Taylor, dívida pública, diversificação, fronteira eficiente com dados reais e transmissão da política monetária.
+- 5 estudos de caso: 2008, 2013, 2014 a 2016, 2020 e 2021 a 2023, com linha do tempo, expectativa da época contra o realizado, o que se soube depois e lições.
+- Exercícios com explicação de cada alternativa e respostas numéricas com tolerância; progresso, acertos e conceitos para revisar guardados só no navegador, com opção de baixar ou apagar.
+- 13 séries novas na base do Quant Lab (IPCA serviços e monitorados, IGP-M, PIB, primário e nominal, dívida líquida, transações correntes, balança, reservas, prêmio de prazo e juro esperado ACM e juro neutro HLW), todas de arquivos já coletados.
+- 18 termos novos no glossário, que agora liga cada termo às aulas que o usam; 3 fichas novas no catálogo.
+- Novos arquivos: `config/academia/academia.json`, `config/academia/aulas/*.json` (7 trilhas), `scripts/academia.py`, `testes/test_academia.py`; a Academia entra no teste de fumaça (quatro abas e duas aulas, com resposta a um exercício).
+- Nenhuma fonte nova e nenhuma dependência paga. Exemplos de carteira, macroalocação e ALM são hipotéticos e não são recomendação.
+
 ## 15/12/2026, etapa 11: Quant Lab
 
 - Nova aba "Quant Lab – estudos estatísticos e de risco" na página Dados (`dados.html#quantlab`), com 5 blocos: o laboratório, estudos prontos, cuidados com estatística em investimentos, séries disponíveis e referências.

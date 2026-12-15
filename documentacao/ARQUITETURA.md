@@ -129,3 +129,9 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
 - **Interface** em `scripts/painel_modelo.html` (`visaoQuantLab`), aba "Quant Lab" no grupo Plataforma; a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
 
+### O que a etapa 14 entregou
+
+- **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura.
+- **Montagem** `scripts/academia.py` (`carregar`, `validar`, `para_site`, `aulas_por_termo`), chamado por `scripts/gerar_painel.py`, que gera `docs/academia.html` com o núcleo do Quant Lab embutido. Se o conteúdo falhar na validação, a página sai sem a Academia e a falha entra na lista da geração.
+- **Interface** em `scripts/painel_modelo.html` (funções `ac*` e `AC_LABS`), grupo "Macro Academy" no menu com as abas Academia, Laboratórios, Casos e Progresso. Uma aula abre por `academia.html?aula=<id>#academia`. Os gráficos baixam `docs/quantlab.json` só quando a aba abre.
+- **Testes** `testes/test_academia.py` (estrutura, ligações com o site, glossário e respostas numéricas) e as quatro abas e duas aulas no teste de fumaça.

@@ -174,6 +174,42 @@ def ciclo_selic() -> pd.Series:
     return out[d6.notna().values]
 
 
+def acum12(s: pd.Series) -> pd.Series:  # variação mensal (%) -> acumulada em 12 meses (%), só com 12 meses completos
+    m = mensal(s)
+    idx = pd.PeriodIndex(m.index, freq="M")
+    m.index = idx
+    m = m.reindex(pd.period_range(idx.min(), idx.max(), freq="M"))
+    out = ((1 + m / 100).rolling(12, min_periods=12).apply(np.prod, raw=True) - 1) * 100
+    out.index = out.index.astype(str)
+    return out.dropna()
+
+
+def soma12(s: pd.Series, escala: float = 1.0) -> pd.Series:  # fluxo mensal -> soma de 12 meses, só com 12 meses completos
+    m = mensal(s)
+    idx = pd.PeriodIndex(m.index, freq="M")
+    m.index = idx
+    m = m.reindex(pd.period_range(idx.min(), idx.max(), freq="M"))
+    out = m.rolling(12, min_periods=12).sum() * escala
+    out.index = out.index.astype(str)
+    return out.dropna()
+
+
+def pib_4tri() -> pd.Series:  # IBGE: taxa acumulada em 4 trimestres, no mês de início de cada trimestre do arquivo
+    f = _csv("dados/macro/pib_ibge.csv")
+    return f.set_index("data")["pib_4tri"].astype(float).dropna().sort_index()
+
+
+def acm(col: str) -> pd.Series:
+    f = _csv("dados/macro/premio_prazo_acm.csv")
+    return f.set_index("data")[col].astype(float).dropna().sort_index()
+
+
+def hlw(col: str) -> pd.Series:
+    f = _csv("dados/macro/rstar_hlw.csv")
+    g = f[f.pais == "EUA"]
+    return g.set_index("data")[col].astype(float).dropna().sort_index()
+
+
 def _mens_ip(ip, chave, cat=None):
     s = indice_ip(ip, chave, cat)
     return None if s is None else mensal(s)
@@ -264,6 +300,25 @@ def lista_series(ip: dict | None) -> list[dict]:
         m("dbgg", "Brasil mensal", "Dívida bruta do governo geral", "M", lambda: mensal(sgs(13762)), S, BCB, "% do PIB", "taxa"),
         m("icbr", "Brasil mensal", "Índice de Commodities Brasil (IC-Br)", "M", lambda: mensal(sgs(27574)), S, BCB, "índice", "indice"),
         m("cambio_real", "Brasil mensal", "Câmbio real efetivo (alta = real mais fraco)", "M", lambda: mensal(sgs(11752)), S, BCB, "índice", "indice"),
+        m("ipca_servicos12", "Brasil mensal", "IPCA serviços em 12 meses", "M", lambda: acum12(sgs(10844)), S, "Banco Central (SGS 10844), acumulado pelo site", "%", "taxa"),
+        m("ipca_monitorados12", "Brasil mensal", "IPCA preços monitorados em 12 meses", "M", lambda: acum12(sgs(4449)), S, "Banco Central (SGS 4449), acumulado pelo site", "%", "taxa"),
+        m("igpm12", "Brasil mensal", "IGP-M em 12 meses", "M", lambda: acum12(sgs(189)), S, "Banco Central (SGS 189, FGV), acumulado pelo site", "%", "taxa"),
+        m("pib_br", "Fiscal e setor externo", "PIB do Brasil, taxa acumulada em 4 trimestres (trimestral)", "M", pib_4tri, "dados/macro/pib_ibge.csv", "IBGE (SIDRA)", "%", "taxa",
+          nota="Dado trimestral: um valor por trimestre, nos demais meses fica vazio. Revisado pelo IBGE a cada divulgação."),
+        m("primario_br", "Fiscal e setor externo", "Resultado primário do setor público, 12 meses (positivo = superávit)", "M", lambda: -sgs(5793), S,
+          "Banco Central (SGS 5793), sinal invertido pelo site", "% do PIB", "taxa", nota="O Banco Central publica as NFSP (positivo = déficit); aqui o sinal foi trocado para superávit positivo."),
+        m("nominal_br", "Fiscal e setor externo", "Resultado nominal do setor público, 12 meses (positivo = superávit)", "M", lambda: -sgs(5727), S,
+          "Banco Central (SGS 5727), sinal invertido pelo site", "% do PIB", "taxa", nota="Inclui os juros nominais da dívida. Sinal trocado para superávit positivo."),
+        m("dlsp", "Fiscal e setor externo", "Dívida líquida do setor público", "M", lambda: mensal(sgs(4513)), S, BCB, "% do PIB", "taxa"),
+        m("tc12", "Fiscal e setor externo", "Transações correntes, soma de 12 meses", "M", lambda: soma12(sgs(22701), 1e-3), S, "Banco Central (SGS 22701), somado pelo site", "US$ bilhões", "nivel"),
+        m("balanca12", "Fiscal e setor externo", "Balança comercial, soma de 12 meses", "M", lambda: soma12(sgs(22707), 1e-3), S, "Banco Central (SGS 22707), somado pelo site", "US$ bilhões", "nivel"),
+        m("reservas", "Fiscal e setor externo", "Reservas internacionais (fim do mês)", "M", lambda: mensal(sgs(13621)) / 1000, S, BCB, "US$ bilhões", "nivel"),
+        m("premio_10a", "EUA", "Prêmio de prazo do Treasury 10 anos (modelo ACM)", "D", lambda: acm("premio_10a"), "dados/macro/premio_prazo_acm.csv", "Fed de Nova York (modelo ACM)", "% a.a.", "taxa",
+          nota="Estimativa de modelo, não dado observado. Revisada quando o modelo é reestimado."),
+        m("juro_esperado_10a", "EUA", "Juro curto médio esperado em 10 anos (modelo ACM)", "D", lambda: acm("juro_esperado_10a"), "dados/macro/premio_prazo_acm.csv",
+          "Fed de Nova York (modelo ACM)", "% a.a.", "taxa", nota="Estimativa de modelo, não dado observado."),
+        m("rstar_eua", "EUA", "Juro neutro real dos EUA (Holston-Laubach-Williams, trimestral)", "M", lambda: hlw("rstar"), "dados/macro/rstar_hlw.csv", "Fed de Nova York (modelo HLW)", "% a.a.", "taxa",
+          nota="Estimativa de modelo, com incerteza grande e revisões. Dado trimestral."),
         m("cli_br", "Brasil mensal", "Indicador antecedente da OCDE, Brasil", "M", lambda: cli("Brasil"), "dados/macro/oecd_cli.csv", "OCDE", "índice (100 = tendência)", "nivel",
           nota="Estimativa da OCDE, revisada com frequência."),
         # Mensais EUA e mundo

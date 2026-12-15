@@ -117,6 +117,16 @@ Nenhuma fonte nova: os índices usam arquivos que a coleta diária já grava. Ba
 
 Nenhuma fonte nova: o laboratório usa as mesmas séries do site, com a fonte de cada uma na tabela "Séries disponíveis no Quant Lab". Séries de fonte não oficial (Yahoo Finance: Ibovespa, S&P 500, ACWI, EEM, TLT e ouro) aparecem marcadas. O botão de baixar os dados usados só funciona quando todas as séries escolhidas vêm de fontes que permitem redistribuição (Banco Central, IBGE e OCDE); para as demais, só resultados e configuração podem ser baixados.
 
+## Macro Academy (etapa 14)
+
+Nenhum coletor novo. A base do Quant Lab ganhou 13 séries montadas a partir de arquivos já coletados, para os gráficos das aulas:
+
+- Banco Central (SGS): IPCA serviços (10844) e preços monitorados (4449) e IGP-M (189), acumulados em 12 meses pelo site; resultado primário (5793) e nominal (5727) do setor público em 12 meses, com o sinal trocado para que positivo seja superávit; dívida líquida do setor público (4513); transações correntes (22701) e balança comercial (22707), somadas em 12 meses; reservas internacionais (13621).
+- IBGE (SIDRA): PIB, taxa acumulada em 4 trimestres.
+- Fed de Nova York: prêmio de prazo e juro curto esperado do Treasury de 10 anos (modelo ACM) e juro neutro dos EUA (modelo Holston-Laubach-Williams).
+
+As referências das aulas são livros, artigos e publicações oficiais citados em cada aula; o texto é original.
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.

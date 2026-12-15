@@ -1,0 +1,158 @@
+[
+ {"id": "in-bp", "nivel": "essencial", "titulo": "Balanço de pagamentos",
+  "objetivo": "Ler o balanço de pagamentos, entender as transações correntes e como o país financia seus déficits externos.",
+  "introducao": ["O balanço de pagamentos registra todas as transações entre residentes e não residentes: comércio de bens e serviços, rendas, transferências e fluxos financeiros.", "As transações correntes somam balança comercial, serviços e rendas. Um déficit precisa ser financiado por entrada de capitais, como investimento direto ou em carteira, ou por uso de reservas."],
+  "conceitos": [
+   {"termo": "Transações correntes", "def": "Balança comercial + serviços + renda primária (juros, lucros) + renda secundária (transferências)."},
+   {"termo": "Conta financeira", "def": "Fluxos de investimento direto, em carteira, derivativos, outros investimentos e reservas."},
+   {"termo": "Investimento direto no país (IDP)", "def": "Capital de empresas estrangeiras com participação duradoura; considerado financiamento mais estável."},
+   {"termo": "Balanço de pagamentos (BPM6)", "def": "Manual do FMI que padroniza as estatísticas externas desde 2014 no Brasil."}
+  ],
+  "formulas": [
+   {"nome": "Identidade do balanço de pagamentos", "expr": "Transações correntes + Conta capital − Conta financeira + Erros e omissões = 0", "onde": "Na convenção BPM6, a conta financeira positiva indica aumento líquido de ativos no exterior.", "tipo": "identidade"},
+   {"nome": "Transações correntes", "expr": "TC = Balança comercial + Serviços + Renda primária + Renda secundária", "onde": "Todas em US$.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Em 12 meses, a balança comercial tem superávit de US$ 60 bilhões, serviços −40, renda primária −70 e renda secundária +3.", "passos": ["TC = 60 − 40 − 70 + 3.", "TC = −47."], "resultado": "Déficit em transações correntes de US$ 47 bilhões, que precisa ser financiado."},
+  "grafico": {"tipo": "empirico", "series": ["tc12", "balanca12"], "desde": "2000-01", "titulo": "Transações correntes e balança comercial em 12 meses", "como_ler": "Mesmo com superávit comercial, o Brasil costuma ter déficit em transações correntes por causa de serviços e da remessa de lucros e juros.", "por_que": "A necessidade de financiamento externo afeta o câmbio e a vulnerabilidade a crises."},
+  "aplicacao": ["Compare o déficit em transações correntes com o IDP: se o IDP cobre o déficit, o financiamento é mais estável.", "Mudanças nos preços de commodities aparecem rápido na balança comercial."],
+  "limitacoes": ["Os dados são revisados e a conta de erros e omissões pode ser grande.", "Somas de 12 meses atrasam a percepção de viradas.", "Convenções de sinal mudaram com o BPM6; cuidado com séries antigas."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Balança +80, serviços −45, renda primária −65 e renda secundária +4 (US$ bilhões). Qual o saldo em transações correntes?", "resposta": -26, "tolerancia": 0.01, "casas": 0, "unidade": "US$ bilhões", "dica": "Some todos os itens.", "explicacao": "80 − 45 − 65 + 4 = −26: déficit de US$ 26 bilhões."},
+   {"tipo": "multipla", "pergunta": "Qual fonte de financiamento externo costuma ser considerada mais estável?", "opcoes": ["Investimento direto no país", "Investimento em carteira de curto prazo", "Empréstimos interbancários de curto prazo", "Erros e omissões"], "certa": 0, "explicacoes": ["Certo: o IDP envolve participação duradoura em empresas.", "Fluxos de carteira saem rápido em crises.", "Linhas bancárias curtas podem ser cortadas de uma hora para outra.", "Erros e omissões são um resíduo estatístico, não financiamento."]}
+  ],
+  "referencias": ["Fundo Monetário Internacional (2009). Balance of Payments and International Investment Position Manual, 6ª edição (BPM6).", "Banco Central do Brasil. Estatísticas do setor externo: notas metodológicas."],
+  "links": [{"visao": "exterior", "rotulo": "Exterior"}, {"visao": "economia", "rotulo": "Economia real"}],
+  "laboratorios": [],
+  "termos": ["transações correntes", "balanço de pagamentos", "IDP", "investimento em carteira"]},
+
+ {"id": "in-cambio", "nivel": "analista", "titulo": "Câmbio: nominal, real e paridades",
+  "objetivo": "Entender câmbio nominal e real, as paridades de juros e de poder de compra e o que move o real.",
+  "introducao": ["O câmbio nominal é quantos reais custa um dólar. O câmbio real ajusta pelos preços dos dois países e mostra a competitividade: se o real se desvaloriza mais do que a diferença de inflação, os produtos brasileiros ficam mais baratos lá fora.", "No curto prazo, o câmbio reage a juros, risco e fluxos. No longo prazo, tende a refletir produtividade e preços relativos, mas com desvios longos."],
+  "conceitos": [
+   {"termo": "Câmbio real efetivo", "def": "Câmbio real ponderado pelos parceiros comerciais; no site, alta significa real mais fraco."},
+   {"termo": "Paridade de poder de compra (PPC)", "def": "No longo prazo, o câmbio compensaria a diferença de inflação entre os países."},
+   {"termo": "Paridade descoberta de juros (UIP)", "def": "O diferencial de juros seria compensado pela depreciação esperada da moeda de juro alto."},
+   {"termo": "Overshooting", "def": "Reação exagerada do câmbio a choques no curto prazo (Dornbusch, 1976)."}
+  ],
+  "formulas": [
+   {"nome": "Câmbio real", "expr": "Q = E · P* / P", "onde": "E reais por dólar, P* preços externos e P preços internos.", "tipo": "definicao"},
+   {"nome": "Variação do câmbio real", "expr": "1 + ΔQ = (1 + ΔE) · (1 + π*) / (1 + π)", "onde": "Taxas em decimal.", "tipo": "identidade"},
+   {"nome": "Paridade descoberta de juros", "expr": "E[ΔE] ≈ i − i*", "onde": "Empiricamente falha com frequência (o carry tende a ganhar em média, com perdas grandes ocasionais).", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "O dólar sobe 10%, a inflação externa é 3% e a interna 5%.", "passos": ["1,10 × 1,03 / 1,05 = 1,0790.", "Depreciação real de 7,9%."], "resultado": "O real ficou 7,9% mais fraco em termos reais."},
+  "grafico": {"tipo": "empirico", "series": ["cambio_real"], "desde": "2000-01", "titulo": "Câmbio real efetivo (alta = real mais fraco)", "como_ler": "Os picos de 2002, 2015 e 2020 foram períodos de crise e real muito desvalorizado; os vales de 2011 e 2008, de real muito forte.", "por_que": "O câmbio real afeta inflação, exportações e o retorno de investimentos no exterior."},
+  "aplicacao": ["Investimentos no exterior sem hedge ganham com a desvalorização do real; com hedge, recebem o diferencial de juros (cupom cambial).", "Um câmbio real muito desvalorizado tende a pressionar a inflação de bens."],
+  "limitacoes": ["As paridades valem mal no curto prazo.", "O índice real depende da cesta de parceiros e dos índices de preços escolhidos.", "Câmbio é das variáveis mais difíceis de prever."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "O dólar sobe 5%, a inflação externa é 2% e a interna 6%. Qual a variação do câmbio real, em %?", "resposta": 1.04, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Calcule 1,05 × 1,02 / 1,06 − 1.", "explicacao": "1,071 / 1,06 − 1 = 1,04%: o real ficou um pouco mais fraco em termos reais."},
+   {"tipo": "multipla", "pergunta": "Pela paridade descoberta de juros, se o juro no Brasil é 10 pontos maior que nos EUA, espera-se que o real:", "opcoes": ["Se desvalorize cerca de 10% ao ano", "Se valorize 10% ao ano", "Fique estável", "Se desvalorize 1% ao ano"], "certa": 0, "explicacoes": ["Certo: a teoria diz que o diferencial seria compensado pela depreciação; na prática, isso costuma falhar.", "Valorização seria o contrário do que a paridade prevê.", "Estabilidade tornaria o carry um ganho sem risco, o que a teoria descarta.", "A paridade iguala a depreciação esperada ao diferencial inteiro."]}
+  ],
+  "referencias": ["Dornbusch, R. (1976). Expectations and Exchange Rate Dynamics. Journal of Political Economy, 84(6).", "Meese, R. e Rogoff, K. (1983). Empirical Exchange Rate Models of the Seventies. Journal of International Economics, 14.", "Banco Central do Brasil. Índice de taxa de câmbio real efetiva: metodologia."],
+  "links": [{"visao": "exterior", "rotulo": "Exterior"}, {"visao": "global", "rotulo": "Global Macro"}],
+  "laboratorios": [],
+  "termos": ["câmbio real efetivo", "PTAX", "cupom cambial", "hedge", "fluxo cambial"]},
+
+ {"id": "in-fluxos", "nivel": "analista", "titulo": "Fluxos de capital e reservas internacionais",
+  "objetivo": "Entender fluxos de capital, paradas súbitas e o papel das reservas internacionais como seguro.",
+  "introducao": ["Capitais entram e saem de países emergentes conforme juros, risco e apetite global. Quando saem de repente, a moeda se desvaloriza e o crédito externo some: é a parada súbita estudada por Calvo (1998).", "O Brasil acumulou reservas desde meados dos anos 2000. Elas funcionam como seguro: permitem ao Banco Central oferecer dólares em momentos de estresse."],
+  "conceitos": [
+   {"termo": "Parada súbita", "def": "Interrupção abrupta da entrada de capitais."},
+   {"termo": "Reservas internacionais", "def": "Ativos externos do Banco Central, em geral títulos de governos e ouro."},
+   {"termo": "Swap cambial", "def": "Contrato em que o Banco Central oferece proteção contra a variação do dólar sem vender reservas."},
+   {"termo": "Linha de swap do Fed", "def": "Acordo pelo qual o Fed empresta dólares a outros bancos centrais em crises."}
+  ],
+  "formulas": [
+   {"nome": "Cobertura de importações", "expr": "Meses = reservas / (importações anuais / 12)", "onde": "Indicador clássico de adequação de reservas.", "tipo": "convencao"},
+   {"nome": "Regra de Greenspan-Guidotti", "expr": "Reservas / dívida externa de curto prazo ≥ 1", "onde": "Referência prática de adequação.", "tipo": "convencao"}
+  ],
+  "exemplo": {"enunciado": "Reservas de US$ 350 bilhões e dívida externa de curto prazo de US$ 70 bilhões.", "passos": ["350 / 70 = 5."], "resultado": "As reservas cobrem cinco vezes a dívida de curto prazo."},
+  "grafico": {"tipo": "empirico", "series": ["reservas"], "desde": "2000-01", "titulo": "Reservas internacionais do Brasil", "como_ler": "As reservas cresceram de menos de US$ 50 bilhões em 2003 para mais de US$ 350 bilhões a partir de 2011.", "por_que": "Reservas altas reduzem o risco de crise cambial."},
+  "aplicacao": ["Em crises externas, compare o tamanho das reservas e do estoque de swaps para avaliar a capacidade de reação do Banco Central.", "Fluxos de carteira para a bolsa e renda fixa afetam o câmbio de curto prazo."],
+  "limitacoes": ["Não há nível ideal único de reservas.", "Manter reservas tem custo: rendem menos que a dívida interna que as financia.", "Fluxos de curto prazo são voláteis e revisados."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Reservas de US$ 360 bilhões e importações anuais de US$ 240 bilhões. Quantos meses de importações as reservas cobrem?", "resposta": 18, "tolerancia": 0.01, "casas": 0, "unidade": "meses", "dica": "Divida as reservas pelas importações mensais.", "explicacao": "240 / 12 = 20 por mês; 360 / 20 = 18 meses."},
+   {"tipo": "multipla", "pergunta": "Em uma parada súbita, o que costuma acontecer com a moeda do país emergente?", "opcoes": ["Desvaloriza-se rapidamente", "Valoriza-se", "Fica estável", "Passa a ser usada como reserva"], "certa": 0, "explicacoes": ["Certo: a saída de capitais aumenta a demanda por dólares.", "Valorização ocorre com entrada de capitais.", "Estabilidade só com intervenção forte.", "Moedas de reserva são as de países centrais."]}
+  ],
+  "referencias": ["Calvo, G. (1998). Capital Flows and Capital-Market Crises: The Simple Economics of Sudden Stops. Journal of Applied Economics, 1(1).", "Fundo Monetário Internacional (2015). Assessing Reserve Adequacy: Specific Proposals.", "Banco Central do Brasil. Relatório de Gestão das Reservas Internacionais."],
+  "links": [{"visao": "exterior", "rotulo": "Exterior"}, {"visao": "liquidez", "rotulo": "Liquidez global"}],
+  "laboratorios": [],
+  "termos": ["fluxo cambial", "investimento em carteira", "IDP", "cupom cambial"]},
+
+ {"id": "in-liquidez", "nivel": "avancado", "titulo": "Liquidez global e condições financeiras",
+  "objetivo": "Entender o ciclo financeiro global, medir condições financeiras e sua relação com ativos de países emergentes.",
+  "introducao": ["Rey (2013) mostrou que preços de ativos, crédito e fluxos de capital no mundo se movem juntos, puxados pela política monetária americana e pela aversão a risco: o ciclo financeiro global.", "Índices de condições financeiras, como o NFCI do Fed de Chicago, resumem juros, spreads, volatilidade e alavancagem em um número."],
+  "conceitos": [
+   {"termo": "Ciclo financeiro global", "def": "Movimento comum de crédito e preços de ativos no mundo, ligado ao dólar e ao Fed."},
+   {"termo": "NFCI", "def": "Índice de condições financeiras do Fed de Chicago; positivo indica condições mais apertadas que a média."},
+   {"termo": "Índice de estresse financeiro", "def": "Medida de tensão nos mercados, como o STLFSI do Fed de St. Louis."},
+   {"termo": "Dilema em vez de trilema", "def": "Para Rey, com capital livre, a política monetária doméstica é influenciada pelo ciclo global mesmo com câmbio flutuante."}
+  ],
+  "formulas": [
+   {"nome": "Liquidez líquida do Fed", "expr": "L = ativos do Fed − TGA − reverse repo", "onde": "Medida de mercado, não oficial.", "tipo": "convencao"},
+   {"nome": "Padronização de um índice", "expr": "z = (x − média) / desvio-padrão", "onde": "O NFCI é construído para ter média zero.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "Ativos do Fed de US$ 6,8 trilhões, TGA de 0,8 e reverse repo de 0,2.", "passos": ["6,8 − 0,8 − 0,2 = 5,8."], "resultado": "Liquidez líquida de US$ 5,8 trilhões."},
+  "grafico": {"tipo": "empirico", "series": ["nfci", "stlfsi"], "desde": "2000-01", "titulo": "Condições financeiras e estresse nos EUA", "como_ler": "Os dois índices disparam em 2008 e em março de 2020. Valores acima de zero indicam aperto ou estresse acima da média.", "por_que": "Aperto financeiro global costuma vir com saída de capitais de emergentes."},
+  "aplicacao": ["Use condições financeiras globais como pano de fundo para ativos brasileiros: aperto lá fora pede mais cautela com risco.", "Combine com a liquidez do Fed e o dólar global."],
+  "limitacoes": ["Os índices são construídos e revisados com modelos.", "A ligação com ativos brasileiros varia com fatores domésticos.", "Correlação não implica que o índice cause os movimentos."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Ativos do Fed de US$ 7,5 trilhões, TGA de 0,8 e reverse repo de 0,4. Qual a liquidez líquida, em US$ trilhões?", "resposta": 6.3, "tolerancia": 0.01, "casas": 1, "unidade": "US$ trilhões", "dica": "Subtraia TGA e reverse repo dos ativos.", "explicacao": "7,5 − 0,8 − 0,4 = 6,3."},
+   {"tipo": "multipla", "pergunta": "Um NFCI positivo indica:", "opcoes": ["Condições financeiras mais apertadas que a média", "Condições mais frouxas que a média", "Recessão em curso", "Inflação acima da meta"], "certa": 0, "explicacoes": ["Certo: o índice tem média zero e valores positivos indicam aperto.", "Valores negativos indicam condições frouxas.", "O índice mede condições financeiras, não atividade.", "Não mede inflação."]}
+  ],
+  "referencias": ["Rey, H. (2013). Dilemma not Trilemma: The Global Financial Cycle and Monetary Policy Independence. Jackson Hole Economic Policy Symposium.", "Brave, S. e Butters, R. (2011). Monitoring Financial Stability: A Financial Conditions Index Approach. Federal Reserve Bank of Chicago Economic Perspectives, 35(1).", "Federal Reserve Bank of St. Louis. St. Louis Fed Financial Stress Index."],
+  "links": [{"visao": "liquidez", "rotulo": "Liquidez global"}, {"visao": "global", "rotulo": "Global Macro"}],
+  "laboratorios": [],
+  "termos": ["NFCI", "condições financeiras", "índice de estresse financeiro", "liquidez líquida do Fed", "TGA", "reverse repo"]},
+
+ {"id": "in-commodities", "nivel": "essencial", "titulo": "Commodities, comércio exterior e termos de troca",
+  "objetivo": "Entender como preços de commodities afetam exportações, câmbio e inflação no Brasil.",
+  "introducao": ["Commodities, como soja, minério de ferro e petróleo, são boa parte das exportações brasileiras. Quando seus preços sobem, entram mais dólares e a renda do país aumenta.", "Os termos de troca comparam o preço das exportações com o das importações. Melhoras nos termos de troca costumam valorizar o real e ajudar as contas externas."],
+  "conceitos": [
+   {"termo": "Termos de troca", "def": "Razão entre preços de exportação e de importação."},
+   {"termo": "IC-Br", "def": "Índice de Commodities Brasil, do Banco Central, em reais."},
+   {"termo": "Superciclo de commodities", "def": "Período longo de preços altos, como de 2003 a 2011, puxado pela China."},
+   {"termo": "Doença holandesa", "def": "Valorização da moeda por commodities que prejudica a indústria."}
+  ],
+  "formulas": [
+   {"nome": "Efeito de preço nas exportações", "expr": "ΔX/X ≈ participação × Δpreço", "onde": "Supondo quantidades constantes.", "tipo": "identidade"},
+   {"nome": "Termos de troca", "expr": "TT = índice de preços de exportação / índice de preços de importação × 100", "onde": "Base 100 em um período de referência.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "Commodities são 60% das exportações e seus preços sobem 20%.", "passos": ["0,6 × 20% = 12%."], "resultado": "As exportações sobem cerca de 12% em valor, com quantidades constantes."},
+  "grafico": {"tipo": "empirico", "series": ["icbr"], "desde": "2000-01", "titulo": "Índice de Commodities Brasil (IC-Br)", "como_ler": "O índice em reais sobe tanto pela alta das commodities em dólar quanto pela desvalorização do real.", "por_que": "Afeta inflação de alimentos e energia, exportações e empresas exportadoras."},
+  "aplicacao": ["Ações de exportadoras de commodities respondem a preços externos e ao câmbio.", "Altas de commodities podem pressionar a inflação de alimentos e combustíveis."],
+  "limitacoes": ["Quantidades também mudam; o efeito de preço sozinho é aproximação.", "O índice em reais mistura preço externo e câmbio.", "Ciclos de commodities são difíceis de prever."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Commodities são 50% das exportações e seus preços caem 10%. Qual o efeito aproximado no valor exportado, em %?", "resposta": -5.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Multiplique a participação pela variação de preço.", "explicacao": "0,5 × (−10%) = −5%: metade da pauta perde 10% de valor."},
+   {"tipo": "multipla", "pergunta": "Uma melhora forte dos termos de troca do Brasil tende a:", "opcoes": ["Valorizar o real", "Desvalorizar o real", "Aumentar o déficit externo", "Não afetar o câmbio"], "certa": 0, "explicacoes": ["Certo: mais dólares entram com as exportações.", "Desvalorização ocorre com piora dos termos de troca.", "Exportações mais valiosas reduzem o déficit.", "O canal dos termos de troca é relevante para o real."]}
+  ],
+  "referencias": ["Banco Central do Brasil. Índice de Commodities Brasil: nota metodológica.", "Corden, W. e Neary, J. (1982). Booming Sector and De-Industrialisation in a Small Open Economy. Economic Journal, 92(368)."],
+  "links": [{"visao": "economia", "rotulo": "Economia real"}, {"visao": "exterior", "rotulo": "Exterior"}],
+  "laboratorios": [],
+  "termos": ["termos de troca", "backwardation", "contango", "estoque/uso"]},
+
+ {"id": "in-politica-int", "nivel": "analista", "titulo": "Política monetária internacional e juros americanos",
+  "objetivo": "Entender como a política do Fed e os Treasuries afetam o Brasil, separando juros esperados e prêmio de prazo.",
+  "introducao": ["O Treasury de 10 anos é a referência de juros do mundo. Seu nível afeta o custo de capital global, o dólar e os juros de emergentes.", "O modelo ACM, do Fed de Nova York, separa o juro de 10 anos em juro curto esperado e prêmio de prazo. Altas puxadas pelo prêmio costumam vir com mais aversão a risco."],
+  "conceitos": [
+   {"termo": "Treasury de 10 anos", "def": "Título do governo americano de 10 anos, referência global."},
+   {"termo": "Prêmio de prazo (term premium)", "def": "Retorno extra exigido para manter um título longo em vez de rolar títulos curtos."},
+   {"termo": "Diferencial de juros", "def": "Distância entre juros brasileiros e americanos."},
+   {"termo": "FOMC", "def": "Comitê do Fed que decide a taxa básica americana."}
+  ],
+  "formulas": [
+   {"nome": "Decomposição do juro longo", "expr": "y(10a) = juro curto esperado médio + prêmio de prazo", "onde": "Os dois termos são estimados por modelo (ACM).", "tipo": "modelo"},
+   {"nome": "Diferencial de juros", "expr": "Diferencial = Selic − Fed Funds", "onde": "Em pontos percentuais.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "O Treasury de 10 anos está em 4,5% e o juro curto esperado médio pelo ACM é 3,9%.", "passos": ["Prêmio = 4,5 − 3,9 = 0,6 ponto."], "resultado": "Prêmio de prazo de 0,6 ponto."},
+  "grafico": {"tipo": "empirico", "series": ["ust10", "juro_esperado_10a", "premio_10a"], "desde": "2000-01", "titulo": "Treasury de 10 anos, juro esperado e prêmio (ACM)", "como_ler": "O prêmio ficou negativo em boa parte de 2015 a 2021 e voltou a subir depois de 2022.", "por_que": "Altas do Treasury apertam as condições financeiras de emergentes."},
+  "aplicacao": ["Movimentos fortes do Treasury costumam contaminar o DI longo e o câmbio no Brasil.", "Distinguir juro esperado de prêmio ajuda a interpretar o motivo de uma alta."],
+  "limitacoes": ["A decomposição depende do modelo; outros modelos dão números diferentes.", "Revisões quando o modelo é reestimado.", "A relação com o Brasil varia com o risco doméstico."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Treasury de 10 anos em 4,2% e juro curto esperado de 3,7%. Qual o prêmio de prazo, em pontos percentuais?", "resposta": 0.5, "tolerancia": 0.001, "casas": 1, "unidade": "p.p.", "dica": "Subtraia o juro esperado do juro de 10 anos.", "explicacao": "4,2 − 3,7 = 0,5 ponto."},
+   {"tipo": "multipla", "pergunta": "Uma alta do Fed Funds tende a causar, nos emergentes:", "opcoes": ["Pressão de desvalorização das moedas e juros mais altos", "Valorização das moedas", "Queda dos juros locais", "Nenhum efeito"], "certa": 0, "explicacoes": ["Certo: o diferencial de juros diminui e o capital tende a sair.", "Valorização seria esperada com queda do Fed Funds.", "Juros locais costumam subir junto.", "O Fed é uma das principais forças sobre emergentes."]}
+  ],
+  "referencias": ["Adrian, T., Crump, R. e Moench, E. (2013). Pricing the Term Structure with Linear Regressions. Journal of Financial Economics, 110(1).", "Rey, H. (2013). Dilemma not Trilemma: The Global Financial Cycle and Monetary Policy Independence. Jackson Hole Economic Policy Symposium.", "Federal Reserve. Comunicados do FOMC."],
+  "links": [{"visao": "global", "rotulo": "Global Macro"}, {"visao": "exterior", "rotulo": "Exterior"}],
+  "laboratorios": [],
+  "termos": ["Treasury", "term premium", "prêmio de prazo", "FOMC", "TIPS"]}
+]

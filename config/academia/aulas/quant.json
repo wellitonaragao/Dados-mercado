@@ -1,0 +1,158 @@
+[
+ {"id": "q-estatistica", "nivel": "essencial", "titulo": "Estatística para investimentos",
+  "objetivo": "Usar média, desvio-padrão, percentis e distribuições para descrever retornos e indicadores.",
+  "introducao": ["Quase toda análise de mercado começa com estatísticas simples: a média diz o nível típico, o desvio-padrão diz a dispersão e os percentis mostram onde um valor está em relação ao histórico.", "Retornos financeiros têm caudas mais pesadas que a distribuição normal: quedas grandes acontecem mais vezes do que a normal prevê. Isso muda como se lê o risco."],
+  "conceitos": [
+   {"termo": "Média", "def": "Soma dos valores dividida pela quantidade."},
+   {"termo": "Desvio-padrão", "def": "Medida típica de afastamento em relação à média."},
+   {"termo": "Percentil", "def": "Posição de um valor dentro do histórico, de 0 a 100."},
+   {"termo": "Z-score", "def": "Quantos desvios-padrão um valor está acima ou abaixo da média."},
+   {"termo": "Caudas pesadas", "def": "Eventos extremos mais frequentes do que na distribuição normal."}
+  ],
+  "formulas": [
+   {"nome": "Desvio-padrão amostral", "expr": "s = √[ Σ(x_i − x̄)² / (n − 1) ]", "onde": "x̄ média da amostra e n número de observações.", "tipo": "definicao"},
+   {"nome": "Z-score", "expr": "z = (x − x̄) / s", "onde": "Compara um valor com o histórico.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "Retornos mensais de 2%, 4% e 6%.", "passos": ["Média: 4.", "Desvios: −2, 0, 2; quadrados: 4, 0, 4; soma 8.", "Variância amostral: 8 / 2 = 4.", "Desvio-padrão: 2."], "resultado": "Média de 4% e desvio-padrão de 2% ao mês."},
+  "grafico": {"tipo": "empirico", "series": ["ibov"], "tr": {"ibov": "var12"}, "desde": "2000-01", "titulo": "Retorno em 12 meses do Ibovespa", "como_ler": "Veja a amplitude: anos de alta forte e de queda forte aparecem com frequência, o que indica dispersão alta.", "por_que": "A dispersão do retorno é a base de qualquer medida de risco."},
+  "aplicacao": ["Use percentis e z-scores para dizer se um indicador está alto ou baixo em relação à sua história.", "Prefira medianas quando há valores extremos."],
+  "limitacoes": ["Estatísticas dependem da janela escolhida.", "A história pode não representar o futuro.", "Supor normalidade subestima eventos extremos."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Qual o desvio-padrão amostral dos valores 1, 3, 5 e 7?", "resposta": 2.58, "tolerancia": 0.01, "casas": 2, "dica": "A média é 4; divida a soma dos quadrados por n − 1 = 3.", "explicacao": "Quadrados 9, 1, 1, 9 somam 20; 20 / 3 = 6,67; √6,67 = 2,58."},
+   {"tipo": "multipla", "pergunta": "Um indicador está com z-score de +2. O que isso significa?", "opcoes": ["Está 2 desvios-padrão acima da média histórica", "Dobrou de valor", "Está no percentil 2", "Está 2% acima da média"], "certa": 0, "explicacoes": ["Certo: o z-score mede distância em desvios-padrão.", "Z-score não mede variação percentual.", "Z = +2 corresponde a um valor alto, perto do percentil 98 numa normal.", "A unidade é desvio-padrão, não porcentagem."]}
+  ],
+  "referencias": ["Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage.", "Cont, R. (2001). Empirical Properties of Asset Returns: Stylized Facts and Statistical Issues. Quantitative Finance, 1(2)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "dados", "rotulo": "Dados"}],
+  "laboratorios": [],
+  "termos": ["desvio-padrão", "percentil", "z-score", "volatilidade"]},
+
+ {"id": "q-correlacao-regressao", "nivel": "analista", "titulo": "Correlação e regressão",
+  "objetivo": "Medir relações entre variáveis e entender o que uma regressão diz e o que não diz.",
+  "introducao": ["A correlação mede se duas variáveis se movem juntas. A regressão linear vai além e estima quanto uma muda, em média, quando a outra muda.", "Nenhuma das duas prova causa. E com séries que têm tendência, como preços e índices, a regressão pode mostrar relações falsas."],
+  "conceitos": [
+   {"termo": "Correlação", "def": "Medida de −1 a 1 da relação linear entre duas variáveis."},
+   {"termo": "Regressão linear", "def": "Ajuste de uma reta que explica uma variável a partir de outra."},
+   {"termo": "R²", "def": "Fração da variação explicada pelo modelo."},
+   {"termo": "Regressão espúria", "def": "Relação aparente entre séries com tendência, sem relação real."}
+  ],
+  "formulas": [
+   {"nome": "Coeficiente da regressão", "expr": "β = cov(x, y) / var(x)", "onde": "Na regressão simples y = α + βx + ε.", "tipo": "definicao"},
+   {"nome": "R² na regressão simples", "expr": "R² = ρ²", "onde": "ρ correlação entre x e y.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Covariância de 12 entre x e y; variância de x igual a 16; correlação de 0,6.", "passos": ["β = 12 / 16 = 0,75.", "R² = 0,6² = 0,36."], "resultado": "Para cada 1 ponto em x, y muda 0,75 em média; o modelo explica 36% da variação."},
+  "grafico": {"tipo": "empirico", "series": ["ibov", "sp500"], "tr": {"ibov": "var12", "sp500": "var12"}, "desde": "2000-01", "titulo": "Retorno em 12 meses: Ibovespa e S&P 500", "como_ler": "Os dois andam juntos em boa parte do tempo, mas a relação muda ao longo dos anos.", "por_que": "Mostra uma correlação real e instável."},
+  "aplicacao": ["Use regressões com variações ou retornos, não com níveis de preços.", "Teste a relação fora da amostra antes de usar em decisões."],
+  "limitacoes": ["Correlação não é causalidade.", "Relações mudam com o tempo.", "Um R² alto em séries com tendência pode ser espúrio."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "A correlação entre duas variáveis é 0,7. Qual o R² da regressão simples?", "resposta": 0.49, "tolerancia": 0.001, "casas": 2, "dica": "Eleve a correlação ao quadrado.", "explicacao": "0,7² = 0,49: o modelo explica 49% da variação."},
+   {"tipo": "multipla", "pergunta": "Duas séries de preços com tendência de alta têm R² de 0,95 numa regressão. O que fazer antes de confiar?", "opcoes": ["Testar com as variações ou verificar cointegração", "Nada: R² alto prova a relação", "Aumentar o número de variáveis", "Usar só os últimos 3 meses"], "certa": 0, "explicacoes": ["Certo: tendências comuns geram R² alto sem relação real (Granger e Newbold, 1974).", "R² alto em níveis é o sinal clássico de regressão espúria.", "Mais variáveis podem piorar o sobreajuste.", "Janela curta não resolve o problema."]}
+  ],
+  "referencias": ["Granger, C. e Newbold, P. (1974). Spurious Regressions in Econometrics. Journal of Econometrics, 2(2).", "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": [],
+  "termos": ["correlação", "regressão linear", "R²", "regressão espúria"]},
+
+ {"id": "q-series", "nivel": "analista", "titulo": "Séries temporais",
+  "objetivo": "Entender persistência, estacionariedade e modelos autorregressivos em dados econômicos.",
+  "introducao": ["Dados econômicos são observados ao longo do tempo e o valor de hoje costuma depender do de ontem. Juros, inflação e desemprego são persistentes.", "Séries estacionárias voltam para uma média; séries com raiz unitária podem se afastar sem limite. Saber qual é o caso muda a forma de modelar."],
+  "conceitos": [
+   {"termo": "Estacionariedade", "def": "Propriedades estatísticas estáveis ao longo do tempo."},
+   {"termo": "Raiz unitária", "def": "Persistência total: choques não se dissipam."},
+   {"termo": "Modelo autorregressivo", "def": "Modelo em que o valor atual depende dos valores passados."},
+   {"termo": "Meia-vida", "def": "Tempo para um choque cair à metade."}
+  ],
+  "formulas": [
+   {"nome": "AR(1)", "expr": "y_t = c + φ·y_{t−1} + ε_t", "onde": "|φ| < 1 para ser estacionário.", "tipo": "modelo"},
+   {"nome": "Meia-vida", "expr": "h = ln(0,5) / ln(φ)", "onde": "Em períodos da série.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Uma série mensal segue AR(1) com φ = 0,8.", "passos": ["ln(0,5) = −0,693.", "ln(0,8) = −0,223.", "−0,693 / −0,223 = 3,11."], "resultado": "Um choque cai à metade em cerca de 3,1 meses."},
+  "grafico": {"tipo": "empirico", "series": ["selic"], "desde": "2000-01", "titulo": "Selic", "como_ler": "A Selic muda em ciclos longos: o valor de um mês é muito parecido com o do mês anterior.", "por_que": "É um exemplo de série muito persistente."},
+  "aplicacao": ["Teste estacionariedade (Dickey-Fuller) antes de regressões em nível.", "Use a meia-vida para ter ideia de quanto tempo um desvio dura."],
+  "limitacoes": ["Testes de raiz unitária têm baixo poder em amostras curtas.", "Quebras estruturais confundem os testes.", "Modelos lineares não captam mudanças de regime."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Num AR(1) com φ = 0,9, qual a meia-vida de um choque, em períodos?", "resposta": 6.58, "tolerancia": 0.02, "casas": 2, "dica": "ln(0,5) / ln(0,9).", "explicacao": "−0,693 / −0,1054 = 6,58 períodos."},
+   {"tipo": "multipla", "pergunta": "Uma série tem raiz unitária. Qual a forma usual de torná-la estacionária?", "opcoes": ["Tomar a primeira diferença", "Multiplicar por 100", "Tirar a média dos últimos 12 meses", "Usar uma janela menor"], "certa": 0, "explicacoes": ["Certo: a diferença remove a tendência estocástica.", "Mudar a escala não muda a persistência.", "Médias móveis suavizam, mas não removem a raiz unitária.", "A janela não muda a natureza da série."]}
+  ],
+  "referencias": ["Hamilton, J. (1994). Time Series Analysis. Princeton University Press.", "Dickey, D. e Fuller, W. (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. Journal of the American Statistical Association, 74(366)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
+  "laboratorios": [],
+  "termos": ["estacionariedade", "raiz unitária", "modelo autorregressivo", "passeio aleatório"]},
+
+ {"id": "q-econometria", "nivel": "avancado", "titulo": "Econometria aplicada",
+  "objetivo": "Interpretar coeficientes, erros-padrão e testes, e reconhecer os problemas mais comuns em dados econômicos.",
+  "introducao": ["A econometria estima relações a partir de dados e diz quão incertas são as estimativas. O erro-padrão e o teste t mostram se um coeficiente é diferente de zero com alguma confiança.", "Em séries econômicas, resíduos autocorrelacionados, variáveis omitidas e causalidade reversa são frequentes. Correções como Newey-West e testes de cointegração ajudam, mas não resolvem tudo."],
+  "conceitos": [
+   {"termo": "Erro-padrão", "def": "Incerteza da estimativa de um coeficiente."},
+   {"termo": "Estatística t", "def": "Coeficiente dividido pelo erro-padrão."},
+   {"termo": "Valor-p", "def": "Probabilidade de um resultado tão extremo se o coeficiente verdadeiro fosse zero."},
+   {"termo": "Cointegração", "def": "Séries com tendência que mantêm relação estável de longo prazo."},
+   {"termo": "Endogeneidade", "def": "Quando a variável explicativa é afetada pela variável explicada ou por fatores omitidos."}
+  ],
+  "formulas": [
+   {"nome": "Estatística t", "expr": "t = β̂ / EP(β̂)", "onde": "|t| > 2 indica, de forma aproximada, significância a 5%.", "tipo": "definicao"},
+   {"nome": "Engle-Granger", "expr": "y_t = α + βx_t + u_t, testar se u_t é estacionário", "onde": "Se for, as séries são cointegradas.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "Um coeficiente estimado de 0,45 com erro-padrão de 0,15.", "passos": ["t = 0,45 / 0,15 = 3,0."], "resultado": "Estatística t de 3, significativa a 5%."},
+  "grafico": {"tipo": "empirico", "series": ["selic", "ipca12"], "desde": "2003-01", "titulo": "Selic e IPCA em 12 meses", "como_ler": "A Selic sobe depois que a inflação sobe, e a inflação cai depois que a Selic sobe: a causalidade vai nos dois sentidos.", "por_que": "É o exemplo clássico de endogeneidade em política monetária."},
+  "aplicacao": ["Use erros-padrão robustos (Newey-West) em séries com autocorrelação.", "Desconfie de coeficientes que mudam muito com pequenas mudanças na amostra."],
+  "limitacoes": ["Significância estatística não é relevância econômica.", "Testar muitas especificações gera falsos positivos.", "Sem estratégia de identificação, a regressão não mostra causa."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Coeficiente de 0,30 com erro-padrão de 0,12. Qual a estatística t?", "resposta": 2.5, "tolerancia": 0.01, "casas": 1, "dica": "Divida o coeficiente pelo erro-padrão.", "explicacao": "0,30 / 0,12 = 2,5, acima de 2: significativo a 5%."},
+   {"tipo": "multipla", "pergunta": "Uma regressão da inflação na Selic mostra coeficiente positivo. A conclusão mais cuidadosa é:", "opcoes": ["A relação pode refletir o BC reagindo à inflação, não a Selic causando inflação", "Juros altos causam inflação", "A regressão está errada", "A Selic não tem efeito"], "certa": 0, "explicacoes": ["Certo: é causalidade reversa; o BC sobe juros quando a inflação sobe.", "Essa leitura ignora a reação do BC.", "A conta pode estar certa; a interpretação é que exige cuidado.", "A regressão simples não permite essa conclusão."]}
+  ],
+  "referencias": ["Engle, R. e Granger, C. (1987). Co-integration and Error Correction: Representation, Estimation, and Testing. Econometrica, 55(2).", "Newey, W. e West, K. (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica, 55(3).", "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
+  "laboratorios": [],
+  "termos": ["valor-p", "Newey-West", "cointegração", "regressão espúria", "Durbin-Watson"]},
+
+ {"id": "q-backtest", "nivel": "avancado", "titulo": "Backtest e armadilhas",
+  "objetivo": "Testar estratégias com dados históricos sem cair em sobreajuste, viés de antecipação e viés de sobrevivência.",
+  "introducao": ["Um backtest simula como uma regra teria funcionado no passado. É útil, mas é fácil se enganar: testar muitas regras faz alguma parecer boa só por sorte.", "Os erros mais comuns são usar informação que não estava disponível na época (look-ahead), ignorar ativos que deixaram de existir e ajustar parâmetros até o resultado ficar bonito."],
+  "conceitos": [
+   {"termo": "Backtest", "def": "Simulação de uma regra de investimento com dados passados."},
+   {"termo": "Sobreajuste", "def": "Ajustar o modelo ao ruído da amostra."},
+   {"termo": "Viés de antecipação", "def": "Usar dados que só ficaram disponíveis depois da data da decisão."},
+   {"termo": "Viés de sobrevivência", "def": "Usar só ativos que existem hoje, ignorando os que sumiram."},
+   {"termo": "Validação fora da amostra", "def": "Testar em dados não usados para construir a regra."}
+  ],
+  "formulas": [
+   {"nome": "Chance de ao menos um falso positivo", "expr": "P = 1 − (1 − α)^N", "onde": "N testes independentes ao nível α.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Testar 20 regras sem valor real ao nível de 5%.", "passos": ["(0,95)^20 = 0,3585.", "1 − 0,3585 = 0,6415."], "resultado": "64% de chance de ao menos uma parecer significativa por sorte."},
+  "grafico": {"tipo": "empirico", "series": ["indice8020"], "tr": {"indice8020": "var12"}, "desde": "2009-01", "titulo": "Retorno em 12 meses do índice exterior 80/20", "como_ler": "Mesmo uma regra fixa e simples tem anos muito bons e muito ruins; um backtest curto pode enganar.", "por_que": "Mostra por que é preciso uma amostra longa e testes fora da amostra."},
+  "aplicacao": ["Separe dados de construção e de teste.", "Use as datas de divulgação dos indicadores, não as de referência, para evitar look-ahead.", "Desconte custos de transação e impostos."],
+  "limitacoes": ["O passado tem poucos ciclos completos.", "Mudanças de regime tornam backtests antigos menos relevantes.", "Mesmo com cuidado, há risco de sobreajuste nas escolhas do pesquisador."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Testando 10 regras sem valor real ao nível de 5%, qual a chance de ao menos uma parecer significativa, em %?", "resposta": 40.13, "tolerancia": 0.05, "casas": 2, "unidade": "%", "dica": "1 − 0,95^10.", "explicacao": "0,95^10 = 0,5987; 1 − 0,5987 = 40,13%."},
+   {"tipo": "multipla", "pergunta": "Um backtest de 2015 usa o PIB do 4º trimestre de 2014 para decidir em janeiro de 2015. Qual o problema?", "opcoes": ["Viés de antecipação: o PIB só sai meses depois", "Viés de sobrevivência", "Nenhum problema", "Sobreajuste"], "certa": 0, "explicacoes": ["Certo: o IBGE divulga o PIB do trimestre cerca de dois meses depois.", "Sobrevivência é sobre ativos que deixaram de existir.", "Usar o dado antes da divulgação infla o resultado.", "O problema aqui é a data da informação, não o número de parâmetros."]}
+  ],
+  "referencias": ["Bailey, D., Borwein, J., López de Prado, M. e Zhu, Q. (2014). Pseudo-Mathematics and Financial Charlatanism. Notices of the AMS, 61(5).", "Harvey, C., Liu, Y. e Zhu, H. (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies, 29(1)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "global", "rotulo": "Exterior"}],
+  "laboratorios": [],
+  "termos": ["backtest", "sobreajuste (overfitting)", "viés de antecipação (look-ahead)", "viés de sobrevivência", "validação fora da amostra"]},
+
+ {"id": "q-monte-carlo", "nivel": "avancado", "titulo": "Simulação de Monte Carlo",
+  "objetivo": "Usar simulações para estimar distribuições de resultados e entender sua precisão e limites.",
+  "introducao": ["Quando o resultado depende de muitas incertezas, simular milhares de cenários aleatórios ajuda a ver a distribuição de resultados possíveis: mediana, piores casos, chance de atingir uma meta.", "A simulação só é tão boa quanto as hipóteses: se o modelo de retornos estiver errado, milhares de cenários repetem o mesmo erro."],
+  "conceitos": [
+   {"termo": "Monte Carlo", "def": "Método que usa sorteios aleatórios para estimar resultados."},
+   {"termo": "Erro de simulação", "def": "Incerteza da estimativa por usar número finito de cenários."},
+   {"termo": "Distribuição de resultados", "def": "Frequência dos valores finais simulados."}
+  ],
+  "formulas": [
+   {"nome": "Erro-padrão da média simulada", "expr": "EP = σ / √N", "onde": "σ desvio-padrão dos resultados e N número de cenários.", "tipo": "identidade"},
+   {"nome": "Retorno lognormal", "expr": "V_T = V_0·exp[(μ − σ²/2)T + σ√T·Z]", "onde": "Z normal padrão; hipótese comum, não lei.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "10.000 cenários com desvio-padrão de 20 no resultado final.", "passos": ["√10.000 = 100.", "20 / 100 = 0,2."], "resultado": "A média simulada tem erro-padrão de 0,2."},
+  "grafico": {"tipo": "lab", "lab": "juros_compostos", "titulo": "Laboratório de juros compostos", "como_ler": "Compare taxas e prazos; numa simulação, cada cenário seria um caminho diferente desse crescimento."},
+  "aplicacao": ["Estime a chance de uma carteira atingir uma meta atuarial.", "Use cenários com caudas pesadas ou dados históricos reamostrados para não subestimar perdas."],
+  "limitacoes": ["Resultados dependem das hipóteses de distribuição e correlação.", "Mais cenários reduzem o erro de simulação, não o erro de modelo.", "Correlações e volatilidades mudam em crises."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Com 40.000 cenários e desvio-padrão de 10 no resultado, qual o erro-padrão da média simulada?", "resposta": 0.05, "tolerancia": 0.001, "casas": 2, "dica": "σ / √N.", "explicacao": "√40.000 = 200; 10 / 200 = 0,05."},
+   {"tipo": "multipla", "pergunta": "Dobrar o número de cenários de uma simulação:", "opcoes": ["Reduz o erro de simulação em cerca de 29%", "Corrige hipóteses erradas do modelo", "Reduz o erro pela metade", "Não muda nada"], "certa": 0, "explicacoes": ["Certo: o erro cai com √N, e 1/√2 ≈ 0,71.", "Mais cenários não corrigem o modelo.", "Para cortar o erro pela metade, é preciso quadruplicar N.", "O erro de simulação diminui."]}
+  ],
+  "referencias": ["Glasserman, P. (2003). Monte Carlo Methods in Financial Engineering. Springer.", "Hull, J. Options, Futures, and Other Derivatives. Pearson."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "laboratorios", "rotulo": "Laboratórios"}],
+  "laboratorios": ["juros_compostos"],
+  "termos": ["Monte Carlo", "desvio-padrão", "teste de estresse"]}
+]
