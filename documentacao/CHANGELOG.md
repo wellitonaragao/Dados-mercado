@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 11: Quant Lab
+
+- Nova aba "Quant Lab – estudos estatísticos e de risco" na página Dados (`dados.html#quantlab`), com 5 blocos: o laboratório, estudos prontos, cuidados com estatística em investimentos, séries disponíveis e referências.
+- 21 ferramentas que rodam no navegador, sem código: correlação (simples, móvel, matriz e defasada), regressão (simples, multifatorial e móvel, com Newey-West), distribuição, volatilidade, estacionariedade (ADF e KPSS), PCA, cointegração (Engle e Granger), backtest, estudo de eventos (Copom e Fed), Monte Carlo, cenários, estresse em 10 crises, VaR e ES com teste de Kupiec, drawdown, fronteira eficiente com limites, decomposição por fatores e desempenho por regime.
+- Escolha de séries, período, frequência, transformação, variáveis, defasagens e parâmetros; gráficos, tabelas, leitura automática e avisos de contexto (amostra pequena, série em nível, fonte não oficial, expectativa, janelas sobrepostas, R² alto com Durbin-Watson baixo, multicolinearidade).
+- 10 estudos prontos: Treasuries × juros brasileiros, câmbio × inflação, revisões fiscais × juros longos, ativos em ciclos monetários, NTN-Bs em regimes macro, decomposição da curva DI, liquidez global × emergentes, reação dos juros às altas do Copom, carteira em crises e fronteira eficiente.
+- Cada ferramenta tem tutorial com definição, fórmula, exemplo numérico, aplicação, hipóteses, interpretação, limitações e erros comuns; 8 temas de cuidado (correlação e causalidade, regressão espúria, significância e relevância, sobreajuste, viés de antecipação, viés de sobrevivência, escolha do período e limites da otimização) e 20 referências.
+- Exportação de resultados (CSV) e da configuração (JSON), link do estudo e dados usados só quando todas as fontes permitem redistribuição.
+- Novos arquivos: `scripts/quantlab_nucleo.js`, `scripts/quantlab.py`, `config/quantlab.json`, `config/quantlab_mackinnon.json`, `testes/test_quantlab.py` (43 testes contra NumPy, SciPy e statsmodels) e `testes/fumaca/quantlab_todas.js` (roda cada ferramenta e estudo com a base real). 2 fichas no catálogo e 20 termos no glossário.
+- Nenhuma fonte nova e nenhuma dependência paga. Resultados descrevem o passado e não são recomendação de investimento.
+
 ## 15/12/2026, etapa 10: indicadores próprios
 
 - Nova aba "Indicadores próprios – condições financeiras, fiscal, surpresas e regimes" na página Brasil (`brasil.html#indicadores`), com 9 blocos, "Entenda" em cada indicador e 8 conceitos explicados (z-score, percentil, normalização, correlação, PCA, validação fora da amostra, viés de antecipação e sensibilidade).

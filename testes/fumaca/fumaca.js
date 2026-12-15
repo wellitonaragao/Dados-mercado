@@ -21,7 +21,9 @@ function abrir(arquivo, hash) {
         w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
         w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event("close")); };
         w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {};
-        w.fetch = async () => ({ok: true, json: async () => [], text: async () => "data,valor\n2026-01-02,1.5\n2026-01-05,\n2026-01-06,1.7\n"});
+        const ql = path.join(path.dirname(arquivo), "quantlab.json");  // base do Quant Lab (etapa 11), carregada sob demanda
+        w.fetch = async (u) => (String(u).includes("quantlab.json") && fs.existsSync(ql) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(ql, "utf8"))}
+          : {ok: true, json: async () => [], text: async () => "data,valor\n2026-01-02,1.5\n2026-01-05,\n2026-01-06,1.7\n"});
       }});
     setTimeout(() => {
       const d = dom.window.document, r = {pagina: path.basename(arquivo) + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
@@ -46,6 +48,14 @@ function abrir(arquivo, hash) {
         const pr = d.getElementById("rf-premio");
         if (pr) { const tb = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"), t0 = tb && tb.textContent; pr.value = "30"; pr.dispatchEvent(new dom.window.Event("input"));
           const tb2 = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"); r.rf.premioMudou = !!tb2 && tb2.textContent !== t0; }
+      }
+      if (hash === "quantlab") {  // Quant Lab (etapa 11)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
+        const sel = [...d.querySelectorAll("select")].find((x) => x.getAttribute("aria-label") === "Ferramenta");
+        r.ql = {lab: tem("Quant Lab – estudos"), estudos: tem("Estudos prontos do Quant Lab"), cuidados: tem("Cuidados com estatística"), series: tem("Séries disponíveis no Quant Lab"),
+          refs: tem("Referências do Quant Lab"), ferramentas: sel ? sel.options.length : 0, cartoes: d.querySelectorAll(".ql-estudo").length, temas: d.querySelectorAll("section.bloco details.explica summary").length,
+          leitura: !!d.querySelector(".ql-res .leitura"), graficos: d.querySelectorAll(".ql-res svg").length, tutorial: !!d.querySelector(".ql-tut"), aviso: !!d.querySelector(".q-aviso")};
+        if (sel) { const res = d.querySelector(".ql-res"), t0 = res.textContent; sel.value = "var"; sel.dispatchEvent(new dom.window.Event("change")); r.ql.mudou = res.textContent !== t0 && !!res.querySelector("table"); }
       }
       if (hash === "indicadores") {  // indicadores próprios (etapa 10)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
@@ -137,6 +147,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
+  if (paginas.includes("dados.html")) paginas.push("dados.html#quantlab");  // aba Quant Lab (etapa 11)
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
@@ -169,6 +180,15 @@ if (process.argv[2] === "--pagina") {
       if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
+    }
+    if (p === "dados.html#quantlab") {
+      const v = r.ql || {};
+      ["lab", "estudos", "cuidados", "series", "refs", "leitura", "tutorial", "aviso"].forEach((k) => { if (!v[k]) problemas.push(`quant lab: ${k} ausente`); });
+      if (!(v.ferramentas >= 20)) problemas.push(`quant lab: ${v.ferramentas || 0} ferramentas`);
+      if (!(v.cartoes >= 7)) problemas.push(`quant lab: ${v.cartoes || 0} estudos prontos`);
+      if (!(v.temas >= 8)) problemas.push(`quant lab: ${v.temas || 0} explicações`);
+      if (!(v.graficos >= 1)) problemas.push("quant lab: nenhum gráfico");
+      if (!v.mudou) problemas.push("quant lab: trocar a ferramenta não mudou o resultado");
     }
     if (p === "brasil.html#indicadores") {
       const v = r.ip || {};

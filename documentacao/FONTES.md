@@ -113,6 +113,10 @@ Testadas de fato por sondas no GitHub Actions em 15/12/2026. Todas gratuitas e o
 
 Nenhuma fonte nova: os índices usam arquivos que a coleta diária já grava. Banco Central (SGS e Focus), B3 (DI1), ANBIMA e Tesouro Nacional (NTN-B e RMD), FRED (VIX, Moody's, Treasuries e STLFSI4), OCDE (CLI), Ipeadata (EMBI+, só comparação histórica) e Yahoo Finance (Ibovespa, fonte não oficial, marcada na página). Os índices são cálculos do site, de uso livre com citação das fontes originais. O Banco Central mostra índices de condições financeiras em boxes do Relatório de Inflação, mas não encontrei a série no SGS nem em arquivo aberto; por isso não há comparação direta com o índice oficial.
 
+## Quant Lab (etapa 11)
+
+Nenhuma fonte nova: o laboratório usa as mesmas séries do site, com a fonte de cada uma na tabela "Séries disponíveis no Quant Lab". Séries de fonte não oficial (Yahoo Finance: Ibovespa, S&P 500, ACWI, EEM, TLT e ouro) aparecem marcadas. O botão de baixar os dados usados só funciona quando todas as séries escolhidas vêm de fontes que permitem redistribuição (Banco Central, IBGE e OCDE); para as demais, só resultados e configuração podem ser baixados.
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.

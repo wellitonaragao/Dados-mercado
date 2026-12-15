@@ -121,3 +121,11 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Registro**: a geração acrescenta a `dados/indicadores/publicados.csv` os valores novos ou revisados, que a coleta diária seguinte grava no repositório.
 - **Simulador no navegador**: refaz o índice com os z-scores publicados e os pesos do leitor, sem salvar nada.
 - **Retornos mensais** das classes de ativos passaram a ser montados por `retornos_mensais()` em `scripts/analises_macro.py`, usada pelas análises macro e pelos regimes.
+
+### O que a etapa 11 entregou
+
+- **Núcleo estatístico** `scripts/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Dados pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
+- **Base** `docs/quantlab.json`, montada por `scripts/quantlab.py` a partir dos arquivos já coletados (sem coletor novo) e baixada só quando a aba Quant Lab abre. Se a montagem falhar, a página sai sem a aba e a falha entra na lista da geração.
+- **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
+- **Interface** em `scripts/painel_modelo.html` (`visaoQuantLab`), aba "Quant Lab" no grupo Plataforma; a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
+

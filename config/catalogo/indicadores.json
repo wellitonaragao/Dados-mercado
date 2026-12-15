@@ -4055,6 +4055,99 @@
      "Banco Central do Brasil, Relatório de Política Monetária"
     ]
    }
+  },
+  {
+   "id": "quantlab_laboratorio",
+   "nome": "Quant Lab – laboratório de estudos estatísticos",
+   "visoes": [
+    "quantlab"
+   ],
+   "secoes": [
+    "Quant Lab – estudos estatísticos e de risco",
+    "Estudos prontos do Quant Lab"
+   ],
+   "fonte": "Séries públicas já usadas no site (Banco Central, ANBIMA, B3, Tesouro, FRED e outras, conforme cada série); cálculos feitos no navegador",
+   "unidade": "Depende da ferramenta e da transformação escolhida (%, pontos-base, desvios-padrão ou nível)",
+   "frequencia": "Diária, semanal ou mensal, à escolha do usuário",
+   "data_base": "Última data disponível de cada série na geração do site",
+   "licenca": "Resultados calculados pelo usuário; os dados seguem as condições de uso de cada fonte, e só séries com exportação liberada podem ser baixadas",
+   "revisao": "Séries revisadas pela fonte mudam os resultados na geração seguinte; para guardar um estudo, baixe a configuração e os resultados",
+   "relacionados": [
+    "quantlab_cuidados"
+   ],
+   "essencial": {
+    "o_que_e": "Um laboratório onde é possível fazer estudos estatísticos e de risco com as séries do site, sem escrever código.",
+    "o_que_mede": "Depende da ferramenta: correlações, regressões, testes de estacionariedade, componentes principais, volatilidade, VaR, quedas máximas, simulações, cenários e fronteira eficiente.",
+    "por_que_importa": "Permite conferir com dados reais relações que aparecem em relatórios de mercado, como Treasuries e juros brasileiros ou câmbio e inflação.",
+    "alta": "Valores mais altos têm significado diferente em cada ferramenta; a leitura de cada resultado explica o sentido.",
+    "queda": "Valores mais baixos têm significado diferente em cada ferramenta; o tutorial de cada ferramenta mostra como interpretar."
+   },
+   "analista": {
+    "como_calculado": "As séries do site são reamostradas para a frequência escolhida (último valor de cada período), transformadas (variação, diferença em pontos-base, logaritmo ou nível) e alinhadas por data. Nenhum dado ausente é preenchido.",
+    "por_que_acompanham": "Gestores e analistas usam essas ferramentas para medir sensibilidades, dimensionar risco e testar hipóteses antes de tomar decisões.",
+    "historico": "Cada série tem seu próprio início; a tabela de séries disponíveis mostra a data inicial, a fonte e se a exportação é permitida.",
+    "influencias": "Os resultados dependem do período, da frequência e da transformação escolhidos; mudar qualquer um deles pode mudar a conclusão.",
+    "analisar_junto": "A leitura de cada resultado, os avisos que aparecem conforme as escolhas e a seção de cuidados com estatística em investimentos.",
+    "impactos_economia": "O laboratório descreve relações passadas entre variáveis econômicas; não mede efeitos causais nem prevê a economia.",
+    "impactos_mercados": "Ajuda a entender sensibilidades de ativos a juros, câmbio e mercados externos, sempre com dados passados.",
+    "aplicacoes": "Estudos de sensibilidade, análise de risco de carteiras hipotéticas, educação estatística e preparação de discussões de investimento."
+   },
+   "avancado": {
+    "formula": "Cada ferramenta tem a fórmula no tutorial; por exemplo, a regressão linear usa mínimos quadrados ordinários, β = (X'X)⁻¹X'y, com erro-padrão de Newey-West opcional.",
+    "limitacoes": "Contas com dados passados; preços de ações sem dividendos; sem custos, impostos ou passivos nas carteiras hipotéticas; testes com amostras curtas têm pouco poder.",
+    "erros_comuns": "Tratar correlação como causa, usar séries em nível em regressões, testar muitas configurações e escolher a melhor, e ler resultado estatístico como recomendação de investimento.",
+    "referencias": [
+     "Hamilton (1994), Time Series Analysis, Princeton University Press",
+     "Campbell, Lo e MacKinlay (1997), The Econometrics of Financial Markets, Princeton University Press",
+     "Engle e Granger (1987), Co-integration and Error Correction, Econometrica"
+    ]
+   }
+  },
+  {
+   "id": "quantlab_cuidados",
+   "nome": "Cuidados com estatística em investimentos",
+   "visoes": [
+    "quantlab"
+   ],
+   "secoes": [
+    "Cuidados com estatística em investimentos"
+   ],
+   "fonte": "Literatura de econometria e finanças citada nas referências do Quant Lab",
+   "unidade": "Não se aplica: textos explicativos com exemplos",
+   "frequencia": "Conteúdo fixo, revisado quando o laboratório muda",
+   "data_base": "Versão da configuração do Quant Lab",
+   "licenca": "Texto do site, de uso livre com citação",
+   "revisao": "Atualizado junto com a configuração do laboratório; mudanças ficam registradas no histórico do repositório",
+   "relacionados": [
+    "quantlab_laboratorio"
+   ],
+   "essencial": {
+    "o_que_e": "Uma lista dos erros mais comuns ao tirar conclusões de dados históricos de mercado.",
+    "o_que_mede": "Não mede nada: explica correlação e causalidade, regressão espúria, significância e relevância, sobreajuste, viés de antecipação, viés de sobrevivência, escolha do período e limites da otimização.",
+    "por_que_importa": "Resultados estatísticos parecem precisos mesmo quando estão errados; saber onde estão as armadilhas evita decisões baseadas em acaso.",
+    "alta": "Não se aplica a uma série; cada tema traz um exemplo de como o erro aparece em dados de mercado.",
+    "queda": "Não se aplica a uma série; o laboratório mostra avisos quando as escolhas do usuário caem em alguma dessas armadilhas."
+   },
+   "analista": {
+    "como_calculado": "Textos escritos com base na literatura citada; os avisos automáticos do laboratório são regras simples, como amostra pequena, série em nível, R² alto com Durbin-Watson baixo e fonte não oficial.",
+    "por_que_acompanham": "Comitês de investimento e reguladores pedem que estudos quantitativos mostrem hipóteses e limitações, não só os números.",
+    "historico": "Problemas como regressão espúria foram descritos por Granger e Newbold em 1974 e continuam frequentes em análises de mercado.",
+    "influencias": "Tamanho da amostra, frequência dos dados, número de testes feitos e o período escolhido.",
+    "analisar_junto": "Os avisos que aparecem em cada resultado do Quant Lab e o tutorial da ferramenta usada.",
+    "impactos_economia": "Conclusões erradas sobre relações econômicas podem levar a leituras equivocadas do cenário.",
+    "impactos_mercados": "Estratégias baseadas em resultados sobreajustados tendem a ter desempenho pior fora da amostra.",
+    "aplicacoes": "Revisar estudos próprios ou de terceiros antes de usá-los numa decisão e treinar equipes em leitura crítica de números."
+   },
+   "avancado": {
+    "formula": "Por exemplo, a regressão espúria aparece quando y e x são passeios aleatórios independentes: o teste t usual rejeita a hipótese de coeficiente zero com frequência muito maior que o nível nominal.",
+    "limitacoes": "Os avisos automáticos cobrem só alguns casos; nenhum aviso não significa que o estudo está correto.",
+    "erros_comuns": "Achar que um valor-p pequeno prova um efeito grande ou útil; ignorar que testar muitas variações aumenta a chance de achar algo por acaso.",
+    "referencias": [
+     "Granger e Newbold (1974), Spurious Regressions in Econometrics, Journal of Econometrics",
+     "Wasserstein e Lazar (2016), The ASA Statement on p-Values, The American Statistician",
+     "Bailey, Borwein, López de Prado e Zhu (2014), Pseudo-Mathematics and Financial Charlatanism, Notices of the AMS"
+    ]
+   }
   }
  ]
 }

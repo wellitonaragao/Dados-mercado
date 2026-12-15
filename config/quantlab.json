@@ -1,0 +1,815 @@
+{
+ "versao": "1.0",
+ "aviso_geral": "O Quant Lab é uma ferramenta educacional e de pesquisa. Os resultados descrevem o comportamento passado das séries escolhidas, no período e com as transformações escolhidas, e não são previsão nem recomendação de investimento.",
+ "nota_dados": "As séries vêm de arquivos que o site já coleta. Dados ausentes ficam ausentes: nada é preenchido. Preços de ações e ETFs são de fechamento, sem dividendos, de fonte não oficial (Yahoo Finance). Taxas de prazo constante do DI e da NTN-B são interpoladas pelo site entre os vencimentos de cada dia.",
+ "transformacoes": [
+  {
+   "id": "auto",
+   "nome": "Automática",
+   "texto": "Retorno logarítmico para preços e índices, variação em pontos-base para taxas, diferença para níveis e o próprio valor para séries que já são variações."
+  },
+  {
+   "id": "nivel",
+   "nome": "Nível",
+   "texto": "O valor da série como está."
+  },
+  {
+   "id": "log",
+   "nome": "Retorno logarítmico (%)",
+   "texto": "100 × ln(Pt/Pt−1). Próximo da variação percentual para movimentos pequenos e somável no tempo."
+  },
+  {
+   "id": "var",
+   "nome": "Variação (%)",
+   "texto": "100 × (Pt/Pt−1 − 1)."
+  },
+  {
+   "id": "dif",
+   "nome": "Diferença",
+   "texto": "Xt − Xt−1, na unidade da série."
+  },
+  {
+   "id": "dif_bps",
+   "nome": "Diferença em pontos-base",
+   "texto": "100 × (Xt − Xt−1), para taxas em % a.a."
+  },
+  {
+   "id": "var12",
+   "nome": "Variação em 12 meses (%)",
+   "texto": "100 × (Pt/Pt−12 − 1). Só em frequência mensal."
+  },
+  {
+   "id": "dif12",
+   "nome": "Diferença em 12 meses",
+   "texto": "Xt − Xt−12. Só em frequência mensal."
+  },
+  {
+   "id": "z",
+   "nome": "Z-score",
+   "texto": "(X − média)/desvio-padrão do período escolhido. Usa a amostra inteira, então não serve para simular decisões em tempo real."
+  }
+ ],
+ "frequencias": [
+  {
+   "id": "D",
+   "nome": "Diária",
+   "periodos_ano": 252
+  },
+  {
+   "id": "W",
+   "nome": "Semanal (sexta-feira)",
+   "periodos_ano": 52
+  },
+  {
+   "id": "M",
+   "nome": "Mensal",
+   "periodos_ano": 12
+  }
+ ],
+ "ferramentas": [
+  {
+   "id": "distribuicao",
+   "nome": "Distribuição de retornos",
+   "grupo": "Estatística",
+   "descricao": "Resumo de uma série: média, desvio-padrão, percentis, assimetria, curtose, teste de normalidade, histograma e z-score do último valor.",
+   "tutorial": {
+    "definicao": "Descreve como os valores de uma série se espalham: onde fica o centro, quanto variam, se a cauda de perdas é mais longa que a de ganhos e com que frequência aparecem valores extremos.",
+    "formula": "Média = Σx/n. Desvio-padrão s = √[Σ(x − média)²/(n − 1)]. Assimetria = m3/m2^1,5 e curtose em excesso = m4/m2² − 3, com mk = Σ(x − média)^k/n. Jarque-Bera = n/6·[assimetria² + (curtose em excesso)²/4], comparado com uma qui-quadrado de 2 graus de liberdade. Z-score = (último valor − média)/s.",
+    "exemplo": "Retornos mensais de 1%, −2%, 3%, 0% e 1%: média 0,6%, desvio-padrão 1,82%. Um mês de −5% teria z-score de (−5 − 0,6)/1,82 ≈ −3,1, ou seja, três desvios-padrão abaixo da média.",
+    "aplicacao": "Saber o tamanho típico de uma oscilação, comparar o momento atual com o histórico (percentil e z-score) e verificar se a hipótese de normalidade usada em VaR paramétrico e em Monte Carlo é razoável.",
+    "hipoteses": "As observações vêm da mesma distribuição ao longo do tempo (estacionariedade) e a amostra representa os cenários que interessam. Para o teste de Jarque-Bera, observações independentes.",
+    "interpretacao": "Assimetria negativa indica perdas grandes mais frequentes do que ganhos grandes. Curtose em excesso positiva indica caudas mais pesadas que a normal. Jarque-Bera com valor-p baixo rejeita a normalidade. Percentil 95 quer dizer que o valor atual supera 95% do histórico do período escolhido.",
+    "limitacoes": "Média e desvio-padrão mudam com o período escolhido. Séries com tendência (preços, níveis de juros) não têm distribuição estável: use retornos ou variações. Poucas observações tornam assimetria e curtose muito instáveis.",
+    "erros_comuns": "Calcular estatísticas sobre preços em vez de retornos; tratar o z-score como probabilidade sem checar a normalidade; comparar desvios-padrão de frequências diferentes sem anualizar."
+   }
+  },
+  {
+   "id": "correlacao",
+   "nome": "Correlação simples",
+   "grupo": "Estatística",
+   "descricao": "Correlação de Pearson e de Spearman entre duas séries, com intervalo de confiança, valor-p e gráfico de dispersão.",
+   "tutorial": {
+    "definicao": "Mede o grau de associação linear entre duas variáveis, numa escala de −1 (movem-se em sentidos opostos) a +1 (movem-se juntas). A correlação de Spearman faz o mesmo com a ordem dos valores, sendo menos sensível a valores extremos.",
+    "formula": "r = Σ(x − x̄)(y − ȳ)/√[Σ(x − x̄)²·Σ(y − ȳ)²]. Teste de r = 0: t = r·√[(n − 2)/(1 − r²)], com n − 2 graus de liberdade. Intervalo de confiança pela transformação de Fisher: atanh(r) ± 1,96/√(n − 3).",
+    "exemplo": "Se nas mesmas semanas o dólar sobe 1%, 2% e −1% e a bolsa cai 0,5%, 1,5% e sobe 0,8%, a correlação é próxima de −1: nesse período os dois se moveram em sentidos opostos quase sempre.",
+    "aplicacao": "Avaliar diversificação entre ativos, checar se uma relação conhecida (dólar e bolsa, Treasuries e DI) continua válida e escolher variáveis para uma regressão.",
+    "hipoteses": "Relação linear, observações independentes e série estacionária (use variações, não níveis). O teste de significância supõe normalidade aproximada.",
+    "interpretacao": "|r| abaixo de 0,3 costuma ser fraco; entre 0,3 e 0,7, moderado; acima de 0,7, forte. O intervalo de confiança mostra quanta incerteza há na estimativa. Uma correlação estatisticamente significativa pode ser pequena demais para importar na prática.",
+    "limitacoes": "Correlação não mostra causa nem direção. Ela muda com o tempo e costuma subir em crises, justamente quando a diversificação faria mais falta. Correlação entre níveis de séries com tendência é quase sempre enganosa.",
+    "erros_comuns": "Calcular correlação entre preços em vez de retornos; concluir causalidade; usar períodos curtos e tratar o número como estável; misturar dados diários de mercados com fusos e feriados diferentes sem passar para frequência semanal."
+   }
+  },
+  {
+   "id": "correlacao_movel",
+   "nome": "Correlação móvel",
+   "grupo": "Estatística",
+   "descricao": "Correlação recalculada numa janela que anda no tempo, para ver como a relação entre duas séries muda.",
+   "tutorial": {
+    "definicao": "É a correlação simples calculada repetidamente sobre as últimas N observações, produzindo uma série no tempo.",
+    "formula": "ρ_t = correlação(x_{t−N+1..t}, y_{t−N+1..t}). A janela exige pelo menos 80% de dados presentes.",
+    "exemplo": "Com janela de 52 semanas, o valor de dezembro de 2022 usa as semanas de janeiro a dezembro de 2022; o de janeiro de 2023 descarta a primeira semana de 2022 e inclui a primeira de 2023.",
+    "aplicacao": "Identificar mudanças de regime, como períodos em que bolsa e juros passam a andar juntos, e conferir se uma proteção (hedge) continua funcionando.",
+    "hipoteses": "As mesmas da correlação simples, dentro de cada janela.",
+    "interpretacao": "Mudanças persistentes de nível sugerem mudança de relação. Oscilações dentro de uma faixa larga podem ser só ruído amostral: com 52 observações, o desvio-padrão de uma correlação próxima de zero é de cerca de 0,14.",
+    "limitacoes": "Janelas curtas são ruidosas; janelas longas reagem com atraso. O resultado depende muito do tamanho escolhido.",
+    "erros_comuns": "Ler cada sobe-e-desce como mudança real; escolher a janela que confirma uma ideia prévia."
+   }
+  },
+  {
+   "id": "matriz_correlacao",
+   "nome": "Matriz de correlação",
+   "grupo": "Estatística",
+   "descricao": "Correlação entre todos os pares de séries escolhidas, num mapa de cores.",
+   "tutorial": {
+    "definicao": "Tabela com a correlação de cada par de séries, útil para ver de uma vez quais andam juntas.",
+    "formula": "M_ij = correlação(x_i, x_j), usando só as datas em que as duas séries têm dado (pares completos) ou só as datas em que todas têm dado (casos completos), à sua escolha.",
+    "exemplo": "Com Ibovespa, IMA-B, PTAX e S&P 500 em retornos mensais, a matriz mostra, por exemplo, se o IMA-B se aproxima mais do Ibovespa ou do CDI.",
+    "aplicacao": "Montar e revisar carteiras, encontrar redundâncias entre indicadores e preparar uma análise de componentes principais.",
+    "hipoteses": "As da correlação simples para cada par.",
+    "interpretacao": "Blocos de cores fortes indicam grupos de ativos expostos ao mesmo fator. A diagonal é sempre 1.",
+    "limitacoes": "Com pares completos, cada célula pode usar um período diferente, e a matriz pode deixar de ser coerente (positiva semidefinida). Com casos completos, a amostra encolhe para o período comum.",
+    "erros_comuns": "Comparar células calculadas em períodos diferentes; esquecer que a matriz muda com o tempo."
+   }
+  },
+  {
+   "id": "correlacao_defasada",
+   "nome": "Correlação defasada",
+   "grupo": "Estatística",
+   "descricao": "Correlação entre uma série e outra deslocada no tempo, para ver qual costuma andar na frente.",
+   "tutorial": {
+    "definicao": "Calcula a correlação entre x no período t − k e y no período t, para vários valores de k. Se a correlação for maior com k positivo, x tende a se mover antes de y.",
+    "formula": "ρ(k) = correlação(x_{t−k}, y_t), para k de −K a +K. Teste de cada valor como na correlação simples.",
+    "exemplo": "Variação da PTAX em 12 meses contra IPCA em 12 meses: se a maior correlação aparece com k = 6, o câmbio costuma se refletir na inflação cerca de seis meses depois (repasse cambial).",
+    "aplicacao": "Estudar repasse cambial, antecedência de indicadores (como o indicador antecedente da OCDE) e o tempo de reação de juros a choques externos.",
+    "hipoteses": "Séries estacionárias e relação estável no período. Várias defasagens testadas ao mesmo tempo aumentam a chance de um resultado significativo por acaso.",
+    "interpretacao": "O pico indica a defasagem típica; a altura do pico, a força da relação. Picos isolados e baixos podem ser acaso.",
+    "limitacoes": "Correlação com antecedência ainda não é causalidade. Séries com tendência ou muito suavizadas (variações em 12 meses) criam correlações altas em muitas defasagens seguidas.",
+    "erros_comuns": "Testar 24 defasagens e divulgar só a melhor; usar variações em 12 meses sobrepostas como se fossem observações independentes."
+   }
+  },
+  {
+   "id": "regressao",
+   "nome": "Regressão linear (simples e multifatorial)",
+   "grupo": "Estatística",
+   "descricao": "Regressão por mínimos quadrados com uma ou mais variáveis explicativas, erros-padrão clássicos ou robustos (Newey-West), R², teste F e diagnóstico dos resíduos.",
+   "tutorial": {
+    "definicao": "Estima quanto y varia, em média, quando cada variável x varia uma unidade, mantidas as demais constantes. O coeficiente de uma variável de mercado é o beta.",
+    "formula": "y_t = α + β1·x1_t + … + βk·xk_t + ε_t. Estimativa: β = (X′X)⁻¹X′y. R² = 1 − SQR/SQT. Erros-padrão de Newey-West corrigem autocorrelação e heterocedasticidade com núcleo de Bartlett. Durbin-Watson ≈ 2·(1 − autocorrelação dos resíduos).",
+    "exemplo": "Variação diária do DI de 5 anos contra variação da Treasury de 10 anos: β = 0,8 quer dizer que, no período, cada 10 pontos-base a mais na Treasury vieram acompanhados, em média, de 8 pontos-base a mais no DI.",
+    "aplicacao": "Medir sensibilidade (beta) a fatores, separar efeitos de variáveis que andam juntas, estimar hedge e montar cenários.",
+    "hipoteses": "Relação linear, variáveis explicativas não perfeitamente correlacionadas entre si, resíduos com média zero e não relacionados com as variáveis explicativas. Para os testes, resíduos sem autocorrelação e com variância constante (ou uso de Newey-West). Séries estacionárias.",
+    "interpretacao": "Olhe o sinal e o tamanho do coeficiente antes do valor-p. R² mostra a fração da variação explicada. Durbin-Watson longe de 2 indica autocorrelação nos resíduos: prefira Newey-West. VIF acima de 10 indica variáveis explicativas redundantes.",
+    "limitacoes": "Coeficientes mudam com o período. Regressão entre níveis de séries não estacionárias pode ser espúria. Omitir uma variável relevante distorce os demais coeficientes.",
+    "erros_comuns": "Regredir níveis em vez de variações; ler R² alto como prova de causalidade; ignorar autocorrelação dos resíduos e usar erros-padrão clássicos; incluir dados posteriores ao momento da decisão (viés de antecipação)."
+   }
+  },
+  {
+   "id": "regressao_movel",
+   "nome": "Regressão móvel (beta móvel)",
+   "grupo": "Estatística",
+   "descricao": "Regressão recalculada numa janela que anda no tempo, mostrando como o beta e o R² mudam.",
+   "tutorial": {
+    "definicao": "É a regressão linear estimada repetidamente sobre as últimas N observações.",
+    "formula": "β_t = (X′X)⁻¹X′y usando só as observações de t − N + 1 a t. Banda de ±1,96 erro-padrão em volta de cada estimativa.",
+    "exemplo": "Beta móvel de 104 semanas do Ibovespa contra o S&P 500: valores perto de 1 indicam que a bolsa brasileira acompanhou a americana na proporção de um para um no período.",
+    "aplicacao": "Ver se uma sensibilidade está aumentando ou caindo e ajustar hedges que dependem de beta.",
+    "hipoteses": "As da regressão, dentro de cada janela.",
+    "interpretacao": "Mudanças fora da banda de confiança sugerem mudança real de sensibilidade. A banda aqui usa erros-padrão clássicos.",
+    "limitacoes": "As janelas se sobrepõem, então valores vizinhos não são independentes. Janelas curtas geram betas instáveis.",
+    "erros_comuns": "Interpretar oscilações dentro da banda como sinal; esquecer que a janela olha para trás e reage com atraso."
+   }
+  },
+  {
+   "id": "estacionariedade",
+   "nome": "Testes de estacionariedade (ADF e KPSS)",
+   "grupo": "Estatística",
+   "descricao": "Testes de raiz unitária de Dickey-Fuller aumentado e de estacionariedade de KPSS, lado a lado.",
+   "tutorial": {
+    "definicao": "Uma série é estacionária quando sua média e sua variância não mudam com o tempo. Preços e níveis de juros costumam não ser; retornos e variações costumam ser. Os dois testes olham a questão de lados opostos.",
+    "formula": "ADF: Δy_t = α + δ·t + γ·y_{t−1} + Σφ_j·Δy_{t−j} + ε_t; hipótese nula γ = 0 (raiz unitária, não estacionária). Valores-p de MacKinnon (1994) e críticos de MacKinnon (2010); defasagens escolhidas por AIC ou BIC. KPSS: estatística η = Σ S_t²/(n²·σ̂²), com S_t a soma acumulada dos resíduos; hipótese nula de estacionariedade.",
+    "exemplo": "Nível do DI de 5 anos: ADF com valor-p 0,40 (não rejeita raiz unitária) e KPSS acima do crítico de 5% (rejeita estacionariedade) indicam série não estacionária. A variação diária costuma dar o resultado oposto.",
+    "aplicacao": "Decidir se a série deve entrar em regressão em nível ou em variação, evitar regressão espúria e preparar testes de cointegração.",
+    "hipoteses": "ADF: resíduos sem autocorrelação depois das defasagens incluídas. KPSS: número de defasagens adequado para a variância de longo prazo. Ambos supõem que não há quebra estrutural no período.",
+    "interpretacao": "ADF rejeita e KPSS não rejeita: evidência de estacionariedade. ADF não rejeita e KPSS rejeita: evidência de raiz unitária. Os dois rejeitam ou nenhum rejeita: resultado inconclusivo; amostra curta ou quebra estrutural são suspeitos comuns.",
+    "limitacoes": "Os testes têm pouco poder em amostras curtas e em séries que voltam à média muito devagar, como juros. Quebras de regime (mudanças de meta de inflação, crises) confundem os dois.",
+    "erros_comuns": "Usar só o ADF e concluir estacionariedade porque o valor-p não foi baixo; escolher o tipo de regressão (constante, tendência) sem olhar o gráfico."
+   }
+  },
+  {
+   "id": "cointegracao",
+   "nome": "Cointegração (Engle-Granger)",
+   "grupo": "Estatística",
+   "descricao": "Teste de Engle-Granger em dois passos: regressão entre níveis e teste de raiz unitária nos resíduos, com valores críticos próprios para resíduos estimados.",
+   "tutorial": {
+    "definicao": "Duas séries não estacionárias são cointegradas quando uma combinação linear delas é estacionária: elas se afastam no curto prazo, mas uma força as traz de volta.",
+    "formula": "Passo 1: y_t = α + β·x_t + u_t por mínimos quadrados. Passo 2: ADF sem constante sobre û_t. A estatística é comparada com os valores de MacKinnon (2010) para N variáveis, que são mais exigentes que os do ADF comum.",
+    "exemplo": "Taxas de 2 e de 10 anos dos Treasuries têm tendência, mas a diferença entre elas oscila em torno de uma média; um teste com estatística abaixo do crítico de 5% sugere cointegração.",
+    "aplicacao": "Estratégias de valor relativo e convergência (pares de ativos), relações de longo prazo entre juros e inflação esperada, e decidir se uma regressão em níveis faz sentido.",
+    "hipoteses": "As duas séries são integradas de ordem 1 (confira com ADF e KPSS). A relação de longo prazo é estável no período.",
+    "interpretacao": "Estatística abaixo do crítico rejeita a hipótese de ausência de cointegração. O coeficiente β do passo 1 dá a relação de equilíbrio; o gráfico dos resíduos mostra os desvios em relação a ela.",
+    "limitacoes": "Pouco poder em amostras curtas; o resultado pode mudar trocando y por x. Cointegração no passado não garante a convergência futura.",
+    "erros_comuns": "Testar cointegração entre séries que já são estacionárias; usar os valores críticos do ADF comum; procurar pares entre dezenas de combinações e acreditar no melhor."
+   }
+  },
+  {
+   "id": "pca",
+   "nome": "Componentes principais",
+   "grupo": "Estatística",
+   "descricao": "Decomposição das variações de várias séries em fatores comuns não correlacionados, com cargas, variância explicada e séries dos fatores.",
+   "tutorial": {
+    "definicao": "Resume muitas variáveis correlacionadas em poucos fatores. Na curva de juros, os três primeiros costumam ser lidos como nível, inclinação e curvatura.",
+    "formula": "Padroniza cada série (média 0, desvio 1), calcula a matriz de correlação S e seus autovetores: S·v = λ·v. A fração explicada pelo componente i é λ_i/Σλ. A série do fator é a projeção dos dados padronizados no autovetor.",
+    "exemplo": "Variações diárias do DI em 1, 2, 5 e 10 anos: o primeiro componente, com cargas parecidas em todos os prazos, costuma explicar mais de 80% da variação (movimento paralelo).",
+    "aplicacao": "Decomposição da curva de juros, construção de índices compostos, redução de dimensão antes de uma regressão e análise de risco por fatores.",
+    "hipoteses": "Relações lineares e estáveis no período. Séries estacionárias (use variações).",
+    "interpretacao": "Cargas com o mesmo sinal indicam fator de nível; sinais opostos entre prazos curtos e longos indicam inclinação. O sinal de cada componente é arbitrário (aqui, fixado para a soma das cargas ser positiva).",
+    "limitacoes": "Os componentes são estatísticos, não econômicos: o nome que damos a eles é interpretação. A decomposição muda com o período e com as séries escolhidas.",
+    "erros_comuns": "Aplicar em níveis; interpretar componentes que explicam pouca variância; esquecer que o resultado depende da padronização."
+   }
+  },
+  {
+   "id": "volatilidade",
+   "nome": "Volatilidade",
+   "grupo": "Risco",
+   "descricao": "Volatilidade histórica anualizada, móvel e EWMA (RiskMetrics), com percentil do valor atual.",
+   "tutorial": {
+    "definicao": "Mede a intensidade das oscilações de um ativo, normalmente pelo desvio-padrão dos retornos, expresso em base anual.",
+    "formula": "Volatilidade anualizada = desvio-padrão dos retornos × √(períodos por ano): 252 para diários, 52 para semanais e 12 para mensais. EWMA: σ²_t = λ·σ²_{t−1} + (1 − λ)·r²_{t−1}, com λ = 0,94.",
+    "exemplo": "Desvio-padrão diário de 1,2% equivale a cerca de 1,2 × √252 ≈ 19% ao ano.",
+    "aplicacao": "Dimensionar posições, comparar risco entre ativos e identificar períodos de estresse.",
+    "hipoteses": "Retornos com média próxima de zero e sem autocorrelação forte; a regra da raiz do tempo supõe retornos independentes.",
+    "interpretacao": "Volatilidade acima do percentil 90 do histórico indica um período agitado. A EWMA reage mais rápido a choques que a janela móvel simples.",
+    "limitacoes": "Volatilidade não distingue perdas de ganhos e não captura caudas. Em séries com autocorrelação (fundos, índices de renda fixa marcados a modelo), a regra da raiz do tempo subestima o risco.",
+    "erros_comuns": "Anualizar dados mensais com √252; comparar volatilidade de taxas (em pontos) com a de preços (em %)."
+   }
+  },
+  {
+   "id": "drawdown",
+   "nome": "Drawdown",
+   "grupo": "Risco",
+   "descricao": "Queda em relação ao pico anterior, maior queda do período e tempo de recuperação.",
+   "tutorial": {
+    "definicao": "É a perda acumulada desde o valor máximo anterior. A maior delas no período é o drawdown máximo.",
+    "formula": "DD_t = P_t/máx(P_0..P_t) − 1. Drawdown máximo = mín(DD_t). Recuperação: primeira data em que o preço volta ao pico anterior à queda.",
+    "exemplo": "Um índice que sobe de 100 para 120, cai para 90 e volta a 130 teve drawdown máximo de 90/120 − 1 = −25%, recuperado quando passou de 120.",
+    "aplicacao": "Avaliar a dor máxima de uma estratégia, comparar fundos e definir limites de perda.",
+    "hipoteses": "Série de preços ou de valor acumulado (não de taxas). O resultado depende do período disponível.",
+    "interpretacao": "Drawdowns longos indicam que o investidor precisaria de muita paciência para recuperar a perda.",
+    "limitacoes": "É uma única trajetória histórica; a próxima queda pode ser maior. Preços sem dividendos subestimam a recuperação.",
+    "erros_comuns": "Comparar drawdowns de períodos de tamanhos diferentes; usar preço sem proventos para ações e ETFs."
+   }
+  },
+  {
+   "id": "var",
+   "nome": "VaR e Expected Shortfall",
+   "grupo": "Risco",
+   "descricao": "Valor em risco e perda esperada além dele, por simulação histórica, normal e Cornish-Fisher, com teste de Kupiec.",
+   "tutorial": {
+    "definicao": "O VaR é a perda que não deve ser superada com uma dada confiança num horizonte; o Expected Shortfall (ES) é a perda média nos casos em que o VaR é superado.",
+    "formula": "Histórico: VaR = −quantil_α dos retornos; ES = −média dos retornos ≤ quantil. Normal: VaR = −(μ + z_α·σ); ES = −(μ − σ·φ(z_α)/α). Cornish-Fisher ajusta z_α pela assimetria S e curtose K: z + (z² − 1)S/6 + (z³ − 3z)K/24 − (2z³ − 5z)S²/36. Kupiec: LR = −2·ln[(1 − p)^(n−x)·p^x / (1 − x/n)^(n−x)·(x/n)^x], qui-quadrado com 1 grau de liberdade.",
+    "exemplo": "VaR diário de 95% de 2% quer dizer que, em 95% dos dias do histórico, a perda não passou de 2%; em 1 de cada 20 dias passou. Se o ES for 3%, nesses dias a perda média foi de 3%.",
+    "aplicacao": "Limites de risco, comunicação de risco de carteira e comparação de ativos.",
+    "hipoteses": "Histórico: o passado representa o futuro. Normal: retornos normais. Cornish-Fisher: desvios moderados da normal. Kupiec: excessos independentes.",
+    "interpretacao": "O teste de Kupiec compara o número de dias em que a perda passou do VaR com o esperado; valor-p baixo indica VaR mal calibrado. Os resultados estão em % do valor e no horizonte da frequência escolhida.",
+    "limitacoes": "O VaR não diz o tamanho da perda além dele (por isso o ES). O VaR normal subestima o risco de cauda em ativos com caudas pesadas. Aqui o teste de Kupiec é feito dentro da própria amostra, o que o torna otimista.",
+    "erros_comuns": "Somar VaRs de ativos como se fossem aditivos; converter VaR diário em anual com √252 quando há autocorrelação; tratar o VaR como pior perda possível."
+   }
+  },
+  {
+   "id": "montecarlo",
+   "nome": "Simulação de Monte Carlo",
+   "grupo": "Finanças",
+   "descricao": "Simulação de milhares de trajetórias de uma carteira por reamostragem em blocos do histórico ou por normal multivariada, com leque de percentis.",
+   "tutorial": {
+    "definicao": "Gera muitos caminhos possíveis para a carteira e resume a distribuição dos resultados: mediana, faixas de 5% a 95% e probabilidade de perda.",
+    "formula": "Bootstrap em blocos: sorteia blocos de B meses consecutivos do histórico (preserva correlação entre ativos, caudas e parte da autocorrelação). Normal: r ~ N(μ, Σ), gerada por decomposição de Cholesky. Valor da carteira: V_{t+1} = V_t·(1 + Σw_i·r_i). Semente fixa para reprodutibilidade.",
+    "exemplo": "Carteira 50% Ibovespa e 50% IMA-B, 12 meses, 5.000 trajetórias: a mediana, os percentis 5 e 95 e a fração de trajetórias que terminam abaixo do valor inicial resumem a incerteza.",
+    "aplicacao": "Visualizar a faixa de resultados de uma alocação e comparar riscos de carteiras em vez de olhar só a média.",
+    "hipoteses": "O futuro se parece com o passado reamostrado (bootstrap) ou segue uma normal com médias e covariâncias históricas. Pesos rebalanceados a cada período.",
+    "interpretacao": "O leque não é previsão: é a distribuição que resulta das hipóteses. Probabilidade de perda de 20% quer dizer que, nas trajetórias simuladas, 1 em cada 5 terminou abaixo do valor inicial.",
+    "limitacoes": "Os resultados herdam as médias históricas, que são estimadas com muito erro. A versão normal ignora caudas pesadas. Nenhuma das duas cria cenários que nunca aconteceram.",
+    "erros_comuns": "Tratar a mediana como retorno esperado garantido; usar períodos curtos de alta e concluir que perdas são improváveis."
+   }
+  },
+  {
+   "id": "backtest",
+   "nome": "Backtesting de regras simples",
+   "grupo": "Finanças",
+   "descricao": "Teste histórico de regras simples (comprado sempre, média móvel, momento) com sinal aplicado só no período seguinte e custo de transação.",
+   "tutorial": {
+    "definicao": "Simula como uma regra de decisão teria se saído no passado, comparando-a com ficar sempre comprado.",
+    "formula": "Posição s_t ∈ {0, 1} definida com dados até t e aplicada ao retorno de t + 1: r_estratégia = s_{t−1}·r_ativo + (1 − s_{t−1})·r_caixa − custo × |s_t − s_{t−1}|. Média móvel: s = 1 se preço > média de N períodos. Momento: s = 1 se o retorno dos últimos N períodos > 0.",
+    "exemplo": "Regra de média móvel de 10 meses no Ibovespa com CDI como caixa: a estratégia fica no CDI quando o índice está abaixo da média; o teste mostra retorno, volatilidade, drawdown e número de trocas.",
+    "aplicacao": "Verificar se uma ideia simples teria funcionado e quanto o custo de transação pesa.",
+    "hipoteses": "Execução no preço de fechamento do período seguinte ao sinal; custo fixo por troca; sem impostos.",
+    "interpretacao": "Compare retorno anualizado, volatilidade, índice de Sharpe e drawdown com a referência. Poucas trocas e diferenças pequenas costumam ser ruído.",
+    "limitacoes": "Um único histórico não basta para provar que a regra funciona. Testar muitos parâmetros e escolher o melhor gera sobreajuste. Índices sem dividendos distorcem o resultado.",
+    "erros_comuns": "Escolher o parâmetro depois de ver o resultado; ignorar custos; usar o sinal do mesmo período em que o retorno é medido (viés de antecipação)."
+   }
+  },
+  {
+   "id": "eventos",
+   "nome": "Estudo de eventos",
+   "grupo": "Finanças",
+   "descricao": "Retorno anormal médio em torno de decisões do Copom ou do Fed, com janela de estimação, retorno anormal acumulado e teste t.",
+   "tutorial": {
+    "definicao": "Mede como um ativo reagiu, em média, a um tipo de evento, descontando o comportamento normal esperado.",
+    "formula": "Retorno normal estimado numa janela anterior (média, ou modelo de mercado r = α + β·r_mercado). Retorno anormal AR_t = r_t − retorno normal. CAR = soma dos AR na janela do evento. Teste t do CAR médio entre eventos.",
+    "exemplo": "Variação do DI de 1 ano no dia seguinte às decisões de alta do Copom: se a média dos retornos anormais for diferente de zero com t alto, a decisão costumava surpreender o mercado.",
+    "aplicacao": "Medir o impacto de decisões de política monetária, divulgações de dados e outros eventos datados.",
+    "hipoteses": "As datas dos eventos são conhecidas e não estão contaminadas por outros eventos relevantes; o comportamento normal é estável entre a janela de estimação e a do evento; eventos independentes entre si.",
+    "interpretacao": "CAR médio subindo após o evento indica reação positiva. Um movimento antes da data sugere que o evento era antecipado ou vazou.",
+    "limitacoes": "Eventos esperados (decisões já precificadas) mostram pouca reação. Eventos agrupados no tempo não são independentes. Poucos eventos dão testes fracos.",
+    "erros_comuns": "Misturar eventos de natureza diferente (altas e cortes) no mesmo grupo; usar janelas de evento longas que pegam outras notícias."
+   }
+  },
+  {
+   "id": "cenarios",
+   "nome": "Análise de cenários por fatores",
+   "grupo": "Finanças",
+   "descricao": "Impacto estimado de choques hipotéticos em fatores (juros, câmbio, bolsa americana) sobre um ativo, usando betas estimados.",
+   "tutorial": {
+    "definicao": "Traduz um choque hipotético em fatores no efeito estimado sobre um ativo, pela sensibilidade histórica.",
+    "formula": "Efeito estimado = Σ β_i × choque_i, com β estimados por regressão das variações do ativo sobre as variações dos fatores na frequência escolhida. Faixa de ±1,96 erro-padrão do efeito, considerando a covariância dos betas.",
+    "exemplo": "Se o beta do Ibovespa ao S&P 500 for 0,7 e ao dólar −0,5, um cenário de S&P −10% e dólar +5% dá efeito estimado de 0,7 × (−10) − 0,5 × 5 = −9,5%.",
+    "aplicacao": "Discutir o impacto de cenários macro em carteiras de forma transparente.",
+    "hipoteses": "Relação linear e estável entre fatores e ativo. Os choques são hipotéticos e escolhidos pelo usuário.",
+    "interpretacao": "O resultado é condicional ao cenário escolhido, não uma previsão. A faixa mostra só a incerteza nos betas, não a do cenário.",
+    "limitacoes": "Choques grandes saem da faixa observada na amostra; em crises, as sensibilidades mudam. Não captura efeitos de segunda ordem nem não linearidades.",
+    "erros_comuns": "Aplicar choques em frequência diferente da usada na estimação; tratar o resultado como previsão."
+   }
+  },
+  {
+   "id": "estresse",
+   "nome": "Teste de estresse histórico",
+   "grupo": "Finanças",
+   "descricao": "Variação de cada série e de uma carteira hipotética em episódios históricos de estresse escolhidos pelo site.",
+   "tutorial": {
+    "definicao": "Mostra o que aconteceu com cada ativo e com uma carteira em períodos reais de crise.",
+    "formula": "Preços e índices: variação % entre o primeiro dado no início do episódio e o último no fim, além da maior queda dentro do episódio. Taxas: variação em pontos percentuais. Carteira: soma ponderada das variações dos ativos de preço (sem rebalanceamento dentro do episódio).",
+    "exemplo": "Na crise da covid (19/02 a 23/03/2020), o teste mostra quanto cada ativo caiu e quanto uma carteira 60% Ibovespa e 40% IMA-B teria perdido.",
+    "aplicacao": "Entender riscos de cauda concretos e comunicar o risco de carteiras com exemplos reais.",
+    "hipoteses": "O próximo choque pode se parecer com os do passado; os episódios foram escolhidos por datas públicas e conhecidas.",
+    "interpretacao": "Perdas grandes em vários episódios indicam vulnerabilidade a um tipo de choque. Ausência de dados num episódio aparece como traço.",
+    "limitacoes": "Cada crise tem suas causas; o próximo episódio pode afetar os ativos de outra forma. Séries que começam depois do episódio ficam de fora.",
+    "erros_comuns": "Escolher só episódios que favorecem uma conclusão; esquecer que índices sem dividendos exageram as perdas ao longo de episódios longos."
+   }
+  },
+  {
+   "id": "fronteira",
+   "nome": "Fronteira eficiente e otimização com restrições",
+   "grupo": "Finanças",
+   "descricao": "Carteiras de média-variância com limites mínimos e máximos por ativo: mínima variância, máximo índice de Sharpe e a fronteira entre elas.",
+   "tutorial": {
+    "definicao": "Para cada nível de risco, procura a combinação de ativos com o maior retorno esperado, dentro dos limites de peso definidos.",
+    "formula": "Maximiza w′μ − (λ/2)·w′Σw sujeito a Σw = 1 e mín_i ≤ w_i ≤ máx_i, para vários λ (gradiente projetado). Risco = √(w′Σw); Sharpe = (retorno − livre de risco)/risco. μ e Σ anualizados a partir dos retornos históricos.",
+    "exemplo": "Com Ibovespa, IMA-B, IRF-M, CDI e S&P 500 em reais, limite de 40% por ativo: a fronteira mostra as combinações eficientes e a de máximo Sharpe.",
+    "aplicacao": "Entender a troca entre risco e retorno e o efeito dos limites; ponto de partida para discussões de alocação, nunca o fim.",
+    "hipoteses": "Retornos esperados e covariâncias iguais aos históricos; investidor só se importa com média e variância; sem custos e sem impostos.",
+    "interpretacao": "A fronteira mostra o que seria eficiente se as médias históricas se repetissem. Pequenas mudanças nas médias mudam muito os pesos ótimos.",
+    "limitacoes": "A otimização amplifica erros de estimação das médias (Michaud, 1989) e tende a concentrar a carteira. Não considera passivos, liquidez nem horizonte.",
+    "erros_comuns": "Usar a carteira de máximo Sharpe como recomendação; esquecer limites de concentração; tratar médias de 5 anos como retorno esperado."
+   }
+  },
+  {
+   "id": "fatores",
+   "nome": "Modelo de fatores",
+   "grupo": "Finanças",
+   "descricao": "Regressão de um ativo em vários fatores com atribuição da variância a cada fator e ao componente específico.",
+   "tutorial": {
+    "definicao": "Explica os retornos de um ativo por exposições a fatores comuns e separa o risco explicado pelos fatores do risco específico.",
+    "formula": "r_t = α + Σβ_i·f_i,t + ε_t. Variância explicada = β′Σ_f·β; contribuição do fator i = β_i·(Σ_f·β)_i; variância específica = var(ε). As contribuições somam a variância explicada.",
+    "exemplo": "IMA-B explicado por DI de 5 anos, PTAX e Treasury de 10 anos: a atribuição mostra que fração do risco vem de cada fator.",
+    "aplicacao": "Entender de onde vem o risco de um índice ou carteira e montar hedges por fator.",
+    "hipoteses": "As da regressão; fatores estáveis e medidos sem erro.",
+    "interpretacao": "Contribuições negativas acontecem quando fatores se compensam. Alfa significativo pode refletir um fator omitido.",
+    "limitacoes": "Os resultados dependem dos fatores escolhidos. Fatores muito correlacionados tornam a atribuição instável (veja o VIF).",
+    "erros_comuns": "Interpretar o alfa como habilidade; usar fatores com tendência em nível."
+   }
+  },
+  {
+   "id": "regimes",
+   "nome": "Estatísticas por regime",
+   "grupo": "Finanças",
+   "descricao": "Retorno médio, volatilidade e frequência de alta de cada ativo dentro de cada fase do ciclo da Selic ou de cada regime macro.",
+   "tutorial": {
+    "definicao": "Compara o comportamento dos ativos em diferentes fases econômicas, definidas por uma classificação mensal.",
+    "formula": "Para cada regime R: média, desvio-padrão anualizado, fração de meses positivos e número de meses dos retornos mensais nos meses classificados como R. Teste t de Welch da diferença entre a média no regime e fora dele.",
+    "exemplo": "Retornos mensais do IMA-B nos meses de afrouxamento da Selic comparados com os de aperto.",
+    "aplicacao": "Discutir alocação condicional ao ciclo econômico e monetário.",
+    "hipoteses": "A classificação de cada mês usa só informação disponível naquele mês (as classificações do site seguem essa regra). Comportamento estável dentro de cada regime.",
+    "interpretacao": "Diferenças grandes e com muitos meses em cada regime são mais confiáveis. Teste de Welch com valor-p baixo indica diferença estatisticamente significativa.",
+    "limitacoes": "Alguns regimes têm poucos meses. Os retornos dentro do mesmo regime são autocorrelacionados (os meses vêm em sequência), o que torna o teste otimista.",
+    "erros_comuns": "Classificar regimes com dados revisados ou do futuro; concluir com base em poucos meses."
+   }
+  }
+ ],
+ "temas": [
+  {
+   "id": "causalidade",
+   "titulo": "Correlação não é causalidade",
+   "texto": "Duas séries podem andar juntas porque uma causa a outra, porque as duas respondem a um terceiro fator (o ciclo econômico, o apetite global por risco) ou por coincidência. Dólar e juros longos sobem juntos em crises de confiança fiscal, mas nenhum dos dois causa o outro: ambos reagem ao mesmo medo. Para falar em causa é preciso um mecanismo econômico, uma ordem temporal plausível e, idealmente, uma variação que não dependa do resultado, como uma decisão surpresa do Copom.",
+   "exemplo": "Vendas de sorvete e afogamentos sobem juntas no verão; o calor explica as duas."
+  },
+  {
+   "id": "espuria",
+   "titulo": "Regressões espúrias com séries não estacionárias",
+   "texto": "Quando duas séries têm tendência (preços, níveis de juros, PIB nominal), uma regressão entre elas tende a mostrar R² alto e coeficientes 'significativos' mesmo sem nenhuma relação real. Granger e Newbold (1974) mostraram isso com passeios aleatórios independentes. O remédio é testar a estacionariedade (ADF e KPSS), usar variações ou retornos e, se as séries forem não estacionárias, testar cointegração antes de usar níveis. Um Durbin-Watson muito baixo junto com R² alto é um sinal clássico de regressão espúria.",
+   "exemplo": "Regredir o nível do Ibovespa no nível do PIB nominal dá R² perto de 1; as variações das duas séries quase não se relacionam no curto prazo."
+  },
+  {
+   "id": "significancia",
+   "titulo": "Significância estatística × relevância econômica",
+   "texto": "Um valor-p baixo diz que o efeito dificilmente é zero, não que ele é grande ou útil. Com milhares de observações diárias, coeficientes minúsculos ficam 'significativos'. O contrário também vale: um efeito grande pode não ser significativo em uma amostra curta. Olhe sempre o tamanho do coeficiente na unidade que importa (pontos-base, reais, pontos percentuais por ano) e o intervalo de confiança. A Associação Americana de Estatística (Wasserstein e Lazar, 2016) recomenda não decidir só pelo limite de 5%.",
+   "exemplo": "Beta de 0,02 com valor-p de 0,001: cada 100 pontos-base de choque mudam o ativo em 2 pontos-base. É significativo e quase irrelevante."
+  },
+  {
+   "id": "overfitting",
+   "titulo": "Sobreajuste (overfitting)",
+   "texto": "Quanto mais parâmetros, regras e combinações se testam, maior a chance de encontrar algo que funcionou no passado só por acaso. O modelo passa a descrever o ruído da amostra, e o desempenho fora dela decepciona. Sinais de alerta: muitos parâmetros para poucas observações, resultados que mudam muito com pequenos ajustes e regras escolhidas depois de ver os dados. Defesas: poucas variáveis com justificativa econômica, teste fora da amostra e desconfiança do 'melhor' entre muitos testes (Bailey e outros, 2014).",
+   "exemplo": "Testar 50 janelas de média móvel e escolher a melhor garante um resultado bonito no passado, mesmo que nenhuma regra funcione."
+  },
+  {
+   "id": "lookahead",
+   "titulo": "Viés de antecipação (look-ahead bias)",
+   "texto": "Acontece quando a análise usa uma informação que ainda não estava disponível na data da decisão: um dado divulgado com atraso, uma série revisada depois, o fechamento do próprio dia para decidir a compra naquele mesmo fechamento. O resultado parece melhor do que seria na prática. Neste laboratório, os backtests aplicam o sinal de um período só no período seguinte, e os indicadores do site usam só dados disponíveis em cada data. Mesmo assim, as séries daqui são as versões atuais, não as que existiam na época (o IBC-Br e o PIB são revisados).",
+   "exemplo": "Usar o IPCA de março para decidir uma operação em 31 de março, quando ele só sai no início de abril."
+  },
+  {
+   "id": "sobrevivencia",
+   "titulo": "Viés de sobrevivência",
+   "texto": "Estudar só o que sobreviveu até hoje (ações que continuam no índice, fundos que não fecharam, países que não deram calote) exagera o retorno e subestima o risco do passado. Índices como o Ibovespa mudam de composição e já excluem empresas que quebraram; isso é correto para o índice, mas uma carteira de ações escolhida hoje e testada para trás carrega o viés. As séries deste laboratório são índices e taxas de mercado, menos expostas a esse problema que carteiras de ativos individuais.",
+   "exemplo": "Medir o retorno médio dos fundos de ações usando só os fundos que existem hoje ignora os que fecharam depois de perder dinheiro."
+  },
+  {
+   "id": "periodo",
+   "titulo": "Seleção de períodos",
+   "texto": "O período escolhido muda o resultado, às vezes de sinal. Começar uma análise logo após uma crise mostra recuperação; terminar no meio de uma mostra perda. Regimes diferentes (inflação alta antes de 2003, juros zero nos EUA entre 2009 e 2015, pandemia) alteram correlações e médias. Boas práticas: justificar o período, mostrar a análise em subperíodos e desconfiar quando a conclusão só aparece numa janela específica. Neste laboratório você escolhe início e fim; vale repetir o estudo com outros intervalos.",
+   "exemplo": "A correlação entre ações e títulos americanos foi negativa na maior parte de 2000 a 2020 e positiva em 2022."
+  },
+  {
+   "id": "otimizacao",
+   "titulo": "Limites da otimização de carteiras",
+   "texto": "A fronteira eficiente supõe que você conhece os retornos esperados e as covariâncias. Na prática, eles são estimados com muito erro, sobretudo as médias, e o otimizador procura justamente os ativos cujas médias foram superestimadas: é o 'maximizador de erros' de Michaud (1989). O resultado costuma ser uma carteira concentrada e instável. Limites por ativo, médias mais conservadoras e comparação com carteiras simples (pesos iguais, mínima variância) ajudam. A otimização também ignora passivos, liquidez, impostos e restrições regulatórias.",
+   "exemplo": "Uma pequena mudança na média histórica do IMA-B pode levar o otimizador de 0% para 40% nesse ativo."
+  }
+ ],
+ "estudos": [
+  {
+   "id": "treasuries_juros",
+   "nome": "Treasuries × juros brasileiros",
+   "ferramenta": "regressao",
+   "pergunta": "Quanto os juros longos brasileiros acompanham os Treasuries americanos, descontado o efeito do câmbio?",
+   "series": [
+    "di10a",
+    "ust10",
+    "ptax"
+   ],
+   "parametros": {
+    "y": "di10a",
+    "x": [
+     "ust10",
+     "ptax"
+    ],
+    "freq": "W",
+    "transf": {
+     "di10a": "dif_bps",
+     "ust10": "dif_bps",
+     "ptax": "log"
+    },
+    "nw": "auto"
+   },
+   "leitura": "O coeficiente da Treasury mostra quantos pontos-base o DI de 10 anos variou, em média, por ponto-base de variação da Treasury de 10 anos na mesma semana, mantido o câmbio constante. O do câmbio mostra a variação do DI por 1% de variação do dólar. Repita com regressão móvel para ver se a sensibilidade mudou ao longo do tempo.",
+   "cuidados": "Semanas com notícias fiscais brasileiras mexem no DI e no câmbio ao mesmo tempo, o que dificulta separar os efeitos. Dados do DI de prazo constante começam em 2015."
+  },
+  {
+   "id": "cambio_inflacao",
+   "nome": "Câmbio × inflação (repasse cambial)",
+   "ferramenta": "correlacao_defasada",
+   "pergunta": "Depois de quantos meses a variação do dólar costuma aparecer na inflação ao consumidor?",
+   "series": [
+    "ptax",
+    "ipca12"
+   ],
+   "parametros": {
+    "x": "ptax",
+    "y": "ipca12",
+    "freq": "M",
+    "transf": {
+     "ptax": "var12",
+     "ipca12": "nivel"
+    },
+    "maxdef": 18
+   },
+   "leitura": "Cada barra é a correlação entre a variação do dólar em 12 meses k meses antes e a inflação em 12 meses. A defasagem com a maior correlação sugere o tempo típico do repasse. Compare com o período depois de 2016, em que a inflação ficou mais ancorada.",
+   "cuidados": "As duas séries são acumuladas em 12 meses e se sobrepõem de um mês para o outro, o que infla as correlações e torna os valores-p otimistas. O repasse depende do ciclo econômico e da credibilidade do Banco Central."
+  },
+  {
+   "id": "fiscal_juros",
+   "nome": "Revisões fiscais × juros longos",
+   "ferramenta": "regressao",
+   "pergunta": "Quando os analistas pioram a expectativa de resultado primário, os juros longos sobem?",
+   "series": [
+    "di5a",
+    "focus_primario",
+    "ust10"
+   ],
+   "parametros": {
+    "y": "di5a",
+    "x": [
+     "focus_primario",
+     "ust10"
+    ],
+    "freq": "M",
+    "transf": {
+     "di5a": "dif_bps",
+     "focus_primario": "dif",
+     "ust10": "dif_bps"
+    },
+    "nw": "auto"
+   },
+   "leitura": "O coeficiente do Focus primário mostra quantos pontos-base o DI de 5 anos variou no mês, em média, para cada ponto percentual do PIB de revisão na expectativa de resultado primário do ano seguinte (positivo = superávit maior). Sinal negativo é o esperado: piora fiscal com alta de juros. A Treasury de 10 anos entra como controle do ambiente externo.",
+   "cuidados": "As expectativas fiscais e os juros reagem às mesmas notícias no mesmo mês; o estudo mostra associação, não causa. A expectativa muda de ano de referência em janeiro, o que gera saltos nessas datas."
+  },
+  {
+   "id": "ciclos_monetarios",
+   "nome": "Ativos em ciclos monetários",
+   "ferramenta": "regimes",
+   "pergunta": "Como renda fixa, bolsa e CDI se comportaram nas fases de aperto, pausa e afrouxamento da Selic?",
+   "series": [
+    "ibov",
+    "imab",
+    "irfm",
+    "imas",
+    "cdi"
+   ],
+   "parametros": {
+    "series": [
+     "ibov",
+     "imab",
+     "irfm",
+     "imas",
+     "cdi"
+    ],
+    "regime": "ciclo_selic"
+   },
+   "leitura": "Cada linha mostra o retorno médio mensal anualizado, a volatilidade e a fração de meses positivos do ativo em cada fase. Ativos prefixados e indexados à inflação de prazo longo costumam se sair melhor em afrouxamento, quando as taxas caem.",
+   "cuidados": "A fase é classificada pela variação da Selic nos 6 meses anteriores, que já é conhecida no mês: o mercado costuma antecipar o ciclo, então parte do movimento acontece antes de a fase mudar. Poucos ciclos completos na amostra."
+  },
+  {
+   "id": "ntnb_regimes",
+   "nome": "NTN-Bs em regimes macro",
+   "ferramenta": "regimes",
+   "pergunta": "Como os índices de NTN-B se comportaram em cada regime de crescimento e inflação do Brasil?",
+   "series": [
+    "imab",
+    "imab5mais",
+    "irfm",
+    "cdi"
+   ],
+   "parametros": {
+    "series": [
+     "imab",
+     "imab5mais",
+     "irfm",
+     "cdi"
+    ],
+    "regime": "regime_br"
+   },
+   "leitura": "O regime de cada mês combina a direção do indicador antecedente da OCDE (crescimento) e da inflação, como na página de Indicadores próprios. Compare o IMA-B 5+ (NTN-B longas, mais sensível a juros) com o CDI em cada regime.",
+   "cuidados": "A classificação usa o indicador antecedente da OCDE, que é revisado; o site guarda a classificação calculada com os dados atuais, não as de cada época. Alguns regimes têm poucos meses."
+  },
+  {
+   "id": "curva_di",
+   "nome": "Decomposição da curva DI",
+   "ferramenta": "pca",
+   "pergunta": "Quantos fatores explicam os movimentos diários da curva de juros prefixada?",
+   "series": [
+    "di1a",
+    "di2a",
+    "di5a",
+    "di10a"
+   ],
+   "parametros": {
+    "series": [
+     "di1a",
+     "di2a",
+     "di5a",
+     "di10a"
+    ],
+    "freq": "D",
+    "transf": {
+     "di1a": "dif_bps",
+     "di2a": "dif_bps",
+     "di5a": "dif_bps",
+     "di10a": "dif_bps"
+    }
+   },
+   "leitura": "O primeiro componente, com cargas de mesmo sinal em todos os prazos, é o movimento de nível. O segundo, com sinais opostos entre prazos curtos e longos, é a inclinação. O terceiro, quando relevante, é a curvatura. A coluna de variância explicada mostra o peso de cada um.",
+   "cuidados": "Taxas de prazo constante são interpoladas entre vencimentos do DI1; em dias com poucos vencimentos líquidos a interpolação adiciona ruído. Os nomes dos componentes são interpretação."
+  },
+  {
+   "id": "liquidez_emergentes",
+   "nome": "Liquidez global × emergentes",
+   "ferramenta": "regressao",
+   "pergunta": "A liquidez do Fed e o dólar global ajudam a explicar o desempenho das ações de países emergentes?",
+   "series": [
+    "eem",
+    "liquidez_fed",
+    "dolar_global"
+   ],
+   "parametros": {
+    "y": "eem",
+    "x": [
+     "liquidez_fed",
+     "dolar_global"
+    ],
+    "freq": "M",
+    "transf": {
+     "eem": "log",
+     "liquidez_fed": "var",
+     "dolar_global": "log"
+    },
+    "nw": "auto"
+   },
+   "leitura": "Coeficiente positivo da liquidez indica que meses de expansão da liquidez do Fed coincidiram com alta do EEM; coeficiente negativo do dólar indica que dólar forte coincidiu com queda dos emergentes. Veja o R²: mesmo com coeficientes significativos, a maior parte da variação costuma ficar sem explicação.",
+   "cuidados": "A medida de liquidez é uma construção de analistas, não uma série oficial do Fed. O EEM é preço sem dividendos, de fonte não oficial (Yahoo Finance)."
+  },
+  {
+   "id": "copom_eventos",
+   "nome": "Reação dos juros às altas do Copom",
+   "ferramenta": "eventos",
+   "pergunta": "Como o DI de 2 anos se moveu em torno das decisões de alta da Selic?",
+   "series": [
+    "di2a"
+   ],
+   "parametros": {
+    "serie": "di2a",
+    "evento": "copom_alta",
+    "antes": 3,
+    "depois": 5,
+    "estim": 120,
+    "transf": {
+     "di2a": "dif_bps"
+    }
+   },
+   "leitura": "A linha mostra a variação anormal acumulada média, em pontos-base, dos 3 dias antes aos 5 dias depois da decisão (o dia 0 é o primeiro pregão após o anúncio, que sai à noite). Uma subida depois do dia 0 sugere que as decisões costumavam vir mais duras que o esperado.",
+   "cuidados": "O estudo não separa decisões esperadas de surpresas: a maioria das altas já estava precificada. O DI de prazo constante começa em 2015, o que limita o número de eventos."
+  },
+  {
+   "id": "estresse_carteira",
+   "nome": "Carteira diversificada em crises",
+   "ferramenta": "estresse",
+   "pergunta": "Quanto uma carteira com bolsa, renda fixa e exterior teria perdido em crises recentes?",
+   "series": [
+    "ibov",
+    "imab",
+    "irfm",
+    "cdi",
+    "indice8020",
+    "ptax"
+   ],
+   "parametros": {
+    "series": [
+     "ibov",
+     "imab",
+     "irfm",
+     "cdi",
+     "indice8020",
+     "ptax"
+    ],
+    "pesos": {
+     "ibov": 20,
+     "imab": 30,
+     "irfm": 15,
+     "cdi": 25,
+     "indice8020": 10
+    }
+   },
+   "leitura": "A tabela mostra a variação de cada ativo e da carteira hipotética em cada episódio, além da maior queda dentro do episódio. A PTAX aparece para mostrar o movimento do câmbio, sem entrar na carteira.",
+   "cuidados": "Os pesos são um exemplo hipotético, não uma sugestão. O índice 80/20 começa em 2008. Episódios curtos medem o choque, não a recuperação."
+  },
+  {
+   "id": "fronteira_br",
+   "nome": "Fronteira eficiente com ativos locais e exterior",
+   "ferramenta": "fronteira",
+   "pergunta": "Que combinações de bolsa, renda fixa e exterior foram eficientes no passado, com limite de 40% por ativo?",
+   "series": [
+    "ibov",
+    "imab",
+    "irfm",
+    "cdi",
+    "indice8020"
+   ],
+   "parametros": {
+    "series": [
+     "ibov",
+     "imab",
+     "irfm",
+     "cdi",
+     "indice8020"
+    ],
+    "max": 40,
+    "min": 0,
+    "freq": "M"
+   },
+   "leitura": "Cada ponto da curva é uma carteira com a maior média histórica para aquele risco. A de mínima variância e a de máximo Sharpe (com o CDI médio do período como taxa livre de risco) aparecem destacadas, com os pesos na tabela.",
+   "cuidados": "Resultado inteiramente dependente das médias do período escolhido; mude o início e veja como os pesos mudam. Não considera passivos, liquidez nem limites regulatórios. Não é recomendação de alocação."
+  }
+ ],
+ "estresse": [
+  {
+   "nome": "Crise financeira global (Lehman Brothers)",
+   "inicio": "2008-08-29",
+   "fim": "2008-11-28",
+   "descricao": "Do fim de agosto ao fim de novembro de 2008, período que inclui a quebra do Lehman Brothers em 15/09/2008 e o pior momento da crise financeira global."
+  },
+  {
+   "nome": "Rebaixamento dos EUA e crise do euro",
+   "inicio": "2011-07-29",
+   "fim": "2011-10-03",
+   "descricao": "Do fim de julho ao início de outubro de 2011: rebaixamento da nota dos EUA pela S&P em 05/08/2011 e agravamento da crise da dívida na zona do euro."
+  },
+  {
+   "nome": "Taper tantrum",
+   "inicio": "2013-05-21",
+   "fim": "2013-08-30",
+   "descricao": "Reação dos mercados à sinalização, em 22/05/2013, de que o Fed reduziria as compras de títulos; juros globais e moedas emergentes sofreram até o fim de agosto."
+  },
+  {
+   "nome": "Perda do grau de investimento do Brasil",
+   "inicio": "2015-05-04",
+   "fim": "2015-09-30",
+   "descricao": "Deterioração fiscal e política de 2015, com o rebaixamento do Brasil a grau especulativo pela S&P em 09/09/2015."
+  },
+  {
+   "nome": "Joesley Day",
+   "inicio": "2017-05-17",
+   "fim": "2017-05-31",
+   "descricao": "Divulgação, na noite de 17/05/2017, da gravação envolvendo o então presidente, com forte reação dos ativos brasileiros no dia seguinte."
+  },
+  {
+   "nome": "Greve dos caminhoneiros",
+   "inicio": "2018-05-18",
+   "fim": "2018-06-15",
+   "descricao": "Paralisação dos caminhoneiros iniciada em 21/05/2018, com efeitos sobre atividade, inflação e juros, num momento de juros americanos em alta."
+  },
+  {
+   "nome": "Pandemia de covid-19",
+   "inicio": "2020-02-19",
+   "fim": "2020-03-23",
+   "descricao": "Do pico do S&P 500 em 19/02/2020 ao fundo em 23/03/2020, a queda mais rápida das bolsas globais em décadas."
+  },
+  {
+   "nome": "Inflação global e alta de juros",
+   "inicio": "2022-01-03",
+   "fim": "2022-10-12",
+   "descricao": "Ciclo de alta de juros mais rápido do Fed em décadas; ações e títulos americanos caíram juntos até o fundo do S&P 500 em 12/10/2022."
+  },
+  {
+   "nome": "Pacote fiscal de novembro de 2024",
+   "inicio": "2024-11-27",
+   "fim": "2024-12-18",
+   "descricao": "Reação ao anúncio do pacote de corte de gastos acompanhado da proposta de isenção do imposto de renda, em 27/11/2024, até o pico do dólar em 18/12/2024."
+  },
+  {
+   "nome": "Tarifas americanas de abril de 2025",
+   "inicio": "2025-04-02",
+   "fim": "2025-04-08",
+   "descricao": "Anúncio de tarifas amplas pelos EUA em 02/04/2025 e queda das bolsas globais até 08/04/2025, véspera da suspensão parcial das tarifas."
+  }
+ ],
+ "referencias": [
+  "Bailey, D., Borwein, J., López de Prado, M. e Zhu, Q. (2014). Pseudo-mathematics and financial charlatanism: the effects of backtest overfitting on out-of-sample performance. Notices of the AMS, 61(5).",
+  "Brown, S. e Warner, J. (1985). Using daily stock returns: the case of event studies. Journal of Financial Economics, 14(1).",
+  "Campbell, J., Lo, A. e MacKinlay, A. C. (1997). The Econometrics of Financial Markets. Princeton University Press.",
+  "Cornish, E. A. e Fisher, R. A. (1937). Moments and cumulants in the specification of distributions. Revue de l'Institut International de Statistique, 5(4).",
+  "Dickey, D. e Fuller, W. (1979). Distribution of the estimators for autoregressive time series with a unit root. Journal of the American Statistical Association, 74(366).",
+  "Engle, R. e Granger, C. (1987). Co-integration and error correction: representation, estimation, and testing. Econometrica, 55(2).",
+  "Granger, C. e Newbold, P. (1974). Spurious regressions in econometrics. Journal of Econometrics, 2(2).",
+  "Hamilton, J. (1994). Time Series Analysis. Princeton University Press.",
+  "Jarque, C. e Bera, A. (1980). Efficient tests for normality, homoscedasticity and serial independence of regression residuals. Economics Letters, 6(3).",
+  "J.P. Morgan e Reuters (1996). RiskMetrics: Technical Document, 4ª edição.",
+  "Kupiec, P. (1995). Techniques for verifying the accuracy of risk measurement models. Journal of Derivatives, 3(2).",
+  "Künsch, H. (1989). The jackknife and the bootstrap for general stationary observations. Annals of Statistics, 17(3).",
+  "Kwiatkowski, D., Phillips, P., Schmidt, P. e Shin, Y. (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics, 54(1-3).",
+  "Litterman, R. e Scheinkman, J. (1991). Common factors affecting bond returns. Journal of Fixed Income, 1(1).",
+  "MacKinnon, J. (1994). Approximate asymptotic distribution functions for unit-root and cointegration tests. Journal of Business & Economic Statistics, 12(2).",
+  "MacKinnon, J. (2010). Critical values for cointegration tests. Queen's Economics Department Working Paper 1227.",
+  "Markowitz, H. (1952). Portfolio selection. Journal of Finance, 7(1).",
+  "Michaud, R. (1989). The Markowitz optimization enigma: is 'optimized' optimal? Financial Analysts Journal, 45(1).",
+  "Newey, W. e West, K. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. Econometrica, 55(3).",
+  "Wasserstein, R. e Lazar, N. (2016). The ASA statement on p-values: context, process, and purpose. The American Statistician, 70(2)."
+ ],
+ "avisos_contexto": {
+  "amostra_pequena": "Menos de {n} observações: os resultados são muito instáveis.",
+  "nivel_nao_estacionario": "Você está usando o nível de {serie}, que tem tendência. Regressões e correlações em nível podem ser espúrias: prefira variações ou teste cointegração.",
+  "fonte_nao_oficial": "{serie} vem de fonte não oficial (Yahoo Finance).",
+  "muitos_ausentes": "{serie} tem {p}% de dados ausentes no período; as contas usam só as datas com dado.",
+  "r2_alto_dw_baixo": "R² alto com Durbin-Watson baixo ({dw}) é o padrão típico de regressão espúria.",
+  "multicolinearidade": "Variáveis explicativas muito correlacionadas (VIF de {v}): os coeficientes individuais ficam instáveis.",
+  "sobreposicao": "Variações em 12 meses se sobrepõem de um mês para o outro: os testes de significância ficam otimistas.",
+  "expectativa": "{serie} é expectativa de mercado, não dado realizado.",
+  "indicador_proprio": "{serie} é um indicador calculado pelo site, experimental e não oficial."
+ }
+}
