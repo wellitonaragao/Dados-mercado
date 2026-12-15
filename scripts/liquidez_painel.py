@@ -361,7 +361,11 @@ def curvas_eia() -> dict:
     y = _csv(LIQ / "curvas_futuros.csv")
     for prod, g in (y.groupby("produto") if len(y) else []):
         g = g.sort_values(["data", "vencimento"])
-        ult = g[g.data == g.data.max()].sort_values("vencimento")
+        # Curva do dia: a data mais recente com pelo menos 4 vencimentos. Numa coleta de madrugada o Yahoo pode trazer
+        # o preço novo de só alguns contratos; a página mostra então a última curva completa, com a data dela.
+        cont = g.groupby("data").size()
+        d_atual = cont[cont >= 4].index.max() if (cont >= 4).any() else g.data.max()
+        ult = g[g.data == d_atual].sort_values("vencimento")
         hist = []
         for d, gd in g.groupby("data"):
             gd = gd.sort_values("vencimento")

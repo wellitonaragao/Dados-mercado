@@ -25,11 +25,22 @@ ENCERRADAS = {"dados/macro/embi_ipeadata.csv", "dados/liquidez/eia_futuros.csv"}
 
 def _data(col: pd.Series, nome: str) -> pd.Series:
     s = col.astype(str).str.strip()
-    if nome == "trimestre":  # AAAATT
+    if nome == "trimestre" and s.str.fullmatch(r"\d{6}").all():  # AAAATT (IBGE); datas ISO seguem direto
         s = s.str[:4] + "-" + (s.str[4:6].astype(int, errors="ignore").astype(str).str.zfill(2).map(lambda t: f"{int(t) * 3:02d}" if t.isdigit() else "")) + "-01"
     elif nome == "ano":
         s = s.str[:4] + "-12-31"
     return pd.to_datetime(s.str[:10], errors="coerce")
+
+
+def tolerancia(freq: str) -> int | None:
+    """Folga em dias para a frequência do catálogo. O que vem entre parênteses é só explicação
+    ("semanal (dados diários, publicados às segundas)" conta como semanal). Arquivos com frequências
+    misturadas ("diária, mensal e trimestral, conforme a série") ficam sem prazo: a última data do
+    arquivo não diz qual série atrasou."""
+    base = freq.split("(")[0].strip()
+    if "," in base or " e " in base:
+        return None
+    return next((v for k, v in TOLERANCIA.items() if base == k or base.startswith(k + " ")), None)
 
 
 def situacao(hoje: date | None = None) -> list[dict]:
@@ -53,8 +64,9 @@ def situacao(hoje: date | None = None) -> list[dict]:
             if len(d):
                 x.update(primeira=d.min().strftime("%Y-%m-%d"), ultima=d.max().strftime("%Y-%m-%d"))
                 ultima = d.max()
-        f = s["frequencia"]
-        tol = None if "," in f else next((v for k, v in TOLERANCIA.items() if f == k or f.startswith(k + " ")), None)
+        tol = tolerancia(s["frequencia"])
+        if tol is not None and s.get("defasagem_dias"):  # fonte que publica com atraso maior que o normal da frequência
+            tol = max(tol, int(s["defasagem_dias"]))
         if s["arquivo"] in ENCERRADAS:
             x["situacao"] = "série encerrada pela fonte"
         elif "/importados/" in s["arquivo"]:
