@@ -119,7 +119,7 @@ Nenhuma fonte nova: o laboratório usa as mesmas séries do site, com a fonte de
 
 ## Research (etapa 12)
 
-- **Federal Reserve Board (federalreserve.gov), comunicados e atas do FOMC**: páginas `newsevents/pressreleases/monetaryAAAAMMDDa.htm` e `monetarypolicy/fomcminutesAAAAMMDD.htm`, lidas por `scripts/fomc_textos.py` a partir das datas de decisão já guardadas em `config/fomc.json` e dos links das leituras do dia. Conteúdo do governo dos EUA, de domínio público. **Em teste até a primeira coleta**: o ambiente de desenvolvimento não alcança o site do Fed, então o coletor foi testado com páginas sintéticas e só será classificado como operacional depois de rodar no GitHub Actions.
+- **Federal Reserve Board (federalreserve.gov), comunicados e atas do FOMC**: páginas `newsevents/pressreleases/monetaryAAAAMMDDa.htm` e `monetarypolicy/fomcminutesAAAAMMDD.htm`, lidas por `scripts/fomc_textos.py` a partir das datas de decisão já guardadas em `config/fomc.json` e dos links das leituras do dia. Conteúdo do governo dos EUA, de domínio público. **Operacional desde 15/12/2026**: a primeira coleta no GitHub Actions trouxe 40 comunicados. O coletor baixa até 40 documentos por rodada, então as atas entram nas rodadas seguintes. O ambiente de desenvolvimento não alcança o site do Fed; a conferência é feita pelas rodadas do Actions.
 - Todo o resto do Research usa séries e leituras que o site já coleta (Banco Central, IBGE, Tesouro, FRED, BCE, Yahoo marcado como não oficial etc.); a fonte de cada fato aparece ao lado dele.
 
 ## Macro Academy (etapa 14)

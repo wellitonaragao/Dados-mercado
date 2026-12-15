@@ -2,6 +2,22 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 16: Auditoria completa
+
+- Revisão em seis frentes (dados, economia e finanças, educação, visual, técnica e entrega), registrada em `documentacao/AUDITORIA.md` com severidade, evidência, arquivos, correção e teste de cada achado: 0 críticos, 1 alto (pendente), 8 médios (corrigidos) e 8 baixos (5 corrigidos).
+- Juro neutro pela NTN-B volta a acompanhar os dados novos: a duration que a coleta diária da ANBIMA não traz é calculada pela mesma função do site.
+- Controle de atraso do catálogo passa a ler frequências com texto entre parênteses (Focus e carga de energia entram no controle), lê datas trimestrais em formato ISO e aceita defasagem própria por série (Treasury TIC, cerca de 110 dias).
+- Curva futura atual usa a data mais recente com pelo menos 4 vencimentos (num dia de coleta parcial, o Brent aparecia com 3).
+- Contraste dos textos verdes e cinza sobe para o mínimo do WCAG AA, com cor própria no modo escuro.
+- Coleta do índice 80/20 instala só o que usa (`requirements-8020.txt`); ações da rotina de auditoria com versão fixa.
+- 18 textos de fichas reescritos, limitação do filtro HP documentada na Regra de Taylor, um termo do glossário corrigido e proteção contra dívida líquida exagerada quando falta o caixa.
+- Coletor do Fed classificado como operacional depois da primeira coleta no GitHub Actions.
+- `testes/test_auditoria.py` (8 testes). A plataforma não está declarada validada: a conferência visual em navegador não pôde ser feita.
+
+## 15/12/2026: nome da base importada
+
+- O histórico importado de planilha (IDA, IDA LIQ e NTN-B antes de 26/11/2026) passa a se chamar "histórico importado": arquivos `dados/anbima/importados/ida_retornos_historico_importado.csv` e `ntnb_historico_importado.csv`, coluna `fonte` com "Histórico importado" e "Histórico importado (retorno diário)". Valores sem nenhuma mudança. O nome anterior foi tirado também do histórico do git, a pedido do dono.
+
 ## 15/12/2026, etapa 13: Investimentos institucionais
 
 - Nova página Institucional (`institucional.html`) com cinco abas no grupo "Institucional" do menu: benchmarks, juros reais contra a meta atuarial (`#metaatuarial`), cenários (`#cenariosins`), normas e limites (`#regulatorio`) e fundamentos de previdência e ALM (`#fundamentos`).

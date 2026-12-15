@@ -307,6 +307,7 @@ def emissores(ida: pd.DataFrame) -> dict:
     m["divida_bruta"] = num("emprestimos_cp").fillna(0) + num("emprestimos_lp").fillna(0)
     m.loc[num("emprestimos_cp").isna() & num("emprestimos_lp").isna(), "divida_bruta"] = np.nan
     m["divida_liquida"] = m.divida_bruta - num("caixa").fillna(0) - num("aplicacoes").fillna(0)
+    m.loc[num("caixa").isna() & num("aplicacoes").isna(), "divida_liquida"] = np.nan  # sem caixa informado, não há dívida líquida
     pl, ebit, dfin = num("patrimonio_liquido"), num("ebit"), num("despesas_financeiras").abs()
     m["dl_pl"] = np.where(pl > 0, m.divida_liquida / pl, np.nan)
     m["dl_ebit"] = np.where(ebit > 0, m.divida_liquida / ebit, np.nan)

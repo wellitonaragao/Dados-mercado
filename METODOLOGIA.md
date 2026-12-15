@@ -419,7 +419,7 @@ Cálculos em `scripts/politica_monetaria.py`, testados em `testes/test_politica_
 
 **Estudo dos ciclos passados.** Para cada ciclo desde 2003 com 3 ou mais decisões, mede-se a variação de taxa e spread do crédito, concessões, IBC-Br, IPCA em 12 meses, inadimplência e câmbio de 6 meses antes a 24 meses depois do início, e a média por direção quando há 2 ou mais ciclos. É um estudo de eventos descritivo: outros fatores mudaram ao mesmo tempo, então não mede efeito causal da Selic.
 
-**Regra de Taylor interativa.** `i = (1 + r*)·(1 + π) − 1 + φπ·(π − π*) + φy·hiato`, com π o IPCA esperado em 12 meses no Focus, π* o centro da meta do ano, e r*, φπ, φy e a fonte do hiato escolhidos pela pessoa (filtro HP sobre o IBC-Br ou o hiato do Relatório de Política Monetária, quando disponível). Os pesos iniciais de 0,5 são os da proposta original. Taylor (1993). Mostra uma referência; o Copom não segue uma regra fixa.
+**Regra de Taylor interativa.** `i = (1 + r*)·(1 + π) − 1 + φπ·(π − π*) + φy·hiato`, com π o IPCA esperado em 12 meses no Focus, π* o centro da meta do ano, e r*, φπ, φy e a fonte do hiato escolhidos pela pessoa (filtro HP sobre o IBC-Br ou o hiato do Relatório de Política Monetária, quando disponível). Os pesos iniciais de 0,5 são os da proposta original. Taylor (1993). Mostra uma referência; o Copom não segue uma regra fixa. O filtro HP usado no hiato é bilateral: cada mês do passado usa também os meses seguintes, e os últimos meses mudam quando chega dado novo (problema de fim de amostra). Por isso a linha histórica da regra não é o que se calcularia em tempo real naquela data; o hiato do Relatório de Política Monetária, em vigor em cada data, não tem esse problema.
 
 ## Dívida pública e simulador (página Fiscal, etapa 05)
 

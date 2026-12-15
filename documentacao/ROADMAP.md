@@ -37,7 +37,7 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Controle de qualidade
 
-- [ ] **16. Auditoria completa.** Achados classificados por severidade com evidência, correções incrementais, testes refeitos, declaração honesta do que não pôde ser testado.
+- [x] **16. Auditoria completa.** Feito: `documentacao/AUDITORIA.md` com 17 achados classificados (nenhum crítico), 13 corrigidos e 4 pendentes. Fica para depois: carregar os dados das páginas sob demanda (exterior, brasil e juros passam de 7 MB), fixar a versão da ação de upload e conferir o visual em navegador (375 e 1280 px, claro e escuro), que não pôde ser feito no ambiente de desenvolvimento.
 
 ## Decisões pendentes do dono do repositório
 
