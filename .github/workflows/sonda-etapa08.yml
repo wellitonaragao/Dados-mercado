@@ -2,7 +2,7 @@ name: Sonda etapa 08 (temporária)
 on:
   push:
     branches: [etapa-08-liquidez]
-    paths: [testes/sondas/sonda_etapa08.py, .github/workflows/sonda-etapa08.yml]
+    paths: [testes/sondas/sonda_etapa08.py, .github/workflows/sonda-etapa08.yml, scripts/liquidez.py]
 permissions:
   contents: write
 jobs:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - run: pip install pandas requests openpyxl xlrd
+      - run: pip install -r requirements-testes.txt openpyxl xlrd
       - run: python testes/sondas/sonda_etapa08.py || true
       - run: |
           git config user.name "github-actions[bot]"

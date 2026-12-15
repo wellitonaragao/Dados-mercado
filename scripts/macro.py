@@ -149,6 +149,16 @@ FRED = {
     "DFII30": "Treasury 30 anos real – TIPS (% a.a.)",
     "T5YIE": "Inflação implícita EUA 5 anos (%)",
     "JTSJOL": "Vagas abertas EUA – JOLTS (mil)",
+    "RRPONTSYD": "Reverse repo overnight do Fed (US$ bilhões)",
+    "WRESBAL": "Reservas bancárias no Fed (US$ milhões, média semanal)",
+    "WSHOTSL": "Fed – Treasuries na carteira (US$ milhões, quarta-feira)",
+    "WSHOMCB": "Fed – MBS na carteira (US$ milhões, quarta-feira)",
+    "ECBASSETSW": "Balanço do BCE – ativos totais (€ milhões, semanal)",
+    "JPNASSETS": "Balanço do Banco do Japão – ativos totais (¥ 100 milhões)",
+    "M2SL": "M2 EUA (US$ bilhões, com ajuste sazonal)",
+    "STLFSI4": "Índice de estresse financeiro – Fed de St. Louis",
+    "DCOILWTICO": "Petróleo WTI (US$/barril)",
+    "DHHNGSP": "Gás natural Henry Hub (US$/MMBtu)",
     "JTSQUR": "Taxa de pedidos de demissão EUA – JOLTS (%)",
     "JTSHIL": "Contratações EUA – JOLTS (mil)",
     "UNEMPLOY": "Desempregados EUA (mil)",
@@ -502,6 +512,12 @@ def _global_macro() -> None:
         raise RuntimeError("uma ou mais fontes do Global Macro falharam (ver acima)")
 
 
+def _liquidez() -> None:
+    import liquidez
+    if liquidez.atualizar():
+        raise RuntimeError("uma ou mais fontes de liquidez, posicionamento ou commodities falharam (ver acima)")
+
+
 def _b3_participacao() -> None:
     import b3_participacao
     if b3_participacao.atualizar():
@@ -575,6 +591,7 @@ def atualizar(historico: bool = False) -> int:
         ("Política fiscal: dívida, emissões, IFI, Prisma e gastos tributários", _fiscal_divida),
         ("Economia real: inflação por grupo, PIB, PNAD, energia, comércio exterior e nowcasts", _economia_real),
         ("Global Macro: Tesouro americano, TIC, OCDE, BIS, FMI e Banco Mundial", _global_macro),
+        ("Liquidez global: BIS, OFR, CFTC, EIA, USDA, Banco Mundial e balanço de pagamentos", _liquidez),
         ("Fluxo por investidor (B3)", _b3_participacao),
         ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),
         ("Política (Câmara e Senado)", _politica),
