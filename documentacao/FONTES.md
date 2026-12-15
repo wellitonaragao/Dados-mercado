@@ -97,6 +97,18 @@ Testadas de fato por sondas no GitHub Actions em 14 e 15/12/2026. Todas gratuita
 - **FRED**: 10 séries novas (RRPONTSYD, WRESBAL, WSHOTSL, WSHOMCB, ECBASSETSW, JPNASSETS, M2SL, STLFSI4, DCOILWTICO e DHHNGSP), com exportação bloqueada como o resto do arquivo do FRED.
 - **Avaliadas e não integradas**, com o motivo na página: índice MOVE de volatilidade de juros (índice da ICE, sem fonte gratuita autorizada para redistribuição), agregados monetários chineses (as séries da China no FRED pararam em 2018 e 2019 e o PBoC não tem API estável; o balanço do PBoC entra pelo BIS), posições em derivativos da B3 por tipo de investidor (sem arquivo público automatizável), CONAB e preços da ANP (ficam para uma etapa seguinte).
 
+## Crédito privado (etapa 09)
+
+Testadas de fato por sondas no GitHub Actions em 15/12/2026. Todas gratuitas e oficiais ou de entidade do mercado.
+
+- **ANBIMA, taxas de debêntures no mercado secundário** (arquivo diário `db{AAMMDD}.txt`): taxa indicativa, intervalo, PU, % do PU par, duration e NTN-B de referência de cerca de 1.250 debêntures. O site só mantém os últimos dias; o histórico se forma pela coleta diária desde 07/12/2026 no arquivo completo. Uso com citação da fonte, exportação bloqueada como as demais séries ANBIMA.
+- **ANBIMA, IDA e carteira do IDA-GERAL**: já coletados pelo projeto (`scripts/indices_anbima.py`).
+- **CVM, ofertas públicas de distribuição** (`oferta_distribuicao.zip`): instruções 400 e 476 até 2022 e Resolução 160 desde 2023. Dados abertos do governo federal.
+- **CVM, cadastro e DFP das companhias abertas**: setor de atividade por CNPJ e demonstrações consolidadas do último exercício. Dados abertos.
+- **Banco Central do Brasil, SGS**: inadimplência das empresas (21083), Selic meta (432) e IBC-Br (24364).
+- **FRED**: 17 séries novas (OAS ICE BofA por rating, prazo e emergentes, últimos 3 anos na versão gratuita; Moody's DAAA e DBAA; SLOOS), com exportação bloqueada como o resto do arquivo do FRED.
+- **Avaliadas e não integradas**, com o motivo na página: SND da ANBIMA (debentures.com.br, só páginas HTML de consulta), CRI e CRA no secundário da B3 (sem arquivo público estável testado), recuperações judiciais da Serasa (empresa privada, sem licença de redistribuição) e ratings por emissor (as agências não publicam base aberta).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.

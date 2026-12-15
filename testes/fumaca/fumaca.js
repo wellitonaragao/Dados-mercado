@@ -94,6 +94,17 @@ function abrir(arquivo, hash) {
           transmissao: tem("Transmissão de choques"), entenda: tem("Entenda: liquidez global"), fontes: tem("Fontes, limitações e referências da liquidez"),
           nos: no.length, diagrama: mudou, temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
+      if (hash === "creditoprivado") {  // crédito privado: spreads, emissões, estoque, exterior e simulador (etapa 09)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        let simMudou = false;
+        const pdc = d.getElementById("cp-sim-pd");
+        if (pdc) { const sec = pdc.closest("section"), t0 = sec.querySelector("table").textContent; pdc.value = "5"; pdc.dispatchEvent(new dom.window.Event("input")); simMudou = sec.querySelector("table").textContent !== t0; }
+        r.cp = {secundario: tem("Spreads no mercado secundário"), historico: tem("Histórico dos spreads"), ofertas: tem("Emissões primárias"), estoque: tem("Estoque, concentração"),
+          monitor: tem("Monitor de refinanciamento"), exterior: tem("Crédito corporativo nos EUA"), ciclo: tem("Ciclo do crédito"), simulador: tem("Simulador educacional de perda esperada"),
+          entenda: tem("Entenda: crédito privado"), fontes: tem("Fontes, limitações e referências do crédito privado"), sim: simMudou,
+          pontos: d.querySelectorAll("section.bloco .grafico svg circle title").length, temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+      }
       if (r.pagina === "fiscal.html") {  // simulador da dívida ampliado (etapa 05)
         const ch = d.getElementById("sim-choque");
         if (ch) { const sec = ch.closest("section"), t0 = sec.querySelector(".leitura").textContent; ch.value = "2"; ch.dispatchEvent(new dom.window.Event("input"));
@@ -119,6 +130,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#liquidez");  // aba Liquidez global (etapa 08)
+  if (paginas.includes("juros.html")) paginas.push("juros.html#creditoprivado");  // aba Crédito privado (etapa 09)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -176,6 +188,14 @@ if (process.argv[2] === "--pagina") {
       if (!v.diagrama) problemas.push("liquidez global: diagrama não responde ao clique");
       if (!(v.temas >= 15)) problemas.push(`liquidez global: ${v.temas || 0} explicações`);
       if (!(v.graficos >= 10)) problemas.push(`liquidez global: ${v.graficos || 0} gráficos`);
+    }
+    if (p === "juros.html#creditoprivado") {
+      const v = r.cp || {};
+      ["secundario", "historico", "estoque", "monitor", "exterior", "ciclo", "simulador", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`crédito privado: seção ${k} ausente`); });
+      if (!v.sim) problemas.push("crédito privado: simulador não responde");
+      if (!(v.pontos >= 100)) problemas.push(`crédito privado: dispersão com ${v.pontos || 0} debêntures`);
+      if (!(v.temas >= 15)) problemas.push(`crédito privado: ${v.temas || 0} explicações`);
+      if (!(v.graficos >= 6)) problemas.push(`crédito privado: ${v.graficos || 0} gráficos`);
     }
     if (p === "fiscal.html#divida") {
       const v = r.pf || {};

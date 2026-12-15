@@ -519,3 +519,27 @@ Cálculos em `scripts/liquidez_painel.py`, coleta em `scripts/liquidez.py`, test
 **Correlações.** Correlação de Pearson entre variações em 12 meses, mensais, desde 2007: preço em reais (US$ × PTAX média do mês) contra o IPCA de alimentação no domicílio (SGS 27864) no mesmo mês e 3 e 6 meses depois; preço em US$ contra a variação do dólar contra o real. Variações de 12 meses sobrepostas inflam a correlação; a página não a usa para medir repasse nem causalidade.
 
 **Diagrama de transmissão.** Ligações qualitativas, com o sinal num aperto externo e a condição em que valem, documentadas em `config/liquidez.json`. Não é um modelo estimado.
+
+## Crédito privado (página Juros, etapa 09)
+
+Cálculos em `scripts/credito_privado_painel.py`, coleta em `scripts/credito_privado.py`, testes em `testes/test_credito_privado.py`. Textos, notas, temas, fontes e referências em `config/credito_privado.json`.
+
+**Spread no mercado secundário.** Para cada debênture do arquivo diário da ANBIMA: debêntures em IPCA, spread (bps) = (taxa indicativa − taxa indicativa da NTN-B que a ANBIMA indica como referência do papel, na mesma data) × 100; debêntures DI+, a sobretaxa indicativa ao DI em % a.a. Debêntures em % do DI, prefixadas e IGP-M ficam fora dos spreads. Duration em anos = duration da ANBIMA em dias úteis ÷ 252. Campos "--" e "N/D" ficam vazios, nunca zero. Faixas de duration: até 2, 2 a 4, 4 a 6, 6 a 8 e acima de 8 anos; a tabela mostra percentil 25, mediana e percentil 75. É spread nominal sobre um título de prazo próximo, não spread zero-cupom nem ajustado por opções; as curvas zero-cupom por rating continuam na aba Curvas de crédito ANBIMA.
+
+**Histórico dos spreads.** Mediana diária dos spreads de todas as debêntures da ANBIMA e das que estão na carteira do IDA-GERAL (casadas pelo código), desde o início da coleta. A ANBIMA só mantém os dias mais recentes no site, então o histórico cresce um dia por vez.
+
+**Prêmio do crédito sobre o título público.** Retorno em 12 meses do IDA-IPCA menos o do IMA-B (ANBIMA), com o último número-índice de cada mês, em p.p.; percentil desde 2010. Mistura o spread recebido com ganhos e perdas de preço e com a diferença de duration entre os índices.
+
+**Emissões primárias.** Base de ofertas da CVM: Instruções 400 e 476 (até 2022, tipo de ativo debêntures, CRI, CRA, notas comerciais e promissórias, ofertas primárias ou mistas) e Resolução 160 (desde 2023, mesmos instrumentos, situação "Oferta Encerrada" ou "Registro Concedido"). Data = data de registro (ou início, ou encerramento, nessa ordem). Somas mensais e móveis de 12 meses em R$ bilhões; variação contra os 12 meses anteriores; participação de debêntures incentivadas (Lei 12.431) e de ofertas classificadas como sustentáveis pelo emissor sobre o valor da Resolução 160 nos últimos 12 meses.
+
+**Estoque, concentração e vencimentos.** Carteira teórica do IDA-GERAL no último dia: soma do valor de mercado por indexador, por emissor (nome informado pela ANBIMA) e por ano de vencimento; HHI = Σ (participação de cada emissor em %)², de 0 a 10.000; setor pelo nome normalizado (maiúsculas, sem acento e sem sufixos societários) casado com o cadastro de companhias abertas da CVM. Monitor de refinanciamento: debêntures do IDA com vencimento final nos próximos 24 meses (amortizações intermediárias não entram). Monitor de desconto: debêntures da ANBIMA com % do PU par abaixo de 90.
+
+**Indicadores dos emissores.** DFP consolidada da CVM do exercício mais recente, versão mais recente, último exercício, valores em R$ (contas em milhares multiplicadas por 1.000). Dívida bruta = empréstimos e financiamentos de curto (2.01.04) e longo prazo (2.02.01); dívida líquida = dívida bruta − caixa (1.01.01) − aplicações financeiras (1.01.02); dívida líquida / PL (2.03), dívida líquida / EBIT (3.05) e cobertura = EBIT ÷ despesas financeiras (3.06.02, em módulo). Razões só com denominador positivo. Setores financeiros ficam fora. Debêntures emitidas por SPEs e companhias fechadas não têm DFP na CVM.
+
+**Exterior.** OAS dos índices ICE BofA (FRED), em p.p. sobre Treasuries, com percentil desde o início da série gratuita (três anos); curva por prazo do grau de investimento com o valor de hoje e o de um ano antes; Moody's: médias mensais de Baa − Aaa e de Baa − Treasury de 10 anos desde 1986; SLOOS: saldo líquido de bancos que apertaram as condições para empresas, trimestral.
+
+**Ciclo no Brasil.** Mensal: inadimplência das empresas (SGS 21083), Selic meta (432, fim do mês), IBC-Br em 12 meses (24364) e prêmio do IDA-DI sobre o CDI em 12 meses. Correlação de Pearson entre os níveis ou as variações em 12 meses indicados em cada linha da tabela; exige 36 meses. Correlação não é causa e muda entre ciclos.
+
+**Percentis.** Participação dos valores da série menores que o último, mais metade dos iguais, × 100. Exige pelo menos 20 observações.
+
+**Simulador de perda esperada.** Perda esperada = PD × LGD × EAD; spread que só cobre a perda esperada ≈ PD × LGD (em taxa contínua, −ln(1 − PD × LGD)). Perda da carteira no quantil q pelo modelo de um fator de Vasicek: LGD × Φ((Φ⁻¹(PD) + √ρ · Φ⁻¹(q)) ÷ √(1 − ρ)), com carteira pulverizada e emissores iguais; Φ⁻¹ pela aproximação de Acklam e Φ pela de Abramowitz e Stegun (26.2.17). Todos os parâmetros são escolhidos pelo usuário; o site não estima PD de nenhuma empresa.

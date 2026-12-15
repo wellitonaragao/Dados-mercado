@@ -2,6 +2,23 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 09: crédito privado
+
+- Nova aba "Crédito privado – spreads, emissões e vencimentos" na página Juros (`juros.html#creditoprivado`), com 11 blocos, "Entenda" nos blocos com ficha e 10 temas educativos.
+- Spreads no secundário: as cerca de 1.250 debêntures da ANBIMA do dia, com o spread das debêntures em IPCA sobre a NTN-B de referência que a própria ANBIMA indica e a sobretaxa das DI+, gráfico de dispersão por duration com a mediana por faixa, percentis 25 e 75 e tabelas por indexador e faixa de prazo.
+- Histórico: medianas diárias desde o início da coleta (26/11/2026, base curta) e, para o histórico longo, o retorno do IDA-IPCA menos o do IMA-B em 12 meses desde 2010, com percentil.
+- Emissões primárias: ofertas de debêntures, CRI, CRA e notas comerciais registradas na CVM desde 2005, por mês e em 12 meses, com a fatia de incentivadas, de títulos sustentáveis, por público-alvo e os maiores emissores do ano.
+- Estoque e concentração: carteira do IDA-GERAL por indexador, muro de vencimentos por ano, maiores emissores, índice HHI e setores pelo cadastro da CVM.
+- Monitor de refinanciamento (vencimentos em 24 meses por semestre) e de papéis negociados abaixo de 90% do PU par, apresentados como monitores e não como alertas de default.
+- Indicadores financeiros dos emissores do IDA que são companhias abertas não financeiras (DFP consolidada da CVM): dívida líquida sobre patrimônio e sobre EBIT e cobertura de juros, com as medianas.
+- Exterior: OAS ICE BofA por rating, grau de investimento por prazo, emergentes, Moody's Baa e Aaa desde 1986 e a pesquisa do Fed com bancos (SLOOS), com percentis.
+- Ciclo do crédito no Brasil: inadimplência das empresas, Selic, IBC-Br e prêmio do IDA-DI sobre o CDI, com correlações.
+- Simulador educacional de perda esperada (PD × LGD × EAD), com spread de equilíbrio e perdas da carteira pelo modelo de Vasicek; todos os números são hipotéticos e escolhidos pelo leitor.
+- Novo coletor `scripts/credito_privado.py` (tarefa "Crédito privado" da coleta diária): arquivo diário de debêntures da ANBIMA em `dados/credito/debentures_anbima/AAAA/` (o site só guarda os últimos dias, então o histórico se forma pela coleta), ofertas da CVM, setores do cadastro e indicadores das DFP. 17 séries novas do FRED entram em `dados/macro/externo_fred.csv`.
+- Novos arquivos: `scripts/credito_privado_painel.py`, `config/credito_privado.json`, `testes/test_credito_privado.py` (20 testes). Cinco fichas novas e 10 termos no glossário; os 3 arquivos novos da CVM estão no catálogo de séries. A aba entra no teste de fumaça, com o uso do simulador. Suíte completa: 775 testes passam, 42 pulados.
+- A base antiga de ofertas da CVM tem uma linha por série e às vezes repete a mesma série quando muda outro campo, como o último comunicado. O arquivo guarda série, emissão e vencimento, e a série repetida conta uma vez (20 linhas, todas da base antiga).
+- Ficam de fora, com o motivo na página: SND (debentures.com.br, só páginas HTML), CRI e CRA no secundário da B3, recuperações judiciais da Serasa e ratings por emissor (sem base aberta com licença). Por isso não há curva de crédito por rating no Brasil; a curva por prazo e risco só aparece para os EUA.
+
 ## 15/12/2026, etapa 08: liquidez global, fluxos e commodities
 
 - Nova aba "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities" na página Exterior (`exterior.html#liquidez`), com 13 blocos, "Entenda" em cada um e 11 temas educativos.

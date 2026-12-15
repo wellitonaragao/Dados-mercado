@@ -365,6 +365,17 @@ def liquidez_segura() -> dict:
         return {}
 
 
+def credito_privado_segura() -> dict:
+    """Aba Crédito privado da página Juros (scripts/credito_privado_painel.py, etapa 09); se falhar, a página segue sem a aba."""
+    try:
+        import credito_privado_painel
+        return credito_privado_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"crédito privado: {e}")
+        print(f"  aviso: crédito privado não montado ({e})")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -498,7 +509,7 @@ def main(n: int) -> None:
                   "visao": visao_segura(macro, cal, ag),
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
-        "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi(), "rf": renda_fixa_segura()},  # juros e títulos
+        "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi(), "rf": renda_fixa_segura(), "cp": credito_privado_segura()},  # juros e títulos
         "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp), "prob_hist": prob_hist(), "retorno_esperado": retorno_seguro()},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},

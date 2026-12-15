@@ -3539,6 +3539,241 @@
      "World Bank. Commodity Markets Outlook."
     ]
    }
+  },
+  {
+   "id": "spread_debentures",
+   "nome": "Spread das debêntures no mercado secundário (IPCA sobre NTN-B e DI + sobretaxa)",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Spreads no mercado secundário",
+    "Histórico dos spreads"
+   ],
+   "fonte": "ANBIMA, taxas indicativas de debêntures (arquivo diário do mercado secundário) e taxas indicativas das NTN-B; cálculo do site",
+   "unidade": "Pontos-base sobre a NTN-B (IPCA) e % ao ano sobre o DI (DI+)",
+   "frequencia": "Diária (dias úteis)",
+   "data_base": "Fechamento do dia útil informado pela ANBIMA",
+   "licenca": "Dados da ANBIMA com direitos reservados; o site mostra cálculos e não redistribui os arquivos (download bloqueado no catálogo de séries)",
+   "revisao": "A ANBIMA pode republicar taxas do dia; o site guarda o arquivo de cada data",
+   "relacionados": [
+    "spread_credito",
+    "ntnb",
+    "perda_esperada"
+   ],
+   "essencial": {
+    "o_que_e": "A taxa a mais que uma debênture paga em relação a um título público comparável, ou a sobretaxa ao DI nas debêntures DI+.",
+    "o_que_mede": "Quanto o mercado cobra para carregar o risco de crédito e a menor liquidez de cada debênture, papel a papel e na mediana do mercado.",
+    "por_que_importa": "É o preço do risco de crédito: diz se o investidor está sendo pago pelo risco de calote e pela dificuldade de vender o papel antes do vencimento.",
+    "alta": "Spreads abrindo indicam mais aversão a risco, piora percebida dos emissores ou falta de compradores; os preços das debêntures caem.",
+    "queda": "Spreads fechando indicam mais apetite por crédito e emissores vistos como mais sólidos; os preços sobem, mas a remuneração futura pelo risco diminui."
+   },
+   "analista": {
+    "como_calculado": "Para cada debênture em IPCA, taxa indicativa da ANBIMA menos a taxa indicativa da NTN-B que a própria ANBIMA aponta como referência, no mesmo dia, vezes 100 (bps). Para DI+, a sobretaxa informada. Medianas e quartis por indexador e faixa de duration.",
+    "por_que_acompanham": "Gestores de renda fixa comparam spreads entre emissores, prazos e o próprio histórico para decidir onde o risco está bem ou mal pago.",
+    "historico": "A coleta diária do arquivo de debêntures começou em dezembro de 2026, porque a ANBIMA só deixa no site os dias mais recentes; para o longo prazo a aba usa o IDA contra o IMA-B desde 2010.",
+    "influencias": "Inadimplência das empresas, ciclo de juros, fluxo para fundos de crédito, oferta de novas emissões, isenção de IR das debêntures incentivadas e eventos de crédito relevantes.",
+    "analisar_junto": "Curvas de crédito ANBIMA por rating, IDA contra IMA-B e CDI, inadimplência das empresas, Selic e volume de emissões primárias.",
+    "impactos_economia": "Spreads altos encarecem o financiamento das empresas fora dos bancos e podem adiar investimentos.",
+    "impactos_mercados": "Abertura de spreads derruba as cotas de fundos de crédito e pode provocar resgates em cadeia.",
+    "aplicacoes": "Comparar papéis de prazos parecidos, situar uma oferta nova contra o mercado e acompanhar o prêmio do crédito no ciclo."
+   },
+   "avancado": {
+    "formula": "Spread IPCA (bps) = (taxa indicativa da debênture − taxa indicativa da NTN-B de referência) × 100. Spread DI+ = sobretaxa ao DI em % a.a.",
+    "limitacoes": "É spread nominal sobre uma NTN-B de prazo próximo, não um spread zero-cupom nem ajustado por opções; debêntures incentivadas têm spread menor por causa da isenção de IR; taxas indicativas de papéis pouco negociados são estimativas da ANBIMA.",
+    "erros_comuns": "Tratar spread alto como oportunidade sem olhar o emissor; comparar spreads de papéis incentivados e não incentivados; ignorar a diferença de duration.",
+    "referencias": [
+     "ANBIMA, metodologia de precificação de debêntures e do IDA.",
+     "Elton, Gruber, Agrawal e Mann (2001), Explaining the Rate Spread on Corporate Bonds."
+    ]
+   }
+  },
+  {
+   "id": "emissoes_credito_privado",
+   "nome": "Emissões primárias de debêntures, CRI, CRA e notas comerciais",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Emissões primárias"
+   ],
+   "fonte": "CVM, dados abertos de ofertas públicas de distribuição (Instruções 400 e 476 e Resolução 160)",
+   "unidade": "R$ bilhões",
+   "frequencia": "Diária (base atualizada pela CVM); exibida por mês e em 12 meses",
+   "data_base": "Data de registro da oferta (ou de encerramento, quando informada)",
+   "licenca": "Dados abertos da CVM, de uso livre com citação da fonte",
+   "revisao": "Ofertas podem mudar de situação ou de valor final depois do registro",
+   "relacionados": [
+    "spread_debentures",
+    "estoque_ida"
+   ],
+   "essencial": {
+    "o_que_e": "O volume de títulos de dívida que as empresas e securitizadoras colocam no mercado em ofertas públicas registradas na CVM.",
+    "o_que_mede": "Quanto as empresas captam por debêntures, certificados de recebíveis (CRI e CRA) e notas comerciais e promissórias, por mês e em 12 meses.",
+    "por_que_importa": "Mostra se o mercado de capitais está aberto para as empresas e se ele substitui ou complementa o crédito bancário.",
+    "alta": "Mais emissões indicam apetite dos investidores e custo de captação atraente para as empresas.",
+    "queda": "Menos emissões indicam mercado mais seletivo, spreads altos ou empresas adiando captações."
+   },
+   "analista": {
+    "como_calculado": "Soma do valor das ofertas primárias ou mistas, por tipo de valor mobiliário; na Resolução 160 entram só ofertas encerradas ou com registro concedido. A soma em 12 meses é móvel.",
+    "por_que_acompanham": "Bancos de investimento, gestores e o Banco Central acompanham o primário para medir a força do financiamento corporativo via mercado.",
+    "historico": "O mercado de debêntures cresceu muito depois de 2019, com Selic baixa, incentivos fiscais da Lei 12.431 e a migração de ofertas para a Instrução 476 e, desde 2023, para a Resolução 160.",
+    "influencias": "Selic e curva de juros, spreads no secundário, captação de fundos de crédito, incentivos fiscais e mudanças de regulação.",
+    "analisar_junto": "Spreads no secundário, concessões de crédito bancário, captação de fundos de crédito e vencimentos que precisarão ser rolados.",
+    "impactos_economia": "Captação fácil ajuda investimento e rolagem de dívida; fechamento do mercado pressiona empresas alavancadas.",
+    "impactos_mercados": "Grandes volumes podem pressionar spreads para cima se a demanda não acompanhar.",
+    "aplicacoes": "Ver o apetite do mercado antes de investir em uma oferta e acompanhar a oferta de novos papéis para carteiras."
+   },
+   "avancado": {
+    "formula": "Emissões em 12 meses(t) = soma do valor das ofertas com data entre t − 12 meses e t.",
+    "limitacoes": "A troca de regulação em 2023 mudou a forma de registro, o que afeta comparações; a data usada é a de registro ou encerramento, não a de liquidação; ofertas canceladas podem demorar a sair da base.",
+    "erros_comuns": "Somar CRI e CRA com debêntures sem lembrar que são produtos diferentes; comparar meses isolados sem olhar a sazonalidade.",
+    "referencias": [
+     "CVM, Resolução 160 de 2022.",
+     "Lei 12.431 de 2011.",
+     "Lei 14.430 de 2022 (securitização)."
+    ]
+   }
+  },
+  {
+   "id": "estoque_ida",
+   "nome": "Estoque, concentração e vencimentos das debêntures do IDA",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Estoque, concentração",
+    "Monitor de refinanciamento"
+   ],
+   "fonte": "ANBIMA, carteira teórica diária do IDA-GERAL; cálculo do site",
+   "unidade": "R$ bilhões e % do índice",
+   "frequencia": "Diária (dias úteis)",
+   "data_base": "Carteira do dia útil informado pela ANBIMA",
+   "licenca": "Dados da ANBIMA com direitos reservados; o site mostra cálculos e não redistribui os arquivos (download bloqueado no catálogo de séries)",
+   "revisao": "A carteira muda a cada rebalanceamento do índice",
+   "relacionados": [
+    "spread_debentures",
+    "emissoes_credito_privado"
+   ],
+   "essencial": {
+    "o_que_e": "O conjunto de debêntures que formam o índice IDA da ANBIMA, com valor de mercado, emissor e vencimento de cada uma.",
+    "o_que_mede": "Quanto há de debêntures no índice por indexador, quais emissores pesam mais, quão concentrado ele é e quanto vence em cada ano.",
+    "por_que_importa": "Mostra onde está o risco do mercado de debêntures negociadas e quando as empresas vão precisar refinanciar.",
+    "alta": "Mais vencimentos próximos aumentam a necessidade de rolagem; mais concentração aumenta o impacto de um emissor sobre o índice.",
+    "queda": "Vencimentos mais espalhados e emissores mais diversos reduzem o risco de refinanciamento e de concentração."
+   },
+   "analista": {
+    "como_calculado": "Soma do valor de mercado por indexador, por emissor e por ano de vencimento; HHI = soma dos quadrados das participações (em %) dos emissores; o monitor lista debêntures que vencem em até 24 meses.",
+    "por_que_acompanham": "O IDA é a referência dos fundos de debêntures; conhecer seu perfil ajuda a entender o risco de quem replica ou se compara ao índice.",
+    "historico": "A coleta diária da carteira do IDA começou em novembro de 2026; os índices IDA têm histórico desde 2009.",
+    "influencias": "Novas emissões que entram no índice, vencimentos, amortizações e mudanças de preço.",
+    "analisar_junto": "Emissões primárias, spreads por emissor e indicadores financeiros das empresas.",
+    "impactos_economia": "Concentração de vencimentos com juros altos pode pressionar empresas e setores inteiros.",
+    "impactos_mercados": "Um evento de crédito num emissor grande afeta todo o índice e os fundos que o seguem.",
+    "aplicacoes": "Medir concentração de carteiras de crédito e antecipar janelas de refinanciamento."
+   },
+   "avancado": {
+    "formula": "HHI = Σ (participação do emissor em %)²; escala de 0 a 10.000.",
+    "limitacoes": "O IDA não cobre todas as debêntures do país; o emissor é o nome informado pela ANBIMA, que pode agrupar empresas de um mesmo grupo; o setor depende de casar o nome com o cadastro da CVM.",
+    "erros_comuns": "Tratar o IDA como o mercado inteiro; esquecer amortizações antes do vencimento final.",
+    "referencias": [
+     "ANBIMA, metodologia do IDA.",
+     "U.S. Department of Justice, Horizontal Merger Guidelines (uso do HHI)."
+    ]
+   }
+  },
+  {
+   "id": "oas_credito_eua",
+   "nome": "Spreads de crédito corporativo nos EUA e em emergentes (ICE BofA OAS e Moody's)",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Crédito corporativo nos EUA"
+   ],
+   "fonte": "FRED: índices ICE BofA (OAS), Moody's Aaa e Baa (DAAA, DBAA) e pesquisa SLOOS do Fed",
+   "unidade": "Pontos percentuais sobre Treasuries; % de bancos (SLOOS)",
+   "frequencia": "Diária (OAS e Moody's); trimestral (SLOOS)",
+   "data_base": "Fechamento do dia; trimestre da pesquisa",
+   "licenca": "Dados públicos redistribuídos pelo FRED; índices ICE BofA com direitos da ICE Data Indices, por isso o download fica bloqueado no catálogo de séries",
+   "revisao": "Raramente revisadas; a série gratuita da ICE cobre só os últimos três anos",
+   "relacionados": [
+    "spread_debentures",
+    "condicoes_globais",
+    "treasury"
+   ],
+   "essencial": {
+    "o_que_e": "Quanto as empresas americanas e de emergentes pagam a mais que o Tesouro americano para se financiar, por qualidade de crédito.",
+    "o_que_mede": "O prêmio de risco de crédito em dólar, separado entre grau de investimento e high yield, por rating e por prazo.",
+    "por_que_importa": "É o termômetro mais acompanhado do apetite global por risco e afeta o custo de captação de empresas brasileiras no exterior.",
+    "alta": "Spreads abrindo sinalizam aversão a risco, medo de recessão ou de defaults; costuma vir com queda de bolsas.",
+    "queda": "Spreads fechando sinalizam confiança e financiamento fácil, mas spreads muito baixos remuneram pouco o risco."
+   },
+   "analista": {
+    "como_calculado": "OAS: spread ajustado por opções calculado pela ICE para cada índice; Moody's: média mensal de Baa menos Aaa e de Baa menos a Treasury de 10 anos, cálculo do site; percentil desde o início de cada série.",
+    "por_que_acompanham": "Gestores, bancos centrais e economistas usam os spreads como sinal antecedente de condições financeiras e de ciclo econômico.",
+    "historico": "Os spreads de high yield passaram de 19 p.p. na crise de 2008 e de 10 p.p. em março de 2020; a diferença Baa menos Aaa tem dados desde 1986 no FRED.",
+    "influencias": "Expectativa de defaults, política monetária, liquidez em dólar, fluxo para fundos de crédito e preço do petróleo para emissores de energia.",
+    "analisar_junto": "VIX, condições financeiras, curva de Treasuries, SLOOS e spreads brasileiros.",
+    "impactos_economia": "Spreads altos encarecem o crédito e costumam anteceder corte de investimento e emprego.",
+    "impactos_mercados": "Contágio para emergentes por fluxo e câmbio; afeta o custo de bonds de empresas brasileiras.",
+    "aplicacoes": "Comparar o prêmio do crédito brasileiro com o global e situar o momento do ciclo."
+   },
+   "avancado": {
+    "formula": "OAS = spread constante que, somado à curva de Treasuries, iguala o preço do título ao valor calculado num modelo com as opções embutidas.",
+    "limitacoes": "O FRED só disponibiliza os últimos três anos dos índices ICE; Moody's Aaa e Baa são médias de títulos longos; a SLOOS é qualitativa e trimestral.",
+    "erros_comuns": "Comparar OAS com spread nominal; tratar percentil de três anos como histórico longo.",
+    "referencias": [
+     "Gilchrist e Zakrajšek (2012), Credit Spreads and Business Cycle Fluctuations, American Economic Review.",
+     "Federal Reserve, Senior Loan Officer Opinion Survey."
+    ]
+   }
+  },
+  {
+   "id": "perda_esperada",
+   "nome": "Perda esperada e perda em cenário adverso (simulador educacional)",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Simulador educacional de perda esperada"
+   ],
+   "fonte": "Cálculo do site com números hipotéticos escolhidos pelo usuário",
+   "unidade": "R$ e % da exposição; bps ao ano",
+   "frequencia": "Não se aplica (simulador)",
+   "data_base": "Não se aplica",
+   "licenca": "Cálculo do site, de uso livre",
+   "revisao": "Não se aplica",
+   "relacionados": [
+    "spread_debentures"
+   ],
+   "essencial": {
+    "o_que_e": "Uma calculadora que liga probabilidade de default, perda em caso de default e exposição à perda média e à perda de anos ruins.",
+    "o_que_mede": "A perda média de um título ou carteira de crédito e o tamanho de perdas raras quando os emissores tendem a quebrar juntos.",
+    "por_que_importa": "Ajuda a saber se um spread cobre o risco: o spread precisa pagar ao menos a perda esperada, mais um prêmio pela incerteza e pela liquidez.",
+    "alta": "PD, LGD ou correlação mais altas aumentam a perda esperada ou a perda dos anos ruins.",
+    "queda": "PD, LGD ou correlação mais baixas reduzem as perdas calculadas."
+   },
+   "analista": {
+    "como_calculado": "Perda esperada = PD × LGD × EAD. Para a carteira, a perda no quantil q do modelo de um fator de Vasicek é LGD × Φ((Φ⁻¹(PD) + √ρ · Φ⁻¹(q)) / √(1 − ρ)).",
+    "por_que_acompanham": "Bancos e gestores usam esses componentes para precificar crédito, provisionar perdas e calcular capital.",
+    "historico": "O modelo de Vasicek é a base da fórmula de capital do acordo de Basileia II para risco de crédito.",
+    "influencias": "Ciclo econômico, garantias, senioridade da dívida e concentração da carteira.",
+    "analisar_junto": "Spreads de mercado, ratings, inadimplência das empresas e concentração por emissor e setor.",
+    "impactos_economia": "Perdas de crédito acima do esperado reduzem a oferta de crédito na economia.",
+    "impactos_mercados": "Perdas concentradas derrubam cotas de fundos e podem gerar resgates.",
+    "aplicacoes": "Entender a relação entre spread e risco e testar o efeito da diversificação numa carteira."
+   },
+   "avancado": {
+    "formula": "Spread de equilíbrio ≈ PD × LGD (ou −ln(1 − PD × LGD) em taxa contínua); perda no quantil q = LGD × Φ((Φ⁻¹(PD) + √ρ Φ⁻¹(q)) / √(1 − ρ)).",
+    "limitacoes": "Os números são hipotéticos; o site não estima a PD de nenhuma empresa. O modelo supõe carteira infinitamente pulverizada, LGD fixa e um único fator comum.",
+    "erros_comuns": "Tratar a PD do simulador como probabilidade real de um emissor; esquecer que spreads também pagam liquidez e aversão a risco.",
+    "referencias": [
+     "Vasicek (2002), The Distribution of Loan Portfolio Value, Risk.",
+     "BCBS (2005), An Explanatory Note on the Basel II IRB Risk Weight Functions.",
+     "Merton (1974), On the Pricing of Corporate Debt."
+    ]
+   }
   }
  ]
 }
