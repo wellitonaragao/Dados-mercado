@@ -628,12 +628,14 @@ def atualizar(historico: bool = False) -> int:
         ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
     ]
     for nome, f in tarefas:
+        t0 = time.monotonic()
         try:
             f()
         except Exception as e:  # uma fonte com problema não derruba as outras
             erros += 1
             FALHAS.append(nome)
             print(f"  ERRO {nome}: {e}")
+        print(f"    ({nome}: {time.monotonic() - t0:.0f} s)", flush=True)
     return erros
 
 

@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, coleta diária: mais tempo e log em tempo real
+
+- As duas rodadas da coleta diária de 14/12/2026 pararam antes do fim: a de 20h44 com erro de download de um contrato da B3 e a de 23h11 no limite de 40 minutos, depois das fontes novas das etapas 05 a 09. Os dados coletados até a interrupção foram gravados, mas as tarefas do fim da lista ficaram para a rodada seguinte.
+- O limite da coleta passa para 75 minutos (o repositório é público, sem custo), o log sai em tempo real e cada tarefa do `scripts/macro.py` mostra quanto tempo levou.
+- O passo das análises macro roda mesmo quando uma base da B3 falha no passo anterior.
+
 ## 15/12/2026, etapa 09: crédito privado
 
 - Nova aba "Crédito privado – spreads, emissões e vencimentos" na página Juros (`juros.html#creditoprivado`), com 11 blocos, "Entenda" nos blocos com ficha e 10 temas educativos.
