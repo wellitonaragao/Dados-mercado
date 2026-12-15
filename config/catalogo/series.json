@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-14",
+ "versao": "2026-12-15",
  "nota": "Catálogo das séries guardadas no repositório. Datas, linhas e situação da coleta são calculadas quando o site é gerado (scripts/catalogo_series.py). 'exportacao_liberada' só é verdadeiro para fontes de dados abertos que permitem reutilização com citação; as demais ficam só para consulta no site, com link para a fonte.",
  "series": [
   {
@@ -1310,6 +1310,105 @@
    "frequencia": "mensal",
    "revisoes": "sim (revisão anual)",
    "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/bancos_centrais.csv",
+   "nome": "Ativos totais de bancos centrais (moeda local, dólar e % do PIB)",
+   "fonte": "BIS (Central bank total assets, WS_CBTA)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "bilhões de US$, bilhões em moeda local e % do PIB",
+   "frequencia": "mensal",
+   "revisoes": "sim (revisões dos bancos centrais)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/ofr_estresse.csv",
+   "nome": "Índice de estresse financeiro do OFR, por componente e região",
+   "fonte": "Office of Financial Research (Tesouro americano)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "calculado",
+   "unidade": "desvios em relação à média (zero = média)",
+   "frequencia": "diária",
+   "revisoes": "sim (índice reestimado quando entram dados novos)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/cot.csv",
+   "nome": "Commitments of Traders: posições por categoria em 14 contratos futuros",
+   "fonte": "CFTC (relatórios Disaggregated e Traders in Financial Futures)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "contratos",
+   "frequencia": "semanal",
+   "revisoes": "raramente (correções pontuais)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/eia_estoques.csv",
+   "nome": "Estoques semanais de petróleo comercial e gás natural nos EUA",
+   "fonte": "EIA (Weekly Petroleum Status Report e Weekly Natural Gas Storage Report)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "mil barris e bilhões de pés cúbicos",
+   "frequencia": "semanal",
+   "revisoes": "sim (semanas recentes)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/eia_futuros.csv",
+   "nome": "Preços dos contratos futuros de 1 a 4 meses de WTI e gás natural (encerrada em 2024)",
+   "fonte": "EIA (NYMEX futures prices)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "US$ por barril e por MMBtu",
+   "frequencia": "semanal",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/usda_oferta_demanda.csv",
+   "nome": "Oferta e demanda mundial e do Brasil: soja, milho, trigo e café",
+   "fonte": "USDA (Production, Supply and Distribution)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado e projeção",
+   "unidade": "mil toneladas e mil sacas de 60 kg",
+   "frequencia": "algumas vezes por ano",
+   "revisoes": "sim (a cada relatório mensal WASDE)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/commodities_bm.csv",
+   "nome": "Preços médios mensais de 13 commodities",
+   "fonte": "Banco Mundial (Commodity Markets, Pink Sheet)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "US$ por unidade física",
+   "frequencia": "mensal",
+   "revisoes": "raramente",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/bp_brasil.csv",
+   "nome": "Investimento direto e em carteira no Brasil (balanço de pagamentos)",
+   "fonte": "Banco Central do Brasil (SGS 22885, 22924 e 22927)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "US$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "sim (revisões do balanço de pagamentos)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/liquidez/curvas_futuros.csv",
+   "nome": "Curvas futuras de WTI, Brent e gás natural (12 vencimentos)",
+   "fonte": "Yahoo Finance (contratos NYMEX; fonte não oficial)",
+   "coletor": "scripts/liquidez.py",
+   "tipo": "realizado",
+   "unidade": "US$ por barril e por MMBtu",
+   "frequencia": "diária",
+   "revisoes": "não",
+   "exportacao_liberada": false
   }
  ]
 }

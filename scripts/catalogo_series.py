@@ -20,7 +20,7 @@ COLUNAS_DATA = ("data", "mes", "trimestre", "data_hora", "data_com", "dt_refer",
 # Quantos dias corridos depois da última data a série ainda conta como em dia, pela frequência.
 # Fontes trimestrais costumam publicar com um trimestre ou mais de defasagem; por isso a folga maior.
 TOLERANCIA = {"diária": 6, "semanal": 11, "mensal": 75, "trimestral": 200, "quadrimestral": 160, "semestral": 250, "anual": 500}
-ENCERRADAS = {"dados/macro/embi_ipeadata.csv"}  # a fonte deixou de publicar
+ENCERRADAS = {"dados/macro/embi_ipeadata.csv", "dados/liquidez/eia_futuros.csv"}  # a fonte deixou de publicar
 
 
 def _data(col: pd.Series, nome: str) -> pd.Series:

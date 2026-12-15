@@ -3073,6 +3073,472 @@
      "Rey, H. (2013). Dilemma not trilemma: the global financial cycle and monetary policy independence. Jackson Hole Economic Policy Symposium."
     ]
    }
+  },
+  {
+   "id": "liquidez_fed",
+   "nome": "Liquidez líquida do Fed (ativos − TGA − reverse repo)",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Fed: balanço, TGA, reverse repo"
+   ],
+   "fonte": "Fed, H.4.1 (WALCL, WTREGEN, WRESBAL, WSHOTSL, WSHOMCB) e Fed de Nova York (RRPONTSYD), via FRED",
+   "unidade": "US$ bilhões",
+   "frequencia": "Semanal (quartas-feiras)",
+   "data_base": "Posição de quarta-feira",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "Raramente revisadas",
+   "relacionados": [
+    "tga",
+    "fed_fomc_sofr",
+    "balancos_bcs"
+   ],
+   "essencial": {
+    "o_que_e": "Uma medida aproximada de quanto dinheiro do Fed está disponível para o sistema financeiro, descontando o que fica parado na conta do Tesouro e no reverse repo.",
+    "o_que_mede": "O tamanho do balanço do Fed menos dois destinos que não circulam no mercado: a conta do Tesouro no Fed (TGA) e as aplicações de um dia no reverse repo.",
+    "por_que_importa": "Mudanças na liquidez em dólar afetam o custo de financiamento global e costumam coincidir com movimentos de bolsas, crédito e moedas emergentes.",
+    "alta": "Mais dinheiro disponível para bancos e fundos, o que tende a favorecer ativos de risco e aliviar condições de financiamento.",
+    "queda": "Menos dinheiro disponível, seja por redução do balanço (QT), alta da TGA ou aplicações no reverse repo, o que tende a apertar o financiamento."
+   },
+   "analista": {
+    "como_calculado": "Soma semanal dos ativos do Fed (WALCL) menos a TGA (WTREGEN) menos o saldo do reverse repo overnight (RRPONTSYD), todos em US$ bilhões na quarta-feira. O reverse repo diário é levado à quarta-feira mais próxima.",
+    "por_que_acompanham": "Analistas usam a proxy para separar o efeito da política de balanço do Fed dos movimentos do caixa do Tesouro, que também drenam ou devolvem reservas.",
+    "historico": "O balanço passou de cerca de US$ 0,9 trilhão em 2007 para quase US$ 9 trilhões em 2022; em 2023 o reverse repo esvaziou e a liquidez líquida subiu mesmo com o balanço caindo.",
+    "influencias": "Compras e vencimentos de títulos do Fed, emissões e resgates do Tesouro, pagamentos de impostos e a atratividade do reverse repo para fundos monetários.",
+    "analisar_junto": "Reservas bancárias, SOFR contra a meta do Fed, TGA, spreads de crédito e índice de estresse financeiro.",
+    "impactos_economia": "Reservas mais escassas encarecem o crédito de curto prazo e podem forçar o Fed a interromper a redução do balanço.",
+    "impactos_mercados": "Ajuda a explicar fases de alta ou queda simultânea de ativos de risco, mas a relação com preços não é estável.",
+    "aplicacoes": "Acompanhar o pano de fundo da liquidez em dólar antes de decisões de alocação no exterior."
+   },
+   "avancado": {
+    "formula": "Liquidez líquida = WALCL − WTREGEN − RRPONTSYD (US$ bilhões, quarta-feira).",
+    "limitacoes": "É uma proxy: ignora outros passivos do Fed, linhas de swap, crédito bancário e a liquidez criada fora do banco central.",
+    "erros_comuns": "Tratar a proxy como determinante mecânico do preço das ações; a correlação muda com o tempo e não implica causalidade.",
+    "referencias": [
+     "Board of Governors of the Federal Reserve System. Factors Affecting Reserve Balances (H.4.1), publicação semanal.",
+     "Federal Reserve Bank of New York. Reverse repo operations."
+    ]
+   }
+  },
+  {
+   "id": "balancos_bcs",
+   "nome": "Ativos dos principais bancos centrais em dólar, a câmbio fixo e em % do PIB",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Bancos centrais pelo mundo"
+   ],
+   "fonte": "BIS, Central bank total assets (WS_CBTA); BCE (ECBASSETSW), Banco do Japão (JPNASSETS) e Fed (M2SL), via FRED",
+   "unidade": "US$ trilhões; moeda local; % do PIB",
+   "frequencia": "Mensal (BIS); semanal (BCE); mensal (BoJ)",
+   "data_base": "Fim do mês",
+   "licenca": "BIS: reutilização permitida com citação da fonte; FRED: dados públicos redistribuídos",
+   "revisao": "Revisões ocasionais pelos bancos centrais",
+   "relacionados": [
+    "liquidez_fed",
+    "condicoes_globais"
+   ],
+   "essencial": {
+    "o_que_e": "A soma dos ativos dos seis maiores bancos centrais do mundo, convertida para dólar.",
+    "o_que_mede": "O tamanho dos balanços do Fed, BCE, Banco do Japão, Banco do Povo da China, Banco da Inglaterra e Banco Nacional Suíço.",
+    "por_que_importa": "Balanços que crescem injetam liquidez global; balanços que encolhem retiram. Isso mexe com juros, moedas e fluxos para emergentes.",
+    "alta": "Bancos centrais expandindo balanços (compras de títulos ou de moeda estrangeira) ou dólar mais fraco, que eleva o valor em dólar dos balanços em outras moedas.",
+    "queda": "Redução de balanços (QT) ou dólar mais forte."
+   },
+   "analista": {
+    "como_calculado": "O BIS publica os ativos totais em moeda local e em dólar. O site soma os seis bancos em dólar e recalcula a soma com o câmbio fixo de dezembro de 2019, dividindo o valor em moeda local pelo câmbio daquele mês.",
+    "por_que_acompanham": "Mostram se a liquidez global está crescendo por decisão dos bancos centrais ou só pelo câmbio.",
+    "historico": "A soma passou de cerca de US$ 6 trilhões em 2007 para mais de US$ 30 trilhões em 2021 e caiu com o aperto de 2022.",
+    "influencias": "Programas de compras de ativos, intervenções cambiais, empréstimos a bancos e o câmbio contra o dólar.",
+    "analisar_junto": "Liquidez líquida do Fed, dólar amplo, M2 dos EUA e condições financeiras.",
+    "impactos_economia": "Balanços grandes mantêm juros longos mais baixos e afetam crédito e câmbio.",
+    "impactos_mercados": "Fases de expansão conjunta costumam coincidir com apetite maior por risco e entrada de capital em emergentes.",
+    "aplicacoes": "Situar o ciclo global de liquidez e separar política monetária de efeito cambial."
+   },
+   "avancado": {
+    "formula": "Soma a câmbio fixo = Σ (ativos em moeda local ÷ câmbio local/US$ de dez/2019); câmbio implícito = ativos em moeda local ÷ ativos em US$.",
+    "limitacoes": "O BIS publica com cerca de dois meses de atraso; o balanço do Banco do Povo da China inclui reservas cambiais e não é comparável ao QE dos outros; não cobre todos os bancos centrais.",
+    "erros_comuns": "Ler a queda da soma em dólar como aperto monetário quando ela vem só da alta do dólar.",
+    "referencias": [
+     "Bank for International Settlements. Central bank total assets (WS_CBTA), notas de metodologia.",
+     "European Central Bank. Consolidated financial statement of the Eurosystem."
+    ]
+   }
+  },
+  {
+   "id": "condicoes_globais",
+   "nome": "Condições financeiras globais: dólar, volatilidade, spreads, juro real e estresse",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Condições financeiras globais"
+   ],
+   "fonte": "Fed (DTWEXBGS, DFII10), Cboe (VIXCLS), ICE BofA (BAMLH0A0HYM2, BAMLC0A0CM), Fed de Chicago (NFCI), Fed de St. Louis (STLFSI4), Fed de Nova York (ACM, GSCPI) e Office of Financial Research (FSI)",
+   "unidade": "Índice, pontos, pontos percentuais e % ao ano, conforme o indicador",
+   "frequencia": "Diária, semanal ou mensal, conforme o indicador",
+   "data_base": "Data de cada indicador",
+   "licenca": "Dados públicos das agências americanas; séries ICE BofA redistribuídas pelo FRED com restrição de uso comercial",
+   "revisao": "Os índices de condições financeiras são revistos quando entram dados novos",
+   "relacionados": [
+    "liquidez_fed",
+    "fluxos_brasil",
+    "curva_real_eua"
+   ],
+   "essencial": {
+    "o_que_e": "Um painel com os principais termômetros do aperto ou da folga nos mercados financeiros globais.",
+    "o_que_mede": "O preço do dinheiro e do risco: força do dólar, volatilidade das ações, prêmio de crédito, juro real e índices compostos de estresse.",
+    "por_que_importa": "Condições apertadas encarecem crédito para empresas e países, inclusive o Brasil, e costumam vir com saída de capital de emergentes.",
+    "alta": "Indicadores subindo para o topo do histórico indicam aperto: dólar forte, volatilidade e spreads altos, estresse acima de zero.",
+    "queda": "Indicadores no piso do histórico indicam folga, que pode favorecer ativos de risco mas também acúmulo de alavancagem."
+   },
+   "analista": {
+    "como_calculado": "Último valor de cada série, variação absoluta em um mês e em 12 meses, e o percentil do valor atual entre os dados dos últimos 10 anos (3 anos para os spreads da ICE BofA, que o FRED só mantém por 3 anos).",
+    "por_que_acompanham": "Resumem em poucos números se o ambiente externo está ajudando ou atrapalhando os ativos brasileiros.",
+    "historico": "Os índices de estresse dispararam em 2008, em março de 2020 e, em menor grau, em março de 2023 com as quebras de bancos regionais americanos.",
+    "influencias": "Política do Fed, notícias de crescimento e inflação, eventos de crédito e choques geopolíticos.",
+    "analisar_junto": "Liquidez dos bancos centrais, fluxo estrangeiro para o Brasil, CDS do Brasil e câmbio.",
+    "impactos_economia": "Crédito mais caro desacelera investimento e consumo financiado.",
+    "impactos_mercados": "Movem câmbio, bolsa e juros longos brasileiros, muitas vezes no mesmo dia.",
+    "aplicacoes": "Checar o ambiente externo antes de aumentar risco e comparar o momento atual com crises passadas."
+   },
+   "avancado": {
+    "formula": "Percentil = participação dos valores dos últimos N anos que são menores ou iguais ao valor atual × 100.",
+    "limitacoes": "Cada indicador tem fonte, frequência e defasagem próprias; percentil alto em um só indicador pode ser um caso isolado. MOVE (volatilidade de juros) não entrou por falta de fonte autorizada gratuita.",
+    "erros_comuns": "Somar ou comparar os níveis de índices com escalas diferentes; o percentil existe justamente para pô-los na mesma régua.",
+    "referencias": [
+     "Office of Financial Research. OFR Financial Stress Index, metodologia.",
+     "Federal Reserve Bank of Chicago. National Financial Conditions Index, notas técnicas.",
+     "Adrian, Crump e Moench (2013). Pricing the term structure with linear regressions. Journal of Financial Economics."
+    ]
+   }
+  },
+  {
+   "id": "fluxos_brasil",
+   "nome": "Fluxos de capital estrangeiro para o Brasil",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Fluxos de capital para o Brasil"
+   ],
+   "fonte": "Banco Central do Brasil, SGS (22885, 22924, 22927, 13970 e 13621), e B3 (participação dos investidores no mercado à vista)",
+   "unidade": "US$ bilhões e R$ bilhões, somas em 12 meses e janelas móveis",
+   "frequencia": "Mensal (balanço de pagamentos e fluxo cambial); diária (reservas e B3)",
+   "data_base": "Mês de referência ou pregão",
+   "licenca": "Banco Central: dados abertos; B3: uso informativo, download bloqueado no catálogo de séries",
+   "revisao": "Balanço de pagamentos revisto nos meses seguintes",
+   "relacionados": [
+    "condicoes_globais",
+    "balancos_bcs"
+   ],
+   "essencial": {
+    "o_que_e": "O dinheiro que estrangeiros trazem ou tiram do Brasil, por tipo de investimento.",
+    "o_que_mede": "Investimento direto em empresas, investimento em ações e títulos, câmbio contratado para fins financeiros, reservas do Banco Central e saldo de estrangeiros na bolsa.",
+    "por_que_importa": "Fluxo estrangeiro mexe com o real e com a bolsa no curto prazo e ajuda a financiar o déficit externo.",
+    "alta": "Entrada líquida maior: pressão de valorização do real e de alta da bolsa.",
+    "queda": "Saída líquida: pressão de desvalorização do real e de queda da bolsa."
+   },
+   "analista": {
+    "como_calculado": "Somas móveis de 12 meses das séries mensais do balanço de pagamentos e do fluxo cambial financeiro (o mês corrente, ainda parcial, fica de fora). Saldo estrangeiro na B3 somado em 30 dias, 3 meses e 12 meses.",
+    "por_que_acompanham": "Separar capital mais estável (investimento direto) do mais volátil (carteira) ajuda a avaliar o risco de reversão.",
+    "historico": "Saídas fortes de carteira ocorreram em 2008, 2015 e 2020; o investimento direto ficou acima de US$ 40 bilhões por ano na maior parte da série.",
+    "influencias": "Diferencial de juros, crescimento, risco fiscal, aversão global a risco e preços de commodities.",
+    "analisar_junto": "Condições financeiras globais, dólar, CDS do Brasil e posicionamento em real na CFTC.",
+    "impactos_economia": "Investimento direto financia produção e emprego; saídas de carteira podem pressionar câmbio e juros.",
+    "impactos_mercados": "Movimentos grandes e rápidos de carteira costumam coincidir com picos de volatilidade no real e na bolsa.",
+    "aplicacoes": "Entender se o movimento do câmbio e da bolsa tem fluxo por trás."
+   },
+   "avancado": {
+    "formula": "Soma 12 meses no mês t = Σ valor mensal de t−11 a t; saldo B3 = compras − vendas de estrangeiros no mercado à vista.",
+    "limitacoes": "As medidas não batem entre si por natureza: o balanço registra investimento, o fluxo cambial registra câmbio contratado e a B3 só ações à vista.",
+    "erros_comuns": "Ler o saldo da B3 como fluxo total de estrangeiros para o Brasil.",
+    "referencias": [
+     "Banco Central do Brasil. Manual de Estatísticas do Setor Externo (BPM6).",
+     "B3. Participação dos investidores no mercado à vista."
+    ]
+   }
+  },
+  {
+   "id": "cot_cftc",
+   "nome": "Posicionamento em futuros (Commitments of Traders, CFTC)",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Posicionamento em futuros nos EUA"
+   ],
+   "fonte": "Commodity Futures Trading Commission (CFTC), relatórios Disaggregated e Traders in Financial Futures",
+   "unidade": "Contratos; % da posição em aberto; percentil",
+   "frequencia": "Semanal (posições de terça, divulgadas na sexta)",
+   "data_base": "Terça-feira",
+   "licenca": "Dados públicos do governo americano",
+   "revisao": "Correções pontuais pela CFTC",
+   "relacionados": [
+    "commodities_precos",
+    "condicoes_globais"
+   ],
+   "essencial": {
+    "o_que_e": "Quanto cada tipo de participante está comprado ou vendido em contratos futuros negociados nos EUA.",
+    "o_que_mede": "A posição líquida dos especuladores (gestores de recursos em commodities e fundos alavancados em juros, moedas e índices) e a posição em aberto total.",
+    "por_que_importa": "Mostra onde o mercado está concentrado; posições extremas podem ampliar movimentos quando são desfeitas.",
+    "alta": "Posição líquida subindo: especuladores aumentando apostas de alta ou reduzindo apostas de baixa.",
+    "queda": "Posição líquida caindo: aumento de apostas de baixa ou redução de apostas de alta."
+   },
+   "analista": {
+    "como_calculado": "Posição líquida = contratos comprados − vendidos da categoria. Percentil de 3 e 10 anos da posição líquida e índice COT de 3 anos = (atual − mínimo) ÷ (máximo − mínimo) × 100.",
+    "por_que_acompanham": "Gestores usam como termômetro de consenso e de risco de desmonte.",
+    "historico": "Os relatórios desagregados começam em 2006 e os de futuros financeiros em 2006; a série do site começa em 2010.",
+    "influencias": "Notícias, tendências de preço, custos de margem e operações de arbitragem.",
+    "analisar_junto": "Preço do ativo, posição em aberto, volatilidade e fluxos de fundos.",
+    "impactos_economia": "Indireto: posições especulativas amplificam a volatilidade de preços de commodities e moedas.",
+    "impactos_mercados": "Extremos de posicionamento antecederam reversões em vários episódios, mas não indicam o momento.",
+    "aplicacoes": "Avaliar o risco de movimentos bruscos em petróleo, grãos, ouro, real e Treasuries."
+   },
+   "avancado": {
+    "formula": "Índice COT 3 anos = (L − mín₁₅₆) ÷ (máx₁₅₆ − mín₁₅₆) × 100, sobre 156 semanas de posição líquida L.",
+    "limitacoes": "Mostra só futuros negociados nos EUA; não inclui balcão nem outras bolsas. Em Treasuries, posições vendidas de fundos alavancados refletem em boa parte operações de base, não apostas direcionais.",
+    "erros_comuns": "Tratar posição extrema como sinal de compra ou venda imediata.",
+    "referencias": [
+     "Commodity Futures Trading Commission. Commitments of Traders: explanatory notes.",
+     "Commodity Futures Trading Commission. Disaggregated and Traders in Financial Futures reports, notas técnicas."
+    ]
+   }
+  },
+  {
+   "id": "commodities_precos",
+   "nome": "Preços de commodities (Banco Mundial e EIA)",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Commodities: preços"
+   ],
+   "fonte": "Banco Mundial (Commodity Markets, Pink Sheet); EIA (DCOILBRENTEU, DCOILWTICO, DHHNGSP), via FRED",
+   "unidade": "US$ por unidade física (barril, tonelada, MMBtu, onça, kg)",
+   "frequencia": "Mensal (Banco Mundial); diária (EIA)",
+   "data_base": "Média do mês; dia do preço à vista",
+   "licenca": "Banco Mundial: CC BY 4.0; EIA: domínio público",
+   "revisao": "Raramente revisadas",
+   "relacionados": [
+    "cot_cftc",
+    "curvas_futuras",
+    "oferta_demanda_usda",
+    "commodities_inflacao"
+   ],
+   "essencial": {
+    "o_que_e": "Os preços internacionais de energia, metais e produtos agrícolas que mais importam para o Brasil.",
+    "o_que_mede": "O preço médio mensal em dólar de 13 commodities e o último preço diário à vista de petróleo e gás americano.",
+    "por_que_importa": "Afetam exportações, termos de troca, inflação, contas externas e resultados de empresas brasileiras.",
+    "alta": "Alta de minério, petróleo e grãos melhora a receita de exportação e tende a valorizar o real, mas pressiona a inflação.",
+    "queda": "Queda reduz receitas de exportadores e alivia a inflação de combustíveis e alimentos."
+   },
+   "analista": {
+    "como_calculado": "Preço médio do mês publicado pelo Banco Mundial; variação em 1 e 12 meses e percentil de 10 anos calculados pelo site.",
+    "por_que_acompanham": "São o canal mais direto entre a economia global e a brasileira.",
+    "historico": "Grandes ciclos em 2003-2008, 2010-2011, queda em 2014-2016 e alta forte em 2021-2022.",
+    "influencias": "Crescimento global, China, clima, estoques, OPEP+, dólar e juros.",
+    "analisar_junto": "Estoques, curvas futuras, posicionamento, câmbio e IPCA.",
+    "impactos_economia": "Mudam termos de troca, renda do agronegócio e da mineração e a inflação.",
+    "impactos_mercados": "Influenciam Petrobras, Vale, empresas do agro e o real.",
+    "aplicacoes": "Acompanhar o ciclo de commodities e seus efeitos sobre ativos e inflação no Brasil."
+   },
+   "avancado": {
+    "formula": "Percentil de 10 anos = participação dos preços mensais dos últimos 120 meses menores ou iguais ao atual × 100.",
+    "limitacoes": "Preços nominais em dólar, sem correção pela inflação; médias mensais escondem picos diários; o Banco Mundial publica no início do mês seguinte.",
+    "erros_comuns": "Comparar níveis de preço de décadas diferentes sem descontar a inflação americana.",
+    "referencias": [
+     "World Bank. Commodity Markets (Pink Sheet), notas e definições.",
+     "U.S. Energy Information Administration. Spot prices, definições."
+    ]
+   }
+  },
+  {
+   "id": "estoques_eia",
+   "nome": "Estoques de petróleo e gás natural nos EUA",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Estoques de petróleo e gás"
+   ],
+   "fonte": "U.S. Energy Information Administration (EIA): Weekly Petroleum Status Report e Weekly Natural Gas Storage Report",
+   "unidade": "Mil barris; bilhões de pés cúbicos",
+   "frequencia": "Semanal",
+   "data_base": "Sexta-feira da semana de referência",
+   "licenca": "Domínio público (governo americano)",
+   "revisao": "Revisões pontuais de semanas recentes",
+   "relacionados": [
+    "commodities_precos",
+    "curvas_futuras"
+   ],
+   "essencial": {
+    "o_que_e": "A quantidade de petróleo bruto e de gás natural guardada nos EUA a cada semana.",
+    "o_que_mede": "Estoques comerciais de petróleo, sem a reserva estratégica, e gás em armazenagem subterrânea, comparados com a mesma semana dos 5 anos anteriores.",
+    "por_que_importa": "Os EUA são o maior produtor de petróleo e gás; seus estoques indicam se a oferta está folgada ou apertada.",
+    "alta": "Estoques acima da faixa de 5 anos: oferta folgada, pressão de baixa nos preços.",
+    "queda": "Estoques abaixo da faixa: oferta apertada, pressão de alta."
+   },
+   "analista": {
+    "como_calculado": "Para cada semana do ano, o site calcula mínimo, máximo e média dos 5 anos anteriores e compara com o ano atual.",
+    "por_que_acompanham": "São dos dados mais acompanhados do mercado de energia.",
+    "historico": "Os estoques de petróleo atingiram recordes em 2020; os de gás seguem ciclo sazonal de enchimento no verão e retirada no inverno.",
+    "influencias": "Produção, refino, exportações, clima e demanda de aquecimento e geração elétrica.",
+    "analisar_junto": "Preço do WTI e do Henry Hub, inclinação das curvas futuras e posicionamento.",
+    "impactos_economia": "Influenciam o preço de combustíveis e energia.",
+    "impactos_mercados": "Surpresas nos estoques movem petróleo e gás no dia da divulgação.",
+    "aplicacoes": "Avaliar se o mercado de energia está apertado ou folgado."
+   },
+   "avancado": {
+    "formula": "Diferença contra a média = (estoque atual ÷ média dos 5 anos anteriores na mesma semana − 1) × 100.",
+    "limitacoes": "Cobre só os EUA; a numeração das semanas varia um pouco de um ano para outro.",
+    "erros_comuns": "Comparar o estoque de gás de dezembro com o de outubro sem considerar a sazonalidade.",
+    "referencias": [
+     "U.S. Energy Information Administration. Weekly Petroleum Status Report, notas.",
+     "U.S. Energy Information Administration. Weekly Natural Gas Storage Report, metodologia."
+    ]
+   }
+  },
+  {
+   "id": "curvas_futuras",
+   "nome": "Curvas futuras de petróleo e gás: contango e backwardation",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Curvas futuras"
+   ],
+   "fonte": "Yahoo Finance (contratos CL, BZ e NG na NYMEX; fonte não oficial) e EIA (contratos de 1 a 4 meses, até abril de 2024)",
+   "unidade": "US$ por barril ou por MMBtu; inclinação em %",
+   "frequencia": "Diária (coleta do site); semanal (histórico da EIA)",
+   "data_base": "Último fechamento de cada contrato",
+   "licenca": "Yahoo Finance: fonte não oficial, sem redistribuição autorizada, download bloqueado; EIA: domínio público",
+   "revisao": "Não revisadas",
+   "relacionados": [
+    "commodities_precos",
+    "estoques_eia"
+   ],
+   "essencial": {
+    "o_que_e": "Os preços negociados hoje para entrega de petróleo ou gás em cada mês futuro.",
+    "o_que_mede": "A forma da curva: se os contratos mais longos custam mais (contango) ou menos (backwardation) que o mais curto.",
+    "por_que_importa": "Mostra se a escassez é imediata ou esperada para depois e afeta o retorno de quem investe por futuros.",
+    "alta": "Inclinação subindo (contango): sobra produto agora e há incentivo a estocar.",
+    "queda": "Inclinação caindo (backwardation): oferta imediata apertada, o mercado paga mais para ter o produto já."
+   },
+   "analista": {
+    "como_calculado": "Inclinação de 4 meses = preço do 4º contrato ÷ preço do 1º − 1; inclinação de 12 meses = contrato do mesmo mês do ano seguinte ÷ 1º − 1. O histórico da EIA usa o 4º contra o 1º contrato.",
+    "por_que_acompanham": "Ajuda a ler a situação física do mercado de energia.",
+    "historico": "Contango extremo em abril de 2020, quando faltou espaço para estocar; backwardation forte em 2022.",
+    "influencias": "Estoques, custos de armazenagem, juros e expectativas de oferta e demanda.",
+    "analisar_junto": "Estoques da EIA, preço à vista e posicionamento.",
+    "impactos_economia": "Indireto, via preço de combustíveis.",
+    "impactos_mercados": "Define o custo ou o ganho de rolagem de fundos e ETFs de commodities.",
+    "aplicacoes": "Avaliar o aperto do mercado de petróleo e gás e o carrego de posições em futuros."
+   },
+   "avancado": {
+    "formula": "Inclinação (%) = (F₄ ÷ F₁ − 1) × 100.",
+    "limitacoes": "A EIA parou de publicar os futuros em abril de 2024; o Yahoo é fonte não oficial, a coleta começou em dezembro de 2026 e as duas séries não foram emendadas.",
+    "erros_comuns": "Ler o contango como previsão de alta de preço.",
+    "referencias": [
+     "U.S. Energy Information Administration. NYMEX futures prices, notas (série descontinuada em 2024).",
+     "CME Group. Understanding contango and backwardation."
+    ]
+   }
+  },
+  {
+   "id": "oferta_demanda_usda",
+   "nome": "Oferta e demanda mundial de grãos e café (USDA)",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Oferta e demanda mundial"
+   ],
+   "fonte": "USDA, Foreign Agricultural Service, Production, Supply and Distribution (PSD)",
+   "unidade": "Mil toneladas; mil sacas de 60 kg; %",
+   "frequencia": "Mensal (atualização do relatório WASDE)",
+   "data_base": "Ano-safra comercial",
+   "licenca": "Domínio público (governo americano)",
+   "revisao": "Revisões mensais, sobretudo nas safras mais recentes",
+   "relacionados": [
+    "commodities_precos",
+    "commodities_inflacao"
+   ],
+   "essencial": {
+    "o_que_e": "O balanço mundial de soja, milho, trigo e café estimado pelo Departamento de Agricultura dos EUA.",
+    "o_que_mede": "Produção, consumo e estoque final mundiais e a participação do Brasil na produção e nas exportações.",
+    "por_que_importa": "O aperto ou a folga da oferta mundial influencia os preços recebidos pelo agronegócio brasileiro.",
+    "alta": "Estoque/uso subindo: oferta mais folgada, pressão de baixa nos preços.",
+    "queda": "Estoque/uso caindo: oferta mais apertada, pressão de alta."
+   },
+   "analista": {
+    "como_calculado": "Soma dos países publicados pelo USDA para cada atributo; estoque/uso = estoque final ÷ consumo total × 100; participação do Brasil = Brasil ÷ mundo × 100.",
+    "por_que_acompanham": "É a referência global para analistas de grãos e café.",
+    "historico": "Estoques de soja e milho apertados em 2012 e 2021-2022; folga em 2016-2019.",
+    "influencias": "Clima, área plantada, demanda chinesa, biocombustíveis e políticas comerciais.",
+    "analisar_junto": "Preços, curvas futuras, câmbio e exportações brasileiras.",
+    "impactos_economia": "Afeta a renda do agronegócio, a balança comercial e a inflação de alimentos.",
+    "impactos_mercados": "Relatórios mensais movem os preços de grãos no dia da divulgação.",
+    "aplicacoes": "Avaliar fundamentos de preços agrícolas relevantes para o Brasil."
+   },
+   "avancado": {
+    "formula": "Estoque/uso (%) = estoque final ÷ consumo × 100.",
+    "limitacoes": "As safras mais recentes são projeções; a soma dos países pode diferir do total mundial publicado pelo USDA; a CONAB, fonte brasileira, ainda não foi integrada.",
+    "erros_comuns": "Comparar estoques absolutos de anos diferentes sem considerar o crescimento do consumo.",
+    "referencias": [
+     "United States Department of Agriculture. Production, Supply and Distribution Online, definições.",
+     "United States Department of Agriculture. World Agricultural Supply and Demand Estimates (WASDE)."
+    ]
+   }
+  },
+  {
+   "id": "commodities_inflacao",
+   "nome": "Correlação entre commodities, câmbio e inflação de alimentos",
+   "visoes": [
+    "liquidez"
+   ],
+   "secoes": [
+    "Commodities, câmbio e inflação"
+   ],
+   "fonte": "Banco Mundial (preços), Banco Central (PTAX, SGS 1) e IBGE (IPCA alimentação no domicílio, SGS 27864); cálculo do site",
+   "unidade": "Coeficiente de correlação de −1 a 1",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Banco Mundial: CC BY 4.0; Banco Central e IBGE: dados abertos",
+   "revisao": "Recalculada a cada atualização",
+   "relacionados": [
+    "commodities_precos",
+    "oferta_demanda_usda",
+    "fluxos_brasil"
+   ],
+   "essencial": {
+    "o_que_e": "Uma medida de quanto as variações de preços de commodities e da inflação de alimentos no Brasil andaram juntas no passado.",
+    "o_que_mede": "A correlação entre a variação em 12 meses do preço em reais e o IPCA de alimentação no domicílio no mesmo mês e 3 e 6 meses depois, e entre o preço em dólar e o dólar contra o real.",
+    "por_que_importa": "Indica por quais commodities o choque externo costuma chegar à inflação brasileira.",
+    "alta": "Correlação mais alta: as duas variações andaram mais juntas no período.",
+    "queda": "Correlação perto de zero ou negativa: pouca relação linear ou movimentos opostos."
+   },
+   "analista": {
+    "como_calculado": "Preço em reais = preço em dólar × PTAX média do mês. Correlação de Pearson entre as variações em 12 meses, com defasagens de 0, 3 e 6 meses, desde 2007.",
+    "por_que_acompanham": "Ajuda a pensar o repasse de choques externos para a inflação.",
+    "historico": "Em 2020-2021 a alta de grãos e a desvalorização do real elevaram a inflação de alimentos.",
+    "influencias": "Câmbio, safra doméstica, margens da cadeia e política de preços.",
+    "analisar_junto": "Preços, câmbio, oferta e demanda do USDA e IPCA.",
+    "impactos_economia": "Alimentos pesam no orçamento das famílias e nas expectativas de inflação.",
+    "impactos_mercados": "Ajudam a avaliar riscos de inflação que afetam juros e títulos indexados.",
+    "aplicacoes": "Verificar a relevância de um choque de commodity para a inflação."
+   },
+   "avancado": {
+    "formula": "ρ = cov(X, Y) ÷ (σX × σY), com X e Y variações em 12 meses sobrepostas.",
+    "limitacoes": "Variações em 12 meses sobrepostas inflam a correlação; a relação muda com o tempo; correlação não implica causalidade nem mede o tamanho do repasse.",
+    "erros_comuns": "Ler a correlação como porcentagem de repasse.",
+    "referencias": [
+     "Banco Central do Brasil. Relatório de Inflação, boxes sobre repasse de commodities.",
+     "World Bank. Commodity Markets Outlook."
+    ]
+   }
   }
  ]
 }
