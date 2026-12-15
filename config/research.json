@@ -1,0 +1,1543 @@
+{
+ "versao": "1.0",
+ "_sobre": "Regras do Research (etapa 12). Tudo aqui é determinístico: os fatos vêm das séries já coletadas pelo site; os textos explicativos são fixos e revisáveis neste arquivo. Nenhum modelo de IA é usado para gerar o conteúdo.",
+ "aviso": "Conteúdo gerado automaticamente por regras fixas a partir de dados oficiais e de mercado já coletados pelo site. Nenhuma inteligência artificial escreve estes textos. Fatos trazem fonte e data; hipóteses e interpretações aparecem marcadas como tal; manchetes são de terceiros e não foram verificadas pelo site. Não é recomendação de investimento.",
+ "rotulos": {
+  "fato": "Fato: número publicado pela fonte citada.",
+  "contexto": "Contexto: comparação calculada pelo site com o histórico da própria série.",
+  "hipotese": "Hipótese: explicação possível, não comprovada; outras explicações podem valer.",
+  "manchete": "Manchete de terceiros: título publicado pelo veículo citado, não verificado pelo site.",
+  "evento": "Evento previsto: data do calendário oficial ou do calendário econômico coletado.",
+  "nota_editor": "Nota do editor: comentário escrito por uma pessoa na revisão do briefing."
+ },
+ "tolerancia_dias": {
+  "D": 7,
+  "M": 75,
+  "evento": 100000
+ },
+ "janela_percentil_anos": 10,
+ "historico_minimo_anos": 5,
+ "regras": {
+  "z_destaque": 2.0,
+  "percentil_alto": 95,
+  "percentil_baixo": 5,
+  "manchetes_dias": 2,
+  "manchetes_max": 3,
+  "agenda_dias": 7,
+  "agenda_max": 4,
+  "entenda_max": 3
+ },
+ "areas": [
+  {
+   "id": "brasil",
+   "nome": "Brasil: atividade e inflação",
+   "link": "brasil.html",
+   "indicadores": [
+    {
+     "ql": "ipca12",
+     "nome": "IPCA em 12 meses"
+    },
+    {
+     "ql": "focus_ipca12",
+     "nome": "Focus: IPCA esperado para 12 meses"
+    },
+    {
+     "ql": "ibcbr",
+     "nome": "IBC-Br (prévia do PIB, dessazonalizado)"
+    },
+    {
+     "ql": "desemprego",
+     "nome": "Desemprego (PNAD Contínua)"
+    },
+    {
+     "ql": "ibov",
+     "nome": "Ibovespa"
+    }
+   ],
+   "importa": "Inflação e atividade definem o espaço do Copom para mexer na Selic e, por isso, o retorno do CDI, das NTN-Bs e da bolsa local.",
+   "mercados": [
+    "DI futuro",
+    "NTN-B (juro real)",
+    "Ibovespa",
+    "real"
+   ],
+   "agenda": {
+    "paises": [
+     "Brasil"
+    ],
+    "palavras": [
+     "IPCA",
+     "IGP",
+     "PIB",
+     "IBC",
+     "Retail",
+     "Varejo",
+     "Services",
+     "Serviços",
+     "Industrial",
+     "Unemployment",
+     "Desemprego",
+     "CAGED",
+     "Focus"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil"
+    ],
+    "palavras": [
+     "IPCA",
+     "inflação",
+     "PIB",
+     "atividade",
+     "emprego",
+     "desemprego",
+     "varejo",
+     "indústria",
+     "serviços",
+     "Focus"
+    ]
+   }
+  },
+  {
+   "id": "eua",
+   "nome": "Estados Unidos",
+   "link": "exterior.html",
+   "indicadores": [
+    {
+     "ql": "cpi_eua",
+     "nome": "CPI em 12 meses"
+    },
+    {
+     "ql": "pce_nucleo",
+     "nome": "Núcleo do PCE em 12 meses"
+    },
+    {
+     "ql": "desemprego_eua",
+     "nome": "Desemprego"
+    },
+    {
+     "ql": "sp500",
+     "nome": "S&P 500"
+    }
+   ],
+   "importa": "A economia americana define o rumo do Fed e dos Treasuries, a referência de juros para o mundo; isso pesa no dólar, nos juros longos brasileiros e no apetite por emergentes.",
+   "mercados": [
+    "Treasuries",
+    "dólar",
+    "bolsas globais",
+    "juros longos no Brasil"
+   ],
+   "agenda": {
+    "paises": [
+     "EUA"
+    ],
+    "palavras": [
+     "CPI",
+     "PCE",
+     "Nonfarm",
+     "Payroll",
+     "GDP",
+     "ISM",
+     "Retail Sales",
+     "Unemployment",
+     "Jobless",
+     "JOLTS",
+     "FOMC",
+     "Fed Chair"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "EUA"
+    ],
+    "palavras": [
+     "Fed",
+     "inflation",
+     "inflação",
+     "Treasury",
+     "Treasuries",
+     "payroll",
+     "emprego",
+     "EUA",
+     "Powell",
+     "FOMC",
+     "Wall Street"
+    ]
+   }
+  },
+  {
+   "id": "europa",
+   "nome": "Europa",
+   "link": "exterior.html",
+   "indicadores": [
+    {
+     "id": "hicp",
+     "csv": "macro/zona_euro_bce.csv",
+     "filtro": [
+      "serie",
+      "hicp"
+     ],
+     "data": "data",
+     "valor": "valor",
+     "nome": "Inflação ao consumidor da zona do euro (HICP, 12 meses)",
+     "freq": "M",
+     "mostrar": "pp",
+     "unidade": "%",
+     "fonte": "Banco Central Europeu"
+    },
+    {
+     "id": "dfr",
+     "csv": "macro/zona_euro_bce.csv",
+     "filtro": [
+      "serie",
+      "dfr"
+     ],
+     "data": "data",
+     "valor": "valor",
+     "nome": "Taxa de depósito do BCE",
+     "freq": "evento",
+     "mostrar": "pp",
+     "unidade": "% a.a.",
+     "fonte": "Banco Central Europeu"
+    },
+    {
+     "id": "aaa_10a",
+     "csv": "macro/zona_euro_bce.csv",
+     "filtro": [
+      "serie",
+      "aaa_10a"
+     ],
+     "data": "data",
+     "valor": "valor",
+     "nome": "Juro de 10 anos, títulos AAA da zona do euro",
+     "freq": "D",
+     "mostrar": "bps",
+     "unidade": "% a.a.",
+     "fonte": "Banco Central Europeu"
+    },
+    {
+     "id": "stoxx50",
+     "vg": {
+      "global": "^STOXX50E"
+     },
+     "nome": "Euro Stoxx 50",
+     "freq": "D",
+     "mostrar": "pct",
+     "unidade": "pontos",
+     "fonte": "Yahoo Finance (fonte não oficial)"
+    },
+    {
+     "id": "eurusd",
+     "vg": {
+      "global": "EURUSD=X"
+     },
+     "nome": "Euro em dólares",
+     "freq": "D",
+     "mostrar": "pct",
+     "unidade": "US$",
+     "fonte": "Yahoo Finance (fonte não oficial)"
+    }
+   ],
+   "importa": "O BCE e a economia europeia mexem no euro e, por tabela, no dólar global; uma Europa fraca tende a pesar sobre commodities e exportações de emergentes.",
+   "mercados": [
+    "euro e dólar global",
+    "juros globais",
+    "bolsas europeias"
+   ],
+   "agenda": {
+    "paises": [
+     "Zona do Euro",
+     "Alemanha",
+     "França",
+     "Itália"
+    ],
+    "palavras": [
+     "CPI",
+     "HICP",
+     "GDP",
+     "PMI",
+     "ZEW",
+     "Ifo",
+     "ECB",
+     "Interest Rate",
+     "Unemployment"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Resto do mundo"
+    ],
+    "palavras": [
+     "BCE",
+     "ECB",
+     "Europa",
+     "euro",
+     "Alemanha",
+     "Lagarde",
+     "zona do euro"
+    ]
+   }
+  },
+  {
+   "id": "china",
+   "nome": "China",
+   "link": "exterior.html",
+   "indicadores": [
+    {
+     "id": "inflacao_cn",
+     "csv": "macro/inflacao_paises.csv",
+     "filtro": [
+      "pais",
+      "CN"
+     ],
+     "data": "mes",
+     "valor": "inflacao",
+     "nome": "Inflação ao consumidor em 12 meses",
+     "freq": "M",
+     "mostrar": "pp",
+     "unidade": "%",
+     "fonte": "BIS (dados dos bancos centrais)"
+    },
+    {
+     "id": "juros_cn",
+     "csv": "macro/juros_bancos_centrais.csv",
+     "filtro": [
+      "pais",
+      "CN"
+     ],
+     "data": "mes",
+     "valor": "taxa",
+     "nome": "Juro de política monetária",
+     "freq": "M",
+     "mostrar": "pp",
+     "unidade": "% a.a.",
+     "fonte": "BIS (dados dos bancos centrais)"
+    },
+    {
+     "id": "cli_cn",
+     "csv": "macro/oecd_cli.csv",
+     "filtro": [
+      "pais",
+      "China"
+     ],
+     "data": "mes",
+     "valor": "cli",
+     "nome": "Indicador antecedente da OCDE (100 = tendência)",
+     "freq": "M",
+     "mostrar": "abs",
+     "unidade": "índice",
+     "fonte": "OCDE"
+    },
+    {
+     "id": "xangai",
+     "vg": {
+      "global": "000001.SS"
+     },
+     "nome": "Bolsa de Xangai",
+     "freq": "D",
+     "mostrar": "pct",
+     "unidade": "pontos",
+     "fonte": "Yahoo Finance (fonte não oficial)"
+    },
+    {
+     "id": "cny",
+     "vg": {
+      "global": "CNY=X"
+     },
+     "nome": "Dólar em yuans",
+     "freq": "D",
+     "mostrar": "pct",
+     "unidade": "yuans",
+     "fonte": "Yahoo Finance (fonte não oficial)"
+    }
+   ],
+   "importa": "A China é a maior compradora de minério, soja e petróleo do Brasil: o ritmo chinês mexe nas commodities, no real e nas ações de mineração e siderurgia.",
+   "mercados": [
+    "minério e metais",
+    "real",
+    "ações de commodities"
+   ],
+   "agenda": {
+    "paises": [
+     "China"
+    ],
+    "palavras": [
+     "CPI",
+     "PPI",
+     "GDP",
+     "Industrial",
+     "Retail",
+     "Trade",
+     "Exports",
+     "PMI",
+     "Loan Prime",
+     "Social Financing"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "China"
+    ],
+    "palavras": [
+     "China",
+     "chinês",
+     "chinesa",
+     "Pequim",
+     "yuan"
+    ]
+   }
+  },
+  {
+   "id": "monetaria",
+   "nome": "Política monetária",
+   "link": "brasil.html#monetaria",
+   "indicadores": [
+    {
+     "ql": "selic",
+     "nome": "Selic meta"
+    },
+    {
+     "id": "focus_selic",
+     "vg": {
+      "focus_anual": "Selic",
+      "ano": 1
+     },
+     "nome": "Focus: Selic esperada no fim do ano seguinte",
+     "freq": "D",
+     "mostrar": "bps",
+     "unidade": "% a.a.",
+     "fonte": "Banco Central (Focus)"
+    },
+    {
+     "id": "fed_funds",
+     "vg": {
+      "fred": "DFEDTARU"
+     },
+     "nome": "Fed Funds, teto da meta",
+     "freq": "D",
+     "mostrar": "bps",
+     "unidade": "% a.a.",
+     "fonte": "FRED (Fed de St. Louis)"
+    },
+    {
+     "ql": "di1a",
+     "nome": "DI futuro de 1 ano"
+    }
+   ],
+   "importa": "Os juros de curto prazo são o preço do dinheiro: definem o CDI, o custo do crédito e a referência contra a qual todo investimento é comparado.",
+   "mercados": [
+    "CDI e pós-fixados",
+    "DI curto",
+    "dólar"
+   ],
+   "agenda": {
+    "paises": [
+     "Brasil",
+     "EUA",
+     "Zona do Euro"
+    ],
+    "palavras": [
+     "Copom",
+     "COPOM",
+     "FOMC",
+     "Fed Interest Rate",
+     "Interest Rate Decision",
+     "ECB",
+     "Monetary Policy",
+     "Fed Chair"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil",
+     "EUA"
+    ],
+    "palavras": [
+     "Copom",
+     "Selic",
+     "juros",
+     "Fed",
+     "FOMC",
+     "Galípolo",
+     "Powell",
+     "política monetária",
+     "monetary"
+    ]
+   }
+  },
+  {
+   "id": "fiscal",
+   "nome": "Fiscal",
+   "link": "fiscal.html",
+   "indicadores": [
+    {
+     "ql": "primario_br",
+     "nome": "Resultado primário do setor público, 12 meses (% do PIB)"
+    },
+    {
+     "ql": "dbgg",
+     "nome": "Dívida bruta do governo geral (% do PIB)"
+    },
+    {
+     "ql": "focus_primario",
+     "nome": "Focus: primário esperado para o ano seguinte (% do PIB)"
+    },
+    {
+     "ql": "nominal_br",
+     "nome": "Resultado nominal do setor público, 12 meses (% do PIB)"
+    }
+   ],
+   "importa": "Contas públicas mais frágeis pedem prêmio maior para financiar a dívida: isso aparece nos juros longos, no real e no risco-país.",
+   "mercados": [
+    "DI longo",
+    "NTN-B longas",
+    "real",
+    "risco-país"
+   ],
+   "agenda": {
+    "paises": [
+     "Brasil"
+    ],
+    "palavras": [
+     "Budget",
+     "Primary",
+     "Primário",
+     "Fiscal",
+     "Debt",
+     "Dívida",
+     "Tesouro",
+     "Treasury Auction"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil"
+    ],
+    "palavras": [
+     "fiscal",
+     "arcabouço",
+     "gastos",
+     "arrecadação",
+     "dívida",
+     "Tesouro",
+     "Haddad",
+     "orçamento",
+     "meta fiscal",
+     "primário"
+    ]
+   }
+  },
+  {
+   "id": "renda_fixa",
+   "nome": "Renda fixa",
+   "link": "juros.html",
+   "indicadores": [
+    {
+     "ql": "di2a",
+     "nome": "DI futuro de 2 anos"
+    },
+    {
+     "ql": "di10a",
+     "nome": "DI futuro de 10 anos"
+    },
+    {
+     "ql": "ntnb10",
+     "nome": "NTN-B de 10 anos (juro real)"
+    },
+    {
+     "ql": "ust2",
+     "nome": "Treasury de 2 anos"
+    },
+    {
+     "ql": "ust10",
+     "nome": "Treasury de 10 anos"
+    }
+   ],
+   "importa": "As taxas definem o preço dos títulos: quando sobem, os títulos já comprados perdem valor na marcação a mercado, e quem compra agora trava taxas maiores.",
+   "mercados": [
+    "prefixados",
+    "NTN-Bs",
+    "Treasuries",
+    "fundos de renda fixa"
+   ],
+   "agenda": {
+    "paises": [
+     "Brasil",
+     "EUA"
+    ],
+    "palavras": [
+     "Auction",
+     "Leilão",
+     "Bond",
+     "Note"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil",
+     "EUA"
+    ],
+    "palavras": [
+     "juros futuros",
+     "DI",
+     "Tesouro",
+     "NTN-B",
+     "Treasury",
+     "Treasuries",
+     "curva",
+     "títulos"
+    ]
+   }
+  },
+  {
+   "id": "cambio",
+   "nome": "Câmbio",
+   "link": "brasil.html",
+   "indicadores": [
+    {
+     "ql": "ptax",
+     "nome": "Dólar PTAX"
+    },
+    {
+     "ql": "dolar_global",
+     "nome": "Dólar global (índice amplo do Fed)"
+    },
+    {
+     "ql": "cambio_real",
+     "nome": "Câmbio real efetivo (alta = real mais fraco)"
+    }
+   ],
+   "importa": "O câmbio passa para os preços de importados e combustíveis, muda o valor em reais dos investimentos no exterior e responde ao humor global e ao risco fiscal.",
+   "mercados": [
+    "real",
+    "inflação de bens",
+    "investimentos no exterior"
+   ],
+   "agenda": {
+    "paises": [
+     "Brasil",
+     "EUA"
+    ],
+    "palavras": [
+     "Current Account",
+     "Trade Balance",
+     "Balança",
+     "FX Flows",
+     "Fluxo cambial",
+     "Foreign Direct"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil"
+    ],
+    "palavras": [
+     "dólar",
+     "câmbio",
+     "real",
+     "BC vende",
+     "leilão de linha",
+     "swap cambial"
+    ]
+   }
+  },
+  {
+   "id": "commodities",
+   "nome": "Commodities",
+   "link": "exterior.html",
+   "indicadores": [
+    {
+     "ql": "brent",
+     "nome": "Petróleo Brent"
+    },
+    {
+     "id": "minerio",
+     "vg": {
+      "fred": "PIORECRUSDM"
+     },
+     "nome": "Minério de ferro",
+     "freq": "M",
+     "mostrar": "pct",
+     "unidade": "US$/t",
+     "fonte": "FRED (FMI)"
+    },
+    {
+     "ql": "ouro",
+     "nome": "Ouro"
+    },
+    {
+     "ql": "icbr",
+     "nome": "Índice de Commodities Brasil (IC-Br)"
+    }
+   ],
+   "importa": "O Brasil exporta commodities: preços altos ajudam o real, a balança e as empresas do setor, mas o petróleo também pesa na inflação de combustíveis.",
+   "mercados": [
+    "Petrobras e Vale",
+    "real",
+    "inflação de combustíveis e alimentos"
+   ],
+   "agenda": {
+    "paises": [
+     "EUA",
+     "China"
+    ],
+    "palavras": [
+     "Crude",
+     "OPEC",
+     "Oil",
+     "EIA",
+     "WASDE",
+     "Natural Gas"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil",
+     "EUA",
+     "China",
+     "Resto do mundo"
+    ],
+    "palavras": [
+     "petróleo",
+     "Brent",
+     "Opep",
+     "minério",
+     "commodities",
+     "soja",
+     "ouro",
+     "oil"
+    ]
+   }
+  },
+  {
+   "id": "credito",
+   "nome": "Crédito",
+   "link": "exterior.html",
+   "indicadores": [
+    {
+     "id": "hy",
+     "vg": {
+      "fred": "BAMLH0A0HYM2"
+     },
+     "nome": "Spread high yield dos EUA",
+     "freq": "D",
+     "mostrar": "bps",
+     "unidade": "p.p.",
+     "fonte": "FRED (ICE BofA)"
+    },
+    {
+     "id": "ig",
+     "vg": {
+      "fred": "BAMLC0A0CM"
+     },
+     "nome": "Spread grau de investimento dos EUA",
+     "freq": "D",
+     "mostrar": "bps",
+     "unidade": "p.p.",
+     "fonte": "FRED (ICE BofA)"
+    },
+    {
+     "id": "latam",
+     "vg": {
+      "fred": "BAMLEMRLCRPILAOAS"
+     },
+     "nome": "Spread de crédito corporativo da América Latina",
+     "freq": "D",
+     "mostrar": "bps",
+     "unidade": "p.p.",
+     "fonte": "FRED (ICE BofA)"
+    },
+    {
+     "ql": "embi",
+     "nome": "Risco-país (EMBI+ Brasil)"
+    }
+   ],
+   "importa": "Spreads de crédito medem quanto os investidores cobram para emprestar a empresas e países mais arriscados; quando abrem, o crédito encarece e o apetite por risco cai.",
+   "mercados": [
+    "debêntures e crédito privado",
+    "risco-país",
+    "bolsa"
+   ],
+   "agenda": {
+    "paises": [
+     "EUA",
+     "Brasil"
+    ],
+    "palavras": [
+     "Senior Loan Officer",
+     "Consumer Credit",
+     "Crédito",
+     "Bank Lending"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "Brasil",
+     "EUA"
+    ],
+    "palavras": [
+     "crédito",
+     "inadimplência",
+     "debêntures",
+     "spread",
+     "default",
+     "calote",
+     "recuperação judicial"
+    ]
+   }
+  },
+  {
+   "id": "liquidez",
+   "nome": "Liquidez global",
+   "link": "exterior.html",
+   "indicadores": [
+    {
+     "ql": "liquidez_fed",
+     "nome": "Liquidez líquida do Fed (ativos menos TGA e reverse repo)"
+    },
+    {
+     "ql": "nfci",
+     "nome": "Condições financeiras dos EUA (NFCI, 0 = média)"
+    },
+    {
+     "ql": "stlfsi",
+     "nome": "Estresse financeiro (Fed de St. Louis)"
+    },
+    {
+     "ql": "vix",
+     "nome": "VIX (volatilidade esperada do S&P 500)"
+    }
+   ],
+   "importa": "Quando sobra dinheiro no sistema e o estresse é baixo, os investidores aceitam mais risco; quando a liquidez seca, emergentes e ativos arriscados costumam sofrer primeiro.",
+   "mercados": [
+    "emergentes",
+    "bolsas",
+    "crédito",
+    "dólar"
+   ],
+   "agenda": {
+    "paises": [
+     "EUA"
+    ],
+    "palavras": [
+     "Fed Balance Sheet",
+     "Reserve Balances",
+     "Treasury Refunding",
+     "TGA"
+    ]
+   },
+   "manchetes": {
+    "focos": [
+     "EUA",
+     "Resto do mundo"
+    ],
+    "palavras": [
+     "liquidez",
+     "balanço do Fed",
+     "QT",
+     "quantitative",
+     "repo",
+     "volatilidade",
+     "aversão a risco"
+    ]
+   }
+  }
+ ],
+ "entenda": [
+  {
+   "id": "dolar_alta",
+   "titulo": "O dólar subiu forte no último mês: o que isso muda?",
+   "gatilho": {
+    "serie": "cambio.ptax",
+    "medida": "var_1m",
+    "op": ">=",
+    "valor": 3.0
+   },
+   "mecanismo": "Um real mais fraco encarece importados, combustíveis e insumos. Parte dessa alta chega aos preços ao consumidor com alguns meses de atraso (o repasse cambial), o que pode pressionar as expectativas de inflação e, por fim, a Selic.",
+   "cadeia": [
+    "Dólar sobe",
+    "Importados e insumos ficam mais caros",
+    "IPCA de bens acelera nos meses seguintes",
+    "Expectativas de inflação sobem",
+    "Copom tende a ser mais duro"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Dólar forte no mundo todo",
+     "texto": "Se o dólar global também subiu, a causa provável é externa (Fed mais duro, aversão a risco), e o real só acompanhou."
+    },
+    {
+     "titulo": "Prêmio de risco brasileiro",
+     "texto": "Se o real caiu mais que os pares e o risco-país e o DI longo subiram juntos, a explicação mais provável é doméstica, muitas vezes fiscal."
+    },
+    {
+     "titulo": "Queda de commodities",
+     "texto": "Se petróleo e minério caíram no mesmo período, a piora dos termos de troca ajuda a explicar a alta do dólar."
+    }
+   ],
+   "evidencias": [
+    "cambio.dolar_global",
+    "credito.embi",
+    "renda_fixa.di10a",
+    "commodities.brent"
+   ],
+   "links": [
+    [
+     "Câmbio na página Brasil",
+     "brasil.html"
+    ],
+    [
+     "Repasse cambial no Quant Lab",
+     "dados.html?ql=cambio_inflacao#quantlab"
+    ]
+   ],
+   "aulas": [
+    "in-cambio",
+    "m-transmissao"
+   ],
+   "caso": "2014-2016"
+  },
+  {
+   "id": "dolar_queda",
+   "titulo": "O dólar caiu forte no último mês: o que isso muda?",
+   "gatilho": {
+    "serie": "cambio.ptax",
+    "medida": "var_1m",
+    "op": "<=",
+    "valor": -3.0
+   },
+   "mecanismo": "Um real mais forte barateia importados e combustíveis e ajuda a desacelerar a inflação de bens, o que abre espaço para o Copom. Para quem tem investimentos no exterior sem proteção cambial, o valor em reais cai.",
+   "cadeia": [
+    "Dólar cai",
+    "Importados e insumos ficam mais baratos",
+    "IPCA de bens desacelera",
+    "Expectativas de inflação podem cair",
+    "Mais espaço para cortes da Selic"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Dólar fraco no mundo",
+     "texto": "Se o dólar global também caiu, o movimento é externo, comum quando o Fed sinaliza cortes."
+    },
+    {
+     "titulo": "Entrada de capital no Brasil",
+     "texto": "Se o real subiu mais que os pares e o risco-país caiu, investidores podem estar trazendo dinheiro atraídos pelo juro alto."
+    },
+    {
+     "titulo": "Alta de commodities",
+     "texto": "Petróleo e minério em alta melhoram as exportações e costumam fortalecer o real."
+    }
+   ],
+   "evidencias": [
+    "cambio.dolar_global",
+    "credito.embi",
+    "commodities.brent"
+   ],
+   "links": [
+    [
+     "Câmbio na página Brasil",
+     "brasil.html"
+    ]
+   ],
+   "aulas": [
+    "in-cambio",
+    "in-fluxos"
+   ],
+   "caso": null
+  },
+  {
+   "id": "treasury_alta",
+   "titulo": "Os juros americanos de 10 anos subiram: por que isso chega ao Brasil?",
+   "gatilho": {
+    "serie": "renda_fixa.ust10",
+    "medida": "var_1m",
+    "op": ">=",
+    "valor": 25
+   },
+   "mecanismo": "O Treasury de 10 anos é a taxa livre de risco de referência para o mundo. Quando ela sobe, aplicar nos EUA fica mais atraente, o dólar tende a se fortalecer e os investidores pedem juros maiores para emprestar a países emergentes, inclusive ao Brasil.",
+   "cadeia": [
+    "Treasury 10 anos sobe",
+    "Dólar global se fortalece",
+    "Capital sai de emergentes",
+    "Real enfraquece e DI longo sobe",
+    "Bolsa local perde atratividade"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Crescimento mais forte nos EUA",
+     "texto": "Se o juro real (TIPS) explica a maior parte da alta, o mercado espera economia mais forte ou Fed mais duro por mais tempo."
+    },
+    {
+     "titulo": "Inflação mais persistente",
+     "texto": "Se a inflação implícita de 10 anos subiu, a alta reflete medo de inflação."
+    },
+    {
+     "titulo": "Prêmio de prazo (fiscal americano)",
+     "texto": "Se o prêmio de prazo do modelo ACM subiu, investidores estão pedindo mais para carregar títulos longos, o que costuma ligar-se a déficit e oferta de títulos."
+    }
+   ],
+   "evidencias": [
+    "renda_fixa.ust2",
+    "eua_extra.tips10",
+    "eua_extra.be10",
+    "eua_extra.premio_10a",
+    "renda_fixa.di10a"
+   ],
+   "links": [
+    [
+     "Treasuries na página Exterior",
+     "exterior.html"
+    ],
+    [
+     "Treasuries × juros brasileiros no Quant Lab",
+     "dados.html?ql=treasuries_juros#quantlab"
+    ]
+   ],
+   "aulas": [
+    "rf-curva",
+    "in-liquidez"
+   ],
+   "caso": "2013"
+  },
+  {
+   "id": "treasury_queda",
+   "titulo": "Os juros americanos de 10 anos caíram: o que isso abre de espaço?",
+   "gatilho": {
+    "serie": "renda_fixa.ust10",
+    "medida": "var_1m",
+    "op": "<=",
+    "valor": -25
+   },
+   "mecanismo": "Juros americanos menores reduzem a atração dos EUA, tendem a enfraquecer o dólar e aliviam as condições financeiras para emergentes, o que costuma ajudar o real e os juros longos brasileiros.",
+   "cadeia": [
+    "Treasury 10 anos cai",
+    "Dólar global perde força",
+    "Fluxo para emergentes melhora",
+    "Real e DI longo aliviam",
+    "Bolsa local ganha atratividade"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Desaceleração americana",
+     "texto": "Se o juro real (TIPS) caiu, o mercado espera economia mais fraca e Fed cortando."
+    },
+    {
+     "titulo": "Fuga para a segurança",
+     "texto": "Se o VIX subiu junto, a queda dos juros pode refletir medo, e não boas notícias: nesse caso emergentes podem não se beneficiar."
+    },
+    {
+     "titulo": "Inflação cedendo",
+     "texto": "Se a inflação implícita caiu, o mercado vê menos pressão de preços."
+    }
+   ],
+   "evidencias": [
+    "eua_extra.tips10",
+    "eua_extra.be10",
+    "liquidez.vix",
+    "renda_fixa.di10a"
+   ],
+   "links": [
+    [
+     "Treasuries na página Exterior",
+     "exterior.html"
+    ]
+   ],
+   "aulas": [
+    "rf-curva",
+    "m-selic-fed"
+   ],
+   "caso": "2020"
+  },
+  {
+   "id": "di_longo_alta",
+   "titulo": "O DI de 10 anos subiu forte: o mercado está pedindo mais prêmio?",
+   "gatilho": {
+    "serie": "renda_fixa.di10a",
+    "medida": "var_1m",
+    "op": ">=",
+    "valor": 50
+   },
+   "mecanismo": "O DI longo junta três coisas: a Selic esperada nos próximos anos, a inflação esperada e um prêmio de risco. Uma alta forte em pouco tempo costuma vir de dúvidas sobre a trajetória da dívida pública ou de choques externos, e encarece o financiamento do governo e das empresas.",
+   "cadeia": [
+    "DI longo sobe",
+    "Títulos prefixados e NTN-B longas perdem valor na marcação",
+    "Custo da dívida pública sobe",
+    "Crédito de longo prazo encarece",
+    "Atividade e bolsa sentem"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Prêmio fiscal",
+     "texto": "Se o risco-país e o dólar subiram junto e os Treasuries ficaram parados, a causa provável é doméstica, ligada às contas públicas."
+    },
+    {
+     "titulo": "Contágio externo",
+     "texto": "Se o Treasury de 10 anos subiu na mesma proporção, o Brasil pode só estar acompanhando os juros globais."
+    },
+    {
+     "titulo": "Selic esperada maior",
+     "texto": "Se o DI curto também subiu muito, o mercado está prevendo Selic mais alta, e não necessariamente pedindo mais prêmio."
+    }
+   ],
+   "evidencias": [
+    "renda_fixa.ust10",
+    "credito.embi",
+    "cambio.ptax",
+    "renda_fixa.di2a"
+   ],
+   "links": [
+    [
+     "Curva de juros",
+     "juros.html"
+    ],
+    [
+     "Revisões fiscais × juros longos no Quant Lab",
+     "dados.html?ql=fiscal_juros#quantlab"
+    ]
+   ],
+   "aulas": [
+    "rf-curva",
+    "fi-sustentabilidade"
+   ],
+   "caso": "2014-2016"
+  },
+  {
+   "id": "di_longo_queda",
+   "titulo": "O DI de 10 anos caiu forte: o que mudou?",
+   "gatilho": {
+    "serie": "renda_fixa.di10a",
+    "medida": "var_1m",
+    "op": "<=",
+    "valor": -50
+   },
+   "mecanismo": "Uma queda forte do DI longo valoriza prefixados e NTN-B longas e barateia o financiamento de longo prazo. Pode vir de menor prêmio de risco, de expectativa de Selic mais baixa ou de alívio externo.",
+   "cadeia": [
+    "DI longo cai",
+    "Prefixados e NTN-B longas valorizam",
+    "Custo da dívida pública cai",
+    "Crédito longo barateia",
+    "Bolsa ganha atratividade"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Alívio fiscal",
+     "texto": "Se o risco-país caiu junto, os investidores podem estar vendo menos risco nas contas públicas."
+    },
+    {
+     "titulo": "Alívio externo",
+     "texto": "Se os Treasuries também caíram, o movimento pode ser global."
+    },
+    {
+     "titulo": "Selic esperada menor",
+     "texto": "Se o DI curto também caiu, o mercado passou a esperar cortes."
+    }
+   ],
+   "evidencias": [
+    "renda_fixa.ust10",
+    "credito.embi",
+    "renda_fixa.di2a"
+   ],
+   "links": [
+    [
+     "Curva de juros",
+     "juros.html"
+    ]
+   ],
+   "aulas": [
+    "rf-curva",
+    "rf-marcacao"
+   ],
+   "caso": null
+  },
+  {
+   "id": "petroleo",
+   "titulo": "O petróleo mudou muito de preço: efeitos sobre inflação e contas externas",
+   "gatilho": {
+    "serie": "commodities.brent",
+    "medida": "var_1m_abs",
+    "op": ">=",
+    "valor": 10
+   },
+   "mecanismo": "O petróleo chega à inflação pelos combustíveis, pelo frete e pelos insumos. Para o Brasil, que exporta óleo bruto, preços maiores também melhoram a balança comercial e o caixa da Petrobras, que pesa no Ibovespa e nas contas públicas (dividendos e royalties).",
+   "cadeia": [
+    "Petróleo se move",
+    "Combustíveis e frete mudam de preço",
+    "IPCA de monitorados e bens reage",
+    "Balança comercial e receitas públicas mudam",
+    "Copom e câmbio reagem"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Choque de oferta",
+     "texto": "Cortes da Opep+ ou conflitos elevam o preço sem que a demanda mude: é o caso mais inflacionário."
+    },
+    {
+     "titulo": "Demanda global",
+     "texto": "Se bolsas e outras commodities se moveram na mesma direção, o preço pode estar refletindo o ritmo da economia mundial."
+    },
+    {
+     "titulo": "Dólar",
+     "texto": "Commodities são cotadas em dólar: um dólar global mais fraco costuma elevar seu preço, e vice-versa."
+    }
+   ],
+   "evidencias": [
+    "cambio.dolar_global",
+    "eua.sp500",
+    "commodities.ouro"
+   ],
+   "links": [
+    [
+     "Commodities na página Exterior",
+     "exterior.html"
+    ]
+   ],
+   "aulas": [
+    "in-commodities",
+    "f-inflacao"
+   ],
+   "caso": "2021-2023"
+  },
+  {
+   "id": "expectativas",
+   "titulo": "As expectativas de inflação subiram: por que o Copom olha isso de perto?",
+   "gatilho": {
+    "serie": "brasil.focus_ipca12",
+    "medida": "var_1m",
+    "op": ">=",
+    "valor": 0.2
+   },
+   "mecanismo": "Se empresas e trabalhadores passam a esperar inflação maior, reajustam preços e salários de acordo, e a inflação tende a confirmar a expectativa. Por isso o Banco Central reage à desancoragem das expectativas mesmo antes de a inflação corrente subir.",
+   "cadeia": [
+    "Expectativas de inflação sobem",
+    "Reajustes de preços e salários incorporam a alta",
+    "Juro real esperado cai",
+    "Copom tende a manter juros altos por mais tempo ou subir",
+    "DI e NTN-B curtas reagem"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Câmbio",
+     "texto": "Se o dólar subiu antes, as expectativas podem estar só incorporando o repasse cambial."
+    },
+    {
+     "titulo": "Fiscal",
+     "texto": "Gastos maiores do governo aumentam a demanda e a dúvida sobre a dívida, e costumam elevar as expectativas de prazo mais longo."
+    },
+    {
+     "titulo": "Credibilidade",
+     "texto": "Se a expectativa sobe sem choque visível, pode haver dúvida sobre a disposição do Banco Central de cumprir a meta."
+    }
+   ],
+   "evidencias": [
+    "cambio.ptax",
+    "brasil.ipca12",
+    "monetaria.di1a"
+   ],
+   "links": [
+    [
+     "Focus na página Brasil",
+     "brasil.html"
+    ],
+    [
+     "Monitor do Copom",
+     "brasil.html#monetaria"
+    ]
+   ],
+   "aulas": [
+    "m-expectativas",
+    "m-taylor"
+   ],
+   "caso": "2021-2023"
+  },
+  {
+   "id": "aversao_risco",
+   "titulo": "A volatilidade disparou: como a aversão a risco se espalha",
+   "gatilho": {
+    "serie": "liquidez.vix",
+    "medida": "nivel",
+    "op": ">=",
+    "valor": 25
+   },
+   "mecanismo": "O VIX mede quanto o mercado paga para se proteger de quedas na bolsa americana. Acima de 25, investidores costumam vender ativos arriscados ao mesmo tempo, o que derruba bolsas, abre spreads de crédito e fortalece o dólar contra moedas emergentes.",
+   "cadeia": [
+    "Volatilidade sobe",
+    "Investidores reduzem risco",
+    "Spreads de crédito abrem",
+    "Dólar se fortalece contra emergentes",
+    "Ibovespa e real caem"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Choque passageiro",
+     "texto": "Picos de volatilidade sem piora do crédito costumam se desfazer em poucas semanas."
+    },
+    {
+     "titulo": "Estresse financeiro",
+     "texto": "Se os spreads de high yield e o índice de estresse do Fed de St. Louis também subiram, o choque é mais amplo e tende a durar."
+    },
+    {
+     "titulo": "Mudança de política monetária",
+     "texto": "Se os Treasuries de 2 anos se moveram muito, a volatilidade pode refletir uma surpresa do Fed."
+    }
+   ],
+   "evidencias": [
+    "credito.hy",
+    "liquidez.stlfsi",
+    "renda_fixa.ust2",
+    "cambio.ptax"
+   ],
+   "links": [
+    [
+     "Liquidez e risco na página Exterior",
+     "exterior.html"
+    ],
+    [
+     "Carteira em crises no Quant Lab",
+     "dados.html?ql=estresse_carteira#quantlab"
+    ]
+   ],
+   "aulas": [
+    "in-liquidez",
+    "inv-risco-retorno"
+   ],
+   "caso": "2008"
+  },
+  {
+   "id": "credito_abre",
+   "titulo": "Os spreads de crédito abriram: sinal de alerta?",
+   "gatilho": {
+    "serie": "credito.hy",
+    "medida": "var_1m",
+    "op": ">=",
+    "valor": 50
+   },
+   "mecanismo": "O spread de high yield é o juro extra que empresas de maior risco pagam sobre os Treasuries. Quando abre, os investidores estão cobrando mais por risco de calote, o que encarece o crédito e costuma anteceder desaceleração.",
+   "cadeia": [
+    "Spreads abrem",
+    "Empresas pagam mais para se financiar",
+    "Investimento e contratação desaceleram",
+    "Bolsas e emergentes sofrem",
+    "Bancos centrais podem afrouxar"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Medo de recessão",
+     "texto": "Se os juros dos Treasuries caíram ao mesmo tempo, o mercado está se protegendo de uma desaceleração."
+    },
+    {
+     "titulo": "Problema setorial",
+     "texto": "Às vezes a abertura vem de um setor só (energia em 2015, por exemplo) e não se espalha."
+    },
+    {
+     "titulo": "Liquidez apertada",
+     "texto": "Se as condições financeiras e a liquidez do Fed pioraram, a abertura pode refletir falta de dinheiro no sistema."
+    }
+   ],
+   "evidencias": [
+    "renda_fixa.ust10",
+    "liquidez.nfci",
+    "liquidez.vix",
+    "credito.embi"
+   ],
+   "links": [
+    [
+     "Crédito na página Exterior",
+     "exterior.html"
+    ],
+    [
+     "Crédito privado no Brasil",
+     "juros.html"
+    ]
+   ],
+   "aulas": [
+    "in-liquidez",
+    "inv-fatores"
+   ],
+   "caso": "2008"
+  },
+  {
+   "id": "china_queda",
+   "titulo": "A bolsa chinesa caiu forte: o que isso costuma sinalizar para o Brasil",
+   "gatilho": {
+    "serie": "china.xangai",
+    "medida": "var_1m",
+    "op": "<=",
+    "valor": -5.0
+   },
+   "mecanismo": "A bolsa de Xangai reflete a confiança na economia chinesa. Uma queda forte pode antecipar demanda menor por minério e outras commodities, o que pesa sobre as exportações brasileiras, o real e as ações do setor.",
+   "cadeia": [
+    "Bolsa chinesa cai",
+    "Expectativa de demanda menor por commodities",
+    "Minério e metais caem",
+    "Real e ações de mineração sofrem",
+    "Balança comercial piora"
+   ],
+   "interpretacoes": [
+    {
+     "titulo": "Desaceleração real",
+     "texto": "Se o indicador antecedente da OCDE para a China também caiu, a fraqueza aparece na economia, não só no mercado."
+    },
+    {
+     "titulo": "Movimento só de mercado",
+     "texto": "A bolsa chinesa tem muitos investidores pessoas físicas e sofre intervenções; quedas nem sempre refletem a economia."
+    },
+    {
+     "titulo": "Política de Pequim",
+     "texto": "Mudanças de regulação ou estímulos do governo mexem na bolsa sem mudar a demanda por commodities no curto prazo."
+    }
+   ],
+   "evidencias": [
+    "commodities.icbr",
+    "cambio.ptax"
+   ],
+   "links": [
+    [
+     "China na página Exterior",
+     "exterior.html"
+    ]
+   ],
+   "aulas": [
+    "in-commodities",
+    "in-politica-int"
+   ],
+   "caso": "2014-2016"
+  }
+ ],
+ "series_extra": [
+  {
+   "area": "eua_extra",
+   "ql": "tips10",
+   "nome": "Treasury 10 anos real (TIPS)"
+  },
+  {
+   "area": "eua_extra",
+   "ql": "be10",
+   "nome": "Inflação implícita de 10 anos nos EUA"
+  },
+  {
+   "area": "eua_extra",
+   "ql": "premio_10a",
+   "nome": "Prêmio de prazo do Treasury 10 anos (ACM)"
+  }
+ ],
+ "bancos_centrais": {
+  "_sobre": "Contagem de palavras do texto oficial. O índice é experimental: a mesma palavra pode mudar de sentido com o contexto. A página mostra os termos achados para que a contagem possa ser conferida.",
+  "lexico_fed": {
+   "aperto": [
+    "raise the target range",
+    "increase the target range",
+    "additional policy firming",
+    "further policy firming",
+    "firming",
+    "tightening",
+    "inflation remains elevated",
+    "remains elevated",
+    "upside risks to inflation",
+    "inflation risks",
+    "strongly committed",
+    "highly attentive to inflation risks",
+    "restrictive",
+    "reduce the size of the balance sheet",
+    "reducing its holdings"
+   ],
+   "afrouxamento": [
+    "lower the target range",
+    "decrease the target range",
+    "reduce the target range",
+    "lowering",
+    "easing",
+    "downside risks to employment",
+    "risks to employment",
+    "has eased",
+    "has moderated",
+    "moderated",
+    "softened",
+    "slowed",
+    "progress toward",
+    "accommodative",
+    "conclude the reduction"
+   ]
+  },
+  "categorias": {
+   "inflação": [
+    "inflação",
+    "inflacionári",
+    "preços",
+    "ipca",
+    "núcleos",
+    "expectativas de inflação",
+    "desinflação",
+    "inflation",
+    "prices",
+    "price stability"
+   ],
+   "atividade e emprego": [
+    "atividade",
+    "crescimento",
+    "pib",
+    "mercado de trabalho",
+    "emprego",
+    "desemprego",
+    "demanda",
+    "hiato",
+    "activity",
+    "growth",
+    "employment",
+    "labor market",
+    "unemployment",
+    "job gains",
+    "spending",
+    "economic"
+   ],
+   "sinalização de política": [
+    "taxa selic",
+    "selic",
+    "juros",
+    "próximos passos",
+    "próximas reuniões",
+    "ciclo",
+    "decidiu",
+    "decisão",
+    "target range",
+    "federal funds",
+    "policy",
+    "adjustments",
+    "balance sheet",
+    "securities",
+    "decided",
+    "voted",
+    "voting"
+   ],
+   "balanço de riscos": [
+    "risco",
+    "riscos",
+    "incerteza",
+    "cenário externo",
+    "assimetria",
+    "balanço de riscos",
+    "risk",
+    "risks",
+    "uncertainty",
+    "outlook"
+   ]
+  },
+  "media_movel_docs": 3
+ },
+ "eventos": {
+  "copom": "Reunião do Copom: o Banco Central decide a Selic, que vale a partir do dia útil seguinte. O comunicado sai à noite, depois do fechamento; a ata, na terça-feira da semana seguinte.",
+  "fomc": "Reunião do FOMC: o Fed decide a faixa dos Fed Funds às 15h de Washington (16h ou 17h em Brasília, conforme o horário de verão). A ata sai três semanas depois.",
+  "fiscal": "Divulgação fiscal: números das contas públicas que alimentam as projeções de dívida e o prêmio de risco nos juros longos."
+ },
+ "fiscal_palavras": [
+  "Budget",
+  "Primary",
+  "Primário",
+  "Fiscal",
+  "Debt",
+  "Dívida",
+  "Arrecadação",
+  "Tax Revenue",
+  "Federal Tax"
+ ]
+}

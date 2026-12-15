@@ -60,6 +60,14 @@ function abrir(arquivo, hash) {
           try { r.ac.salvo = !!dom.window.localStorage.getItem("academia_v1"); } catch (e) { r.ac.salvo = false; }
         }
       }
+      if (path.basename(arquivo) === "research.html") {  // Research (etapa 12)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
+        r.rs = {briefing: tem("Briefing macro do dia"), mudou: tem("O que mudou"), entenda: tem("Entenda o impacto"), panorama: tem("Panorama por área"),
+          eventos: tem("Eventos monetários e fiscais"), regras: tem("Regras e limitações do briefing"), fatos: d.querySelectorAll(".rs-fato").length,
+          selos: d.querySelectorAll(".rs-selo").length, bc: tem("Comunicação dos bancos centrais"), copom: tem("Copom: tom do comunicado"), fed: tem("Fed (FOMC): tom do comunicado"),
+          metodo: tem("Índice de tom: método e limitações"), assistente: tem("Assistente de pesquisa"), consultas: d.querySelectorAll(".rs-consulta").length,
+          tabelas: d.querySelectorAll("section.bloco table").length, graficos: d.querySelectorAll("section.bloco svg").length};
+      }
       if (hash === "quantlab") {  // Quant Lab (etapa 11)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
         const sel = [...d.querySelectorAll("select")].find((x) => x.getAttribute("aria-label") === "Ferramenta");
@@ -165,6 +173,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#liquidez");  // aba Liquidez global (etapa 08)
   if (paginas.includes("juros.html")) paginas.push("juros.html#creditoprivado");  // aba Crédito privado (etapa 09)
+  if (paginas.includes("research.html")) paginas.push("research.html#bancoscentrais", "research.html#assistente", "research.html?q=ntn-b#assistente");  // Research (etapa 12)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -192,6 +201,21 @@ if (process.argv[2] === "--pagina") {
       if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
+    }
+    if (p.startsWith("research.html")) {  // Research (etapa 12)
+      const v = r.rs || {}, h = p.split("#")[1];
+      if (!h) {
+        ["briefing", "mudou", "entenda", "panorama", "eventos", "regras"].forEach((k) => { if (!v[k]) problemas.push(`research: seção ${k} ausente`); });
+        if (!(v.fatos >= 30)) problemas.push(`research: ${v.fatos || 0} fatos no panorama`);
+        if (!(v.selos >= 5)) problemas.push("research: rótulos de fato/hipótese ausentes");
+      } else if (h === "bancoscentrais") {
+        ["bc", "copom", "fed", "metodo"].forEach((k) => { if (!v[k]) problemas.push(`research: seção ${k} ausente`); });
+        if (!(v.graficos >= 1)) problemas.push("research: gráfico do tom ausente");
+      } else {
+        if (!v.assistente) problemas.push("research: assistente ausente");
+        if (!(v.consultas >= 1)) problemas.push("research: nenhuma consulta aberta");
+        if (!(v.tabelas >= 1)) problemas.push("research: consulta sem tabela");
+      }
     }
     if (p.startsWith("academia.html")) {  // Macro Academy (etapa 14)
       const v = r.ac || {}, h = p.split("#")[1];

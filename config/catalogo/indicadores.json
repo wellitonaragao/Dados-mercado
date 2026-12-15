@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-14",
+ "versao": "2026-12-15",
  "fichas": [
   {
    "id": "selic",
@@ -4299,6 +4299,159 @@
      "Banco Central do Brasil, Relatórios de Inflação de cada período",
      "Bernanke, B. (2015), The Courage to Act, W. W. Norton",
      "Instituição Fiscal Independente, Relatórios de Acompanhamento Fiscal"
+    ]
+   }
+  },
+  {
+   "id": "research_briefing",
+   "nome": "Research: briefing macro diário",
+   "visoes": [
+    "research"
+   ],
+   "secoes": [
+    "Briefing macro do dia",
+    "O que mudou",
+    "Entenda o impacto",
+    "Panorama por área",
+    "Eventos monetários e fiscais",
+    "Conceito da semana e indicador em destaque",
+    "Regras e limitações do briefing"
+   ],
+   "fonte": "Séries públicas já coletadas pelo site (Banco Central, IBGE, B3, ANBIMA, FRED, BCE, BIS, OCDE; Yahoo Finance marcado como fonte não oficial), calendário econômico e manchetes coletados pelo site",
+   "unidade": "Cada fato traz a unidade da própria série (%, bps, p.p., pontos, US$, R$)",
+   "frequencia": "Diária: montado na coleta automática de cada dia útil e a cada nova geração do site",
+   "data_base": "Data e hora de Brasília em que o briefing foi montado; cada fato traz a data do último dado da série",
+   "licenca": "Texto do site, de uso livre com citação; dados seguem a licença de cada fonte; manchetes pertencem aos veículos citados",
+   "revisao": "Cada briefing fica guardado em dados/research/briefings; mudanças no mesmo dia viram uma nova versão, sem apagar a anterior; notas do editor ficam em config/research_revisao.json",
+   "relacionados": [
+    "research_bancos_centrais",
+    "research_assistente"
+   ],
+   "essencial": {
+    "o_que_e": "Um resumo diário do mercado e da economia em 11 áreas (Brasil, EUA, Europa, China, política monetária, fiscal, renda fixa, câmbio, commodities, crédito e liquidez global), montado por regras fixas.",
+    "o_que_mede": "Mostra o último valor de cada indicador, a variação no dia, no mês ou em 12 meses e a posição em relação aos últimos 10 anos, além da agenda e de manchetes de terceiros.",
+    "por_que_importa": "Reúne num só lugar o que mudou, por que importa e o que acompanhar, sempre com fonte e data, sem depender da opinião de quem escreve.",
+    "alta": "Um destaque de alta aparece quando o movimento do dia é pelo menos 2 vezes a oscilação típica ou quando a série está entre os 5% maiores valores em 10 anos.",
+    "queda": "Um destaque de queda segue os mesmos limites: movimento de pelo menos 2 vezes a oscilação típica ou valor entre os 5% menores em 10 anos."
+   },
+   "analista": {
+    "como_calculado": "Para cada série: último dado até a data, variação diária e de 1 mês (diárias) ou mensal e de 12 meses (mensais), percentil nos últimos 10 anos e z do dia (variação do dia dividida pelo desvio-padrão das variações diárias do último ano). Gatilhos fixos acionam os textos de Entenda o impacto.",
+    "por_que_acompanham": "Gestores e comitês começam o dia pelo que mudou; um resumo com regras fixas é comparável de um dia para outro e pode ser conferido.",
+    "historico": "Criado na etapa 12 do projeto; o histórico de briefings começa na data da primeira coleta automática depois da publicação.",
+    "influencias": "Atrasos de publicação das fontes, revisões de séries e a escolha dos limites de destaque, que estão em config/research.json.",
+    "analisar_junto": "O Resumo da página inicial, as páginas de cada área, o monitor dos bancos centrais e o Quant Lab para testar as hipóteses.",
+    "impactos_economia": "Os textos de Entenda o impacto descrevem canais de transmissão, como o repasse do câmbio para a inflação e o efeito dos juros longos no crédito.",
+    "impactos_mercados": "Cada área lista os mercados ligados (juros, câmbio, bolsa, crédito) para ajudar a ligar o número do dia à carteira.",
+    "aplicacoes": "Leitura diária antes do mercado, preparação de reuniões de investimento, material de estudo ligado aos números do momento."
+   },
+   "avancado": {
+    "formula": "z do dia = variação do último pregão ÷ desvio-padrão das variações diárias dos 252 pregões anteriores; percentil = parcela dos valores dos últimos 10 anos abaixo do valor atual, com empates contando pela metade.",
+    "limitacoes": "Não explica a causa de um dia específico, não lê notícias e não usa inteligência artificial; séries mensais aparecem com semanas de defasagem; manchetes não são verificadas.",
+    "erros_comuns": "Ler percentil alto como sinal de venda ou de compra; tratar uma hipótese de Entenda o impacto como explicação confirmada; tomar uma manchete como fato.",
+    "referencias": [
+     "Banco Central do Brasil, Sistema Gerenciador de Séries Temporais (SGS) e Relatório Focus",
+     "Federal Reserve Bank of St. Louis, FRED",
+     "Ilmanen, A. (2011), Expected Returns: An Investor's Guide to Harvesting Market Rewards, Wiley"
+    ]
+   }
+  },
+  {
+   "id": "research_bancos_centrais",
+   "nome": "Research: comunicação dos bancos centrais (índice de tom)",
+   "visoes": [
+    "bancoscentrais"
+   ],
+   "secoes": [
+    "Comunicação dos bancos centrais",
+    "Copom: tom do comunicado e o que mudou",
+    "Copom: última ata",
+    "Fed (FOMC): tom do comunicado e o que mudou",
+    "Fed (FOMC): atas",
+    "Índice de tom: método e limitações"
+   ],
+   "fonte": "Banco Central do Brasil (comunicados e atas do Copom, pela API do site do BC) e Federal Reserve (comunicados e atas do FOMC, site federalreserve.gov)",
+   "unidade": "Índice de tom de −1 a +1; contagem de frases novas, removidas e alteradas por tema",
+   "frequencia": "A cada reunião do Copom e do FOMC (8 por ano cada) e a cada ata",
+   "data_base": "Data da reunião e data de publicação da ata",
+   "licenca": "Textos oficiais públicos do Banco Central do Brasil e do Federal Reserve, reproduzidos sem alteração com a fonte",
+   "revisao": "Os textos são guardados como publicados e só se acrescentam documentos novos; listas de palavras ficam em config/politica_monetaria.json e config/research.json",
+   "relacionados": [
+    "research_briefing",
+    "research_assistente"
+   ],
+   "essencial": {
+    "o_que_e": "Um monitor que guarda os comunicados e as atas do Copom e do Fed e compara cada documento com o anterior, frase a frase.",
+    "o_que_mede": "O índice de tom conta palavras típicas de aperto e de afrouxamento; a comparação mostra o que entrou, saiu ou mudou, por tema.",
+    "por_que_importa": "Bancos centrais sinalizam os próximos passos pela redação; pequenas mudanças de texto costumam mexer na curva de juros.",
+    "alta": "Índice subindo indica mais vocabulário de aperto (hawkish) que no documento anterior.",
+    "queda": "Índice caindo indica mais vocabulário de afrouxamento (dovish) que no documento anterior."
+   },
+   "analista": {
+    "como_calculado": "Índice = (termos de aperto − termos de afrouxamento) ÷ (soma dos dois); a média móvel usa os 3 últimos documentos. As frases são comparadas com o documento anterior e classificadas por palavras-chave em inflação, atividade e emprego, sinalização de política e balanço de riscos.",
+    "por_que_acompanham": "A comunicação é um instrumento de política (forward guidance); o mercado reage à mudança de redação mesmo sem mudança de juros.",
+    "historico": "O Copom publica comunicados desde 1999 e atas desde 1998; o Fed publica comunicados após cada reunião desde 1994. O site guarda os do Copom desde o início da base e os do Fed desde 2019.",
+    "influencias": "Mudança de presidente ou de diretoria, novos formatos de comunicado e mudanças de estilo alteram a contagem sem mudar a política.",
+    "analisar_junto": "Curva de juros curta, probabilidades implícitas para a próxima reunião, expectativas do Focus e a reação do mercado às decisões.",
+    "impactos_economia": "Sinais mais duros tendem a apertar condições financeiras antes da decisão; sinais mais brandos, a aliviar.",
+    "impactos_mercados": "Os vértices de 1 a 2 anos do DI e dos Treasuries são os primeiros a reagir; câmbio e bolsa acompanham.",
+    "aplicacoes": "Acompanhar mudanças de linguagem entre reuniões, preparar a leitura da ata e documentar a evolução do discurso."
+   },
+   "avancado": {
+    "formula": "tom = (A − F) ÷ (A + F), com A e F o número de ocorrências de termos das listas de aperto e afrouxamento; semelhança = proporção de palavras em comum na comparação frase a frase.",
+    "limitacoes": "Contagem sem entender o contexto, sensível ao tamanho e ao estilo do texto; classificação por palavras-chave imperfeita; os textos do Fed só existem depois da primeira coleta automática.",
+    "erros_comuns": "Usar o nível do índice para prever a decisão; comparar o índice do Copom com o do Fed (listas e línguas diferentes).",
+    "referencias": [
+     "Blinder, A. et al. (2008), Central Bank Communication and Monetary Policy: A Survey of Theory and Evidence, Journal of Economic Literature 46(4)",
+     "Apel, M. e Blix Grimaldi, M. (2012), The Information Content of Central Bank Minutes, Sveriges Riksbank Working Paper 261",
+     "Loughran, T. e McDonald, B. (2011), When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks, Journal of Finance 66(1)",
+     "Hansen, S. e McMahon, M. (2016), Shocking Language: Understanding the Macroeconomic Effects of Central Bank Communication, Journal of International Economics 99"
+    ]
+   }
+  },
+  {
+   "id": "research_assistente",
+   "nome": "Research: assistente de pesquisa (consultas prontas)",
+   "visoes": [
+    "assistente"
+   ],
+   "secoes": [
+    "Assistente de pesquisa"
+   ],
+   "fonte": "Séries do site: Banco Central (Selic, decisões do Copom, CDI, Focus), ANBIMA (IMA-B, IMA-B 5+, IRF-M), B3 (DI1), FRED (Treasuries), OCDE e BIS (regimes)",
+   "unidade": "Cada consulta informa a unidade de cada coluna (%, p.p., bps)",
+   "frequencia": "Recalculado a cada geração do site, com os dados do dia",
+   "data_base": "Período de cada consulta indicado na resposta",
+   "licenca": "Cálculos do site, de uso livre com citação; dados seguem a licença de cada fonte",
+   "revisao": "As consultas são código revisado em scripts/research.py, com testes em testes/test_research.py",
+   "relacionados": [
+    "research_briefing",
+    "research_bancos_centrais"
+   ],
+   "essencial": {
+    "o_que_e": "Uma busca que liga perguntas comuns de pesquisa a consultas já programadas sobre as séries do site.",
+    "o_que_mede": "Depende da consulta: retornos de títulos em ciclos de corte da Selic, relação entre revisões fiscais e DI longo, divergências entre juros do Brasil e dos EUA e retornos por regime macroeconômico.",
+    "por_que_importa": "Responde com números atualizados e mostra fontes, metodologia, período, cálculos e limitações, para que a resposta possa ser conferida.",
+    "alta": "Não se aplica a uma série; cada consulta explica como ler seus números.",
+    "queda": "Não se aplica a uma série; cada consulta explica como ler seus números."
+   },
+   "analista": {
+    "como_calculado": "A pergunta é comparada, sem acentos, com palavras-chave de cada consulta; a mais parecida é mostrada. As contas usam retornos de números-índice, variações mensais e regressão por mínimos quadrados com erro-padrão de Newey-West.",
+    "por_que_acompanham": "São perguntas que aparecem em comitês de investimento e que costumam ser respondidas com planilhas soltas e sem método registrado.",
+    "historico": "Criado na etapa 12; complementa os estudos interativos do Quant Lab (etapa 11).",
+    "influencias": "O período disponível de cada série (o DI de 10 anos começa em 2015; o CDI na base, em 2008) e as escolhas de cada método, informadas na resposta.",
+    "analisar_junto": "Os estudos do Quant Lab ligados a cada consulta, onde é possível mudar séries, janelas e parâmetros.",
+    "impactos_economia": "Ajuda a ver como choques monetários e fiscais passaram para os preços dos ativos no passado.",
+    "impactos_mercados": "Mostra o comportamento histórico de NTN-Bs, prefixados, juros longos e classes de ativos em cada situação.",
+    "aplicacoes": "Preparação de estudos, revisão de teses e material para comitês, sempre como descrição do passado."
+   },
+   "avancado": {
+    "formula": "Excesso sobre o CDI = (1 + retorno do índice) ÷ (1 + retorno do CDI) − 1; inclinação por mínimos quadrados com variância de Newey-West com núcleo de Bartlett e 3 defasagens.",
+    "limitacoes": "Poucos episódios em várias consultas; associação não é causalidade; o assistente não entende perguntas livres e não cria cálculos novos.",
+    "erros_comuns": "Generalizar o resultado de poucos ciclos; ignorar que os juros futuros antecipam as decisões; ler correlação como causa.",
+    "referencias": [
+     "Newey, W. e West, K. (1987), A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix, Econometrica 55(3)",
+     "Ilmanen, A. (2011), Expected Returns: An Investor's Guide to Harvesting Market Rewards, Wiley",
+     "ANBIMA, Metodologia dos índices IMA"
     ]
    }
   }

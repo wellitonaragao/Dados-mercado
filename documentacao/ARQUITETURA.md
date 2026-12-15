@@ -129,6 +129,13 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
 - **Interface** em `scripts/painel_modelo.html` (`visaoQuantLab`), aba "Quant Lab" no grupo Plataforma; a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
 
+### O que a etapa 12 entregou
+
+- **Coletores** `scripts/fomc_textos.py` (textos do FOMC em `dados/macro/fomc_textos.json`, só acrescenta) e o briefing do dia (`scripts/research.py`, grava `dados/research/briefings/AAAA-MM-DD.json` com versões), os dois chamados por `scripts/coletar_analises.py`, etapa que não derruba a coleta se falhar.
+- **Configuração** `config/research.json` (áreas, indicadores, regras, temas, léxico do Fed) e `config/research_revisao.json` (revisão humana).
+- **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings antigos vão para `docs/research/AAAA-MM-DD.json` e são baixados só quando escolhidos no seletor. Interface em `scripts/painel_modelo.html` (funções `rs*`).
+- **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
+
 ### O que a etapa 14 entregou
 
 - **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura.

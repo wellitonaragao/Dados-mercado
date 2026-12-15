@@ -117,6 +117,11 @@ Nenhuma fonte nova: os índices usam arquivos que a coleta diária já grava. Ba
 
 Nenhuma fonte nova: o laboratório usa as mesmas séries do site, com a fonte de cada uma na tabela "Séries disponíveis no Quant Lab". Séries de fonte não oficial (Yahoo Finance: Ibovespa, S&P 500, ACWI, EEM, TLT e ouro) aparecem marcadas. O botão de baixar os dados usados só funciona quando todas as séries escolhidas vêm de fontes que permitem redistribuição (Banco Central, IBGE e OCDE); para as demais, só resultados e configuração podem ser baixados.
 
+## Research (etapa 12)
+
+- **Federal Reserve Board (federalreserve.gov), comunicados e atas do FOMC**: páginas `newsevents/pressreleases/monetaryAAAAMMDDa.htm` e `monetarypolicy/fomcminutesAAAAMMDD.htm`, lidas por `scripts/fomc_textos.py` a partir das datas de decisão já guardadas em `config/fomc.json` e dos links das leituras do dia. Conteúdo do governo dos EUA, de domínio público. **Em teste até a primeira coleta**: o ambiente de desenvolvimento não alcança o site do Fed, então o coletor foi testado com páginas sintéticas e só será classificado como operacional depois de rodar no GitHub Actions.
+- Todo o resto do Research usa séries e leituras que o site já coleta (Banco Central, IBGE, Tesouro, FRED, BCE, Yahoo marcado como não oficial etc.); a fonte de cada fato aparece ao lado dele.
+
 ## Macro Academy (etapa 14)
 
 Nenhum coletor novo. A base do Quant Lab ganhou 13 séries montadas a partir de arquivos já coletados, para os gráficos das aulas:
