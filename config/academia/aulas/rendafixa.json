@@ -1,0 +1,181 @@
+[
+ {"id": "rf-matematica", "nivel": "essencial", "titulo": "Matemática financeira: juros compostos e valor presente",
+  "objetivo": "Dominar juros compostos, taxas equivalentes e valor presente, a base de todo o cálculo de renda fixa.",
+  "introducao": ["Nos juros compostos, os juros de cada período passam a render juros nos períodos seguintes. Com o tempo, essa diferença em relação aos juros simples fica enorme.", "O valor presente faz o caminho inverso: diz quanto vale hoje um dinheiro que só será recebido no futuro. É assim que se calcula o preço de qualquer título."],
+  "conceitos": [
+   {"termo": "Juros compostos", "def": "Juros calculados sobre o capital mais os juros acumulados."},
+   {"termo": "Taxa equivalente", "def": "Taxas em prazos diferentes que produzem o mesmo resultado, como 1% ao mês e 12,68% ao ano."},
+   {"termo": "Valor presente", "def": "Valor hoje de um fluxo futuro, descontado por uma taxa."},
+   {"termo": "Valor futuro", "def": "Quanto um valor de hoje vale no futuro, crescendo a uma taxa."}
+  ],
+  "formulas": [
+   {"nome": "Valor futuro", "expr": "VF = VP · (1 + i)^n", "onde": "i taxa por período e n número de períodos.", "tipo": "identidade"},
+   {"nome": "Valor presente", "expr": "VP = VF / (1 + i)^n", "onde": "Desconta o valor futuro para hoje.", "tipo": "identidade"},
+   {"nome": "Taxa equivalente", "expr": "(1 + i_anual) = (1 + i_mensal)^12", "onde": "Converte taxas entre prazos.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "R$ 1.000 aplicados a 10% ao ano por 5 anos.", "passos": ["1,1^5 = 1,61051.", "VF = 1.000 × 1,61051 = 1.610,51.", "Com juros simples: 1.000 × (1 + 5 × 0,1) = 1.500."], "resultado": "R$ 1.610,51, contra R$ 1.500 com juros simples."},
+  "grafico": {"tipo": "lab", "lab": "juros_compostos", "titulo": "Simule juros compostos com aportes", "como_ler": "Compare o saldo com o total aportado: a diferença cresce cada vez mais rápido com o prazo."},
+  "aplicacao": ["Use taxas equivalentes ao comparar aplicações com prazos diferentes.", "O desconto a valor presente é a base da marcação a mercado, do cálculo de duration e da análise de projetos."],
+  "limitacoes": ["Supõe taxa constante; na prática as taxas mudam.", "Impostos e custos reduzem o ganho efetivo.", "Para títulos brasileiros, o prazo se conta em dias úteis sobre 252."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Qual a taxa anual equivalente a 1% ao mês, em %?", "resposta": 12.68, "tolerancia": 0.01, "casas": 2, "unidade": "%", "dica": "Calcule 1,01^12 − 1.", "explicacao": "1,01^12 = 1,1268, ou 12,68% ao ano. Multiplicar 1% por 12 daria 12%."},
+   {"tipo": "numero", "pergunta": "Quanto vale hoje R$ 1.000 a receber em 3 anos, com taxa de 10% ao ano, em reais?", "resposta": 751.31, "tolerancia": 0.05, "casas": 2, "unidade": "R$", "dica": "Divida 1.000 por 1,1³.", "explicacao": "1,1³ = 1,331; 1.000 / 1,331 = 751,31."}
+  ],
+  "referencias": ["Assaf Neto, A. Matemática Financeira e suas Aplicações. Atlas.", "Bodie, Z., Kane, A. e Marcus, A. Investments. McGraw-Hill."],
+  "links": [{"visao": "indices", "rotulo": "Índices de renda fixa"}, {"visao": "ettj", "rotulo": "Estrutura a termo"}],
+  "laboratorios": ["juros_compostos", "juros_reais"],
+  "termos": ["juros compostos", "base 252", "juro real"]},
+
+ {"id": "rf-titulos", "nivel": "essencial", "titulo": "Títulos públicos e privados",
+  "objetivo": "Conhecer os tipos de títulos de renda fixa, seus indexadores e riscos.",
+  "introducao": ["Títulos de renda fixa são empréstimos: o investidor empresta e recebe juros. Variam pelo emissor (governo, bancos, empresas), pelo indexador (prefixado, CDI, inflação) e pelo prazo.", "Os índices da ANBIMA, como IMA-B, IRF-M e IDA, medem o retorno de carteiras teóricas desses títulos e servem de referência para fundos."],
+  "conceitos": [
+   {"termo": "Prefixado", "def": "Taxa definida na compra; o valor no vencimento é conhecido."},
+   {"termo": "Pós-fixado", "def": "Acompanha a Selic ou o CDI."},
+   {"termo": "Indexado à inflação", "def": "Paga IPCA mais um juro real."},
+   {"termo": "Crédito privado", "def": "Títulos de empresas e bancos, como debêntures, CDBs, CRI e CRA, com risco de calote do emissor."},
+   {"termo": "Spread de crédito", "def": "Taxa adicional paga por um título privado em relação ao público de mesmo prazo."}
+  ],
+  "formulas": [
+   {"nome": "Retorno até o vencimento de um título sem cupom", "expr": "r = (1.000 / PU)^(1/n) − 1", "onde": "n prazo em anos; vale se o título for levado até o vencimento sem calote.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Um investidor compra uma LTN a 12% ao ano e a leva até o vencimento.", "passos": ["Mesmo se as taxas de mercado mudarem no caminho, no vencimento recebe R$ 1.000.", "O retorno total é exatamente 12% ao ano, antes de impostos."], "resultado": "Levando até o vencimento, a oscilação de preço no caminho não muda o resultado."},
+  "grafico": {"tipo": "empirico", "series": ["imab", "irfm", "ida_di"], "tr": {"imab": "var12", "irfm": "var12", "ida_di": "var12"}, "desde": "2010-01", "titulo": "Retorno em 12 meses de índices de renda fixa", "como_ler": "O IMA-B (NTN-B) oscila mais que o IRF-M (prefixados) e muito mais que o IDA-DI (debêntures em CDI), porque tem prazo mais longo.", "por_que": "Mostra que renda fixa também tem risco de preço quando os títulos são longos."},
+  "aplicacao": ["Escolha o indexador conforme o cenário: prefixados ganham com queda de juros; IPCA+ protege da inflação; CDI acompanha a Selic.", "Para entidades com passivo indexado à inflação, NTN-B longas ajudam a casar ativos e passivos."],
+  "limitacoes": ["Índices não têm custos nem impostos.", "Títulos privados têm risco de crédito e de liquidez que não aparecem nos públicos.", "Retornos passados de índices não indicam retornos futuros."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Uma LTN com 1 ano até o vencimento custa R$ 900. Qual o retorno até o vencimento, em %?", "resposta": 11.11, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Divida 1.000 pelo PU e subtraia 1.", "explicacao": "1.000 / 900 − 1 = 11,11%."},
+   {"tipo": "multipla", "pergunta": "Qual índice tende a oscilar mais com mudanças de juros?", "opcoes": ["IMA-B 5+", "IMA-S", "IDA-DI", "CDI"], "certa": 0, "explicacoes": ["Certo: o IMA-B 5+ tem NTN-B com mais de 5 anos, com duration alta.", "O IMA-S é de LFT, que acompanham a Selic e quase não oscilam.", "O IDA-DI é de debêntures atreladas ao CDI, com pouca sensibilidade a juros.", "O CDI é uma taxa de um dia, sem risco de preço."]}
+  ],
+  "referencias": ["ANBIMA. Metodologia dos índices IMA e IDA.", "Tesouro Nacional. Características dos títulos públicos federais.", "Fabozzi, F. Bond Markets, Analysis, and Strategies. Pearson."],
+  "links": [{"visao": "indices", "rotulo": "Índices de renda fixa"}, {"visao": "creditoprivado", "rotulo": "Crédito privado"}],
+  "laboratorios": ["preco_taxa"],
+  "termos": ["NTN-B", "debênture", "spread", "CRI e CRA", "high yield", "debênture incentivada"]},
+
+ {"id": "rf-marcacao", "nivel": "analista", "titulo": "Marcação a mercado",
+  "objetivo": "Entender por que o valor de um título muda antes do vencimento e como calcular o efeito de uma mudança de taxa.",
+  "introducao": ["Marcar a mercado é avaliar o título pelo preço que ele teria se fosse vendido hoje, usando as taxas atuais. Quando as taxas sobem, o preço cai; quando caem, sobe.", "Fundos de renda fixa são obrigados a marcar a mercado, por isso podem ter retorno negativo mesmo comprando títulos públicos."],
+  "conceitos": [
+   {"termo": "Marcação a mercado", "def": "Atualização diária do valor dos títulos pelas taxas de mercado."},
+   {"termo": "Marcação na curva", "def": "Valor pela taxa da compra; usado para títulos mantidos até o vencimento em algumas carteiras."},
+   {"termo": "Risco de taxa", "def": "Risco de perder valor quando as taxas de mercado sobem."}
+  ],
+  "formulas": [
+   {"nome": "Preço de um título", "expr": "P = Σ F_t / (1 + y)^t", "onde": "F_t fluxo no tempo t (anos) e y taxa de mercado.", "tipo": "identidade"},
+   {"nome": "Variação de preço", "expr": "ΔP/P = P(y₁) / P(y₀) − 1", "onde": "Cálculo exato com os dois preços.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Uma LTN de 2 anos foi comprada a 12%; no dia seguinte, a taxa vai a 13%.", "passos": ["Preço a 12%: 1.000 / 1,2544 = 797,19.", "Preço a 13%: 1.000 / 1,2769 = 783,15.", "Variação: 783,15 / 797,19 − 1 = −1,76%."], "resultado": "Queda de 1,76% no valor de mercado."},
+  "grafico": {"tipo": "lab", "lab": "preco_taxa", "titulo": "Preço e taxa de um título", "como_ler": "A curva desce: taxas mais altas, preços mais baixos. Aumente o prazo para ver a curva ficar mais inclinada."},
+  "aplicacao": ["Ao investir em títulos longos, prepare-se para oscilações de preço; quem pode vender antes do vencimento corre esse risco.", "Ganhos de marcação aparecem quando os juros caem, o que torna prefixados longos uma aposta em corte de juros."],
+  "limitacoes": ["Preços de títulos pouco negociados dependem de modelos e de taxas indicativas.", "O cálculo simplificado ignora dias úteis.", "Não inclui risco de crédito."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Uma LTN de 3 anos tem taxa de 10%. Se a taxa vai a 11%, qual a variação do preço, em %? (use sinal negativo)", "resposta": -2.68, "tolerancia": 0.03, "casas": 2, "unidade": "%", "dica": "Calcule 1.000 / 1,1³ e 1.000 / 1,11³ e compare.", "explicacao": "751,31 a 10% e 731,19 a 11%: 731,19 / 751,31 − 1 = −2,68%."},
+   {"tipo": "multipla", "pergunta": "Quem leva uma LTN até o vencimento e vê a marcação cair no caminho:", "opcoes": ["Recebe a taxa contratada no vencimento, se não houver calote", "Perde a diferença no vencimento", "Precisa vender para não perder", "Recebe menos que R$ 1.000"], "certa": 0, "explicacoes": ["Certo: a perda de marcação é temporária para quem leva até o fim.", "No vencimento o título paga os R$ 1.000 prometidos.", "Vender realizaria a perda; manter evita.", "A LTN paga R$ 1.000 no vencimento."]}
+  ],
+  "referencias": ["ANBIMA. Metodologia de precificação de títulos públicos federais.", "CVM. Resolução CVM 175 (regras sobre fundos de investimento).", "Tuckman, B. e Serrat, A. Fixed Income Securities. Wiley."],
+  "links": [{"visao": "ntnb", "rotulo": "NTN-B"}, {"visao": "di1", "rotulo": "Juros futuros (DI1)"}],
+  "laboratorios": ["preco_taxa"],
+  "termos": ["marcação a mercado", "PU", "PU par", "yield"]},
+
+ {"id": "rf-curva", "nivel": "analista", "titulo": "Curva de juros: taxas spot e a termo",
+  "objetivo": "Ler a curva de juros, calcular taxas a termo e entender o que a inclinação diz sobre expectativas e risco.",
+  "introducao": ["A curva de juros mostra as taxas para cada prazo. No Brasil, a curva prefixada vem do DI futuro; a real, das NTN-B.", "Das taxas spot (do hoje até cada prazo) saem as taxas a termo: a taxa implícita entre dois prazos futuros. Elas misturam a expectativa de juros com um prêmio de prazo."],
+  "conceitos": [
+   {"termo": "Taxa spot", "def": "Taxa de hoje até um prazo, para um título sem cupom."},
+   {"termo": "Taxa a termo (forward)", "def": "Taxa implícita entre dois prazos futuros."},
+   {"termo": "Inclinação", "def": "Diferença entre taxas longas e curtas."},
+   {"termo": "Inversão da curva", "def": "Taxas curtas acima das longas; costuma indicar expectativa de corte de juros."},
+   {"termo": "Prêmio de prazo", "def": "Compensação extra por manter títulos longos."}
+  ],
+  "formulas": [
+   {"nome": "Taxa a termo entre 1 e 2 anos", "expr": "f(1,2) = (1 + r₂)² / (1 + r₁) − 1", "onde": "r₁ e r₂ taxas spot de 1 e 2 anos.", "tipo": "identidade"},
+   {"nome": "Hipótese das expectativas com prêmio", "expr": "f(t,T) = E[r futuro] + prêmio de prazo", "onde": "A taxa a termo não é só expectativa.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "Taxa de 1 ano: 12%; de 2 anos: 12,5%.", "passos": ["1,125² = 1,265625.", "f = 1,265625 / 1,12 − 1 = 13,0%."], "resultado": "Taxa a termo de cerca de 13,0% para o segundo ano."},
+  "grafico": {"tipo": "empirico", "series": ["di1a", "di2a", "di5a", "di10a"], "desde": "2015-01", "titulo": "Juros prefixados por prazo (DI futuro)", "como_ler": "Quando as linhas se cruzam e a curta fica acima, a curva está invertida, como em 2015 e 2022.", "por_que": "A curva resume expectativas de política monetária e prêmios de risco."},
+  "aplicacao": ["Use as taxas a termo para ver o que o mercado embute de juros futuros.", "Investidores apostam em inclinação comprando um prazo e vendendo outro."],
+  "limitacoes": ["As taxas a termo têm prêmio de risco; não são previsões puras.", "Os vértices do DI têm liquidez diferente.", "Interpolar a curva exige método e escolhas."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Taxa de 1 ano: 10%; de 2 anos: 11%. Qual a taxa a termo de 1 para 2 anos, em %?", "resposta": 12.01, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Use (1,11)² / 1,10 − 1.", "explicacao": "1,2321 / 1,10 − 1 = 12,01%."},
+   {"tipo": "multipla", "pergunta": "Uma curva de juros invertida costuma indicar:", "opcoes": ["Expectativa de cortes de juros à frente", "Expectativa de alta forte de juros", "Inflação certa de subir", "Falta de liquidez nos títulos curtos"], "certa": 0, "explicacoes": ["Certo: taxas longas abaixo das curtas sugerem juros menores no futuro.", "Alta esperada deixaria a curva inclinada positivamente.", "A curva não dá certezas sobre inflação.", "Inversão não é sinal de liquidez."]}
+  ],
+  "referencias": ["Nelson, C. e Siegel, A. (1987). Parsimonious Modeling of Yield Curves. Journal of Business, 60(4).", "ANBIMA. Metodologia da Estrutura a Termo das Taxas de Juros Estimada (ETTJ).", "Litterman, R. e Scheinkman, J. (1991). Common Factors Affecting Bond Returns. Journal of Fixed Income, 1(1)."],
+  "links": [{"visao": "curva", "rotulo": "Curva de juros"}, {"visao": "ettj", "rotulo": "Estrutura a termo"}],
+  "laboratorios": [],
+  "termos": ["taxa spot", "taxa a termo", "ETTJ", "inclinação", "inversão da curva", "prêmio de prazo", "DI1"]},
+
+ {"id": "rf-implicita", "nivel": "analista", "titulo": "Inflação implícita",
+  "objetivo": "Calcular a inflação implícita entre títulos prefixados e indexados e saber o que ela inclui além da expectativa.",
+  "introducao": ["Comparar um prefixado com uma NTN-B de mesmo prazo revela a inflação que empata os dois: a inflação implícita, também chamada de breakeven.", "Se a inflação vier acima, a NTN-B ganha; se vier abaixo, o prefixado ganha. A implícita mistura a expectativa com um prêmio de risco de inflação e diferenças de liquidez."],
+  "conceitos": [
+   {"termo": "Breakeven", "def": "Inflação que iguala o retorno do prefixado e do indexado."},
+   {"termo": "Prêmio de risco de inflação", "def": "Compensação exigida por quem fica exposto à incerteza da inflação."},
+   {"termo": "Prêmio de liquidez", "def": "Diferença de taxa por um título ser mais fácil de negociar que outro."}
+  ],
+  "formulas": [
+   {"nome": "Inflação implícita", "expr": "π_impl = (1 + i_pré) / (1 + r_real) − 1", "onde": "Taxas do mesmo prazo e na mesma convenção.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Prefixado a 13% e NTN-B a 7% de juro real, mesmo prazo.", "passos": ["1,13 / 1,07 = 1,05607.", "Implícita: 5,61% ao ano."], "resultado": "Inflação implícita de cerca de 5,6% ao ano."},
+  "grafico": {"tipo": "lab", "lab": "inflacao_implicita", "titulo": "Calcule e compare a inflação implícita", "como_ler": "Compare a implícita brasileira com a americana e com a meta: a distância mostra expectativa e prêmios."},
+  "aplicacao": ["Se você espera inflação acima da implícita, a NTN-B tende a ser melhor; abaixo, o prefixado.", "Altas da implícita sem mudança no Focus indicam aumento do prêmio de risco."],
+  "limitacoes": ["Não separa expectativa de prêmio sem um modelo.", "Convenções diferentes (DI e NTN-B) criam pequenas distorções.", "A NTN-B tem defasagem na correção pelo IPCA."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Prefixado a 12% e juro real de 6,5%. Qual a inflação implícita, em %?", "resposta": 5.16, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Calcule 1,12 / 1,065 − 1.", "explicacao": "1,12 / 1,065 − 1 = 5,16%."},
+   {"tipo": "multipla", "pergunta": "A inflação implícita subiu, mas as expectativas do Focus não mudaram. Uma explicação provável é:", "opcoes": ["Aumento do prêmio de risco de inflação", "Queda da inflação esperada", "Erro do Focus", "Queda da Selic"], "certa": 0, "explicacoes": ["Certo: a implícita inclui prêmio; ele pode subir com mais incerteza.", "Expectativa menor reduziria a implícita.", "Não há motivo para supor erro; os prêmios variam.", "A Selic não é o fator principal da implícita de prazos longos."]}
+  ],
+  "referencias": ["D'Amico, S., Kim, D. e Wei, M. (2018). Tips from TIPS: The Informational Content of Treasury Inflation-Protected Security Prices. Journal of Financial and Quantitative Analysis, 53(1).", "Banco Central do Brasil. Relatório de Inflação, boxes sobre inflação implícita."],
+  "links": [{"visao": "ntnb", "rotulo": "NTN-B"}, {"visao": "curva", "rotulo": "Curva de juros"}],
+  "laboratorios": ["inflacao_implicita"],
+  "termos": ["inflação implícita", "breakeven", "TIPS", "NTN-B"]},
+
+ {"id": "rf-duration", "nivel": "avancado", "titulo": "Duration e convexidade",
+  "objetivo": "Medir a sensibilidade do preço de um título às taxas com duration e convexidade.",
+  "introducao": ["A duration de Macaulay é o prazo médio ponderado dos fluxos de um título. A duration modificada dá a variação percentual do preço para uma mudança de taxa.", "Como a relação entre preço e taxa é curva, a duration erra para mudanças grandes. A convexidade corrige a maior parte desse erro."],
+  "conceitos": [
+   {"termo": "Duration de Macaulay", "def": "Prazo médio dos fluxos, ponderado pelos valores presentes."},
+   {"termo": "Duration modificada", "def": "Macaulay dividida por (1 + y); aproxima a sensibilidade do preço."},
+   {"termo": "Convexidade", "def": "Curvatura da relação preço-taxa; positiva para títulos comuns."},
+   {"termo": "DV01", "def": "Variação do preço para 0,01 ponto de taxa."}
+  ],
+  "formulas": [
+   {"nome": "Duration de Macaulay", "expr": "D = Σ t · F_t/(1 + y)^t / P", "onde": "t em anos.", "tipo": "definicao"},
+   {"nome": "Aproximação de segunda ordem", "expr": "ΔP/P ≈ −D_mod · Δy + ½ · C · Δy²", "onde": "D_mod = D/(1 + y); C convexidade; Δy em decimal.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Título sem cupom de 5 anos a 10%; a taxa sobe 1 ponto.", "passos": ["D = 5; D_mod = 5 / 1,1 = 4,545.", "Só duration: −4,545 × 0,01 = −4,55%.", "Convexidade: 5 × 6 / 1,21 = 24,79; ½ × 24,79 × 0,0001 = +0,12%.", "Estimativa: −4,42%; exato: (1,1/1,11)^5 − 1 = −4,42%."], "resultado": "A convexidade corrige o erro da duration."},
+  "grafico": {"tipo": "lab", "lab": "duration_convexidade", "titulo": "Duration e convexidade na prática", "como_ler": "Para choques grandes a reta da duration se afasta do valor exato; a curva com convexidade acompanha."},
+  "aplicacao": ["Gestores controlam a duration da carteira para ajustar a exposição a juros.", "ALM: casar duration de ativos e passivos reduz o risco de juros."],
+  "limitacoes": ["Supõe deslocamento paralelo da curva.", "Títulos com opções têm convexidade diferente.", "Para NTN-B, a duration é sobre a taxa real."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Título sem cupom de 10 anos a 12%. Usando só a duration modificada, qual a variação estimada do preço para alta de 0,5 ponto, em %?", "resposta": -4.46, "tolerancia": 0.03, "casas": 2, "unidade": "%", "dica": "D_mod = 10 / 1,12; multiplique por −0,005.", "explicacao": "D_mod = 8,93; −8,93 × 0,005 = −4,46%. O valor exato é cerca de −4,36%; a diferença é a convexidade."},
+   {"tipo": "multipla", "pergunta": "Com convexidade positiva, uma queda de taxa de 1 ponto e uma alta de 1 ponto produzem:", "opcoes": ["Ganho maior que a perda", "Perda maior que o ganho", "Ganho igual à perda", "Nenhuma mudança"], "certa": 0, "explicacoes": ["Certo: a curva convexa faz o preço subir mais do que cai para variações iguais.", "Isso valeria para convexidade negativa.", "Só com convexidade zero.", "O preço sempre muda com a taxa."]}
+  ],
+  "referencias": ["Macaulay, F. (1938). Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856. NBER.", "Fabozzi, F. Bond Markets, Analysis, and Strategies. Pearson.", "Tuckman, B. e Serrat, A. Fixed Income Securities. Wiley."],
+  "links": [{"visao": "ntnb", "rotulo": "NTN-B"}, {"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": ["duration_convexidade"],
+  "termos": ["duration", "convexidade", "DV01"]},
+
+ {"id": "rf-carry", "nivel": "avancado", "titulo": "Carry e roll-down",
+  "objetivo": "Decompor o retorno esperado de um título em carry e roll-down e entender as hipóteses por trás.",
+  "introducao": ["Se a curva de juros não mudar, um título rende sua taxa (carry) e ainda pode ganhar com o roll-down: ao envelhecer, ele passa a ser precificado por uma taxa mais curta, que em uma curva positivamente inclinada é menor.", "Carry e roll-down são o retorno esperado com a curva parada. Mudanças na curva podem anular ou ampliar esse ganho."],
+  "conceitos": [
+   {"termo": "Carry", "def": "Retorno da taxa do título no período, se nada mudar."},
+   {"termo": "Roll-down", "def": "Ganho de preço por o título descer a curva com o tempo."},
+   {"termo": "Curva parada", "def": "Hipótese de que as taxas por prazo ficam iguais."}
+  ],
+  "formulas": [
+   {"nome": "Retorno com curva parada", "expr": "R = P(T−1, r_(T−1)) / P(T, r_T) − 1", "onde": "Compra a taxa do prazo T e vende um ano depois pela taxa do prazo T − 1.", "tipo": "identidade"},
+   {"nome": "Decomposição aproximada", "expr": "R ≈ carry + roll-down", "onde": "Roll-down ≈ D_mod × (r_T − r_(T−1)).", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Título sem cupom de 2 anos a 12%; a taxa de 1 ano é 11%.", "passos": ["Compra: 1.000 / 1,2544 = 797,19.", "Venda em 1 ano a 11%: 1.000 / 1,11 = 900,90.", "Retorno: 900,90 / 797,19 − 1 = 13,0%.", "Carry de 12% mais roll-down de cerca de 1 ponto."], "resultado": "Retorno de 13,0% com a curva parada."},
+  "grafico": {"tipo": "empirico", "series": ["di1a", "di5a"], "desde": "2015-01", "titulo": "Juros de 1 e 5 anos (DI futuro)", "como_ler": "Quando a curva é positiva (5 anos acima de 1 ano), há espaço para roll-down; invertida, o roll-down é negativo.", "por_que": "Carry e roll-down são a base do retorno esperado em renda fixa."},
+  "aplicacao": ["Compare carry e roll-down de diferentes prazos para escolher onde ficar na curva.", "Pondere o ganho esperado pelo risco de a curva mudar."],
+  "limitacoes": ["A curva quase nunca fica parada.", "Não considera custo de financiamento.", "Ignora convexidade e risco de crédito."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Título sem cupom de 2 anos a 10%; taxa de 1 ano a 9%. Com curva parada, qual o retorno em 1 ano, em %?", "resposta": 11.01, "tolerancia": 0.03, "casas": 2, "unidade": "%", "dica": "Compre por 1.000/1,1² e venda por 1.000/1,09.", "explicacao": "826,45 na compra e 917,43 na venda: 917,43 / 826,45 − 1 = 11,01%."},
+   {"tipo": "multipla", "pergunta": "Em uma curva invertida, o roll-down de um título é:", "opcoes": ["Negativo", "Positivo", "Zero", "Igual ao carry"], "certa": 0, "explicacoes": ["Certo: ao envelhecer, o título passa a taxas mais altas e seu preço cai.", "Positivo seria com curva inclinada para cima.", "Só seria zero com curva plana.", "Carry e roll-down são componentes diferentes."]}
+  ],
+  "referencias": ["Ilmanen, A. (2011). Expected Returns: An Investor's Guide to Harvesting Market Rewards. Wiley.", "Tuckman, B. e Serrat, A. Fixed Income Securities. Wiley."],
+  "links": [{"visao": "curva", "rotulo": "Curva de juros"}, {"visao": "di1", "rotulo": "Juros futuros (DI1)"}],
+  "laboratorios": ["preco_taxa"],
+  "termos": ["carry", "carrego", "roll-down", "inclinação"]}
+]

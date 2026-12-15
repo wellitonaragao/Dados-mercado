@@ -1,0 +1,165 @@
+[
+ {"id": "f-oferta-demanda", "nivel": "essencial", "titulo": "Oferta, demanda e preços",
+  "objetivo": "Entender como preços se formam pelo encontro de oferta e demanda e por que choques de oferta e de demanda movem preços e quantidades de jeitos diferentes.",
+  "introducao": ["Quase todo preço da economia, de um litro de leite ao juro de um título, resulta do encontro entre quem quer comprar e quem quer vender. Quando a demanda sobe e a oferta não acompanha, o preço sobe; quando a oferta cresce mais que a demanda, o preço cai.", "Essa ideia simples explica boa parte do que os indicadores do site mostram: commodities sobem com a demanda chinesa ou com uma seca, e a inflação de serviços sobe quando o mercado de trabalho está apertado."],
+  "conceitos": [
+   {"termo": "Demanda", "def": "Quanto as pessoas querem e podem comprar a cada preço. Em geral, quanto maior o preço, menor a quantidade demandada."},
+   {"termo": "Oferta", "def": "Quanto as empresas querem vender a cada preço. Em geral, quanto maior o preço, maior a quantidade ofertada."},
+   {"termo": "Equilíbrio", "def": "O preço em que a quantidade demandada é igual à ofertada; nele não sobra nem falta produto."},
+   {"termo": "Choque de oferta", "def": "Mudança que desloca a oferta, como uma quebra de safra ou guerra. Um choque negativo sobe o preço e reduz a quantidade ao mesmo tempo."},
+   {"termo": "Choque de demanda", "def": "Mudança que desloca a demanda, como alta de renda ou de crédito. Um choque positivo sobe preço e quantidade juntos."},
+   {"termo": "Elasticidade", "def": "Quanto a quantidade reage a uma mudança de preço. Produtos essenciais, como combustível no curto prazo, têm demanda pouco elástica, e por isso seus preços oscilam muito."}
+  ],
+  "formulas": [
+   {"nome": "Equilíbrio com retas", "expr": "Qd = a − b·P\nQs = c + d·P\nQd = Qs  ⇒  P* = (a − c) / (b + d)", "onde": "Qd é a quantidade demandada, Qs a ofertada e P o preço. a, b, c e d são parâmetros escolhidos para ilustrar.", "tipo": "modelo"},
+   {"nome": "Elasticidade-preço da demanda", "expr": "ε = (variação % da quantidade) / (variação % do preço)", "onde": "Se ε = −0,2, uma alta de 10% no preço reduz a quantidade em 2%.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "Um mercado hipotético tem demanda Qd = 100 − 2P e oferta Qs = 10 + 4P.", "passos": ["Igualar as duas: 100 − 2P = 10 + 4P.", "Juntar os termos: 90 = 6P, logo P = 15.", "Quantidade: Qd = 100 − 2 × 15 = 70, e Qs = 10 + 4 × 15 = 70, a mesma."], "resultado": "Preço de equilíbrio 15 e quantidade 70. Se uma seca reduzir a oferta para Qs = 4P − 2, o preço passa para 17 e a quantidade cai para 66."},
+  "grafico": {"tipo": "empirico", "series": ["icbr"], "tr": {"icbr": "var12"}, "desde": "2000-01", "titulo": "Preços de commodities relevantes para o Brasil (IC-Br)", "como_ler": "O IC-Br mede preços em reais de commodities que o Brasil produz. As grandes altas, como em 2008, 2021 e 2022, combinaram demanda forte e choques de oferta.", "por_que": "Commodities são o exemplo mais claro de preços formados por oferta e demanda globais, e afetam inflação, câmbio e contas externas do Brasil."},
+  "aplicacao": ["Ao ver uma alta de inflação, pergunte se ela veio de demanda (economia aquecida, crédito farto) ou de oferta (clima, energia, guerra). O banco central costuma reagir mais a choques de demanda e aos efeitos secundários dos choques de oferta, porque o choque de oferta em si tende a passar.", "Em investimentos, choques de oferta de commodities afetam empresas exportadoras, o câmbio e a inflação ao mesmo tempo."],
+  "limitacoes": ["O modelo de retas é uma simplificação: na prática as curvas mudam o tempo todo e não são observadas.", "Muitos preços são regulados ou ajustados por contrato e não reagem na hora a oferta e demanda.", "Expectativas e estoques fazem os preços se moverem antes de o choque acontecer."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Demanda Qd = 120 − 3P e oferta Qs = 20 + 2P. Qual o preço de equilíbrio?", "resposta": 20, "tolerancia": 0.01, "casas": 0, "dica": "Iguale as duas equações e isole P.", "explicacao": "120 − 3P = 20 + 2P dá 100 = 5P, logo P = 20 e a quantidade é 60."},
+   {"tipo": "multipla", "pergunta": "Uma quebra de safra reduz a oferta de café. O que acontece com o preço e a quantidade vendida?", "opcoes": ["Preço sobe e quantidade cai", "Preço e quantidade sobem", "Preço cai e quantidade sobe", "Nada muda no curto prazo"], "certa": 0, "explicacoes": ["Certo: com menos oferta, o equilíbrio fica num preço mais alto e numa quantidade menor.", "Preço e quantidade sobem juntos num aumento de demanda, não numa queda de oferta.", "Isso aconteceria com um aumento de oferta, o contrário do caso.", "Mercados de commodities reagem rápido; os preços futuros mudam no mesmo dia."]}
+  ],
+  "referencias": ["Mankiw, N. G. Princípios de Microeconomia. Cengage, capítulos sobre oferta e demanda.", "Banco Central do Brasil. Índice de Commodities Brasil (IC-Br), nota metodológica."],
+  "links": [{"visao": "economia", "rotulo": "Economia real"}, {"visao": "indicadores", "rotulo": "Indicadores"}],
+  "laboratorios": [],
+  "termos": ["termos de troca", "estagflação"]},
+
+ {"id": "f-pib", "nivel": "essencial", "titulo": "PIB: o que mede e como ler",
+  "objetivo": "Saber o que o PIB mede, as três formas de calculá-lo, a diferença entre nominal e real e como ler as taxas divulgadas pelo IBGE.",
+  "introducao": ["O Produto Interno Bruto é o valor de tudo que se produz de bens e serviços finais em um país em um período. É a medida mais usada do tamanho da economia e do seu crescimento.", "O IBGE divulga o PIB a cada trimestre, com várias taxas diferentes: contra o trimestre anterior com ajuste sazonal, contra o mesmo trimestre do ano anterior e acumulada em quatro trimestres. Saber qual taxa se está lendo evita confusão."],
+  "conceitos": [
+   {"termo": "Ótica da despesa", "def": "PIB = consumo das famílias + investimento + gastos do governo + exportações − importações."},
+   {"termo": "Ótica da produção", "def": "Soma do valor adicionado por agropecuária, indústria e serviços, mais impostos sobre produtos."},
+   {"termo": "Ótica da renda", "def": "Soma dos salários, lucros, juros e aluguéis pagos, mais impostos líquidos."},
+   {"termo": "PIB nominal e real", "def": "O nominal usa os preços de cada ano; o real tira o efeito dos preços e mostra a variação do volume produzido."},
+   {"termo": "Deflator", "def": "Índice de preços implícito no PIB: a razão entre o PIB nominal e o real."},
+   {"termo": "Taxa acumulada em 4 trimestres", "def": "Compara a soma dos últimos quatro trimestres com a dos quatro anteriores. Suaviza oscilações e é a série mostrada no gráfico."}
+  ],
+  "formulas": [
+   {"nome": "PIB pela despesa", "expr": "PIB = C + I + G + X − M", "onde": "C consumo das famílias, I investimento (formação bruta de capital e estoques), G consumo do governo, X exportações, M importações.", "tipo": "identidade"},
+   {"nome": "Crescimento real", "expr": "1 + g_real = (1 + g_nominal) / (1 + variação do deflator)", "onde": "Taxas em decimal. Subtrair as taxas é só uma aproximação.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Uma economia hipotética tem consumo 600, investimento 180, governo 200, exportações 150 e importações 130. No ano seguinte, o PIB nominal cresce 10% e os preços (deflator) sobem 6%.", "passos": ["PIB = 600 + 180 + 200 + 150 − 130 = 1.000.", "Crescimento real = 1,10 / 1,06 − 1 = 0,0377.", "A aproximação 10% − 6% = 4% superestima um pouco."], "resultado": "PIB de 1.000 e crescimento real de cerca de 3,8%."},
+  "grafico": {"tipo": "empirico", "series": ["pib_br"], "desde": "2000-01", "titulo": "PIB do Brasil, taxa acumulada em 4 trimestres", "como_ler": "Cada ponto compara os últimos quatro trimestres com os quatro anteriores. Aparecem as recessões de 2009, de 2015 e 2016 e de 2020.", "por_que": "O PIB resume a atividade e afeta emprego, arrecadação, lucros das empresas e a política monetária."},
+  "aplicacao": ["O PIB sai com defasagem de cerca de dois meses após o trimestre. Por isso analistas acompanham indicadores mensais, como o IBC-Br, a produção industrial e as vendas, para antecipar o resultado.", "Na leitura de mercado, importa mais a surpresa em relação ao esperado e a composição (consumo, investimento, setor externo) do que o número isolado."],
+  "limitacoes": ["O PIB é revisado: as primeiras divulgações mudam quando chegam dados mais completos.", "Não mede bem-estar, desigualdade, trabalho doméstico não pago nem danos ambientais.", "A taxa trimestral com ajuste sazonal é sensível ao método de ajuste e oscila bastante."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "O PIB nominal cresceu 9% e o deflator subiu 5%. Qual o crescimento real, em %?", "resposta": 3.81, "tolerancia": 0.03, "casas": 2, "unidade": "%", "dica": "Use (1 + nominal) / (1 + deflator) − 1.", "explicacao": "1,09 / 1,05 − 1 = 0,0381, ou 3,81%. A conta 9 − 5 = 4 é só uma aproximação."},
+   {"tipo": "multipla", "pergunta": "Qual destes gastos do governo NÃO entra diretamente no G do PIB pela despesa?", "opcoes": ["Pagamento de aposentadorias do INSS", "Salário de professores públicos", "Compra de medicamentos para hospitais públicos", "Construção de uma estrada"], "certa": 0, "explicacoes": ["Certo: aposentadorias são transferências; o gasto aparece quando o aposentado consome (em C), não em G.", "Salários de servidores são consumo do governo e entram em G.", "Compras de bens e serviços pelo governo entram em G.", "Obras públicas entram no investimento do governo, contado no PIB."]}
+  ],
+  "referencias": ["IBGE. Sistema de Contas Nacionais Trimestrais: notas metodológicas.", "Blanchard, O. Macroeconomia. Pearson, capítulo sobre produto."],
+  "links": [{"visao": "atividade", "rotulo": "Atividade"}, {"visao": "economia", "rotulo": "Economia real"}],
+  "laboratorios": [],
+  "termos": ["PIB", "FBCF", "IBC-Br", "ajuste sazonal", "nowcast"]},
+
+ {"id": "f-inflacao", "nivel": "essencial", "titulo": "Inflação: como é medida e por que importa",
+  "objetivo": "Entender o que o IPCA mede, como a inflação se acumula, o que são núcleos e por que a inflação importa para salários, juros e investimentos.",
+  "introducao": ["Inflação é a alta generalizada e persistente dos preços. Com inflação, o mesmo dinheiro compra menos com o tempo.", "No Brasil, a meta de inflação usa o IPCA, calculado pelo IBGE com uma cesta de consumo de famílias com renda de 1 a 40 salários mínimos. Como a inflação de cada mês incide sobre preços já reajustados, ela se acumula de forma composta."],
+  "conceitos": [
+   {"termo": "IPCA", "def": "Índice de Preços ao Consumidor Amplo, do IBGE; mede a inflação oficial do Brasil."},
+   {"termo": "Inflação em 12 meses", "def": "Variação acumulada nos últimos 12 meses, a forma mais usada para comparar com a meta."},
+   {"termo": "Núcleo de inflação", "def": "Medida que exclui ou suaviza itens muito voláteis, como alimentos e energia, para ver a tendência."},
+   {"termo": "Preços monitorados", "def": "Preços regulados ou definidos por contrato, como energia, combustíveis e planos de saúde."},
+   {"termo": "Difusão", "def": "Porcentagem dos itens da cesta que subiram no mês; mostra se a alta está espalhada."}
+  ],
+  "formulas": [
+   {"nome": "Inflação acumulada", "expr": "Acumulado = (1 + π₁)·(1 + π₂)·…·(1 + πₙ) − 1", "onde": "π₁, π₂ … são as taxas mensais em decimal.", "tipo": "definicao"},
+   {"nome": "Taxa mensal equivalente", "expr": "π_mensal = (1 + π_anual)^(1/12) − 1", "onde": "Converte uma taxa anual em mensal com composição.", "tipo": "identidade"},
+   {"nome": "Perda de poder de compra", "expr": "Perda = 1 − 1 / (1 + inflação acumulada)", "onde": "Com 25% de inflação acumulada, o dinheiro compra 20% menos.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "O IPCA foi de 0,5%, 0,8% e 0,3% em três meses seguidos.", "passos": ["Multiplicar: 1,005 × 1,008 × 1,003 = 1,01608.", "Subtrair 1: 0,01608, ou 1,61%.", "A soma simples (1,6%) fica um pouco abaixo."], "resultado": "Inflação acumulada de 1,61% no trimestre."},
+  "grafico": {"tipo": "empirico", "series": ["ipca12", "nucleo_ms"], "desde": "2000-01", "titulo": "IPCA e núcleo em 12 meses", "como_ler": "Quando o IPCA sobe muito acima do núcleo, a alta vem de itens voláteis; quando os dois sobem juntos, a inflação está mais espalhada e tende a durar.", "por_que": "A inflação define o juro real, corrige salários e contratos e orienta o Copom."},
+  "aplicacao": ["Títulos indexados ao IPCA (NTN-B) protegem o investidor da inflação; títulos prefixados perdem valor se a inflação vier acima da esperada.", "Para comparar rendimentos de anos diferentes, desconte a inflação do período com a fórmula composta, não com uma subtração."],
+  "limitacoes": ["A cesta média pode ser bem diferente do consumo de cada família.", "Mudanças de qualidade dos produtos são difíceis de medir.", "Núcleos diferentes podem contar histórias diferentes; nenhum é a tendência verdadeira."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Se o IPCA for de 0,4% todo mês durante 12 meses, qual a inflação acumulada no ano, em %?", "resposta": 4.91, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Calcule 1,004 elevado a 12 e subtraia 1.", "explicacao": "1,004^12 = 1,0491, ou 4,91%. Somar 12 × 0,4% daria 4,8% e subestimaria."},
+   {"tipo": "multipla", "pergunta": "Por que o Banco Central acompanha os núcleos de inflação?", "opcoes": ["Para separar a tendência da inflação de choques passageiros", "Porque a meta é definida pelo núcleo", "Porque os núcleos são sempre menores que o IPCA", "Para medir a inflação dos mais pobres"], "certa": 0, "explicacoes": ["Certo: os núcleos ajudam a ver se a inflação é persistente, o que pesa mais na decisão de juros.", "A meta é definida para o IPCA cheio, não para um núcleo.", "Os núcleos podem ficar acima do IPCA, por exemplo quando alimentos estão caindo.", "Para a inflação de famílias de renda mais baixa existe o INPC, outro índice do IBGE."]}
+  ],
+  "referencias": ["IBGE. Sistema Nacional de Índices de Preços ao Consumidor: métodos de cálculo.", "Banco Central do Brasil. Relatório de Política Monetária, boxes sobre núcleos de inflação."],
+  "links": [{"visao": "indicadores", "rotulo": "Indicadores"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
+  "laboratorios": ["inflacao_acumulada"],
+  "termos": ["IPCA", "núcleo de inflação", "preços monitorados", "difusão", "INPC", "IPCA-15"]},
+
+ {"id": "f-desemprego", "nivel": "essencial", "titulo": "Desemprego e mercado de trabalho",
+  "objetivo": "Saber como o desemprego é medido pela PNAD Contínua, quem conta como desocupado e por que o mercado de trabalho importa para inflação e juros.",
+  "introducao": ["A taxa de desemprego mostra a parte da força de trabalho que procurou emprego e não encontrou. No Brasil, a medida oficial vem da PNAD Contínua do IBGE, uma pesquisa por amostra de domicílios.", "O mercado de trabalho liga a atividade à inflação: com desemprego baixo, salários tendem a subir mais rápido e a inflação de serviços fica pressionada."],
+  "conceitos": [
+   {"termo": "Força de trabalho", "def": "Pessoas ocupadas mais as desocupadas que procuraram trabalho."},
+   {"termo": "Desocupado", "def": "Quem não trabalhou, procurou emprego e estava disponível para começar."},
+   {"termo": "Desalentado", "def": "Quem gostaria de trabalhar mas desistiu de procurar; não conta como desocupado e sai da força de trabalho."},
+   {"termo": "Taxa de participação", "def": "Força de trabalho dividida pela população em idade de trabalhar."},
+   {"termo": "Trimestre móvel", "def": "A PNAD divulga médias de três meses que se sobrepõem, como março a maio e abril a junho."}
+  ],
+  "formulas": [
+   {"nome": "Taxa de desemprego", "expr": "u = desocupados / (ocupados + desocupados)", "onde": "Desalentados ficam fora do numerador e do denominador.", "tipo": "definicao"},
+   {"nome": "Lei de Okun (relação empírica)", "expr": "Δu ≈ −k · (g − g_potencial)", "onde": "Crescimento acima do potencial tende a reduzir o desemprego. O coeficiente k é estimado e varia entre países e épocas.", "tipo": "empirica"}
+  ],
+  "exemplo": {"enunciado": "Num país hipotético há 95 milhões de ocupados e 5 milhões de desocupados. Depois, 1 milhão de desocupados desiste de procurar.", "passos": ["Antes: 5 / (95 + 5) = 5,0%.", "Depois: 4 / (95 + 4) = 4,04%.", "O desemprego caiu sem ninguém ter sido contratado."], "resultado": "A taxa cai de 5,0% para cerca de 4,0% só porque pessoas saíram da força de trabalho."},
+  "grafico": {"tipo": "empirico", "series": ["desemprego"], "desde": "2012-03", "titulo": "Taxa de desemprego (PNAD Contínua)", "como_ler": "A taxa subiu forte na recessão de 2015 e 2016 e na pandemia, e caiu para mínimas da série depois de 2022.", "por_que": "Desemprego baixo costuma vir com salários e serviços mais pressionados."},
+  "aplicacao": ["O Copom olha o mercado de trabalho para avaliar o hiato do produto: desemprego abaixo do nível que não acelera a inflação sinaliza economia aquecida.", "Para empresas de consumo e bancos, emprego e renda determinam vendas e inadimplência."],
+  "limitacoes": ["A taxa pode cair porque pessoas desistiram de procurar; olhe também participação e subutilização.", "A PNAD é amostral, tem margem de erro e usa médias móveis de três meses.", "O Novo Caged mede só empregos formais com carteira; não substitui a PNAD."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Há 100 milhões de ocupados e 8 milhões de desocupados. Qual a taxa de desemprego, em %?", "resposta": 7.41, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Divida os desocupados pela força de trabalho (ocupados + desocupados).", "explicacao": "8 / 108 = 0,0741, ou 7,41%. Dividir por 100 milhões (ocupados) daria 8%, o que está errado."},
+   {"tipo": "multipla", "pergunta": "Uma pessoa desistiu de procurar emprego porque acha que não vai encontrar. Como a PNAD a classifica?", "opcoes": ["Desalentada, fora da força de trabalho", "Desocupada", "Ocupada informal", "Subocupada"], "certa": 0, "explicacoes": ["Certo: o desalentado não procurou emprego e por isso não entra na taxa de desemprego.", "Para ser desocupada, precisaria ter procurado trabalho no período.", "Ela não está trabalhando, nem informalmente.", "Subocupado é quem trabalha menos horas do que gostaria; essa pessoa não trabalha."]}
+  ],
+  "referencias": ["IBGE. Pesquisa Nacional por Amostra de Domicílios Contínua: notas metodológicas.", "Okun, A. (1962). Potential GNP: Its Measurement and Significance. Proceedings of the Business and Economic Statistics Section, American Statistical Association."],
+  "links": [{"visao": "atividade", "rotulo": "Atividade"}, {"visao": "economia", "rotulo": "Economia real"}],
+  "laboratorios": [],
+  "termos": ["PNAD Contínua", "Novo Caged", "subutilização da força de trabalho", "trimestre móvel", "massa de rendimento real"]},
+
+ {"id": "f-crescimento", "nivel": "analista", "titulo": "Crescimento de longo prazo e produtividade",
+  "objetivo": "Entender de onde vem o crescimento de longo prazo, como separar capital, trabalho e produtividade e por que a produtividade define o potencial de crescimento.",
+  "introducao": ["No curto prazo o PIB oscila com o ciclo. No longo prazo, a economia só cresce de forma sustentada se tiver mais trabalhadores, mais capital por trabalhador ou se produzir mais com os mesmos recursos, que é a produtividade.", "A contabilidade do crescimento, proposta por Robert Solow, separa o crescimento observado nessas três fontes. O que sobra depois de contar capital e trabalho é a produtividade total dos fatores (PTF)."],
+  "conceitos": [
+   {"termo": "Produtividade do trabalho", "def": "Produção por trabalhador ou por hora trabalhada."},
+   {"termo": "Produtividade total dos fatores (PTF)", "def": "Parte do crescimento que não vem de mais capital nem de mais trabalho: tecnologia, organização, instituições."},
+   {"termo": "PIB potencial", "def": "Quanto a economia pode produzir sem acelerar a inflação; cresce com força de trabalho, capital e PTF."},
+   {"termo": "Investimento (FBCF)", "def": "Gasto em máquinas, construções e equipamentos que aumenta o estoque de capital."}
+  ],
+  "formulas": [
+   {"nome": "Contabilidade do crescimento", "expr": "g_Y = α·g_K + (1 − α)·g_L + g_A", "onde": "g_Y crescimento do PIB, g_K do capital, g_L do trabalho, g_A da PTF e α a participação do capital na renda (em geral entre 0,3 e 0,45).", "tipo": "modelo"},
+   {"nome": "Regra do 70", "expr": "Anos para dobrar ≈ 70 / taxa de crescimento (%)", "onde": "Aproximação de ln(2)/ln(1+g) para taxas pequenas.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "Uma economia hipotética cresce 2,5% ao ano, o capital cresce 3%, o trabalho 1% e α = 0,4.", "passos": ["Contribuição do capital: 0,4 × 3% = 1,2 ponto.", "Contribuição do trabalho: 0,6 × 1% = 0,6 ponto.", "PTF = 2,5 − 1,2 − 0,6 = 0,7 ponto."], "resultado": "A produtividade explica 0,7 ponto dos 2,5% de crescimento."},
+  "grafico": {"tipo": "empirico", "series": ["pib_br"], "desde": "1996-01", "titulo": "Crescimento do PIB do Brasil em 4 trimestres", "como_ler": "Fora das recessões, o Brasil cresceu em média entre 2% e 3% ao ano nas últimas duas décadas, abaixo de muitos emergentes, o que é associado em boa parte à baixa produtividade.", "por_que": "O crescimento potencial define o espaço para juros baixos sem inflação e a capacidade de pagar dívidas."},
+  "aplicacao": ["Estimativas de crescimento potencial entram no cálculo do hiato do produto e do juro neutro usados pelo Banco Central.", "Na análise de dívida pública, um crescimento potencial maior reduz o superávit necessário para estabilizar a dívida."],
+  "limitacoes": ["O estoque de capital não é observado diretamente; as estimativas dependem de hipóteses de depreciação.", "A PTF é um resíduo: junta tecnologia com erros de medida e efeitos do ciclo.", "A participação do capital α varia por país e período."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "O PIB cresceu 3%, o capital 4%, o trabalho 1,5% e α = 0,35. Qual a contribuição da PTF, em pontos percentuais?", "resposta": 0.63, "tolerancia": 0.01, "casas": 2, "unidade": "p.p.", "dica": "Subtraia α·g_K e (1 − α)·g_L do crescimento do PIB.", "explicacao": "0,35 × 4 = 1,4 e 0,65 × 1,5 = 0,975. PTF = 3 − 1,4 − 0,975 = 0,625, cerca de 0,63 ponto."},
+   {"tipo": "multipla", "pergunta": "Uma economia que cresce 2% ao ano dobra de tamanho em cerca de quantos anos?", "opcoes": ["35 anos", "20 anos", "50 anos", "70 anos"], "certa": 0, "explicacoes": ["Certo: pela regra do 70, 70 / 2 = 35 anos.", "20 anos seria o prazo com crescimento de 3,5% ao ano.", "50 anos corresponderia a cerca de 1,4% ao ano.", "70 anos seria o prazo com 1% ao ano."]}
+  ],
+  "referencias": ["Solow, R. (1957). Technical Change and the Aggregate Production Function. Review of Economics and Statistics, 39(3).", "Jones, C. Introdução à Teoria do Crescimento Econômico. Elsevier.", "Banco Central do Brasil. Relatório de Política Monetária, boxes sobre PIB potencial e hiato."],
+  "links": [{"visao": "atividade", "rotulo": "Atividade"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
+  "laboratorios": [],
+  "termos": ["produtividade", "FBCF", "hiato do produto", "PIB"]},
+
+ {"id": "f-ciclos", "nivel": "analista", "titulo": "Ciclos econômicos e indicadores antecedentes",
+  "objetivo": "Reconhecer as fases do ciclo econômico, saber como recessões são datadas e usar indicadores antecedentes, coincidentes e defasados.",
+  "introducao": ["A economia alterna expansões e contrações em torno da tendência. Esses movimentos, chamados de ciclos, não têm duração fixa.", "No Brasil, o Comitê de Datação de Ciclos Econômicos (Codace), da FGV, data as recessões olhando PIB, emprego e outros indicadores. Como a datação sai com atraso, analistas usam indicadores antecedentes para tentar ver a virada antes."],
+  "conceitos": [
+   {"termo": "Expansão e contração", "def": "Fases do ciclo; a recessão é uma queda significativa e espalhada da atividade por alguns meses ou trimestres."},
+   {"termo": "Pico e vale", "def": "O ponto mais alto antes da contração e o mais baixo antes da recuperação."},
+   {"termo": "Indicador antecedente", "def": "Costuma virar antes da economia, como confiança, encomendas e o CLI da OCDE."},
+   {"termo": "Indicador coincidente", "def": "Anda junto com a atividade, como produção industrial e IBC-Br."},
+   {"termo": "Indicador defasado", "def": "Vira depois da economia, como o desemprego e a inadimplência."}
+  ],
+  "formulas": [
+   {"nome": "Variação em 12 meses de um índice", "expr": "var12 = I_t / I_(t−12) − 1", "onde": "Compara com o mesmo mês do ano anterior e elimina a sazonalidade comum.", "tipo": "definicao"},
+   {"nome": "Regra prática de recessão técnica", "expr": "Dois trimestres seguidos de queda do PIB com ajuste sazonal", "onde": "Convenção de mercado, não a definição do Codace nem do NBER, que olham um conjunto de indicadores.", "tipo": "convencao"}
+  ],
+  "exemplo": {"enunciado": "O IBC-Br vale 140 num mês e 135,8 no mesmo mês do ano seguinte.", "passos": ["Razão: 135,8 / 140 = 0,97.", "Variação em 12 meses: 0,97 − 1 = −3,0%."], "resultado": "Queda de 3% em 12 meses, sinal de contração forte."},
+  "grafico": {"tipo": "empirico", "series": ["cli_br"], "desde": "2000-01", "titulo": "Indicador antecedente da OCDE para o Brasil", "como_ler": "Valores acima de 100 indicam atividade acima da tendência; a direção (subindo ou caindo) importa mais que o nível. Compare as viradas com as recessões de 2008, 2014 a 2016 e 2020.", "por_que": "Ajuda a antecipar mudanças de fase, que afetam lucros, crédito e política monetária."},
+  "aplicacao": ["Carteiras costumam mudar de perfil conforme a fase do ciclo: ações e crédito tendem a ir melhor no início da expansão; títulos longos, em desacelerações com inflação em queda.", "Use vários indicadores juntos: um só gera muitos alarmes falsos."],
+  "limitacoes": ["Indicadores antecedentes erram viradas e são revisados.", "Choques súbitos, como a pandemia, não são antecipados por nenhum indicador.", "A tendência estimada muda com novos dados, o que muda a leitura do passado recente."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Um índice de atividade foi de 120 para 123,6 em 12 meses. Qual a variação em %?", "resposta": 3.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Divida o valor novo pelo antigo e subtraia 1.", "explicacao": "123,6 / 120 = 1,03, ou alta de 3,0%."},
+   {"tipo": "multipla", "pergunta": "Qual destes indicadores costuma virar DEPOIS da atividade econômica?", "opcoes": ["Taxa de desemprego", "Confiança do empresário", "Indicador antecedente da OCDE", "Curva de juros"], "certa": 0, "explicacoes": ["Certo: empresas demoram a demitir e a contratar, então o desemprego reage com atraso.", "Confiança costuma antecipar a atividade, porque reflete planos de produção.", "O CLI é construído justamente para antecipar viradas.", "A inclinação da curva de juros é usada como sinal antecedente de recessão."]}
+  ],
+  "referencias": ["FGV IBRE. Comitê de Datação de Ciclos Econômicos (Codace): metodologia e comunicados.", "Burns, A. e Mitchell, W. (1946). Measuring Business Cycles. NBER.", "OCDE. Composite Leading Indicators: methodology."],
+  "links": [{"visao": "atividade", "rotulo": "Atividade"}, {"visao": "cenario", "rotulo": "Cenário"}],
+  "laboratorios": [],
+  "termos": ["CLI", "IBC-Br", "ajuste sazonal", "surpresa econômica"]}
+]
