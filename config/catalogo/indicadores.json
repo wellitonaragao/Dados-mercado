@@ -202,7 +202,7 @@
     "historico": "A base intradiária deste site é recente; o seletor de datas mostra o período disponível.",
     "influencias": "As mesmas da NTN-B: Selic esperada, inflação esperada, fiscal e juros externos.",
     "analisar_junto": "Taxa indicativa da NTN-B do mesmo vencimento, DI futuro e inflação implícita.",
-    "impactos_economia": "O mesmo que o juro real das NTN-B.",
+    "impactos_economia": "Os mesmos do juro real das NTN-B: juro real alto encarece a dívida pública indexada à inflação, o crédito de longo prazo e o investimento produtivo.",
     "impactos_mercados": "Diferenças grandes entre DAP e NTN-B costumam refletir liquidez ou pressão de oferta nos leilões.",
     "aplicacoes": "Hedge de carteiras de NTN-B e leitura intradiária do juro real."
    },
@@ -252,7 +252,7 @@
     "como_calculado": "A ANBIMA ajusta um modelo paramétrico (Svensson) às taxas dos títulos públicos prefixados e indexados ao IPCA. A inflação implícita sai da comparação entre as duas curvas.",
     "por_que_acompanham": "Permite comparar prazos que não têm título, calcular taxas a termo e marcar a mercado carteiras e passivos.",
     "historico": "A base deste site começa em 26/11/2026; antes disso não há registro guardado aqui.",
-    "influencias": "As mesmas do DI futuro e das NTN-B.",
+    "influencias": "As mesmas do DI futuro e das NTN-B: decisões e comunicação do Copom, inflação corrente e esperada, risco fiscal, oferta de títulos nos leilões do Tesouro, câmbio e juros americanos.",
     "analisar_junto": "DI futuro, NTN-B, inflação implícita e Focus.",
     "impactos_economia": "Referência para o custo de capital de longo prazo.",
     "impactos_mercados": "Mudanças de nível e de inclinação mudam o valor de carteiras de renda fixa conforme a duration.",
@@ -629,7 +629,7 @@
    },
    "avancado": {
     "formula": "i = r* + π + 0,5(π − π*) + 0,5(y − y*), em que r* é o juro neutro real, π* a meta e (y − y*) o hiato do produto.",
-    "limitacoes": "O juro neutro e o hiato não são observáveis; versões com pesos diferentes dão respostas diferentes. Não é recomendação de política.",
+    "limitacoes": "O juro neutro e o hiato não são observáveis; versões com pesos diferentes dão respostas diferentes. O hiato pelo filtro HP usa dados posteriores a cada data e muda nos últimos meses quando chega dado novo, então a linha histórica não é o que se via em tempo real. Não é recomendação de política.",
     "erros_comuns": "Tratar o resultado como 'Selic correta' sem olhar para a incerteza dos parâmetros.",
     "referencias": [
      "Taylor, J. B. (1993). Discretion versus Policy Rules in Practice. Carnegie-Rochester Conference Series on Public Policy 39"
@@ -1155,7 +1155,7 @@
     "como_calculado": "O FOMC fixa um intervalo de 0,25 ponto; a taxa efetiva é a média ponderada das operações do dia. O monitor mostra o teto do intervalo.",
     "por_que_acompanham": "Mostra a direção da política monetária da maior economia do mundo.",
     "historico": "Ficou perto de zero entre 2008 e 2015 e entre 2020 e 2022; subiu até 5,25% a 5,50% em 2023.",
-    "influencias": "Inflação e mercado de trabalho dos EUA.",
+    "influencias": "Inflação americana (PCE e núcleo), mercado de trabalho (emprego e salários), atividade, condições financeiras e a avaliação de riscos que o Fed publica no comunicado e nas projeções.",
     "analisar_junto": "Treasury 2 anos, inflação dos EUA (PCE e CPI) e dólar global.",
     "impactos_economia": "Juros maiores freiam o crédito e a demanda nos EUA.",
     "impactos_mercados": "Muda as Treasuries curtas, o dólar e o diferencial de juros com o Brasil.",
@@ -2262,7 +2262,7 @@
     "o_que_e": "Indicadores que saem todo mês e mostram a atividade antes do PIB.",
     "o_que_mede": "Produção da indústria, vendas do varejo, volume de serviços, consumo de energia, comércio exterior e o IBC-Br, que o Banco Central monta para acompanhar o PIB mês a mês.",
     "por_que_importa": "Dão uma leitura da economia meses antes do PIB oficial.",
-    "alta": "A atividade ganhou força no mês.",
+    "alta": "A atividade ganhou força no mês; uma alta isolada pode ser ruído, várias seguidas indicam aceleração da economia.",
     "queda": "A atividade perdeu força no mês; uma queda isolada pode ser ruído, várias seguidas indicam tendência."
    },
    "analista": {
@@ -2650,7 +2650,7 @@
     "aplicacoes": "Avaliar se a desaceleração do emprego é suave ou brusca."
    },
    "avancado": {
-    "formula": "Razão = vagas abertas ÷ desempregados.",
+    "formula": "Razão = vagas abertas (JOLTS) ÷ número de desempregados (pesquisa domiciliar do BLS). Acima de 1, há mais vagas que pessoas procurando emprego.",
     "limitacoes": "O JOLTS tem amostra menor e sai um mês depois do relatório de emprego; a taxa de resposta caiu nos últimos anos.",
     "erros_comuns": "Ler uma queda de vagas como demissões em massa: vagas podem cair com desemprego baixo.",
     "referencias": [
@@ -2690,7 +2690,7 @@
     "por_que_acompanham": "Mostram o ciclo antes do PIB trimestral.",
     "historico": "A produção industrial ficou praticamente parada entre 2022 e 2025; o consumo real cresceu de forma contínua depois de 2020.",
     "influencias": "Juros, renda, crédito, preços de energia e câmbio.",
-    "analisar_junto": "PIB, emprego, condições financeiras.",
+    "analisar_junto": "PIB trimestral, emprego (payroll e pedidos de seguro-desemprego), inflação ao consumidor e as condições financeiras.",
     "impactos_economia": "Mostram se a economia está aquecendo ou esfriando.",
     "impactos_mercados": "Surpresas mexem com juros e bolsas, sobretudo de cíclicas.",
     "aplicacoes": "Verificar se o ciclo americano acelera ou desacelera."
@@ -2698,7 +2698,7 @@
    "avancado": {
     "formula": "Variação em 12 meses = X_t ÷ X_{t−12} − 1.",
     "limitacoes": "Crédito bancário não inclui mercado de capitais; produção industrial é uma fatia pequena do PIB americano.",
-    "erros_comuns": "Tirar conclusões de um único mês.",
+    "erros_comuns": "Tirar conclusões de um único mês: esses indicadores são revisados e oscilam muito de um mês para o outro. Olhe a média de três meses e as revisões.",
     "referencias": [
      "Board of Governors of the Federal Reserve System. Industrial Production and Capacity Utilization (G.17): notas técnicas."
     ]
@@ -2742,7 +2742,7 @@
     "aplicacoes": "Antecipar efeitos sobre liquidez quando o Tesouro recompõe o caixa."
    },
    "avancado": {
-    "formula": "Sem cálculo: saldo como publicado.",
+    "formula": "Sem cálculo: saldo semanal da conta do Tesouro americano no Fed (série WTREGEN do balanço semanal do Fed, H.4.1), como publicado.",
     "limitacoes": "Mostra só o caixa no Fed, não toda a liquidez; a medida completa de liquidez fica para a etapa 08.",
     "erros_comuns": "Ler a TGA isoladamente como sinal de aperto ou folga.",
     "referencias": [
@@ -2828,10 +2828,10 @@
     "por_que_acompanham": "Mostram a política fiscal e a necessidade de financiamento.",
     "historico": "O déficit passou de 14% do PIB em 2020 e ficou acima de 5% depois, nível alto para uma economia sem recessão.",
     "influencias": "Ciclo econômico, decisões do Congresso, juros e impostos.",
-    "analisar_junto": "Dívida, juros da dívida e leilões.",
+    "analisar_junto": "Dívida em relação ao PIB, gasto com juros da dívida e o tamanho e a demanda dos leilões de Treasuries.",
     "impactos_economia": "Déficit alto sustenta a demanda no curto prazo.",
     "impactos_mercados": "Afeta a oferta de Treasuries e o prêmio de prazo.",
-    "aplicacoes": "Avaliar a oferta de títulos à frente."
+    "aplicacoes": "Avaliar a oferta de títulos que o Tesouro americano vai precisar emitir e o efeito sobre o prêmio de prazo."
    },
    "avancado": {
     "formula": "Resultado = receitas − despesas, soma de 12 meses.",
@@ -2867,14 +2867,14 @@
     "o_que_mede": "O custo da dívida e quanto do orçamento ele consome.",
     "por_que_importa": "Juros crescentes reduzem o espaço para outros gastos e aumentam o déficit.",
     "alta": "Juros pesando mais: mais déficit e mais emissões.",
-    "queda": "Juros pesando menos: alívio fiscal."
+    "queda": "Juros pesando menos no orçamento: alívio fiscal, menos déficit e menos emissões de títulos."
    },
    "analista": {
     "como_calculado": "Soma de 12 meses dos juros sobre títulos negociáveis e não negociáveis em poder do público, dividida pelas receitas do MTS e pelo PIB. Taxa média como publicada pelo Tesouro.",
     "por_que_acompanham": "Mostram como a alta dos juros de mercado passa, com defasagem, para o custo da dívida.",
     "historico": "A taxa média caiu até 2021 e subiu bastante desde 2022, à medida que títulos antigos foram trocados por novos.",
     "influencias": "Juros de mercado, prazo médio da dívida e inflação (TIPS).",
-    "analisar_junto": "Curva dos Treasuries e déficit.",
+    "analisar_junto": "Curva dos Treasuries, prazo médio da dívida e o déficit primário.",
     "impactos_economia": "Mais juros pagos significam menos espaço fiscal.",
     "impactos_mercados": "Reforçam preocupações com oferta de títulos e prêmio de prazo.",
     "aplicacoes": "Ver quanto da alta de juros ainda vai chegar ao orçamento."
@@ -2920,10 +2920,10 @@
     "por_que_acompanham": "Termômetro diário da demanda por dívida americana.",
     "historico": "A participação dos indiretos subiu nos últimos anos nos títulos de 10 e 30 anos.",
     "influencias": "Nível dos juros, volatilidade, demanda estrangeira e de fundos.",
-    "analisar_junto": "Prêmio de prazo, TIC e emissões.",
+    "analisar_junto": "Prêmio de prazo, compras de estrangeiros (TIC) e o calendário de emissões do Tesouro.",
     "impactos_economia": "Afeta o custo de financiamento do governo.",
     "impactos_mercados": "Leilões fracos já provocaram altas bruscas nos Treasuries longos.",
-    "aplicacoes": "Acompanhar a demanda por prazo longo."
+    "aplicacoes": "Acompanhar a demanda por títulos longos: leilões fracos costumam vir com alta das taxas longas."
    },
    "avancado": {
     "formula": "Média anterior = média dos 6 leilões anteriores do mesmo prazo (mínimo de 3).",
@@ -3059,10 +3059,10 @@
     "por_que_acompanham": "Separar fatores globais de fatores locais.",
     "historico": "O iene teve forte desvalorização desde 2021; o real oscilou mais que a maioria dos pares.",
     "influencias": "Diferencial de juros, termos de troca, risco e fluxos.",
-    "analisar_junto": "Fed, dólar global e commodities.",
+    "analisar_junto": "Política do Fed, dólar global (índice amplo) e preços de commodities.",
     "impactos_economia": "Câmbio mais fraco encarece importados e pressiona a inflação.",
     "impactos_mercados": "Diferenciais de juro real afetam carry trade e fluxo para emergentes.",
-    "aplicacoes": "Avaliar o real contra pares emergentes."
+    "aplicacoes": "Avaliar o real contra moedas de outros emergentes, separando o que é movimento global do que é risco local."
    },
    "avancado": {
     "formula": "Índice = moeda em dólares ÷ valor em jan/2020 × 100.",
@@ -3433,12 +3433,12 @@
     "historico": "Contango extremo em abril de 2020, quando faltou espaço para estocar; backwardation forte em 2022.",
     "influencias": "Estoques, custos de armazenagem, juros e expectativas de oferta e demanda.",
     "analisar_junto": "Estoques da EIA, preço à vista e posicionamento.",
-    "impactos_economia": "Indireto, via preço de combustíveis.",
+    "impactos_economia": "Indiretos: o formato da curva antecipa o preço dos combustíveis e da energia, que chega à inflação e aos custos das empresas.",
     "impactos_mercados": "Define o custo ou o ganho de rolagem de fundos e ETFs de commodities.",
     "aplicacoes": "Avaliar o aperto do mercado de petróleo e gás e o carrego de posições em futuros."
    },
    "avancado": {
-    "formula": "Inclinação (%) = (F₄ ÷ F₁ − 1) × 100.",
+    "formula": "Inclinação (%) = (F₄ ÷ F₁ − 1) × 100, em que F₁ é o preço do primeiro vencimento negociado e F₄ o do quarto. Negativa: backwardation (oferta apertada hoje); positiva: contango.",
     "limitacoes": "A EIA parou de publicar os futuros em abril de 2024; o Yahoo é fonte não oficial, a coleta começou em dezembro de 2026 e as duas séries não foram emendadas.",
     "erros_comuns": "Ler o contango como previsão de alta de preço.",
     "referencias": [

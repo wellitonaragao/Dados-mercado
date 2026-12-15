@@ -130,10 +130,18 @@ def juro_neutro() -> dict:
     focus_lp = mensal_fim(focus_lp)
 
     # 2) NTN-B: juro real a termo de 5 anos começando daqui a 5 (taxa por duration, interpolação linear)
-    t = ler("titulos_publicos.csv", DADOS / "anbima", usecols=["data", "titulo", "tx_indicativa", "duration_anos"])
-    t = t[(t.titulo == "NTN-B")].dropna(subset=["tx_indicativa", "duration_anos"])
+    t = ler("titulos_publicos.csv", DADOS / "anbima", usecols=["data", "titulo", "vencimento", "tx_indicativa", "duration_anos"])
+    t = t[(t.titulo == "NTN-B")].dropna(subset=["tx_indicativa"])
     t["dt"] = pd.to_datetime(t.data)
-    t = t[t.dt.isin(t.groupby(t.dt.dt.to_period("M")).dt.transform("max"))]   # último dia de cada mês
+    t = t[t.dt.isin(t.groupby(t.dt.dt.to_period("M")).dt.transform("max"))].copy()   # último dia de cada mês
+    # A ANBIMA não publica a duration na coleta diária (só o histórico importado a tem). Nas datas sem ela,
+    # calcula-se a duration de Macaulay pela taxa indicativa (mesma conta da página Juros, que bate com a da
+    # ANBIMA até a 4.ª casa). Sem isso o juro a termo parava na última data com duration gravada.
+    falta = t.duration_anos.isna()
+    if falta.any():
+        import macro_painel as mp
+        t.loc[falta, "duration_anos"] = [mp.duration_ntnb(d, v, x) for d, v, x in
+                                         zip(t.data[falta].astype(str), t.vencimento[falta].astype(str), t.tx_indicativa[falta])]
     fwd = {}
     for dt, g in t.groupby("dt"):
         g = g.sort_values("duration_anos")
