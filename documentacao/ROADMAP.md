@@ -26,7 +26,7 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Diferenciação analítica
 
-- [ ] **10. Indicadores proprietários.** Condições financeiras Brasil, estresse fiscal, surpresas, regimes, com validação fora da amostra e versão do modelo.
+- [x] **10. Indicadores proprietários.** Feito: aba "Indicadores próprios" na página Brasil com ICF-BR, estresse fiscal, surpresas de inflação, atividade, emprego e fiscal, regimes de cinco países com transições e retornos por regime, aversão ao risco e pressão inflacionária, todos padronizados só com o passado, com contribuições, sensibilidade a 1.000 pesos sorteados, variante por PCA, validação fora da amostra com Clark e West, registro das versões e dos valores publicados, simulador de pesos experimental, fórmulas e referências. Fica para depois: comparação com índices do Banco Central (sem série pública), consenso de mercado para surpresas além do IPCA, probit de recessão e calibração econométrica dos pesos.
 - [ ] **11. Quant Lab.** Estatística e finanças no navegador ou pré-calculadas no Actions, estudos prontos com avisos de interpretação.
 - [ ] **14. Macro Academy.** Trilhas em três níveis, aulas com estrutura fixa, laboratórios, estudos de caso sem viés retrospectivo, quizzes com progresso local.
 

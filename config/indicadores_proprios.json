@@ -1,0 +1,438 @@
+{
+ "versao_biblioteca": "1.0",
+ "janela_minima_meses": 36,
+ "indicadores": {
+  "icf": {
+   "nome": "Índice de condições financeiras do Brasil (ICF-BR)",
+   "versao": "1.0",
+   "frequencia": "mensal",
+   "minimo_componentes": 4,
+   "leitura": "Positivo = condições mais apertadas que a média histórica até aquele mês; negativo = mais folgadas. Unidade: desvios-padrão.",
+   "componentes": [
+    {
+     "chave": "juro_real",
+     "nome": "Juro real ex-ante (Selic meta − IPCA esperado em 12 meses)",
+     "fonte": "BCB SGS 432 e Focus (inflação 12 meses)",
+     "unidade": "% a.a.",
+     "transformacao": "nível no fim do mês",
+     "sinal": "sobe = aperta",
+     "peso": 1
+    },
+    {
+     "chave": "juro_2a",
+     "nome": "Juro nominal de 2 anos (DI1)",
+     "fonte": "B3, taxas de ajuste do DI1, interpolação flat-forward",
+     "unidade": "% a.a.",
+     "transformacao": "nível no último pregão do mês",
+     "sinal": "sobe = aperta",
+     "peso": 1
+    },
+    {
+     "chave": "cambio",
+     "nome": "Dólar (PTAX) em 12 meses",
+     "fonte": "BCB SGS 1",
+     "unidade": "%",
+     "transformacao": "variação em 12 meses",
+     "sinal": "real se desvalorizando = aperta",
+     "peso": 1
+    },
+    {
+     "chave": "spread",
+     "nome": "Spread médio das operações de crédito",
+     "fonte": "BCB SGS 20783",
+     "unidade": "p.p.",
+     "transformacao": "nível",
+     "sinal": "sobe = aperta",
+     "peso": 1
+    },
+    {
+     "chave": "bolsa",
+     "nome": "Ibovespa em 12 meses (com sinal trocado)",
+     "fonte": "Yahoo Finance (^BVSP; fonte não oficial)",
+     "unidade": "%",
+     "transformacao": "−variação em 12 meses",
+     "sinal": "bolsa caindo = aperta",
+     "peso": 1
+    },
+    {
+     "chave": "volatilidade",
+     "nome": "Volatilidade realizada do Ibovespa (63 pregões)",
+     "fonte": "Yahoo Finance (^BVSP; fonte não oficial)",
+     "unidade": "% a.a.",
+     "transformacao": "desvio-padrão dos retornos diários × √252",
+     "sinal": "sobe = aperta",
+     "peso": 1
+    },
+    {
+     "chave": "credito",
+     "nome": "Concessões de crédito reais (com sinal trocado)",
+     "fonte": "BCB SGS 20631, deflacionado pelo IPCA (433)",
+     "unidade": "%",
+     "transformacao": "−variação em 12 meses da soma de 3 meses",
+     "sinal": "concessões caindo = aperta",
+     "peso": 1
+    }
+   ]
+  },
+  "fiscal": {
+   "nome": "Índice de estresse fiscal",
+   "versao": "1.0",
+   "frequencia": "mensal",
+   "minimo_componentes": 3,
+   "leitura": "Positivo = sinais de estresse fiscal acima da média histórica até aquele mês. Não é probabilidade de insolvência nem de default; mede a pressão percebida em expectativas e preços.",
+   "componentes": [
+    {
+     "chave": "rev_dlsp",
+     "nome": "Revisão da dívida líquida esperada para o ano seguinte (3 meses)",
+     "fonte": "Focus, expectativas anuais",
+     "unidade": "p.p. do PIB",
+     "transformacao": "mediana do mês − mediana de 3 meses antes, mesmo ano-alvo",
+     "sinal": "revisão para cima = mais estresse",
+     "peso": 1
+    },
+    {
+     "chave": "rev_dbgg",
+     "nome": "Revisão da dívida bruta esperada para o ano seguinte (3 meses)",
+     "fonte": "Focus, expectativas anuais (desde 2018)",
+     "unidade": "p.p. do PIB",
+     "transformacao": "mediana do mês − mediana de 3 meses antes, mesmo ano-alvo",
+     "sinal": "revisão para cima = mais estresse",
+     "peso": 1
+    },
+    {
+     "chave": "rev_primario",
+     "nome": "Revisão do resultado primário esperado para o ano seguinte (3 meses, sinal trocado)",
+     "fonte": "Focus, expectativas anuais",
+     "unidade": "p.p. do PIB",
+     "transformacao": "−(mediana do mês − mediana de 3 meses antes)",
+     "sinal": "primário esperado pior = mais estresse",
+     "peso": 1
+    },
+    {
+     "chave": "custo_emissao",
+     "nome": "Custo médio das emissões da DPMFi em 12 meses menos a Selic média",
+     "fonte": "Tesouro Nacional, RMD anexo 4.3; BCB SGS 432",
+     "unidade": "p.p.",
+     "transformacao": "custo em 12 meses − média da Selic meta em 12 meses",
+     "sinal": "sobe = mais estresse",
+     "peso": 1
+    },
+    {
+     "chave": "juro_real_longo",
+     "nome": "Juro real de 10 anos (NTN-B)",
+     "fonte": "ANBIMA (taxa indicativa; histórico de 2009 a 2026 importado do Quantum Axis)",
+     "unidade": "% a.a.",
+     "transformacao": "interpolação em 10 anos no último dia do mês",
+     "sinal": "sobe = mais estresse",
+     "peso": 1
+    },
+    {
+     "chave": "inclinacao",
+     "nome": "Inclinação da curva prefixada (DI 10 anos − DI 1 ano)",
+     "fonte": "B3, taxas de ajuste do DI1",
+     "unidade": "p.p.",
+     "transformacao": "diferença no último pregão do mês",
+     "sinal": "sobe = mais estresse",
+     "peso": 1
+    }
+   ]
+  },
+  "surpresas": {
+   "nome": "Índices de surpresas econômicas",
+   "versao": "1.0",
+   "frequencia": "mensal",
+   "meia_vida_meses": 3,
+   "leitura": "Positivo = dados acima do esperado (inflação mais alta, atividade e emprego mais fortes, fiscal melhor). Inflação usa o consenso do Focus; atividade, emprego e fiscal usam a previsão de um modelo autorregressivo, porque não há consenso público mensal para essas séries."
+  },
+  "regimes": {
+   "nome": "Regimes macroeconômicos por país",
+   "versao": "1.0",
+   "frequencia": "mensal",
+   "limiar_atividade": 0.1,
+   "limiar_inflacao": 0.1,
+   "persistencia_meses": 2,
+   "defasagem_publicacao_meses": 2,
+   "desde": "2001-01",
+   "leitura": "Atividade: variação em 3 meses do indicador antecedente composto da OCDE (CLI). Inflação: variação em 3 meses da média móvel de 3 meses da inflação em 12 meses. Goldilocks = atividade acelerando e inflação desacelerando; Reflation = as duas acelerando; Estagflação = atividade desacelerando e inflação acelerando; Desaceleração = as duas desacelerando."
+  },
+  "aversao": {
+   "nome": "Índice de aversão ao risco",
+   "versao": "1.0",
+   "frequencia": "semanal",
+   "minimo_componentes": 3,
+   "janela_minima_semanas": 156,
+   "leitura": "Positivo = aversão ao risco acima da média histórica até aquela semana.",
+   "componentes": [
+    {
+     "chave": "vix",
+     "nome": "VIX (volatilidade implícita do S&P 500)",
+     "fonte": "FRED (VIXCLS)",
+     "unidade": "pontos",
+     "transformacao": "nível no fim da semana",
+     "sinal": "sobe = mais aversão",
+     "peso": 1
+    },
+    {
+     "chave": "vol_ibov",
+     "nome": "Volatilidade realizada do Ibovespa (21 pregões)",
+     "fonte": "Yahoo Finance (^BVSP; fonte não oficial)",
+     "unidade": "% a.a.",
+     "transformacao": "desvio-padrão dos retornos diários × √252",
+     "sinal": "sobe = mais aversão",
+     "peso": 1
+    },
+    {
+     "chave": "vol_cambio",
+     "nome": "Volatilidade realizada do dólar (PTAX, 21 dias)",
+     "fonte": "BCB SGS 1",
+     "unidade": "% a.a.",
+     "transformacao": "desvio-padrão dos retornos diários × √252",
+     "sinal": "sobe = mais aversão",
+     "peso": 1
+    },
+    {
+     "chave": "credito_eua",
+     "nome": "Crédito corporativo americano: Moody's Baa − Treasury de 10 anos",
+     "fonte": "FRED (DBAA, DGS10)",
+     "unidade": "p.p.",
+     "transformacao": "nível no fim da semana",
+     "sinal": "sobe = mais aversão",
+     "peso": 1
+    }
+   ]
+  },
+  "pressao": {
+   "nome": "Índice de pressão inflacionária",
+   "versao": "1.0",
+   "frequencia": "mensal",
+   "minimo_componentes": 4,
+   "leitura": "Positivo = pressões inflacionárias acima da média histórica até aquele mês.",
+   "componentes": [
+    {
+     "chave": "nucleos",
+     "nome": "Média dos núcleos do IPCA em 3 meses anualizada, menos a meta",
+     "fonte": "BCB SGS (7 núcleos) e metas do CMN",
+     "unidade": "p.p.",
+     "transformacao": "(produto de 3 meses)^4 − 1 − meta do ano",
+     "sinal": "sobe = mais pressão",
+     "peso": 1
+    },
+    {
+     "chave": "difusao",
+     "nome": "Índice de difusão do IPCA (média de 3 meses)",
+     "fonte": "BCB SGS 21379",
+     "unidade": "%",
+     "transformacao": "média de 3 meses",
+     "sinal": "sobe = mais pressão",
+     "peso": 1
+    },
+    {
+     "chave": "servicos",
+     "nome": "IPCA serviços em 12 meses, menos a meta",
+     "fonte": "BCB SGS 10844",
+     "unidade": "p.p.",
+     "transformacao": "acumulado em 12 meses − meta do ano",
+     "sinal": "sobe = mais pressão",
+     "peso": 1
+    },
+    {
+     "chave": "commodities",
+     "nome": "Índice de Commodities – Brasil (IC-Br) em 12 meses",
+     "fonte": "BCB SGS 27574",
+     "unidade": "%",
+     "transformacao": "variação em 12 meses",
+     "sinal": "sobe = mais pressão",
+     "peso": 1
+    },
+    {
+     "chave": "cambio",
+     "nome": "Dólar (PTAX) em 12 meses",
+     "fonte": "BCB SGS 1",
+     "unidade": "%",
+     "transformacao": "variação em 12 meses",
+     "sinal": "sobe = mais pressão",
+     "peso": 1
+    },
+    {
+     "chave": "expectativas",
+     "nome": "IPCA esperado em 12 meses, menos a meta",
+     "fonte": "Focus (inflação 12 meses) e metas do CMN",
+     "unidade": "p.p.",
+     "transformacao": "mediana no fim do mês − meta do ano seguinte",
+     "sinal": "sobe = mais pressão",
+     "peso": 1
+    }
+   ]
+  }
+ },
+ "historico_versoes": [
+  {
+   "indicador": "Todos",
+   "versao": "1.0",
+   "data": "2026-12-15",
+   "mudanca": "Primeira versão: pesos iguais, padronização expansiva com 36 meses (156 semanas na aversão ao risco), mínimo de componentes por índice e validação fora da amostra."
+  }
+ ],
+ "nao_implementados": [
+  {
+   "nome": "Modelo de risco de recessão (probit)",
+   "motivo": "O Brasil teve poucas recessões desde 2003 (2008-09, 2014-16 e 2020), o que dá poucos eventos para estimar e validar um modelo de probabilidade. O site já mostra o termômetro de recessão do Brasil e dos EUA, que usa regras transparentes em vez de uma probabilidade estimada."
+  },
+  {
+   "nome": "Monitor de desancoragem das expectativas",
+   "motivo": "Já existe na página Brasil (seção de ancoragem das expectativas, com a distância do Focus à meta em vários horizontes). Não foi duplicado."
+  },
+  {
+   "nome": "Indicador de liquidez",
+   "motivo": "Já existe na aba Liquidez global da página Exterior (etapa 08). Não foi duplicado."
+  },
+  {
+   "nome": "Divergência entre expectativas e mercado",
+   "motivo": "Já existe na página Juros: inflação implícita nas NTN-B e no DI comparada ao Focus. Não foi duplicado."
+  }
+ ],
+ "conceitos": [
+  {
+   "id": "zscore",
+   "titulo": "Z-score (padronização)",
+   "texto": "Z = (valor − média) ÷ desvio-padrão. Diz a quantos desvios-padrão da média o dado está. Permite somar variáveis em unidades diferentes (juros em %, câmbio em variação, spread em p.p.). Aqui a média e o desvio-padrão de cada mês usam só os dados até aquele mês (padronização expansiva), para o índice de 2015 não depender do que aconteceu em 2020.",
+   "exemplo": "Se o juro real médio até hoje é 5% com desvio de 2 p.p., um juro real de 9% tem z = (9 − 5) ÷ 2 = 2."
+  },
+  {
+   "id": "percentil",
+   "titulo": "Percentil",
+   "texto": "Percentual dos meses do histórico com valor igual ou menor que o atual. Percentil 90 = o valor atual só foi superado em 10% dos meses. Não supõe distribuição normal, ao contrário do z-score.",
+   "exemplo": "Percentil 50 é a mediana do histórico."
+  },
+  {
+   "id": "normalizacao",
+   "titulo": "Normalização e sinal",
+   "texto": "Antes de somar, cada componente é virado para que valores maiores signifiquem a mesma coisa (por exemplo, mais aperto). Bolsa e concessões de crédito entram com sinal trocado, porque queda nelas aperta as condições.",
+   "exemplo": "Ibovespa −20% em 12 meses entra como +20."
+  },
+  {
+   "id": "correlacao",
+   "titulo": "Correlação",
+   "texto": "Mede de −1 a +1 o quanto duas séries andam juntas linearmente. Correlação alta não prova causa e pode mudar entre períodos; por isso o site mostra a correlação de cada componente com o índice na primeira e na segunda metade da amostra.",
+   "exemplo": "Correlação 0,8 = as séries costumam subir e cair juntas."
+  },
+  {
+   "id": "pca",
+   "titulo": "Componentes principais (PCA)",
+   "texto": "Técnica que encontra a combinação das variáveis que explica a maior parte da variação comum entre elas. Os pesos saem dos dados, não de uma escolha. Aqui o primeiro componente é reestimado a cada mês só com o passado, e as cargas são normalizadas para somar 1.",
+   "exemplo": "Se o primeiro componente explica 45% da variância, quase metade do movimento das 7 variáveis é um fator comum."
+  },
+  {
+   "id": "foradaamostra",
+   "titulo": "Validação fora da amostra",
+   "texto": "Testa o índice como teria sido usado na época: em cada mês, o modelo é estimado só com os dados até ali e faz uma previsão para o futuro, que depois é comparada com o que aconteceu. Razão de RMSE abaixo de 1 = o índice melhorou a previsão de um modelo simples de referência. O teste de Clark e West diz se a melhora é estatisticamente relevante (acima de 1,28 ≈ 10% de significância, unicaudal).",
+   "exemplo": "Razão 0,95 = erro médio 5% menor que o do modelo de referência."
+  },
+  {
+   "id": "lookahead",
+   "titulo": "Viés de olhar para o futuro (look-ahead bias)",
+   "texto": "Erro de usar, numa data, informação que só seria conhecida depois. Acontece ao padronizar com a média da amostra inteira, ao usar um dado antes da data de divulgação ou ao usar a série já revisada. O site evita os dois primeiros; o terceiro é limitação conhecida (as séries do BCB e do IBGE são as revisadas de hoje).",
+   "exemplo": "O IBC-Br de março sai em maio; usar o de março numa previsão feita em março seria look-ahead."
+  },
+  {
+   "id": "sensibilidade",
+   "titulo": "Sensibilidade aos pesos",
+   "texto": "Pesos iguais são uma escolha. Para medir o quanto ela importa, o site sorteia 1.000 conjuntos de pesos (distribuição de Dirichlet) e mostra a faixa entre os percentis 10 e 90 dos índices resultantes. Faixa estreita = conclusão robusta à escolha dos pesos.",
+   "exemplo": "Se 95% dos sorteios dão índice positivo hoje, o sinal de aperto não depende dos pesos."
+  }
+ ],
+ "entenda": {
+  "icf": {
+   "problema": "Juros, câmbio, crédito e bolsa mudam ao mesmo tempo e às vezes em direções opostas. O ICF resume num número se, no conjunto, ficou mais caro e mais difícil se financiar no Brasil.",
+   "variaveis": "As sete variáveis pedidas para a etapa e disponíveis em fontes públicas: juro real ex-ante, juro de 2 anos, câmbio, spread bancário, bolsa, volatilidade e concessões de crédito. Spreads de crédito privado (debêntures) ainda não têm histórico longo o bastante e ficaram de fora.",
+   "transformacoes": "Juros e spread entram em nível; câmbio, bolsa e concessões em variação de 12 meses; volatilidade em desvio-padrão anualizado. Depois, cada uma vira z-score expansivo.",
+   "pesos": "Pesos iguais na versão 1.0: nenhuma variável é tratada como mais importante sem evidência. A variante por PCA deixa os dados escolherem os pesos, e o simulador abaixo permite testar outros.",
+   "interpretacao": "Acima de zero, condições mais apertadas que a média histórica; abaixo, mais folgadas. Subidas rápidas costumam vir antes de desaceleração da atividade e do crédito.",
+   "quando_falha": "Quando o aperto vem de fora das variáveis (por exemplo, racionamento de crédito sem mudança de preço), quando há quebra estrutural (o juro real médio de 2005 não é o de hoje) e no início da série, com pouca história para a média e o desvio.",
+   "aplicacao": "Contexto para duration e risco: condições apertando costumam pesar sobre bolsa e crédito privado; afrouxando, ajudam ativos de risco. É contexto, não sinal de compra ou venda."
+  },
+  "fiscal": {
+   "problema": "Risco fiscal raramente aparece num único número. O índice junta sinais de expectativas (Focus) e de preços (custo de emissão, juro real longo e inclinação da curva).",
+   "variaveis": "Revisões das expectativas de dívida líquida, dívida bruta e primário; custo das emissões da dívida acima da Selic; juro real de 10 anos; inclinação da curva prefixada.",
+   "transformacoes": "Revisões de 3 meses com o mesmo ano-alvo; diferenças de taxas em nível; z-score expansivo.",
+   "pesos": "Pesos iguais. As três revisões do Focus somam metade do peso quando todas estão disponíveis, o que é proposital: expectativas e preços pesam igual.",
+   "interpretacao": "Acima de zero, mais sinais de estresse que a média histórica. Não é probabilidade de insolvência, de default ou de rebaixamento, e não existe um nível de dívida/PIB que funcione como limite universal.",
+   "quando_falha": "Juro real longo e inclinação também sobem por motivos que não são fiscais (aperto monetário, juros externos). Revisões do Focus podem refletir mudança de metodologia ou de PIB nominal, não só de política fiscal.",
+   "aplicacao": "Contexto para prêmio de prazo em títulos prefixados e NTN-B longas e para o câmbio."
+  },
+  "surpresas": {
+   "problema": "Preços de mercado reagem ao que não era esperado. O índice mede se os dados vêm acima ou abaixo do que se esperava.",
+   "variaveis": "Inflação: IPCA e IGP-M contra a mediana do Focus da última pesquisa antes da divulgação. Atividade: IBC-Br, produção industrial, varejo e serviços. Emprego: desocupação e Caged. Fiscal: resultado primário. Para as não cobertas pelo Focus, a 'expectativa' é a previsão de um modelo autorregressivo de 2 defasagens.",
+   "transformacoes": "Erro = realizado − esperado, dividido pelo desvio-padrão dos erros anteriores; média por categoria; média móvel exponencial com meia-vida de 3 meses.",
+   "pesos": "Cada série pesa igual dentro da categoria, e as categorias não são somadas entre si porque medem coisas diferentes.",
+   "interpretacao": "Positivo = dados melhores (ou inflação mais alta) que o esperado nos meses recentes. Surpresas tendem a voltar para zero, porque as expectativas se ajustam.",
+   "quando_falha": "Surpresa de modelo não é surpresa do mercado: um dado pode surpreender o modelo e não os analistas. Por isso essas séries ficam identificadas como 'modelo'.",
+   "aplicacao": "Ajuda a explicar movimentos de juros e bolsa em semanas de divulgação."
+  },
+  "regimes": {
+   "problema": "Classes de ativos se comportam de forma diferente conforme o crescimento e a inflação estão acelerando ou desacelerando.",
+   "variaveis": "Indicador antecedente composto da OCDE (CLI) e inflação em 12 meses de cada país.",
+   "transformacoes": "Variações de 3 meses; zona de incerteza quando a variação é menor que 0,1 ponto; troca de regime só depois de 2 meses seguidos no novo quadrante.",
+   "pesos": "Não há pesos: a classificação vem do quadrante formado pela direção da atividade e da inflação.",
+   "interpretacao": "O regime atual é o quadrante do mês mais recente; 'incerto' indica que uma das variações está perto de zero.",
+   "quando_falha": "Mudanças rápidas (como em 2020) e revisões do CLI, que muda bastante nos últimos meses. A tabela de retornos usa o regime com 2 meses de defasagem, mas com o CLI já revisado.",
+   "aplicacao": "Contexto histórico de quais classes de ativos foram melhor em cada regime. O relógio de investimento da página Posicionamento usa o IBC-Br e os núcleos do IPCA; este usa o CLI e serve também para outros países."
+  },
+  "aversao": {
+   "problema": "Saber se o mercado global e o local estão em modo de fuga de risco.",
+   "variaveis": "VIX, volatilidade do Ibovespa e do dólar e o spread do crédito corporativo americano.",
+   "transformacoes": "Fim de semana; z-score expansivo com no mínimo 3 anos.",
+   "pesos": "Pesos iguais entre os quatro componentes: dois medem o mercado brasileiro e dois o americano, o que equilibra as duas origens de estresse.",
+   "interpretacao": "Picos coincidem com crises (2008, 2020). Valores altos costumam se dissipar em semanas ou meses.",
+   "quando_falha": "Estresse concentrado em um mercado que não está nas variáveis.",
+   "aplicacao": "Contexto para o momento de alocação em ativos de risco e para o custo de proteção."
+  },
+  "pressao": {
+   "problema": "A inflação cheia oscila com alimentos e preços administrados; o índice reúne as fontes de pressão mais persistentes e as que antecedem a inflação.",
+   "variaveis": "Núcleos, difusão, serviços, commodities em reais (IC-Br), câmbio e expectativas.",
+   "transformacoes": "Núcleos em 3 meses anualizados e serviços em 12 meses contra a meta; demais em variação ou nível; z-score expansivo.",
+   "pesos": "Pesos iguais entre os seis componentes, porque não há evidência estável de que um sinal antecipe a inflação melhor que os outros; o simulador mostra o efeito de outros pesos.",
+   "interpretacao": "Acima de zero, mais pressão que a média histórica. Comparar com a decisão do Copom ajuda a ver se a política está reagindo.",
+   "quando_falha": "Choques de oferta muito rápidos e mudanças de meta (a meta caiu de 4,5% para 3%, o que altera os componentes medidos contra a meta).",
+   "aplicacao": "Contexto para NTN-B curtas, inflação implícita e expectativa de Selic."
+  }
+ },
+ "formulas": [
+  "z_t = (x_t − média(x_1…x_t)) ÷ desvio(x_1…x_t), com t ≥ 36 meses (156 semanas na aversão ao risco)",
+  "Índice_t = Σ_i w_i · z_i,t ÷ Σ_i w_i (só componentes disponíveis em t); vazio se houver menos componentes que o mínimo",
+  "Contribuição_i,t = w_i · z_i,t ÷ Σ_j w_j (soma = índice)",
+  "PCA_t = z_t · v ÷ Σ v, v = 1º autovetor da matriz de correlação dos z até t, sinal com Σ v > 0",
+  "Surpresa_t = (realizado_t − esperado_t) ÷ desvio(erros_1…erros_t−1); índice da categoria = média móvel exponencial com meia-vida de 3 meses",
+  "Clark-West: f_t = e_ref² − (e_mod² − (ŷ_ref − ŷ_mod)²); estatística t de média(f) com erro-padrão de Newey-West",
+  "Regime: sinal(ΔCLI em 3 meses) e sinal(Δ média de 3 meses da inflação em 12 meses, em 3 meses); incerto se |Δ| < 0,1"
+ ],
+ "codigo": "Cálculos em scripts/indicadores_proprios.py (só numpy e pandas); parâmetros e versões em config/indicadores_proprios.json; testes em testes/test_indicadores_proprios.py; valores publicados em dados/indicadores/publicados.csv.",
+ "referencias": [
+  "Hatzius, J., Hooper, P., Mishkin, F., Schoenholtz, K. e Watson, M. (2010). Financial Conditions Indexes: A Fresh Look after the Financial Crisis. NBER Working Paper 16150. https://www.nber.org/papers/w16150",
+  "Brave, S. e Butters, R. A. (2011). Monitoring financial stability: A financial conditions index approach. Economic Perspectives, Federal Reserve Bank of Chicago, 35(1).",
+  "Hollo, D., Kremer, M. e Lo Duca, M. (2012). CISS – a composite indicator of systemic stress in the financial system. ECB Working Paper 1426. https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1426.pdf",
+  "Illing, M. e Liu, Y. (2006). Measuring financial stress in a developed country: An application to Canada. Journal of Financial Stability, 2(3).",
+  "Kliesen, K., Owyang, M. e Vermann, E. K. (2012). Disentangling diverse measures: A survey of financial stress indexes. Federal Reserve Bank of St. Louis Review, 94(5).",
+  "Scotti, C. (2016). Surprise and uncertainty indexes: Real-time aggregation of real-activity macro-surprises. Journal of Monetary Economics, 82.",
+  "Clark, T. E. e West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. Journal of Econometrics, 138(1).",
+  "Diebold, F. X. e Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3).",
+  "Newey, W. K. e West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. Econometrica, 55(3).",
+  "Stock, J. H. e Watson, M. W. (2002). Forecasting using principal components from a large number of predictors. Journal of the American Statistical Association, 97(460).",
+  "Jolliffe, I. T. (2002). Principal Component Analysis. 2ª ed. Springer.",
+  "Kritzman, M., Page, S. e Turkington, D. (2012). Regime shifts: Implications for dynamic strategies. Financial Analysts Journal, 68(3).",
+  "Banco Central do Brasil. Relatório de Inflação, março de 2020, boxe sobre condições financeiras. https://www.bcb.gov.br/content/ri/relatorioinflacao/202003/ri202003b8p.pdf",
+  "Banco Central do Brasil. Relatório de Inflação, dezembro de 2022, boxe sobre condições financeiras. https://www.bcb.gov.br/content/ri/relatorioinflacao/202212/ri202212b5p.pdf"
+ ],
+ "limitacoes": [
+  "As séries do Banco Central, do IBGE e da OCDE são as revisadas de hoje (sem vintages), então a validação fora da amostra não reproduz exatamente o que se via em tempo real. Os valores que o site publica passam a ser guardados em dados/indicadores/publicados.csv a partir de dezembro de 2026.",
+  "O Banco Central apresenta índices de condições financeiras em boxes do Relatório de Inflação, mas não encontrei a série publicada no SGS. A comparação direta com o índice do BC fica pendente; a comparação é feita com o índice semanal que o site já tinha.",
+  "Curva prefixada só desde 2015 (DI1 da B3 na base do site) e NTN-B desde 2009; antes disso os índices usam menos componentes, com os pesos renormalizados.",
+  "O EMBI+ Brasil do Ipeadata foi encerrado em julho de 2024; serve só de comparação histórica para o estresse fiscal.",
+  "Ibovespa vem do Yahoo Finance, fonte não oficial.",
+  "Surpresas de atividade, emprego e fiscal são contra um modelo, não contra o consenso do mercado.",
+  "O simulador de pesos é experimental: serve para entender a sensibilidade, não para escolher pesos que deem o resultado desejado."
+ ],
+ "notas": {
+  "simulador": "Configuração experimental: os pesos que você escolhe não são salvos nem mudam os índices oficiais da página."
+ }
+}

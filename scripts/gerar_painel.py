@@ -376,6 +376,20 @@ def credito_privado_segura() -> dict:
         return {}
 
 
+def indicadores_proprios_segura(macro: dict) -> dict:
+    """Aba Indicadores próprios da página Brasil (scripts/indicadores_proprios.py, etapa 10); grava os valores publicados
+    em dados/indicadores/publicados.csv quando mudam. Se falhar, a página segue sem a aba."""
+    try:
+        import indicadores_proprios
+        r = indicadores_proprios.montar(cf_site=macro.get("condicoes_br"), gravar=True)
+        FALHAS.extend(f"indicadores próprios – {f}" for f in indicadores_proprios.FALHAS)
+        return r
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"indicadores próprios: {e}")
+        print(f"  aviso: indicadores próprios não montados ({e})")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -524,6 +538,7 @@ def main(n: int) -> None:
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
+    paginas["brasil"]["ip"] = indicadores_proprios_segura(macro)
     paginas["fiscal"]["pf"] = politica_fiscal_segura()
     paginas["atividade"]["er"] = economia_segura()
     paginas["exterior"]["gm"] = global_segura()
