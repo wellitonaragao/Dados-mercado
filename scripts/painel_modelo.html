@@ -738,6 +738,29 @@ html[data-tema=escuro] .ac-aulas li.lida>a,html[data-tema=escuro] .ac-check{colo
 html[data-tema=escuro] .ac-op.certa{background:#173826;border-color:#5FAE7C;color:#CFEFDB}html[data-tema=escuro] .ac-op.errada{background:#3B1A17;border-color:#D0675C;color:#F6D3CF}
 html[data-tema=escuro] .ac-ok{color:#8FD0A5}html[data-tema=escuro] .ac-erro{color:#F0998F}
 @media (max-width:600px){.ac-trilhas{grid-template-columns:1fr}.ac-formula pre{font-size:13px}}
+/* Research (etapa 12) */
+.rs-selo{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:999px;padding:1px 7px;vertical-align:1px;background:#E6EEF6;color:#00345B;white-space:nowrap}
+.rs-contexto{background:#E3F1F3;color:#1F5F6B}.rs-hipotese{background:#F3E8DA;color:#6B4512}.rs-manchete{background:#ECE6F5;color:#4B3A73}.rs-evento{background:#E8EFE4;color:#2F5130}.rs-nota_editor{background:#FBEAE8;color:#6E211A}
+.rs-lista{padding-left:20px;line-height:1.55}.rs-lista li{margin:5px 0}.rs-legenda{list-style:none;padding:0}.rs-legenda li{margin:5px 0}
+.rs-fonte{color:#586D81;font-size:13px}.rs-atraso{font-size:12.5px;color:#8A5A00}.rs-fato.atrasado{opacity:.8}.rs-dest{font-weight:600}
+.rs-h3{font-size:15.5px;margin:14px 0 4px;color:#00345B}
+.rs-entenda,.rs-area,.rs-consulta,.rs-conceito{border:1px solid var(--cinza-300);border-radius:12px;padding:12px 14px;margin:12px 0}
+.rs-entenda h3,.rs-area h3,.rs-consulta h3,.rs-conceito h3{font-size:16px;margin:0 0 6px;color:#00345B;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.rs-entenda h4,.rs-area h4,.rs-consulta h4{font-size:14px;margin:12px 0 4px}
+.rs-ir{margin-left:auto;font-size:13px;font-weight:500}
+.rs-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 14px}
+.rs-cadeia{display:flex;flex-wrap:wrap;gap:6px 0;list-style:none;padding:0;margin:10px 0;counter-reset:passo}
+.rs-cadeia li{display:flex;align-items:center}.rs-cadeia li span{background:#E6EEF6;color:#00345B;border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:1.3;max-width:220px}
+.rs-cadeia li:not(:last-child)::after{content:"→";margin:0 6px;color:#586D81;font-weight:700}
+.rs-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:14px}.rs-aula{white-space:nowrap}
+.rs-mercados{font-size:14px}.rs-exemplos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}.rs-exemplos .opcao{white-space:normal;text-align:left;min-height:40px}
+.rs-busca{width:min(100%,620px)}.rs-cats{display:inline-flex;gap:4px;flex-wrap:wrap}.rs-cat{font-size:11px;border-radius:999px;padding:1px 7px;background:#E3F1F3;color:#1F5F6B}
+@media (max-width:520px){.rs-areas{grid-template-columns:1fr}.rs-cadeia{flex-direction:column;align-items:flex-start}.rs-cadeia li:not(:last-child)::after{content:"↓";margin:2px 0 2px 12px}.rs-cadeia li{flex-direction:column;align-items:flex-start}.rs-ir{margin-left:0}}
+html[data-tema=escuro] .rs-selo,html[data-tema=escuro] .rs-cadeia li span{background:#1C3550;color:#D6E6F5}html[data-tema=escuro] .rs-contexto,html[data-tema=escuro] .rs-cat{background:#173B40;color:#BFE6EB}
+html[data-tema=escuro] .rs-hipotese{background:#3D2E17;color:#F1D6AE}html[data-tema=escuro] .rs-manchete{background:#2E2645;color:#DCD1F2}html[data-tema=escuro] .rs-evento{background:#1E3520;color:#CBE6C4}html[data-tema=escuro] .rs-nota_editor{background:#40201C;color:#F5CFCA}
+html[data-tema=escuro] .rs-entenda,html[data-tema=escuro] .rs-area,html[data-tema=escuro] .rs-consulta,html[data-tema=escuro] .rs-conceito{border-color:#3A4F64}
+html[data-tema=escuro] .rs-entenda h3,html[data-tema=escuro] .rs-area h3,html[data-tema=escuro] .rs-consulta h3,html[data-tema=escuro] .rs-conceito h3,html[data-tema=escuro] .rs-h3{color:#BFD7EE}
+html[data-tema=escuro] .rs-fonte,html[data-tema=escuro] .rs-cadeia li:not(:last-child)::after{color:#A9BACB}html[data-tema=escuro] .rs-atraso{color:#E0B35C}
 </style>
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
@@ -778,6 +801,11 @@ html[data-tema=escuro] .ac-ok{color:#8FD0A5}html[data-tema=escuro] .ac-erro{colo
           <option value="global">Global Macro – EUA, fiscal americano e comparações</option>
           <option value="liquidez">Liquidez global – bancos centrais, condições financeiras, fluxos e commodities</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
+          </optgroup>
+          <optgroup label="Research">
+          <option value="research">Briefing macro do dia</option>
+          <option value="bancoscentrais">Comunicação dos bancos centrais</option>
+          <option value="assistente">Assistente de pesquisa</option>
           </optgroup>
           <optgroup label="Macro Academy">
           <option value="academia">Trilhas e aulas</option>
@@ -8565,7 +8593,341 @@ function visaoProgresso() {
   sa.appendChild(el("div", {class: "atalhos"}, bBaixar, bApagar));
 }
 
+// ================================================================ Research (etapa 12)
+// Briefing macro diário montado por regras fixas (scripts/research.py, config/research.json), monitor da comunicação do Copom e do Fed
+// e assistente de pesquisa com consultas prontas. Nenhum texto é escrito por IA: os fatos vêm das séries do site com fonte e data,
+// hipóteses e manchetes de terceiros aparecem marcadas, e cada briefing fica guardado em dados/research/briefings.
+const RS = (D && D.rs) || {};
+const RS_ST = {data: null, area: "todas", q: null, cons: null, fed: null, fedAta: null};
+const rsRotulo = (tipo) => { const t = ((RS.briefing || {}).rotulos || {})[tipo] || ""; return t.split(":")[0] || tipo; };
+const rsSelo = (tipo) => el("span", {class: "rs-selo rs-" + tipo, title: ((RS.briefing || {}).rotulos || {})[tipo] || "", text: rsRotulo(tipo)});
+const rsSemAc = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const rsN = (v, d = 1) => v == null || !isFinite(v) ? "–" : L.format(`,.${d}f`)(v);
+function rsAulaLinks(ids) {
+  const mapa = {}; ((D.ac || {}).aulas || []).forEach((a) => { mapa[a.id] = a.titulo; });
+  return (ids || []).map((id) => el("a", {class: "rs-aula", href: "academia.html?aula=" + encodeURIComponent(id) + "#academia", text: "Aula: " + (mapa[id] || rsAulaTitulo(id))}));
+}
+function rsAulaTitulo(id) {  // títulos das aulas vêm do glossário ligado à Academia (CAT.academia: termo -> [[id, título]])
+  for (const lst of Object.values(CAT.academia || {})) for (const [i, t] of lst) if (i === id) return t;
+  return id;
+}
+function rsLinks(s, links, aulas, caso) {
+  const box = el("div", {class: "rs-links"});
+  (links || []).forEach(([t, h]) => box.appendChild(el("a", {href: h, text: t})));
+  rsAulaLinks(aulas).forEach((a) => box.appendChild(a));
+  if (caso) box.appendChild(el("a", {href: "academia.html?caso=" + encodeURIComponent(caso) + "#casos", text: "Estudo de caso: " + caso}));
+  if (box.childNodes.length) s.appendChild(box);
+}
+const RS_CACHE = {};
+function rsBriefingAtual() {
+  const vivo = RS.briefing || null;
+  if (!RS_ST.data || RS_ST.data === "vivo") return vivo;
+  return RS_CACHE[RS_ST.data] || vivo;
+}
+function rsCarregar(dd) {  // briefing de outro dia: arquivo docs/research/AAAA-MM-DD.json, baixado só quando escolhido
+  if (dd === "vivo" || RS_CACHE[dd]) { RS_ST.data = dd; render(); return; }
+  aviso("Carregando o briefing de " + fd(dd) + "…");
+  fetch(((RS.arquivo || {}).pasta || "research/") + dd + ".json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((j) => { RS_CACHE[dd] = j; RS_ST.data = dd; render(); })
+    .catch(() => { aviso("Não foi possível abrir o briefing de " + fd(dd) + "."); RS_ST.data = "vivo"; render(); });
+}
+function rsFato(f) {
+  const li = el("li", {class: "rs-fato" + (f.atrasado ? " atrasado" : "")});
+  if (f.sem_dados) { li.append(el("b", {text: f.nome + ": "}), "sem dado disponível nesta geração do site."); return li; }
+  li.append(rsSelo("fato"), " ", f.texto || "");
+  if (f.atrasado) li.append(" ", el("span", {class: "rs-atraso", text: "dado atrasado: a fonte ainda não publicou o período seguinte"}));
+  if (f.destaque) li.append(" ", rsSelo("contexto"), " ", el("span", {class: "rs-dest", text: f.destaque + "."}));
+  li.append(el("span", {class: "rs-fonte", text: " Fonte: " + (f.fonte || "–") + "."}));
+  return li;
+}
+function rsCadeia(passos) {
+  const box = el("ol", {class: "rs-cadeia", "aria-label": "Cadeia de transmissão"});
+  passos.forEach((p, i) => { box.appendChild(el("li", {}, el("span", {text: p}))); });
+  return box;
+}
+
+function visaoResearch() {
+  const vivo = RS.briefing;
+  if (!vivo) { secao("Briefing macro do dia", "").appendChild(el("p", {class: "nota", text: "O briefing não foi montado nesta geração do site."})); return; }
+  const arq = RS.arquivo || {datas: []};
+  const b = rsBriefingAtual();
+  const s0 = secao("Briefing macro do dia", `Referência: ${fd(b.data)}, montado em ${b.gerado.slice(8, 10)}/${b.gerado.slice(5, 7)}/${b.gerado.slice(0, 4)} às ${b.gerado.slice(11)} (${b.fuso}). Regras versão ${b.versao_regras}.`);
+  s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Gerado automaticamente. "}), b.aviso));
+  const opcoes = [["vivo", `${fd(vivo.data)} (versão desta página)`], ...(arq.datas || []).map((d) => [d, "Briefing guardado de " + fd(d)])];
+  const sel = el("select", {"aria-label": "Escolher briefing"}); opcoes.forEach(([v, t]) => sel.add(new Option(t, v)));
+  sel.value = RS_ST.data && opcoes.some((o) => o[0] === RS_ST.data) ? RS_ST.data : "vivo";
+  sel.onchange = () => rsCarregar(sel.value);
+  s0.appendChild(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Briefing", sel),
+    el("span", {class: "nota", text: `${(arq.datas || []).length} briefings guardados no histórico (todas as versões ficam em dados/research/briefings no repositório)${b.n_versoes > 1 ? `; este dia teve ${b.n_versoes} versões e a página mostra a última` : ""}.`})));
+  s0.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "tags"}), "Como ler os rótulos"),
+    el("ul", {class: "rs-legenda"}, Object.entries(b.rotulos || {}).map(([k, t]) => el("li", {}, rsSelo(k), " ", t.split(":").slice(1).join(":").trim())))));
+  (b.notas_editor || []).forEach((n) => s0.appendChild(el("div", {class: "leitura"}, rsSelo("nota_editor"), " ", n)));
+
+  // o que mudou
+  const s1 = secao("O que mudou", "Indicadores que passaram de um limite fixo: movimento do dia pelo menos 2 vezes maior que a oscilação diária típica do último ano, ou valor nos 5% mais altos ou mais baixos dos últimos 10 anos.");
+  const dest = (b.areas || []).flatMap((a) => a.fatos.filter((f) => f.destaque).map((f) => ({a, f})));
+  if (dest.length) s1.appendChild(el("ul", {class: "rs-lista"}, dest.map(({a, f}) => el("li", {}, el("b", {text: a.nome + ": "}), rsSelo("fato"), " ", f.texto, " ", rsSelo("contexto"), " ", f.destaque + "."))));
+  else s1.appendChild(el("p", {text: "Nenhum indicador acompanhado passou dos limites hoje."}));
+  if ((b.mudou_site || []).length) s1.append(el("h3", {class: "rs-h3", text: "Expectativas e cenário (mesmas regras do Resumo)"}), el("ul", {class: "rs-lista"}, b.mudou_site.map((t) => el("li", {}, rsSelo("fato"), " ", t))));
+  if ((b.atrasadas || []).length) s1.appendChild(el("p", {class: "nota", text: "Séries com o último dado mais antigo que o normal para a frequência delas (não entram nos destaques): " + b.atrasadas.join("; ") + "."}));
+  explica(s1, "cada linha traz o número, a data e a fonte. O rótulo Contexto diz por que o número entrou na lista; ele não diz se o movimento é bom ou ruim.",
+    "as regras são as mesmas todos os dias, então o briefing não escolhe o que destacar por opinião. Um dia sem destaques é informação: os mercados ficaram dentro do normal.");
+
+  // entenda o impacto
+  const s2 = secao("Entenda o impacto", "Explicações ligadas a gatilhos fixos (por exemplo, dólar com alta de 3% ou mais em um mês). O mecanismo e a cadeia de transmissão vêm de textos revisados do projeto; as interpretações são hipóteses para conferir com as evidências ao lado.");
+  (b.entenda || []).forEach((e) => {
+    const c = el("article", {class: "rs-entenda"});
+    c.appendChild(el("h3", {text: e.titulo}));
+    if (e.disparado) c.appendChild(el("p", {}, el("b", {text: "Gatilho de hoje: "}), rsSelo("fato"), " ", e.gatilho));
+    else c.appendChild(el("p", {class: "nota"}, el("b", {text: "Tema de estudo da semana: "}), "nenhum gatilho disparou hoje, então o briefing traz um tema em rodízio, com os números atuais das séries ligadas a ele."));
+    c.appendChild(el("p", {}, el("b", {text: "Mecanismo: "}), e.mecanismo));
+    c.appendChild(rsCadeia(e.cadeia || []));
+    c.appendChild(el("h4", {text: "Leituras possíveis (hipóteses)"}));
+    c.appendChild(el("ul", {class: "rs-lista"}, (e.interpretacoes || []).map((i) => el("li", {}, rsSelo("hipotese"), " ", el("b", {text: i.titulo + ": "}), i.texto))));
+    if ((e.evidencias || []).length) {
+      c.appendChild(el("h4", {text: "Evidências para comparar as hipóteses"}));
+      c.appendChild(el("ul", {class: "rs-lista"}, e.evidencias.map((x) => el("li", {}, rsSelo("fato"), " ", x.texto, el("span", {class: "rs-fonte", text: " Fonte: " + x.fonte + "."})))));
+    }
+    rsLinks(c, e.links, e.aulas, e.caso);
+    s2.appendChild(c);
+  });
+  if (!(b.entenda || []).length) s2.appendChild(el("p", {text: "Sem tema disponível."}));
+  explica(s2, "leia a cadeia da esquerda para a direita: cada passo depende do anterior e pode ser interrompido. Compare as hipóteses com as evidências antes de escolher uma.",
+    "o mesmo movimento pode ter causas diferentes, e a causa muda a consequência para os investimentos. Ver as alternativas lado a lado evita a primeira explicação que parece boa.");
+
+  // panorama por área
+  const s3 = secao("Panorama por área", "Brasil, EUA, Europa, China, política monetária, fiscal, renda fixa, câmbio, commodities, crédito e liquidez global. Para cada área: os números do dia, por que importam, os mercados ligados e a agenda dos próximos 7 dias.");
+  const areas = b.areas || [];
+  if (!areas.some((a) => a.id === RS_ST.area)) RS_ST.area = "todas";
+  const selA = el("select", {"aria-label": "Área"}, el("option", {value: "todas", text: "Todas as áreas"}), areas.map((a) => el("option", {value: a.id, text: a.nome})));
+  selA.value = RS_ST.area; selA.onchange = () => { RS_ST.area = selA.value; pintarAreas(); };
+  const caixa = el("div", {class: "rs-areas"});
+  s3.append(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Área", selA)), caixa);
+  function pintarAreas() {
+    caixa.replaceChildren();
+    areas.filter((a) => RS_ST.area === "todas" || a.id === RS_ST.area).forEach((a) => {
+      const c = el("article", {class: "rs-area"});
+      c.appendChild(el("h3", {}, a.nome, el("a", {class: "rs-ir", href: a.link, text: "Ver no site"})));
+      c.appendChild(el("ul", {class: "rs-lista"}, a.fatos.map(rsFato)));
+      c.appendChild(el("p", {}, rsSelo("contexto"), " ", el("b", {text: "Por que importa: "}), a.importa));
+      c.appendChild(el("p", {class: "rs-mercados"}, el("b", {text: "Mercados ligados: "}), (a.mercados || []).join(" · ")));
+      if ((a.agenda || []).length) c.append(el("h4", {text: "Para acompanhar (horário de Brasília)"}),
+        el("ul", {class: "rs-lista"}, a.agenda.map((x) => el("li", {}, rsSelo("evento"), " ", `${x.data_hora.slice(8, 10)}/${x.data_hora.slice(5, 7)} ${x.data_hora.slice(11, 16)} · ${x.pais}: ${x.evento}` +
+          (x.anterior ? `; anterior ${x.anterior}` : "") + (x.consenso ? `; consenso ${x.consenso}` : "")))));
+      if ((a.manchetes || []).length) c.append(el("h4", {text: "Manchetes de terceiros (últimos 2 dias)"}),
+        el("ul", {class: "rs-lista"}, a.manchetes.map((m) => el("li", {}, rsSelo("manchete"), " ", m.link ? el("a", {href: m.link, target: "_blank", rel: "noopener", text: m.titulo}) : m.titulo, el("span", {class: "rs-fonte", text: ` ${m.fonte}, ${fd(m.data)}.`})))));
+      caixa.appendChild(c);
+    });
+  }
+  pintarAreas();
+  explica(s3, "cada fato traz a data do último dado: séries mensais ficam semanas atrás das diárias. As manchetes são títulos de veículos e órgãos oficiais coletados pelo site, sem verificação; servem para achar o assunto, não como fato.",
+    "um briefing por área mostra onde o dia foi agitado e onde nada mudou, e liga cada número aos mercados que ele costuma mexer.");
+
+  // eventos
+  if ((b.eventos || []).length) {
+    const s4 = secao("Eventos monetários e fiscais", "Próximas decisões do Copom e do Fed e divulgações fiscais das próximas duas semanas, com o que já se sabe antes do evento.");
+    s4.appendChild(el("ul", {class: "rs-lista"}, b.eventos.map((e) => el("li", {}, rsSelo("evento"), " ", el("b", {text: e.titulo + ". "}), e.texto, " ",
+      e.atual ? [rsSelo("fato"), " ", e.atual, " "] : null, e.expectativa ? [rsSelo("contexto"), " ", e.expectativa, " "] : null,
+      el("a", {href: e.link, text: "Mais no site"}), el("span", {class: "rs-fonte", text: " Fonte do calendário: " + (e.fonte || "–") + "."})))));
+    explica(s4, "a data e a regra de cada evento vêm do calendário oficial; a expectativa do Focus é a mediana do mercado, não uma previsão do site.",
+      "decisões e divulgações concentram as maiores variações dos juros; saber o que já está nos preços ajuda a medir a surpresa.");
+  }
+
+  // educação
+  const s5 = secao("Conceito da semana e indicador em destaque", "O conceito muda a cada semana, em rodízio pelos termos do glossário que têm aula na Macro Academy. O indicador em destaque é, entre as séries do briefing com 5 anos ou mais de histórico, a que está mais longe do meio do próprio histórico.");
+  const co = b.conceito;
+  if (co) s5.appendChild(el("div", {class: "rs-conceito"}, el("h3", {text: "Conceito econômico da semana: " + co.termo}), el("p", {text: co.definicao}),
+    el("div", {class: "rs-links"}, (co.aulas || []).map(([id, t]) => el("a", {class: "rs-aula", href: "academia.html?aula=" + encodeURIComponent(id) + "#academia", text: "Aula: " + t})))));
+  const di = b.destaque_indicador;
+  if (di) s5.appendChild(el("div", {class: "rs-conceito"}, el("h3", {text: "Indicador em destaque: " + di.fato.nome}), el("p", {}, rsSelo("fato"), " ", di.texto),
+    el("p", {}, rsSelo("contexto"), " ", di.leitura), el("div", {class: "rs-links"}, el("a", {href: di.link, text: "Ver " + di.area_nome + " no site"}))));
+  explica(s5, "o conceito traz a definição do glossário do site e as aulas que o explicam. O percentil do indicador em destaque compara o valor de hoje com os últimos 10 anos da mesma série.",
+    "aprender um conceito por semana, ligado aos números do momento, fixa melhor do que ler definições soltas.");
+
+  // regras
+  const s6 = secao("Regras e limitações do briefing", "Como o briefing é montado e o que ele não faz.");
+  s6.appendChild(el("ul", {class: "rs-lista"}, [
+    "Os números vêm das séries já coletadas pelo site (Banco Central, IBGE, B3, ANBIMA, FRED, BCE, BIS, OCDE e Yahoo Finance, este marcado como fonte não oficial).",
+    "Os destaques seguem limites fixos (z do dia de 2 ou mais; percentil de 95 ou mais, ou de 5 ou menos, em 10 anos); séries com dado atrasado não entram.",
+    "Os textos de mecanismo, cadeia e hipóteses foram escritos e revisados no projeto (config/research.json) e só aparecem quando o gatilho correspondente dispara.",
+    "Nenhum modelo de inteligência artificial escreve ou resume o conteúdo. Por isso o briefing não comenta notícias nem explica causas de um dia específico.",
+    "Manchetes de terceiros servem para localizar o assunto; não são conferidas. Notícias com mais de 2 dias não aparecem.",
+    "Cada briefing diário é guardado com data e hora; se as regras ou os dados mudarem no mesmo dia, uma nova versão é acrescentada, sem apagar a anterior.",
+    "Revisão humana: notas do editor e itens ocultados ficam em config/research_revisao.json, com a data do briefing.",
+  ].map((t) => el("li", {text: t}))));
+}
+
+function rsResumoCat(s, rs) {
+  if (!rs) return;
+  const cats = Object.keys(rs.por_categoria || {});
+  if (cats.length) tabela(s, ["Tema", "Frases novas", "Frases que saíram", "Frases alteradas"], cats.map((c) => [c, rs.por_categoria[c].nova, rs.por_categoria[c].removida, rs.por_categoria[c].alterada]));
+}
+function rsMudancas(s, rs) {
+  if (!rs || !(rs.mudancas || []).length) return;
+  const cx = el("div", {class: "pm-diff rs-mud"});
+  rs.mudancas.forEach((b) => {
+    const tags = el("span", {class: "rs-cats"}, (b.categorias || []).map((c) => el("span", {class: "rs-cat", text: c})));
+    const p = el("p", {}, tags, " ");
+    if (b.tipo === "nova") p.appendChild(el("ins", {text: b.texto}));
+    else if (b.tipo === "removida") p.appendChild(el("del", {text: b.texto}));
+    else b.palavras.forEach(([t, txt], i) => { if (i) p.appendChild(document.createTextNode(" ")); p.appendChild(t === "=" ? document.createTextNode(txt) : el(t === "+" ? "ins" : "del", {text: txt})); });
+    cx.appendChild(p);
+  });
+  s.appendChild(cx);
+  if (rs.n_mudancas > rs.mudancas.length) s.appendChild(el("p", {class: "nota", text: `Mostrando ${rs.mudancas.length} de ${rs.n_mudancas} trechos que mudaram.`}));
+}
+function rsTom(s, serie, mm, rotulo) {
+  const pts = serie.filter((r) => r.pontuacao != null);
+  if (!pts.length) return;
+  const mmPts = serie.map((r, i) => mm[i] == null ? null : {x: pData(r.data), y: mm[i]}).filter(Boolean);
+  linhas(areaGrafico(s), {fx: d3.utcFormat("%Y"), fy: f1, aria: "Índice de tom " + rotulo, H: 240, zero: "sempre", marcos: false, variacao: false,
+    fTip: (v) => fPMs(v),
+    series: [{nome: "Índice de tom", cor: COR[0], pontos: true, pts: pts.map((r) => ({x: pData(r.data), y: r.pontuacao}))},
+      {nome: "Média dos últimos 3 documentos", cor: COR[1], pts: mmPts}]});
+  legenda(s, [["Índice de tom", {cor: COR[0]}], ["Média dos últimos 3 documentos", {cor: COR[1]}]]);
+}
+function visaoBancosCentrais() {
+  const BC = RS.bc || {};
+  if (!BC.copom && !BC.fed) { secao("Comunicação dos bancos centrais", "").appendChild(el("p", {class: "nota", text: "O monitor não foi montado nesta geração do site."})); return; }
+  const s0 = secao("Comunicação dos bancos centrais", "Monitor do Copom e do Fed: guarda comunicados e atas oficiais, compara cada documento com o anterior frase a frase e classifica as mudanças por tema (inflação, atividade e emprego, sinalização de política, balanço de riscos).");
+  s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Índice experimental. "}), BC.sobre || ""));
+  s0.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "list"}), "Palavras que definem cada tema"),
+    el("ul", {class: "rs-lista"}, Object.entries(((RS.bc || {}).categorias_palavras) || {}).map(([k, v]) => el("li", {}, el("b", {text: k + ": "}), v.join(", "))))));
+  const C = BC.copom || {};
+  const s1 = secao("Copom: tom do comunicado e o que mudou", "Tom: (palavras de aperto − palavras de afrouxamento) ÷ total, de −1 a +1, em cada comunicado; a linha clara é a média dos 3 últimos. Mudanças: trechos do último comunicado que saíram, entraram ou foram alterados em relação ao anterior, com o tema de cada um. Fonte: Banco Central do Brasil.");
+  rsTom(s1, C.tom || [], C.media_movel || [], "dos comunicados do Copom");
+  const u = C.ultimo;
+  if (u) {
+    s1.appendChild(el("div", {class: "leitura"}, rsSelo("fato"), " ", el("b", {text: `${u.titulo}: `}), `índice de tom ${u.tom && u.tom.pontuacao != null ? fPMs(u.tom.pontuacao) : "–"}` +
+      (u.resumo ? `, semelhança de ${fPMi(u.resumo.semelhanca * 100)}% com o comunicado da ${u.anterior}ª reunião.` : ".")));
+    rsResumoCat(s1, u.resumo); rsMudancas(s1, u.resumo);
+  }
+  s1.appendChild(el("div", {class: "rs-links"}, el("a", {href: "brasil.html#monetaria", text: "Monitor completo do Copom (todos os comunicados, atas e reação do mercado)"})));
+  explica(s1, "suba o olho para o tema com mais frases alteradas: é onde o Copom mexeu no recado. Sublinhado é texto novo; riscado, texto que saiu.",
+    "o mercado lê mudanças de redação como sinal das próximas decisões. Classificar por tema mostra se a mudança foi no diagnóstico de inflação, de atividade ou na orientação futura.");
+  if (C.ata) {
+    const s2 = secao("Copom: última ata", "Comparação da última ata com a anterior por tema e índice de tom da ata.");
+    s2.appendChild(el("div", {class: "leitura"}, rsSelo("fato"), " ", el("b", {text: C.ata.titulo + ": "}), `índice de tom ${C.ata.tom && C.ata.tom.pontuacao != null ? fPMs(C.ata.tom.pontuacao) : "–"}` +
+      (C.ata.resumo ? `; ${C.ata.resumo.n_mudancas} trechos mudaram em relação à ata anterior.` : "."), " ", C.ata.url ? el("a", {href: C.ata.url, target: "_blank", rel: "noopener", text: "PDF oficial"}) : null));
+    rsResumoCat(s2, C.ata.resumo);
+    explica(s2, "a ata detalha o comunicado. Muitas frases alteradas em \"balanço de riscos\" ou \"sinalização de política\" costumam anteceder mudança de ritmo.",
+      "é na ata que o Copom explica as condições para os próximos passos.");
+  }
+  const F = BC.fed || {};
+  const s3 = secao("Fed (FOMC): tom do comunicado e o que mudou", "Comunicados das reuniões do FOMC desde 2019, coletados do site oficial do Federal Reserve. Mesmo método do Copom, com uma lista de palavras em inglês (hawkish = aperto; dovish = afrouxamento).");
+  const FC = F.comunicados || [];
+  if (!FC.length) {
+    vazio(areaGrafico(s3), "Os textos do Fed entram na base na próxima coleta diária automática (o coletor guarda comunicados e atas a partir de 2019). Até lá, esta seção fica vazia: a página não usa textos de outra fonte.");
+  } else {
+    rsTom(s3, F.tom || [], F.media_movel || [], "dos comunicados do FOMC");
+    if (!RS_ST.fed || !FC.some((c) => c.data === RS_ST.fed)) RS_ST.fed = FC[FC.length - 1].data;
+    selectEm(s3, "Comunicado", FC.slice().reverse().map((c) => [c.data, fd(c.data)]), RS_ST.fed, (v) => { RS_ST.fed = v; des3(); });
+    const cx = el("div"); s3.appendChild(cx);
+    const des3 = () => { const c = FC.find((o) => o.data === RS_ST.fed); cx.replaceChildren();
+      cx.appendChild(el("div", {class: "leitura"}, rsSelo("fato"), " ", el("b", {text: `Comunicado de ${fd(c.data)}: `}), `índice de tom ${c.tom.pontuacao != null ? fPMs(c.tom.pontuacao) : "–"} (${c.tom.n_aperto} termos de aperto, ${c.tom.n_afrouxamento} de afrouxamento)` +
+        (c.resumo ? `; semelhança de ${fPMi(c.resumo.semelhanca * 100)}% com o de ${fd(c.anterior)}. ` : ". "), c.url ? el("a", {href: c.url, target: "_blank", rel: "noopener", text: "Texto oficial"}) : null));
+      if (c.resumo) { rsResumoCat(cx, c.resumo); const d = el("div", {class: "pm-diff"}); cx.appendChild(d); pmDiff(d, c.comparacao); } else cx.appendChild(el("p", {text: c.texto})); };
+    des3();
+    const LX = F.lexico || BC.lexico_fed || {};
+    s3.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "list"}), "Palavras contadas (Fed)"), el("p", {}, el("b", {text: "Aperto: "}), (LX.aperto || []).join(", ")), el("p", {}, el("b", {text: "Afrouxamento: "}), (LX.afrouxamento || []).join(", "))));
+  }
+  explica(s3, "acima de zero, o texto usa mais vocabulário de aperto. Compare a mudança entre reuniões, não o nível isolado.",
+    "a política do Fed move o dólar, os Treasuries e o apetite por risco no mundo todo, inclusive os juros brasileiros.");
+  const FA = F.atas || [];
+  const s4 = secao("Fed (FOMC): atas", "As atas do FOMC saem cerca de três semanas depois de cada reunião. Tom e mudanças por tema em relação à ata anterior.");
+  if (!FA.length) vazio(areaGrafico(s4), "As atas do Fed entram na base na próxima coleta diária automática.");
+  else tabela(s4, ["Ata da reunião de", "Índice de tom", "Parágrafos", "Trechos que mudaram", "Texto oficial"], FA.slice().reverse().map((a) => [fd(a.data), a.tom.pontuacao != null ? fPMs(a.tom.pontuacao) : "–", a.paragrafos,
+    a.resumo ? a.resumo.n_mudancas : "–", a.url ? el("a", {href: a.url, target: "_blank", rel: "noopener", text: "abrir"}) : "–"]));
+  const s5 = secao("Índice de tom: método e limitações", "Por que o índice é experimental.");
+  s5.appendChild(el("ul", {class: "rs-lista"}, [
+    "É uma contagem de palavras e expressões de listas fixas e públicas, sem ler a frase inteira: \"não há espaço para cortes\" conta como afrouxamento.",
+    "Comunicados mudam de tamanho e de estilo com o tempo; trocas de presidente do banco central costumam mudar o vocabulário sem mudar a política.",
+    "O índice serve para notar mudanças de linguagem entre documentos seguidos. Ele não prevê a decisão e não substitui a leitura do texto oficial.",
+    "A classificação por tema usa palavras-chave e pode pôr a mesma frase em mais de um tema, ou em \"outros\" quando nenhuma palavra aparece.",
+    "Textos do Fed: só os do site oficial federalreserve.gov, guardados sem alteração em dados/macro/fomc_textos.json; nada é preenchido quando a coleta falha.",
+  ].map((t) => el("li", {text: t}))));
+  rsLinks(s5, [["Política monetária no Brasil", "brasil.html#monetaria"]], ["m-expectativas", "m-bc"], null);
+}
+
+function rsCasar(q) {
+  const t = rsSemAc(q), cons = (RS.assistente || {}).consultas || [];
+  const pont = cons.map((c) => {
+    let p = 0;
+    (c.palavras || []).forEach((w) => { if (t.includes(rsSemAc(w))) p += 2; });
+    rsSemAc(c.pergunta).split(/[^a-z0-9-]+/).filter((w) => w.length > 4).forEach((w) => { if (t.includes(w)) p += 1; });
+    return [c, p];
+  }).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
+  const est = ((RS.assistente || {}).estudos || []).map((e) => {
+    let p = 0; rsSemAc(e.nome + " " + e.pergunta).split(/[^a-z0-9-]+/).filter((w) => w.length > 4).forEach((w) => { if (t.includes(w)) p += 1; });
+    return [e, p];
+  }).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
+  return {cons: pont.map(([c]) => c), est: est.map(([e]) => e)};
+}
+function rsConsulta(s, c) {
+  const box = el("article", {class: "rs-consulta"});
+  box.appendChild(el("h3", {text: c.pergunta}));
+  box.appendChild(el("div", {class: "leitura"}, el("b", {text: "Resposta (" + (c.tipo_resposta || "cálculo") + "): "}), c.resposta));
+  const t = c.tabela || {};
+  if ((t.linhas || []).length) {
+    box.appendChild(el("h4", {text: "Cálculos"}));
+    tabela(box, t.colunas, t.linhas.map((l) => l.map((v) => typeof v === "number" ? rsN(v, Math.abs(v) >= 100 || Number.isInteger(v) ? 0 : 1) : v)));
+    const bt = el("button", {class: "opcao", text: "Baixar a tabela (CSV)"});
+    bt.onclick = () => baixar(nomeArq(c.id) + ".csv", new Blob(["﻿" + [t.colunas, ...t.linhas].map((l) => l.map((v) => typeof v === "number" ? numCSV(v) : `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], {type: "text/csv;charset=utf-8"}));
+    box.appendChild(el("div", {class: "atalhos"}, bt));
+  }
+  if (c.tabela2) { box.appendChild(el("h4", {text: c.tabela2.titulo})); tabela(box, c.tabela2.colunas, c.tabela2.linhas.map((l) => l.map((v) => typeof v === "number" ? rsN(v, Number.isInteger(v) ? 0 : 2) : v))); }
+  if ((c.serie_corr || []).length) {
+    box.appendChild(el("h4", {text: "Correlação móvel de 12 meses das variações mensais"}));
+    const g = el("div", {class: "grafico"}); box.appendChild(g);
+    setTimeout(() => linhas(g, {fx: d3.utcFormat("%Y"), fy: f1, aria: "Correlação móvel de 12 meses entre DI de 10 anos e Treasury de 10 anos", H: 220, zero: "sempre", marcos: false, variacao: false,
+      series: [{nome: "Correlação", cor: COR[0], pts: c.serie_corr.filter((p) => p[1] != null).map(([m, v]) => ({x: pData(m + "-01"), y: v}))}]}), 0);
+  }
+  box.appendChild(el("p", {}, el("b", {text: "Metodologia: "}), c.metodologia));
+  box.appendChild(el("p", {}, el("b", {text: "Período: "}), c.periodo || "–"));
+  box.appendChild(el("p", {}, el("b", {text: "Fontes: "}), (c.fontes || []).join("; ") + "."));
+  box.append(el("p", {}, el("b", {text: "Limitações:"})), el("ul", {class: "rs-lista"}, (c.limitacoes || []).map((x) => el("li", {text: x}))));
+  rsLinks(box, c.links, c.aulas, null);
+  s.appendChild(box);
+}
+function visaoAssistente() {
+  const A = RS.assistente || {};
+  if (!(A.consultas || []).length) { secao("Assistente de pesquisa", "").appendChild(el("p", {class: "nota", text: "As consultas não foram calculadas nesta geração do site."})); return; }
+  const s0 = secao("Assistente de pesquisa", "Escreva uma pergunta ou escolha um exemplo. O assistente procura a consulta pronta mais parecida e mostra a resposta com fontes, metodologia, período, cálculos e limitações. Perguntas sem consulta pronta levam aos estudos do Quant Lab, onde você ajusta séries e parâmetros.");
+  s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Como funciona: "}), A.aviso || ""));
+  if (RS_ST.q == null) RS_ST.q = new URLSearchParams(location.search).get("q") || "";
+  const busca = el("input", {type: "search", class: "gl-busca rs-busca", placeholder: "Ex.: o que aconteceu com as NTN-Bs nos cortes da Selic?", "aria-label": "Pergunta", autocomplete: "off", value: RS_ST.q});
+  const exemplos = [["todas", "Todas as consultas"], ...A.consultas.map((c) => [c.id, c.pergunta])];
+  const resp = el("div");
+  s0.append(el("div", {class: "atalhos"}, busca), el("div", {class: "rs-exemplos"}, el("span", {text: "Exemplos:"}), exemplos.map(([id, t]) => {
+    const b = el("button", {class: "opcao", text: t}); b.onclick = () => { RS_ST.cons = id; RS_ST.q = id === "todas" ? "" : t; busca.value = RS_ST.q; pintar(); }; return b; })), resp);
+  let tm = 0; busca.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { RS_ST.q = busca.value; RS_ST.cons = null; pintar(); }, 250); };
+  function pintar() {
+    resp.replaceChildren();
+    const q = RS_ST.q.trim();
+    if (RS_ST.cons === "todas" || (!q && !RS_ST.cons)) { A.consultas.forEach((c) => rsConsulta(resp, c)); return; }
+    const r = RS_ST.cons && RS_ST.cons !== "todas" ? {cons: A.consultas.filter((c) => c.id === RS_ST.cons), est: rsCasar(q).est} : rsCasar(q);
+    if (r.cons.length) { rsConsulta(resp, r.cons[0]);
+      if (r.cons.length > 1) resp.appendChild(el("p", {}, el("b", {text: "Outras consultas parecidas: "}), r.cons.slice(1).map((c) => { const a = el("button", {class: "opcao", text: c.pergunta}); a.onclick = () => { RS_ST.cons = c.id; pintar(); }; return a; }))); }
+    else resp.appendChild(el("div", {class: "leitura"}, el("b", {text: "Sem consulta pronta para essa pergunta. "}), "O assistente não inventa respostas: só mostra cálculos já programados e conferidos. Veja os estudos do Quant Lab abaixo ou escolha um dos exemplos."));
+    const est = r.est.length ? r.est : A.estudos || [];
+    resp.append(el("h3", {class: "rs-h3", text: r.est.length ? "Estudos do Quant Lab ligados à pergunta" : "Estudos do Quant Lab"}),
+      el("ul", {class: "rs-lista"}, est.slice(0, r.est.length ? 4 : 20).map((e) => el("li", {}, el("a", {href: e.link, text: e.nome}), ": " + e.pergunta))));
+  }
+  pintar();
+  explica(s0, "cada resposta é um cálculo fixo sobre as séries do site. Leia junto a metodologia e as limitações: períodos curtos e poucos episódios pedem cautela.",
+    "perguntas de pesquisa comuns já ficam respondidas com dados atualizados todo dia, com a conta à mostra para quem quiser conferir ou refazer no Quant Lab.");
+}
+
 const VISOES = {
+  research: {titulo: "Research – briefing macro do dia", datas: () => [HOJE_PAG], desenhar: visaoResearch,
+    cobertura: () => `${((RS.briefing || {}).areas || []).length} áreas · ${((RS.arquivo || {}).datas || []).length} briefings guardados · página gerada em ${D.gerado}`,
+    rodape: "Briefing montado por regras fixas (scripts/research.py e config/research.json) com as séries públicas do site; cada fato traz fonte e data. Sem uso de inteligência artificial. Não é recomendação de investimento."},
+  bancoscentrais: {titulo: "Research – comunicação dos bancos centrais", datas: () => [HOJE_PAG], desenhar: visaoBancosCentrais,
+    cobertura: () => `${(((RS.bc || {}).copom || {}).tom || []).length} comunicados do Copom · ${(((RS.bc || {}).fed || {}).tom || []).length} comunicados do Fed · página gerada em ${D.gerado}`,
+    rodape: "Textos oficiais do Banco Central do Brasil e do Federal Reserve, guardados sem alteração. Índice de tom experimental, feito por contagem de palavras de listas públicas."},
+  assistente: {titulo: "Research – assistente de pesquisa", datas: () => [HOJE_PAG], desenhar: visaoAssistente,
+    cobertura: () => `${((RS.assistente || {}).consultas || []).length} consultas prontas · ${((RS.assistente || {}).estudos || []).length} estudos do Quant Lab · página gerada em ${D.gerado}`,
+    rodape: "Consultas calculadas por regras fixas sobre as séries do site, com fontes, metodologia e limitações. A busca escolhe a consulta mais parecida; não há IA interpretando a pergunta."},
   academia: {titulo: "Macro Academy – trilhas e aulas", datas: () => [HOJE_PAG], desenhar: visaoAcademia,
     cobertura: () => `${acAulas().length} aulas em ${(ACC.trilhas || []).length} trilhas · ${(ACC.laboratorios || []).length} laboratórios · ${(ACC.casos || []).length} estudos de caso · página gerada em ${D.gerado}`,
     rodape: "Conteúdo original do projeto (config/academia/). Os gráficos usam as séries públicas do site (docs/quantlab.json), com a fonte de cada uma. Material educativo: não é recomendação de investimento."},
@@ -8654,7 +9016,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", curva: "juros.html", credito: "juros.html", creditoprivado: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", sobre: "sobre.html", dados: "dados.html", quantlab: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html"};
+  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", sobre: "sobre.html", dados: "dados.html", quantlab: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", research: "research.html", bancoscentrais: "research.html", assistente: "research.html"};
 const ALIAS = {macro: "brasil"};  // links antigos
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -8701,7 +9063,7 @@ function glossario() {
   const usados = new Set(), chaves = Object.keys(GLOSSARIO).sort((a, b) => b.length - a.length);
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`(?<![\\p{L}\\d])(${chaves.map(esc).join("|")})(?![\\p{L}\\d])`, "giu");
-  const alvos = conteudo.querySelectorAll(".explica, p.sub, .leitura, .nota, .ac-texto");
+  const alvos = conteudo.querySelectorAll(".explica, p.sub, .leitura, .nota, .ac-texto, .rs-area, .rs-entenda");
   alvos.forEach((raiz) => {
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {acceptNode: (n) => n.parentElement.closest("abbr,summary,a,b") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
     const nos = []; for (let n = w.nextNode(); n; n = w.nextNode()) nos.push(n);
@@ -8734,7 +9096,7 @@ function render() {
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"], ["sobre", "Sobre", "info"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["research", "Research", "newspaper"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"], ["sobre", "Sobre", "info"]];
 // Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
 function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
 // Barra que rola para o lado: some suave na borda direita enquanto há mais itens para ver
@@ -8802,7 +9164,7 @@ const Busca = (() => {
   const painel = document.getElementById("busca"), q = document.getElementById("busca-q"), res = document.getElementById("busca-res"),
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, pedido = null, origem = null, espera = 0;
-  const NOMES = {cenario: "Resumo", quantlab: "Dados – Quant Lab", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
+  const NOMES = {cenario: "Resumo", quantlab: "Dados – Quant Lab", research: "Research – briefing macro do dia", bancoscentrais: "Research – bancos centrais", assistente: "Research – assistente de pesquisa", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
     brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", politica: "Política"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };

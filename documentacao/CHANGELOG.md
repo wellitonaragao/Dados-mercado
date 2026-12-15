@@ -2,6 +2,19 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 12: Research
+
+- Nova página Research (`research.html`) com três abas no grupo "Research" do menu: briefing macro do dia, comunicação dos bancos centrais (`#bancoscentrais`) e assistente de pesquisa (`#assistente`).
+- Briefing diário automático por regras, sem IA: 11 áreas (Brasil, EUA, Europa, China, política monetária, fiscal, renda fixa, câmbio, commodities, crédito e liquidez global), cada uma com fatos das séries do site (valor, data, fonte, variação, z-score e percentil), por que importa, mercados afetados, manchetes oficiais do dia e agenda da semana. Cada frase tem rótulo: fato, contexto, hipótese, manchete, evento ou nota do editor; a página mostra data e hora de referência e avisa que o texto é automático.
+- "Entenda o impacto" com 11 temas disparados por limites fixos, cada um com cadeia de transmissão, evidências, duas interpretações alternativas, aulas e caso da Academia; quando nada dispara, um tema de estudo marcado como tal. Também conceito econômico da semana, indicador em destaque e explicação dos próximos eventos monetários e fiscais.
+- Histórico: cada briefing fica em `dados/research/briefings/` e nunca é sobrescrito (mudança no mesmo dia vira nova versão); a página abre briefings antigos sob demanda. Revisão humana por `config/research_revisao.json` (notas do editor e temas escondidos, sem apagar o publicado).
+- Monitor dos bancos centrais: tom do Copom (183 comunicados) e do Fed por dicionário, média móvel, comparação com o documento anterior e mudanças por assunto (inflação, atividade, política, riscos, orientação futura).
+- Novo coletor `scripts/fomc_textos.py`: comunicados e atas do FOMC no site do Fed, só acrescenta, recusa páginas curtas ou de erro. Roda na coleta diária; a seção do Fed fica vazia até a primeira coleta.
+- Assistente com 4 consultas calculadas: NTN-Bs nos ciclos de corte da Selic, revisões fiscais contra DI longo (regressão com Newey-West), divergência de juros Brasil e EUA, e ativos por regime macro; cada uma com fontes, método, período, cálculo, limitações e CSV. Busca leva aos estudos do Quant Lab.
+- `documentacao/IA_RESEARCH.md`: avaliação de IA (modelo local, API pelo Actions ou servidor próprio) com custos, limitações e infraestrutura. Nada de IA foi implementado.
+- 3 fichas no catálogo, 4 termos no glossário, `testes/test_research.py` (31 testes) e três abas novas no teste de fumaça.
+- Nenhuma dependência paga. O briefing descreve dados e regras; não é recomendação de investimento.
+
 ## 15/12/2026, etapa 14: Macro Academy
 
 - Nova página Academia (`academia.html`) com quatro abas: trilhas e aulas, laboratórios, estudos de caso e progresso, no grupo "Macro Academy" do menu.
