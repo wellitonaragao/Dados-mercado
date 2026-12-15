@@ -390,6 +390,36 @@ def indicadores_proprios_segura(macro: dict) -> dict:
         return {}
 
 
+def quantlab_segura(ip: dict) -> dict:
+    """Quant Lab da página Dados (etapa 11): grava a base de séries em docs/quantlab.json, lida sob demanda pelo navegador,
+    e devolve a configuração (ferramentas, tutoriais, estudos, episódios). Se falhar, a página segue sem o laboratório."""
+    try:
+        import quantlab
+        r = quantlab.montar(ip=ip or None, destino=SAIDA.parent / "quantlab.json")
+        FALHAS.extend(f"quant lab – {f}" for f in r["resumo"]["falhas"])
+        return {**quantlab.cfg(), "resumo": r["resumo"]}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"quant lab: {e}")
+        print(f"  aviso: quant lab não montado ({e})")
+        return {}
+
+
+def com_quantlab(html: str, ativo: bool) -> str:
+    """Põe o núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) e as tabelas de MacKinnon só na página Dados;
+    nas outras páginas o marcador some."""
+    marca = "/*__QUANTLAB__*/"
+    if not ativo:
+        return html.replace(marca, "", 1)
+    try:
+        js = (RAIZ / "scripts" / "quantlab_nucleo.js").read_text(encoding="utf-8").replace(
+            'if (typeof module !== "undefined") module.exports = QL;', "")
+        mk = (RAIZ / "config" / "quantlab_mackinnon.json").read_text(encoding="utf-8")
+        return html.replace(marca, js + "\nQL.tabelasMacKinnon(" + mk + ");\n", 1)
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"quant lab (núcleo): {e}")
+        return html.replace(marca, "", 1)
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -539,6 +569,7 @@ def main(n: int) -> None:
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
     paginas["brasil"]["ip"] = indicadores_proprios_segura(macro)
+    paginas["dados"]["ql"] = quantlab_segura(paginas["brasil"]["ip"])
     paginas["fiscal"]["pf"] = politica_fiscal_segura()
     paginas["atividade"]["er"] = economia_segura()
     paginas["exterior"]["gm"] = global_segura()
@@ -558,7 +589,8 @@ def main(n: int) -> None:
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"
-        saida.write_text(modelo.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
+        html = com_quantlab(modelo, nome == "dados" and bool(conteudo.get("ql")))
+        saida.write_text(html.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
     try:  # índice da busca nas outras páginas; se falhar, a busca segue só na página aberta
         import indice_busca

@@ -576,3 +576,30 @@ Cálculos em `scripts/indicadores_proprios.py` (só numpy e pandas), parâmetros
 
 **O que não foi implementado.** Modelo probit de recessão (poucos episódios para estimar com segurança; o termômetro de recessão já existe), desancoragem das expectativas (já está na aba Política monetária), liquidez (etapa 08) e divergência entre expectativas e mercado (já está na página Juros, inflação implícita contra o Focus).
 
+## Quant Lab (página Dados, etapa 11)
+
+Contas em `scripts/quantlab_nucleo.js` (JavaScript puro, roda no navegador), base de séries montada por `scripts/quantlab.py` em `docs/quantlab.json` (baixada só quando a aba abre), ferramentas, tutoriais, estudos prontos, episódios de estresse e referências em `config/quantlab.json`, tabelas de MacKinnon em `config/quantlab_mackinnon.json` e testes em `testes/test_quantlab.py`, que comparam cada função com NumPy, SciPy e statsmodels (valores de referência em `testes/referencias/quantlab_statsmodels.json`).
+
+**Preparação dos dados.** Cada série é reamostrada para a frequência escolhida pelo último valor válido do período (semana termina na sexta), transformada (nível, logaritmo × 100, variação %, diferença, diferença em pontos-base, variação ou diferença em 12 meses e z-score) e alinhada por data. Nenhum valor ausente é preenchido: cada conta usa só as datas em que todas as séries têm dado. Séries mensais obrigam a frequência mensal. A transformação automática usa logaritmo para preços e índices, diferença em pontos-base para taxas em % a.a. e diferença para os demais níveis.
+
+**Regressão.** Mínimos quadrados ordinários com constante; erro-padrão clássico ou de Newey-West com núcleo de Bartlett e defasagem ⌊4(n/100)^(2/9)⌋; R², R² ajustado, teste F, Durbin-Watson, AIC, BIC e VIF. Regressão móvel reestima em janelas deslizantes. A decomposição da variância por fator usa βⱼ·cov(xⱼ, y) ÷ var(y). Cenários: efeito = Σ βⱼ sⱼ, com erro-padrão √(s′Cs) para a média e √(s′Cs + σ²) para um período isolado.
+
+**Estacionariedade e cointegração.** ADF com constante ou constante e tendência, defasagens escolhidas pelo AIC até 12(n/100)^(1/4), valor-p e valores críticos pelas superfícies de MacKinnon (1994, 2010); KPSS com defasagem automática e valor-p interpolado na tabela de Kwiatkowski et al. (1992); Engle e Granger em dois passos com os valores críticos de MacKinnon para o número de séries.
+
+**PCA.** Autovetores da matriz de correlação (ou covariância) das datas completas, pelo método de Jacobi; o sinal de cada componente é fixado para que a soma das cargas seja positiva.
+
+**Risco.** Volatilidade anualizada por √(períodos no ano), móvel e EWMA com λ = 0,94 (RiskMetrics). VaR e ES de um período pelos métodos histórico, normal e Cornish-Fisher; teste fora da amostra com VaR histórico móvel (250 dias, 104 semanas ou 60 meses) e teste de Kupiec. Drawdown em relação ao pico anterior.
+
+**Monte Carlo.** Retornos mensais da carteira hipotética com pesos fixos rebalanceados, simulados por reamostragem em blocos de 3 meses (Künsch, 1989) ou normal multivariada com a covariância amostral (Cholesky), 4.000 caminhos com semente fixa.
+
+**Fronteira eficiente.** Média e covariância mensais anualizadas (× 12) das datas completas, otimização de média e variância com limites por ativo e soma 1 por gradiente projetado; a taxa livre de risco do Sharpe é o CDI médio do período quando o CDI está entre as séries.
+
+**Backtest.** Regras de média móvel ou de retorno passado positivo; o sinal de um período só vale no seguinte, o caixa rende o índice escolhido e cada troca custa os pontos-base informados. Preços de ações sem dividendos.
+
+**Estudo de eventos.** Decisões do Copom (desde 11/2016, dia 0 = primeiro pregão depois da reunião) e do Fed (dia 0 = data da decisão). Retorno normal = média da série na janela de estimação, que termina 10 dias antes do evento; variação anormal acumulada média e teste t entre eventos.
+
+**Regimes.** Retornos mensais agrupados pela fase do ciclo da Selic ou pelo regime macro do site no mesmo mês; média anualizada, volatilidade, fração de meses positivos e teste t de Welch contra os demais meses.
+
+**Avisos automáticos.** Amostra com menos de 30 observações, série em nível em regressão, fonte não oficial, expectativa (Focus), indicador próprio do site, janelas sobrepostas (12 meses), mais de 20% de datas sem dado, R² alto com Durbin-Watson baixo e VIF acima de 10.
+
+**Limitações.** Resultados descrevem o passado e não são previsão nem recomendação; amostras curtas têm pouco poder; carteiras hipotéticas sem custos, impostos e passivos; o laboratório não guarda estudos no servidor (a configuração pode ser baixada ou copiada como link).
