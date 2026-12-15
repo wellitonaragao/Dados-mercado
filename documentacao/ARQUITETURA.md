@@ -124,10 +124,10 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 ### O que a etapa 11 entregou
 
-- **Núcleo estatístico** `scripts/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Dados pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
+- **Núcleo estatístico** `scripts/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Academia (até 15/12/2026, na página Dados) pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
 - **Base** `docs/quantlab.json`, montada por `scripts/quantlab.py` a partir dos arquivos já coletados (sem coletor novo) e baixada só quando a aba Quant Lab abre. Se a montagem falhar, a página sai sem a aba e a falha entra na lista da geração.
 - **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
-- **Interface** em `scripts/painel_modelo.html` (`visaoQuantLab`), aba "Quant Lab" no grupo Plataforma; a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
+- **Interface** em `scripts/painel_modelo.html` (`visaoQuantLab`), aba "Quant Lab" (desde 15/12/2026 no grupo Macro Academy, `academia.html#quantlab`); a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
 
 ### O que a etapa 12 entregou
 
@@ -135,8 +135,11 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Configuração** `config/research.json` (áreas, indicadores, regras, temas, léxico do Fed) e `config/research_revisao.json` (revisão humana).
 - **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings antigos vão para `docs/research/AAAA-MM-DD.json` e são baixados só quando escolhidos no seletor. Interface em `scripts/painel_modelo.html` (funções `rs*`).
 - **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
+- **Mudança de 15/12/2026**: a página `research.html` saiu. O guia de impacto, o conceito da semana e o indicador em destaque vão para `academia.html#conceitos` (`visaoConceitos`), o assistente para `academia.html#assistente` e o tom dos bancos centrais para `brasil.html#bancoscentrais`. A coleta do briefing continua.
 
 ### O que a etapa 13 entregou
+
+> Removida em 15/12/2026 a pedido dos donos do site: a página `institucional.html`, `scripts/institucional.py`, `config/institucional.json`, `config/regulatorio.json` e `testes/test_institucional.py` saíram do repositório (continuam no histórico do git). O registro abaixo fica como referência.
 
 - **Cálculo** `scripts/institucional.py` (`benchmarks`, `janelas`, `metricas`, funções da NTN-B, `taxa_parametro`, `cenario_base`, `retornos_cenario`, `risco_classes`, `piores_12m`, `validar_regulatorio` e `montar`), chamado por `scripts/gerar_painel.py` (`institucional_segura`); se falhar, a página sai sem os dados e a falha entra na lista da geração. Nenhum coletor novo.
 - **Configuração** `config/institucional.json` (aviso, meta de exemplo, choques e cenários, regras, temas educativos, exemplo de imunização) e `config/regulatorio.json` (normas, limites, ETTJ e agenda, com data de revisão).

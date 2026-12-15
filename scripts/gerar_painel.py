@@ -289,7 +289,8 @@ def politica_recente(pol: dict, ap: dict) -> dict:
                 pv.add(i.get("item")); pauta.append([i["data"], i["casa"], i["item"], i.get("apelido") or curto(i.get("ementa")), i.get("tema"), i.get("link") or ""])
         sint = (ap or {}).get("sintese") or ""
         return {"atualizado": pol.get("atualizado"), "texto_em": (ap or {}).get("atualizado_em"), "manchete": (ap or {}).get("manchete"),
-                "sintese": sint, "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8]}
+                "sintese": sint, "resumo_mercado": (ap or {}).get("resumo_mercado") or [], "agenda": (ap or {}).get("agenda") or [],
+                "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8]}
     except Exception as e:  # noqa: BLE001
         print(f"Resumo da política não montado: {e}")
         return {}
@@ -457,7 +458,7 @@ def academia_segura() -> dict:
 
 
 def com_quantlab(html: str, ativo: bool) -> str:
-    """Põe o núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) e as tabelas de MacKinnon nas páginas Dados e Academia;
+    """Põe o núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) e as tabelas de MacKinnon na página Academia;
     nas outras páginas o marcador some."""
     marca = "/*__QUANTLAB__*/"
     if not ativo:
@@ -472,32 +473,55 @@ def com_quantlab(html: str, ativo: bool) -> str:
         return html.replace(marca, "", 1)
 
 
-def institucional_segura() -> dict:
-    """Institucional (etapa 13): benchmarks, juro real contra a meta, cenários, normas e fundamentos de ALM, só com dados
-    públicos e exemplos hipotéticos. Se falhar, a página abre com aviso."""
-    try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
-        import institucional
-        return institucional.montar()
-    except Exception as e:  # noqa: BLE001
-        import traceback
-        traceback.print_exc()
-        FALHAS.append(f"institucional: {e}")
-        return {}
-
-
 def research_segura(pm: dict, ip: dict, visao: dict) -> dict:
     """Research (etapa 12): briefing diário por regras, monitor dos bancos centrais e consultas prontas. Se falhar, a página abre com aviso."""
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import research
-        rs = research.montar(ip=ip, pm=pm, visao=visao)
-        rs["arquivo"]["publicados"] = research.publicar(SAIDA.parent / "research")  # briefings anteriores, baixados sob demanda
-        return rs
+        return research.montar(ip=ip, pm=pm, visao=visao)
     except Exception as e:  # noqa: BLE001
         import traceback
         traceback.print_exc()
         FALHAS.append(f"research: {e}")
+        return {}
+
+
+def noticias_seguras() -> dict:
+    """Últimas notícias do carrossel do Resumo. A página lê o arquivo do ramo "noticias" (atualizado de hora em hora por
+    .github/workflows/noticias.yml); esta cópia entra na página para o caso de o arquivo não abrir. Ordem: arquivo local,
+    arquivo do ramo no GitHub e, se nenhum existir, as manchetes já coletadas (política e leituras), sem foto."""
+    import os
+    try:
+        loc = DADOS / "noticias" / "ultimas.json"
+        if loc.exists():
+            return {**json.loads(loc.read_text(encoding="utf-8")), "origem": "arquivo"}
+        repo = os.environ.get("GITHUB_REPOSITORY") or "wellitonaragao/Dados-mercado"
+        try:
+            import requests
+            r = requests.get(f"https://raw.githubusercontent.com/{repo}/noticias/ultimas.json", timeout=15)
+            if r.ok:
+                return {**r.json(), "origem": "ramo"}
+        except Exception as e:  # noqa: BLE001
+            print(f"  aviso: últimas notícias do ramo não lidas ({e})")
+        itens = []
+        lim = (pd.Timestamp.today() - pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+        pol = DADOS / "politica" / "noticias.csv"
+        if pol.exists():
+            x = pd.read_csv(pol, dtype=str).fillna("")
+            x = x[(x.data >= lim) & x.fonte.isin(["g1", "Valor"]) & (x.tema != "")]
+            itens += [{"titulo": r.titulo, "link": r.link, "fonte": r.fonte, "tema": "politica", "quando": f"{r.data}T{r.hora or '12:00'}-03:00", "imagem": None}
+                      for r in x.itertuples()]
+        lei = DADOS / "cenario" / "leituras.csv"
+        if lei.exists():
+            x = pd.read_csv(lei, dtype=str).fillna("")
+            x = x[(x.data >= lim) & x.fonte.isin(["Valor Econômico", "g1 – Economia", "FGV IBRE – Blog"])]
+            nome = {"Valor Econômico": "Valor", "g1 – Economia": "g1", "FGV IBRE – Blog": "FGV IBRE"}
+            itens += [{"titulo": r.titulo, "link": r.link, "fonte": nome[r.fonte], "tema": "mercado", "quando": f"{r.data}T12:00-03:00", "imagem": None, "so_dia": True}
+                      for r in x.itertuples()]
+        itens = sorted({i["link"]: i for i in itens if str(i["link"]).startswith("http")}.values(), key=lambda i: i["quando"], reverse=True)[:18]
+        return {"atualizado": None, "itens": itens, "origem": "coleta diária"} if itens else {}
+    except Exception as e:  # noqa: BLE001
+        print(f"  aviso: últimas notícias não montadas ({e})")
         return {}
 
 
@@ -660,11 +684,8 @@ def main(n: int) -> None:
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
-        "sobre": {"macro": {}},                                                      # Sobre a plataforma
         "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
-        "academia": {"macro": {}, "ac": academia_segura()},                        # Macro Academy (etapa 14)
-        "research": {"macro": {}},                                                  # Research (etapa 12)
-        "institucional": {"macro": {}},                                             # Institucional (etapa 13)
+        "academia": {"macro": {}, "ac": academia_segura()},                        # Macro Academy (etapa 14), com o Quant Lab
     }
     # Resumo: probabilidades do Copom nas opções da B3 (tabela por reunião e histórico de 12 meses; saiu da página Brasil em 15/12/2026)
     try:
@@ -673,19 +694,32 @@ def main(n: int) -> None:
         paginas["index"]["macro"] = {"copom_prob": {"colunas": cp["colunas"], "linhas": [r for r in cp["linhas"] if str(r[0]) >= lim]}}
     except Exception as e:  # noqa: BLE001
         print(f"Probabilidades do Copom para o Resumo não geradas: {e}")
+    # faixa de números em todas as páginas (pedido de 15/12/2026): só os indicadores que ela usa
+    TICKER_IDS = ("ibov", "ptax", "di2", "di5", "di10", "real10", "selic", "cdi", "ipca12", "be5", "focus_ipca_prox",
+                  "sp500", "vix", "fed_funds", "ust10", "dolar_global", "brent", "minerio", "ouro", "hy")
+    tk = [{"id": i["id"], "valor_txt": i.get("valor_txt"), "var_txt": {"d": (i.get("var_txt") or {}).get("d")}}
+          for i in (paginas["index"].get("visao") or {}).get("indicadores", []) if i.get("id") in TICKER_IDS]
+    for c in paginas.values():
+        c["ticker"] = tk
+    paginas["index"]["noticias"] = noticias_seguras()
     pr = politica_recente(paginas["politica"]["politica"], paginas["politica"]["politica"].get("analise") or {})
     paginas["index"]["pol_recente"] = pr
     paginas["politica"]["pol_recente"] = pr
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
     paginas["brasil"]["ip"] = indicadores_proprios_segura(macro)
-    paginas["dados"]["ql"] = quantlab_segura(paginas["brasil"]["ip"])
+    paginas["academia"]["ql"] = quantlab_segura(paginas["brasil"]["ip"])  # Quant Lab foi da página Dados para a Academia (15/12/2026)
     paginas["fiscal"]["pf"] = politica_fiscal_segura()
     paginas["atividade"]["er"] = economia_segura()
     paginas["exterior"]["gm"] = global_segura()
     paginas["exterior"]["lq"] = liquidez_segura()
-    paginas["research"]["rs"] = research_segura(paginas["brasil"]["pm"], paginas["brasil"]["ip"], paginas["index"].get("visao") or None)
-    paginas["institucional"]["ins"] = institucional_segura()
+    # Research e Institucional saíram em 15/12/2026: a parte educativa (Entenda o impacto, conceito da semana, assistente) foi para a
+    # Academia e a comunicação dos bancos centrais para a página Brasil; o briefing diário continua guardado em dados/research.
+    rs = research_segura(paginas["brasil"]["pm"], paginas["brasil"]["ip"], paginas["index"].get("visao") or None)
+    b = rs.get("briefing") or {}
+    paginas["academia"]["rs"] = {"briefing": {k: b.get(k) for k in ("data", "gerado", "fuso", "rotulos", "entenda", "conceito", "destaque_indicador")} if b else None,
+                                 "assistente": rs.get("assistente") or {}}
+    paginas["brasil"]["rs"] = {"bc": rs.get("bc") or {}}
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}
@@ -706,7 +740,7 @@ def main(n: int) -> None:
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"
-        html = com_quantlab(modelo, (nome == "dados" and bool(conteudo.get("ql"))) or (nome == "academia" and bool(conteudo.get("ac"))))
+        html = com_quantlab(modelo, nome == "academia" and bool(conteudo.get("ql") or conteudo.get("ac")))
         saida.write_text(html.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
     try:  # índice da busca nas outras páginas; se falhar, a busca segue só na página aberta

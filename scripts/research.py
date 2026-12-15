@@ -698,7 +698,7 @@ def consulta_ntnb_cortes(S: Series, pasta: Path = DADOS) -> dict:
             "periodo": f"{_fd(ini_dados)} a {_fd(ult)}",
             "limitacoes": ["Poucos ciclos: o resultado descreve o passado e não permite generalizar.", "O começo do ciclo é a data da decisão; os juros futuros costumam antecipar os cortes, então parte do ganho pode ter vindo antes.",
                            "Retornos brutos, sem custos nem impostos.", "Ciclos de duração muito diferente; compare também o número de cortes."],
-            "links": [["Estudo completo no Quant Lab (ativos em ciclos monetários)", "dados.html?ql=ciclos_monetarios#quantlab"], ["Monitor do Copom", "brasil.html#monetaria"]],
+            "links": [["Estudo completo no Quant Lab (ativos em ciclos monetários)", "academia.html?ql=ciclos_monetarios#quantlab"], ["Monitor do Copom", "brasil.html#monetaria"]],
             "aulas": ["rf-duration", "m-transmissao"]}
 
 
@@ -743,7 +743,7 @@ def consulta_fiscal_di(S: Series) -> dict:
             "periodo": f"{d.index[0]:%m/%Y} a {d.index[-1]:%m/%Y}",
             "limitacoes": ["Associação no mesmo mês, não prova de causa: outros choques mexem nos dois ao mesmo tempo.", "O DI de 10 anos só existe na base desde 2015.",
                            "A expectativa do primário muda de horizonte na virada do ano; por isso janeiro foi excluído, o que tira 1 mês de cada ano da amostra.", "Amostra pequena para os subperíodos."],
-            "links": [["Estudo no Quant Lab (revisões fiscais × juros longos, com controles)", "dados.html?ql=fiscal_juros#quantlab"], ["Página Fiscal", "fiscal.html"]],
+            "links": [["Estudo no Quant Lab (revisões fiscais × juros longos, com controles)", "academia.html?ql=fiscal_juros#quantlab"], ["Página Fiscal", "fiscal.html"]],
             "aulas": ["fi-sustentabilidade", "q-correlacao-regressao"]}
 
 
@@ -784,7 +784,7 @@ def consulta_divergencia(S: Series, lim_di: float = 50, lim_us: float = 25) -> d
             "periodo": f"{m.index[0]:%m/%Y} a {m.index[-1]:%m/%Y}",
             "limitacoes": ["Os limites de 50 e 25 bps são escolhas do site; outros limites mudam a lista.", "O DI de 10 anos só existe na base desde 2015.",
                            "Divergência não explica a causa; veja as manchetes e os comunicados de cada época."],
-            "links": [["Estudo no Quant Lab (Treasuries × juros brasileiros)", "dados.html?ql=treasuries_juros#quantlab"], ["Curva de juros", "juros.html"]],
+            "links": [["Estudo no Quant Lab (Treasuries × juros brasileiros)", "academia.html?ql=treasuries_juros#quantlab"], ["Curva de juros", "juros.html"]],
             "aulas": ["in-liquidez", "rf-curva"]}
 
 
@@ -824,7 +824,7 @@ def consulta_regimes(ip: dict | None) -> dict:
             "periodo": f"desde {p.get('desde')}" if p.get("desde") else "",
             "limitacoes": ["Alguns regimes têm poucos meses; nesses casos a média é instável.", "Classificação feita depois dos fatos, com dados revisados.",
                            "Retornos brutos, sem custos nem impostos.", "O passado não garante o comportamento futuro."],
-            "links": [["Indicadores do site (regimes)", "brasil.html#indicadores"], ["NTN-Bs em regimes no Quant Lab", "dados.html?ql=ntnb_regimes#quantlab"]],
+            "links": [["Indicadores do site (regimes)", "brasil.html#indicadores"], ["NTN-Bs em regimes no Quant Lab", "academia.html?ql=ntnb_regimes#quantlab"]],
             "aulas": ["f-ciclos", "inv-macroalocacao"]}
 
 
@@ -842,7 +842,7 @@ def assistente(ip: dict | None = None, pasta: Path = DADOS) -> dict:
     try:
         q = json.loads((RAIZ / "config" / "quantlab.json").read_text(encoding="utf-8"))
         for e in q.get("estudos", []):
-            estudos.append({"id": e["id"], "nome": e["nome"], "pergunta": e["pergunta"], "link": f"dados.html?ql={e['id']}#quantlab"})
+            estudos.append({"id": e["id"], "nome": e["nome"], "pergunta": e["pergunta"], "link": f"academia.html?ql={e['id']}#quantlab"})
     except Exception as e:  # noqa: BLE001
         print(f"research: estudos do Quant Lab indisponíveis ({e})")
     return {"consultas": cons, "estudos": estudos, "gerado": datetime.now(BRT).strftime("%Y-%m-%d %H:%M"),

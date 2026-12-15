@@ -24,6 +24,7 @@
 | Yahoo Finance (via yfinance) | Bolsas globais, ETFs, ouro | Não oficial, sem contrato | Sim | Termos do Yahoo não permitem redistribuição; biblioteca não oficial | **Alto** e frágil. Manter marcado como "fonte não oficial" |
 | Nasdaq (via OpenBB) | Calendário com consenso | Não oficial | Sim | A verificar | Médio |
 | ICE (Brent futuro) | Brent futuro | Via Yahoo | Sim | Dado proprietário da ICE | Alto |
+| g1, Valor, Investidor Institucional e FGV IBRE (RSS) | Títulos, links e fotos das "Últimas notícias" do Resumo | Feeds RSS públicos, a cada hora no Actions (`ultimas_noticias.py`) | Sim, a partir da primeira rodada de `noticias.yml` | A verificar. O site mostra só título, fonte, horário, foto do próprio veículo (carregada do servidor dele) e link, sem copiar texto | Médio: fotos e títulos são do veículo; se algum pedir, tirar a fonte da lista `FEEDS` |
 
 ## Renda fixa (etapa 03)
 
@@ -119,6 +120,9 @@ Nenhuma fonte nova: o laboratório usa as mesmas séries do site, com a fonte de
 
 ## Research (etapa 12)
 
+Desde 15/12/2026 a página Research não existe (parte educativa na Academia, bancos centrais na página Brasil); as fontes abaixo continuam em uso.
+
+
 - **Federal Reserve Board (federalreserve.gov), comunicados e atas do FOMC**: páginas `newsevents/pressreleases/monetaryAAAAMMDDa.htm` e `monetarypolicy/fomcminutesAAAAMMDD.htm`, lidas por `scripts/fomc_textos.py` a partir das datas de decisão já guardadas em `config/fomc.json` e dos links das leituras do dia. Conteúdo do governo dos EUA, de domínio público. **Operacional desde 15/12/2026**: a primeira coleta no GitHub Actions trouxe 40 comunicados. O coletor baixa até 40 documentos por rodada, então as atas entram nas rodadas seguintes. O ambiente de desenvolvimento não alcança o site do Fed; a conferência é feita pelas rodadas do Actions.
 - Todo o resto do Research usa séries e leituras que o site já coleta (Banco Central, IBGE, Tesouro, FRED, BCE, Yahoo marcado como não oficial etc.); a fonte de cada fato aparece ao lado dele.
 
@@ -133,6 +137,9 @@ Nenhum coletor novo. A base do Quant Lab ganhou 13 séries montadas a partir de 
 As referências das aulas são livros, artigos e publicações oficiais citados em cada aula; o texto é original.
 
 ## Investimentos institucionais (etapa 13)
+
+Página removida em 15/12/2026; registro mantido como referência.
+
 
 Nenhum coletor novo. A página usa séries já coletadas: ANBIMA (IMA, IDA e taxas indicativas das NTN-B), Banco Central (CDI, Selic, IPCA, PTAX e Focus), B3 (DI futuro) e Yahoo Finance (Ibovespa e ETFs, marcado como fonte não oficial).
 

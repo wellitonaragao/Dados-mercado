@@ -6,11 +6,11 @@ const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
 const pasta = process.argv[2] || "../../docs";
 const base = fs.readFileSync(path.join(pasta, "quantlab.json"), "utf8");
-let html = fs.readFileSync(path.join(pasta, "dados.html"), "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
+let html = fs.readFileSync(path.join(pasta, "academia.html"), "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
 const erros = [], vc = new VirtualConsole();
 vc.on("jsdomError", (e) => { const t = String((e && e.message) || e); if (!IGNORAR.test(t)) erros.push(t.slice(0, 300)); });
 vc.on("error", (...a) => { const t = a.map((x) => (x && x.stack) || String(x)).join(" "); if (!IGNORAR.test(t)) erros.push(t.slice(0, 400)); });
-const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/dados.html#quantlab", virtualConsole: vc,
+const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/academia.html#quantlab", virtualConsole: vc,
   beforeParse(w) {
     w.matchMedia = () => ({matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}});
     w.ResizeObserver = class { observe() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} };
