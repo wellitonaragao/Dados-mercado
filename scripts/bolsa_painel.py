@@ -64,13 +64,13 @@ def agregados() -> dict:
     sgs = pd.read_csv(RAIZ / "dados" / "macro" / "bcb_sgs.csv", dtype={"data": str})
     cods = {27791: "m1", 27810: "m2", 27815: "m4"}
     x = sgs[sgs.codigo.isin(cods)]
-    if x.codigo.nunique() == 3:
-        a = x.assign(k=x.codigo.map(cods)).pivot_table(index="data", columns="k", values="valor") / 1e6
-    else:
-        c = RAIZ / "dados" / "macro" / "agregados_monetarios.csv"
-        if not c.exists():
-            return {}
-        a = pd.read_csv(c, dtype={"data": str}).sort_values("data").set_index("data")
+    a = x.assign(k=x.codigo.map(cods)).pivot_table(index="data", columns="k", values="valor") / 1e6 if x.codigo.nunique() == 3 else None
+    c = RAIZ / "dados" / "macro" / "agregados_monetarios.csv"
+    if c.exists():  # arquivo da prévia (R$ bi, desde 2017): completa os meses que o SGS ainda não tem na coleta
+        p = pd.read_csv(c, dtype={"data": str}).sort_values("data").set_index("data")
+        a = p if a is None else a.combine_first(p)
+    if a is None or a.empty:
+        return {}
     a = a.sort_index()
     yoy = (a / a.shift(12) - 1) * 100
     return {"d": list(a.index), **{k: _r(a[k].values, 1) for k in a}, **{k + "_12m": _r(yoy[k].values, 2) for k in a}}

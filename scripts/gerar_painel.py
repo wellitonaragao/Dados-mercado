@@ -256,6 +256,44 @@ def politica_seguro() -> dict:
         return {}
 
 
+
+def politica_recente(pol: dict, ap: dict) -> dict:
+    """Resumo automático da política para o Resumo e para a aba Em evidência: notícias com tema econômico dos últimos 3 dias,
+    votações dos últimos 7 dias e a pauta dos próximos dias (tudo da coleta diária), mais a manchete e a síntese escritas."""
+    def curto(t: str, n: int = 150) -> str:
+        t = " ".join(str(t or "").split())
+        return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    try:
+        nots = [n for n in pol.get("noticias", []) if len(n) > 5 and n[5]]
+        if not nots:
+            return {}
+        ult = max(n[0] for n in pol.get("noticias", []))
+        lim3 = (pd.Timestamp(ult) - pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+        lim7 = (pd.Timestamp(ult) - pd.Timedelta(days=7)).strftime("%Y-%m-%d")
+        vistos, noticias = set(), []
+        for n in sorted(nots, key=lambda x: (x[0], x[1]), reverse=True):
+            if n[0] < lim3 or n[3] in vistos:
+                continue
+            vistos.add(n[3]); noticias.append(n[:6])
+        vot, vv = [], set()
+        for v in pol.get("votacoes", []):
+            if v[1] >= lim7 and ("provad" in v[3] or "ejeitad" in v[3]) and (v[0], v[2]) not in vv:
+                vv.add((v[0], v[2])); vot.append([v[0], v[1], v[2], v[3], curto(v[4], 180), v[-1] if str(v[-1]).startswith("http") else ""])
+        acomp = {str(x.get("id")) for x in (ap or {}).get("projetos", []) if x.get("id")}
+        itens_ap = " | ".join(str(x.get("item", "")) for x in (ap or {}).get("projetos", []))
+        peso = lambda i: (0 if str(i.get("id")) in acomp or (i.get("item") and i["item"] in itens_ap) else 1 if str(i.get("item", "")).split(" ")[0] in ("PEC", "PLN", "PLP", "MPV") else 2)  # noqa: E731
+        pauta, pv = [], set()
+        cand = [i for i in (pol.get("pauta") or {}).get("itens", []) if i.get("data", "") >= ult and i.get("tema") and i.get("situacao") not in ("Cancelada", "Suspensa")]
+        for i in sorted(cand, key=lambda x: (peso(x), x.get("data", ""), x.get("hora") or "")):
+            if i.get("item") not in pv:
+                pv.add(i.get("item")); pauta.append([i["data"], i["casa"], i["item"], i.get("apelido") or curto(i.get("ementa")), i.get("tema"), i.get("link") or ""])
+        sint = (ap or {}).get("sintese") or ""
+        return {"atualizado": pol.get("atualizado"), "texto_em": (ap or {}).get("atualizado_em"), "manchete": (ap or {}).get("manchete"),
+                "sintese": sint, "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8]}
+    except Exception as e:  # noqa: BLE001
+        print(f"Resumo da política não montado: {e}")
+        return {}
+
 def bolsa_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
@@ -535,6 +573,21 @@ def analise_segura(jp: dict) -> dict:
         return {}
 
 
+def alocacao_segura(jp: dict, re: dict) -> dict:
+    """Sugestão de alocação por classe (scripts/alocacao_sugerida.py, limites em config/alocacao.json)."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import alocacao_sugerida
+        import analise_numeros
+        an = json.loads((RAIZ / "config" / "analise.json").read_text(encoding="utf-8"))
+        return alocacao_sugerida.montar(analise_numeros.calcular(jp), an, re or None)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"sugestão de alocação: {e}")
+        return {}
+
+
 def analise_politica_segura(jp: dict) -> dict:
     """Resumos por esfera e opinião sobre os projetos (config/analise_politica.json) com os números do dia."""
     try:
@@ -589,6 +642,7 @@ def main(n: int) -> None:
     if cal.get("semana") is not None:
         cal["semana"] = oficiais_na_semana(macro, cal["semana"])
     jp = juros_prob_seguro(macro)
+    re_pos = retorno_seguro()
     mundo = mundo_seguro()
     ult = lambda linhas: [l for l in linhas if linhas and l[0] == linhas[-1][0]]  # noqa: E731
     paginas = {
@@ -597,7 +651,7 @@ def main(n: int) -> None:
                   "juros_prob": {"fed": ult(jp.get("fed", [])), "copom": ult(jp.get("copom", []))},
                   "selic_traj": selic_traj_segura()},                       # página principal: resumo do cenário
         "juros": {**{k: dados[k] for k in bases}, "macro": {}, "ida_cdi": ida_menos_cdi(), "rf": renda_fixa_segura(), "cp": credito_privado_segura()},  # juros e títulos
-        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp), "prob_hist": prob_hist(), "retorno_esperado": retorno_seguro()},
+        "posicionamento": {"macro": {}, "posicionamento": posicionamento(macro, fis, i8020), "analise": analise_segura(jp), "prob_hist": prob_hist(), "retorno_esperado": re_pos, "alocacao": alocacao_segura(jp, re_pos)},
         "brasil": {"macro": tira("global"), "calendario": {"semana": [r for r in cal.get("semana", []) if r[1] == "Brasil"], "fonte": cal.get("fonte", "")}},
         "atividade": {"macro": {**tira("global", *so_brasil), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}}},
         "exterior": {"macro": {**tira(*[k for k in so_brasil if k != "curva_di"]), "indice8020": i8020,
@@ -612,6 +666,16 @@ def main(n: int) -> None:
         "research": {"macro": {}},                                                  # Research (etapa 12)
         "institucional": {"macro": {}},                                             # Institucional (etapa 13)
     }
+    # Resumo: probabilidades do Copom nas opções da B3 (tabela por reunião e histórico de 12 meses; saiu da página Brasil em 15/12/2026)
+    try:
+        cp = macro.get("copom_prob") or vazio
+        lim = (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d")
+        paginas["index"]["macro"] = {"copom_prob": {"colunas": cp["colunas"], "linhas": [r for r in cp["linhas"] if str(r[0]) >= lim]}}
+    except Exception as e:  # noqa: BLE001
+        print(f"Probabilidades do Copom para o Resumo não geradas: {e}")
+    pr = politica_recente(paginas["politica"]["politica"], paginas["politica"]["politica"].get("analise") or {})
+    paginas["index"]["pol_recente"] = pr
+    paginas["politica"]["pol_recente"] = pr
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
     paginas["brasil"]["ip"] = indicadores_proprios_segura(macro)

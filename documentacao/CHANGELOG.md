@@ -2,6 +2,20 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026: melhorias pedidas na lista "Melhorias Site" (22 itens)
+
+- Resumo: barra de cotações em movimento contínuo (pausa ao passar o mouse; parada para quem pede menos movimento), só "Dólar" no lugar de Dólar e PTAX e mais números (DI de 5 e 10 anos, Selic, CDI, IPCA, inflação implícita, Focus, S&P 500, VIX, Fed Funds, Treasury, dólar global, Brent, minério, ouro e high yield). Texto do dia em formato de carta (data por extenso, abertura e parágrafos). Novo quadro "Política: o que está em jogo" com a manchete, votações dos últimos 7 dias, pauta dos próximos dias e notícias com efeito na economia. As probabilidades do Copom pelas opções da B3 passaram da página Brasil para "Próximas decisões de juros", com explicação.
+- Monitor de mercado e mapa de calor ganharam aba própria ("Monitor de mercado e mapa de calor", `index.html#monitor`). "O que mudou? Sinais dos números" e "Entenda o cenário" saíram do Resumo.
+- Navegação: setas das abas voltam a funcionar em qualquer tela, roda do mouse e arrasto rolam as abas. Glossário e Apresentar ficam abaixo de "Nesta página" (no celular, dentro de "Seções"). "Sair da apresentação" só aparece no modo apresentação.
+- Entenda: todo gráfico e tabela tem o botão, que agora explica aquele gráfico (o que mostra, como ler, por que importa e o que diz hoje); cada página tem um "Entenda esta página" com a visão geral e a lista das seções.
+- Política: análise revista até 15/12 (`config/analise_politica.json`) e bloco automático "Nos últimos dias", que se atualiza com a coleta mesmo quando o texto não muda.
+- Brasil: Agenda e Copom pelas opções saíram (estão no Resumo). Agregados monetários voltam a aparecer: histórico do SGS desde 2001 em `dados/macro/bcb_sgs.csv`.
+- Juros: na comparação entre pregões, os mesmos contratos nas quatro datas (entra quem teve 500 negócios em alguma delas; some o ponto com menos de 20 negócios), o que traz de volta o DI1F34. "Curva DI1 ao longo do tempo" ganhou o modo "Hora a hora num pregão" (escolhe a data e reproduz a curva a cada 5 minutos desde a abertura, nos pregões com dados intradiários). Tabelas de DI1, NTN-B e DAP abrem com as colunas e os contratos essenciais, com botões para mostrar tudo. Tabelas Vértices (ETTJ) e "Fim de ano: Selic implícita" saíram.
+- Data do Focus nas legendas e subtítulos (premissas, Selic no fim do ano e inflação mensal).
+- Posicionamento: nova aba "Sugestão de alocação" por classe (`scripts/alocacao_sugerida.py`, `config/alocacao.json`, `testes/test_alocacao_sugerida.py`), juntando sinal de preço e visão do cenário (ver METODOLOGIA.md).
+- Bolsa: "Fluxo de fundos por classe" saiu dos próximos indicadores (já está na página Atividade).
+- Teste de fumaça: o monitor e o mapa são conferidos em `index.html#monitor`; o Resumo confere a carta do dia e o quadro de política.
+
 ## 15/12/2026, etapa 16: Auditoria completa
 
 - Revisão em seis frentes (dados, economia e finanças, educação, visual, técnica e entrega), registrada em `documentacao/AUDITORIA.md` com severidade, evidência, arquivos, correção e teste de cada achado: 0 críticos, 1 alto (pendente), 8 médios (corrigidos) e 8 baixos (5 corrigidos).
