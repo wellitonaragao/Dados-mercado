@@ -14,7 +14,7 @@ function abrir(arquivo, hash) {
     let html = fs.readFileSync(arquivo, "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
     const erros = [], vc = new VirtualConsole();
     vc.on("jsdomError", (e) => { const t = String((e && e.message) || e); if (!IGNORAR.test(t)) erros.push(t.slice(0, 300)); });
-    const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/" + path.basename(arquivo) + (hash ? "#" + hash : ""), virtualConsole: vc,
+    const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/" + path.basename(arquivo) + (hash ? (hash.startsWith("?") ? hash : "#" + hash) : ""), virtualConsole: vc,
       beforeParse(w) {
         w.matchMedia = () => ({matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}});
         w.ResizeObserver = class { observe() {} disconnect() {} }; w.IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} };
@@ -26,7 +26,8 @@ function abrir(arquivo, hash) {
           : {ok: true, json: async () => [], text: async () => "data,valor\n2026-01-02,1.5\n2026-01-05,\n2026-01-06,1.7\n"});
       }});
     setTimeout(() => {
-      const d = dom.window.document, r = {pagina: path.basename(arquivo) + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
+      const consulta = hash && hash.startsWith("?") ? hash.split("#")[0] : ""; if (consulta) hash = hash.split("#")[1] || "";  // ?aula=... (etapa 14)
+      const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
       if (r.pagina === "index.html") {  // visão geral do mercado (etapa 02)
@@ -48,6 +49,16 @@ function abrir(arquivo, hash) {
         const pr = d.getElementById("rf-premio");
         if (pr) { const tb = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"), t0 = tb && tb.textContent; pr.value = "30"; pr.dispatchEvent(new dom.window.Event("input"));
           const tb2 = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"); r.rf.premioMudou = !!tb2 && tb2.textContent !== t0; }
+      }
+      if (["academia", "laboratorios", "casos", "progresso"].includes(hash) || (!hash && path.basename(arquivo) === "academia.html")) {  // Macro Academy (etapa 14)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
+        r.ac = {tits: tits.length, aula: !!consulta, aulas: d.querySelectorAll(".ac-aulas li").length, graficos: d.querySelectorAll("section.bloco svg").length,
+          exercicios: d.querySelectorAll(".ac-ex").length, labs: tem("Laboratório:") || tem("Laboratórios"), casos: tem("Estudos de caso"), progresso: tem("Seu progresso na Academia"),
+          formulas: tem("Fórmulas"), refs: tem("Referências"), glossario: tem("Glossário da Academia")};
+        if (consulta) {  // responde um exercício e confere que o progresso foi guardado
+          const b = d.querySelector(".ac-ex .ac-op"); r.ac.op = !!b; if (b) b.click();
+          try { r.ac.salvo = !!dom.window.localStorage.getItem("academia_v1"); } catch (e) { r.ac.salvo = false; }
+        }
       }
       if (hash === "quantlab") {  // Quant Lab (etapa 11)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
@@ -144,6 +155,7 @@ if (process.argv[2] === "--pagina") {
   abrir(process.argv[3], process.argv[4]).then((r) => { process.stdout.write(JSON.stringify(r)); process.exit(0); });
 } else {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
+  if (paginas.includes("academia.html")) paginas.push("academia.html#laboratorios", "academia.html#casos", "academia.html#progresso", "academia.html?aula=rf-duration#academia", "academia.html?aula=m-taylor#academia");  // Macro Academy (etapa 14)
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
@@ -156,7 +168,7 @@ if (process.argv[2] === "--pagina") {
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
-    const [arq, hash] = p.split("#");
+    const [arq0, hash0] = p.split("#"), [arq, q] = arq0.split("?"), hash = q ? "?" + q + "#" + (hash0 || "") : hash0;
     try { r = JSON.parse(execFileSync(process.execPath, [__filename, "--pagina", path.join(pasta, arq), ...(hash ? [hash] : [])], {encoding: "utf8", maxBuffer: 1 << 24, timeout: 120000})); }
     catch (e) { r = {pagina: p, secoes: 0, entenda: 0, glossario: 0, erros: ["a página não terminou de abrir: " + String(e.message).slice(0, 200)]}; }
     const problemas = [...r.erros];
@@ -180,6 +192,16 @@ if (process.argv[2] === "--pagina") {
       if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
+    }
+    if (p.startsWith("academia.html")) {  // Macro Academy (etapa 14)
+      const v = r.ac || {}, h = p.split("#")[1];
+      if (p.includes("?aula=")) {
+        ["formulas", "refs", "op", "salvo"].forEach((k) => { if (!v[k]) problemas.push(`academia: aula sem ${k}`); });
+        if (!(v.graficos >= 1)) problemas.push("academia: aula sem gráfico");
+      } else if (h === "academia" || !h) { if (!(v.aulas >= 40)) problemas.push(`academia: ${v.aulas || 0} aulas listadas`); if (!v.glossario) problemas.push("academia: glossário ausente"); }
+      else if (h === "laboratorios" && !v.labs) problemas.push("academia: laboratórios ausentes");
+      else if (h === "casos" && !v.casos) problemas.push("academia: estudos de caso ausentes");
+      else if (h === "progresso" && !v.progresso) problemas.push("academia: progresso ausente");
     }
     if (p === "dados.html#quantlab") {
       const v = r.ql || {};
