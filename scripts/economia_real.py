@@ -54,12 +54,12 @@ SGS_EXTRA = {4393: "Índice de Confiança do Consumidor – Fecomercio SP", 2443
 
 
 # ---------------------------------------------------------------- utilidades
-def _get(url: str, tentativas: int = 4, json_ok: bool = False, **kw) -> requests.Response:
+def _get(url: str, tentativas: int = 4, json_ok: bool = False, timeout=180, **kw) -> requests.Response:
     """GET com novas tentativas. Com json_ok, só aceita resposta que seja JSON (o BCB às vezes responde 200 com página de erro)."""
     motivo = "sem resposta"
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=CAB, timeout=180, **kw)
+            r = requests.get(url, headers=CAB, timeout=timeout, **kw)
             if r.status_code == 200:
                 if not json_ok:
                     return r
@@ -300,12 +300,17 @@ CONFIANCA = {"CNI12_ICEIGER12": ("icei", "ICEI – confiança do empresário ind
 
 
 def confianca() -> None:
+    """Quando o Ipeadata não aceita conexão, desiste dos demais índices na mesma coleta (antes, cada índice esperava
+    até 12 minutos e a coleta inteira estourava o limite de 75 minutos). O arquivo guardado fica como está."""
     partes = []
     for cod, (chave, nome, fonte) in CONFIANCA.items():
         try:
-            v = _get(f"{IPEA}ValoresSerie(SERCODIGO='{cod}')", json_ok=True).json().get("value", [])
+            v = _get(f"{IPEA}ValoresSerie(SERCODIGO='{cod}')", tentativas=2, json_ok=True, timeout=(15, 120)).json().get("value", [])
         except Exception as e:  # noqa: BLE001
             print(f"  aviso: Ipeadata {cod}: {e}")
+            if "Timeout" in str(e) or "ConnectionError" in str(e):
+                print("  aviso: Ipeadata sem conexão; os demais índices de confiança ficam para a próxima coleta")
+                break
             continue
         d = pd.DataFrame(v)
         if d.empty:
