@@ -434,6 +434,21 @@ def com_quantlab(html: str, ativo: bool) -> str:
         return html.replace(marca, "", 1)
 
 
+def research_segura(pm: dict, ip: dict, visao: dict) -> dict:
+    """Research (etapa 12): briefing diário por regras, monitor dos bancos centrais e consultas prontas. Se falhar, a página abre com aviso."""
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import research
+        rs = research.montar(ip=ip, pm=pm, visao=visao)
+        rs["arquivo"]["publicados"] = research.publicar(SAIDA.parent / "research")  # briefings anteriores, baixados sob demanda
+        return rs
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        FALHAS.append(f"research: {e}")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -580,6 +595,7 @@ def main(n: int) -> None:
         "sobre": {"macro": {}},                                                      # Sobre a plataforma
         "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
         "academia": {"macro": {}, "ac": academia_segura()},                        # Macro Academy (etapa 14)
+        "research": {"macro": {}},                                                  # Research (etapa 12)
     }
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
@@ -589,6 +605,7 @@ def main(n: int) -> None:
     paginas["atividade"]["er"] = economia_segura()
     paginas["exterior"]["gm"] = global_segura()
     paginas["exterior"]["lq"] = liquidez_segura()
+    paginas["research"]["rs"] = research_segura(paginas["brasil"]["pm"], paginas["brasil"]["ip"], paginas["index"].get("visao") or None)
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}

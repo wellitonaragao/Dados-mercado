@@ -32,7 +32,7 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Inteligência institucional
 
-- [ ] **12. Research e inteligência artificial.** Briefing diário por regras determinísticas, monitor de comunicação dos bancos centrais; IA e APIs pagas só como avaliação escrita, sem implementação.
+- [x] **12. Research e inteligência artificial.** Feito: página Research com briefing macro diário por regras em 11 áreas, rótulos de fato e hipótese, histórico com versões e revisão humana, "Entenda o impacto" com gatilhos, conceito da semana, indicador em destaque e eventos explicados; monitor do tom e das mudanças nos comunicados e atas do Copom e do Fed (coletor novo do FOMC); assistente com 4 consultas calculadas; avaliação escrita de IA em `documentacao/IA_RESEARCH.md`. Fica para depois: discursos e relatórios dos bancos centrais (só comunicados e atas), BCE e outros bancos, perguntas livres (dependem de IA, que precisa de autorização por custo) e conferência humana regular do briefing.
 - [ ] **13. Investimentos institucionais.** Benchmarks, juro real contra meta atuarial, cenários, monitor regulatório (CMN, PREVIC, CNPC), camada educacional. Nada interno de entidades no repositório público. Macroalocação (otimização, fronteira, restrições) e simuladores de ALM saíram do escopo em 14/12/2026, a pedido do dono.
 
 ## Controle de qualidade

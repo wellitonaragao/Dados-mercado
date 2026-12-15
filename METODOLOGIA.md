@@ -604,6 +604,22 @@ Contas em `scripts/quantlab_nucleo.js` (JavaScript puro, roda no navegador), bas
 
 **Limitações.** Resultados descrevem o passado e não são previsão nem recomendação; amostras curtas têm pouco poder; carteiras hipotéticas sem custos, impostos e passivos; o laboratório não guarda estudos no servidor (a configuração pode ser baixada ou copiada como link).
 
+## Research (página Research, etapa 12)
+
+Configuração em `config/research.json`, cálculo em `scripts/research.py`, chamado pela coleta diária (que guarda o briefing) e pela geração da página.
+
+**Briefing.** Para cada indicador de cada área, o fato é o último valor até a data de referência, com fonte, data e frequência. Variações: 1 dia, 1 semana e 1 mês para séries diárias; 1 mês e 12 meses para mensais; última mudança para taxas que mudam por decisão. Z-score do dia: variação diária dividida pelo desvio-padrão das variações dos últimos 252 dias úteis. Percentil: posição do valor atual na série dos últimos 10 anos (só com pelo menos 5 anos de histórico). Uma série é marcada como atrasada quando a última data passa da tolerância da sua frequência; atrasadas não geram destaque nem gatilho. Destaques: |z| ≥ 2 ou percentil ≥ 95 ou ≤ 5.
+
+**Rótulos.** Fato (número da fonte), contexto (comparação calculada), hipótese (mecanismo possível, nunca afirmado como causa), manchete (título de fonte oficial do próprio dia ou do anterior, com link), evento (agenda) e nota do editor (revisão humana).
+
+**Entenda o impacto.** 11 temas com gatilho fixo sobre um fato (ex.: variação em 1 mês acima de um limite). Cada tema traz a cadeia de transmissão, as séries usadas como evidência e pelo menos duas interpretações, todas rotuladas como hipótese. Sem gatilho, aparece um tema de estudo escolhido pela semana do ano, marcado como "não disparado".
+
+**Histórico e revisão.** O briefing é guardado por data; uma nova versão só é gravada se o conteúdo mudar (a hora de geração não conta). O site publica a última versão de cada dia com as notas e os temas escondidos de `config/research_revisao.json`.
+
+**Tom dos bancos centrais.** Pontuação = (termos de aperto − termos de afrouxamento) / total de termos encontrados, com dicionários fixos (Copom em português, Fed em inglês), e média móvel de 3 documentos. A comparação com o documento anterior separa frases novas, retiradas e alteradas e as agrupa por assunto por palavras-chave. Referências: Blinder et al. (2008), Apel e Blix Grimaldi (2012), Loughran e McDonald (2011), Hansen e McMahon (2016). Limitações: dicionário não entende negação nem contexto; uma mudança de palavra pode ser só redação.
+
+**Consultas do assistente.** (1) NTN-Bs em ciclos de corte: retorno do IMA-B, do IMA-B 5+ e do IRF-M contra o CDI entre a primeira e a última decisão de corte de cada ciclo. (2) Revisões fiscais e DI longo: regressão mensal da variação do DI de 10 anos sobre a variação do resultado nominal em 12 meses, sem janeiro, com erro-padrão de Newey e West (1987); a resposta só fala em relação quando |t| ≥ 2. (3) Divergência de juros: meses em que a variação de 3 meses do DI de 10 anos (pelo menos 50 bps) e a do Treasury de 10 anos (pelo menos 25 bps) tiveram sinais opostos; meses seguidos formam um período; mais a correlação móvel de 12 meses das variações mensais. (4) Ativos por regime: retorno médio anualizado de cada ativo nos regimes do indicador próprio de regimes (etapa 10). Tudo descreve o passado; correlação não é causalidade.
+
 ## Macro Academy (página Academia, etapa 14)
 
 Conteúdo em `config/academia/academia.json` (trilhas, níveis, laboratórios e estudos de caso) e `config/academia/aulas/<trilha>.json` (aulas), conferido por `scripts/academia.py` e por `testes/test_academia.py`. A página `academia.html` tem quatro abas: trilhas e aulas (`#academia`), laboratórios (`#laboratorios`), estudos de caso (`#casos`) e progresso (`#progresso`).
