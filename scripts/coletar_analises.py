@@ -285,6 +285,11 @@ def main() -> int:
     etapa("r* (Holston-Laubach-Williams)", hlw)
     etapa("EUA: GDPNow, GSCPI, EBP, PCE oferta e demanda", eua)
     etapa("BIS: hiato de crédito do Brasil", bis)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fomc_textos
+    import research
+    etapa("FOMC: comunicados e atas do Fed", fomc_textos.main)
+    etapa("Research: briefing do dia", research.main)
     print(f"ok: {len(OK)}; falhas: {FALHAS}")
     return 0  # falha de uma fonte não derruba a coleta: as análises usam o arquivo anterior ou saem sem a série
 
