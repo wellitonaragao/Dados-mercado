@@ -82,12 +82,27 @@ Testadas de fato por sondas no GitHub Actions em 14 e 15/12/2026, todas abertas,
 - **FRED**: 17 séries novas (DFII5, DFII30, T5YIE, JTSJOL, JTSHIL, JTSQUR, UNEMPLOY, CES0500000003, PCEC96, INDPRO, TCU, BUSLOANS, TOTALSL, WTREGEN, GDP, GFDEBTN e FDHBFIN), dados de BLS, BEA, Fed e Tesouro. Continuam com exportação bloqueada no catálogo, como todo o arquivo do FRED.
 - **Avaliadas e não integradas**, com o motivo na página: ALFRED (vintages pedem etapa própria), BLS e BEA direto (os mesmos dados chegam pelo FRED), Banco do Japão e Banco da Inglaterra direto (juros já vêm do BIS; balanços ficam para a etapa 08), NBS e PBoC (o site do NBS recusou os servidores do GitHub) e PMIs (pagos ou com restrição de redistribuição).
 
+## Liquidez global (etapa 08)
+
+Testadas de fato por sondas no GitHub Actions em 14 e 15/12/2026. Todas gratuitas; só o Yahoo é fonte não oficial.
+
+- **BIS, Data Portal (SDMX)**: ativos totais dos bancos centrais (WS_CBTA), em moeda local, em dólar e em % do PIB, para Fed, BCE, Banco do Japão, Banco do Povo da China, Banco da Inglaterra, Banco Nacional Suíço e Banco Central do Brasil. Reutilização permitida com citação. Publicação com cerca de dois meses de atraso.
+- **Office of Financial Research (Tesouro americano)**: OFR Financial Stress Index, diário, com cinco componentes e três regiões. Dados do governo americano.
+- **CFTC**: Commitments of Traders, relatórios Disaggregated (commodities) e Traders in Financial Futures (juros, moedas e índices), arquivos anuais e atuais em CSV. Domínio público. Posições de terça, divulgadas na sexta.
+- **EIA**: estoques semanais de petróleo comercial sem a reserva estratégica e de gás natural armazenado (planilhas do site da EIA), domínio público. Os preços futuros de 1 a 4 meses (NYMEX) param em 5/4/2024, quando a EIA deixou de publicá-los; o arquivo fica como série encerrada.
+- **Yahoo Finance (fonte não oficial)**: últimos fechamentos de 12 vencimentos dos futuros de WTI (CL), Brent (BZ) e gás natural (NG) na NYMEX, coletados uma vez por dia desde 14/12/2026. Sem autorização de redistribuição: exportação bloqueada no catálogo e a página diz que é fonte não oficial. Não é emendado ao histórico da EIA.
+- **USDA, Production, Supply and Distribution**: produção, consumo, exportação e estoque final de soja, milho, trigo e café, mundo e Brasil. Domínio público.
+- **Banco Mundial, Commodity Markets (Pink Sheet)**: preços médios mensais de 13 commodities. Licença CC BY 4.0.
+- **Banco Central do Brasil, SGS**: investimento direto no país (22885), em carteira (22924) e em ações (22927), fluxo cambial financeiro (13970) e reservas (13621). Dados abertos.
+- **FRED**: 10 séries novas (RRPONTSYD, WRESBAL, WSHOTSL, WSHOMCB, ECBASSETSW, JPNASSETS, M2SL, STLFSI4, DCOILWTICO e DHHNGSP), com exportação bloqueada como o resto do arquivo do FRED.
+- **Avaliadas e não integradas**, com o motivo na página: índice MOVE de volatilidade de juros (índice da ICE, sem fonte gratuita autorizada para redistribuição), agregados monetários chineses (as séries da China no FRED pararam em 2018 e 2019 e o PBoC não tem API estável; o balanço do PBoC entra pelo BIS), posições em derivativos da B3 por tipo de investidor (sem arquivo público automatizável), CONAB e preços da ANP (ficam para uma etapa seguinte).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
 
 Brasil: SICONFI, Siga Brasil, CONAB, Ministério do Trabalho (Novo Caged direto).
-Internacional: ALFRED (vintages), BLS e BEA direto, EIA, CFTC (COT), USDA, Bank of Japan, Bank of England, Chicago Fed, fontes oficiais chinesas (NBS, PBoC).
+Internacional: ALFRED (vintages), BLS e BEA direto, Bank of Japan, Bank of England, fontes oficiais chinesas (NBS, PBoC), índice MOVE. EIA, CFTC, USDA e Chicago Fed (NFCI) já foram integrados.
 
 ## Regra para novas fontes
 
