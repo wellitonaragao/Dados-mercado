@@ -3,7 +3,7 @@ import io, json, zipfile, traceback
 from pathlib import Path
 import pandas as pd, requests
 
-OUT = Path(__file__).parent / "saida09"; OUT.mkdir(exist_ok=True)
+OUT = Path(__file__).parent / "saida09" / "r2"; OUT.mkdir(parents=True, exist_ok=True)
 H = {"User-Agent": "Mozilla/5.0 (coleta de dados publicos)"}
 LOG = []
 def log(*a):
@@ -60,11 +60,11 @@ def fred():
     cods = ["BAMLC0A1CAAA", "BAMLC0A2CAA", "BAMLC0A3CA", "BAMLC0A4CBBB", "BAMLH0A1HYBB", "BAMLH0A2HYB", "BAMLH0A3HYC",
             "BAMLC1A0C13Y", "BAMLC2A0C35Y", "BAMLC3A0C57Y", "BAMLC4A0C710Y", "BAMLC7A0C1015Y", "BAMLC8A0C15PY",
             "BAMLEMCBPIOAS", "BAMLHE00EHYIOAS", "BAMLC0A0CMEY", "BAMLH0A0HYM2EY", "DAAA", "DBAA", "AAA10Y", "BAA10Y",
-            "DRTSCILM", "DRTSCIS", "DRSDCILM", "NCBDBIQ027S", "DRBLACBS", "TERMCBPER24NS"]
+            "DRTSCILM", "DRTSCIS", "DRSDCILM", "NCBDBIQ027S", "DRBLACBS", "TERMCBPER24NS", "DRALACBS", "BAMLC0A0CM", "BAMLH0A0HYM2"]
     res = {}
     for c in cods:
         try:
-            r = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={c}")
+            r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={c}", timeout=(15, 60)); log("GET", c, r.status_code, len(r.content))
             df = pd.read_csv(io.StringIO(r.text)); df.columns = ["data", "v"]; df.v = pd.to_numeric(df.v, errors="coerce"); df = df.dropna()
             res[c] = [len(df), str(df.data.iloc[0]), str(df.data.iloc[-1]), float(df.v.iloc[-1])]
         except Exception as e:
@@ -101,5 +101,5 @@ def anbima_deb():
                     (OUT / f"deb_{d:%y%m%d}.txt").write_text(t[:400000]); break
             except Exception as e: log(u, e)
 
-for f in [cvm_lista, cvm_cad, sgs, anbima_deb, cvm_ofertas, fred, snd]: f()
+for f in [fred, snd]: f()  # rodada 2: os demais blocos já responderam na rodada 1
 (OUT / "log.txt").write_text("\n".join(LOG))
