@@ -25,7 +25,8 @@ NIVEIS = {
 METADADOS = ["id", "nome", "visoes", "secoes", "fonte", "unidade", "frequencia", "data_base", "licenca", "revisao"]
 VISOES = {"cenario", "posicionamento", "politica", "di1", "ntnb", "ettj", "curva", "credito", "indices", "monetaria", "divida", "economia", "global", "liquidez", "creditoprivado", "indicadores",
           "brasil", "atividade", "fiscal", "exterior", "bolsa", "sobre", "quantlab",
-          "academia", "laboratorios", "casos", "progresso", "research", "bancoscentrais", "assistente"}
+          "academia", "laboratorios", "casos", "progresso", "research", "bancoscentrais", "assistente",
+          "institucional", "metaatuarial", "cenariosins", "regulatorio", "fundamentos"}
 
 
 def test_ids_unicos():

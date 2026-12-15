@@ -132,6 +132,13 @@ Nenhum coletor novo. A base do Quant Lab ganhou 13 séries montadas a partir de 
 
 As referências das aulas são livros, artigos e publicações oficiais citados em cada aula; o texto é original.
 
+## Investimentos institucionais (etapa 13)
+
+Nenhum coletor novo. A página usa séries já coletadas: ANBIMA (IMA, IDA e taxas indicativas das NTN-B), Banco Central (CDI, Selic, IPCA, PTAX e Focus), B3 (DI futuro) e Yahoo Finance (Ibovespa e ETFs, marcado como fonte não oficial).
+
+- **Normas** (`config/regulatorio.json`): Coletânea de Normas da Previdência Complementar – Entidades Fechadas, Ministério da Previdência Social/SRPC, edição 2026, texto consolidado das Resoluções CMN nº 4.994/2022 e nº 5.202/2025, CNPC nº 30/2018, Previc nº 23/2023 e da Portaria Previc nº 324/2026 (pontos da ETTJ). Normas públicas. Revisão manual: o ambiente de desenvolvimento não alcança gov.br nem o Diário Oficial, então não há monitoramento automático e nenhum link de norma foi adicionado sem teste.
+- **Não integrados**: IHFA (ANBIMA, fonte ainda não testada) e IFMM (índice de banco privado, sem fonte pública e gratuita testada).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
