@@ -297,3 +297,18 @@ def test_fontes_confianca_e_anp_integradas():
     assert nomes.get("ANP – vendas de derivados de petróleo e biocombustíveis") == "integrada"
     assert nomes.get("Ipeadata – pesquisas de confiança") == "integrada"
     assert CFG["notas"].get("confianca") and CFG["notas"].get("anp")
+
+
+def test_confianca_desiste_quando_ipeadata_nao_conecta(monkeypatch):
+    """Ipeadata fora do ar não pode prender a coleta: depois da primeira falha de conexão, os outros índices não são tentados."""
+    chamadas = []
+
+    def falso(url, **kw):
+        chamadas.append((url, kw))
+        raise RuntimeError(f"falha ao acessar {url} (ConnectTimeout)")
+
+    monkeypatch.setattr(er, "_get", falso)
+    with pytest.raises(RuntimeError, match="sem resposta"):
+        er.confianca()
+    assert len(chamadas) == 1
+    assert chamadas[0][1]["tentativas"] == 2 and chamadas[0][1]["timeout"][0] <= 30
