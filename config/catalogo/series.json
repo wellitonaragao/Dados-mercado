@@ -1178,6 +1178,138 @@
    "frequencia": "quando houver revisão",
    "revisoes": "não (só acrescenta)",
    "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/bis_cambio.csv",
+   "nome": "Câmbio contra o dólar, médias mensais, 10 economias",
+   "fonte": "BIS (Data Portal, WS_XRU)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "unidades da moeda local por dólar",
+   "frequencia": "mensal",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/bis_cambio_real.csv",
+   "nome": "Câmbio real efetivo amplo, 10 economias",
+   "fonte": "BIS (Data Portal, WS_EER)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "índice, 2020 = 100",
+   "frequencia": "mensal",
+   "revisoes": "sim (o BIS revisa pesos e preços)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/bis_credito_privado.csv",
+   "nome": "Crédito total ao setor privado não financeiro, % do PIB",
+   "fonte": "BIS (Data Portal, WS_TC)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "% do PIB",
+   "frequencia": "trimestral",
+   "revisoes": "sim",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/bm_reservas.csv",
+   "nome": "Reservas internacionais totais, inclusive ouro",
+   "fonte": "Banco Mundial (WDI, FI.RES.TOTL.CD)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "US$ bilhões",
+   "frequencia": "anual",
+   "revisoes": "sim",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/fmi_global.csv",
+   "nome": "Conta corrente, desemprego e fiscal da Zona do Euro, FMI",
+   "fonte": "FMI (World Economic Outlook, DataMapper)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado e projeção",
+   "unidade": "% do PIB e %",
+   "frequencia": "semestral",
+   "revisoes": "sim (cada edição do WEO; a coluna versao guarda a data da coleta)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/paises_indicadores.csv",
+   "nome": "Juros de 3 meses e 10 anos, produção industrial, desemprego e PIB por país",
+   "fonte": "OCDE (KEI e QNA) e Eurostat (une_rt_m e namq_10_gdp)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "% ao ano, % e % de variação",
+   "frequencia": "mensal",
+   "revisoes": "sim",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tesouro_divida.csv",
+   "nome": "Dívida pública americana: total e em poder do público",
+   "fonte": "U.S. Treasury (Debt to the Penny, Fiscal Data)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "US$",
+   "frequencia": "diária",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tesouro_juros.csv",
+   "nome": "Despesa de juros da dívida americana por categoria",
+   "fonte": "U.S. Treasury (Interest Expense, Fiscal Data)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "US$",
+   "frequencia": "mensal",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tesouro_leiloes.csv",
+   "nome": "Resultados dos leilões de títulos do Tesouro americano",
+   "fonte": "U.S. Treasury (Auctions Query, Fiscal Data)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "registro",
+   "unidade": "US$ bilhões, %, razão",
+   "frequencia": "por evento",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tesouro_mts.csv",
+   "nome": "Receitas, despesas e déficit do governo federal americano",
+   "fonte": "U.S. Treasury (Monthly Treasury Statement, Fiscal Data)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "US$ bilhões no mês",
+   "frequencia": "mensal",
+   "revisoes": "sim (ajustes nos meses seguintes)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tesouro_taxa_media.csv",
+   "nome": "Taxa média da dívida americana por tipo de título",
+   "fonte": "U.S. Treasury (Average Interest Rates, Fiscal Data)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "% ao ano",
+   "frequencia": "mensal",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tic_detentores.csv",
+   "nome": "Maiores detentores estrangeiros de Treasuries",
+   "fonte": "U.S. Treasury (TIC, Major Foreign Holders)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "realizado",
+   "unidade": "US$ bilhões",
+   "frequencia": "mensal",
+   "revisoes": "sim (revisão anual)",
+   "exportacao_liberada": true
   }
  ]
 }
