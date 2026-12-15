@@ -132,7 +132,7 @@ def bancos_centrais() -> None:
         df = df.dropna(subset=["OBS_VALUE"])
         # valores em bilhões (moeda local ou dólar); % do PIB fica como está
         mult = pd.to_numeric(df.UNIT_MULT, errors="coerce").fillna(0)
-        df["valor"] = df.OBS_VALUE.where(df.UNIT_MEASURE == "XDF_R_B1GQ", df.OBS_VALUE * 10 ** (mult - 9))
+        df["valor"] = df.OBS_VALUE.where(df.UNIT_MEASURE == "XDF_R_B1GQ", df.OBS_VALUE * 10.0 ** (mult - 9))
         # mais de um método de compilação para a mesma série: fica o do BIS ("B"), senão o primeiro
         df["pri"] = (df.COMP_METHOD != "B").astype(int)
         df = df.sort_values("pri").drop_duplicates(["REF_AREA", "UNIT_MEASURE", "TIME_PERIOD"])
