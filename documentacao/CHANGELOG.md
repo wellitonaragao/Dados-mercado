@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026: terceira lista "Melhorias Site"
+
+- Listas longas de explicação (como cada linha é calculada, como cada sinal de preço é lido, fontes, limitações e referências, glossário da Academia) ficam recolhidas atrás de um botão (`recolhe()` em `painel_modelo.html`).
+- Calendário da semana abre com 3 dias (o último dia útil antes de hoje, hoje e o seguinte) e um botão para ver a janela inteira.
+- Política: saiu o quadro "Nos últimos dias". Posicionamento: saiu a tabela "Números de hoje" (os números estão na faixa de cotações e no Resumo).
+- Gráficos: `linhas()` aceita séries em colunas (`tipo: "colunas"`, agrupadas lado a lado) e em área (`tipo: "area"`), misturadas com linhas. Em colunas: payroll, saldo do Caged (com média de 3 meses em linha), difusão do IPCA (com a média em linha), fluxo cambial no mês (comercial e financeiro em colunas, total em linha), saldo comercial em 12 meses e receitas extraordinárias no primário. Em área: massa de rendimento real e dívida bruta. Roscas com a última posição da dívida federal por indexador e por detentor (`rosca()`).
+- Corrigido: o "porquê" de cada classe na Sugestão de alocação mostrava os números entre chaves sem preencher (`gerar_painel.alocacao_segura` agora preenche como o resto da análise).
+
 ## 15/12/2026: segunda lista "Melhorias Site"
 
 - Faixa de cotações passa a ficar presa abaixo das abas em todas as páginas (mesmos números do Resumo, com atualização ao vivo de B3 e dólar).

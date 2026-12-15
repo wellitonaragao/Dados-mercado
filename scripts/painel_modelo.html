@@ -132,6 +132,13 @@ table.cal td,table.cal th{text-align:left}
 .amostra{display:inline-block;width:16px;height:0;border-top:3px solid}
 .amostra.tracejada{border-top-style:dashed}.amostra.pontilhada{border-top-style:dotted}
 .amostra.faixa-leg{height:10px;border:none;background:var(--azul-100)}
+.rosca{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:6px 0 12px}
+.rosca .rosca-fatia{stroke:#fff;stroke-width:1.5}html[data-tema=escuro] .rosca .rosca-fatia{stroke:#12243A}
+.rosca-c1{font-size:14px;font-weight:700;fill:#00345B}.rosca-c2{font-size:11.5px;fill:#586D81}
+html[data-tema=escuro] .rosca-c1{fill:#E6EEF6}html[data-tema=escuro] .rosca-c2{fill:#A9BACB}
+.rosca-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;font-size:14px;align-items:center;min-width:220px}
+.rosca-lista li{display:contents}.rosca-lista b{font-variant-numeric:tabular-nums;text-align:right}
+.amostra.coluna-leg{width:10px;height:12px;border:none;border-radius:2px;vertical-align:-1px}.amostra.area-leg{height:10px;border-top-width:3px;opacity:.55;vertical-align:-1px}
 .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--cinza-200);box-shadow:0 2px 8px rgba(0,52,91,.15);border-radius:6px;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:3}
 .tip .th{font-weight:700;color:var(--azul-900);margin-bottom:4px}
 .tip .tr{display:flex;justify-content:space-between;gap:16px}
@@ -190,6 +197,15 @@ tbody tr:nth-child(even){background:var(--cinza-50)}
 table.matriz-impacto td,table.matriz-impacto th{white-space:nowrap}table.matriz-impacto td:first-child{white-space:normal;min-width:180px}
 .mudancas-an{margin:0 0 12px;font-size:14px}.mudancas-an ul{margin:4px 0 0;padding-left:18px;line-height:1.55}
 .fontes-lista{margin:0;padding-left:18px;line-height:1.7}
+details.recolhe{margin:8px 0}
+details.recolhe>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #C9D6E3;border-radius:8px;background:#fff;color:#00345B;font-weight:600;font-size:14.5px;cursor:pointer;list-style:none}
+details.recolhe>summary::-webkit-details-marker{display:none}
+details.recolhe>summary svg{width:16px;height:16px;transition:transform .15s}
+details.recolhe[open]>summary svg{transform:rotate(180deg)}
+details.recolhe>summary:focus-visible{outline:3px solid #5592DA;outline-offset:2px}
+details.recolhe[open]>summary{margin-bottom:10px}
+html[data-tema=escuro] details.recolhe>summary{background:#13263A;border-color:#2E4458;color:#DCE6F0}
+@media (prefers-reduced-motion:reduce){details.recolhe>summary svg{transition:none}}
 table.texto{width:100%}table.texto th,table.texto td{text-align:left;white-space:normal;vertical-align:top;line-height:1.45}
 table.texto td:first-child{font-weight:600;color:#00345B;min-width:120px}
 @media (max-width:767.98px){table.texto thead{display:none}table.texto tr{display:block;padding:8px 0;border-bottom:1px solid #E3ECF6}
@@ -1013,8 +1029,9 @@ function areaGrafico(s) { const g = el("div", {class: "grafico"}); s.appendChild
 function legenda(s, itens) {
   const box = el("div", {class: "legenda"});
   itens.forEach(([nome, st]) => {
-    const a = el("i", {class: "amostra" + (st.pontilhada ? " pontilhada" : st.tracejada ? " tracejada" : "") + (st.faixa ? " faixa-leg" : "")});
+    const a = el("i", {class: "amostra" + (st.pontilhada ? " pontilhada" : st.tracejada ? " tracejada" : "") + (st.faixa ? " faixa-leg" : "") + (st.tipo === "colunas" ? " coluna-leg" : st.tipo === "area" ? " area-leg" : "")});
     if (!st.faixa) a.style.borderTopColor = st.cor;
+    if (st.tipo === "colunas" || st.tipo === "area") a.style.background = st.cor;
     box.appendChild(el("span", {}, a, nome));
   });
   s.appendChild(box); return box;
@@ -1107,6 +1124,9 @@ function linhas(g, cfg) {
   // zero no eixo só quando ajuda a leitura: a série cruza o zero ou fica perto dele.
   // Séries longe do zero (DI de 13% a 15%, dívida de 70% a 80% do PIB) usam a faixa dos dados, para a linha não ficar achatada.
   if (cfg.zero) { const [lo, hi] = d3.extent(ys.filter((v) => v != null)); if (lo != null && (lo <= 0 || hi <= 0 || lo < 0.5 * (hi - lo) || cfg.zero === "sempre")) ys.push(0); }
+  // colunas e áreas sempre partem do zero (a altura da coluna é o valor)
+  const temBase = series.some((s) => s.tipo === "colunas" || s.tipo === "area");
+  if (temBase) ys.push(0);
   // marcos de eventos e variação no período: só em séries históricas (eixo de datas que termina até hoje)
   const dom = x.domain().map(Number);
   const historico = cfg.tipoX !== "linear" && xs.some((v) => v instanceof Date) && dom[1] <= Date.now() + 40 * 864e5;
@@ -1121,7 +1141,7 @@ function linhas(g, cfg) {
   if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
   semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX));
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
-  if (cfg.zero && y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
+  if ((cfg.zero || temBase) && y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
   if (cfg.banda && cfg.banda.length) {
     const b = cfg.banda.slice().sort((a, c) => a.x - c.x);
     svg.append("path").attr("fill", "#DDEDFF").attr("d", d3.area((p) => x(p.x), (p) => y(p.lo), (p) => y(p.hi)).defined((p) => p.lo != null && p.hi != null)(b));
@@ -1136,7 +1156,22 @@ function linhas(g, cfg) {
     });
   }
   const linha = d3.line((p) => x(p.x), (p) => y(p.y)).defined((p) => p.y != null);
+  // colunas (agrupadas lado a lado quando há mais de uma série de colunas) e áreas vêm antes das linhas
+  const cols = series.filter((s) => s.tipo === "colunas");
+  if (cols.length) {
+    const xsC = Array.from(new Set(cols.flatMap((s) => s.pts.map((p) => +p.x)))).sort((a, b) => a - b);
+    const passoPx = xsC.length > 1 ? d3.min(d3.pairs(xsC, (a, b) => x(new Date(b)) - x(new Date(a))).filter((v) => v > 0)) || 8 : 24;
+    const bw = Math.max(1, Math.min(22, passoPx * 0.78 / cols.length)), gap = bw < 3 ? 0 : 0.5;
+    cols.forEach((s, i) => svg.append("g").attr("fill", s.cor).attr("fill-opacity", s.opacidade || 0.85).selectAll("rect").data(s.pts.filter((p) => p.y != null)).join("rect")
+      .attr("x", (p) => x(p.x) - (bw * cols.length) / 2 + i * bw + gap / 2).attr("width", Math.max(0.8, bw - gap))
+      .attr("y", (p) => Math.min(y(p.y), y(0))).attr("height", (p) => Math.max(0.5, Math.abs(y(p.y) - y(0)))));
+  }
+  series.filter((s) => s.tipo === "area").forEach((s) => {
+    const pts = s.pts.slice().sort((a, b) => a.x - b.x);
+    svg.append("path").attr("fill", s.cor).attr("fill-opacity", s.opacidade || 0.18).attr("d", d3.area((p) => x(p.x), y(0), (p) => y(p.y)).defined((p) => p.y != null)(pts));
+  });
   series.forEach((s) => {
+    if (s.tipo === "colunas") return;
     const pts = s.pts.slice().sort((a, b) => a.x - b.x);
     if (!s.soPontos) svg.append("path").attr("fill", "none").attr("stroke", s.cor).attr("stroke-width", s.largura || 2)
       .attr("stroke-dasharray", s.pontilhada ? "1.5 3" : s.tracejada ? "5 3" : null).attr("d", linha(pts));
@@ -2002,6 +2037,11 @@ function explica(s, comoLer, porQue) {
   s.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "info"}), "Como ler e por que importa"), el("b", {text: "Como ler: "}), comoLer, porQue ? el("br") : null, porQue ? el("b", {text: "Por que importa: "}) : null, porQue || null));
 }
 
+// Listas longas de explicação (regras, fontes, referências, glossário) ficam recolhidas atrás de um botão.
+function recolhe(rotulo, ...filhos) {
+  return el("details", {class: "recolhe"}, el("summary", {}, el("i", {"data-lucide": "chevron-down", "aria-hidden": "true"}), rotulo), ...filhos);
+}
+
 // Caixa "Leitura da data": frase montada com os números da data escolhida (muda sozinha a cada dia).
 function leitura(s, texto) { if (texto) s.appendChild(el("div", {class: "leitura"}, el("b", {text: "Leitura da data: "}), texto)); }
 
@@ -2029,7 +2069,7 @@ function blocoSeries(s, est, opcoes, d, cfg) {
       if (x.acum && rows.length) { const b0 = rows[0].v; rows = rows.map((r) => ({...r, v: (r.v / b0 - 1) * 100})); }  // retorno acumulado desde o início do período
       if (rows.length > 700) { const sem = d3.group(rows, (o) => +d3.utcMonday.floor(pData(o.data))); rows = Array.from(sem.values()).map((z) => z[z.length - 1]); }
       const cor = x.cor || COR[iCor++ % COR.length];
-      return {nome: x.nome, cor, tracejada: !!x.tracejada, pontilhada: !!x.pontilhada, largura: x.largura || 2, pontos: x.pontos, soPontos: x.soPontos, pts: rows.map((r) => ({x: pData(r.data), y: r.v}))};
+      return {nome: x.nome, cor, tipo: x.tipo, tracejada: !!x.tracejada, pontilhada: !!x.pontilhada, largura: x.largura || 2, pontos: x.pontos, soPontos: x.soPontos, pts: rows.map((r) => ({x: pData(r.data), y: r.v}))};
     });
     const banda = cfg.banda ? cfg.banda().filter((b) => b.data >= est.de && b.data <= est.ate).map((b) => ({x: pData(b.data), lo: b.lo, hi: b.hi})) : null;
     const anos = est.ate.slice(0, 4) - est.de.slice(0, 4);
@@ -2623,8 +2663,8 @@ function visaoMacro(d, parte = null) {
       {fmt: (v) => L.format("+.2f")(v), fCab: mesAno, fTit: mesAno, proj: new Set(mesesProj),
        legenda: `Vermelho: inflação mais alta; verde: mais baixa ou deflação. * Projeção: mediana do Focus mensal de ${dFM ? fd(dFM) : "–"}.`});
     s3b.appendChild(el("h3", {class: "resumo-tit", text: "Difusão do IPCA: % dos itens com alta no mês"}));
-    blocoSeries(s3b, ESTADO.macro.difusao || (ESTADO.macro.difusao = {}), [["dif", "Difusão", () => [{nome: "Índice de difusão (%)", rows: serieSG("21379")},
-      {nome: "Média em 12 meses", tracejada: true, rows: (() => { const r = serieSG("21379"); return r.map((o, i) => ({data: o.data, v: i >= 11 ? d3.mean(r.slice(i - 11, i + 1), (z) => z.v) : null})); })()}]]],
+    blocoSeries(s3b, ESTADO.macro.difusao || (ESTADO.macro.difusao = {}), [["dif", "Difusão", () => [{nome: "Índice de difusão (%)", tipo: "colunas", cor: COR[2], rows: serieSG("21379")},
+      {nome: "Média em 12 meses", cor: COR[0], largura: 2.5, rows: (() => { const r = serieSG("21379"); return r.map((o, i) => ({data: o.data, v: i >= 11 ? d3.mean(r.slice(i - 11, i + 1), (z) => z.v) : null})); })()}]]],
       d, {preset: "5 anos", mensal: true, fy: f1, fTip: (v) => f1(v) + "%", H: 220, aria: "Difusão do IPCA"});
   }
 
@@ -2735,7 +2775,7 @@ function visaoMacro(d, parte = null) {
       return [{nome: "Produção industrial (PIM)", pontos: true, rows: g("ibge_PIM_mm")}, {nome: "Varejo (PMC)", pontos: true, rows: g("ibge_PMC_mm")}, {nome: "Serviços (PMS)", pontos: true, rows: g("ibge_PMS_mm")}]; }],
     ["trabalho", "Desemprego", () => [{nome: "Taxa de desocupação (PNAD Contínua)", rows: serieSG("24369")}]],
     ["caged", "Emprego formal", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
-      return [{nome: "Saldo de vagas em 12 meses (mil)", rows: g("caged_12m")}, {nome: "Saldo no mês (mil)", pontos: true, rows: g("caged_mes")}]; }],
+      return [{nome: "Saldo de vagas em 12 meses (mil)", rows: g("caged_12m")}, {nome: "Saldo no mês (mil)", tipo: "colunas", rows: g("caged_mes")}]; }],
     ["renda", "Renda real", () => { const X = MC.extras || {}; const g = (k) => X[k] ? X[k].d.map((dd, i) => ({data: dd, v: X[k].v[i]})) : [];
       return [{nome: "Rendimento médio real – variação em 12 meses", rows: g("renda_real_12m")}]; }],
     ["credito", "Crédito", () => [{nome: "Saldo de crédito – variação em 12 meses", rows: serieSG("credito_12m")}, {nome: "Inadimplência (crédito total)", rows: serieSG("21082")},
@@ -2933,7 +2973,7 @@ function visaoMacro(d, parte = null) {
       if (f12 && c12) leitura(sF, `Em 12 meses até ${mesAno(f12.data)}: fluxo comercial de US$ ${f1(c12.v)} bi e financeiro de US$ ${f1(f12.v)} bi — ${f12.v < 0 ? "saída de recursos pela conta financeira" : "entrada de recursos pela conta financeira"}.`); }
     blocoSeries(sF, ESTADO.macro.fluxo || (ESTADO.macro.fluxo = {}), [
       ["f12", "Fluxo em 12 meses", () => [{nome: "Total", rows: xt("fluxo_13961_12m")}, {nome: "Comercial", rows: xt("fluxo_13967_12m")}, {nome: "Financeiro", rows: xt("fluxo_13970_12m")}]],
-      ["fm", "Fluxo no mês", () => [{nome: "Total", pontos: true, rows: xt("fluxo_13961_mes")}, {nome: "Comercial", rows: xt("fluxo_13967_mes")}, {nome: "Financeiro", rows: xt("fluxo_13970_mes")}]],
+      ["fm", "Fluxo no mês", () => [{nome: "Comercial", tipo: "colunas", cor: COR[1], rows: xt("fluxo_13967_mes")}, {nome: "Financeiro", tipo: "colunas", cor: COR[2], rows: xt("fluxo_13970_mes")}, {nome: "Total", cor: COR[0], largura: 2.5, rows: xt("fluxo_13961_mes")}]],
       ["bp", "Balança e transações correntes", () => [{nome: "Balança comercial – 12 meses", rows: xt("bp_22707_12m")}, {nome: "Transações correntes – 12 meses", rows: xt("bp_22701_12m")}]],
     ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.0f")(v), fTip: (v) => "US$ " + f1(v) + " bi", zero: true, H: 280, aria: "Fluxo cambial e setor externo"});
 
@@ -2988,7 +3028,7 @@ function visaoMacro(d, parte = null) {
         {nome: "Núcleo do PCE – 12 meses (medida do Fed)", rows: xt("us_PCEPILFE_12m")}, {nome: "PCE – 12 meses", tracejada: true, rows: xt("us_PCEPI_12m")},
         {nome: "Meta do Fed (2%)", cor: CINZA, tracejada: true, referencia: true, rows: xt("us_CPIAUCSL_12m").map((o) => ({data: o.data, v: 2}))}]],
       ["desemprego", "Desemprego", () => [{nome: "Taxa de desemprego (%)", rows: sx("UNRATE")}]],
-      ["payroll", "Payroll", () => [{nome: "Vagas criadas no mês (mil)", pontos: true, rows: xt("us_payroll")}]],
+      ["payroll", "Payroll", () => [{nome: "Vagas criadas no mês (mil)", tipo: "colunas", rows: xt("us_payroll")}]],
       ["claims", "Seguro-desemprego", () => [{nome: "Pedidos semanais – média de 4 semanas (mil)", rows: xt("us_claims_4s")}]],
     ], d, {preset: "5 anos", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f2(v), zero: true, H: 260, aria: "Economia americana"});
   }
@@ -3379,7 +3419,7 @@ function visaoFiscal(d) {
       ["prim", "Primário × o que estabiliza", () => [{nome: "Primário 12 meses – setor público", cor: COR[0], rows: fM("prim12")}, {nome: "Primário que estabiliza a dívida bruta (juros e PIB de 12 meses)", cor: COR[1], rows: fM("p_estab")}, {nome: "… a dívida líquida", cor: COR[1], pontilhada: true, rows: fM("p_estab_dlsp")},
         {nome: "Primário do governo central", cor: COR[2], rows: fM("prim_gc12")}, {nome: "Meta do governo central (centro)", cor: CINZA, tracejada: true, rows: fM("meta_gc")},
         ...(IFI.primario_estabiliza != null ? [{nome: `IFI: primário que estabiliza (${f1(IFI.primario_estabiliza)}%)`, cor: COR[7], tracejada: true, referencia: true, rows: fM("prim12").filter((o) => o.data >= (IFI.desde || "2025-01-01")).map((o) => ({data: o.data, v: IFI.primario_estabiliza}))}] : [])]],
-      ["divida", "Dívida (% PIB)", () => [{nome: "Dívida bruta do governo geral", cor: COR[0], rows: fM("dbgg")}, {nome: "Dívida líquida do setor público", cor: COR[1], rows: fM("dlsp")}]],
+      ["divida", "Dívida (% PIB)", () => [{nome: "Dívida bruta do governo geral", tipo: "area", cor: COR[0], rows: fM("dbgg")}, {nome: "Dívida líquida do setor público", cor: COR[1], rows: fM("dlsp")}]],
       ["juros", "Juros × crescimento", () => [{nome: "Juro nominal implícito da dívida bruta", cor: COR[0], rows: fM("i_impl_bruta")}, {nome: "Crescimento do PIB nominal", cor: COR[1], rows: fM("g_nom")},
         {nome: "Juro real implícito da dívida bruta", cor: COR[2], rows: fM("i_real_bruta")}, {nome: "Juro nominal implícito da dívida líquida", cor: COR[0], pontilhada: true, rows: fM("i_impl")}, {nome: "Juros pagos (% PIB)", cor: CINZA, tracejada: true, rows: fM("juros12")}]],
       ["desp", "Despesa e receita reais", () => [{nome: "Despesa total – crescimento real 12 meses", cor: COR[0], rows: fM("real12_despesa_total")}, {nome: "Receita líquida – crescimento real 12 meses", cor: COR[1], rows: fM("real12_receita_liquida")},
@@ -3412,7 +3452,7 @@ function visaoFiscal(d) {
       (dsc ? ` As despesas discricionárias são ${f1(dsc.v)}% da despesa total` + (pv && pe ? `; Previdência, ${f1(pv.v)}%, e pessoal, ${f1(pe.v)}%.` : ".") : ""));
     blocoSeries(s, EF.qual, [
       ["p", "Primário com e sem extraordinárias", () => [{nome: "Primário do governo central", cor: COR[0], rows: fM("prim_rtn_pib")}, {nome: "Sem receitas extraordinárias", cor: COR[1], rows: fM("prim_sem_extra")},
-        {nome: "Receitas extraordinárias", cor: COR[2], rows: fM("extra_pib")}]],
+        {nome: "Receitas extraordinárias", tipo: "colunas", cor: COR[2], rows: fM("extra_pib")}]],
       ["d", "Discricionárias na despesa (%)", () => [{nome: "Despesas discricionárias ÷ despesa total (12 meses)", cor: COR[0], rows: fM("discr_pct")}]],
       ["r", "Rigidez da despesa (%)", () => [{nome: "Benefícios da Previdência ÷ despesa total", cor: COR[0], rows: fM("prev_pct")}, {nome: "Pessoal e encargos ÷ despesa total", cor: COR[1], rows: fM("pessoal_pct")},
         {nome: "Discricionárias ÷ despesa total", cor: COR[2], rows: fM("discr_pct")}]],
@@ -4415,7 +4455,21 @@ function visaoCenario() {
     const est = ESTADO.calsem || (ESTADO.calsem = {f: "Todos"});
     const box = el("div");
     const PAISES_CAL = ["Todos", "EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"].filter((p) => p === "Todos" || CALE.semana.some((r) => r[1] === p));
-    const pinta = () => { box.replaceChildren(); tabelaCalendario(box, CALE.semana.filter((r) => est.f === "Todos" || r[1] === est.f)); };
+    // abre com 3 dias (o último dia útil antes de hoje, hoje e o seguinte); "Ver todos os dias" mostra a janela inteira
+    const pinta = () => {
+      box.replaceChildren();
+      const rows = CALE.semana.filter((r) => est.f === "Todos" || r[1] === est.f);
+      const dias = [...new Set(rows.map((r) => r[0].slice(0, 10)))].sort();
+      let ix = dias.findIndex((d) => d >= HOJE_PAG); if (ix < 0) ix = Math.max(0, dias.length - 2);
+      const vis = new Set(dias.slice(Math.max(0, ix - 1), Math.max(0, ix - 1) + 3));
+      tabelaCalendario(box, est.todos ? rows : rows.filter((r) => vis.has(r[0].slice(0, 10))));
+      if (dias.length > vis.size) {
+        const bt = el("button", {type: "button", class: "opcao", "aria-expanded": est.todos ? "true" : "false"},
+          el("i", {"data-lucide": est.todos ? "chevron-up" : "chevron-down", "aria-hidden": "true"}), est.todos ? "Mostrar só os dias próximos" : `Ver todos os dias (${dias.length})`);
+        bt.onclick = () => { est.todos = !est.todos; pinta(); icones(); };
+        box.appendChild(el("div", {class: "atalhos", style: "margin-top:8px"}, bt));
+      }
+    };
     sc.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes(PAISES_CAL.map((p) => [p, p]), est.f, (v) => { est.f = v; pinta(); })));
     sc.appendChild(box); pinta();
     if ((CALE.agenda || []).length) {
@@ -4534,8 +4588,7 @@ function visaoAnalise() {
   function abaPreco() {
     const s = bloco("O que o mercado já precifica", "Comparação entre o preço dos ativos e o que economistas e bancos centrais esperam. Onde a distância é grande está a oportunidade ou o risco.");
     tabelaTexto(s, ["Tema", "O mercado precifica", "Consenso", "Leitura"], (AN.precificacao || []).map((p) => [el("b", {text: p.tema}), p.mercado, p.consenso, p.leitura]));
-    const n = bloco("Números de hoje", "Atualizados todo dia pela coleta. Fontes: ANBIMA, B3, Banco Central (SGS e Focus), FRED, Fed de Nova York, OCDE e Yahoo Finance.");
-    tabelaTexto(n, ["Indicador", "Valor", "Data"], (AN.numeros || []).map(([r, v, dt]) => [r, v, dt ? fd(dt) : "–"]));
+    // "Números de hoje" saiu (lista de 15/12): os mesmos números estão na faixa de cotações e no Resumo
   }
   // retorno esperado por classe (scripts/retorno_esperado.py): só dados de mercado e Focus, sem premissa manual
   function abaRetorno() {
@@ -4574,7 +4627,7 @@ function visaoAnalise() {
       RE.macro.map((x) => [x.nome, ...x.v.map((v) => v == null ? "–" : x.nome.startsWith("Dólar") ? L.format(".2f")(v) : L.format(".2f")(v) + "%"), /focus/i.test(x.fonte || "") ? `${x.fonte} de ${fd(RE.datas.focus)}` : x.fonte]));
     m.appendChild(el("p", {class: "nota", text: `Dólar no fim de ${anos[0] - 1} pelo Focus: R$ ${L.format(".2f")(RE.cambio_inicio)}. Inflação implícita = taxa pré a termo ÷ juro real a termo. Spread de crédito no prazo médio do IDA-DI (${f1(RE.prazo_credito)} anos): AAA ${L.format(".2f")(RE.spreads.aaa)} p.p. e AA ${L.format(".2f")(RE.spreads.aa)} p.p. sobre o CDI.`}));
     const c = bloco("Como cada linha é calculada");
-    c.appendChild(el("ul", {class: "fontes-lista"}, RE.classes.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.metodo + (x.nota ? " " + x.nota : "")))));
+    c.appendChild(recolhe("Ver o cálculo de cada classe", el("ul", {class: "fontes-lista"}, RE.classes.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.metodo + (x.nota ? " " + x.nota : ""))))));
     c.appendChild(el("p", {class: "nota", text: "Ficaram de fora por falta de dado público diário: multimercado, imobiliário (FII), participações (FIP) e ações no exterior. Entram quando houver uma fonte confiável."}));
   }
   // sugestão de alocação (scripts/alocacao_sugerida.py): sinal de preço + visão do cenário, por classe
@@ -4596,7 +4649,7 @@ function visaoAnalise() {
       x.visao ? el("span", {}, el("b", {text: x.visao}), el("span", {class: "mut", style: "display:block;font-size:12px", text: x.ideia + (x.conviccao ? ` · convicção ${x.conviccao.toLowerCase()}` : "")})) : el("span", {class: "mut", text: "sem visão na análise"}),
     ]));
     const c = bloco("Como cada sinal de preço é lido", `Limites em config/alocacao.json (revisados em ${fd(A.atualizado_em)}). São regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos.`);
-    c.appendChild(el("ul", {class: "fontes-lista"}, LS.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.regra))));
+    c.appendChild(recolhe("Ver a regra de cada classe", el("ul", {class: "fontes-lista"}, LS.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.regra)))));
     const p = bloco("Por que o cenário pensa assim", "O argumento da análise para cada classe que tem visão (texto completo em Ideias no Brasil e Ideias no mundo).");
     LS.filter((x) => x.porque).forEach((x) => p.appendChild(el("div", {class: "diag"}, el("div", {class: "diag-cab"}, el("h3", {text: x.classe}), pillPos(x.nota)), el("p", {text: x.porque}))));
   }
@@ -4617,7 +4670,7 @@ function visaoAnalise() {
     const f = bloco("Fontes");
     const ul = el("ul", {class: "fontes-lista"});
     (AN.fontes || []).forEach((x) => ul.appendChild(el("li", {}, x.link ? linkExt(x.link, x.nome) : x.nome)));
-    f.appendChild(ul);
+    f.appendChild(recolhe("Ver as fontes", ul));
   }
   mostrar();
 }
@@ -4876,11 +4929,7 @@ function visaoPoliticaAnalise() {
   // os blocos de dados (pauta, votações, atuação, notícias) são os mesmos da página antiga: desenhados no fim do conteúdo e trazidos para a aba
   const dados = (partes) => { const n = conteudo.children.length; visaoPolitica(new Set(partes)); [...conteudo.children].slice(n).forEach((x) => corpo.appendChild(x)); };
   function abaEvidencia() {
-    const PR = D.pol_recente || {};
-    if ((PR.noticias || []).length || (PR.votacoes || []).length) {
-      const r = bloco("Nos últimos dias", `Atualizado todo dia pela coleta (${PR.atualizado ? fd(PR.atualizado.slice(0, 10)) + " " + PR.atualizado.slice(11, 16) : "hoje"}): votações aprovadas ou rejeitadas, o que está na pauta e notícias com tema econômico. O texto abaixo é de ${fd(AP.atualizado_em)}.`);
-      polRecente(r, PR, false);
-    }
+    // "Nos últimos dias" saiu a pedido (lista de 15/12); polRecente segue disponível
     const s = bloco("O que está em evidência", "O que mais pesa para a economia no Senado, na Câmara, no Congresso, na Presidência e no Judiciário, em poucas linhas. Os links levam às fontes.");
     (AP.evidencia || []).forEach((x) => { const [cor, rot] = SINAL[x.sinal] || SINAL.neutro;
       s.appendChild(el("article", {class: "ideia"},
@@ -4918,7 +4967,7 @@ function visaoPoliticaAnalise() {
     dados(["noticias"]);
     if ((AP.fontes || []).length) {
       const f = bloco("Fontes dos resumos e da opinião", `Reportagens e páginas oficiais usadas no texto de ${fd(AP.atualizado_em)}.`);
-      f.appendChild(el("ul", {class: "fontes-lista"}, AP.fontes.map(([n, h]) => el("li", {}, h ? linkExt(h, n) : n))));
+      f.appendChild(recolhe("Ver as fontes", el("ul", {class: "fontes-lista"}, AP.fontes.map(([n, h]) => el("li", {}, h ? linkExt(h, n) : n)))));
     }
     dados(["fontes"]);
   }
@@ -6177,6 +6226,21 @@ function pfPeriodo(s, est, chave, desenhar) {
   s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Período:"}), grupoOpcoes([["5", "5 anos"], ["10", "10 anos"], ["99", "Tudo"]], est[chave], (v) => { est[chave] = v; desenhar(); })));
 }
 const pfCorte = (pts, anos) => { if (!pts.length || anos >= 99) return pts; const lim = new Date(pts[pts.length - 1].x); lim.setUTCFullYear(lim.getUTCFullYear() - anos); return pts.filter((p) => p.x >= lim); };
+// Rosca da composição na última data: fatias com a cor da série, separadas por um vão da cor do fundo,
+// e a lista ao lado com o nome e o valor de cada parte (a cor nunca é o único sinal).
+function rosca(s, itens, cfg = {}) {
+  const it = itens.filter((o) => o.v != null && o.v > 0).sort((a, b) => b.v - a.v);
+  if (!it.length) return;
+  const box = el("div", {class: "rosca"}), R = 78, r0 = 48, tot = d3.sum(it, (o) => o.v);
+  const svg = d3.create("svg").attr("width", 2 * R + 4).attr("height", 2 * R + 4).attr("role", "img").attr("aria-label", (cfg.aria || "Composição") + ": " + it.map((o) => `${o.nome} ${f1(o.v / tot * 100)}%`).join("; "));
+  const gg = svg.append("g").attr("transform", `translate(${R + 2},${R + 2})`);
+  gg.selectAll("path").data(d3.pie().sort(null).value((o) => o.v)(it)).join("path").attr("d", d3.arc().innerRadius(r0).outerRadius(R).padAngle(0.012))
+    .attr("fill", (a) => a.data.cor).attr("class", "rosca-fatia");
+  if (cfg.centro) { gg.append("text").attr("text-anchor", "middle").attr("dy", "-0.2em").attr("class", "rosca-c1").text(cfg.centro[0]); gg.append("text").attr("text-anchor", "middle").attr("dy", "1.1em").attr("class", "rosca-c2").text(cfg.centro[1]); }
+  box.appendChild(svg.node());
+  box.appendChild(el("ul", {class: "rosca-lista"}, it.map((o) => el("li", {}, el("i", {class: "amostra coluna-leg", style: `background:${o.cor}`}), el("span", {text: o.nome}), el("b", {text: f1(o.v / tot * 100) + "%"})))));
+  s.appendChild(box);
+}
 function pfGrafico(s, est, chave, series, opts = {}) {
   const g = el("div", {class: "grafico"});
   legenda(s, series.map((o) => [o.nome, o]));
@@ -6234,9 +6298,11 @@ function visaoPoliticaFiscal(d) {
   if (GE.composicao || GE.detentores) {
     const s = secao("Composição por indexador e quem tem a dívida", "Participação de cada indexador no estoque da DPF (anexo 2.4) e de cada grupo de detentores na dívida em mercado (anexo 2.7), em %, do Relatório Mensal da Dívida. A aba Fiscal mostra a mesma composição calculada pelo site com o estoque por título; aqui está o número oficial.");
     const corDe = (i) => COR[i % COR.length];
-    if (GE.composicao) { s.appendChild(el("p", {class: "sub", text: "Por indexador (% da DPF)"}));
+    const roscaUlt = (T, titulo) => { const ds = T.linhas.map((r) => r[0]).sort(); const dl = ds[ds.length - 1];
+      rosca(s, T.series.map((n, i) => ({nome: n, cor: corDe(i), v: (pfCol(T, n).find((p) => p.d === dl) || {}).y})), {aria: titulo, centro: [mesAno(dl), "última posição"]}); };
+    if (GE.composicao) { s.appendChild(el("p", {class: "sub", text: "Por indexador (% da DPF): hoje e ao longo do tempo"})); roscaUlt(GE.composicao, "Dívida federal por indexador");
       pfGrafico(s, est, "comp", GE.composicao.series.map((n, i) => ({nome: n, cor: corDe(i), pts: pfCol(GE.composicao, n)})), {aria: "Composição da dívida por indexador", fTip: (v) => f1(v) + "%"}); }
-    if (GE.detentores) { s.appendChild(el("p", {class: "sub", text: "Por detentor (% da DPMFi)"}));
+    if (GE.detentores) { s.appendChild(el("p", {class: "sub", text: "Por detentor (% da DPMFi): hoje e ao longo do tempo"})); roscaUlt(GE.detentores, "Dívida em mercado por detentor");
       pfGrafico(s, est, "det", GE.detentores.series.map((n, i) => ({nome: n, cor: corDe(i), tracejada: n === "Não-residentes", largura: n === "Não-residentes" ? 2.5 : 1.5, pts: pfCol(GE.detentores, n)})), {aria: "Detentores da dívida", fTip: (v) => f1(v) + "%"}); }
     const nr = GE.detentores ? pfUlt(GE.detentores, "Não-residentes") : null, tf = GE.composicao ? pfUlt(GE.composicao, "Taxa Flutuante") : null;
     if (nr || tf) leitura(s, [tf ? `Em ${mesAno(tf.d)}, ${pfPct(tf.y)} da dívida federal estava em taxa flutuante (sobretudo LFT, que paga a Selic).` : "", nr ? `Os não-residentes tinham ${pfPct(nr.y)} da dívida em mercado.` : ""].join(" "));
@@ -6458,7 +6524,7 @@ function visaoEconomia(d) {
   }
   if (IN.difusao) {
     const s = secao("Difusão: quantos itens subiram", "Porcentagem dos subitens do IPCA com alta no mês (SGS 21379) e média de 3 meses.");
-    erGrafico(s, est, "dif", [{nome: "Difusão no mês", cor: COR[4], pts: erSer(IN.difusao, "difusao")}, {nome: "Média de 3 meses", cor: COR[0], largura: 2.5, pts: erSer(IN.difusao, "difusao_mm3")}], {aria: "Índice de difusão do IPCA", fTip: (v) => f1(v) + "%"}, "5");
+    erGrafico(s, est, "dif", [{nome: "Difusão no mês", tipo: "colunas", cor: COR[2], pts: erSer(IN.difusao, "difusao")}, {nome: "Média de 3 meses", cor: COR[0], largura: 2.5, pts: erSer(IN.difusao, "difusao_mm3")}], {aria: "Índice de difusão do IPCA", fTip: (v) => f1(v) + "%"}, "5");
     const df = erUlt(erSer(IN.difusao, "difusao_mm3"));
     if (df) leitura(s, `Na média dos 3 meses até ${mesAno(df.d)}, ${erPct(df.y, 1)} dos subitens subiram de preço a cada mês. Como a difusão tem sazonalidade, compare com o mesmo mês de anos anteriores.`);
   }
@@ -6499,8 +6565,9 @@ function visaoEconomia(d) {
       const g = el("div", {class: "grafico"}); s.appendChild(g); pmLinhas(g, [{nome: "Carga do SIN", cor: COR[0], pts: erSer(AT.energia, "yoy", "2012-01-01")}], {aria: "Carga de energia contra um ano antes", H: 220, fTip: (v) => f1(v) + "%", zero: true});
       erNota(s, "energia"); }
     if (AT.comex) { s.appendChild(el("p", {class: "sub", text: "Exportações, importações e saldo em 12 meses (US$ bilhões)"}));
+      legenda(s, [["Exportações", {cor: COR[1]}], ["Importações", {cor: COR[3]}], ["Saldo", {cor: COR[0], tipo: "colunas"}]]);
       const g = el("div", {class: "grafico"}); s.appendChild(g);
-      pmLinhas(g, [{nome: "Exportações", cor: COR[1], pts: erSer(AT.comex, "exp_12m")}, {nome: "Importações", cor: COR[3], pts: erSer(AT.comex, "imp_12m")}, {nome: "Saldo", cor: COR[0], largura: 2.5, pts: erSer(AT.comex, "saldo_12m")}], {aria: "Comércio exterior em 12 meses", H: 260, fTip: (v) => f1(v) + " bi", zero: true});
+      pmLinhas(g, [{nome: "Exportações", cor: COR[1], pts: erSer(AT.comex, "exp_12m")}, {nome: "Importações", cor: COR[3], pts: erSer(AT.comex, "imp_12m")}, {nome: "Saldo", tipo: "colunas", cor: COR[0], pts: erSer(AT.comex, "saldo_12m")}], {aria: "Comércio exterior em 12 meses", H: 260, fTip: (v) => f1(v) + " bi", zero: true});
       const cx = erUlt(erSer(AT.comex, "saldo_12m")); if (cx) leitura(s, `Nos 12 meses até ${mesAno(cx.d)}, o saldo comercial de bens somou US$ ${erN(cx.y, 1)} bilhões.`); }
     explica(s, "consumo de energia acompanha a produção industrial e o clima; importações sobem com a demanda interna e o câmbio. Os valores do Comex Stat são em dólar e não descontam preços.", "ajudam a confirmar o que os indicadores do IBGE mostram e afetam o câmbio.");
   }
@@ -6548,9 +6615,10 @@ function visaoEconomia(d) {
   if ((TR.rendimento || []).length || (TR.caged_saldo || []).length) {
     const s = secao("Renda e emprego formal", "Rendimento médio real habitual em R$ (SGS 24382) e massa de rendimento real em R$ milhões (SIDRA 6392), da PNAD Contínua; saldo de empregos formais do Novo Caged em mil vagas (variação do estoque, SGS 28763).");
     if ((TR.massa_real || []).length) { s.appendChild(el("p", {class: "sub", text: "Massa de rendimento real (R$ bilhões por mês)"})); const g = el("div", {class: "grafico"}); s.appendChild(g);
-      pmLinhas(g, [{nome: "Massa real", cor: COR[0], pts: erPar(TR.massa_real).map((p) => ({...p, y: p.y / 1000}))}], {aria: "Massa de rendimento real", H: 220, fTip: (v) => f1(v) + " bi"}); }
-    if ((TR.caged_saldo || []).length) { s.appendChild(el("p", {class: "sub", text: "Saldo do Novo Caged (mil vagas) e média de 3 meses"})); const g = el("div", {class: "grafico"}); s.appendChild(g);
-      pmLinhas(g, [{nome: "Saldo do mês", cor: COR[4], pts: erPar(TR.caged_saldo).map((p) => ({...p, y: p.y / 1000}))}, {nome: "Média de 3 meses", cor: COR[0], largura: 2.5, pts: erPar(TR.caged_mm3).map((p) => ({...p, y: p.y / 1000}))}], {aria: "Saldo do Novo Caged", H: 240, fTip: (v) => f1(v) + " mil", zero: true}); }
+      pmLinhas(g, [{nome: "Massa real", tipo: "area", cor: COR[0], pts: erPar(TR.massa_real).map((p) => ({...p, y: p.y / 1000}))}], {aria: "Massa de rendimento real", H: 220, fTip: (v) => f1(v) + " bi"}); }
+    if ((TR.caged_saldo || []).length) { s.appendChild(el("p", {class: "sub", text: "Saldo do Novo Caged (mil vagas) e média de 3 meses"}));
+      legenda(s, [["Saldo do mês", {cor: COR[2], tipo: "colunas"}], ["Média de 3 meses", {cor: COR[0]}]]); const g = el("div", {class: "grafico"}); s.appendChild(g);
+      pmLinhas(g, [{nome: "Saldo do mês", tipo: "colunas", cor: COR[2], pts: erPar(TR.caged_saldo).map((p) => ({...p, y: p.y / 1000}))}, {nome: "Média de 3 meses", cor: COR[0], largura: 2.5, pts: erPar(TR.caged_mm3).map((p) => ({...p, y: p.y / 1000}))}], {aria: "Saldo do Novo Caged", H: 240, fTip: (v) => f1(v) + " mil", zero: true}); }
     const rd = erUlt(erPar(TR.rendimento)), cg = erUlt(erPar(TR.caged_mm3));
     if (rd) leitura(s, `O rendimento médio real era R$ ${erN(rd.y, 0)} no trimestre até ${mesAno(rd.d)}${cg ? `; o Novo Caged criou em média ${erN(cg.y / 1000, 1)} mil vagas formais por mês nos 3 meses até ${mesAno(cg.d)}` : ""}.`);
     erNota(s, "caged");
@@ -6596,9 +6664,10 @@ function visaoEconomia(d) {
   }
   {
     const s = secao("Fontes, limitações e referências", "Situação de cada fonte, o que ainda falta e as referências de método.");
-    if ((CF.fontes || []).length) tabela(s, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)})]));
-    if ((CF.limitacoes || []).length) { s.appendChild(el("p", {}, el("b", {text: "Limitações"}))); s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
-    if ((CF.referencias || []).length) { s.appendChild(el("p", {}, el("b", {text: "Referências"}))); s.appendChild(el("ul", {}, ...CF.referencias.map((t) => el("li", {text: t})))); }
+    const rc = recolhe("Ver fontes, limitações e referências"); s.appendChild(rc);
+    if ((CF.fontes || []).length) tabela(rc, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)})]));
+    if ((CF.limitacoes || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Limitações"}))); rc.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
+    if ((CF.referencias || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Referências"}))); rc.appendChild(el("ul", {}, ...CF.referencias.map((t) => el("li", {text: t})))); }
   }
   icones();
 }
@@ -6848,9 +6917,10 @@ function visaoGlobal(d) {
   }
   {
     const s = secao("Fontes, limitações e referências da economia global", "Situação de cada fonte, o que ainda falta e as referências de método.");
-    if ((CF.fontes || []).length) tabela(s, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)})]));
-    if ((CF.limitacoes || []).length) { s.appendChild(el("p", {}, el("b", {text: "Limitações"}))); s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
-    if ((CF.referencias || []).length) { s.appendChild(el("p", {}, el("b", {text: "Referências"}))); s.appendChild(el("ul", {}, ...CF.referencias.map((t) => el("li", {text: t})))); }
+    const rc = recolhe("Ver fontes, limitações e referências"); s.appendChild(rc);
+    if ((CF.fontes || []).length) tabela(rc, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)})]));
+    if ((CF.limitacoes || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Limitações"}))); rc.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
+    if ((CF.referencias || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Referências"}))); rc.appendChild(el("ul", {}, ...CF.referencias.map((t) => el("li", {text: t})))); }
   }
   icones();
 }
@@ -7125,9 +7195,10 @@ function visaoLiquidez(d) {
   }
   {
     const s = secao("Fontes, limitações e referências da liquidez global", "Situação de cada fonte, o que ainda falta e as referências de método.");
-    if ((CF.fontes || []).length) tabela(s, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)})]));
-    if ((CF.limitacoes || []).length) { s.appendChild(el("p", {}, el("b", {text: "Limitações"}))); s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
-    if ((CF.referencias || []).length) { s.appendChild(el("p", {}, el("b", {text: "Referências"}))); s.appendChild(el("ul", {}, ...CF.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))); }
+    const rc = recolhe("Ver fontes, limitações e referências"); s.appendChild(rc);
+    if ((CF.fontes || []).length) tabela(rc, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)})]));
+    if ((CF.limitacoes || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Limitações"}))); rc.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
+    if ((CF.referencias || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Referências"}))); rc.appendChild(el("ul", {}, ...CF.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))); }
   }
   icones();
 }
@@ -7395,9 +7466,10 @@ function visaoCreditoPrivado(d) {
   }
   {
     const s = secao("Fontes, limitações e referências do crédito privado", "Situação de cada fonte, o que ainda falta e as referências de método.");
-    if ((CF.fontes || []).length) tabela(s, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, f.url ? el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)}) : "–"]));
-    if ((CF.limitacoes || []).length) { s.appendChild(el("p", {}, el("b", {text: "Limitações"}))); s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
-    if ((CF.referencias || []).length) { s.appendChild(el("p", {}, el("b", {text: "Referências"}))); s.appendChild(el("ul", {}, ...CF.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))); }
+    const rc = recolhe("Ver fontes, limitações e referências"); s.appendChild(rc);
+    if ((CF.fontes || []).length) tabela(rc, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, f.url ? el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https?:\/\//, "").slice(0, 48)}) : "–"]));
+    if ((CF.limitacoes || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Limitações"}))); rc.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
+    if ((CF.referencias || []).length) { rc.appendChild(el("p", {}, el("b", {text: "Referências"}))); rc.appendChild(el("ul", {}, ...CF.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))); }
   }
   icones();
 }
@@ -8249,7 +8321,7 @@ function visaoQuantLab() {
   const ss = secao("Séries disponíveis no Quant Lab", "Fonte, natureza do dado e se a fonte permite baixar os dados.");
   const caixaS = el("div"); ss.appendChild(caixaS); ss.appendChild(el("p", {class: "nota", text: QLC.nota_dados || ""}));
   const sr = secao("Referências do Quant Lab", "Livros e artigos em que se baseiam os métodos e os avisos.");
-  sr.appendChild(el("ul", {class: "ql-ref"}, (QLC.referencias || []).map((r) => el("li", {text: r}))));
+  sr.appendChild(recolhe("Ver as referências", el("ul", {class: "ql-ref"}, (QLC.referencias || []).map((r) => el("li", {text: r})))));
   explica(sr, "Os testes de raiz unitária usam as tabelas de MacKinnon como implementadas no statsmodels; as contas do laboratório são conferidas automaticamente contra NumPy, SciPy e statsmodels a cada mudança no código.", "Mostrar de onde vem cada método permite conferir as fórmulas e entender as hipóteses por trás dos números.");
   res.appendChild(el("p", {class: "nota", text: "Carregando as séries do laboratório…"}));
   qlCarregar().then(() => {
@@ -8424,7 +8496,7 @@ function acDesenharAula(a) {
   const sx = secao("Exercícios – " + a.titulo, "Respostas e explicações aparecem na hora. O resultado fica salvo só neste navegador.");
   acExercicios(sx, a);
   const sr = secao("Referências – " + a.titulo, "Fontes oficiais, livros-texto e artigos para aprofundar.");
-  sr.appendChild(el("ul", {class: "ac-ref"}, (a.referencias || []).map((r) => el("li", {text: r}))));
+  sr.appendChild(recolhe("Ver as referências", el("ul", {class: "ac-ref"}, (a.referencias || []).map((r) => el("li", {text: r})))));
   const bLida = el("button", {type: "button", class: "opcao", text: AC_ST.lidas[a.id] ? "Aula marcada como lida" : "Marcar aula como lida"});
   bLida.setAttribute("aria-pressed", AC_ST.lidas[a.id] ? "true" : "false");
   bLida.onclick = () => { if (AC_ST.lidas[a.id]) delete AC_ST.lidas[a.id]; else AC_ST.lidas[a.id] = new Date().toISOString().slice(0, 10); acGravar();
@@ -8480,7 +8552,8 @@ function visaoAcademia() {
   const pintarG = () => { const f = gq.value.trim().toLowerCase();
     gl.replaceChildren(...chaves.filter((k) => (!f || k.toLowerCase().includes(f) || GLOSSARIO[k].toLowerCase().includes(f)) && (f || mapa[k])).slice(0, f ? 200 : 400).flatMap((k) =>
       [el("dt", {text: k}), el("dd", {}, GLOSSARIO[k], ...(mapa[k] || []).map(([id, tit]) => [" ", acLink("Aula: " + tit, "academia", {aula: id})]))])); };
-  gq.oninput = pintarG; sg.append(gq, gl); pintarG();
+  const gr = recolhe("Ver os termos", gl);
+  gq.oninput = () => { pintarG(); if (gq.value.trim()) gr.open = true; }; sg.append(gq, gr); pintarG();
 }
 
 // ---------------------------------------------------------------- laboratórios: utilidades
@@ -8839,7 +8912,7 @@ function visaoCasos() {
   if ((c.aulas || []).length) sl.appendChild(el("div", {class: "ac-links"}, el("span", {text: "Aulas relacionadas: "}), c.aulas.filter(acAula).map((x) => acLink(acAula(x).titulo, "academia", {aula: x}, "opcao ac-ir"))));
   if ((c.links || []).length) sl.appendChild(el("div", {class: "ac-links"}, el("span", {text: "No site: "}), c.links.map((l) => acLink(l.rotulo, l.visao, null, "opcao ac-ir"))));
   const sr = secao("Referências – " + c.titulo, "Documentos oficiais e estudos sobre o episódio.");
-  sr.appendChild(el("ul", {class: "ac-ref"}, c.referencias.map((r) => el("li", {text: r}))));
+  sr.appendChild(recolhe("Ver as referências", el("ul", {class: "ac-ref"}, c.referencias.map((r) => el("li", {text: r})))));
 }
 // ---------------------------------------------------------------- progresso e revisão
 function visaoProgresso() {
