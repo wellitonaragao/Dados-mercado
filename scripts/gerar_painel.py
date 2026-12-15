@@ -604,7 +604,10 @@ def alocacao_segura(jp: dict, re: dict) -> dict:
         import alocacao_sugerida
         import analise_numeros
         an = json.loads((RAIZ / "config" / "analise.json").read_text(encoding="utf-8"))
-        return alocacao_sugerida.montar(analise_numeros.calcular(jp), an, re or None)
+        nums = analise_numeros.calcular(jp)
+        # o "porquê" de cada classe vem das ideias da análise: os números entre chaves são preenchidos como no resto da página
+        an = analise_numeros.preencher({k: v for k, v in an.items() if not k.startswith("_")}, nums)
+        return alocacao_sugerida.montar(nums, an, re or None)
     except Exception as e:  # noqa: BLE001
         import traceback
         traceback.print_exc()
