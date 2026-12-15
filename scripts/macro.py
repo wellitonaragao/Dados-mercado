@@ -114,6 +114,25 @@ FRED = {
     "BAMLC0A0CM": "Spread grau de investimento EUA (p.p.)",
     "BAMLEMCBPIOAS": "Spread crédito corporativo emergentes (p.p.)",
     "BAMLEMRLCRPILAOAS": "Spread crédito corporativo América Latina (p.p.)",
+    # etapa 09 (crédito privado): spreads por rating e por prazo (ICE BofA; o FRED só mostra os últimos 3 anos,
+    # o histórico se acumula a partir da coleta), Moody's Aaa e Baa (desde 1983/1986) e a pesquisa SLOOS do Fed
+    "BAMLC0A1CAAA": "Spread EUA AAA (ICE BofA, p.p.)",
+    "BAMLC0A2CAA": "Spread EUA AA (ICE BofA, p.p.)",
+    "BAMLC0A3CA": "Spread EUA A (ICE BofA, p.p.)",
+    "BAMLC0A4CBBB": "Spread EUA BBB (ICE BofA, p.p.)",
+    "BAMLH0A1HYBB": "Spread EUA BB (ICE BofA, p.p.)",
+    "BAMLH0A2HYB": "Spread EUA B (ICE BofA, p.p.)",
+    "BAMLH0A3HYC": "Spread EUA CCC e abaixo (ICE BofA, p.p.)",
+    "BAMLC1A0C13Y": "Spread grau de investimento EUA 1 a 3 anos (ICE BofA, p.p.)",
+    "BAMLC2A0C35Y": "Spread grau de investimento EUA 3 a 5 anos (ICE BofA, p.p.)",
+    "BAMLC3A0C57Y": "Spread grau de investimento EUA 5 a 7 anos (ICE BofA, p.p.)",
+    "BAMLC4A0C710Y": "Spread grau de investimento EUA 7 a 10 anos (ICE BofA, p.p.)",
+    "BAMLC7A0C1015Y": "Spread grau de investimento EUA 10 a 15 anos (ICE BofA, p.p.)",
+    "BAMLC8A0C15PY": "Spread grau de investimento EUA acima de 15 anos (ICE BofA, p.p.)",
+    "DAAA": "Taxa dos títulos corporativos Moody's Aaa (% a.a.)",
+    "DBAA": "Taxa dos títulos corporativos Moody's Baa (% a.a.)",
+    "DRTSCILM": "SLOOS: bancos que apertaram o crédito a empresas grandes e médias (% líquido)",
+    "DRTSCIS": "SLOOS: bancos que apertaram o crédito a empresas pequenas (% líquido)",
     "NFCI": "Condições financeiras – Fed de Chicago (NFCI)",
     "WALCL": "Balanço do Fed – ativos totais (US$ milhões)",
     "PIORECRUSDM": "Minério de ferro (US$/t)",
@@ -518,6 +537,12 @@ def _liquidez() -> None:
         raise RuntimeError("uma ou mais fontes de liquidez, posicionamento ou commodities falharam (ver acima)")
 
 
+def _credito_privado() -> None:
+    import credito_privado
+    if credito_privado.atualizar():
+        raise RuntimeError("uma ou mais fontes de crédito privado falharam (ver acima)")
+
+
 def _b3_participacao() -> None:
     import b3_participacao
     if b3_participacao.atualizar():
@@ -592,6 +617,7 @@ def atualizar(historico: bool = False) -> int:
         ("Economia real: inflação por grupo, PIB, PNAD, energia, comércio exterior e nowcasts", _economia_real),
         ("Global Macro: Tesouro americano, TIC, OCDE, BIS, FMI e Banco Mundial", _global_macro),
         ("Liquidez global: BIS, OFR, CFTC, EIA, USDA, Banco Mundial e balanço de pagamentos", _liquidez),
+        ("Crédito privado: debêntures ANBIMA, ofertas e setores da CVM", _credito_privado),
         ("Fluxo por investidor (B3)", _b3_participacao),
         ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),
         ("Política (Câmara e Senado)", _politica),
