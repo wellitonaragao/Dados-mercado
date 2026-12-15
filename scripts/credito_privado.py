@@ -8,6 +8,9 @@ Fontes, todas públicas, gratuitas e sem chave, testadas de fato por sondas no G
 - CVM, dados abertos de ofertas públicas de distribuição (oferta_distribuicao.zip): ofertas das instruções
   400 e 476 (até o início de 2023) e da Resolução 160 (a partir de 2023). Dados abertos do governo federal.
 - CVM, cadastro de companhias abertas (cad_cia_aberta.csv): setor de atividade declarado por CNPJ.
+- CVM, demonstrações financeiras padronizadas (DFP consolidada do último exercício): caixa, aplicações, empréstimos,
+  patrimônio líquido, receita, resultado antes do financeiro (EBIT) e despesas financeiras das companhias abertas
+  não financeiras. Dados abertos do governo federal.
 
 As séries do FRED da etapa (Moody's Aaa e Baa, spreads ICE BofA e pesquisa SLOOS do Fed) entram em macro.FRED.
 
@@ -24,6 +27,7 @@ import zipfile
 from datetime import date, timedelta
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -34,6 +38,16 @@ CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; +https://github.com/wellitonar
 URL_DEB = "https://www.anbima.com.br/informacoes/merc-sec-debentures/arqs/db{yymmdd}.txt"
 URL_OFERTAS = "https://dados.cvm.gov.br/dados/OFERTA/DISTRIB/DADOS/oferta_distribuicao.zip"
 URL_CAD = "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"
+URL_DFP = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_{ano}.zip"
+
+# Contas padronizadas da DFP consolidada (plano de contas da CVM para empresas não financeiras)
+CONTAS_DFP = {
+    ("BPA_con", "1.01.01"): "caixa", ("BPA_con", "1.01.02"): "aplicacoes",
+    ("BPP_con", "2.01.04"): "emprestimos_cp", ("BPP_con", "2.02.01"): "emprestimos_lp", ("BPP_con", "2.03"): "patrimonio_liquido",
+    ("DRE_con", "3.01"): "receita", ("DRE_con", "3.05"): "ebit", ("DRE_con", "3.06.02"): "despesas_financeiras",
+}
+SETORES_FINANCEIROS = ("Bancos", "Intermediação Financeira", "Seguradoras e Corretoras", "Arrendamento Mercantil",
+                       "Securitização de Recebíveis", "Bolsas de Valores", "Crédito Imobiliário")
 
 COL_DEB = ["codigo", "emissor", "vencimento", "remuneracao", "taxa_compra", "taxa_venda", "taxa_indicativa",
            "desvio_padrao", "intervalo_min", "intervalo_max", "pu", "pct_pu_par", "duration_du", "pct_reune",
@@ -204,6 +218,44 @@ def setores_cvm() -> pd.DataFrame:
     return df.drop_duplicates("cnpj").reset_index(drop=True)
 
 
+def emissores_cvm(hoje: date | None = None) -> None:
+    """Indicadores financeiros do último exercício completo (DFP consolidada) das companhias abertas não financeiras.
+    Só baixa de novo quando há exercício mais recente que o gravado (a DFP é anual)."""
+    hoje = hoje or date.today()
+    destino = PASTA / "emissores_cvm.csv"
+    gravado = int(pd.read_csv(destino, usecols=["ano"]).ano.max()) if destino.exists() else 0
+    for ano in (hoje.year - 1, hoje.year - 2):
+        if ano <= gravado:
+            return
+        r = _get(URL_DFP.format(ano=ano), tentativas=2, aceita_404=True)
+        if r is None:
+            continue
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        partes = []
+        for parte in ("BPA_con", "BPP_con", "DRE_con"):
+            nome = f"dfp_cia_aberta_{parte}_{ano}.csv"
+            if nome not in z.namelist():
+                raise RuntimeError(f"DFP {ano}: {nome} ausente")
+            d = pd.read_csv(z.open(nome), sep=";", encoding="latin1", dtype=str)
+            d = d[d.ORDEM_EXERC.str.upper().str.startswith("\u00daLTIMO") | d.ORDEM_EXERC.str.upper().str.startswith("ULTIMO")]
+            d["VERSAO"] = d.VERSAO.astype(int)
+            d = d[d.VERSAO == d.groupby("CD_CVM").VERSAO.transform("max")]
+            d["chave"] = [CONTAS_DFP.get((parte, c)) for c in d.CD_CONTA]
+            d = d.dropna(subset=["chave"])
+            d["VL"] = pd.to_numeric(d.VL_CONTA, errors="coerce") * np.where(d.ESCALA_MOEDA.str.upper() == "MIL", 1000, 1)
+            partes.append(d[["CNPJ_CIA", "DENOM_CIA", "DT_REFER", "chave", "VL"]])
+        x = pd.concat(partes).pivot_table(index=["CNPJ_CIA", "DENOM_CIA", "DT_REFER"], columns="chave", values="VL", aggfunc="first").reset_index()
+        x = x.rename(columns={"CNPJ_CIA": "cnpj", "DENOM_CIA": "denominacao", "DT_REFER": "data_ref"})
+        x["cnpj"] = x.cnpj.astype(str).str.replace(r"\D", "", regex=True)
+        x.insert(0, "ano", ano)
+        set_ = pd.read_csv(PASTA / "setores_cvm.csv", dtype=str)[["cnpj", "setor"]] if (PASTA / "setores_cvm.csv").exists() else None
+        if set_ is not None:
+            x = x.merge(set_, on="cnpj", how="left")
+            x = x[~x.setor.fillna("").str.startswith(SETORES_FINANCEIROS)]
+        _grava(x, "emissores_cvm.csv", 200)
+        return
+
+
 def _grava(df: pd.DataFrame, nome: str, minimo: int) -> None:
     """Grava só se o resultado parecer completo; senão mantém o arquivo anterior."""
     caminho = PASTA / nome
@@ -222,7 +274,8 @@ def atualizar() -> int:
     erros = 0
     for nome, f in [("ANBIMA – debêntures no mercado secundário", debentures_anbima),
                     ("CVM – ofertas de crédito privado", lambda: _grava(ofertas_cvm(), "ofertas_cvm.csv", 5000)),
-                    ("CVM – setores das companhias", lambda: _grava(setores_cvm(), "setores_cvm.csv", 1000))]:
+                    ("CVM – setores das companhias", lambda: _grava(setores_cvm(), "setores_cvm.csv", 1000)),
+                    ("CVM – demonstrações financeiras (DFP)", emissores_cvm)]:
         try:
             f()
         except Exception as e:  # uma fonte com problema não derruba as outras
