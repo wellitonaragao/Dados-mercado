@@ -1,17 +1,27 @@
-"""Sonda temporária, rodada 5: leilões recentes e anunciados, crus."""
-import json
+"""Sonda temporária, rodada 6: coletor completo do Global Macro e dimensões do desemprego do Eurostat."""
+import json, shutil, sys, traceback
 from pathlib import Path
+RAIZ = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RAIZ / "scripts"))
+SAIDA = RAIZ / "testes" / "sondas" / "saida07"
+SAIDA.mkdir(parents=True, exist_ok=True)
+rel = []
 import requests
-OUT = Path("testes/sondas/saida07"); OUT.mkdir(parents=True, exist_ok=True)
-FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service"
-log = []
-for ep, q in [("/v1/accounting/od/auctions_query", {"sort": "-auction_date", "page[size]": 25}),
-              ("/v1/accounting/od/auctions_query", {"sort": "-record_date", "page[size]": 5}),
-              ("/v1/accounting/od/upcoming_auctions", {"sort": "-record_date", "page[size]": 10})]:
-    r = requests.get(FD + ep, params=q, timeout=120)
-    j = r.json()
-    log.append(f"## {ep} {q} {r.status_code} meta={json.dumps(j.get('meta', {}).get('total-count'))}")
-    for x in j.get("data", []):
-        log.append(json.dumps({k: x.get(k) for k in ["record_date", "auction_date", "security_type", "security_term", "bid_to_cover_ratio",
-                                                     "high_yield", "high_investment_rate", "offering_amt", "total_accepted", "announcemt_date"]}))
-(OUT / "leiloes_crus.txt").write_text("\n".join(log))
+try:
+    u = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?geo=EA20&lastTimePeriod=2"
+    j = requests.get(u, timeout=60).json()
+    rel.append("une_rt_m dims: " + json.dumps({k: list(v["category"]["index"]) for k, v in j.get("dimension", {}).items()}))
+    rel.append("une_rt_m n valores: " + str(len(j.get("value", {}))) + " erro: " + str(j.get("error")))
+except Exception as e:
+    rel.append("une_rt_m: " + repr(e))
+try:
+    import global_macro as gm
+    erros = gm.atualizar()
+    rel.append(f"atualizar: {erros} erros")
+except Exception:
+    rel.append(traceback.format_exc())
+(SAIDA / "relatorio6.txt").write_text("\n".join(rel))
+dst = SAIDA / "global6"
+dst.mkdir(exist_ok=True)
+for f in (RAIZ / "dados" / "global").glob("*.csv"):
+    shutil.copy(f, dst / f.name)
