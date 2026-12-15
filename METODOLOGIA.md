@@ -201,6 +201,15 @@ Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de
 - Quando a ANBIMA publica a curva do dia mais curta (sem um vértice, como o de 10 anos), o número desse vértice usa o dia mais recente que o tem, com essa data na lista de números.
 - As probabilidades dos cenários são subjetivas. Não é recomendação de investimento.
 
+### Sugestão de alocação por classe
+
+Aba "Sugestão de alocação", montada por `scripts/alocacao_sugerida.py` com os limites de `config/alocacao.json`.
+
+- Cada classe tem um sinal de preço: um número da coleta comparado a dois limites (+1 acima do alto, −1 abaixo do baixo, 0 entre os dois). Regras: juro real da Selic sobre o IPCA esperado menos o juro neutro (CDI); inflação implícita de 3 anos menos o IPCA médio do Focus nos 3 anos (prefixado curto contra NTN-B curta, um o espelho do outro); inflação implícita de 10 anos menos o IPCA de longo prazo do Focus (prefixado longo contra NTN-B longa); spread AA de 2 anos (crédito); lucro/preço do Ibovespa menos o juro real da NTN-B de 10 anos (ações); CDI menos Fed Funds (dólar sem hedge); Treasury de 5 anos menos Fed Funds menos o custo extra do hedge na B3 (Treasury com hedge).
+- A visão do cenário vem do campo `visao` da ideia correspondente em `config/analise.json` (favorável +1, neutra 0, cautela −1).
+- Sugestão = soma dos dois, de −2 (abaixo) a +2 (acima). Com um só sinal, fica no máximo em "levemente". Classes sem dado diário (multimercado, FII) ficam sem sugestão.
+- Os limites são regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos. É direção relativa a uma carteira neutra, não peso de carteira nem recomendação. Testes em `testes/test_alocacao_sugerida.py`.
+
 ## Divisão no mapa da inflação
 
 No "Mapa da inflação no mundo", uma linha separa os países avançados (em cima) dos emergentes (embaixo), com o nome do grupo na vertical, à esquerda. No celular, os nomes dos países ficam fixos ao rolar a tabela para o lado.
@@ -254,7 +263,7 @@ Calculados por `scripts/bolsa_pl.py` (chamado pela rotina em `macro.py`, depois 
 
 ## Agregados monetários (página Brasil)
 
-M1, M2 e M4 do Banco Central (SGS 27791, 27810 e 27815; saldo no fim do mês), coletados com as demais séries do SGS. Até a primeira coleta, a página usa `dados/macro/agregados_monetarios.csv` (R$ bilhões, jan/2017 a out/2026).
+M1, M2 e M4 do Banco Central (SGS 27791, 27810 e 27815; saldo no fim do mês), coletados com as demais séries do SGS e guardados em `dados/macro/bcb_sgs.csv` desde dez/2001 (histórico carregado em 15/12/2026). A página junta essa série com `dados/macro/agregados_monetarios.csv` (R$ bilhões, jan/2017 a out/2026), que só preenche meses que o SGS não tiver.
 
 ## Calendário da semana com as datas oficiais
 

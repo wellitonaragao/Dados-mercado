@@ -30,9 +30,10 @@ function abrir(arquivo, hash) {
       const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros};
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
-      if (r.pagina === "index.html") {  // visão geral do mercado (etapa 02)
+      if (r.pagina === "index.html" || r.pagina === "index.html#monitor") {  // visão geral do mercado (etapa 02); monitor e mapa em aba própria desde 15/12/2026
         r.vg = {linhas: d.querySelectorAll("table.vg-tab tbody tr").length, mapa: d.querySelectorAll(".vg-mapa-l:not(.cab)").length,
-          mudou: d.querySelectorAll(".vg-mudou").length, curvas: d.querySelectorAll(".vg-curva svg").length, entenda: d.querySelectorAll(".vg-ent").length};
+          mudou: d.querySelectorAll(".vg-mudou").length, curvas: d.querySelectorAll(".vg-curva svg").length, entenda: d.querySelectorAll(".vg-ent").length,
+          carta: !!d.querySelector("article.carta"), politica: !!d.getElementById("politica-resumo")};
         const bi = d.querySelector(".vg-info"); if (bi) { bi.click(); r.vg.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; d.getElementById("painel-ed").close(); }
         const cb = d.querySelector(".vg-pers-in input[data-id]"), salvar = [...d.querySelectorAll(".vg-pers-in button")].find((x) => x.textContent === "Salvar");
         if (cb && salvar) { cb.checked = !cb.checked; salvar.click(); try { r.vg.pref = JSON.parse(dom.window.localStorage.getItem("visao_geral") || "{}"); } catch (e) { r.vg.pref = null; } }
@@ -185,6 +186,7 @@ if (process.argv[2] === "--pagina") {
 } else {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
   if (paginas.includes("academia.html")) paginas.push("academia.html#laboratorios", "academia.html#casos", "academia.html#progresso", "academia.html?aula=rf-duration#academia", "academia.html?aula=m-taylor#academia");  // Macro Academy (etapa 14)
+  if (paginas.includes("index.html")) paginas.push("index.html#monitor");  // monitor de mercado e mapa de calor (aba própria desde 15/12/2026)
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
@@ -206,13 +208,17 @@ if (process.argv[2] === "--pagina") {
     if (!r.secoes) problemas.push("nenhuma seção desenhada");
     if (!r.glossario) problemas.push("glossário vazio");
     if (COM_FICHA.has(p) && (!r.entenda || !r.ficha)) problemas.push("sem botão Entenda ou ficha não abriu");
-    if (p === "index.html") {
+    if (p === "index.html") {  // Resumo: curvas, carta do dia e quadro de política; "O que mudou?" e "Entenda o cenário" saíram em 15/12/2026
+      const v = r.vg || {};
+      if (!(v.curvas >= 3)) problemas.push("curvas não desenhadas");
+      if (v.mudou) problemas.push(`"O que mudou?" voltou ao Resumo (${v.mudou} blocos)`);
+      if (!v.carta) problemas.push("resumo do dia (carta) ausente");
+      if (!v.politica) problemas.push("quadro de política ausente no Resumo");
+    }
+    if (p === "index.html#monitor") {
       const v = r.vg || {};
       if (!(v.linhas >= 15)) problemas.push(`monitor de mercado com ${v.linhas || 0} linhas`);
       if (!(v.mapa >= 15)) problemas.push("mapa de calor vazio");
-      if (v.mudou !== 6) problemas.push(`"O que mudou?" com ${v.mudou || 0} de 6 blocos`);
-      if (!(v.curvas >= 3)) problemas.push("curvas não desenhadas");
-      if (!v.entenda) problemas.push("Entenda o cenário vazio");
       if (!v.ficha) problemas.push("ficha do monitor não abriu");
       if (!v.pref || !Array.isArray(v.pref.ocultos) || !v.pref.ocultos.length) problemas.push("personalização não foi salva");
     }
