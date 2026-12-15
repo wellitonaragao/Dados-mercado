@@ -113,3 +113,11 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Módulo** `scripts/credito_privado_painel.py`: monta o bloco `cp` da página Juros só com arquivos já coletados (debêntures, IDA, CVM, SGS e FRED). As séries diárias do FRED vão em frequência semanal para a página, com o último ponto na data real. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
 - **Configuração** em `config/credito_privado.json`: notas, 10 temas, fontes com a situação de cada uma, limitações e referências.
 - **Simulador no navegador**: perda esperada, spread de equilíbrio e perdas da carteira pelo modelo de Vasicek, com a normal inversa calculada na página.
+
+### O que a etapa 10 entregou
+
+- **Módulo** `scripts/indicadores_proprios.py`: lê só arquivos já coletados (SGS, Focus, B3, ANBIMA, Tesouro, FRED, OCDE e Yahoo) e monta o bloco `ip` da página Brasil. Não há coletor novo. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Configuração** em `config/indicadores_proprios.json`: componentes com fonte, unidade, transformação, sinal e peso; parâmetros; histórico de versões; o que não foi implementado e por quê; conceitos, "Entenda", fórmulas e referências.
+- **Registro**: a geração acrescenta a `dados/indicadores/publicados.csv` os valores novos ou revisados, que a coleta diária seguinte grava no repositório.
+- **Simulador no navegador**: refaz o índice com os z-scores publicados e os pesos do leitor, sem salvar nada.
+- **Retornos mensais** das classes de ativos passaram a ser montados por `retornos_mensais()` em `scripts/analises_macro.py`, usada pelas análises macro e pelos regimes.

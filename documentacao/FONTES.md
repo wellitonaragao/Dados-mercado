@@ -109,6 +109,10 @@ Testadas de fato por sondas no GitHub Actions em 15/12/2026. Todas gratuitas e o
 - **FRED**: 17 séries novas (OAS ICE BofA por rating, prazo e emergentes, últimos 3 anos na versão gratuita; Moody's DAAA e DBAA; SLOOS), com exportação bloqueada como o resto do arquivo do FRED.
 - **Avaliadas e não integradas**, com o motivo na página: SND da ANBIMA (debentures.com.br, só páginas HTML de consulta), CRI e CRA no secundário da B3 (sem arquivo público estável testado), recuperações judiciais da Serasa (empresa privada, sem licença de redistribuição) e ratings por emissor (as agências não publicam base aberta).
 
+## Indicadores próprios (etapa 10)
+
+Nenhuma fonte nova: os índices usam arquivos que a coleta diária já grava. Banco Central (SGS e Focus), B3 (DI1), ANBIMA e Tesouro Nacional (NTN-B e RMD), FRED (VIX, Moody's, Treasuries e STLFSI4), OCDE (CLI), Ipeadata (EMBI+, só comparação histórica) e Yahoo Finance (Ibovespa, fonte não oficial, marcada na página). Os índices são cálculos do site, de uso livre com citação das fontes originais. O Banco Central mostra índices de condições financeiras em boxes do Relatório de Inflação, mas não encontrei a série no SGS nem em arquivo aberto; por isso não há comparação direta com o índice oficial.
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
