@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 07: Global Macro
+
+- Nova aba "Global Macro – EUA, fiscal americano e comparações" na página Exterior (`exterior.html#global`), com 13 blocos, "Entenda" nos blocos que têm ficha e 12 temas educativos.
+- EUA detalhado, sem repetir o que a página Exterior já tinha (CPI e núcleo em 12 meses, desemprego, payroll, pedidos de seguro-desemprego, spreads, condições financeiras, prêmio de prazo ACM, balanço do Fed e probabilidades do Fed): histórico das mudanças da meta do Fed desde 1982, Fed funds efetiva contra SOFR, curva nominal, TIPS e inflação implícita de 5, 10 e 30 anos e a de 5 anos daqui a 5, CPI contra PCE em 12 meses e no ritmo de 3 meses anualizado, JOLTS, pedidos de demissão e salários, consumo real, produção, utilização da capacidade, crédito e o caixa do Tesouro no Fed (TGA).
+- Fiscal americano: dívida total e em poder do público em US$ e em % do PIB, receitas, despesas e déficit em 12 meses, juros da dívida em % das receitas e do PIB, taxa média por tipo de título, últimos leilões de cupom com bid-to-cover, indiretos e dealers contra a média dos 6 leilões anteriores do mesmo prazo, emissões mensais por tipo, maiores detentores estrangeiros (TIC) e a fatia da dívida com estrangeiros.
+- Comparação entre 10 economias (EUA, Zona do Euro, China, Japão, Reino Unido, Brasil, México, Chile, Colômbia e Índia): mapa de 13 indicadores com a data e a fonte de cada célula, colorido pela posição do país na coluna e não por bom ou ruim; gráficos por indicador; moedas contra o dólar, câmbio real efetivo, juro real ex-post e crédito privado em % do PIB.
+- Novo coletor `scripts/global_macro.py` (tarefa "Global Macro" da coleta diária) grava 12 arquivos em `dados/global/`: Tesouro americano (Fiscal Data e TIC), OCDE, Eurostat, BIS, FMI e Banco Mundial. 17 séries novas do FRED entram em `dados/macro/externo_fred.csv` pela coleta que já existia, com o histórico completo na primeira coleta.
+- Novos arquivos: `scripts/global_painel.py`, `config/global_macro.json`, `testes/test_global_macro.py` (11 testes). Doze fichas novas e 11 termos no glossário; os 12 arquivos novos estão no catálogo de séries. A aba entra no teste de fumaça.
+- Correção na coleta diária: depois da última reunião do Copom do ano, o Focus deixa de publicar a Selic do ano corrente e o cálculo de retorno esperado quebrava a geração da página. Agora usa a Selic meta em vigor nesse caso e o último ano publicado de cada indicador do Focus (`testes/test_retorno_esperado.py`).
+- Ficam de fora, com o motivo na página: vintages do ALFRED, Banco do Japão e Banco da Inglaterra direto, estatísticas oficiais chinesas (o site do NBS recusou os servidores do GitHub), PMIs (pagos ou com restrição de redistribuição) e a diferença para a taxa when-issued nos leilões (o Tesouro não publica). China não tem produção industrial nem desemprego mensal na OCDE; essas células ficam vazias.
+
 ## 14/12/2026, complemento da etapa 06: confiança e combustíveis
 
 - Com a autorização do dono do projeto para republicar, a aba "Economia real" ganha a confiança do empresário industrial (ICEI, CNI, geral, condições atuais e expectativas), a intenção de consumo das famílias (ICF, CNC), a confiança do empresário do comércio (ICEC, CNC) e a confiança da construção (FGV IBRE), pelo Ipeadata.
