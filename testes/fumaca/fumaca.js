@@ -83,6 +83,17 @@ function abrir(arquivo, hash) {
           estrangeiros: tem("Quem tem Treasuries"), comparacao: tem("Comparação entre economias"), moedas: tem("Moedas, câmbio real"), entenda: tem("Entenda: economia global"), fontes: tem("Fontes, limitações e referências da economia global"),
           calor: d.querySelectorAll("table.calor td[title]").length, temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
+      if (hash === "liquidez") {  // liquidez global, condições financeiras, fluxos e commodities (etapa 08)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        const no = d.querySelectorAll(".pm-diag .pm-no");
+        let mudou = false;
+        if (no.length > 1) { const info = d.querySelector(".pm-diag-info"), t0 = info.textContent; no[1].dispatchEvent(new dom.window.MouseEvent("click", {bubbles: true})); mudou = info.textContent !== t0; }
+        r.lq = {fed: tem("Fed: balanço"), bcs: tem("Bancos centrais pelo mundo"), condicoes: tem("Condições financeiras globais"), fluxos: tem("Fluxos de capital"), cot: tem("Posicionamento em futuros"),
+          commodities: tem("Commodities: preços"), estoques: tem("Estoques de petróleo"), curvas: tem("Curvas futuras"), usda: tem("Oferta e demanda mundial"), relacoes: tem("Commodities, câmbio"),
+          transmissao: tem("Transmissão de choques"), entenda: tem("Entenda: liquidez global"), fontes: tem("Fontes, limitações e referências da liquidez"),
+          nos: no.length, diagrama: mudou, temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+      }
       if (r.pagina === "fiscal.html") {  // simulador da dívida ampliado (etapa 05)
         const ch = d.getElementById("sim-choque");
         if (ch) { const sec = ch.closest("section"), t0 = sec.querySelector(".leitura").textContent; ch.value = "2"; ch.dispatchEvent(new dom.window.Event("input"));
@@ -107,6 +118,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
+  if (paginas.includes("exterior.html")) paginas.push("exterior.html#liquidez");  // aba Liquidez global (etapa 08)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -156,6 +168,14 @@ if (process.argv[2] === "--pagina") {
       if (!(v.calor >= 60)) problemas.push(`global macro: mapa de calor com ${v.calor || 0} células`);
       if (!(v.temas >= 20)) problemas.push(`global macro: ${v.temas || 0} explicações`);
       if (!(v.graficos >= 15)) problemas.push(`global macro: ${v.graficos || 0} gráficos`);
+    }
+    if (p === "exterior.html#liquidez") {
+      const v = r.lq || {};
+      ["fed", "bcs", "condicoes", "fluxos", "cot", "commodities", "estoques", "curvas", "usda", "relacoes", "transmissao", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`liquidez global: seção ${k} ausente`); });
+      if (!(v.nos >= 10)) problemas.push(`liquidez global: diagrama com ${v.nos || 0} quadros`);
+      if (!v.diagrama) problemas.push("liquidez global: diagrama não responde ao clique");
+      if (!(v.temas >= 15)) problemas.push(`liquidez global: ${v.temas || 0} explicações`);
+      if (!(v.graficos >= 10)) problemas.push(`liquidez global: ${v.graficos || 0} gráficos`);
     }
     if (p === "fiscal.html#divida") {
       const v = r.pf || {};
