@@ -761,6 +761,19 @@ html[data-tema=escuro] .rs-hipotese{background:#3D2E17;color:#F1D6AE}html[data-t
 html[data-tema=escuro] .rs-entenda,html[data-tema=escuro] .rs-area,html[data-tema=escuro] .rs-consulta,html[data-tema=escuro] .rs-conceito{border-color:#3A4F64}
 html[data-tema=escuro] .rs-entenda h3,html[data-tema=escuro] .rs-area h3,html[data-tema=escuro] .rs-consulta h3,html[data-tema=escuro] .rs-conceito h3,html[data-tema=escuro] .rs-h3{color:#BFD7EE}
 html[data-tema=escuro] .rs-fonte,html[data-tema=escuro] .rs-cadeia li:not(:last-child)::after{color:#A9BACB}html[data-tema=escuro] .rs-atraso{color:#E0B35C}
+/* Institucional (etapa 13) */
+.ins-selo{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px;background:#FBEAE8;color:#6E211A;white-space:nowrap;vertical-align:1px}
+.ins-ok{background:#E8EFE4;color:#2F5130}
+.ins-pos{color:#006940;font-weight:600}.ins-neg{color:#B03A2E;font-weight:600}
+.ins-marcar{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px;font-size:14px}.ins-ck{display:inline-flex;align-items:center;gap:4px;min-height:32px;cursor:pointer}
+.ins-calor td{text-align:center;font-variant-numeric:tabular-nums;min-width:52px}.ins-calor th{font-size:12.5px}
+.ins-num{width:84px;font:inherit;padding:4px 6px;border:1px solid var(--cinza-300);border-radius:6px;background:transparent;color:inherit}
+.ins-det{margin:10px 0}.ins-det summary{cursor:pointer;font-weight:600;min-height:32px}
+.ins-indice{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px;font-size:14px}
+.ins-cartoes{margin:10px 0}
+@media (max-width:520px){.ins-marcar{gap:2px 10px}.ins-num{width:70px}}
+html[data-tema=escuro] .ins-selo{background:#40201C;color:#F5CFCA}html[data-tema=escuro] .ins-ok{background:#1E3520;color:#CBE6C4}
+html[data-tema=escuro] .ins-pos{color:#7BCB86}html[data-tema=escuro] .ins-neg{color:#F19A8E}html[data-tema=escuro] .ins-num{border-color:#3A4F64}
 </style>
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
@@ -806,6 +819,13 @@ html[data-tema=escuro] .rs-fonte,html[data-tema=escuro] .rs-cadeia li:not(:last-
           <option value="research">Briefing macro do dia</option>
           <option value="bancoscentrais">Comunicação dos bancos centrais</option>
           <option value="assistente">Assistente de pesquisa</option>
+          </optgroup>
+          <optgroup label="Institucional">
+          <option value="institucional">Benchmarks</option>
+          <option value="metaatuarial">Juro real contra a meta atuarial</option>
+          <option value="cenariosins">Cenários</option>
+          <option value="regulatorio">Monitor regulatório</option>
+          <option value="fundamentos">Fundamentos de previdência e ALM</option>
           </optgroup>
           <optgroup label="Macro Academy">
           <option value="academia">Trilhas e aulas</option>
@@ -8918,7 +8938,471 @@ function visaoAssistente() {
     "perguntas de pesquisa comuns já ficam respondidas com dados atualizados todo dia, com a conta à mostra para quem quiser conferir ou refazer no Quant Lab.");
 }
 
+// ================================================================ Institucional (etapa 13)
+// Ferramentas educacionais para investidores institucionais: benchmarks, juro real contra a meta atuarial, cenários,
+// monitor regulatório e fundamentos de ALM. Só dados públicos e exemplos hipotéticos: nada de carteira, passivo ou
+// participante de entidade real. As contas pesadas (métricas, correlações, durations, choques) vêm prontas de
+// scripts/institucional.py, onde têm testes; o navegador só refaz o que o usuário muda (meta, choques, período do gráfico).
+const INS = (D && D.ins) || {};
+const INS_ST = {jan: "60", series: null, real: "nominal", meta: null, venc: null, choque: 0, reinv: null, durPassivo: 12, cen: null, imun: 0};
+const insN = (v, d = 2) => v == null || !isFinite(v) ? "–" : L.format(`,.${d}f`)(v);
+const insPct = (v, d = 2) => v == null || !isFinite(v) ? "–" : L.format(`,.${d}f`)(v) + "%";
+const pMesI = d3.utcParse("%Y-%m");
+function insAviso(s) {
+  s.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Ferramenta educacional. "}), INS.aviso || ""));
+}
+function insAulas(s, ids, extra) {
+  const mapa = {}; ((D.ac || {}).aulas || []).forEach((a) => { mapa[a.id] = a.titulo; });
+  const titulo = (id) => { if (mapa[id]) return mapa[id]; for (const lst of Object.values(CAT.academia || {})) for (const [i, t] of lst) if (i === id) return t; return id; };
+  const box = el("div", {class: "rs-links"});
+  (ids || []).forEach((id) => box.appendChild(el("a", {class: "rs-aula", href: "academia.html?aula=" + encodeURIComponent(id) + "#academia", text: "Aula: " + titulo(id)})));
+  (extra || []).forEach(([t, h]) => box.appendChild(el("a", {href: h, text: t})));
+  if (box.childNodes.length) s.appendChild(box);
+}
+function insBaixarCSV(nome, linhasCSV) { baixar(nomeArq(nome) + ".csv", new Blob([paraCSV(linhasCSV)], {type: "text/csv;charset=utf-8"})); }
+function insCorTabela(m, ids, nomes) {  // mapa de calor de correlações, com texto legível nos dois temas
+  const esc = ESCURO();
+  const fundo = (v) => v == null ? "transparent" : v >= 0 ? (esc ? `rgba(96,165,250,${Math.abs(v) * 0.75})` : `rgba(29,99,181,${Math.abs(v) * 0.75})`) : (esc ? `rgba(248,113,113,${Math.abs(v) * 0.75})` : `rgba(192,57,43,${Math.abs(v) * 0.75})`);
+  const cor = (v) => v != null && Math.abs(v) > 0.55 ? "#FFFFFF" : (esc ? "#E6EEF6" : "#242F3A");
+  const tb = el("tbody");
+  ids.forEach((a, i) => tb.appendChild(el("tr", {}, el("th", {scope: "row", text: nomes[a] || a}),
+    ids.map((b, j) => { const v = m[i][j], td = el("td", {text: insN(v, 2), title: `${nomes[a] || a} × ${nomes[b] || b}: ${insN(v, 2)}`}); td.style.background = fundo(v); td.style.color = cor(v); return td; }))));
+  return el("div", {class: "tabela-wrap"}, el("table", {class: "calor ins-calor"}, el("thead", {}, el("tr", {}, el("th", {text: ""}), ids.map((b) => el("th", {text: nomes[b] || b})))), tb));
+}
+
+// ---------------------------------------------------------------- 1. Benchmarks
+function visaoInstitucional() {
+  const B = INS.bench || {};
+  const J = (B.janelas || {}).lista || [];
+  if (!(B.series || []).length || !J.length) { secao("Benchmarks: desempenho nas janelas", "Os benchmarks não foram calculados nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
+  const ok = B.series.filter((s) => (s.pts || []).length), nomes = Object.fromEntries(B.series.map((s) => [s.id, s.nome]));
+  const jan = J.find((j) => j.id === INS_ST.jan) || J[J.length - 1];
+  // ---- tabela de métricas
+  const s0 = secao("Benchmarks: desempenho nas janelas", `Retorno, risco e retorno real de cada referência. Todas as janelas terminam em ${fMesAnoT(pMesI(jan.fim))}, o último mês completo comum às séries.`);
+  insAviso(s0);
+  selectEm(s0, "Janela", J.map((j) => [j.id, j.nome]), jan.id, (v) => { INS_ST.jan = v; render(); });
+  const cab = ["Benchmark", "Fonte", "No período", "Ao ano", "Volatilidade a.a.", "Pior queda", "Sharpe", "Retorno real a.a.", "Contra o CDI a.a."];
+  const lin = B.series.map((s) => {
+    const m = (jan.metricas || {})[s.id];
+    const fonte = el("span", {}, s.fonte || "–", s.oficial === false ? el("span", {class: "ins-selo", text: "não oficial", title: "Fonte não oficial: use com cautela"}) : null);
+    if (s.erro) return [s.nome, fonte, el("span", {class: "nota", text: "sem dados nesta geração"}), "", "", "", "", "", ""];
+    if (!m) return [s.nome, fonte, el("span", {class: "nota", text: `série começa em ${fMesAnoT(pMesI(s.inicio))}: não cobre a janela`}), "", "", "", "", "", ""];
+    return [s.nome + (s.moeda !== "R$" ? " (US$)" : ""), fonte, insPct(m.total), insPct(m.anual), insPct(m.vol), insPct(m.drawdown), m.sharpe == null ? "–" : insN(m.sharpe, 2), insPct(m.real_anual), insPct(m.excesso_cdi)];
+  });
+  tabela(s0, cab, lin);
+  s0.appendChild(el("p", {class: "nota"}, el("b", {text: "Ainda sem dados: "}), (B.pendentes || []).map((p) => `${p.nome}: ${p.motivo}`).join(" ")));
+  const bt = el("button", {class: "opcao", type: "button", text: "Baixar a tabela (CSV)"});
+  bt.onclick = () => insBaixarCSV("benchmarks-" + jan.nome, [["Benchmark", "Fonte", "Oficial", "Moeda", "Início", "Fim", "Retorno no período %", "Retorno a.a. %", "Volatilidade a.a. %", "Pior queda %", "Sharpe", "Retorno real a.a. %", "Contra o CDI a.a. %"],
+    ...B.series.map((s) => { const m = (jan.metricas || {})[s.id] || {}; return [s.nome, s.fonte, s.oficial === false ? "não" : "sim", s.moeda, jan.inicio, jan.fim, numCSV(m.total), numCSV(m.anual), numCSV(m.vol), numCSV(m.drawdown), numCSV(m.sharpe), numCSV(m.real_anual), numCSV(m.excesso_cdi)]; })]);
+  s0.appendChild(el("div", {class: "atalhos"}, bt));
+  explica(s0, "cada linha mostra quanto o índice rendeu na janela, quanto isso dá por ano, quanto oscilou (volatilidade dos retornos mensais, anualizada), a pior queda de um pico até o fundo seguinte, o Sharpe (retorno acima do CDI dividido pela volatilidade) e o retorno descontada a inflação (IPCA). Séries em dólar não têm Sharpe nem retorno real em reais.",
+    "o benchmark é a régua contra a qual a carteira de cada segmento é medida. Comparar retorno e risco na mesma janela evita escolher a régua pela janela que favorece a tese. Limitações: o passado não se repete; janelas curtas mudam muito o resultado; índices não pagam custos nem impostos; Yahoo Finance não é fonte oficial.");
+  insAulas(s0, ["inv-risco-retorno", "inv-diversificacao"]);
+
+  // ---- base 100
+  const s1 = secao("Benchmarks: evolução em base 100", `Valor de R$ 100 aplicados no início da janela (${fMesAnoT(pMesI(jan.inicio))}). Escolha as séries e veja em termos nominais ou reais.`);
+  if (!INS_ST.series) INS_ST.series = ["cdi", "imab", "irfm", "ibov", "i8020"].filter((i) => ok.some((s) => s.id === i));
+  const marc = el("div", {class: "ins-marcar", role: "group", "aria-label": "Séries do gráfico"});
+  const opc = [["todas", "Todas"], ...ok.map((s) => [s.id, s.nome])];
+  opc.forEach(([id, nome]) => {
+    const ck = el("input", {type: "checkbox", id: "insck-" + id});
+    ck.checked = id === "todas" ? INS_ST.series.length === ok.length : INS_ST.series.includes(id);
+    ck.onchange = () => {
+      if (id === "todas") INS_ST.series = ck.checked ? ok.map((s) => s.id) : [];
+      else INS_ST.series = ck.checked ? [...INS_ST.series, id] : INS_ST.series.filter((x) => x !== id);
+      render();
+    };
+    marc.appendChild(el("label", {class: "ins-ck"}, ck, " " + nome));
+  });
+  s1.appendChild(marc);
+  selectEm(s1, "Termos", [["nominal", "Nominais"], ["real", "Reais (descontado o IPCA)"]], INS_ST.real, (v) => { INS_ST.real = v; render(); });
+  const ip = new Map(B.ipca || []);
+  const pal = (i) => ({cor: COR[i % COR.length], tracejada: i >= COR.length});
+  const series = ok.filter((s) => INS_ST.series.includes(s.id)).map((s, k) => {
+    const pts = s.pts.filter(([m]) => m >= jan.inicio && m <= jan.fim);
+    if (!pts.length || pts[0][0] !== jan.inicio) return null;
+    const usaReal = INS_ST.real === "real" && s.moeda === "R$";
+    const i0 = ip.get(jan.inicio), v0 = pts[0][1];
+    const out = pts.map(([m, v]) => {
+      let y = v / v0 * 100;
+      if (usaReal) { const i = ip.get(m); y = i && i0 ? y / (i / i0) : null; }
+      return {x: pMesI(m), y};
+    });
+    return {nome: s.nome + (INS_ST.real === "real" && s.moeda !== "R$" ? " (nominal, US$)" : ""), ...pal(ok.indexOf(s)), pts: out};
+  }).filter(Boolean);
+  const g1 = areaGrafico(s1);
+  linhas(g1, {series, fx: fMesAnoT, fy: (v) => insN(v, 0), fTip: (v) => insN(v, 1), tituloTip: (x) => fMesAnoT(x), aria: "Evolução dos benchmarks em base 100", marcos: false, vazio: "Escolha ao menos uma série que cubra a janela inteira."});
+  legenda(s1, series.map((s) => [s.nome, {cor: s.cor, tracejada: s.tracejada}]));
+  explica(s1, "a linha mostra quanto valeriam R$ 100 aplicados no começo da janela, com rendimentos reinvestidos. Em termos reais, o valor é dividido pela inflação acumulada (IPCA), mostrando o ganho de poder de compra. A inclinação é o ritmo de ganho; os degraus para baixo são as quedas.",
+    "um mesmo retorno final pode ter caminhos muito diferentes. Para um plano que paga benefícios todo mês, o caminho importa: quedas fundas perto de um pagamento obrigam a vender na baixa. Limitações: séries em dólar não são convertidas pela inflação brasileira; o índice 80/20 é calculado pelo site.");
+
+  // ---- correlação
+  const s2 = secao("Benchmarks: correlação dos retornos mensais", `Correlação entre os retornos mensais na janela de ${jan.nome} (${fMesAnoT(pMesI(jan.inicio))} a ${fMesAnoT(pMesI(jan.fim))}). Só entram as séries que cobrem a janela inteira.`);
+  if (jan.corr && jan.corr.ids.length >= 2) s2.appendChild(insCorTabela(jan.corr.m, jan.corr.ids, nomes));
+  else s2.appendChild(el("p", {class: "nota", text: "Janela curta demais para calcular correlações (é preciso mais de 12 meses)."}));
+  explica(s2, "a correlação vai de −1 a +1. Perto de +1, os dois índices sobem e caem juntos; perto de 0, não há relação linear; negativa, um tende a subir quando o outro cai. Azul é positiva e vermelho, negativa; quanto mais forte a cor, mais forte a relação.",
+    "diversificar só reduz o risco quando os ativos não andam juntos. A tabela ajuda a ver quais segmentos realmente diversificam a carteira. Limitações: a correlação muda com o tempo e costuma subir nas crises, justamente quando a diversificação faria mais falta; 12 meses é pouco para uma estimativa estável.");
+  insAulas(s2, ["inv-diversificacao", "inv-fronteira"]);
+}
+
+// ---------------------------------------------------------------- 2. Juro real contra a meta atuarial
+function insMeta() {
+  if (INS_ST.meta == null) {
+    let v = null; try { v = parseFloat(localStorage.getItem("ins_meta")); } catch (e) { v = null; }
+    INS_ST.meta = isFinite(v) && v > -5 && v < 20 ? v : ((INS.meta || {}).meta_exemplo || {}).taxa || 5;
+  }
+  return INS_ST.meta;
+}
+function insPreco(fluxos, taxa) { return fluxos.reduce((a, [, t, v]) => a + v / (1 + taxa / 100) ** t, 0); }
+function insDuration(fluxos, taxa) {
+  const p = insPreco(fluxos, taxa), mac = fluxos.reduce((a, [, t, v]) => a + t * v / (1 + taxa / 100) ** t, 0) / p;
+  return {mac, mod: mac / (1 + taxa / 100)};
+}
+function insRetornoAteVenc(fluxos, taxa, reinv) {
+  const p = insPreco(fluxos, taxa), T = fluxos[fluxos.length - 1][1];
+  const fv = fluxos.reduce((a, [, t, v]) => a + v * (1 + reinv / 100) ** (T - t), 0);
+  return ((fv / p) ** (1 / T) - 1) * 100;
+}
+function insParametro(dur, pts) {  // ponto da ETTJ mais próximo da duração arredondada a uma casa; fora do intervalo, o ponto da ponta
+  if (!pts.length) return null;
+  const d = Math.round(dur * 10) / 10;
+  if (d <= pts[0][0]) return pts[0];
+  if (d >= pts[pts.length - 1][0]) return pts[pts.length - 1];
+  return pts.reduce((m, p) => Math.abs(p[0] - d) < Math.abs(m[0] - d) ? p : m, pts[0]);
+}
+function visaoMetaAtuarial() {
+  const M = INS.meta || {}, T = M.titulos || [];
+  if (!T.length) { secao("NTN-B contra a meta atuarial", "As taxas das NTN-B não foram carregadas nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
+  const meta = insMeta();
+  // ---- tabela NTN-B × meta
+  const s0 = secao("NTN-B contra a meta atuarial", `Taxas indicativas da ANBIMA em ${fd(M.data)}, em juro real (IPCA +), contra a meta que você digitar. A meta fica guardada só neste navegador.`);
+  insAviso(s0);
+  s0.appendChild(campoNum("Meta atuarial (IPCA + % a.a.)", "ins-meta", 0, 10, 0.05, meta, (v) => {
+    INS_ST.meta = v; try { localStorage.setItem("ins_meta", String(v)); } catch (e) { /* navegador sem armazenamento: vale só nesta visita */ }
+    clearTimeout(insMeta._t); insMeta._t = setTimeout(render, 300);
+  }));
+  s0.appendChild(el("p", {class: "nota", text: ((M.meta_exemplo || {}).nota || "") + " O valor inicial é hipotético."}));
+  const H = M.hist || {};
+  const prazoRef = (dur) => { const ks = Object.keys(H).map(Number).sort((a, b) => a - b); return ks.length ? ks.reduce((m, k) => Math.abs(k - dur) < Math.abs(m - dur) ? k : m, ks[0]) : null; };
+  const pctl = (k, v) => { const h = (H[k] || []).map((p) => p[1]).filter((x) => x != null); return h.length ? pctRank(h, v) : null; };
+  tabela(s0, ["Vencimento", "Taxa (IPCA +)", "Contra a meta", "Duration (anos)", "Duration modificada", "Percentil no prazo"], T.map((t) => {
+    const k = prazoRef(t.duration), p = k != null ? pctl(String(k), t.taxa) : null, sp = (t.taxa - meta) * 100;
+    return [fd(t.vencimento), insPct(t.taxa, 2), el("span", {class: sp >= 0 ? "ins-pos" : "ins-neg", text: (sp >= 0 ? "+" : "") + insN(sp, 0) + " bps"}), insN(t.duration, 2), insN(t.dmod, 2), p == null ? "–" : `${insN(p, 0)} (prazo de ${k} anos)`];
+  }));
+  const acima = T.filter((t) => t.taxa >= meta).length;
+  leitura(s0, `${acima} de ${T.length} vencimentos pagam hoje juro real igual ou acima da meta de IPCA + ${insN(meta, 2)}%. A duration é calculada pelo site a partir dos fluxos de cada título (a ANBIMA não publicou a duration nesta data).`);
+  explica(s0, "a coluna 'contra a meta' é a diferença, em pontos-base (1 bp = 0,01 ponto percentual), entre a taxa real de cada NTN-B e a meta. Positiva quer dizer que comprar o título hoje e levá-lo até o vencimento rende acima da meta, desde que os cupons sejam reinvestidos à mesma taxa. A duration é o prazo médio dos fluxos, pesado pelo valor presente; a modificada dá a perda aproximada de preço para cada 1 ponto de alta na taxa. O percentil diz em que parte do histórico da taxa de prazo parecido o nível de hoje está (100 = o mais alto já visto).",
+    "a meta atuarial é o retorno real que o plano precisa obter para que os benefícios prometidos fiquem de pé. Quando a NTN-B paga acima da meta, dá para travar parte da necessidade com risco de crédito mínimo; quando paga abaixo, a meta só vem com mais risco. Limitações: a taxa vale para quem leva até o vencimento; antes disso, o preço oscila (marcação a mercado); o reinvestimento dos cupons é incerto; meta e taxa usam bases de cálculo parecidas, mas não idênticas.");
+  insAulas(s0, ["rf-duration", "inv-alm-riscos"]);
+
+  // ---- histórico e percentis
+  const s1 = secao("Juro real histórico: percentis por prazo", "Média mensal do juro real das NTN-B interpolado em prazos fixos, contra a meta digitada.");
+  const pal = {"2": COR[2], "5": COR[0], "10": COR[1], "20": COR[4]};
+  const ks = Object.keys(H).sort((a, b) => +a - +b);
+  const ser = ks.map((k) => ({nome: `${k} anos`, cor: pal[k] || COR[6], pts: (H[k] || []).filter((p) => p[1] != null).map(([m, v]) => ({x: pMesI(m), y: v}))})).filter((s) => s.pts.length);
+  if (ser.length) {
+    const xs = ser.flatMap((s) => s.pts.map((p) => +p.x)), x0 = new Date(d3.min(xs)), x1 = new Date(d3.max(xs));
+    ser.push({nome: "Meta", cor: COR[5], tracejada: true, pts: [{x: x0, y: meta}, {x: x1, y: meta}]});
+  }
+  linhas(areaGrafico(s1), {series: ser, fx: fMesAnoT, fy: (v) => insN(v, 1) + "%", fTip: (v) => insPct(v, 2), tituloTip: (x) => fMesAnoT(x), aria: "Juro real das NTN-B por prazo contra a meta", marcos: false});
+  legenda(s1, ser.map((s) => [s.nome, {cor: s.cor, tracejada: s.tracejada}]));
+  tabela(s1, ["Prazo", "Último mês", "Percentil", "Mínimo", "Mediana", "Máximo", "Meses acima da meta", "Desde"], ks.map((k) => {
+    const h = (H[k] || []).filter((p) => p[1] != null), v = h.map((p) => p[1]); if (!v.length) return [`${k} anos`, "–", "–", "–", "–", "–", "–", "–"];
+    const ult = v[v.length - 1], ord = v.slice().sort((a, b) => a - b);
+    return [`${k} anos`, insPct(ult, 2), insN(pctRank(v, ult), 0), insPct(ord[0], 2), insPct(d3.median(ord), 2), insPct(ord[ord.length - 1], 2), insN(v.filter((x) => x >= meta).length / v.length * 100, 0) + "%", fMesAnoT(pMesI(h[0][0]))];
+  }));
+  explica(s1, "cada linha é o juro real de um prazo fixo (2, 5, 10 ou 20 anos), interpolado entre os vencimentos de NTN-B existentes em cada dia e resumido pela média do mês. A tabela mostra onde o último mês fica no histórico e em quantos meses a taxa esteve acima da meta.",
+    "mostra se a oportunidade de hoje é comum ou rara. Taxas acima da meta por muito tempo facilitam o casamento entre ativo e passivo; períodos longos abaixo pressionam a busca por risco. Limitações: o histórico começa quando há vencimentos suficientes para interpolar; a média do mês esconde a volatilidade diária; percentil alto não garante que a taxa vá cair.");
+
+  // ---- fluxos e choque
+  const s2 = secao("Fluxos de uma NTN-B e choque de taxa", "Escolha um vencimento para ver os cupons, o valor presente de cada fluxo, o efeito de uma mudança na taxa e o retorno até o vencimento com reinvestimento.");
+  const tv = T.find((t) => t.vencimento === INS_ST.venc) || T.find((t) => t.duration >= 8) || T[T.length - 1];
+  INS_ST.venc = tv.vencimento;
+  selectEm(s2, "Vencimento", T.map((t) => [t.vencimento, fd(t.vencimento)]), tv.vencimento, (v) => { INS_ST.venc = v; render(); });
+  if (INS_ST.reinv == null) INS_ST.reinv = Math.round(tv.taxa * 20) / 20;
+  const out = el("div");
+  s2.append(campoNum("Mudança na taxa (bps)", "ins-choque", -300, 300, 10, INS_ST.choque, (v) => { INS_ST.choque = v; pintar(); }),
+    campoNum("Taxa de reinvestimento dos cupons (IPCA + %)", "ins-reinv", 0, 12, 0.05, INS_ST.reinv, (v) => { INS_ST.reinv = v; pintar(); }), out);
+  function pintar() {
+    const f = tv.fluxos, y0 = tv.taxa, y1 = y0 + INS_ST.choque / 100, p0 = insPreco(f, y0), p1 = insPreco(f, y1), dd = insDuration(f, y0);
+    const exato = (p1 / p0 - 1) * 100, aprox = -dd.mod * INS_ST.choque / 100, rv = insRetornoAteVenc(f, y0, INS_ST.reinv);
+    out.replaceChildren();
+    out.appendChild(el("div", {class: "cartoes ins-cartoes"}, [
+      ["Variação do preço (exata)", insPct(exato, 2), `taxa de ${insPct(y0)} para ${insPct(y1)}`],
+      ["Pela duration modificada", insPct(aprox, 2), `erro de ${insN(exato - aprox, 2)} p.p. (convexidade)`],
+      ["Retorno até o vencimento", "IPCA + " + insPct(rv, 2), `cupons reinvestidos a IPCA + ${insPct(INS_ST.reinv)}`],
+      ["Contra a meta", (rv - meta >= 0 ? "+" : "") + insN((rv - meta) * 100, 0) + " bps", `meta de IPCA + ${insPct(meta)}`],
+    ].map(([r, v, x]) => el("div", {class: "cartao"}, el("div", {class: "texto"}, el("div", {class: "rot", text: r}), el("div", {class: "val", text: v}), el("div", {class: "var", text: x}))))));
+    tabela(out, ["Data", "Prazo (anos)", "Fluxo por 1 de VNA", "Valor presente hoje", "Valor presente após o choque"],
+      f.map(([dt, t, v]) => [fd(dt), insN(t, 2), insN(v, 6), insN(v / (1 + y0 / 100) ** t, 6), insN(v / (1 + y1 / 100) ** t, 6)]));
+  }
+  pintar();
+  explica(s2, "a NTN-B paga cupom de 6% ao ano (em duas parcelas semestrais) sobre o valor nominal atualizado pelo IPCA e devolve o principal no vencimento. O preço é a soma dos fluxos trazidos a valor presente pela taxa real. Mexa na taxa para ver o preço mudar: a conta exata e a aproximação pela duration se afastam em choques grandes (convexidade). O retorno até o vencimento só é igual à taxa de compra se os cupons forem reinvestidos à mesma taxa.",
+    "é o mecanismo por trás da imunização: um título com duration parecida com a do passivo oscila de preço junto com o valor presente das obrigações. Limitações: fluxos por 1 de VNA, sem o VNA do dia; base de 365,25 dias corridos em vez da convenção oficial de dias úteis do Tesouro, o que dá pequenas diferenças de preço; sem custos, impostos ou risco de liquidez.");
+  insAulas(s2, ["rf-duration"]);
+
+  // ---- retorno esperado × necessidade
+  const C = (INS.cen || {}).base || {}, cls = C.classes || [];
+  const s3 = secao("Retorno esperado contra a necessidade atuarial", `Retorno esperado de cada classe para ${(C.datas || {}).ano_retorno || "o próximo ano"}, convertido em juro real pelo IPCA do Focus, contra a meta digitada.`);
+  const ipcaF = ((C.macro || []).find((m) => m.id === "IPCA") || {}).v, ip1 = ipcaF && ipcaF.length > 1 ? ipcaF[1] : null;
+  if (!cls.length || ip1 == null) s3.appendChild(el("p", {class: "nota", text: "O retorno esperado por classe não foi calculado nesta geração do site."}));
+  else {
+    tabela(s3, ["Classe", "Retorno esperado nominal", "Em juro real", "Contra a meta", "Método"], cls.map((c) => {
+      if (c.retorno == null) return [c.classe, "–", "–", "–", c.metodo || ""];
+      const real = ((1 + c.retorno / 100) / (1 + ip1 / 100) - 1) * 100, sp = (real - meta) * 100;
+      return [c.classe, insPct(c.retorno, 2), insPct(real, 2), el("span", {class: sp >= 0 ? "ins-pos" : "ins-neg", text: (sp >= 0 ? "+" : "") + insN(sp, 0) + " bps"}), c.metodo || ""];
+    }));
+    s3.appendChild(el("p", {class: "nota", text: `IPCA esperado de ${insPct(ip1)} (Focus de ${fd(C.data_focus)}). A meta é nominal = (1 + IPCA) × (1 + meta real) − 1 = ${insPct(((1 + ip1 / 100) * (1 + meta / 100) - 1) * 100)}.`}));
+  }
+  explica(s3, "o retorno esperado é uma estimativa (carrego de hoje para a renda fixa, prêmio de risco para as ações), não uma promessa. Convertido para juro real, ele é comparado com a meta: positivo quer dizer que a classe, se entregar o esperado, cobre a necessidade do plano naquele ano.",
+    "separa duas ideias que se confundem: retorno esperado (o que a classe deve entregar, com incerteza) e retorno contratado (o que o título garante se levado ao vencimento, como a NTN-B na tabela acima). Uma meta coberta só com retorno esperado carrega o risco de o esperado não acontecer. Limitações: um ano só; sem custos; estimativas do site, explicadas na página de Posicionamento.");
+  insAulas(s3, ["inv-macroalocacao", "inv-risco-retorno"], [["Retorno esperado por classe (Posicionamento)", "posicionamento.html"]]);
+
+  // ---- taxa parâmetro
+  const E = M.ettj || {}, P = E.pontos || [];
+  const s4 = secao("Taxa de juros parâmetro da Previc (ETTJ)", `Taxa parâmetro e intervalo permitido para a taxa de juros real do plano, pela duração do passivo. Exercício ${E.exercicio || "–"}, ${E.data_base || ""}.`);
+  if (!P.length) s4.appendChild(el("p", {class: "nota", text: "Os pontos da ETTJ não foram carregados."}));
+  else {
+    const o = el("div");
+    s4.append(campoNum("Duração do passivo (anos, hipotética)", "ins-dur", 1, 35, 0.5, INS_ST.durPassivo, (v) => { INS_ST.durPassivo = v; pinta(); }), o);
+    const pinta = () => {
+      const p = insParametro(INS_ST.durPassivo, P); o.replaceChildren();
+      if (!p) return;
+      const dentro = meta >= p[2] && meta <= p[3];
+      o.appendChild(el("div", {class: "cartoes ins-cartoes"}, [["Taxa parâmetro", insPct(p[1]), `ponto de ${insN(p[0], 1)} anos`], ["Limite inferior", insPct(p[2]), "70% da taxa parâmetro"], ["Limite superior", insPct(p[3]), "taxa parâmetro + 0,4 p.p."]]
+        .map(([r, v, x]) => el("div", {class: "cartao"}, el("div", {class: "texto"}, el("div", {class: "rot", text: r}), el("div", {class: "val", text: v}), el("div", {class: "var", text: x}))))));
+      leitura(o, `A meta digitada, de ${insPct(meta)}, fica ${dentro ? "dentro" : "fora"} do intervalo de ${insPct(p[2])} a ${insPct(p[3])} para essa duração. Isso é só uma comparação aritmética com a tabela publicada: não verifica conformidade, que depende do estudo de adequação, do atuário e das regras completas da norma.`);
+    };
+    pinta();
+    s4.appendChild(el("details", {class: "ins-det"}, el("summary", {text: `Ver os ${P.length} pontos da tabela`}), (() => { const d = el("div"); tabela(d, ["Duração (anos)", "Taxa parâmetro", "Inferior", "Superior"], P.map((p) => [insN(p[0], 1), insPct(p[1]), insPct(p[2]), insPct(p[3])])); return d; })()));
+    s4.appendChild(el("p", {class: "nota", text: E.nota || ""}));
+  }
+  explica(s4, "a Previc publica todo ano a estrutura a termo de taxa de juros média (ETTJ) e, a partir dela, a taxa parâmetro de cada duração do passivo. A taxa de juros real usada pelo plano para descontar os benefícios deve ficar entre 70% da taxa parâmetro e a taxa parâmetro mais 0,4 ponto, salvo as exceções previstas na norma. Digite uma duração para ver o ponto correspondente.",
+    "a taxa de desconto define o tamanho do passivo: uma taxa maior reduz o valor presente das obrigações, mas exige que os investimentos rendam mais. Limitações: a escolha do ponto pela duração arredondada é a regra da tabela; a norma traz condições adicionais (estudo de convergência, aprovação, exceções) que o site não avalia; confira sempre a portaria do exercício.");
+  insAulas(s4, ["inv-alm-riscos"], [["Normas e limites (monitor regulatório)", "institucional.html#regulatorio"]]);
+}
+
+// ---------------------------------------------------------------- 3. Cenários
+function insCenEstado() {
+  const H = (INS.cen || {}).hipoteticos || {};
+  if (!INS_ST.cen) INS_ST.cen = (H.lista || []).map((c) => ({...c, v: {...c.v}}));
+  return INS_ST.cen;
+}
+function insRetornosCenario(base, ch) {  // mesmas regras de retornos_cenario (scripts/institucional.py)
+  const g = (k) => +ch[k] || 0, dur = base.durations || {}, prazo = +((base.datas || {}).prazo_credito || 0);
+  const DC = {"Prefixados": "IRF-M", "IMA-B 5": "IMA-B 5", "IMA-B 5+": "IMA-B 5+"};
+  const out = {};
+  (base.classes || []).forEach((c) => {
+    const r = c.retorno, cu = c.curto;
+    if (r == null) { out[cu] = null; return; }
+    const dmod = (dur[DC[cu]] || 0) / (1 + r / 100);
+    let x = null;
+    if (cu === "CDI" || cu === "Treasury c/ hedge") x = r + g("selic") / 2;
+    else if (cu === "Prefixados") x = r - dmod * g("nominal");
+    else if (cu === "IMA-B 5" || cu === "IMA-B 5+") x = r + g("ipca") - dmod * g("real");
+    else if (cu.startsWith("Crédito")) x = r + g("selic") / 2 - prazo * g("spread");
+    else if (cu === "Ações Brasil") x = r + g("bolsa");
+    else if (cu === "Treasury s/ hedge") x = ((1 + r / 100) * (1 + g("cambio") / 100) - 1) * 100;
+    out[cu] = x == null ? null : Math.round(x * 100) / 100;
+  });
+  return out;
+}
+function insPremissas(base, cens) {  // linhas [premissa, unidade, base, ...cenários]
+  const ano = (base.anos || [])[1], mac = Object.fromEntries((base.macro || []).map((m) => [m.id, m])), C = base.curvas || {}, sp = base.spreads || {};
+  const v1 = (id) => ((mac[id] || {}).v || [])[1];
+  const lin = [];
+  const add = (nome, un, b, f) => lin.push([nome, un, b, ...cens.map((c) => b == null ? null : f(b, c.v))]);
+  add(`Selic no fim de ${ano}`, "% a.a.", v1("Selic"), (b, v) => b + (+v.selic || 0));
+  add(`IPCA em ${ano}`, "%", v1("IPCA"), (b, v) => b + (+v.ipca || 0));
+  add(`PIB em ${ano}`, "%", v1("PIB Total"), (b, v) => b + (+v.pib || 0));
+  add(`Dólar no fim de ${ano}`, "R$/US$", v1("Câmbio"), (b, v) => b * (1 + (+v.cambio || 0) / 100));
+  Object.entries(C.nominal || {}).forEach(([k, b]) => add(`DI futuro ${k} ano${k === "1" ? "" : "s"}`, "% a.a.", b, (x, v) => x + (+v.nominal || 0)));
+  Object.entries(C.real || {}).forEach(([k, b]) => add(`NTN-B ${k} anos (juro real)`, "% a.a.", b, (x, v) => x + (+v.real || 0)));
+  Object.entries(C.implicita || {}).forEach(([k, b]) => add(`Inflação implícita ${k} anos`, "% a.a.", b, (x, v) => ((1 + (C.nominal[k] + (+v.nominal || 0)) / 100) / (1 + (C.real[k] + (+v.real || 0)) / 100) - 1) * 100));
+  add("Spread de crédito AAA", "p.p.", sp.aaa, (b, v) => b + (+v.spread || 0));
+  add("Spread de crédito AA", "p.p.", sp.aa, (b, v) => b + (+v.spread || 0));
+  add("Retorno extra da bolsa", "p.p.", 0, (b, v) => +v.bolsa || 0);
+  add("Multiplicador das volatilidades", "×", 1, (b, v) => +v.vol || 1);
+  return lin;
+}
+function visaoCenariosIns() {
+  const Cn = INS.cen || {}, base = Cn.base || {}, H = Cn.hipoteticos || {}, R = Cn.risco || {};
+  if (!(base.classes || []).length) { secao("Cenários: premissas", "O cenário base não foi calculado nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
+  const cens = insCenEstado();
+  // ---- premissas e choques editáveis
+  const s0 = secao("Cenários: premissas", `Cenário base de hoje (Focus de ${fd(base.data_focus)}, curvas de ${fd((base.curvas || {}).data_di)}) e três cenários hipotéticos para os próximos 12 meses. Edite os choques: as tabelas recalculam na hora.`);
+  insAviso(s0);
+  s0.appendChild(el("p", {class: "nota", text: H.nota || ""}));
+  const tb = el("tbody");
+  (H.choques || []).forEach((ch) => tb.appendChild(el("tr", {}, el("th", {scope: "row", text: `${ch.nome} (${ch.unidade === "%" ? "%" : ch.unidade === "×" ? "×" : ch.unidade})`}),
+    cens.map((c) => { const inp = el("input", {type: "number", step: ch.id === "vol" ? "0.05" : ch.unidade === "%" ? "1" : "0.25", class: "ins-num", "aria-label": `${ch.nome}, cenário ${c.nome}`, inputmode: "decimal"});
+      inp.value = String(c.v[ch.id]);
+      inp.onchange = () => { const v = parseFloat(String(inp.value).replace(",", ".")); if (isFinite(v)) { c.v[ch.id] = v; render(); } };
+      return el("td", {}, inp); }))));
+  s0.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "ins-choques"}, el("thead", {}, el("tr", {}, el("th", {text: "Choque sobre o base"}), cens.map((c) => el("th", {text: c.nome})))), tb)));
+  s0.appendChild(el("ul", {class: "rs-lista"}, cens.map((c) => el("li", {}, el("b", {text: c.nome + ": "}), c.descricao || ""))));
+  const prem = insPremissas(base, cens);
+  tabela(s0, ["Premissa", "Unidade", "Base", ...cens.map((c) => c.nome)], prem.map(([n, u, b, ...x]) => [n, u, insN(b, 2), ...x.map((v) => insN(v, 2))]));
+  const ret = cens.map((c) => insRetornosCenario(base, c.v));
+  const exp = el("div", {class: "atalhos"});
+  const bJ = el("button", {class: "opcao", type: "button", text: "Baixar premissas (JSON)"}), bC = el("button", {class: "opcao", type: "button", text: "Baixar premissas e retornos (CSV)"}), bR = el("button", {class: "opcao", type: "button", text: "Voltar aos choques originais"});
+  bJ.onclick = () => baixar("cenarios-premissas.json", new Blob([JSON.stringify({gerado: D.gerado, aviso: INS.aviso, base: {data_focus: base.data_focus, curvas: base.curvas, spreads: base.spreads, macro: base.macro, classes: base.classes, durations: base.durations, datas: base.datas},
+    cenarios: cens.map((c, i) => ({id: c.id, nome: c.nome, descricao: c.descricao, choques: c.v, retornos: ret[i]})), premissas: prem.map(([n, u, b, ...x]) => ({premissa: n, unidade: u, base: b, ...Object.fromEntries(cens.map((c, i) => [c.id, x[i]]))})), regras: H.regras, risco: R}, null, 2)], {type: "application/json"}));
+  bC.onclick = () => insBaixarCSV("cenarios-premissas-e-retornos", [["Premissa", "Unidade", "Base", ...cens.map((c) => c.nome)], ...prem.map(([n, u, b, ...x]) => [n, u, numCSV(b), ...x.map(numCSV)]), [],
+    ["Classe", "Unidade", "Base", ...cens.map((c) => c.nome)], ...(base.classes || []).map((c) => [c.classe, "% em 12 meses", numCSV(c.retorno), ...ret.map((r) => numCSV(r[c.curto]))])]);
+  bR.onclick = () => { INS_ST.cen = null; render(); };
+  exp.append(bJ, bC, bR); s0.appendChild(exp);
+  explica(s0, "o cenário base usa só dados de hoje: projeções do Focus para o próximo ano, curvas de juros nominal e real e spreads de crédito. Os outros três somam choques hipotéticos a esse base. A inflação implícita de cada cenário é recalculada pela fórmula de Fisher a partir das curvas chocadas.",
+    "premissas explícitas e exportáveis deixam claro de onde vem cada número de um estudo de macroalocação ou de ALM, e permitem que outras pessoas repitam a conta. Limitações: os choques são ilustrativos, escolhidos à mão, sem probabilidade associada; os cenários não são previsões.");
+  insAulas(s0, ["inv-macroalocacao", "m-selic-fed"]);
+
+  // ---- retornos por classe
+  const s1 = secao("Cenários: retorno esperado por classe em 12 meses", "Retorno do cenário base mais o efeito dos choques, pelas regras abaixo. A volatilidade é a histórica multiplicada pelo fator de cada cenário.");
+  const vol = R.vol || {};
+  tabela(s1, ["Classe", "Base", ...cens.map((c) => c.nome), "Volatilidade histórica", ...cens.map((c) => "Vol. " + c.nome)], (base.classes || []).map((c) => {
+    const vh = vol[c.curto];
+    return [c.classe, insPct(c.retorno), ...ret.map((r) => insPct(r[c.curto])), insPct(vh), ...cens.map((cc) => vh == null ? "–" : insPct(vh * (+cc.v.vol || 1)))];
+  }));
+  s1.appendChild(el("details", {class: "ins-det", open: ""}, el("summary", {text: "Regras do cálculo"}), el("ul", {class: "rs-lista"}, (H.regras || []).map((r) => el("li", {text: r})))));
+  s1.appendChild(el("p", {class: "nota", text: `Durations usadas: ${Object.entries(base.durations || {}).map(([k, v]) => `${k} ${insN(v, 2)} anos`).join(", ")}. Prazo médio do crédito: ${insN((base.datas || {}).prazo_credito, 1)} anos. Retorno base para ${(base.datas || {}).ano_retorno || "o próximo ano"}.`}));
+  explica(s1, "cada classe reage aos choques pelo seu principal fator de risco: o CDI acompanha a Selic, os prefixados e os títulos de inflação perdem preço quando as curvas sobem (duration modificada × choque), o crédito sofre com a alta dos spreads, a bolsa recebe o retorno extra do cenário e a renda fixa americana sem hedge ganha ou perde com o dólar.",
+    "mostra quais classes protegem a carteira em cada cenário, o que alimenta a discussão de macroalocação. Limitações: as regras são lineares e de primeira ordem; ignoram convexidade, o carrego novo depois do choque, efeitos de segunda ordem e a resposta das próprias projeções; a renda fixa americana com hedge recebe só a mudança do CDI.");
+
+  // ---- risco histórico
+  const s2 = secao("Cenários: volatilidade e correlação históricas", `Retornos mensais de ${fMesAnoT(pMesI(R.inicio || "2000-01"))} a ${fMesAnoT(pMesI(R.fim || "2000-01"))} (${R.meses || "–"} meses), pela série que representa cada classe.`);
+  if (R.corr) {
+    s2.appendChild(insCorTabela(R.corr.m, R.corr.ids, {}));
+    const nm = Object.fromEntries(((INS.bench || {}).series || []).map((s) => [s.id, s.nome]));
+    s2.appendChild(el("p", {class: "nota", text: "Séries usadas: " + Object.entries(R.serie || {}).map(([c, s]) => `${c} = ${nm[s] || s}`).join("; ") + ". Crédito AAA e AA usam o mesmo índice (IDA-DI), por isso têm correlação 1. Treasury com hedge usa o retorno do ETF em dólar como aproximação."}));
+  } else s2.appendChild(el("p", {class: "nota", text: "Sem dados suficientes para as correlações."}));
+  explica(s2, "a volatilidade é o desvio-padrão dos retornos mensais, anualizado (× √12). A correlação mede o quanto duas classes andam juntas, de −1 a +1.",
+    "volatilidades e correlações são as entradas de qualquer otimização de carteira e de qualquer simulação de ALM. Limitações: são do passado recente; em crises as correlações entre ativos de risco sobem; o índice de crédito é marcado a mercado e suaviza a volatilidade real dos papéis.");
+  insAulas(s2, ["inv-diversificacao", "inv-fronteira"]);
+
+  // ---- estresse contra o histórico
+  const s3 = secao("Cenários: estresse contra os piores 12 meses do histórico", "O choque do cenário de estresse ao lado do pior movimento em 12 meses já registrado por cada variável.");
+  const est = cens.find((c) => c.id === "estresse") || cens[cens.length - 1];
+  const mapa = {"Selic meta": ["selic", "p.p."], "IPCA em 12 meses": ["ipca", "p.p."], "Dólar (PTAX)": ["cambio", "%"], "DI futuro 1 ano": ["nominal", "p.p."], "NTN-B 5 anos (juro real)": ["real", "p.p."], "Ibovespa": ["bolsa", "p.p."]};
+  tabela(s3, ["Variável", "Pior movimento em 12 meses", "Período", "Desde", `Choque do cenário ${est.nome}`], (Cn.historico || []).map((h) => {
+    const [k] = mapa[h.nome] || [];
+    const ch = k ? est.v[k] : null;
+    return [h.nome, h.valor == null ? "–" : `${h.valor > 0 ? "+" : ""}${insN(h.valor, 2)} ${h.unidade}`, h.inicio ? `${fMesAnoT(pMesI(h.inicio))} a ${fMesAnoT(pMesI(h.fim))}` : "–", h.desde ? fMesAnoT(pMesI(h.desde)) : "–",
+      ch == null ? "–" : `${ch > 0 ? "+" : ""}${insN(ch, 2)} ${h.nome === "Ibovespa" ? "p.p. sobre o retorno esperado" : (mapa[h.nome] || [])[1]}`];
+  }));
+  explica(s3, "compara o tamanho do choque do cenário de estresse com o pior movimento observado em 12 meses no histórico do site (fim de mês). Para o Ibovespa, o histórico é a pior queda em 12 meses e o choque é somado ao retorno esperado.",
+    "um estresse menor que o pior histórico pode ser brando demais; um muito maior pede justificativa. Limitações: o histórico de cada série começa numa data diferente; o pior movimento de uma variável não aconteceu junto com o das outras; estresses de verdade combinam choques de forma coerente.");
+  insAulas(s3, ["inv-alm-riscos"]);
+}
+
+// ---------------------------------------------------------------- 4. Monitor regulatório
+function visaoRegulatorio() {
+  const R = INS.reg || {};
+  if (!(R.normas || []).length) { secao("Normas de investimento em vigor", "As normas não foram carregadas nesta geração do site.").appendChild(el("p", {class: "nota", text: "Sem dados nesta atualização."})); return; }
+  const s0 = secao("Normas de investimento em vigor", `Normas do CMN, da Previc e do CNPC que tratam de investimentos, ALM e taxa de juros das EFPC. Conferidas em ${fd(R.revisado_em)} no texto consolidado da Coletânea oficial.`);
+  s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Não é verificação de conformidade. "}), R.aviso || ""));
+  if (R.dias_desde_revisao != null && R.dias_desde_revisao > (R.revisar_a_cada_dias || 180)) s0.appendChild(el("p", {class: "q-aviso nota", role: "alert"}, el("b", {text: "Revisão atrasada: "}), `a lista foi conferida há ${R.dias_desde_revisao} dias. Pode haver norma nova ou alteração que ainda não está aqui.`));
+  if ((R.problemas || []).length) s0.appendChild(el("p", {class: "q-aviso nota", role: "alert"}, el("b", {text: "Problemas na base de normas: "}), R.problemas.join("; ")));
+  (R.normas || []).forEach((n) => {
+    const box = el("div", {class: "rs-conceito ins-norma"});
+    box.append(el("h3", {}, n.nome, el("span", {class: "ins-selo", text: n.orgao}), el("span", {class: "ins-selo ins-ok", text: n.situacao})));
+    box.append(el("p", {}, el("b", {text: "Tema: "}), n.tema || ""), el("p", {}, el("b", {text: "Ementa: "}), n.ementa || ""), el("p", {}, el("b", {text: "Vigência: "}), n.vigencia || ""));
+    if ((n.alteracoes || []).length) box.append(el("p", {}, el("b", {text: "Alterações: "})), el("ul", {class: "rs-lista"}, n.alteracoes.map((a) => el("li", {}, el("b", {text: a.norma + ": "}), a.resumo || ""))));
+    if (n.artigos) box.append(el("p", {}, el("b", {text: "Pontos principais: "}), String(n.artigos)));
+    s0.appendChild(box);
+  });
+  s0.appendChild(el("p", {class: "nota", text: "Fonte: " + (R.fonte || "–")}));
+  explica(s0, "cada cartão traz a norma, o órgão que a editou, o tema, a vigência e as alterações posteriores já incorporadas ao texto. Os pontos principais resumem os artigos mais usados no dia a dia de investimentos.",
+    "a política de investimentos, os limites e a taxa de juros do plano precisam seguir estas normas. Ter o texto em vigor à mão evita usar redação revogada. Limitações: resumo feito pelo site, não substitui a leitura da norma; a lista é revista à mão e pode ficar desatualizada entre uma revisão e outra; não há monitoramento automático do Diário Oficial (o site não conseguiu testar essa fonte).");
+  insAulas(s0, ["inv-alm-riscos", "inv-macroalocacao"]);
+
+  // ---- limites
+  const Lm = R.limites || {};
+  const s1 = secao("Limites de aplicação da Resolução CMN 4.994", "Limites por segmento, por emissor e de concentração, em % dos recursos garantidores do plano (texto com as alterações da Resolução CMN 5.202/2025).");
+  tabela(s1, ["Segmento", "Limite do segmento", "Artigo"], (Lm.segmentos || []).map((s) => [s.segmento, s.limite + "%", s.artigo]));
+  (Lm.segmentos || []).forEach((s) => {
+    if (!(s.itens || []).length) return;
+    const d = el("div"); tabela(d, ["Aplicação", "Limite", "Dispositivo"], s.itens.map((i) => [i.desc, i.limite + "%", i.artigo]));
+    s1.appendChild(el("details", {class: "ins-det"}, el("summary", {text: `${s.segmento}: limites por tipo de aplicação`}), d));
+  });
+  s1.appendChild(el("h3", {class: "rs-h3", text: "Por emissor"}));
+  tabela(s1, ["Emissor", "Limite", "Dispositivo"], (Lm.emissor || []).map((e) => [e.desc, e.limite + "%", e.artigo]));
+  if (Lm.concentracao) s1.appendChild(el("p", {}, el("b", {text: "Concentração: "}), Lm.concentracao));
+  if (Lm.nota) s1.appendChild(el("p", {class: "nota", text: Lm.nota}));
+  explica(s1, "o plano pode aplicar até o limite de cada segmento, e dentro dele até o limite de cada tipo de aplicação. Os limites por emissor e de concentração valem ao mesmo tempo, somando todas as formas de exposição ao mesmo emissor.",
+    "os limites são as fronteiras da macroalocação: o estudo de ALM e a política de investimentos escolhem pontos dentro delas. Limitações: a norma tem exceções, vedações, prazos de enquadramento e regras de cômputo (fundos, derivativos, patrocinador) que a tabela não mostra; uma carteira dentro dos números pode estar desenquadrada por outro motivo, e o site não faz essa verificação.");
+
+  // ---- agenda
+  const s2 = secao("Agenda regulatória", "Datas recorrentes e próximos passos para manter esta página atualizada.");
+  tabela(s2, ["Quando", "O quê"], (R.agenda || []).map((a) => [a.quando, a.o_que]));
+  s2.appendChild(el("p", {class: "nota", text: `Próxima revisão manual da lista sugerida a cada ${R.revisar_a_cada_dias || 180} dias. Última: ${fd(R.revisado_em)}.`}));
+  explica(s2, "lista as publicações que mudam os números desta página (como a ETTJ anual da Previc) e quando costumam sair.",
+    "lembra o que precisa ser conferido de novo. Limitações: só datas recorrentes conhecidas; mudanças extraordinárias de norma não têm data marcada.");
+}
+
+// ---------------------------------------------------------------- 5. Fundamentos e imunização
+function visaoFundamentos() {
+  const E = INS.edu || {}, temas = E.temas || [];
+  const s0 = secao("Fundamentos de previdência e ALM", "Conceitos que ligam os investimentos às obrigações de um plano. Cada tema tem o que é, como aparece na prática, os limites e as aulas da Academia para ir além.");
+  insAviso(s0);
+  const idx = el("nav", {class: "ins-indice", "aria-label": "Temas"});
+  temas.forEach((t) => idx.appendChild(el("a", {href: "#ins-" + t.id, text: t.titulo})));
+  s0.appendChild(idx);
+  temas.forEach((t) => {
+    const box = el("div", {class: "rs-conceito", id: "ins-" + t.id});
+    box.append(el("h3", {text: t.titulo}), el("p", {text: t.texto || ""}), el("p", {}, el("b", {text: "Na prática: "}), t.pratica || ""), el("p", {}, el("b", {text: "Limites: "}), t.limites || ""));
+    insAulas(box, t.aulas);
+    s0.appendChild(box);
+  });
+  explica(s0, "leia os temas em ordem: do que é ALM até os limites da otimização. Os exemplos numéricos desta página usam dados hipotéticos.",
+    "o retorno de uma carteira só faz sentido quando comparado com o que o plano precisa pagar. Limitações: textos introdutórios; o estudo de ALM de cada plano é feito pelo atuário e pela entidade, com dados que não estão no site.");
+
+  // ---- imunização
+  const X = E.exemplo || {};
+  const s1 = secao("Imunização: exemplo hipotético", "Passivo hipotético de 30 pagamentos anuais iguais e três ativos com o mesmo valor presente. Mude a taxa de juros e veja o que acontece com a cobertura (ativo ÷ passivo).");
+  s1.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Dados hipotéticos. "}), X.nota || ""));
+  const y = insMeta() / 100, n = X.anos || 30;
+  const pvL = (r) => { let s = 0; for (let t = 1; t <= n; t++) s += 1 / (1 + r) ** t; return s; };
+  let dL = 0; for (let t = 1; t <= n; t++) dL += t / (1 + y) ** t; dL /= pvL(y);
+  const L0 = pvL(y);
+  const ativos = (X.ativos || []).map((a, i) => ({nome: a.nome, d: a.duration == null ? Math.round(dL * 100) / 100 : a.duration, cor: [COR[2], COR[0], COR[1]][i % 3]}));
+  const cob = (a, dr) => (L0 * (1 + y) ** a.d / (1 + y + dr) ** a.d) / pvL(y + dr) * 100;
+  const out = el("div");
+  s1.append(campoNum("Mudança na taxa de juros real (p.p.)", "ins-imun", -3, 3, 0.25, INS_ST.imun, (v) => { INS_ST.imun = v; pinta(); }), out);
+  const g = areaGrafico(s1);
+  const xs = d3.range(-3, 3.0001, 0.25);
+  linhas(g, {series: ativos.map((a) => ({nome: `${a.nome} (duration ${insN(a.d, 1)})`, cor: a.cor, pts: xs.map((dr) => ({x: dr, y: cob(a, dr / 100)}))})),
+    tipoX: "linear", rotX: "Mudança na taxa (p.p.)", fx: (v) => (v > 0 ? "+" : "") + insN(v, 1), fy: (v) => insN(v, 0) + "%", fTip: (v) => insN(v, 1) + "%", tituloTip: (x) => `Taxa ${x > 0 ? "+" : ""}${insN(x, 2)} p.p.`, aria: "Cobertura do passivo para cada mudança na taxa", marcos: false, variacao: false});
+  legenda(s1, ativos.map((a) => [`${a.nome} (duration ${insN(a.d, 1)})`, {cor: a.cor}]));
+  function pinta() {
+    const dr = INS_ST.imun / 100; out.replaceChildren();
+    tabela(out, ["Ativo", "Duration", "Valor do ativo", "Valor do passivo", "Cobertura"], ativos.map((a) => {
+      const A = L0 * (1 + y) ** a.d / (1 + y + dr) ** a.d, Lv = pvL(y + dr);
+      return [a.nome, insN(a.d, 2), insN(A / L0 * 100, 1), insN(Lv / L0 * 100, 1), el("b", {text: insN(A / Lv * 100, 1) + "%"})];
+    }));
+    out.appendChild(el("p", {class: "nota", text: `Valores em % do valor presente inicial. Passivo descontado à meta digitada na página de juro real (IPCA + ${insPct(y * 100)}); duration do passivo: ${insN(dL, 2)} anos.`}));
+  }
+  pinta();
+  explica(s1, "o passivo e os três ativos começam valendo o mesmo. Quando a taxa muda, o valor presente de cada um muda conforme a sua duration. O ativo com duration igual à do passivo mantém a cobertura perto de 100% para choques pequenos; o curto perde cobertura quando os juros caem (o passivo cresce mais que o ativo) e o longo perde quando os juros sobem.",
+    "é a ideia da imunização e do casamento de fluxos: alinhar a sensibilidade do ativo à do passivo protege a solvência contra mudanças de juros. Limitações: um único fator (taxa real paralela); ativos de pagamento único; sem inflação, mortalidade, contribuições, liquidez ou reinvestimento; a cobertura muda com choques grandes por causa da convexidade.");
+  insAulas(s1, ["inv-alm-riscos", "rf-duration"]);
+}
+
 const VISOES = {
+  institucional: {titulo: "Institucional – benchmarks", datas: () => [HOJE_PAG], desenhar: visaoInstitucional,
+    cobertura: () => `${(((INS.bench || {}).series) || []).filter((s) => (s.pts || []).length).length} benchmarks · até ${(((INS.bench || {}).janelas) || {}).fim || "–"} · página gerada em ${D.gerado}`,
+    rodape: "Índices da ANBIMA e do Banco Central; bolsa e ETFs pelo Yahoo Finance (fonte não oficial). Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
+  metaatuarial: {titulo: "Institucional – juro real contra a meta atuarial", datas: () => [HOJE_PAG], desenhar: visaoMetaAtuarial,
+    cobertura: () => `NTN-B de ${(INS.meta || {}).data ? fd(INS.meta.data) : "–"} · ETTJ Previc ${(((INS.meta || {}).ettj) || {}).exercicio || "–"} · página gerada em ${D.gerado}`,
+    rodape: "Taxas indicativas da ANBIMA; ETTJ da Portaria Previc do exercício; meta de exemplo hipotética. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
+  cenariosins: {titulo: "Institucional – cenários", datas: () => [HOJE_PAG], desenhar: visaoCenariosIns,
+    cobertura: () => `Focus de ${(((INS.cen || {}).base) || {}).data_focus ? fd(INS.cen.base.data_focus) : "–"} · 3 cenários hipotéticos · página gerada em ${D.gerado}`,
+    rodape: "Cenário base pelo Focus (Banco Central), curvas da B3 e da ANBIMA; choques hipotéticos. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
+  regulatorio: {titulo: "Institucional – monitor regulatório", datas: () => [HOJE_PAG], desenhar: visaoRegulatorio,
+    cobertura: () => `${(((INS.reg || {}).normas) || []).length} normas · conferidas em ${(INS.reg || {}).revisado_em ? fd(INS.reg.revisado_em) : "–"} · página gerada em ${D.gerado}`,
+    rodape: "Coletânea de Normas da Previdência Complementar – Entidades Fechadas (MPS/SRPC, 2026). Resumo do site; não é parecer jurídico. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
+  fundamentos: {titulo: "Institucional – fundamentos de previdência e ALM", datas: () => [HOJE_PAG], desenhar: visaoFundamentos,
+    cobertura: () => `${(((INS.edu || {}).temas) || []).length} temas · exemplo hipotético de imunização · página gerada em ${D.gerado}`,
+    rodape: "Textos do site com ligação às aulas da Academia. Números do exemplo são hipotéticos. Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação e não verifica conformidade regulatória."},
   research: {titulo: "Research – briefing macro do dia", datas: () => [HOJE_PAG], desenhar: visaoResearch,
     cobertura: () => `${((RS.briefing || {}).areas || []).length} áreas · ${((RS.arquivo || {}).datas || []).length} briefings guardados · página gerada em ${D.gerado}`,
     rodape: "Briefing montado por regras fixas (scripts/research.py e config/research.json) com as séries públicas do site; cada fato traz fonte e data. Sem uso de inteligência artificial. Não é recomendação de investimento."},
@@ -9016,7 +9500,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", curva: "juros.html", credito: "juros.html", creditoprivado: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", sobre: "sobre.html", dados: "dados.html", quantlab: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", research: "research.html", bancoscentrais: "research.html", assistente: "research.html"};
+  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", sobre: "sobre.html", dados: "dados.html", quantlab: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", research: "research.html", bancoscentrais: "research.html", assistente: "research.html", institucional: "institucional.html", metaatuarial: "institucional.html", cenariosins: "institucional.html", regulatorio: "institucional.html", fundamentos: "institucional.html"};
 const ALIAS = {macro: "brasil"};  // links antigos
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -9063,7 +9547,7 @@ function glossario() {
   const usados = new Set(), chaves = Object.keys(GLOSSARIO).sort((a, b) => b.length - a.length);
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`(?<![\\p{L}\\d])(${chaves.map(esc).join("|")})(?![\\p{L}\\d])`, "giu");
-  const alvos = conteudo.querySelectorAll(".explica, p.sub, .leitura, .nota, .ac-texto, .rs-area, .rs-entenda");
+  const alvos = conteudo.querySelectorAll(".explica, p.sub, .leitura, .nota, .ac-texto, .rs-area, .rs-entenda, .rs-conceito");
   alvos.forEach((raiz) => {
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {acceptNode: (n) => n.parentElement.closest("abbr,summary,a,b") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
     const nos = []; for (let n = w.nextNode(); n; n = w.nextNode()) nos.push(n);
@@ -9096,7 +9580,7 @@ function render() {
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["research", "Research", "newspaper"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"], ["sobre", "Sobre", "info"]];
+const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["research", "Research", "newspaper"], ["institucional", "Institucional", "building"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"], ["sobre", "Sobre", "info"]];
 // Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
 function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
 // Barra que rola para o lado: some suave na borda direita enquanto há mais itens para ver
@@ -9164,7 +9648,7 @@ const Busca = (() => {
   const painel = document.getElementById("busca"), q = document.getElementById("busca-q"), res = document.getElementById("busca-res"),
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, pedido = null, origem = null, espera = 0;
-  const NOMES = {cenario: "Resumo", quantlab: "Dados – Quant Lab", research: "Research – briefing macro do dia", bancoscentrais: "Research – bancos centrais", assistente: "Research – assistente de pesquisa", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
+  const NOMES = {cenario: "Resumo", quantlab: "Dados – Quant Lab", research: "Research – briefing macro do dia", bancoscentrais: "Research – bancos centrais", assistente: "Research – assistente de pesquisa", institucional: "Institucional – benchmarks", metaatuarial: "Institucional – juro real e meta atuarial", cenariosins: "Institucional – cenários", regulatorio: "Institucional – monitor regulatório", fundamentos: "Institucional – fundamentos de ALM", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
     brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", politica: "Política"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };

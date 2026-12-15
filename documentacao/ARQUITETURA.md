@@ -136,6 +136,14 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings antigos vão para `docs/research/AAAA-MM-DD.json` e são baixados só quando escolhidos no seletor. Interface em `scripts/painel_modelo.html` (funções `rs*`).
 - **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
 
+### O que a etapa 13 entregou
+
+- **Cálculo** `scripts/institucional.py` (`benchmarks`, `janelas`, `metricas`, funções da NTN-B, `taxa_parametro`, `cenario_base`, `retornos_cenario`, `risco_classes`, `piores_12m`, `validar_regulatorio` e `montar`), chamado por `scripts/gerar_painel.py` (`institucional_segura`); se falhar, a página sai sem os dados e a falha entra na lista da geração. Nenhum coletor novo.
+- **Configuração** `config/institucional.json` (aviso, meta de exemplo, choques e cenários, regras, temas educativos, exemplo de imunização) e `config/regulatorio.json` (normas, limites, ETTJ e agenda, com data de revisão).
+- **Página** `institucional.html`, interface em `scripts/painel_modelo.html` (funções `ins*` e `visao*` das cinco abas), grupo "Institucional" no menu. A meta digitada fica no `localStorage` (chave `ins_meta`).
+- **Testes** `testes/test_institucional.py` e as cinco abas no teste de fumaça.
+- **Dados institucionais privados.** O repositório e o site são públicos e só podem ter dados públicos e exemplos hipotéticos. Para usar carteiras, passivos ou dados de participantes de uma entidade, a proposta é processar localmente ou num repositório privado: os mesmos scripts (`institucional.py` e o núcleo do Quant Lab) leem um arquivo local fora do repositório (por exemplo, numa pasta listada no `.gitignore` ou num Google Drive da entidade) e geram uma página só para uso interno, sem publicar pelo GitHub Pages. Nada disso foi implementado. Observação: `config/metas_atuariais.json`, anterior a esta etapa, tem metas de planos e precisa ser revisto pelo dono à luz dessa regra; esta etapa não o usa nem o altera.
+
 ### O que a etapa 14 entregou
 
 - **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura.

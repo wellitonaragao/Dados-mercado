@@ -1,0 +1,251 @@
+{
+ "_comentario": "Configuração do módulo Investimentos institucionais (etapa 13). Só dados públicos e exemplos hipotéticos: não coloque aqui carteira, passivo, participante, meta ou nome de plano real.",
+ "aviso": "Ferramenta educacional com dados públicos e exemplos hipotéticos. Não é sistema validado para uso institucional, não é recomendação de investimento e não verifica conformidade regulatória. Decisões de uma entidade dependem do estudo de ALM, da política de investimentos, do atuário e dos órgãos de governança.",
+ "meta_exemplo": {
+  "taxa": 5.0,
+  "indexador": "IPCA",
+  "nota": "Meta hipotética de IPCA + 5,00% a.a., só para o exemplo. Digite a meta do seu plano; ela fica guardada apenas neste navegador."
+ },
+ "janela_risco_meses": 60,
+ "cenarios": {
+  "nota": "O cenário base é o de hoje: Focus, curvas de juros e retorno esperado por classe do site. Os outros três são choques hipotéticos em 12 meses sobre o base, escolhidos para ilustrar; não são previsões nem saem de modelo. Edite os números para montar o seu.",
+  "choques": [
+   {
+    "id": "selic",
+    "nome": "Selic no fim de 12 meses",
+    "unidade": "p.p."
+   },
+   {
+    "id": "ipca",
+    "nome": "IPCA em 12 meses",
+    "unidade": "p.p."
+   },
+   {
+    "id": "pib",
+    "nome": "PIB em 12 meses",
+    "unidade": "p.p."
+   },
+   {
+    "id": "cambio",
+    "nome": "Dólar (R$/US$)",
+    "unidade": "%"
+   },
+   {
+    "id": "nominal",
+    "nome": "Curva nominal (DI)",
+    "unidade": "p.p."
+   },
+   {
+    "id": "real",
+    "nome": "Curva real (NTN-B)",
+    "unidade": "p.p."
+   },
+   {
+    "id": "spread",
+    "nome": "Spread de crédito",
+    "unidade": "p.p."
+   },
+   {
+    "id": "bolsa",
+    "nome": "Ações: retorno extra sobre o base",
+    "unidade": "p.p."
+   },
+   {
+    "id": "vol",
+    "nome": "Volatilidades (multiplicador)",
+    "unidade": "×"
+   }
+  ],
+  "lista": [
+   {
+    "id": "otimista",
+    "nome": "Otimista",
+    "descricao": "Inflação cede, o Banco Central corta mais, prêmio de risco cai e o real se valoriza.",
+    "v": {
+     "selic": -1.0,
+     "ipca": -0.5,
+     "pib": 0.75,
+     "cambio": -7.0,
+     "nominal": -0.75,
+     "real": -0.5,
+     "spread": -0.2,
+     "bolsa": 8.0,
+     "vol": 0.9
+    }
+   },
+   {
+    "id": "pessimista",
+    "nome": "Pessimista",
+    "descricao": "Inflação resiste, os juros sobem, o crescimento perde força e o real se desvaloriza.",
+    "v": {
+     "selic": 1.5,
+     "ipca": 1.0,
+     "pib": -1.0,
+     "cambio": 10.0,
+     "nominal": 1.25,
+     "real": 0.75,
+     "spread": 0.4,
+     "bolsa": -12.0,
+     "vol": 1.2
+    }
+   },
+   {
+    "id": "estresse",
+    "nome": "Estresse",
+    "descricao": "Choque severo e simultâneo: crise fiscal ou externa, fuga de capital e aperto forte. Compare com os piores movimentos de 12 meses do histórico, na tabela ao lado.",
+    "v": {
+     "selic": 4.0,
+     "ipca": 3.0,
+     "pib": -3.5,
+     "cambio": 30.0,
+     "nominal": 4.0,
+     "real": 2.5,
+     "spread": 2.0,
+     "bolsa": -35.0,
+     "vol": 2.0
+    }
+   }
+  ],
+  "regras": [
+   "CDI: retorno do base + metade da mudança da Selic (caminho linear ao longo dos 12 meses).",
+   "Prefixados (IRF-M): retorno do base − duration modificada × choque na curva nominal (efeito de preço imediato; o carrego novo é ignorado).",
+   "IMA-B 5 e IMA-B 5+: retorno do base + choque no IPCA − duration modificada × choque na curva real.",
+   "Crédito CDI+: CDI do cenário + spread de hoje − prazo médio × choque no spread.",
+   "Ações Brasil: retorno do base + retorno extra do cenário.",
+   "Treasury com hedge: retorno do base + metade da mudança da Selic. Sem hedge: retorno do base + variação do dólar.",
+   "Volatilidades: históricas dos últimos 60 meses × multiplicador do cenário. Correlações: históricas; em crises elas costumam subir entre ativos de risco, o que a tabela não capta."
+  ]
+ },
+ "educacao": [
+  {
+   "id": "alm",
+   "titulo": "ALM: ativo e passivo juntos",
+   "aulas": [
+    "inv-alm-riscos"
+   ],
+   "texto": "ALM (asset liability management) é a gestão dos investimentos olhando para as obrigações que eles precisam pagar. Em vez de perguntar só 'quanto a carteira rende?', o ALM pergunta 'a carteira paga os benefícios prometidos, no prazo e no valor, com que probabilidade?'. O estudo projeta o fluxo de benefícios e contribuições (o passivo), simula muitos caminhos para juros, inflação e retornos e procura a alocação que equilibra retorno, risco de déficit e liquidez.",
+   "pratica": "Na prática, o ALM orienta a política de investimentos: quanto alocar em títulos atrelados à inflação para casar com o passivo e quanto deixar em ativos de maior retorno esperado para buscar a meta.",
+   "limites": "Depende de premissas (tábuas, crescimento salarial, retornos esperados, correlações) que erram. É um mapa de riscos, não uma previsão."
+  },
+  {
+   "id": "bd_cd",
+   "titulo": "Planos BD e CD",
+   "aulas": [
+    "inv-alm-riscos"
+   ],
+   "texto": "No benefício definido (BD), o valor do benefício é fixado pelo regulamento; se os investimentos renderem menos que o previsto, surge déficit que patrocinador e participantes cobrem. No contribuição definida (CD), o benefício é o saldo acumulado; o risco de investimento fica com o participante. Há ainda os planos mistos (CV, contribuição variável), CD na acumulação e BD na renda.",
+   "pratica": "No BD o foco é o casamento com o passivo e a meta atuarial. No CD o foco é o perfil de risco do participante e o horizonte até a aposentadoria.",
+   "limites": "Rótulos simplificam: cada regulamento define o que é garantido. Um CD com renda vitalícia volta a ter risco atuarial."
+  },
+  {
+   "id": "meta",
+   "titulo": "Meta atuarial",
+   "aulas": [
+    "inv-alm-riscos",
+    "m-selic-fed"
+   ],
+   "texto": "A meta atuarial é a rentabilidade que o plano precisa ter para que as reservas cresçam no ritmo das obrigações: em geral um índice de inflação (IPCA ou INPC) mais uma taxa de juros real, como IPCA + 4,5% a.a. A taxa real é a mesma usada para trazer o passivo a valor presente (Res. CNPC 30/2018, art. 5º) e deve ficar no intervalo da taxa de juros parâmetro da Previc.",
+   "pratica": "Compare a meta com o juro real que o Tesouro paga hoje: se as NTN-B pagam acima da meta, dá para 'travar' parte dela com pouco risco; se pagam abaixo, cumprir a meta exige correr mais risco.",
+   "limites": "Bater a meta todo ano não é o objetivo; o que importa é a solvência no longo prazo. A meta é uma hipótese, revista em estudos de aderência."
+  },
+  {
+   "id": "esperado",
+   "titulo": "Retorno esperado e retorno contratado",
+   "aulas": [
+    "inv-risco-retorno"
+   ],
+   "texto": "Retorno contratado é o que um título promete se for levado até o vencimento e o emissor pagar: numa NTN-B comprada a IPCA + 7%, o retorno real contratado é 7% a.a. (com os cupons reinvestidos à mesma taxa). Retorno esperado é uma média sobre cenários possíveis, para ativos sem promessa de pagamento, como ações ou multimercados, e depende de premissas.",
+   "pratica": "Parte da meta pode ser coberta com retorno contratado (títulos públicos marcados na curva ou levados ao vencimento); o restante depende de retorno esperado, com risco.",
+   "limites": "O contratado também tem risco: reinvestimento dos cupons a taxas menores, crédito do emissor e marcação a mercado no caminho."
+  },
+  {
+   "id": "imunizacao",
+   "titulo": "Imunização e casamento de fluxos",
+   "aulas": [
+    "rf-duration"
+   ],
+   "texto": "Imunizar é montar o ativo de modo que mudanças nos juros mexam no ativo e no passivo na mesma proporção. Duas formas: casamento de fluxos (cash flow matching), em que cada pagamento previsto tem um título vencendo na data; e casamento de duration, em que ativo e passivo têm a mesma duration e o mesmo valor presente, de modo que choques pequenos e paralelos se compensam.",
+   "pratica": "O exemplo hipotético abaixo mostra: com a duration casada, um choque na taxa mexe pouco na razão entre ativo e passivo; com o ativo curto, a queda dos juros aumenta o passivo mais que o ativo.",
+   "limites": "O casamento de duration protege contra choques pequenos e paralelos; com choques grandes ou mudança de inclinação da curva, a proteção é parcial e é preciso rebalancear. O passivo também muda por mortalidade, reajustes e saídas."
+  },
+  {
+   "id": "duration",
+   "titulo": "Duration do ativo e do passivo e a solvência",
+   "aulas": [
+    "rf-duration"
+   ],
+   "texto": "Duration é o prazo médio dos fluxos, ponderado pelo valor presente, e mede quanto o valor muda quando a taxa muda: variação % ≈ −duration modificada × variação da taxa. O passivo de um plano BD costuma ter duration longa (10 a 15 anos). Se o ativo tem duration menor, uma queda dos juros eleva o passivo mais que o ativo e piora a solvência.",
+   "pratica": "Compare a duration do passivo (estudo atuarial) com a da carteira; o descasamento mostra quanto a solvência oscila com os juros. A Previc usa a duração do passivo para escolher a taxa de juros parâmetro.",
+   "limites": "A duration é uma aproximação linear; para choques grandes conta também a convexidade."
+  },
+  {
+   "id": "solvencia",
+   "titulo": "Solvência e liquidez",
+   "aulas": [
+    "inv-alm-riscos"
+   ],
+   "texto": "Solvência é ter ativos suficientes, a valor presente, para cobrir as obrigações (índice de solvência = ativo líquido ÷ provisões matemáticas). Liquidez é ter caixa na hora de pagar. Um plano pode ser solvente e ilíquido (muito dinheiro em imóveis e FIP quando os benefícios vencem) ou líquido e insolvente.",
+   "pratica": "Mantenha ativos líquidos para cobrir os benefícios de vários meses e acompanhe o fluxo de caixa projetado; ativos ilíquidos exigem prazo compatível com o passivo.",
+   "limites": "O índice de solvência depende da taxa de desconto e da forma de marcação dos ativos; muda sem que nada tenha sido pago."
+  },
+  {
+   "id": "diversificacao",
+   "titulo": "Diversificação",
+   "aulas": [
+    "inv-diversificacao"
+   ],
+   "texto": "Combinar ativos que não sobem e descem juntos reduz a volatilidade da carteira para o mesmo retorno esperado. O que conta é a correlação: quanto menor, maior o ganho de diversificação.",
+   "pratica": "A matriz de correlação dos benchmarks, mais acima, mostra quais classes andam juntas no período escolhido.",
+   "limites": "Correlações mudam e tendem a subir nas crises, justamente quando a diversificação faria mais falta."
+  },
+  {
+   "id": "fronteira",
+   "titulo": "Fronteira eficiente",
+   "aulas": [
+    "inv-fronteira"
+   ],
+   "texto": "A fronteira eficiente (Markowitz) é o conjunto de carteiras com o maior retorno esperado para cada nível de risco. Para um fundo de pensão, o risco relevante é o do excedente (ativo menos passivo), não o da carteira sozinha.",
+   "pratica": "Serve para ver o que se ganha e o que se perde ao mudar a alocação, não para escolher pesos com casas decimais.",
+   "limites": "Muito sensível às premissas de retorno: pequenas mudanças levam a carteiras muito diferentes e concentradas."
+  },
+  {
+   "id": "premissas",
+   "titulo": "Como as premissas mudam a macroalocação",
+   "aulas": [
+    "inv-macroalocacao"
+   ],
+   "texto": "Retornos esperados, volatilidades e correlações são as entradas da macroalocação. Subir em 1 p.p. o retorno esperado das ações ou baixar a volatilidade dos juros muda bastante os pesos sugeridos. Por isso o estudo deve mostrar a sensibilidade a cada premissa e trabalhar com cenários.",
+   "pratica": "Use os cenários desta página para ver como o retorno de cada classe muda entre o base, o otimista, o pessimista e o estresse.",
+   "limites": "Premissas históricas olham para trás; premissas de mercado (curvas, Focus) mudam todo dia."
+  },
+  {
+   "id": "otimizacao",
+   "titulo": "Limites da otimização",
+   "aulas": [
+    "inv-fronteira",
+    "inv-macroalocacao"
+   ],
+   "texto": "Um otimizador maximiza uma conta, não o interesse do plano: ele ignora liquidez, custos, limites de mercado, risco de modelo e, sozinho, não verifica norma nenhuma. Uma carteira 'ótima' pode violar limites da Res. CMN 4.994/2022, a política de investimentos ou ser impossível de montar.",
+   "pratica": "Trate o resultado como ponto de partida, imponha restrições (limites legais, liquidez, prazos) e confira o enquadramento com o compliance.",
+   "limites": "Estar dentro dos limites legais não prova conformidade: a norma também exige análise de risco, diligência, governança e requisitos específicos de cada ativo."
+  }
+ ],
+ "exemplo_imunizacao": {
+  "nota": "Exemplo hipotético: um passivo de 30 pagamentos anuais iguais em termos reais, descontado à meta de exemplo, e três ativos com o mesmo valor presente inicial e durations diferentes (tratados como títulos de pagamento único, para simplificar).",
+  "anos": 30,
+  "ativos": [
+   {
+    "nome": "Ativo curto",
+    "duration": 2
+   },
+   {
+    "nome": "Ativo com duration casada",
+    "duration": null
+   },
+   {
+    "nome": "Ativo longo",
+    "duration": 25
+   }
+  ]
+ }
+}

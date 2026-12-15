@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = requ
 const nm = (p) => fs.readFileSync(path.join(__dirname, "node_modules", p), "utf8");
 const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js"), "lenis.min.js": nm("lenis/dist/lenis.min.js")};
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
-const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html"]);
+const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html", "institucional.html"]);
 const pasta = process.argv[2] || "../../docs";
 
 function abrir(arquivo, hash) {
@@ -67,6 +67,27 @@ function abrir(arquivo, hash) {
           selos: d.querySelectorAll(".rs-selo").length, bc: tem("Comunicação dos bancos centrais"), copom: tem("Copom: tom do comunicado"), fed: tem("Fed (FOMC): tom do comunicado"),
           metodo: tem("Índice de tom: método e limitações"), assistente: tem("Assistente de pesquisa"), consultas: d.querySelectorAll(".rs-consulta").length,
           tabelas: d.querySelectorAll("section.bloco table").length, graficos: d.querySelectorAll("section.bloco svg").length};
+      }
+      if (path.basename(arquivo) === "institucional.html") {  // Institucional (etapa 13)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
+        r.ins = {secoes: tits.filter((t) => /^(Benchmarks|NTN-B contra|Juro real histórico|Fluxos de uma|Retorno esperado contra|Taxa de juros parâmetro|Cenários:|Normas de|Limites de aplicação|Agenda regulatória|Fundamentos de|Imunização)/.test(t)),
+          graficos: d.querySelectorAll("section.bloco svg").length, tabelas: d.querySelectorAll("section.bloco table").length, aviso: !!d.querySelector(".q-aviso"),
+          entenda: d.querySelectorAll("section.bloco details.explica").length, temas: d.querySelectorAll(".ins-indice a, section.bloco h3").length};
+        if (hash === "cenariosins") {  // a tabela do navegador tem de repetir as contas do Python (mesmas regras)
+          let calc = null; try { calc = JSON.parse(dom.window.eval("JSON.stringify(((INS.cen||{}).hipoteticos||{}).calculados||null)")); } catch (e) { calc = null; }
+          const sec = [...d.querySelectorAll("section.bloco")].find((x) => (x.querySelector("h2") || {}).textContent?.startsWith("Cenários: retorno esperado")), tb = sec && sec.querySelector("table");
+          r.ins.confere = 0; r.ins.diverge = [];
+          let mapa = {}; try { mapa = Object.fromEntries(JSON.parse(dom.window.eval("JSON.stringify(((INS.cen||{}).base||{}).classes.map((c) => [c.classe, c.curto]))"))); } catch (e) { mapa = {}; }
+          if (calc && tb) {
+            const cab = [...tb.querySelectorAll("th")].map((x) => x.textContent.trim()), iE = cab.indexOf("Estresse");
+            for (const tr of tb.querySelectorAll("tbody tr")) {
+              const tds = [...tr.querySelectorAll("td")].map((x) => x.textContent.trim()), curto = mapa[tds[0]];
+              if (iE < 0 || !curto || !(curto in (calc.estresse || {}))) continue;
+              const esperado = calc.estresse[curto], txt = tds[iE] || "", num = txt === "–" ? null : +txt.replace("%", "").replace("−", "-").replace(/\./g, "").replace(",", ".");
+              if (esperado == null ? num == null : Math.abs(num - esperado) < 0.006) r.ins.confere++; else r.ins.diverge.push(`${curto}: ${txt} x ${esperado}`);
+            }
+          }
+        }
       }
       if (hash === "quantlab") {  // Quant Lab (etapa 11)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
@@ -173,6 +194,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#liquidez");  // aba Liquidez global (etapa 08)
   if (paginas.includes("juros.html")) paginas.push("juros.html#creditoprivado");  // aba Crédito privado (etapa 09)
+  if (paginas.includes("institucional.html")) paginas.push("institucional.html#metaatuarial", "institucional.html#cenariosins", "institucional.html#regulatorio", "institucional.html#fundamentos");  // Institucional (etapa 13)
   if (paginas.includes("research.html")) paginas.push("research.html#bancoscentrais", "research.html#assistente", "research.html?q=ntn-b#assistente");  // Research (etapa 12)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
@@ -201,6 +223,16 @@ if (process.argv[2] === "--pagina") {
       if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
+    }
+    if (p.startsWith("institucional.html")) {  // Institucional (etapa 13)
+      const v = r.ins || {}, h = p.split("#")[1] || "institucional", n = (v.secoes || []).length;
+      const minimo = {institucional: 3, metaatuarial: 5, cenariosins: 4, regulatorio: 3, fundamentos: 2}[h] || 1;
+      if (n < minimo) problemas.push(`institucional ${h}: ${n} de ${minimo} seções`);
+      if (!v.aviso) problemas.push(`institucional ${h}: aviso de uso educacional ausente`);
+      if (!(v.entenda >= minimo)) problemas.push(`institucional ${h}: ${v.entenda || 0} explicações`);
+      if (h !== "regulatorio" && !(v.graficos >= 1)) problemas.push(`institucional ${h}: nenhum gráfico`);
+      if (!(v.tabelas >= 1)) problemas.push(`institucional ${h}: nenhuma tabela`);
+      if (h === "cenariosins") { if (!(v.confere >= 8)) problemas.push(`institucional: só ${v.confere || 0} classes conferem com o Python`); (v.diverge || []).forEach((x) => problemas.push("institucional: estresse diverge " + x)); }
     }
     if (p.startsWith("research.html")) {  // Research (etapa 12)
       const v = r.rs || {}, h = p.split("#")[1];
