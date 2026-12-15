@@ -164,15 +164,28 @@ def leiloes_eua() -> None:
     for c in ["offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_accepted", "direct_bidder_accepted", "primary_dealer_accepted"]:
         d[c] = (d[c] / 1e9).round(4)
     _gravar("tesouro_leiloes.csv", d[CAMPOS_LEILAO], ["auction_date", "security_type", "security_term"])
-    p = pd.DataFrame(_fd("/v1/accounting/od/upcoming_auctions", {}))
-    if not p.empty:
-        p = p[p.auction_date >= hoje_brasilia().isoformat()]  # o endpoint também devolve anúncios antigos
+    # Anunciados e ainda sem resultado na fonte: linhas do auctions_query sem bid-to-cover mais o upcoming_auctions,
+    # só com data de leilão depois do último resultado publicado (o upcoming_auctions também devolve anúncios antigos).
+    ultimo = d.auction_date.max()
+    a = pd.DataFrame(_fd("/v1/accounting/od/auctions_query", {"filter": f"auction_date:gt:{ultimo}"}))
+    try:
+        u = pd.DataFrame(_fd("/v1/accounting/od/upcoming_auctions", {}))
+    except Exception as e:  # noqa: BLE001
+        print(f"  aviso: upcoming_auctions: {e}")
+        u = pd.DataFrame()
+    cols = ["security_type", "security_term", "reopening", "offering_amt", "announcemt_date", "auction_date", "issue_date"]
+    p = pd.concat([x.reindex(columns=cols) for x in (a, u) if not x.empty], ignore_index=True) if not (a.empty and u.empty) else pd.DataFrame(columns=cols)
     if not p.empty:
         p = p.replace("null", pd.NA)
+        p = p[p.auction_date > ultimo]
         p["offering_amt"] = (pd.to_numeric(p.offering_amt, errors="coerce") / 1e9).round(3)
-        cols = ["record_date", "security_type", "security_term", "reopening", "offering_amt", "announcemt_date", "auction_date", "issue_date"]
-        p[cols].sort_values(["auction_date", "security_type"]).to_csv(PASTA / "tesouro_leiloes_previstos.csv", index=False)
-    print(f"  Tesouro EUA, leilões: {len(d)} realizados desde 2000, {len(p)} anunciados")
+        p = p.sort_values("offering_amt", na_position="first").drop_duplicates(["auction_date", "security_type", "security_term"], keep="last")
+        p = p.sort_values(["auction_date", "security_type", "security_term"])
+    if not p.empty:
+        p[cols].to_csv(PASTA / "tesouro_leiloes_anunciados.csv", index=False)
+    elif (PASTA / "tesouro_leiloes_anunciados.csv").exists():
+        (PASTA / "tesouro_leiloes_anunciados.csv").unlink()  # nada anunciado à frente: não deixar lista velha
+    print(f"  Tesouro EUA, leilões: {len(d)} realizados desde 2000, {len(p)} anunciados sem resultado")
 
 
 def tic_tabela(txt: str) -> pd.DataFrame:
