@@ -179,6 +179,8 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
         "emissor": a.Nome_Emissor.str.strip(), "cnpj": a.CNPJ_Emissor.astype(str).str.replace(r"\D", "", regex=True),
         "rito": a.Rito_Oferta, "publico": "", "incentivado": "", "sustentavel": "",
         "valor": pd.to_numeric(a.Valor_Total, errors="coerce"), "situacao": a.Modalidade_Registro.fillna(""),
+        # a base antiga tem uma linha por série; séries do mesmo tamanho repetiriam a linha sem esta coluna
+        "serie": a.get("Serie", pd.Series("", index=a.index)).fillna("").astype(str).str.strip().str.replace(r"\.0$", "", regex=True),
     })
 
     b = ler("oferta_resolucao_160.csv")
@@ -191,12 +193,13 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
         "publico": b.Publico_alvo.fillna(""), "incentivado": b.Titulo_incentivado.fillna(""),
         "sustentavel": b.Titulo_classificado_como_sustentavel.fillna(""),
         "valor": pd.to_numeric(b.Valor_Total_Registrado, errors="coerce"), "situacao": b.Status_Requerimento,
+        "serie": "",
     })
     df = pd.concat([a, b], ignore_index=True)
     df = df[df.data.notna() & (df.data >= "1995-01-01") & (df.data <= pd.Timestamp.today() + pd.Timedelta(days=1))]
     df["data"] = df.data.dt.date.astype(str)
     df["cnpj"] = df.cnpj.replace({"nan": ""})
-    return df.sort_values(["data", "base", "id"]).reset_index(drop=True)
+    return df.sort_values(["data", "base", "id", "serie"]).reset_index(drop=True)
 
 
 def _norm(nome: str) -> str:

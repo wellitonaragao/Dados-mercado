@@ -107,3 +107,9 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Configuração** em `config/economia_real.json`: notas, limitações por divulgação, 11 temas, fontes e referências.
 
 
+### O que a etapa 09 entregou
+
+- **Coletor** `scripts/credito_privado.py`, chamado por `scripts/macro.py atualizar` (tarefa "Crédito privado"): arquivo diário de debêntures da ANBIMA (um `.csv.gz` por dia em `dados/credito/debentures_anbima/AAAA/`, só os dias que faltam), ofertas da CVM, setores do cadastro e indicadores das DFP. Uma fonte com problema mantém o arquivo anterior; um arquivo novo muito menor que o anterior não é gravado.
+- **Módulo** `scripts/credito_privado_painel.py`: monta o bloco `cp` da página Juros só com arquivos já coletados (debêntures, IDA, CVM, SGS e FRED). As séries diárias do FRED vão em frequência semanal para a página, com o último ponto na data real. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Configuração** em `config/credito_privado.json`: notas, 10 temas, fontes com a situação de cada uma, limitações e referências.
+- **Simulador no navegador**: perda esperada, spread de equilíbrio e perdas da carteira pelo modelo de Vasicek, com a normal inversa calculada na página.
