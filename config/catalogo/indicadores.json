@@ -4454,6 +4454,307 @@
      "ANBIMA, Metodologia dos índices IMA"
     ]
    }
+  },
+  {
+   "id": "benchmarks_institucionais",
+   "nome": "Benchmarks institucionais: retorno, risco e correlação",
+   "visoes": [
+    "institucional"
+   ],
+   "secoes": [
+    "Benchmarks: desempenho nas janelas",
+    "Benchmarks: evolução em base 100",
+    "Benchmarks: correlação dos retornos mensais"
+   ],
+   "fonte": "ANBIMA (IMA, IDA), Banco Central (CDI, Selic, IPCA, PTAX), Yahoo Finance (Ibovespa e ETFs, fonte não oficial); métricas calculadas pelo site",
+   "unidade": "% no período e % ao ano; correlação de −1 a +1",
+   "frequencia": "Mensal (fim de mês), atualizado todo dia útil",
+   "data_base": "Último mês completo comum a todas as séries",
+   "licenca": "Dados públicos das fontes; Yahoo Finance com termos de uso próprios, só para consulta",
+   "revisao": "Índices da ANBIMA e do Banco Central podem ser corrigidos pelas fontes; o site recalcula tudo a cada geração",
+   "relacionados": [
+    "ima",
+    "cdi",
+    "ibovespa",
+    "spread_credito"
+   ],
+   "essencial": {
+    "o_que_e": "Uma comparação lado a lado dos índices que servem de régua para cada segmento de uma carteira institucional: CDI, Selic, família IMA, IDA, Ibovespa e índices globais.",
+    "o_que_mede": "Quanto cada índice rendeu numa janela, quanto oscilou, a pior queda do período, o retorno acima do CDI por unidade de risco (Sharpe), o retorno real e o quanto os índices andam juntos.",
+    "por_que_importa": "A carteira de cada segmento é avaliada contra um benchmark. Ver retorno e risco na mesma janela mostra o preço, em oscilação, de cada ponto de retorno a mais.",
+    "alta": "Retorno e Sharpe maiores indicam que o índice pagou mais pelo risco na janela; correlação maior quer dizer menos diversificação entre os dois índices.",
+    "queda": "Retorno e Sharpe menores, ou quedas maiores, indicam que o índice pagou pouco pelo risco na janela; correlação menor ou negativa indica mais diversificação."
+   },
+   "analista": {
+    "como_calculado": "Com os valores de fim de mês de cada índice: retorno no período = último ÷ primeiro − 1; ao ano = (1 + retorno)^(12/meses) − 1; volatilidade = desvio-padrão amostral dos retornos mensais × √12; pior queda = menor valor ÷ pico anterior − 1; Sharpe = (retorno a.a. − CDI a.a.) ÷ volatilidade; retorno real = (1 + retorno a.a.) ÷ (1 + IPCA a.a.) − 1; correlação de Pearson dos retornos mensais.",
+    "por_que_acompanham": "Comitês de investimentos e gestores comparam a carteira com o benchmark e escolhem os benchmarks da política de investimentos olhando retorno, risco e diversificação de cada um.",
+    "historico": "O IMA e o IDA são calculados pela ANBIMA; o IMA desde 2000 e o IDA desde 2009. O CDI é acumulado pelo site a partir da taxa diária do Banco Central.",
+    "influencias": "Nível e mudanças dos juros (renda fixa), spreads de crédito (IDA), lucros e prêmio de risco (bolsa), dólar e mercados externos (ETFs em reais).",
+    "analisar_junto": "Curva de juros, spreads de crédito, Focus, o retorno esperado por classe e os cenários desta página.",
+    "impactos_economia": "Índices de renda fixa refletem o custo do dinheiro para governo e empresas; a bolsa reflete expectativas de lucro e crescimento.",
+    "impactos_mercados": "Benchmarks orientam a alocação de fundos e de investidores institucionais: mudanças de benchmark movem fluxos entre classes.",
+    "aplicacoes": "Escolher benchmarks para a política de investimentos, conferir se um segmento entrega o que se espera do risco que corre e ver quais classes diversificam a carteira."
+   },
+   "avancado": {
+    "formula": "r_m = I_m ÷ I_{m−1} − 1; R_a = (I_fim ÷ I_ini)^(12/n) − 1; σ_a = dp(r_m)·√12; DD = min(I_t ÷ max_{s≤t} I_s − 1); Sharpe = (R_a − CDI_a) ÷ σ_a; ρ = corr(r_m^A, r_m^B).",
+    "limitacoes": "Passado não garante futuro; janelas curtas mudam muito o resultado; índices não pagam custos nem impostos; Ibovespa e ETFs vêm do Yahoo Finance, fonte não oficial; IHFA e IFMM ainda não são coletados; séries em dólar não têm Sharpe nem retorno real em reais; correlações sobem em crises.",
+    "erros_comuns": "Comparar índices em janelas diferentes; escolher a janela que favorece a conclusão; ler Sharpe negativo como perda (é só retorno abaixo do CDI); achar que correlação baixa no passado garante proteção numa crise.",
+    "referencias": [
+     "Sharpe, W. F. (1994), The Sharpe Ratio, Journal of Portfolio Management, 21(1).",
+     "ANBIMA, metodologias dos índices IMA e IDA.",
+     "CFA Institute, Global Investment Performance Standards (GIPS)."
+    ]
+   }
+  },
+  {
+   "id": "meta_atuarial_ntnb",
+   "nome": "Juro real das NTN-B contra a meta atuarial",
+   "visoes": [
+    "metaatuarial"
+   ],
+   "secoes": [
+    "NTN-B contra a meta atuarial",
+    "Juro real histórico: percentis por prazo",
+    "Fluxos de uma NTN-B e choque de taxa",
+    "Retorno esperado contra a necessidade atuarial"
+   ],
+   "fonte": "ANBIMA (taxas indicativas das NTN-B), Focus (Banco Central), cálculos do site; meta digitada pelo usuário (exemplo hipotético)",
+   "unidade": "% ao ano acima do IPCA; pontos-base; anos (duration)",
+   "frequencia": "Diária (taxas); mensal (histórico)",
+   "data_base": "Último dia com taxas da ANBIMA",
+   "licenca": "Dados públicos da ANBIMA e do Banco Central",
+   "revisao": "Taxas indicativas não são revisadas; o histórico interpolado é recalculado a cada geração",
+   "relacionados": [
+    "ntnb",
+    "juro_real",
+    "duration_convexidade",
+    "inflacao_implicita"
+   ],
+   "essencial": {
+    "o_que_e": "A comparação entre o juro real pago hoje pelos títulos do Tesouro atrelados ao IPCA e a meta atuarial de um plano de previdência.",
+    "o_que_mede": "Quanto cada vencimento de NTN-B paga acima ou abaixo da meta, a sensibilidade do preço à taxa (duration), onde a taxa de hoje está no histórico e quanto o retorno esperado de cada classe cobre a meta.",
+    "por_que_importa": "Quando a NTN-B paga acima da meta, um plano pode garantir parte da rentabilidade necessária com risco de crédito mínimo, levando o título ao vencimento.",
+    "alta": "Taxas mais altas tornam mais fácil cobrir a meta com títulos públicos, mas derrubam o preço dos títulos que já estão na carteira marcados a mercado.",
+    "queda": "Taxas mais baixas valorizam os títulos já comprados, mas deixam a meta mais difícil de cobrir em compras novas, empurrando a carteira para mais risco."
+   },
+   "analista": {
+    "como_calculado": "Os fluxos de cada NTN-B (cupom semestral de (1,06)^0,5 − 1 e principal no vencimento) são descontados pela taxa indicativa; a duration de Macaulay é a média dos prazos pesada pelo valor presente, e a modificada é a de Macaulay ÷ (1 + taxa). O spread contra a meta é (taxa − meta) × 100 bps. O percentil compara a taxa com a média mensal do juro real interpolado no prazo mais próximo (2, 5, 10 ou 20 anos).",
+    "por_que_acompanham": "Gestores de planos de benefício definido usam NTN-B para casar ativos e passivos; a diferença para a meta orienta quanto comprar e em que prazo.",
+    "historico": "A NTN-B foi criada em 2000 e virou o principal instrumento de casamento de passivos dos fundos de pensão brasileiros, muitos com meta de IPCA mais uma taxa fixa.",
+    "influencias": "Política monetária, risco fiscal, inflação esperada, fluxo estrangeiro e a demanda dos próprios investidores institucionais.",
+    "analisar_junto": "Curva real e inflação implícita, Focus, a taxa de juros parâmetro da Previc e os cenários de juros.",
+    "impactos_economia": "Juro real alto encarece a dívida pública e o crédito, mas facilita que os planos de previdência cumpram suas metas sem correr mais risco.",
+    "impactos_mercados": "A demanda institucional por NTN-B longas influencia a inclinação da curva real e os leilões do Tesouro.",
+    "aplicacoes": "Avaliar quanto da meta pode ser travado em títulos públicos, comparar vencimentos pela duration, testar o efeito de choques no preço e separar retorno contratado de retorno esperado."
+   },
+   "avancado": {
+    "formula": "P = Σ F_t ÷ (1 + y)^t; D_mac = Σ t·F_t(1 + y)^−t ÷ P; D_mod = D_mac ÷ (1 + y); ΔP/P ≈ −D_mod·Δy; retorno até o vencimento com reinvestimento a r: ((Σ F_t(1 + r)^(T−t)) ÷ P)^(1/T) − 1.",
+    "limitacoes": "Fluxos por 1 de VNA, em anos corridos (365,25 dias) em vez da convenção oficial de dias úteis; sem custos, impostos ou liquidez; o percentil depende do início do histórico; o retorno esperado é estimativa, não promessa; a meta digitada é hipotética e fica só no navegador.",
+    "erros_comuns": "Achar que taxa acima da meta elimina o risco (o preço oscila antes do vencimento); ignorar o risco de reinvestimento dos cupons; comparar a meta real com um retorno nominal sem descontar o IPCA.",
+    "referencias": [
+     "Macaulay, F. R. (1938), Some Theoretical Problems Suggested by the Movements of Interest Rates, Bond Yields and Stock Prices in the United States since 1856, NBER.",
+     "Tesouro Nacional, Metodologia de cálculo dos títulos públicos federais.",
+     "Resolução CNPC nº 30/2018, art. 5º (taxa de juros real anual)."
+    ]
+   }
+  },
+  {
+   "id": "taxa_parametro_previc",
+   "nome": "Taxa de juros parâmetro da Previc (ETTJ)",
+   "visoes": [
+    "metaatuarial"
+   ],
+   "secoes": [
+    "Taxa de juros parâmetro da Previc (ETTJ)"
+   ],
+   "fonte": "Portaria Previc nº 324/2026 (pontos da ETTJ do exercício de 2026), Resolução CNPC nº 30/2018 e Resolução Previc nº 23/2023, pela Coletânea de Normas (MPS/SRPC, 2026)",
+   "unidade": "% ao ano (juro real)",
+   "frequencia": "Anual (divulgada até 30 de abril)",
+   "data_base": "Primeiro dia útil de abril do exercício",
+   "licenca": "Norma pública",
+   "revisao": "Substituída a cada exercício por nova portaria; o site atualiza a tabela à mão",
+   "relacionados": [
+    "meta_atuarial_ntnb",
+    "ettj",
+    "juro_real"
+   ],
+   "essencial": {
+    "o_que_e": "A taxa de juros de referência que a Previc publica para cada duração do passivo de um plano, com um intervalo dentro do qual a taxa de juros real do plano deve ficar.",
+    "o_que_mede": "O ponto da estrutura a termo média de juros reais que corresponde à duração das obrigações do plano, e os limites inferior (70% dele) e superior (ele mais 0,4 ponto).",
+    "por_que_importa": "A taxa de juros real do plano desconta os benefícios futuros: ela define o tamanho do passivo e, portanto, o resultado (superávit ou déficit) do plano.",
+    "alta": "Uma taxa parâmetro maior permite descontar o passivo a uma taxa maior, reduzindo o valor das obrigações, mas exige retornos maiores dos investimentos.",
+    "queda": "Uma taxa parâmetro menor puxa o intervalo para baixo, o que pode exigir reduzir a taxa do plano e aumentar o passivo."
+   },
+   "analista": {
+    "como_calculado": "A Previc apura a ETTJ média com as taxas dos títulos públicos atrelados ao IPCA e publica, para cada duração de 1 a 33 anos ou mais, a taxa parâmetro e os limites. A duração do passivo é arredondada a uma casa decimal e se usa o ponto correspondente da tabela.",
+    "por_que_acompanham": "Atuários e entidades usam a tabela para fixar a taxa de juros real de cada plano e justificar a escolha em estudo técnico de convergência.",
+    "historico": "O modelo atual de taxa parâmetro por duração foi adotado pela regulação do CNPC e detalhado em normas da Previc; a tabela é renovada todo ano.",
+    "influencias": "Nível médio dos juros reais dos títulos públicos no período de apuração e a duração do passivo de cada plano.",
+    "analisar_junto": "NTN-B contra a meta, histórico do juro real, duration do passivo e o retorno esperado da carteira.",
+    "impactos_economia": "Taxas de desconto mais baixas aumentam passivos e podem exigir contribuições extras de patrocinadores e participantes.",
+    "impactos_mercados": "A busca por casar passivos com taxas de desconto influencia a demanda por NTN-B longas.",
+    "aplicacoes": "Conferir em que intervalo uma taxa de juros real hipotética fica para uma dada duração e entender por que a taxa do plano não é escolhida livremente."
+   },
+   "avancado": {
+    "formula": "Limite inferior = 0,7 × taxa parâmetro; limite superior = taxa parâmetro + 0,4 p.p. (Resolução CNPC nº 30/2018, art. 5º §2º), com as exceções e ajustes previstos na norma.",
+    "limitacoes": "O site só mostra a tabela e a compara com um número digitado; não avalia o estudo de convergência, as exceções da norma, nem verifica conformidade. A tabela vale para o exercício da portaria; confira sempre a portaria vigente.",
+    "erros_comuns": "Usar a tabela de outro exercício; usar a duração errada (deve ser a apurada com o fluxo da avaliação do exercício anterior); achar que estar dentro do intervalo basta para a taxa ser adequada.",
+    "referencias": [
+     "Resolução CNPC nº 30/2018, art. 5º.",
+     "Resolução Previc nº 23/2023, arts. 50 a 53.",
+     "Portaria Previc nº 324/2026 (ETTJ do exercício de 2026)."
+    ]
+   }
+  },
+  {
+   "id": "cenarios_institucionais",
+   "nome": "Cenários macroeconômicos e de mercado para alocação",
+   "visoes": [
+    "cenariosins"
+   ],
+   "secoes": [
+    "Cenários: premissas",
+    "Cenários: retorno esperado por classe em 12 meses",
+    "Cenários: volatilidade e correlação históricas",
+    "Cenários: estresse contra os piores 12 meses do histórico"
+   ],
+   "fonte": "Focus (Banco Central), curvas de DI (B3) e NTN-B (ANBIMA), spreads de crédito (ANBIMA), retorno esperado por classe do site; choques hipotéticos do site",
+   "unidade": "% ao ano, pontos percentuais e % em 12 meses",
+   "frequencia": "Diária (base); choques fixos em config/institucional.json",
+   "data_base": "Data do último Focus e das últimas curvas",
+   "licenca": "Dados públicos das fontes; cálculos do site",
+   "revisao": "O cenário base muda a cada atualização das fontes; os choques mudam só quando editados",
+   "relacionados": [
+    "focus",
+    "estrutura_termo",
+    "spread_credito",
+    "benchmarks_institucionais"
+   ],
+   "essencial": {
+    "o_que_e": "Um cenário base com dados de hoje e três cenários hipotéticos (otimista, pessimista e estresse), com premissas explícitas para juros, inflação, crescimento, câmbio, curvas, spreads, retornos, volatilidades e correlações.",
+    "o_que_mede": "O retorno esperado de cada classe de ativo em 12 meses sob cada conjunto de premissas, e o tamanho dos choques comparado com o pior histórico.",
+    "por_que_importa": "Estudos de macroalocação e de ALM dependem de premissas; deixá-las explícitas e editáveis mostra quanto as conclusões mudam quando as premissas mudam.",
+    "alta": "Choques de alta nos juros e nos spreads reduzem o retorno de prefixados, títulos de inflação e crédito no ano do choque e aumentam o do CDI.",
+    "queda": "Choques de queda nos juros valorizam prefixados e títulos de inflação longos; queda do dólar reduz o retorno de ativos externos sem hedge."
+   },
+   "analista": {
+    "como_calculado": "Base: Selic, IPCA, PIB e câmbio do Focus para o próximo ano; DI de 1 a 10 anos e NTN-B de 2 a 10 anos de hoje; spreads AAA e AA; retorno esperado por classe da página de Posicionamento. Cenários: base + choque. Cada classe reage pelo seu fator: CDI + metade da mudança da Selic; prefixados − duration modificada × choque nominal; IMA-B + choque de IPCA − duration modificada × choque real; crédito − prazo × choque de spread; bolsa + retorno extra; exterior sem hedge composto com a variação do dólar. Volatilidades: 60 meses × multiplicador.",
+    "por_que_acompanham": "Comitês de investimentos discutem cenários antes de mudar a alocação; reguladores pedem testes de estresse nas políticas de investimento.",
+    "historico": "Testes de estresse ganharam peso depois da crise de 2008; no Brasil, os piores movimentos de 12 meses incluem a crise de 2002 (IPCA), a de 2008 (bolsa), a de 2015 (dólar) e o ciclo de alta de 2021 e 2022 (Selic).",
+    "influencias": "Política monetária, risco fiscal, ciclo global, preços de commodities e apetite por risco.",
+    "analisar_junto": "Focus, curvas de juros, spreads de crédito, benchmarks desta página e o retorno esperado por classe.",
+    "impactos_economia": "Os cenários resumem combinações coerentes de inflação, juros, crescimento e câmbio que mudam o custo de capital e a renda.",
+    "impactos_mercados": "Mostram quais classes protegem a carteira em cada ambiente: o CDI ganha com alta de juros, a renda fixa longa perde, o exterior sem hedge ganha com a alta do dólar.",
+    "aplicacoes": "Testar a robustez de uma alocação, preparar discussões de comitê e exportar premissas para estudos de ALM e macroalocação feitos fora do site."
+   },
+   "avancado": {
+    "formula": "R_cen = R_base + Σ β_k·choque_k, com β = 1/2 (Selic no CDI), −D_mod (curvas), +1 (IPCA no IMA-B), −prazo (spread), +1 (bolsa); sem hedge: (1 + R_base)(1 + Δcâmbio) − 1; σ_cen = σ_60m × multiplicador; inflação implícita = (1 + nominal) ÷ (1 + real) − 1.",
+    "limitacoes": "Choques escolhidos à mão, sem probabilidade associada; regras lineares e de primeira ordem (sem convexidade, sem carrego novo, sem reação das projeções); correlações históricas costumam subir em crises; não são previsões.",
+    "erros_comuns": "Tratar o cenário pessimista como o pior possível; somar choques sem coerência entre si; usar a volatilidade histórica como se fosse a de uma crise.",
+    "referencias": [
+     "Basel Committee on Banking Supervision (2009), Principles for sound stress testing practices and supervision.",
+     "Litterman, R.; Scheinkman, J. (1991), Common Factors Affecting Bond Returns, Journal of Fixed Income, 1(1).",
+     "Resolução CMN nº 4.994/2022 (diretrizes de aplicação dos recursos garantidores)."
+    ]
+   }
+  },
+  {
+   "id": "regulacao_investimentos_efpc",
+   "nome": "Normas e limites de investimento das EFPC",
+   "visoes": [
+    "regulatorio"
+   ],
+   "secoes": [
+    "Normas de investimento em vigor",
+    "Limites de aplicação da Resolução CMN 4.994",
+    "Agenda regulatória"
+   ],
+   "fonte": "Coletânea de Normas da Previdência Complementar – Entidades Fechadas (Ministério da Previdência Social/SRPC, edição 2026), texto consolidado",
+   "unidade": "% dos recursos garantidores do plano",
+   "frequencia": "Revisão manual (a cada 180 dias ou quando sai norma nova)",
+   "data_base": "Data da última revisão manual (campo revisado_em)",
+   "licenca": "Normas públicas; resumos do site",
+   "revisao": "Normas mudam por resoluções e portarias novas; a página avisa quando a revisão está atrasada",
+   "relacionados": [
+    "taxa_parametro_previc",
+    "cenarios_institucionais"
+   ],
+   "essencial": {
+    "o_que_e": "Um resumo das normas em vigor que regulam os investimentos e a taxa de juros dos planos das entidades fechadas de previdência complementar, com os limites de aplicação.",
+    "o_que_mede": "Os limites máximos por segmento (renda fixa, renda variável, estruturado, imobiliário, operações com participantes e exterior), por tipo de aplicação, por emissor e de concentração.",
+    "por_que_importa": "Os limites são as fronteiras dentro das quais a política de investimentos e o estudo de ALM escolhem a alocação de cada plano.",
+    "alta": "Limites maiores dão mais liberdade para a alocação, mas não mudam a responsabilidade de avaliar o risco de cada investimento.",
+    "queda": "Limites menores restringem a alocação e podem obrigar a vender ativos ou a esperar o prazo de enquadramento."
+   },
+   "analista": {
+    "como_calculado": "Os limites vêm do texto consolidado da Resolução CMN nº 4.994/2022, com a redação dada pela Resolução CMN nº 5.202/2025 (arts. 21 a 28). As normas de taxa de juros vêm da Resolução CNPC nº 30/2018 e da Resolução Previc nº 23/2023.",
+    "por_que_acompanham": "Áreas de investimentos, risco e compliance das entidades conferem os limites ao montar a política de investimentos e ao avaliar cada nova aplicação.",
+    "historico": "A Resolução CMN nº 4.994/2022 substituiu a nº 4.661/2018 e foi alterada em 2025 para acompanhar as classes de fundos da Resolução CVM nº 175 e mudar limites do segmento estruturado.",
+    "influencias": "Decisões do CMN, do CNPC e da Previc, mudanças de outras normas de mercado (como as da CVM) e leis novas.",
+    "analisar_junto": "Cenários, benchmarks, taxa parâmetro e o estudo de ALM do plano.",
+    "impactos_economia": "Os limites influenciam quanto da poupança previdenciária vai para títulos públicos, crédito, bolsa, imóveis e exterior.",
+    "impactos_mercados": "Mudanças de limite podem mover fluxos relevantes entre classes, como aconteceu com o exterior e o segmento estruturado.",
+    "aplicacoes": "Consultar rapidamente os limites e as normas em vigor e saber quando a tabela de taxa parâmetro precisa ser atualizada."
+   },
+   "avancado": {
+    "formula": "Não se aplica: a página mostra limites e textos; não faz cálculo de enquadramento.",
+    "limitacoes": "Resumo do site, não substitui a leitura da norma nem é parecer jurídico; não mostra exceções, vedações, prazos de enquadramento e regras de cômputo; não verifica conformidade de nenhuma carteira; sem monitoramento automático do Diário Oficial.",
+    "erros_comuns": "Achar que uma carteira dentro dos limites da tabela está enquadrada; esquecer os limites por emissor e de concentração; usar redação revogada.",
+    "referencias": [
+     "Resolução CMN nº 4.994/2022 e Resolução CMN nº 5.202/2025.",
+     "Resolução CNPC nº 30/2018.",
+     "Resolução Previc nº 23/2023."
+    ]
+   }
+  },
+  {
+   "id": "alm_imunizacao",
+   "nome": "ALM, solvência e imunização (fundamentos)",
+   "visoes": [
+    "fundamentos"
+   ],
+   "secoes": [
+    "Fundamentos de previdência e ALM",
+    "Imunização: exemplo hipotético"
+   ],
+   "fonte": "Textos do site; exemplo numérico hipotético calculado no navegador",
+   "unidade": "% do valor presente inicial; anos (duration)",
+   "frequencia": "Não se aplica (conteúdo educacional)",
+   "data_base": "Não se aplica",
+   "licenca": "Conteúdo do site, de uso livre",
+   "revisao": "Não se aplica",
+   "relacionados": [
+    "meta_atuarial_ntnb",
+    "duration_convexidade",
+    "cenarios_institucionais"
+   ],
+   "essencial": {
+    "o_que_e": "Os conceitos que ligam os investimentos de um plano às obrigações que ele precisa pagar: ALM, planos BD e CD, meta atuarial, imunização, duration, solvência, liquidez, diversificação e otimização.",
+    "o_que_mede": "No exemplo, a cobertura (ativo ÷ passivo) de um passivo hipotético quando a taxa de juros muda, para ativos com durations diferentes.",
+    "por_que_importa": "Um plano pode ter bom retorno e mesmo assim ficar insolvente, se os ativos não acompanharem o valor das obrigações quando os juros mudam.",
+    "alta": "Com alta dos juros, o valor presente do passivo cai; ativos com duration maior que a do passivo caem mais, e a cobertura piora.",
+    "queda": "Com queda dos juros, o passivo cresce; ativos com duration menor que a do passivo sobem menos, e a cobertura piora."
+   },
+   "analista": {
+    "como_calculado": "Passivo: 30 pagamentos anuais iguais descontados à meta digitada. Ativos: três títulos de pagamento único com o mesmo valor presente do passivo, um curto (2 anos), um com a duration do passivo e um longo (25 anos). Para cada mudança de taxa, os valores são recalculados e a cobertura é ativo ÷ passivo.",
+    "por_que_acompanham": "Planos de benefício definido usam o casamento de durations e de fluxos para reduzir o risco de juros do resultado.",
+    "historico": "A ideia de imunização foi formalizada por Redington em 1952 para seguradoras de vida e depois estendida por Fisher e Weil em 1971.",
+    "influencias": "Taxa de juros, forma da curva, duration e convexidade de ativos e passivos, fluxo de benefícios e contribuições.",
+    "analisar_junto": "NTN-B contra a meta, taxa parâmetro da Previc e cenários de juros.",
+    "impactos_economia": "Planos bem casados dependem menos de aportes extras de patrocinadores e participantes quando os juros mudam.",
+    "impactos_mercados": "A busca por imunização sustenta a demanda por títulos públicos longos atrelados à inflação.",
+    "aplicacoes": "Entender por que o prazo dos ativos importa tanto quanto o retorno e por que a otimização matemática sozinha não resolve a alocação de um plano."
+   },
+   "avancado": {
+    "formula": "L(y) = Σ_{t=1}^{30} 1 ÷ (1 + y)^t; A_d(y + Δ) = L(y)·(1 + y)^d ÷ (1 + y + Δ)^d; cobertura = A ÷ L; duration do passivo D_L = Σ t(1 + y)^−t ÷ L(y).",
+    "limitacoes": "Exemplo hipotético com um só fator (taxa real paralela); ativos de pagamento único; sem inflação, mortalidade, contribuições, liquidez ou reinvestimento; não representa nenhum plano real.",
+    "erros_comuns": "Achar que casar a duration elimina todo o risco (a convexidade e mudanças de inclinação da curva continuam); esquecer o risco de liquidez para pagar benefícios; confundir solvência com liquidez.",
+    "referencias": [
+     "Redington, F. M. (1952), Review of the Principles of Life-Office Valuations, Journal of the Institute of Actuaries, 78.",
+     "Fisher, L.; Weil, R. L. (1971), Coping with the Risk of Interest-Rate Fluctuations, Journal of Business, 44(4).",
+     "Markowitz, H. (1952), Portfolio Selection, Journal of Finance, 7(1)."
+    ]
+   }
   }
  ]
 }
