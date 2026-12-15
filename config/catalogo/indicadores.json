@@ -3774,6 +3774,287 @@
      "Merton (1974), On the Pricing of Corporate Debt."
     ]
    }
+  },
+  {
+   "id": "icf_br",
+   "nome": "Índice de condições financeiras do Brasil (ICF-BR)",
+   "visoes": [
+    "indicadores"
+   ],
+   "secoes": [
+    "Índice de condições financeiras do Brasil (ICF-BR)",
+    "Simulador de pesos (experimental)"
+   ],
+   "fonte": "Banco Central (SGS e Focus), B3 (DI futuro), Tesouro Nacional (NTN-B), FRED (VIX); cálculo do site",
+   "unidade": "Desvios-padrão em relação à média histórica até a data",
+   "frequencia": "Mensal",
+   "data_base": "Média do mês (o mês em curso usa os dias já disponíveis)",
+   "licenca": "Cálculo do site com dados públicos; valores e código de uso livre, com citação das fontes originais",
+   "revisao": "O valor de meses anteriores pode mudar quando uma série de origem é revisada ou um dado novo entra na padronização; cada valor publicado fica registrado em dados/indicadores/publicados.csv",
+   "relacionados": [
+    "condicoes_financeiras",
+    "icf_aversao_risco"
+   ],
+   "essencial": {
+    "o_que_e": "Um número que resume se o dinheiro está caro ou barato e se o crédito está difícil ou fácil no Brasil, juntando juros, câmbio, bolsa, volatilidade e crédito.",
+    "o_que_mede": "Quanto as condições financeiras do mês estão mais apertadas ou mais folgadas que a média histórica conhecida até aquele mês.",
+    "por_que_importa": "Condições apertadas costumam frear consumo, investimento e crescimento meses depois; condições folgadas costumam estimular.",
+    "alta": "Condições mais apertadas: juros reais maiores, real mais fraco, bolsa em queda, volatilidade ou spreads de crédito maiores.",
+    "queda": "Condições mais folgadas: crédito mais barato e fácil, mercado mais calmo, o que tende a apoiar a atividade adiante."
+   },
+   "analista": {
+    "como_calculado": "Sete componentes mensais são padronizados em z-score com média e desvio-padrão só do passado (janela expandida, mínimo de 36 meses), com sinal ajustado para que valor positivo signifique aperto, e somados com pesos iguais renormalizados quando falta algum componente.",
+    "por_que_acompanham": "Bancos centrais e economistas usam índices de condições financeiras para medir o efeito da política monetária além da taxa básica, porque o que chega a empresas e famílias depende também de câmbio, bolsa e crédito.",
+    "historico": "O índice começa em 2004; os maiores apertos da série aparecem na crise de 2008 e na recessão de 2015 e 2016.",
+    "influencias": "Política monetária, prêmio de risco do país, cenário global, inflação esperada e oferta de crédito dos bancos.",
+    "analisar_junto": "O índice semanal de condições financeiras do site, a Selic real, o IBC-Br, as concessões de crédito e o índice de aversão ao risco.",
+    "impactos_economia": "Aperto persistente tende a reduzir crédito, investimento e consumo; folga persistente tende a acelerar a atividade e, com defasagem, a inflação.",
+    "impactos_mercados": "Mudanças de direção do índice costumam acompanhar viradas no apetite a risco e nos prêmios da curva de juros.",
+    "aplicacoes": "Situar o ciclo financeiro, comparar o aperto atual com episódios passados e testar quanto o resultado depende dos pesos no simulador."
+   },
+   "avancado": {
+    "formula": "z(i,t) = s(i) × (x(i,t) − média(x(i, até t))) / desvio(x(i, até t)); ICF(t) = Σ w(i) z(i,t) / Σ w(i) entre os componentes disponíveis, com no mínimo 4. Variante: primeiro componente principal recalculado a cada mês só com o passado.",
+    "limitacoes": "Pesos iguais são uma escolha simples, não estimada; a validação fora da amostra mostra ganho pequeno para prever o IBC-Br; o Banco Central publica índices parecidos só em boxes do Relatório de Inflação, sem série pública, então a comparação direta com o índice oficial ficou pendente.",
+    "erros_comuns": "Ler o índice como previsão de recessão; comparar o valor com índices de outras instituições que usam outra escala; esquecer que o mês em curso ainda vai mudar.",
+    "referencias": [
+     "Hatzius, Hooper, Mishkin, Schoenholtz e Watson (2010), Financial Conditions Indexes: A Fresh Look after the Financial Crisis, NBER Working Paper 16150",
+     "Brave e Butters (2011), Monitoring Financial Stability: A Financial Conditions Index Approach, Federal Reserve Bank of Chicago Economic Perspectives",
+     "Banco Central do Brasil, boxes sobre condições financeiras no Relatório de Inflação"
+    ]
+   }
+  },
+  {
+   "id": "icf_estresse_fiscal",
+   "nome": "Índice de estresse fiscal",
+   "visoes": [
+    "indicadores"
+   ],
+   "secoes": [
+    "Índice de estresse fiscal"
+   ],
+   "fonte": "Banco Central (SGS e Focus), Tesouro Nacional (Relatório Mensal da Dívida e NTN-B), B3 (DI futuro); cálculo do site",
+   "unidade": "Desvios-padrão em relação à média histórica até a data",
+   "frequencia": "Mensal",
+   "data_base": "Último dado de cada componente no mês",
+   "licenca": "Cálculo do site com dados públicos; valores e código de uso livre, com citação das fontes originais",
+   "revisao": "O valor de meses anteriores pode mudar quando uma série de origem é revisada ou um dado novo entra na padronização; cada valor publicado fica registrado em dados/indicadores/publicados.csv",
+   "relacionados": [
+    "icf_br",
+    "icf_pressao_inflacionaria"
+   ],
+   "essencial": {
+    "o_que_e": "Um número que junta sinais de preocupação com as contas públicas vindos das expectativas dos economistas e dos preços de mercado.",
+    "o_que_mede": "Se as revisões das projeções de dívida e de resultado primário, o custo de emissão da dívida, o juro real longo e a inclinação da curva estão mais pressionados que a média histórica.",
+    "por_que_importa": "Estresse fiscal eleva o custo da dívida, enfraquece o câmbio e pressiona os juros longos, afetando toda a carteira de renda fixa.",
+    "alta": "Mais estresse: projeções de dívida piorando, Tesouro pagando mais para se financiar e juros longos subindo além dos curtos.",
+    "queda": "Menos estresse: projeções melhorando e prêmio de risco fiscal menor na curva de juros."
+   },
+   "analista": {
+    "como_calculado": "Seis componentes padronizados só com o passado (mínimo de 36 meses) e somados com pesos iguais, exigindo pelo menos 3 disponíveis: revisões de 3 meses do Focus para dívida líquida, dívida bruta e primário (sinal invertido), custo médio de emissão da dívida federal menos a Selic média, juro real da NTN-B de 10 anos e DI de 10 anos menos DI de 1 ano.",
+    "por_que_acompanham": "Gestores de renda fixa e analistas de risco soberano precisam separar o prêmio fiscal dos movimentos de política monetária e do cenário externo.",
+    "historico": "O índice começa em 2013 por causa das séries de revisão do Focus; os maiores valores aparecem de 2014 a 2016 e em 2020, no início da pandemia.",
+    "influencias": "Decisões sobre arcabouço fiscal, resultados do Tesouro, ciclo eleitoral, juros globais e inflação.",
+    "analisar_junto": "A dívida bruta e líquida, o resultado primário, o CDS e o EMBI, a curva de juros e o índice de pressão inflacionária.",
+    "impactos_economia": "Estresse fiscal persistente encarece o crédito para todos e reduz o espaço para política monetária expansionista.",
+    "impactos_mercados": "Costuma abrir a parte longa da curva, enfraquecer o real e derrubar títulos prefixados e indexados longos.",
+    "aplicacoes": "Acompanhar o prêmio fiscal ao decidir duration em renda fixa e comparar o momento atual com episódios passados."
+   },
+   "avancado": {
+    "formula": "Estresse(t) = Σ w(i) s(i) z(i,t) / Σ w(i), com z(i,t) padronizado só com dados até t; o primário entra com sinal negativo porque revisão para cima é melhora.",
+    "limitacoes": "Não é probabilidade de insolvência nem de default e não diz se a dívida é sustentável; não existe nível de dívida que sirva de limite universal. Na validação fora da amostra, o índice não melhorou a previsão da variação da dívida bruta em 12 meses. A série do EMBI+ disponível termina em 2024 e entra só como comparação histórica.",
+    "erros_comuns": "Tratar valor alto como certeza de crise; atribuir ao fiscal movimentos da curva causados por política monetária ou pelo cenário externo.",
+    "referencias": [
+     "Baldacci, Petrova, Belhocine, Dobrescu e Mazraani (2011), Assessing Fiscal Stress, IMF Working Paper 11/100",
+     "Tesouro Nacional, Relatório Mensal da Dívida Pública Federal",
+     "Banco Central do Brasil, Sistema de Expectativas de Mercado (Focus)"
+    ]
+   }
+  },
+  {
+   "id": "icf_surpresas",
+   "nome": "Índices de surpresas econômicas",
+   "visoes": [
+    "indicadores"
+   ],
+   "secoes": [
+    "Índices de surpresas econômicas"
+   ],
+   "fonte": "IBGE, Banco Central (SGS e Focus) e Ministério do Trabalho (Caged, via Banco Central); cálculo do site",
+   "unidade": "Desvios-padrão dos erros de previsão (média móvel exponencial)",
+   "frequencia": "Mensal, por mês de referência do dado",
+   "data_base": "Mês de referência de cada indicador divulgado",
+   "licenca": "Cálculo do site com dados públicos; valores e código de uso livre, com citação das fontes originais",
+   "revisao": "O valor de meses anteriores pode mudar quando uma série de origem é revisada ou um dado novo entra na padronização; cada valor publicado fica registrado em dados/indicadores/publicados.csv",
+   "relacionados": [
+    "icf_br",
+    "icf_pressao_inflacionaria"
+   ],
+   "essencial": {
+    "o_que_e": "Indicadores que mostram se os dados de inflação, atividade, emprego e contas públicas estão saindo acima ou abaixo do que se esperava.",
+    "o_que_mede": "A diferença entre cada dado divulgado e a previsão feita antes dele, dividida pelo tamanho típico dos erros passados e suavizada ao longo dos meses.",
+    "por_que_importa": "Os mercados reagem ao que surpreende, não ao que já era esperado; surpresas seguidas na mesma direção mudam projeções e preços.",
+    "alta": "Dados vindo melhores que o esperado em atividade, emprego e fiscal, ou inflação acima do esperado.",
+    "queda": "Dados vindo piores que o esperado em atividade, emprego e fiscal, ou inflação abaixo do esperado."
+   },
+   "analista": {
+    "como_calculado": "Inflação: IPCA divulgado menos a mediana do Focus para o mês. Atividade, emprego e fiscal: dado divulgado menos a previsão de um modelo autorregressivo de ordem 2 reestimado a cada mês só com o passado, porque não há consenso público mensal para essas séries. Cada erro é dividido pelo desvio-padrão dos erros anteriores e a categoria é a média móvel exponencial com meia-vida de 3 meses.",
+    "por_que_acompanham": "Economistas e gestores usam índices de surpresa para saber se o cenário está mudando mais rápido do que as projeções conseguem acompanhar.",
+    "historico": "A categoria de inflação começa em 2021, quando o site passa a ter a mediana do Focus para o mês; atividade, emprego e fiscal começam depois da amostra mínima que o modelo de cada série exige.",
+    "influencias": "Choques de oferta e demanda, mudanças de tendência que os modelos demoram a captar e revisões de metodologia das pesquisas.",
+    "analisar_junto": "As expectativas do Focus, o nowcast do PIB, o índice de pressão inflacionária e a curva de juros.",
+    "impactos_economia": "Surpresas persistentes costumam levar a revisões das projeções oficiais e da política monetária.",
+    "impactos_mercados": "Surpresas de inflação para cima tendem a abrir os juros; surpresas de atividade afetam bolsa e câmbio.",
+    "aplicacoes": "Ver se o cenário está melhor ou pior do que o mercado previa e se as projeções de consenso estão atrasadas."
+   },
+   "avancado": {
+    "formula": "surpresa(i,t) = (dado(i,t) − previsão(i,t)) / desvio(erros(i, até t−1)); categoria(t) = média móvel exponencial das surpresas com meia-vida de 3 meses.",
+    "limitacoes": "Para atividade, emprego e fiscal a previsão é de um modelo simples, não a expectativa do mercado; no IPCA, a surpresa contra o modelo teve correlação de 0,48 com a surpresa contra o Focus, o que mostra que o modelo é uma aproximação grosseira. Ainda não há dados de expectativas por indicador além do IPCA.",
+    "erros_comuns": "Comparar diretamente com índices de surpresa de bancos que usam consensos de pesquisa; ler surpresa positiva como economia forte em nível.",
+    "referencias": [
+     "Scotti (2016), Surprise and Uncertainty Indexes: Real-Time Aggregation of Real-Activity Macro-Surprises, Journal of Monetary Economics",
+     "Banco Central do Brasil, Sistema de Expectativas de Mercado (Focus)"
+    ]
+   }
+  },
+  {
+   "id": "icf_regimes",
+   "nome": "Regimes macroeconômicos por país (Goldilocks, Reflation, Estagflação e Desaceleração)",
+   "visoes": [
+    "indicadores"
+   ],
+   "secoes": [
+    "Regimes macroeconômicos por país"
+   ],
+   "fonte": "OCDE (indicador antecedente composto, CLI) e inflação oficial de cada país compilada pelo site; retornos de ativos do Banco Central, ANBIMA e B3; cálculo do site",
+   "unidade": "Classificação em quatro regimes; retornos em % ao ano",
+   "frequencia": "Mensal",
+   "data_base": "Mês do último dado de atividade e de inflação de cada país",
+   "licenca": "Cálculo do site com dados públicos; valores e código de uso livre, com citação das fontes originais",
+   "revisao": "O valor de meses anteriores pode mudar quando uma série de origem é revisada ou um dado novo entra na padronização; cada valor publicado fica registrado em dados/indicadores/publicados.csv",
+   "relacionados": [
+    "icf_br",
+    "icf_surpresas"
+   ],
+   "essencial": {
+    "o_que_e": "Uma classificação do momento de cada economia em quatro fases, conforme a atividade e a inflação estejam acelerando ou desacelerando.",
+    "o_que_mede": "A direção da atividade, pelo indicador antecedente da OCDE, e a direção da inflação, pela média de 3 meses da inflação em 12 meses.",
+    "por_que_importa": "Classes de ativos costumam ter desempenhos diferentes em cada fase; saber a fase ajuda a entender o pano de fundo das decisões de carteira.",
+    "alta": "Mudança para Reflation ou Goldilocks indica atividade acelerando; para Reflation ou Estagflação, inflação acelerando.",
+    "queda": "Mudança para Desaceleração ou Estagflação indica atividade perdendo força; para Desaceleração ou Goldilocks, inflação cedendo."
+   },
+   "analista": {
+    "como_calculado": "O regime é definido pelo sinal da variação em 3 meses do CLI e da inflação suavizada. Variações menores que o limiar ficam marcadas como incertas e o regime só muda depois de 2 meses seguidos no novo quadrante. Os retornos por regime usam o regime que se conhecia 2 meses antes, para não usar informação futura.",
+    "por_que_acompanham": "Estrategistas usam regimes para organizar cenários e discutir alocação entre renda fixa, bolsa, câmbio e ativos reais.",
+    "historico": "A classificação do Brasil começa em 2001; a matriz de transição mostra quanto tempo cada regime costuma durar e para onde costuma ir.",
+    "influencias": "Ciclo de crédito, política monetária e fiscal, preços de commodities e ciclo global.",
+    "analisar_junto": "O ICF-BR, os índices de surpresas, o índice de pressão inflacionária e as projeções do Focus.",
+    "impactos_economia": "Regimes de estagflação costumam ser os mais difíceis para a política monetária, que precisa escolher entre inflação e atividade.",
+    "impactos_mercados": "No Brasil, a tabela da aba mostra o retorno médio histórico de CDI, IMA-B, IRF-M, Ibovespa, dólar e outros em cada regime.",
+    "aplicacoes": "Dar contexto a decisões de alocação e comparar o regime atual com episódios passados; não serve como regra automática de compra e venda."
+   },
+   "avancado": {
+    "formula": "Regime(t) = quadrante de (Δ3m CLI(t), Δ3m média3m(inflação 12m)(t)); filtro de persistência de 2 meses; incerto se |Δ| abaixo de 0,1.",
+    "limitacoes": "Retornos médios por regime têm poucas observações em cada célula e variam muito; o CLI é revisado pela OCDE; regimes trocados com frequência indicam sinal fraco. Resultados passados não garantem repetição.",
+    "erros_comuns": "Usar a tabela de retornos como recomendação; ignorar a marcação de incerteza; esquecer a defasagem de divulgação.",
+    "referencias": [
+     "Kritzman, Page e Turkington (2012), Regime Shifts: Implications for Dynamic Strategies, Financial Analysts Journal",
+     "OCDE, Composite Leading Indicators: methodology"
+    ]
+   }
+  },
+  {
+   "id": "icf_aversao_risco",
+   "nome": "Índice de aversão ao risco",
+   "visoes": [
+    "indicadores"
+   ],
+   "secoes": [
+    "Índice de aversão ao risco"
+   ],
+   "fonte": "FRED (VIX, Moody's Baa e Treasury de 10 anos), B3 (Ibovespa) e Banco Central (PTAX); cálculo do site",
+   "unidade": "Desvios-padrão em relação à média histórica até a semana",
+   "frequencia": "Semanal",
+   "data_base": "Sexta-feira de cada semana (ou o último dia útil)",
+   "licenca": "Cálculo do site com dados públicos; valores e código de uso livre, com citação das fontes originais",
+   "revisao": "O valor de meses anteriores pode mudar quando uma série de origem é revisada ou um dado novo entra na padronização; cada valor publicado fica registrado em dados/indicadores/publicados.csv",
+   "relacionados": [
+    "vix",
+    "icf_br"
+   ],
+   "essencial": {
+    "o_que_e": "Um número semanal que junta o medo do mercado global e do mercado brasileiro.",
+    "o_que_mede": "Se a volatilidade esperada nos EUA, a volatilidade realizada da bolsa e do dólar no Brasil e o spread de crédito corporativo americano estão acima ou abaixo do normal.",
+    "por_que_importa": "Momentos de aversão ao risco costumam vir com queda de bolsa, alta do dólar e saída de investidores de ativos de risco.",
+    "alta": "Mais aversão ao risco: volatilidade e spreads subindo, investidores buscando proteção.",
+    "queda": "Menos aversão ao risco: mercados calmos, apetite por ativos de risco."
+   },
+   "analista": {
+    "como_calculado": "Quatro componentes semanais, padronizados só com o passado (mínimo de 156 semanas) e somados com pesos iguais, exigindo pelo menos 3: VIX, volatilidade de 21 dias do Ibovespa e da PTAX, e Moody's Baa menos a Treasury de 10 anos.",
+    "por_que_acompanham": "Gestores usam indicadores de estresse para ajustar risco de carteira e para saber se uma queda de preços é de mercado ou específica de um ativo.",
+    "historico": "O índice começa em 2002; os maiores picos foram na crise de 2008 e no início da pandemia em março de 2020.",
+    "influencias": "Choques globais, crises financeiras, eventos políticos e mudanças rápidas de política monetária.",
+    "analisar_junto": "O VIX, o índice de estresse financeiro do Fed de St. Louis, o câmbio e o ICF-BR.",
+    "impactos_economia": "Aversão alta e duradoura costuma reduzir crédito e investimento.",
+    "impactos_mercados": "Ativos de risco caem e o dólar se valoriza; títulos de países desenvolvidos costumam subir.",
+    "aplicacoes": "Avaliar o ambiente de risco da semana e comparar a intensidade de um episódio com crises anteriores."
+   },
+   "avancado": {
+    "formula": "Aversão(t) = média dos z-scores semanais dos quatro componentes, padronizados com dados até t.",
+    "limitacoes": "Tem só quatro componentes; a correlação com o índice de estresse financeiro do Fed de St. Louis foi de 0,88, o que confirma o desenho mas mostra peso grande do cenário americano.",
+    "erros_comuns": "Usar o índice para prever o próximo movimento do mercado; ler picos pequenos como crises.",
+    "referencias": [
+     "Hollo, Kremer e Lo Duca (2012), CISS: A Composite Indicator of Systemic Stress in the Financial System, ECB Working Paper 1426",
+     "Kliesen, Owyang e Vermann (2012), Disentangling Diverse Measures: A Survey of Financial Stress Indexes, Federal Reserve Bank of St. Louis Review",
+     "Illing e Liu (2006), Measuring Financial Stress in a Developed Country, Journal of Financial Stability"
+    ]
+   }
+  },
+  {
+   "id": "icf_pressao_inflacionaria",
+   "nome": "Índice de pressão inflacionária",
+   "visoes": [
+    "indicadores"
+   ],
+   "secoes": [
+    "Índice de pressão inflacionária"
+   ],
+   "fonte": "IBGE (IPCA e núcleos via Banco Central), Banco Central (SGS, IC-Br, PTAX e Focus) e CMN (meta); cálculo do site",
+   "unidade": "Desvios-padrão em relação à média histórica até a data",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência do IPCA",
+   "licenca": "Cálculo do site com dados públicos; valores e código de uso livre, com citação das fontes originais",
+   "revisao": "O valor de meses anteriores pode mudar quando uma série de origem é revisada ou um dado novo entra na padronização; cada valor publicado fica registrado em dados/indicadores/publicados.csv",
+   "relacionados": [
+    "nucleos_inflacao",
+    "icf_surpresas",
+    "icf_estresse_fiscal"
+   ],
+   "essencial": {
+    "o_que_e": "Um número que junta os principais sinais de pressão sobre a inflação brasileira.",
+    "o_que_mede": "Se núcleos, difusão, serviços, commodities, câmbio e expectativas estão mais pressionados que a média histórica, sempre comparando com a meta quando faz sentido.",
+    "por_que_importa": "Pressões persistentes tendem a manter a inflação alta e os juros elevados; ajuda a ver a direção antes do IPCA cheio mudar.",
+    "alta": "Mais pressão: núcleos e serviços acima da meta, real mais fraco, commodities em alta ou expectativas subindo.",
+    "queda": "Menos pressão: núcleos e expectativas se aproximando da meta e choques de câmbio e commodities perdendo força."
+   },
+   "analista": {
+    "como_calculado": "Seis componentes padronizados só com o passado e somados com pesos iguais, com no mínimo 4: média dos núcleos em 3 meses anualizada menos a meta, difusão do IPCA, serviços em 12 meses menos a meta, IC-Br em 12 meses, PTAX em 12 meses e expectativa do Focus para 12 meses menos a meta do ano seguinte.",
+    "por_que_acompanham": "O Banco Central e os economistas olham vários sinais de pressão juntos porque o IPCA cheio é muito afetado por choques passageiros.",
+    "historico": "O índice começa em 2002; os maiores valores da série aparecem em 2002 e 2003 e em 2021 e 2022.",
+    "influencias": "Câmbio, commodities, mercado de trabalho, expectativas, preços administrados e política monetária.",
+    "analisar_junto": "O IPCA, os núcleos, as expectativas do Focus, a inflação implícita e os índices de surpresas.",
+    "impactos_economia": "Pressão persistente costuma levar a juros mais altos por mais tempo.",
+    "impactos_mercados": "Pressão em alta tende a abrir a curva prefixada e favorecer títulos indexados à inflação.",
+    "aplicacoes": "Acompanhar a direção das pressões e comparar com o cenário que o Banco Central descreve nas atas do Copom."
+   },
+   "avancado": {
+    "formula": "Pressão(t) = Σ w(i) z(i,t) / Σ w(i), com z(i,t) padronizado só com dados até t.",
+    "limitacoes": "Na validação fora da amostra, o índice não melhorou a previsão da variação do IPCA em 12 meses nos 6 meses seguintes, e o passeio aleatório teve erro menor que o modelo de referência; o índice serve como retrato das pressões, não como previsão.",
+    "erros_comuns": "Ler o índice como projeção de inflação; ignorar choques de oferta passageiros que inflam componentes por pouco tempo.",
+    "referencias": [
+     "Stock e Watson (1999), Forecasting Inflation, Journal of Monetary Economics",
+     "Banco Central do Brasil, Relatório de Política Monetária"
+    ]
+   }
   }
  ]
 }
