@@ -2,6 +2,21 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 08: liquidez global, fluxos e commodities
+
+- Nova aba "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities" na página Exterior (`exterior.html#liquidez`), com 13 blocos, "Entenda" em cada um e 11 temas educativos.
+- Fed: proxy de liquidez líquida (ativos − TGA − reverse repo), documentada como proxy, reservas bancárias, Treasuries e MBS na carteira e ritmo do balanço em 4 semanas.
+- Bancos centrais pelo mundo: ativos de Fed, BCE, Banco do Japão, Banco do Povo da China, Banco da Inglaterra e Banco Nacional Suíço somados em dólar e a câmbio fixo de dezembro de 2019 (para separar o efeito do câmbio), tabela com variação em dólar e em moeda local e % do PIB, BCE e BoJ em moeda local e M2 dos EUA.
+- Condições financeiras globais: dólar amplo, VIX, spreads high yield e grau de investimento, juro real de 10 anos, NFCI, prêmio de prazo, índices de estresse do Fed de St. Louis e do OFR (por componente e região) e pressão nas cadeias globais, cada um com percentil histórico.
+- Fluxos para o Brasil: investimento direto, em carteira e em ações em 12 meses, fluxo cambial financeiro, reservas e saldo de estrangeiros na B3.
+- Posicionamento da CFTC em 14 contratos (petróleo, gás, ouro, cobre, grãos, café, Treasuries, índice do dólar, real e S&P 500): posição líquida, % da posição em aberto, percentis de 3 e 10 anos e índice COT.
+- Commodities: 13 preços do Banco Mundial com percentil de 10 anos, estoques de petróleo e gás da EIA contra a faixa de 5 anos, curvas futuras de WTI, Brent e gás com contango ou backwardation, oferta e demanda do USDA para soja, milho, trigo e café com a participação do Brasil, e correlações com o câmbio e o IPCA de alimentos.
+- Diagrama interativo da transmissão de choques externos aos ativos brasileiros (14 quadros, 21 ligações com sinal e condição).
+- Novo coletor `scripts/liquidez.py` (tarefa "Liquidez global" da coleta diária) grava 9 arquivos em `dados/liquidez/`: BIS, OFR, CFTC, EIA, USDA, Banco Mundial, balanço de pagamentos do Banco Central e curvas futuras do Yahoo. 10 séries novas do FRED entram em `dados/macro/externo_fred.csv` pela coleta que já existia, com o histórico completo.
+- Os futuros da EIA param em abril de 2024 (a EIA deixou de publicar); o arquivo fica marcado como série encerrada. As curvas atuais vêm do Yahoo, fonte não oficial e com exportação bloqueada, coletadas desde 14/12/2026 e sem emenda com a EIA.
+- Novos arquivos: `scripts/liquidez_painel.py`, `config/liquidez.json`, `testes/test_liquidez.py` (15 testes). Dez fichas novas e 20 termos no glossário; os 9 arquivos novos estão no catálogo de séries. A aba entra no teste de fumaça, com o clique no diagrama. Suíte completa: 732 testes passam, 40 pulados.
+- Ficam de fora, com o motivo na página: MOVE, agregados monetários chineses, posições em derivativos da B3 por tipo de investidor, CONAB e preços da ANP.
+
 ## 15/12/2026, etapa 07: Global Macro
 
 - Nova aba "Global Macro – EUA, fiscal americano e comparações" na página Exterior (`exterior.html#global`), com 13 blocos, "Entenda" nos blocos que têm ficha e 12 temas educativos.

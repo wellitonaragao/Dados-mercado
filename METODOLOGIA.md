@@ -494,3 +494,28 @@ Cálculos em `scripts/global_painel.py`, coleta em `scripts/global_macro.py`, te
 
 **Comparação entre economias.** Último valor de cada fonte para cada país, com a data. Juro real ex-post = juro básico (BIS) − inflação ao consumidor em 12 meses (BIS) no mesmo mês. Moedas: dólares por unidade de moeda local, jan/2020 = 100. A cor de cada célula é a posição do país entre os que têm dado na coluna (0 = menor, 1 = maior), sem juízo de bom ou ruim. Célula sem dado fica vazia; nada é preenchido com outra fonte, zero ou valor anterior. O desemprego do Brasil vem da PNAD Contínua (SGS 24369), que não é harmonizada com a da OCDE.
 
+## Liquidez global (página Exterior, etapa 08)
+
+Cálculos em `scripts/liquidez_painel.py`, coleta em `scripts/liquidez.py`, testes em `testes/test_liquidez.py`. Textos, notas, diagrama, fontes e referências em `config/liquidez.json`.
+
+**Liquidez líquida do Fed (proxy).** Liquidez líquida = ativos totais (WALCL) − conta do Tesouro no Fed (WTREGEN) − reverse repo overnight (RRPONTSYD), em US$ bilhões, às quartas-feiras. O reverse repo é diário: vale o da quarta ou, em feriado, o último dia útil antes dela (até 4 dias), nunca um dia posterior. É uma proxy: não inclui outros passivos do Fed, linhas de swap nem a liquidez criada por bancos e mercados, e a página não a trata como determinante do preço dos ativos. Ritmo do balanço = variação de Treasuries + MBS em 4 semanas.
+
+**Bancos centrais pelo mundo.** Soma dos ativos de Fed, BCE, Banco do Japão, Banco do Povo da China, Banco da Inglaterra e Banco Nacional Suíço em US$ (BIS). Câmbio implícito de cada mês = ativos em moeda local ÷ ativos em US$; soma a câmbio fixo = Σ ativos em moeda local ÷ câmbio implícito de dezembro de 2019. A diferença entre as duas somas é o efeito do câmbio. O Brasil aparece na tabela e fica fora da soma. Variações de 12 meses em dólar e em moeda local.
+
+**Percentis.** Participação dos valores da janela (10 anos; 3 anos para os spreads da ICE BofA, que o FRED só mantém por 3 anos) menores ou iguais ao último valor, × 100. Exige pelo menos 20 observações. Variações de 1 e 12 meses são absolutas (diferença) para taxas e índices e percentuais para preços.
+
+**Fluxos.** Somas móveis de 12 meses das séries mensais do balanço de pagamentos (SGS 22885, 22924 e 22927) e do fluxo cambial financeiro (SGS 13970, sem o mês corrente, que é parcial). Saldo de estrangeiros na B3 somado em 30 dias, 3 meses e 12 meses. As medidas não batem entre si por natureza e a página não as combina.
+
+**COT.** Posição líquida = comprados − vendidos da categoria mais especulativa: gestores de recursos (managed money) no relatório desagregado e fundos alavancados no de futuros financeiros. Também em % da posição em aberto. Percentis de 3 e 10 anos e índice COT de 3 anos = (atual − mínimo de 156 semanas) ÷ (máximo − mínimo) × 100. Em Treasuries, a posição vendida dos fundos alavancados reflete em boa parte operações de base e a página diz isso.
+
+**Commodities.** Preço médio mensal do Banco Mundial em US$ nominais, variação de 1 e 12 meses e percentil de 10 anos. Último preço diário à vista da EIA para Brent, WTI e Henry Hub, ao lado.
+
+**Estoques.** Para cada semana do ano (1 a 52), mínimo, máximo e média dos 5 anos anteriores, comparados com o ano atual e o anterior. Diferença contra a média = estoque ÷ média − 1.
+
+**Curvas futuras.** Inclinação de 4 meses = 4º contrato ÷ 1º − 1; inclinação de 12 meses = contrato do mesmo mês do ano seguinte ÷ 1º − 1. Positiva = contango; negativa = backwardation; entre −0,5% e 0,5%, "quase plana". A curva atual vem do Yahoo (fonte não oficial), com preços de até 7 dias antes do mais recente; o histórico semanal da EIA (2005 a abril de 2024) aparece separado e as duas séries não são emendadas.
+
+**Oferta e demanda (USDA).** Soma dos países publicados para cada atributo e safra; estoque/uso = estoque final ÷ consumo doméstico total × 100; participação do Brasil = Brasil ÷ mundo × 100. As safras recentes são projeções.
+
+**Correlações.** Correlação de Pearson entre variações em 12 meses, mensais, desde 2007: preço em reais (US$ × PTAX média do mês) contra o IPCA de alimentação no domicílio (SGS 27864) no mesmo mês e 3 e 6 meses depois; preço em US$ contra a variação do dólar contra o real. Variações de 12 meses sobrepostas inflam a correlação; a página não a usa para medir repasse nem causalidade.
+
+**Diagrama de transmissão.** Ligações qualitativas, com o sinal num aperto externo e a condição em que valem, documentadas em `config/liquidez.json`. Não é um modelo estimado.

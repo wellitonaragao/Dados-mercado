@@ -354,6 +354,17 @@ def global_segura() -> dict:
         return {}
 
 
+def liquidez_segura() -> dict:
+    """Aba Liquidez global da página Exterior (scripts/liquidez_painel.py, etapa 08); se falhar, a página segue sem a aba."""
+    try:
+        import liquidez_painel
+        return liquidez_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"liquidez global: {e}")
+        print(f"  aviso: liquidez global não montada ({e})")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -505,6 +516,7 @@ def main(n: int) -> None:
     paginas["fiscal"]["pf"] = politica_fiscal_segura()
     paginas["atividade"]["er"] = economia_segura()
     paginas["exterior"]["gm"] = global_segura()
+    paginas["exterior"]["lq"] = liquidez_segura()
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}
