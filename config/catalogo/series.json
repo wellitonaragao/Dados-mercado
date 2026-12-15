@@ -113,6 +113,39 @@
    "exportacao_liberada": false
   },
   {
+   "arquivo": "dados/credito/ofertas_cvm.csv",
+   "nome": "Ofertas públicas de debêntures, CRI, CRA e notas comerciais e promissórias (primárias e mistas)",
+   "fonte": "CVM (dados abertos, ofertas públicas de distribuição: Instruções 400 e 476 e Resolução 160)",
+   "coletor": "scripts/credito_privado.py",
+   "tipo": "realizado",
+   "unidade": "R$ (valor total da oferta)",
+   "frequencia": "diária",
+   "revisoes": "sim (a CVM atualiza situação e valor das ofertas; versões anteriores ficam no histórico do git)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/credito/setores_cvm.csv",
+   "nome": "Setor de atividade das companhias abertas, por CNPJ",
+   "fonte": "CVM (cadastro de companhias abertas)",
+   "coletor": "scripts/credito_privado.py",
+   "tipo": "realizado",
+   "unidade": "texto (setor declarado)",
+   "frequencia": "diária",
+   "revisoes": "sim (o cadastro é regravado; versões anteriores ficam no histórico do git)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/credito/emissores_cvm.csv",
+   "nome": "Contas selecionadas das demonstrações financeiras padronizadas (DFP consolidada) de companhias abertas não financeiras",
+   "fonte": "CVM (DFP, dados abertos)",
+   "coletor": "scripts/credito_privado.py",
+   "tipo": "realizado",
+   "unidade": "R$ (caixa, aplicações, empréstimos, patrimônio líquido, receita, EBIT e despesas financeiras)",
+   "frequencia": "anual",
+   "revisoes": "sim (reapresentações; o arquivo guarda a versão mais recente de cada exercício)",
+   "exportacao_liberada": true
+  },
+  {
    "arquivo": "dados/b3/ajustes.csv",
    "nome": "Ajustes diários dos futuros de juros (DI1, DAP e outros)",
    "fonte": "B3",
