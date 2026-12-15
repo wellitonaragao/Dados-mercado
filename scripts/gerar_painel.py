@@ -343,6 +343,17 @@ def economia_segura() -> dict:
         return {}
 
 
+def global_segura() -> dict:
+    """Aba Global Macro da página Exterior (scripts/global_painel.py, etapa 07); se falhar, a página segue sem a aba."""
+    try:
+        import global_painel
+        return global_painel.montar()
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"global macro: {e}")
+        print(f"  aviso: global macro não montada ({e})")
+        return {}
+
+
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
     try:
@@ -493,6 +504,7 @@ def main(n: int) -> None:
     paginas["brasil"]["pm"] = politica_monetaria_segura()
     paginas["fiscal"]["pf"] = politica_fiscal_segura()
     paginas["atividade"]["er"] = economia_segura()
+    paginas["exterior"]["gm"] = global_segura()
     an = analises_seguro()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}

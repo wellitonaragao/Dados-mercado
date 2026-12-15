@@ -1,0 +1,213 @@
+{
+  "_sobre": "Textos da aba Global Macro (página Exterior, etapa 07). Lidos por scripts/global_painel.py e mostrados pela página.",
+  "notas": {
+    "fed": "O FRED registra só os dias em que a meta mudou; reuniões do FOMC sem mudança não aparecem na lista. Até 15/12/2008 o Fed tinha um alvo único; depois, uma banda de 0,25 ponto.",
+    "curva": "Inflação implícita de 5 e 10 anos e a taxa a termo 5 anos daqui a 5 anos vêm prontas do FRED. A de 30 anos é calculada pelo site: Treasury de 30 anos menos TIPS de 30 anos. As três medem a inflação que compensa o investidor, que inclui prêmios de risco e de liquidez, não só a expectativa.",
+    "inflacao": "Média de 3 meses anualizada = variação do índice em 3 meses levada a 12 meses, sobre os índices com ajuste sazonal publicados pelo BLS (CPI) e pelo BEA (PCE). Mostra o ritmo recente, que muda bem mais que o número de 12 meses.",
+    "trabalho": "Vagas por desempregado = vagas abertas do JOLTS ÷ número de desempregados da pesquisa domiciliar, no mesmo mês. O JOLTS sai com um mês de defasagem em relação ao relatório de emprego.",
+    "atividade": "Variações em 12 meses do consumo real das famílias (BEA), da produção industrial e da utilização da capacidade (Fed), do crédito comercial e industrial dos bancos (Fed, H.8) e do crédito ao consumidor (Fed, G.19).",
+    "tga": "A conta do Tesouro no Fed (TGA) é o caixa do governo. Quando ela sobe, sai dinheiro das reservas dos bancos; quando cai, entra. Dado semanal das quartas-feiras.",
+    "divida": "Dívida total = em poder do público + mantida por contas do próprio governo (fundos da Previdência, por exemplo), pelo Debt to the Penny. A razão sobre o PIB usa o PIB nominal dos últimos 4 trimestres já publicados; nos meses depois do último PIB, repete o último disponível.",
+    "deficit": "Somas de 12 meses do Monthly Treasury Statement. O ano fiscal americano vai de outubro a setembro; aqui a soma é sempre dos 12 meses mais recentes. Em % do PIB, o denominador é o PIB nominal dos últimos 4 trimestres publicados até o mês.",
+    "juros": "Juros sobre títulos emitidos ao público (negociáveis e não negociáveis), em 12 meses, pelo relatório de despesa de juros do Tesouro. Os juros sobre títulos das contas do próprio governo ficam de fora, porque são transferência dentro do governo.",
+    "leiloes": "Bid-to-cover = propostas recebidas ÷ valor aceito. Indiretos = compradores que entram por meio de um dealer, em geral bancos centrais e investidores estrangeiros e fundos; a fatia é sobre o valor competitivo aceito. A comparação é com a média dos 6 leilões anteriores do mesmo título, só com dados passados. Reaberturas (ex.: 9 anos e 10 meses) entram no prazo de emissão mais próximo (10 anos). A diferença para a taxa when-issued (tail), muito usada pelo mercado, não aparece porque essa taxa não é publicada pelo Tesouro.",
+    "estrangeiros": "TIC, tabela de maiores detentores estrangeiros. Os valores seguem o país do custodiante, não o dono final: Bélgica, Luxemburgo, Ilhas Cayman e Irlanda guardam títulos de investidores de outros países. A participação estrangeira é o estoque nas mãos de estrangeiros (FRED, trimestral) ÷ dívida em poder do público no fim do mesmo trimestre.",
+    "comparacao": "Cada célula mostra o último dado de cada fonte, com a data. As cores mostram só a posição do país entre os 10 em cada coluna (mais escuro = valor mais alto); não dizem se o número é bom ou ruim. Juro real ex-post = juro básico − inflação dos últimos 12 meses no mesmo mês. Desemprego do Brasil: PNAD Contínua (IBGE), que não é harmonizada com a da OCDE. Desemprego da Zona do Euro: Eurostat, na composição atual de 21 países (com a Bulgária, desde 2026); PIB da Zona do Euro: série de 20 países do Eurostat. Conta corrente e dívida são estimativas do FMI para o ano corrente.",
+    "moedas": "Dólares por unidade da moeda local, com janeiro de 2020 = 100. Linha subindo = moeda local valorizando contra o dólar. Médias mensais do BIS.",
+    "credito": "Crédito total ao setor privado não financeiro (famílias e empresas, de bancos e de outras fontes), em % do PIB, pelo BIS. Séries ajustadas pelo BIS para serem comparáveis entre países."
+  },
+  "entenda": [
+    {
+      "id": "mandatos",
+      "titulo": "Fed, BCE, BoJ, BoE e PBoC: o que cada banco central persegue",
+      "texto": "O Fed tem mandato duplo dado pelo Congresso: máximo emprego e estabilidade de preços, com a meta de 2% de inflação medida pelo PCE. O BCE tem mandato principal de estabilidade de preços, com meta simétrica de 2% para o HICP da Zona do Euro no médio prazo. O Banco do Japão persegue estabilidade de preços com meta de 2% para o CPI desde 2013. No Reino Unido, o governo fixa a meta de 2% para o CPI e o Comitê de Política Monetária do Banco da Inglaterra decide os juros. O Banco Popular da China tem objetivos múltiplos (estabilidade da moeda, crescimento e emprego) e usa vários instrumentos ao mesmo tempo, como as taxas de referência de empréstimo (LPR), o recolhimento compulsório e operações de liquidez.",
+      "exemplo": "Com inflação de 3% e desemprego subindo, o Fed pesa os dois lados do mandato; o BCE, com a mesma inflação, olha antes de tudo os preços."
+    },
+    {
+      "id": "treasuries",
+      "titulo": "Por que os Treasuries são a referência do mundo",
+      "texto": "Os títulos do Tesouro americano formam o mercado de dívida pública mais líquido do mundo, são a principal garantia em operações compromissadas e a reserva de valor de muitos bancos centrais. Por isso a taxa do Treasury de 10 anos funciona como taxa livre de risco de referência para precificar ações, crédito e dívida de outros países. Quando ela sobe, o custo de capital sobe no mundo todo.",
+      "exemplo": "Se o Treasury de 10 anos sobe 0,5 ponto e o prêmio de risco do Brasil não muda, a taxa que um investidor estrangeiro exige para títulos brasileiros em dólar sobe junto."
+    },
+    {
+      "id": "tips",
+      "titulo": "TIPS, juro real e inflação implícita (breakeven)",
+      "texto": "TIPS são Treasuries cujo principal é corrigido pelo CPI. A taxa do TIPS é um juro real. A diferença entre a taxa do Treasury nominal e a do TIPS de mesmo prazo é a inflação implícita (breakeven): a inflação média que deixaria indiferente quem compra um ou outro. Ela inclui a expectativa de inflação, um prêmio pelo risco de inflação e diferenças de liquidez entre os dois mercados. A taxa a termo 5 anos daqui a 5 anos olha a inflação esperada para o período entre o 5º e o 10º ano e é uma medida que o Fed acompanha para ver se as expectativas de longo prazo seguem ancoradas.",
+      "exemplo": "Treasury de 10 anos a 4,9% e TIPS de 10 anos a 2,8% dão inflação implícita de cerca de 2,1% ao ano."
+    },
+    {
+      "id": "sofr",
+      "titulo": "Fed funds e SOFR",
+      "texto": "A taxa efetiva dos Fed funds é a média dos empréstimos de um dia sem garantia entre bancos e outras instituições com conta no Fed; é o alvo operacional da política monetária. A SOFR é a taxa média das operações compromissadas de um dia lastreadas em Treasuries, publicada pelo Fed de Nova York desde abril de 2018. A SOFR substituiu a Libor em dólar como referência de contratos. Quando a liquidez do sistema aperta, a SOFR pode subir acima dos Fed funds, como em setembro de 2019.",
+      "exemplo": "Uma diferença SOFR − Fed funds que passa de poucos pontos-base para dezenas costuma sinalizar falta de reservas ou excesso de títulos para financiar."
+    },
+    {
+      "id": "term_premium",
+      "titulo": "Prêmio de prazo (term premium)",
+      "texto": "É o retorno extra que o investidor exige para ficar com um título longo em vez de rolar títulos curtos pelo mesmo período. Não é observado: sai de modelos, como o de Adrian, Crump e Moench (ACM), do Fed de Nova York, e o de Kim e Wright, do Fed. Sobe com incerteza sobre inflação e juros, com mais oferta de títulos e com menos compradores dispostos a carregar prazo. A série do modelo ACM está na seção Risco e condições desta página.",
+      "exemplo": "Se a taxa de 10 anos sobe sem que a expectativa de juros curtos mude, a alta veio do prêmio de prazo."
+    },
+    {
+      "id": "cpi_pce",
+      "titulo": "CPI e PCE: por que há duas medidas de inflação",
+      "texto": "O CPI, do BLS, mede os preços pagos diretamente pelas famílias urbanas, com pesos de uma pesquisa de orçamento. O PCE, do BEA, mede os preços de tudo o que é consumido pelas famílias, inclusive o que é pago por terceiros em nome delas, como planos de saúde pagos pelo empregador. Por isso habitação pesa mais no CPI e saúde pesa mais no PCE. O PCE também atualiza os pesos todo mês, o que capta a troca de produtos mais caros por mais baratos. O Fed usa o PCE na meta. Historicamente o CPI fica em média um pouco acima do PCE.",
+      "exemplo": "Uma alta forte de aluguéis puxa mais o CPI que o PCE; uma alta de preços de serviços médicos pesa mais no PCE."
+    },
+    {
+      "id": "juros_eua_emergentes",
+      "titulo": "Juros americanos e mercados emergentes",
+      "texto": "Juros mais altos nos EUA tornam aplicações em dólar mais atraentes, fortalecem o dólar e encarecem o crédito no mundo. Para emergentes, isso costuma significar saída de capitais, moeda mais fraca, juros longos mais altos e, às vezes, banco central local mantendo juros altos por mais tempo. A literatura chama esse movimento comum de preços de ativos e fluxos de ciclo financeiro global (Rey, 2013).",
+      "exemplo": "Em 2013, a sinalização de redução das compras de títulos pelo Fed (taper tantrum) derrubou moedas e subiu juros de vários emergentes, inclusive o Brasil."
+    },
+    {
+      "id": "china",
+      "titulo": "China, commodities e Brasil",
+      "texto": "A China é a maior compradora de minério de ferro e de soja do mundo e o principal destino das exportações brasileiras. Crescimento chinês mais forte, sobretudo em construção e infraestrutura, tende a puxar o preço dessas commodities, melhorar os termos de troca do Brasil e ajudar o real. Desaceleração na China faz o caminho contrário.",
+      "exemplo": "Uma queda do crédito e da construção na China tende a pesar sobre o minério e sobre ações de mineradoras e siderúrgicas no Brasil."
+    },
+    {
+      "id": "inversao",
+      "titulo": "Inversão da curva",
+      "texto": "A curva inverte quando o juro longo fica abaixo do curto, por exemplo, Treasury de 10 anos abaixo do de 2 anos ou de 3 meses. Isso indica que o mercado espera juros mais baixos à frente, em geral por desaceleração. Nos EUA, a inversão antecedeu as recessões desde os anos 1970, com defasagem variável (Estrella e Mishkin, 1998), mas não é infalível: o prazo até a recessão variou muito, e houve inversão sem recessão próxima.",
+      "exemplo": "A curva 10 anos − 2 anos ficou invertida de meados de 2022 até 2024 sem recessão no período, um caso fora do padrão."
+    },
+    {
+      "id": "fiscal_eua",
+      "titulo": "Déficit americano e juros globais",
+      "texto": "Déficits grandes exigem mais emissão de Treasuries. Se a demanda não acompanha, os juros, em especial os longos, sobem para atrair compradores, o que eleva o prêmio de prazo. Como os Treasuries são referência, o efeito se espalha para outros países. Os leilões ajudam a medir essa demanda: bid-to-cover baixo, pouca participação de indiretos ou muita sobra para os dealers indicam demanda fraca. O peso dos juros sobre a receita mostra quanto do orçamento já vai para pagar a dívida.",
+      "exemplo": "Um leilão de 10 anos com bid-to-cover bem abaixo da média recente e dealers ficando com mais que o normal costuma ser lido como demanda fraca."
+    },
+    {
+      "id": "divergencia",
+      "titulo": "Ciclos que andam em direções diferentes",
+      "texto": "Bancos centrais não se movem juntos: cada um responde à inflação e à atividade do seu país. Quando um corta juros e outro mantém, a diferença de juros muda e mexe com o câmbio, os fluxos de capital e o valor relativo de títulos e ações. Comparar juro real, inflação e crescimento lado a lado mostra onde cada economia está no ciclo, mas é preciso lembrar das diferenças de método entre os países.",
+      "exemplo": "Com o BCE cortando e o Fed mantendo, o diferencial de juros favorece o dólar contra o euro, tudo o mais constante."
+    },
+    {
+      "id": "transmissao_brasil",
+      "titulo": "Como o cenário externo chega ao Brasil",
+      "texto": "Por cinco caminhos principais: câmbio (juros e dólar global movem o real), juros longos (a curva de DI e as NTN-B costumam acompanhar os Treasuries e o prêmio de risco), commodities (preços de petróleo, minério e grãos mexem na balança e na inflação), fluxos de capital (estrangeiros na bolsa e na renda fixa) e apetite a risco (spreads de crédito e volatilidade). O efeito sobre a inflação brasileira vem sobretudo pelo câmbio e pelas commodities.",
+      "exemplo": "Treasury subindo e dólar forte no mundo tendem a enfraquecer o real, pressionar a inflação e levar a curva de juros brasileira para cima."
+    }
+  ],
+  "fontes": [
+    {
+      "nome": "FRED (Fed de St. Louis)",
+      "conteudo": "Meta e taxa efetiva do Fed, Treasuries e TIPS, inflação implícita, CPI, PCE, JOLTS, salários, consumo real, produção, utilização da capacidade, crédito, PIB nominal, dívida em mãos de estrangeiros e TGA. Dados de BLS, BEA, Fed e Tesouro, redistribuídos pelo FRED",
+      "url": "https://fred.stlouisfed.org",
+      "status": "integrada",
+      "coletor": "scripts/macro.py"
+    },
+    {
+      "nome": "Fed de Nova York – SOFR",
+      "conteudo": "Taxa média das compromissadas de um dia com Treasuries, via FRED",
+      "url": "https://www.newyorkfed.org/markets/reference-rates/sofr",
+      "status": "integrada",
+      "coletor": "data/sofr.csv"
+    },
+    {
+      "nome": "U.S. Treasury – Fiscal Data",
+      "conteudo": "Debt to the Penny, Monthly Treasury Statement, despesa de juros, taxa média da dívida, resultados de leilões e leilões anunciados",
+      "url": "https://fiscaldata.treasury.gov",
+      "status": "integrada",
+      "coletor": "scripts/global_macro.py"
+    },
+    {
+      "nome": "U.S. Treasury – TIC",
+      "conteudo": "Maiores detentores estrangeiros de Treasuries (tabela 5)",
+      "url": "https://home.treasury.gov/data/treasury-international-capital-tic-system",
+      "status": "integrada",
+      "coletor": "scripts/global_macro.py"
+    },
+    {
+      "nome": "OCDE – Data Explorer",
+      "conteudo": "Desemprego, produção industrial, juros de 3 meses e de 10 anos (KEI) e PIB trimestral (QNA) das economias acompanhadas",
+      "url": "https://data-explorer.oecd.org",
+      "status": "integrada",
+      "coletor": "scripts/global_macro.py"
+    },
+    {
+      "nome": "Eurostat",
+      "conteudo": "Desemprego e PIB trimestral da Zona do Euro",
+      "url": "https://ec.europa.eu/eurostat",
+      "status": "integrada",
+      "coletor": "scripts/global_macro.py"
+    },
+    {
+      "nome": "BIS – Data Portal",
+      "conteudo": "Juros básicos, inflação ao consumidor, crédito ao setor privado em % do PIB, câmbio contra o dólar e câmbio real efetivo",
+      "url": "https://data.bis.org",
+      "status": "integrada",
+      "coletor": "scripts/macro.py e scripts/global_macro.py"
+    },
+    {
+      "nome": "FMI – World Economic Outlook",
+      "conteudo": "Conta corrente e desemprego dos países e indicadores fiscais da Zona do Euro, com a versão de cada coleta",
+      "url": "https://www.imf.org/external/datamapper",
+      "status": "integrada",
+      "coletor": "scripts/global_macro.py"
+    },
+    {
+      "nome": "Banco Mundial – WDI",
+      "conteudo": "Reservas internacionais totais, inclusive ouro (FI.RES.TOTL.CD), anuais",
+      "url": "https://data.worldbank.org",
+      "status": "integrada",
+      "coletor": "scripts/global_macro.py"
+    },
+    {
+      "nome": "ALFRED (vintages)",
+      "conteudo": "Versões passadas das séries do FRED",
+      "url": "https://alfred.stlouisfed.org",
+      "status": "pendente",
+      "motivo": "Guardar vintages pede uma etapa própria; por ora, revisões de dados já gravados ficam no histórico do Git"
+    },
+    {
+      "nome": "BLS e BEA direto",
+      "conteudo": "CPI, emprego, JOLTS, PCE e PIB",
+      "url": "https://www.bls.gov",
+      "status": "pendente",
+      "motivo": "Os mesmos dados chegam pelo FRED; a API do BLS pede chave para consultas maiores"
+    },
+    {
+      "nome": "Banco do Japão e Banco da Inglaterra direto",
+      "conteudo": "Taxas, balanços e curvas",
+      "url": "https://www.boj.or.jp/en/statistics/",
+      "status": "pendente",
+      "motivo": "Juros básicos já vêm do BIS; balanços de bancos centrais ficam para a etapa 08 (liquidez)"
+    },
+    {
+      "nome": "Estatísticas oficiais chinesas (NBS e PBoC)",
+      "conteudo": "Desemprego urbano, produção industrial, crédito total (TSF)",
+      "url": "https://www.stats.gov.cn/english/",
+      "status": "pendente",
+      "motivo": "O site do NBS recusou os pedidos feitos pelos servidores do GitHub; a OCDE não publica desemprego nem produção industrial da China"
+    },
+    {
+      "nome": "PMIs (S&P Global, ISM, Caixin)",
+      "conteudo": "Índices de gerentes de compras",
+      "url": "https://www.pmi.spglobal.com",
+      "status": "pendente",
+      "motivo": "Dado pago ou com restrição de redistribuição; a página usa os indicadores da OCDE no lugar"
+    }
+  ],
+  "limitacoes": [
+    "A base de leilões do Fiscal Data é publicada com algumas semanas de atraso; a data do último leilão com resultado aparece na página.",
+    "Comparações entre países juntam fontes e métodos diferentes: desemprego harmonizado da OCDE e do Eurostat contra a PNAD do Brasil, CPI nacional de cada país, PIB com ajustes sazonais próprios. As diferenças pequenas entre países não devem ser lidas como relevantes.",
+    "China e Índia não têm desemprego mensal na OCDE, e a China não tem produção industrial; essas células ficam vazias em vez de usar outra fonte sem teste.",
+    "Conta corrente e dívida do ano corrente são estimativas do FMI e mudam a cada edição do World Economic Outlook; o arquivo guarda a versão de cada coleta.",
+    "O juro real ex-post usa a inflação passada, não a esperada; em períodos de inflação mudando rápido, ele diverge do juro real que importa para decisões.",
+    "As razões sobre o PIB dos EUA usam o PIB dos últimos 4 trimestres já publicados, que é revisado pelo BEA.",
+    "Os dados do FRED são redistribuídos com as condições de cada fonte original; por isso o download desses arquivos fica bloqueado no catálogo de séries."
+  ],
+  "referencias": [
+    "Board of Governors of the Federal Reserve System. Statement on Longer-Run Goals and Monetary Policy Strategy (adotada em 2012 e revista periodicamente).",
+    "European Central Bank. The ECB's monetary policy strategy statement (2021).",
+    "Adrian, T., Crump, R. K. e Moench, E. (2013). Pricing the term structure with linear regressions. Journal of Financial Economics, 110(1), 110–138.",
+    "Kim, D. H. e Wright, J. H. (2005). An arbitrage-free three-factor term structure model and the recent behavior of long-term yields and distant-horizon forward rates. Finance and Economics Discussion Series 2005-33, Federal Reserve Board.",
+    "Estrella, A. e Mishkin, F. S. (1998). Predicting U.S. recessions: financial variables as leading indicators. Review of Economics and Statistics, 80(1), 45–61.",
+    "Rey, H. (2013). Dilemma not trilemma: the global financial cycle and monetary policy independence. Jackson Hole Economic Policy Symposium, Federal Reserve Bank of Kansas City.",
+    "McCully, C. P., Moyer, B. C. e Stewart, K. J. (2007). Comparing the Consumer Price Index and the Personal Consumption Expenditures Price Index. Survey of Current Business, novembro de 2007, BEA.",
+    "U.S. Department of the Treasury. Treasury International Capital (TIC) System: notas da tabela Major Foreign Holders of Treasury Securities.",
+    "Bank for International Settlements. Credit to the non-financial sector: documentação das séries."
+  ]
+}

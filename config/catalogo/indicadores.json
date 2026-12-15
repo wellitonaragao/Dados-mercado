@@ -2471,6 +2471,608 @@
      "ANP. Dados abertos de vendas de derivados de petróleo e biocombustíveis (https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis)."
     ]
    }
+  },
+  {
+   "id": "fed_fomc_sofr",
+   "nome": "Meta do Fed, Fed funds efetiva e SOFR",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Fed: decisões do FOMC"
+   ],
+   "fonte": "Fed (DFEDTAR, DFEDTARL, DFEDTARU, DFF) e Fed de Nova York (SOFR), via FRED",
+   "unidade": "% ao ano; diferença em pontos-base",
+   "frequencia": "Diária",
+   "data_base": "Dia útil da taxa",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "Raramente revisadas",
+   "relacionados": [
+    "fed_funds",
+    "treasury",
+    "curva_real_eua"
+   ],
+   "essencial": {
+    "o_que_e": "A taxa básica dos EUA, decidida pelo comitê de política monetária do Fed (FOMC), e as taxas de um dia que o mercado efetivamente pratica.",
+    "o_que_mede": "O custo do dinheiro de um dia em dólar: a Fed funds entre bancos, sem garantia, e a SOFR nas compromissadas lastreadas em Treasuries.",
+    "por_que_importa": "É a base de todos os juros em dólar e influencia câmbio, crédito e preços de ativos no mundo todo.",
+    "alta": "Política monetária mais apertada: crédito mais caro, dólar tende a se fortalecer e emergentes perdem atratividade relativa.",
+    "queda": "Política monetária mais frouxa: crédito mais barato, dólar tende a enfraquecer e o apetite por ativos de risco costuma crescer."
+   },
+   "analista": {
+    "como_calculado": "O FOMC define a banda da meta; o Fed de Nova York calcula a taxa efetiva como mediana ponderada por volume dos empréstimos de um dia e a SOFR como mediana ponderada das compromissadas com Treasuries. O site lista as datas em que a meta mudou e calcula SOFR menos Fed funds.",
+    "por_que_acompanham": "Mostram a postura do Fed e, pela diferença entre SOFR e Fed funds, a situação da liquidez no mercado de financiamento.",
+    "historico": "A meta passou de alvo único para banda em dezembro de 2008, ficou perto de zero em 2009-2015 e 2020-2022 e subiu rápido em 2022-2023.",
+    "influencias": "Inflação, mercado de trabalho, condições financeiras e, na SOFR, a quantidade de reservas e de Treasuries a financiar.",
+    "analisar_junto": "Treasuries de 2 anos, probabilidades implícitas do Fed (seção Fed: probabilidades), inflação PCE e balanço do Fed.",
+    "impactos_economia": "Juros maiores encarecem hipotecas, crédito a empresas e consumo a prazo nos EUA.",
+    "impactos_mercados": "Movem o dólar, os Treasuries, as bolsas e o diferencial de juros com o Brasil.",
+    "aplicacoes": "Situar o ciclo americano e checar sinais de aperto de liquidez antes de decisões de alocação no exterior."
+   },
+   "avancado": {
+    "formula": "SOFR − Fed funds (pontos-base) = (SOFR − DFF) × 100.",
+    "limitacoes": "A lista mostra só mudanças da meta, não todas as reuniões. A SOFR começa em abril de 2018.",
+    "erros_comuns": "Achar que a SOFR acima da Fed funds por um ou dois pontos é sinal de estresse; só diferenças grandes e persistentes indicam aperto.",
+    "referencias": [
+     "Federal Reserve Bank of New York. Reference rates: SOFR e EFFR, notas de metodologia.",
+     "Board of Governors of the Federal Reserve System. Statement on Longer-Run Goals and Monetary Policy Strategy."
+    ]
+   }
+  },
+  {
+   "id": "curva_real_eua",
+   "nome": "Treasuries, TIPS e inflação implícita",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Curva americana: Treasuries, TIPS"
+   ],
+   "fonte": "Fed (H.15) e Fed de St. Louis (T5YIE, T10YIE, T5YIFR), via FRED; inflação implícita de 30 anos calculada pelo site",
+   "unidade": "% ao ano",
+   "frequencia": "Diária, mostrada em médias mensais",
+   "data_base": "Dia útil da taxa",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "Raramente revisadas",
+   "relacionados": [
+    "treasury",
+    "fed_fomc_sofr",
+    "cpi_pce"
+   ],
+   "essencial": {
+    "o_que_e": "As taxas dos títulos do Tesouro americano nominais e corrigidos pela inflação (TIPS) e a diferença entre eles.",
+    "o_que_mede": "O juro nominal, o juro real e a inflação média que o mercado embute em cada prazo.",
+    "por_que_importa": "Os Treasuries são a taxa livre de risco de referência do mundo; separar juro real de inflação implícita mostra por que os juros longos se movem.",
+    "alta": "Juro nominal em alta encarece o capital no mundo e costuma pressionar moedas e juros de emergentes.",
+    "queda": "Juro nominal em queda alivia as condições financeiras globais e favorece ativos de risco e emergentes."
+   },
+   "analista": {
+    "como_calculado": "Taxas de mercado a prazo constante publicadas pelo Fed. Inflação implícita de 5 e 10 anos e a taxa a termo de 5 anos daqui a 5 vêm prontas do FRED; a de 30 anos é DGS30 − DFII30.",
+    "por_que_acompanham": "Mostram expectativas de juros e de inflação e o apetite por prazo.",
+    "historico": "A curva inverteu em 2006-2007, 2019 e de 2022 a 2024; o juro real de 10 anos ficou negativo em 2020-2021 e voltou a ficar acima de 2% depois de 2023.",
+    "influencias": "Política do Fed, inflação esperada, prêmio de prazo, oferta de títulos e demanda estrangeira.",
+    "analisar_junto": "Prêmio de prazo ACM (seção Risco e condições), Fed funds, CPI e PCE e leilões de Treasuries.",
+    "impactos_economia": "Os juros longos definem o custo de hipotecas e do crédito corporativo nos EUA.",
+    "impactos_mercados": "Base de preço de ações, crédito e dívida de emergentes; afetam a curva de juros e o câmbio no Brasil.",
+    "aplicacoes": "Separar se uma alta de juros longos vem de juro real ou de inflação implícita, o que muda a leitura para renda fixa e câmbio."
+   },
+   "avancado": {
+    "formula": "Inflação implícita ≈ juro nominal − juro real do TIPS de mesmo prazo.",
+    "limitacoes": "A implícita inclui prêmio de risco de inflação e diferença de liquidez entre Treasuries e TIPS; não é só expectativa. A de 30 anos do site é uma diferença simples, sem ajuste.",
+    "erros_comuns": "Ler a inflação implícita como previsão de inflação ou tratar a inclinação da curva como previsão certa de recessão.",
+    "referencias": [
+     "Estrella, A. e Mishkin, F. S. (1998). Predicting U.S. recessions: financial variables as leading indicators. Review of Economics and Statistics, 80(1).",
+     "Kim, D. H. e Wright, J. H. (2005). Finance and Economics Discussion Series 2005-33, Federal Reserve Board."
+    ]
+   }
+  },
+  {
+   "id": "cpi_pce",
+   "nome": "CPI e PCE: inflação americana",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Inflação americana: CPI contra PCE"
+   ],
+   "fonte": "BLS (CPIAUCSL, CPILFESL) e BEA (PCEPI, PCEPILFE), via FRED",
+   "unidade": "% em 12 meses e média de 3 meses anualizada",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "O PCE é revisado junto com as contas nacionais; o CPI com ajuste sazonal é revisto no início de cada ano",
+   "relacionados": [
+    "fed_fomc_sofr",
+    "jolts_salarios",
+    "curva_real_eua"
+   ],
+   "essencial": {
+    "o_que_e": "Os dois principais índices de preços ao consumidor dos EUA e seus núcleos, sem alimentos e energia.",
+    "o_que_mede": "A inflação ao consumidor, em ritmo de 12 meses e de 3 meses anualizado.",
+    "por_que_importa": "O Fed persegue 2% de inflação no PCE; o CPI sai antes e move o mercado no dia.",
+    "alta": "Inflação acelerando tende a manter o Fed apertado e os juros altos.",
+    "queda": "Inflação desacelerando abre espaço para cortes de juros."
+   },
+   "analista": {
+    "como_calculado": "Variação em 12 meses = índice ÷ índice de 12 meses antes − 1. Média de 3 meses anualizada = (índice ÷ índice de 3 meses antes)^4 − 1, sobre séries com ajuste sazonal.",
+    "por_que_acompanham": "São a principal informação para o Fed decidir juros.",
+    "historico": "A inflação passou de 9% no CPI em meados de 2022, o pico desde o início dos anos 1980, e desacelerou depois.",
+    "influencias": "Salários, aluguéis, energia, câmbio, cadeias de suprimento e demanda.",
+    "analisar_junto": "Salários e JOLTS, inflação implícita e meta do Fed.",
+    "impactos_economia": "Inflação alta corrói a renda real e leva o Fed a esfriar a demanda.",
+    "impactos_mercados": "Surpresas no CPI mexem com Treasuries, dólar e bolsas no mesmo dia.",
+    "aplicacoes": "Acompanhar se o ritmo recente confirma ou contraria a tendência de 12 meses antes das reuniões do Fed."
+   },
+   "avancado": {
+    "formula": "Anualizada de 3 meses = ((I_t ÷ I_{t−3})^4 − 1) × 100.",
+    "limitacoes": "A medida de 3 meses é volátil; o PCE sai com cerca de um mês de defasagem em relação ao CPI e é revisado.",
+    "erros_comuns": "Comparar o CPI diretamente com a meta de 2%, que é definida para o PCE.",
+    "referencias": [
+     "McCully, C. P., Moyer, B. C. e Stewart, K. J. (2007). Comparing the Consumer Price Index and the Personal Consumption Expenditures Price Index. Survey of Current Business, BEA."
+    ]
+   }
+  },
+  {
+   "id": "jolts_salarios",
+   "nome": "JOLTS, pedidos de demissão e salários",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Mercado de trabalho: JOLTS"
+   ],
+   "fonte": "BLS (JTSJOL, JTSHIL, JTSQUR, UNEMPLOY, CES0500000003), via FRED",
+   "unidade": "razão; % do emprego; % em 12 meses; milhões",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "Revisadas nos meses seguintes e no ajuste anual",
+   "relacionados": [
+    "cpi_pce",
+    "atividade_eua",
+    "fed_fomc_sofr"
+   ],
+   "essencial": {
+    "o_que_e": "A pesquisa de vagas abertas e rotatividade do BLS (JOLTS) e o salário médio por hora do relatório de emprego.",
+    "o_que_mede": "A folga ou o aperto do mercado de trabalho americano e a pressão sobre os salários.",
+    "por_que_importa": "Salários são o principal custo dos serviços; um mercado de trabalho apertado mantém a inflação de serviços alta.",
+    "alta": "Mais vagas por desempregado e mais pedidos de demissão: mercado apertado e pressão salarial.",
+    "queda": "Menos vagas e menos pedidos de demissão: mercado mais folgado e salários desacelerando."
+   },
+   "analista": {
+    "como_calculado": "Vagas por desempregado = JTSJOL ÷ UNEMPLOY no mesmo mês; salário em 12 meses = variação do salário médio por hora.",
+    "por_que_acompanham": "Ajudam o Fed a avaliar o lado do emprego do mandato duplo.",
+    "historico": "A razão passou de 2 vagas por desempregado em 2022, recorde da série iniciada em 2000, e caiu depois.",
+    "influencias": "Demanda das empresas, imigração, participação na força de trabalho.",
+    "analisar_junto": "Desemprego e payroll (seção Economia americana), CPI e PCE de serviços.",
+    "impactos_economia": "Mercado de trabalho apertado sustenta consumo e salários.",
+    "impactos_mercados": "Dados fortes de emprego tendem a subir os juros dos Treasuries.",
+    "aplicacoes": "Avaliar se a desaceleração do emprego é suave ou brusca."
+   },
+   "avancado": {
+    "formula": "Razão = vagas abertas ÷ desempregados.",
+    "limitacoes": "O JOLTS tem amostra menor e sai um mês depois do relatório de emprego; a taxa de resposta caiu nos últimos anos.",
+    "erros_comuns": "Ler uma queda de vagas como demissões em massa: vagas podem cair com desemprego baixo.",
+    "referencias": [
+     "U.S. Bureau of Labor Statistics. Job Openings and Labor Turnover Survey: Handbook of Methods."
+    ]
+   }
+  },
+  {
+   "id": "atividade_eua",
+   "nome": "Consumo real, produção industrial e crédito nos EUA",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Atividade e crédito: consumo"
+   ],
+   "fonte": "BEA (PCEC96) e Fed (INDPRO, TCU, BUSLOANS, TOTALSL), via FRED",
+   "unidade": "% em 12 meses; % da capacidade",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "Revisadas nos meses seguintes",
+   "relacionados": [
+    "jolts_salarios",
+    "cpi_pce",
+    "comparacao_paises"
+   ],
+   "essencial": {
+    "o_que_e": "Indicadores mensais da demanda das famílias, da indústria e do crédito nos EUA.",
+    "o_que_mede": "O ritmo do consumo, da produção e dos empréstimos.",
+    "por_que_importa": "Os EUA são a maior economia do mundo; o consumo americano puxa a demanda global.",
+    "alta": "Atividade e crédito acelerando: demanda mais forte, juros tendem a subir.",
+    "queda": "Atividade e crédito desacelerando: risco de recessão, juros tendem a cair."
+   },
+   "analista": {
+    "como_calculado": "Variação em 12 meses de cada série com ajuste sazonal; utilização da capacidade como publicada pelo Fed.",
+    "por_que_acompanham": "Mostram o ciclo antes do PIB trimestral.",
+    "historico": "A produção industrial ficou praticamente parada entre 2022 e 2025; o consumo real cresceu de forma contínua depois de 2020.",
+    "influencias": "Juros, renda, crédito, preços de energia e câmbio.",
+    "analisar_junto": "PIB, emprego, condições financeiras.",
+    "impactos_economia": "Mostram se a economia está aquecendo ou esfriando.",
+    "impactos_mercados": "Surpresas mexem com juros e bolsas, sobretudo de cíclicas.",
+    "aplicacoes": "Verificar se o ciclo americano acelera ou desacelera."
+   },
+   "avancado": {
+    "formula": "Variação em 12 meses = X_t ÷ X_{t−12} − 1.",
+    "limitacoes": "Crédito bancário não inclui mercado de capitais; produção industrial é uma fatia pequena do PIB americano.",
+    "erros_comuns": "Tirar conclusões de um único mês.",
+    "referencias": [
+     "Board of Governors of the Federal Reserve System. Industrial Production and Capacity Utilization (G.17): notas técnicas."
+    ]
+   }
+  },
+  {
+   "id": "tga",
+   "nome": "Conta do Tesouro no Fed (TGA)",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Caixa do Tesouro no Fed"
+   ],
+   "fonte": "Fed (WTREGEN), via FRED",
+   "unidade": "US$ bilhões",
+   "frequencia": "Semanal",
+   "data_base": "Quarta-feira",
+   "licenca": "Dados públicos das agências americanas, redistribuídos pelo FRED; download bloqueado no catálogo de séries por cautela com as condições do FRED",
+   "revisao": "Raramente revisada",
+   "relacionados": [
+    "divida_eua",
+    "fed_fomc_sofr",
+    "leiloes_treasury"
+   ],
+   "essencial": {
+    "o_que_e": "O saldo do caixa do governo americano depositado no Fed.",
+    "o_que_mede": "Quanto dinheiro o Tesouro mantém parado no banco central.",
+    "por_que_importa": "Movimentos grandes da TGA tiram ou devolvem reservas aos bancos e afetam a liquidez do mercado.",
+    "alta": "TGA subindo: o Tesouro está captando mais do que gasta e tira reservas do sistema.",
+    "queda": "TGA caindo: o Tesouro gasta o caixa e devolve reservas ao sistema."
+   },
+   "analista": {
+    "como_calculado": "Saldo semanal publicado no balanço do Fed (H.4.1).",
+    "por_que_acompanham": "É um dos componentes da liquidez do sistema, junto com o balanço do Fed e as compromissadas reversas.",
+    "historico": "Oscila muito perto do teto da dívida, quando o Tesouro usa o caixa e depois recompõe.",
+    "influencias": "Emissões, arrecadação de impostos, gastos e o teto da dívida.",
+    "analisar_junto": "Balanço do Fed, SOFR e emissões de Bills.",
+    "impactos_economia": "Afeta reservas bancárias e as taxas de financiamento de curto prazo.",
+    "impactos_mercados": "Recomposições rápidas da TGA já coincidiram com aperto de liquidez e alta da SOFR.",
+    "aplicacoes": "Antecipar efeitos sobre liquidez quando o Tesouro recompõe o caixa."
+   },
+   "avancado": {
+    "formula": "Sem cálculo: saldo como publicado.",
+    "limitacoes": "Mostra só o caixa no Fed, não toda a liquidez; a medida completa de liquidez fica para a etapa 08.",
+    "erros_comuns": "Ler a TGA isoladamente como sinal de aperto ou folga.",
+    "referencias": [
+     "Board of Governors of the Federal Reserve System. Factors Affecting Reserve Balances (H.4.1)."
+    ]
+   }
+  },
+  {
+   "id": "divida_eua",
+   "nome": "Dívida pública americana",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Dívida pública americana"
+   ],
+   "fonte": "Tesouro (Debt to the Penny, Fiscal Data); PIB nominal do BEA via FRED",
+   "unidade": "US$ trilhões; % do PIB",
+   "frequencia": "Diária, mostrada mensal",
+   "data_base": "Dia útil",
+   "licenca": "Dados do Tesouro americano, de domínio público nos EUA",
+   "revisao": "Raramente revisada; o PIB é revisado pelo BEA",
+   "relacionados": [
+    "deficit_eua",
+    "juros_divida_eua",
+    "tic_estrangeiros"
+   ],
+   "essencial": {
+    "o_que_e": "O estoque de títulos emitidos pelo governo federal americano.",
+    "o_que_mede": "Quanto o governo deve ao mercado e às suas próprias contas.",
+    "por_que_importa": "A dívida cresce com os déficits e define quanto o Tesouro precisa emitir.",
+    "alta": "Dívida subindo: mais emissões, pressão sobre juros longos e sobre o prêmio de prazo.",
+    "queda": "Dívida caindo em relação ao PIB: menos pressão sobre juros."
+   },
+   "analista": {
+    "como_calculado": "Dívida total = em poder do público + intragovernamental. Razão = dívida ÷ PIB nominal dos últimos 4 trimestres publicados até a data (cálculo do site).",
+    "por_que_acompanham": "Acompanha a sustentabilidade fiscal e a oferta futura de títulos.",
+    "historico": "A dívida em poder do público passou de cerca de 35% do PIB em 2007 para mais de 95% em 2020 e seguiu alta.",
+    "influencias": "Déficits, juros, crescimento e inflação.",
+    "analisar_junto": "Déficit, juros da dívida, leilões e prêmio de prazo.",
+    "impactos_economia": "Juros mais altos sobre uma dívida maior reduzem o espaço do orçamento.",
+    "impactos_mercados": "Pode pressionar os juros longos e o dólar.",
+    "aplicacoes": "Contextualizar movimentos dos juros longos e do prêmio de prazo."
+   },
+   "avancado": {
+    "formula": "Dívida/PIB = dívida ÷ soma do PIB anualizado dos últimos 4 trimestres ÷ 4.",
+    "limitacoes": "Não há um nível de dívida/PIB que sirva de limite para todos os países; o que pesa é trajetória, custo e demanda pelos títulos.",
+    "erros_comuns": "Somar a dívida intragovernamental à dívida em poder do público como se fosse toda financiada pelo mercado.",
+    "referencias": [
+     "U.S. Department of the Treasury. Debt to the Penny: metadados no Fiscal Data."
+    ]
+   }
+  },
+  {
+   "id": "deficit_eua",
+   "nome": "Déficit, receitas e despesas do governo americano",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Déficit, receitas e despesas"
+   ],
+   "fonte": "Tesouro (Monthly Treasury Statement, Fiscal Data); PIB do BEA via FRED",
+   "unidade": "US$ bilhões e % do PIB, somas de 12 meses",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados do Tesouro americano, de domínio público nos EUA",
+   "revisao": "O MTS mensal pode ser ajustado nos meses seguintes",
+   "relacionados": [
+    "divida_eua",
+    "juros_divida_eua",
+    "leiloes_treasury"
+   ],
+   "essencial": {
+    "o_que_e": "O resultado do orçamento federal americano: arrecadação menos gastos.",
+    "o_que_mede": "Quanto o governo precisa tomar emprestado a cada ano.",
+    "por_que_importa": "Déficits grandes significam mais emissões de títulos e podem pressionar os juros.",
+    "alta": "Déficit maior: mais emissões, mais pressão sobre os juros longos.",
+    "queda": "Déficit menor: menos necessidade de financiamento."
+   },
+   "analista": {
+    "como_calculado": "Soma dos 12 meses mais recentes de receitas, despesas e déficit; divididas pelo PIB nominal dos 4 trimestres publicados até o mês.",
+    "por_que_acompanham": "Mostram a política fiscal e a necessidade de financiamento.",
+    "historico": "O déficit passou de 14% do PIB em 2020 e ficou acima de 5% depois, nível alto para uma economia sem recessão.",
+    "influencias": "Ciclo econômico, decisões do Congresso, juros e impostos.",
+    "analisar_junto": "Dívida, juros da dívida e leilões.",
+    "impactos_economia": "Déficit alto sustenta a demanda no curto prazo.",
+    "impactos_mercados": "Afeta a oferta de Treasuries e o prêmio de prazo.",
+    "aplicacoes": "Avaliar a oferta de títulos à frente."
+   },
+   "avancado": {
+    "formula": "Resultado = receitas − despesas, soma de 12 meses.",
+    "limitacoes": "O ano fiscal vai de outubro a setembro; meses com impostos concentrados distorcem comparações mensais.",
+    "erros_comuns": "Comparar um único mês com o mesmo mês do ano anterior sem olhar o calendário de pagamentos.",
+    "referencias": [
+     "U.S. Department of the Treasury. Monthly Treasury Statement: guia de leitura no Fiscal Data."
+    ]
+   }
+  },
+  {
+   "id": "juros_divida_eua",
+   "nome": "Juros da dívida americana e taxa média",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Juros da dívida e taxa média"
+   ],
+   "fonte": "Tesouro (Interest Expense on the Public Debt Outstanding e Average Interest Rates on U.S. Treasury Securities, Fiscal Data); PIB do BEA via FRED",
+   "unidade": "US$ bilhões; % das receitas e do PIB; % ao ano",
+   "frequencia": "Mensal",
+   "data_base": "Mês de referência",
+   "licenca": "Dados do Tesouro americano, de domínio público nos EUA",
+   "revisao": "Raramente revisadas",
+   "relacionados": [
+    "divida_eua",
+    "deficit_eua",
+    "curva_real_eua"
+   ],
+   "essencial": {
+    "o_que_e": "Quanto o governo paga de juros sobre os títulos vendidos ao público e qual a taxa média da dívida.",
+    "o_que_mede": "O custo da dívida e quanto do orçamento ele consome.",
+    "por_que_importa": "Juros crescentes reduzem o espaço para outros gastos e aumentam o déficit.",
+    "alta": "Juros pesando mais: mais déficit e mais emissões.",
+    "queda": "Juros pesando menos: alívio fiscal."
+   },
+   "analista": {
+    "como_calculado": "Soma de 12 meses dos juros sobre títulos negociáveis e não negociáveis em poder do público, dividida pelas receitas do MTS e pelo PIB. Taxa média como publicada pelo Tesouro.",
+    "por_que_acompanham": "Mostram como a alta dos juros de mercado passa, com defasagem, para o custo da dívida.",
+    "historico": "A taxa média caiu até 2021 e subiu bastante desde 2022, à medida que títulos antigos foram trocados por novos.",
+    "influencias": "Juros de mercado, prazo médio da dívida e inflação (TIPS).",
+    "analisar_junto": "Curva dos Treasuries e déficit.",
+    "impactos_economia": "Mais juros pagos significam menos espaço fiscal.",
+    "impactos_mercados": "Reforçam preocupações com oferta de títulos e prêmio de prazo.",
+    "aplicacoes": "Ver quanto da alta de juros ainda vai chegar ao orçamento."
+   },
+   "avancado": {
+    "formula": "Juros/receitas = juros de 12 meses ÷ receitas de 12 meses.",
+    "limitacoes": "Exclui juros sobre títulos das contas do próprio governo; a correção de TIPS entra como despesa de juros.",
+    "erros_comuns": "Comparar a taxa média com a taxa de mercado de hoje: ela muda devagar.",
+    "referencias": [
+     "U.S. Department of the Treasury. Interest Expense on the Public Debt Outstanding: metadados no Fiscal Data."
+    ]
+   }
+  },
+  {
+   "id": "leiloes_treasury",
+   "nome": "Leilões de Treasuries",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Leilões de Treasuries"
+   ],
+   "fonte": "Tesouro (Auctions Query, Fiscal Data)",
+   "unidade": "US$ bilhões; razão; % do valor competitivo aceito",
+   "frequencia": "Por leilão",
+   "data_base": "Data do leilão",
+   "licenca": "Dados do Tesouro americano, de domínio público nos EUA",
+   "revisao": "Base publicada com algumas semanas de atraso",
+   "relacionados": [
+    "deficit_eua",
+    "tic_estrangeiros",
+    "curva_real_eua"
+   ],
+   "essencial": {
+    "o_que_e": "Os leilões em que o Tesouro americano vende seus títulos.",
+    "o_que_mede": "A demanda por cada emissão: quanto foi pedido, quem comprou e a que taxa.",
+    "por_que_importa": "Leilões fracos costumam subir os juros longos no dia e sinalizam dificuldade de financiar o déficit.",
+    "alta": "Bid-to-cover e indiretos acima da média: demanda forte.",
+    "queda": "Bid-to-cover abaixo da média e mais títulos com os dealers: demanda fraca."
+   },
+   "analista": {
+    "como_calculado": "Bid-to-cover = propostas ÷ valor aceito. Indiretos e dealers em % do valor competitivo aceito. Comparação com a média dos 6 leilões anteriores do mesmo prazo, com dados passados.",
+    "por_que_acompanham": "Termômetro diário da demanda por dívida americana.",
+    "historico": "A participação dos indiretos subiu nos últimos anos nos títulos de 10 e 30 anos.",
+    "influencias": "Nível dos juros, volatilidade, demanda estrangeira e de fundos.",
+    "analisar_junto": "Prêmio de prazo, TIC e emissões.",
+    "impactos_economia": "Afeta o custo de financiamento do governo.",
+    "impactos_mercados": "Leilões fracos já provocaram altas bruscas nos Treasuries longos.",
+    "aplicacoes": "Acompanhar a demanda por prazo longo."
+   },
+   "avancado": {
+    "formula": "Média anterior = média dos 6 leilões anteriores do mesmo prazo (mínimo de 3).",
+    "limitacoes": "Falta a diferença para a taxa when-issued (tail), que não é publicada pelo Tesouro. Reaberturas são agrupadas no prazo de emissão mais próximo.",
+    "erros_comuns": "Comparar bid-to-cover de prazos diferentes.",
+    "referencias": [
+     "U.S. Department of the Treasury. Treasury Securities Auctions Data: metadados no Fiscal Data."
+    ]
+   }
+  },
+  {
+   "id": "tic_estrangeiros",
+   "nome": "Detentores estrangeiros de Treasuries (TIC)",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Quem tem Treasuries fora dos EUA"
+   ],
+   "fonte": "Tesouro (TIC, Major Foreign Holders of Treasury Securities); FDHBFIN via FRED",
+   "unidade": "US$ bilhões; % da dívida em poder do público",
+   "frequencia": "Mensal (TIC) e trimestral (participação)",
+   "data_base": "Fim do mês",
+   "licenca": "Dados do Tesouro americano, de domínio público nos EUA",
+   "revisao": "Revisada anualmente com pesquisas de estoque",
+   "relacionados": [
+    "leiloes_treasury",
+    "divida_eua",
+    "dolar_global"
+   ],
+   "essencial": {
+    "o_que_e": "O estoque de Treasuries nas mãos de investidores estrangeiros, por país.",
+    "o_que_mede": "Quanto da dívida americana é financiada pelo resto do mundo e por quem.",
+    "por_que_importa": "Mostra a dependência dos EUA de compradores externos e mudanças de estratégia de bancos centrais.",
+    "alta": "Mais compras estrangeiras: apoio aos preços dos Treasuries.",
+    "queda": "Vendas estrangeiras: menos demanda e possível pressão sobre juros."
+   },
+   "analista": {
+    "como_calculado": "Tabela 5 do TIC; participação = estoque estrangeiro (FDHBFIN) ÷ dívida em poder do público no fim do trimestre.",
+    "por_que_acompanham": "Ajudam a entender a demanda estrutural pelos títulos.",
+    "historico": "A participação estrangeira caiu de cerca de metade da dívida em poder do público no início dos anos 2010 para perto de 30%.",
+    "influencias": "Reservas de bancos centrais, diferencial de juros, câmbio e geopolítica.",
+    "analisar_junto": "Leilões, dólar e reservas internacionais.",
+    "impactos_economia": "Afeta o custo de financiamento americano.",
+    "impactos_mercados": "Sinaliza mudanças de demanda por dólares.",
+    "aplicacoes": "Acompanhar a demanda de longo prazo por Treasuries."
+   },
+   "avancado": {
+    "formula": "Participação = FDHBFIN ÷ dívida em poder do público.",
+    "limitacoes": "Os valores seguem o país do custodiante, não o dono final (Bélgica, Luxemburgo e Cayman guardam títulos de outros).",
+    "erros_comuns": "Ler a queda da China na tabela como venda direta: parte pode estar custodiada em outros países.",
+    "referencias": [
+     "U.S. Department of the Treasury. TIC System: notas da tabela Major Foreign Holders."
+    ]
+   }
+  },
+  {
+   "id": "comparacao_paises",
+   "nome": "Comparação entre economias",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Comparação entre economias"
+   ],
+   "fonte": "BIS, OCDE, Eurostat, IBGE, FMI (World Economic Outlook) e Banco Mundial",
+   "unidade": "unidades de cada indicador, mostradas no cabeçalho",
+   "frequencia": "Mensal, trimestral e anual, conforme a fonte",
+   "data_base": "Data de cada célula",
+   "licenca": "BIS, OCDE, Eurostat, FMI e Banco Mundial permitem reutilização com crédito; dados apenas exibidos",
+   "revisao": "Cada fonte revisa à sua maneira; estimativas do FMI mudam a cada edição",
+   "relacionados": [
+    "moedas_juro_real",
+    "dolar_global",
+    "fed_fomc_sofr"
+   ],
+   "essencial": {
+    "o_que_e": "Uma tabela com os principais indicadores de 10 economias lado a lado.",
+    "o_que_mede": "Onde cada economia está em juros, inflação, crescimento, emprego, crédito, contas externas e câmbio.",
+    "por_que_importa": "Ajuda a entender diferenciais de juros, fluxos de capital e o lugar do Brasil no mundo.",
+    "alta": "Um valor mais alto numa coluna só diz que o país está acima dos outros naquele indicador; não é bom nem ruim por si.",
+    "queda": "Um valor mais baixo também não é bom nem ruim por si; depende do indicador e do país."
+   },
+   "analista": {
+    "como_calculado": "Último dado de cada fonte para cada país; juro real = juro básico − inflação em 12 meses no mesmo mês. Cores pela posição do país na coluna.",
+    "por_que_acompanham": "Comparar ciclos e fundamentos de forma rápida.",
+    "historico": "Em 2022 quase todos os bancos centrais subiram juros juntos; depois os ciclos se separaram.",
+    "influencias": "Política monetária e fiscal de cada país, commodities, câmbio.",
+    "analisar_junto": "Gráficos por indicador e por país desta aba.",
+    "impactos_economia": "Mostra quem cresce mais, quem tem mais inflação e quem tem mais dívida.",
+    "impactos_mercados": "Diferenciais de juro real e de crescimento movem câmbio e fluxo.",
+    "aplicacoes": "Situar o Brasil entre pares e grandes economias."
+   },
+   "avancado": {
+    "formula": "Juro real ex-post = juro básico − inflação em 12 meses.",
+    "limitacoes": "Métodos diferentes entre países (desemprego da PNAD contra harmonizado da OCDE, por exemplo); datas diferentes em cada célula.",
+    "erros_comuns": "Comparar diferenças pequenas como se fossem significativas ou tratar a cor como nota.",
+    "referencias": [
+     "Bank for International Settlements. Central bank policy rates e Consumer prices: documentação das séries.",
+     "OECD. Main Economic Indicators: Sources and Definitions."
+    ]
+   }
+  },
+  {
+   "id": "moedas_juro_real",
+   "nome": "Moedas, câmbio real, juro real e crédito entre países",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Moedas, câmbio real, juro real"
+   ],
+   "fonte": "BIS (câmbio contra o dólar, câmbio real efetivo amplo, juros básicos, inflação e crédito ao setor privado)",
+   "unidade": "índice (jan/2020 = 100 e 2020 = 100); % ao ano; % do PIB",
+   "frequencia": "Mensal (câmbio e juros) e trimestral (crédito)",
+   "data_base": "Mês ou trimestre de referência",
+   "licenca": "BIS permite reutilização com crédito; dados apenas exibidos",
+   "revisao": "O câmbio real e o crédito são revisados pelo BIS",
+   "relacionados": [
+    "comparacao_paises",
+    "dolar_global",
+    "cambio"
+   ],
+   "essencial": {
+    "o_que_e": "Gráficos que comparam moedas, câmbio real, juro real e endividamento privado entre países.",
+    "o_que_mede": "Movimentos comuns e diferenças entre economias.",
+    "por_que_importa": "Mostram se o movimento do real é do mundo todo ou só do Brasil.",
+    "alta": "Moeda subindo no gráfico: valorização contra o dólar; crédito subindo: mais endividamento privado.",
+    "queda": "Moeda caindo: desvalorização; crédito caindo: desalavancagem."
+   },
+   "analista": {
+    "como_calculado": "Câmbio contra o dólar rebaseado para jan/2020 = 100; câmbio real efetivo do BIS (2020 = 100); juro real ex-post calculado pelo site; crédito como publicado pelo BIS.",
+    "por_que_acompanham": "Separar fatores globais de fatores locais.",
+    "historico": "O iene teve forte desvalorização desde 2021; o real oscilou mais que a maioria dos pares.",
+    "influencias": "Diferencial de juros, termos de troca, risco e fluxos.",
+    "analisar_junto": "Fed, dólar global e commodities.",
+    "impactos_economia": "Câmbio mais fraco encarece importados e pressiona a inflação.",
+    "impactos_mercados": "Diferenciais de juro real afetam carry trade e fluxo para emergentes.",
+    "aplicacoes": "Avaliar o real contra pares emergentes."
+   },
+   "avancado": {
+    "formula": "Índice = moeda em dólares ÷ valor em jan/2020 × 100.",
+    "limitacoes": "Médias mensais escondem movimentos dentro do mês; o juro real usa inflação passada.",
+    "erros_comuns": "Ler o câmbio real efetivo como se fosse o câmbio contra o dólar.",
+    "referencias": [
+     "Bank for International Settlements. Effective exchange rate indices: documentação.",
+     "Rey, H. (2013). Dilemma not trilemma: the global financial cycle and monetary policy independence. Jackson Hole Economic Policy Symposium."
+    ]
+   }
   }
  ]
 }

@@ -68,12 +68,26 @@ Testadas de fato por sondas no GitHub Actions em 14/12/2026, todas abertas, grat
 - **Banco Central, SGS 4393**: o índice é o de confiança do consumidor da Fecomercio SP (valores idênticos à série FCESP12_IIC12 do Ipeadata), e a página agora diz isso.
 - **Avaliadas e não integradas**, com o motivo na página: serviços subjacentes (não há série no SGS), Novo Caged direto do Ministério do Trabalho (arquivos grandes por competência; o mesmo saldo vem do SGS) e confiança do consumidor, da indústria, do comércio e de serviços da FGV IBRE (o portal pede cadastro e essas séries não estão no Ipeadata).
 
+## Global Macro (etapa 07)
+
+Testadas de fato por sondas no GitHub Actions em 14 e 15/12/2026, todas abertas, gratuitas e sem chave.
+
+- **U.S. Treasury, Fiscal Data (API)**: Debt to the Penny, Monthly Treasury Statement (tabela 1), Interest Expense on the Public Debt Outstanding, Average Interest Rates on U.S. Treasury Securities e Treasury Securities Auctions Data (resultados e anunciados). Dados do governo americano, de domínio público. A base de leilões é publicada com algumas semanas de atraso; leilões anunciados com data já passada não aparecem como agenda.
+- **U.S. Treasury, TIC**: tabela Major Foreign Holders of Treasury Securities (texto separado por tabulação). Domínio público.
+- **OCDE, Data Explorer (SDMX)**: indicadores econômicos principais (juros de 3 meses e 10 anos, produção industrial, desemprego) e PIB trimestral. Licença CC BY 4.0.
+- **Eurostat (API de disseminação)**: desemprego mensal da Zona do Euro (une_rt_m, código EA21, composição atual com a Bulgária) e PIB trimestral (namq_10_gdp, EA20). Reutilização permitida com citação.
+- **BIS, Data Portal (SDMX)**: juros básicos e inflação (já usados na página), câmbio contra o dólar (WS_XRU), câmbio real efetivo amplo (WS_EER) e crédito total ao setor privado não financeiro (WS_TC). Reutilização permitida com citação.
+- **FMI, DataMapper (World Economic Outlook)**: conta corrente, desemprego e indicadores fiscais da Zona do Euro (código EURO). A coluna `versao` guarda a data de cada coleta, porque o WEO muda a cada edição.
+- **Banco Mundial, WDI**: reservas totais com ouro (FI.RES.TOTL.CD). Licença CC BY 4.0.
+- **FRED**: 17 séries novas (DFII5, DFII30, T5YIE, JTSJOL, JTSHIL, JTSQUR, UNEMPLOY, CES0500000003, PCEC96, INDPRO, TCU, BUSLOANS, TOTALSL, WTREGEN, GDP, GFDEBTN e FDHBFIN), dados de BLS, BEA, Fed e Tesouro. Continuam com exportação bloqueada no catálogo, como todo o arquivo do FRED.
+- **Avaliadas e não integradas**, com o motivo na página: ALFRED (vintages pedem etapa própria), BLS e BEA direto (os mesmos dados chegam pelo FRED), Banco do Japão e Banco da Inglaterra direto (juros já vêm do BIS; balanços ficam para a etapa 08), NBS e PBoC (o site do NBS recusou os servidores do GitHub) e PMIs (pagos ou com restrição de redistribuição).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
 
 Brasil: SICONFI, Siga Brasil, CONAB, Ministério do Trabalho (Novo Caged direto).
-Internacional: ALFRED (vintages), World Bank, U.S. Treasury Fiscal Data, BLS, BEA, EIA, CFTC (COT), USDA, Bank of Japan, Bank of England, Chicago Fed, fontes oficiais chinesas (NBS, PBoC).
+Internacional: ALFRED (vintages), BLS e BEA direto, EIA, CFTC (COT), USDA, Bank of Japan, Bank of England, Chicago Fed, fontes oficiais chinesas (NBS, PBoC).
 
 ## Regra para novas fontes
 

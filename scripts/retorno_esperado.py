@@ -46,6 +46,13 @@ def _focus() -> tuple[str, dict]:
     return d, {(i, int(a)): float(v) for i, a, v in zip(u.indicador, u.ano, u.mediana)}
 
 
+def _selic_meta() -> float | None:
+    """Última Selic meta (SGS 432) já coletada."""
+    s = pd.read_csv(DADOS / "macro" / "bcb_sgs.csv", usecols=["codigo", "data", "valor"])
+    s = s[s.codigo == 432].dropna(subset=["valor"]).sort_values("data")
+    return float(s.valor.iloc[-1]) if len(s) else None
+
+
 def _a_termo(anos: list[int]) -> tuple[str, dict]:
     """Taxa a termo pré e real de cada ano civil pela curva de Svensson da ANBIMA (mesma conta da página Juros)."""
     par = pd.read_csv(DADOS / "anbima" / "ettj_parametros.csv", dtype={"data": str})
@@ -123,12 +130,14 @@ def montar() -> dict:
     hoje_focus, F = _focus()
     a0 = int(hoje_focus[:4]) + 1
     anos = list(range(a0, a0 + N_ANOS))
-    ultimo_focus = max(a for (i, a) in F if i == "Selic")
+    ultimo_focus = {ind: max(a for (i, a) in F if i == ind) for ind in {i for (i, _) in F}}
 
-    def foc(ind, ano):  # anos além do Focus repetem o último ano publicado
-        return F.get((ind, min(ano, ultimo_focus)))
+    def foc(ind, ano):  # anos além do Focus repetem o último ano publicado daquele indicador
+        return F.get((ind, min(ano, ultimo_focus.get(ind, ano))))
 
     selic_fim = {a: foc("Selic", a) for a in [a0 - 1] + anos}
+    if selic_fim[a0 - 1] is None:  # depois do último Copom do ano o Focus deixa de publicar a Selic do ano: vale a meta em vigor
+        selic_fim[a0 - 1] = _selic_meta()
     cdi = {a: (selic_fim[a - 1] + selic_fim[a]) / 2 - SPREAD_SELIC_CDI for a in anos}  # caminho linear entre os fins de ano
     ipca = {a: foc("IPCA", a) for a in anos}
     cambio = {a: foc("Câmbio", a) for a in [a0 - 1] + anos}
@@ -184,8 +193,8 @@ def montar() -> dict:
     ]
     return {
         "anos": anos,
-        "anos_repetidos": [a for a in anos if a > ultimo_focus],
-        "ultimo_focus": ultimo_focus,
+        "anos_repetidos": [a for a in anos if a > min(ultimo_focus.values())],
+        "ultimo_focus": min(ultimo_focus.values()),
         "ipca": [_r(ipca[a]) for a in anos],
         "cdi": [_r(cdi[a]) for a in anos],
         "macro": macro,
