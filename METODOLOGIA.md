@@ -471,3 +471,26 @@ Cálculos em `scripts/economia_painel.py`, coleta em `scripts/economia_real.py`,
 **Avaliação fora da amostra.** Para cada mês desde 2012 (IPCA) e cada trimestre desde 2014 (PIB), cada modelo é reestimado só com dados anteriores ao alvo e a previsão é comparada com o realizado: RMSE, MAE e viés. O IPCA também é comparado na amostra comum aos três modelos, e o PIB também sem 2020. É uma avaliação em pseudo tempo real: usa as séries como estão hoje, já revisadas, então o erro de quem prevê na hora tende a ser um pouco maior. O modelo de fatores dinâmicos (DFM, Giannone, Reichlin e Small, 2008) foi avaliado e adiado, porque só faz sentido com vintages reais e mais séries mensais.
 
 **Versões guardadas.** O nowcast corrente de cada modelo é gravado em `dados/economia/nowcasts.csv` com a data do cálculo sempre que muda. Valores que IBGE, BCB ou MDIC revisam em arquivos já gravados vão para `dados/economia/revisoes.csv` com o valor anterior e o novo; os arquivos antigos do repositório guardam as versões pelo histórico do Git.
+
+## Global Macro (página Exterior, etapa 07)
+
+Cálculos em `scripts/global_painel.py`, coleta em `scripts/global_macro.py`, testes em `testes/test_global_macro.py`. Textos, notas, fontes e referências em `config/global_macro.json`.
+
+**Fed.** Mudanças da meta pelas séries do FRED que só registram os dias de mudança: alvo único (DFEDTAR) até 15/12/2008 e banda (DFEDTARL e DFEDTARU) depois. A mudança é a variação do ponto médio, em pontos-base. SOFR menos Fed funds efetiva em pontos-base, nos dias com as duas taxas.
+
+**Curva.** Médias mensais das taxas diárias. Inflação implícita de 5 e 10 anos e a termo 5 anos daqui a 5 como publicadas pelo Fed de St. Louis; a de 30 anos é DGS30 − DFII30, diferença simples.
+
+**Inflação.** 12 meses = índice ÷ índice de 12 meses antes − 1. Ritmo de 3 meses anualizado = (índice ÷ índice de 3 meses antes)^4 − 1, sobre índices com ajuste sazonal publicados por BLS e BEA.
+
+**Trabalho e atividade.** Vagas por desempregado = JTSJOL ÷ UNEMPLOY no mesmo mês. Consumo real, produção e crédito em variação de 12 meses.
+
+**Dívida e déficit sobre o PIB.** O denominador é a média do PIB nominal anualizado dos últimos 4 trimestres já encerrados na data (o trimestre só passa a valer depois do seu último dia), sem olhar dados futuros. Receitas, despesas e déficit do Monthly Treasury Statement somados em 12 meses; em cada publicação o site pega a linha do mês de referência do ano fiscal corrente.
+
+**Juros da dívida.** Soma de 12 meses dos juros sobre títulos em poder do público (negociáveis e não negociáveis), dividida pelas receitas de 12 meses e pelo PIB.
+
+**Leilões.** Bid-to-cover = propostas ÷ aceito; indiretos e dealers em % do valor competitivo aceito. Cada leilão é comparado com a média dos 6 leilões anteriores do mesmo título (mínimo de 3), só com dados passados. Reaberturas vão para o prazo de emissão mais próximo entre 2, 3, 5, 7, 10, 20 e 30 anos.
+
+**Estrangeiros.** Tabela 5 do TIC sem agregados. Participação = estoque com estrangeiros (FDHBFIN) ÷ dívida em poder do público no último dia do trimestre.
+
+**Comparação entre economias.** Último valor de cada fonte para cada país, com a data. Juro real ex-post = juro básico (BIS) − inflação ao consumidor em 12 meses (BIS) no mesmo mês. Moedas: dólares por unidade de moeda local, jan/2020 = 100. A cor de cada célula é a posição do país entre os que têm dado na coluna (0 = menor, 1 = maior), sem juízo de bom ou ruim. Célula sem dado fica vazia; nada é preenchido com outra fonte, zero ou valor anterior. O desemprego do Brasil vem da PNAD Contínua (SGS 24369), que não é harmonizada com a da OCDE.
+

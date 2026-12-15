@@ -75,6 +75,14 @@ function abrir(arquivo, hash) {
           energia: tem("Energia e comércio exterior"), conf: tem("Confiança de famílias e empresas"), credito: tem("Concessões de crédito com ajuste sazonal"), anp: tem("Vendas de combustíveis (ANP)"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
           entenda: tem("Entenda: inflação"), fontes: tem("Fontes, limitações"), temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
+      if (hash === "global") {  // Global Macro: EUA detalhado, fiscal americano e comparações (etapa 07)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        r.gm = {fed: tem("Fed: decisões do FOMC"), curva: tem("Curva americana"), inflacao: tem("Inflação americana"), trabalho: tem("Mercado de trabalho: JOLTS"), atividade: tem("Atividade e crédito"),
+          tga: tem("Caixa do Tesouro"), divida: tem("Dívida pública americana"), deficit: tem("Déficit, receitas"), juros: tem("Juros da dívida"), leiloes: tem("Leilões de Treasuries"),
+          estrangeiros: tem("Quem tem Treasuries"), comparacao: tem("Comparação entre economias"), moedas: tem("Moedas, câmbio real"), entenda: tem("Entenda: economia global"), fontes: tem("Fontes, limitações e referências da economia global"),
+          calor: d.querySelectorAll("table.calor td[title]").length, temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+      }
       if (r.pagina === "fiscal.html") {  // simulador da dívida ampliado (etapa 05)
         const ch = d.getElementById("sim-choque");
         if (ch) { const sec = ch.closest("section"), t0 = sec.querySelector(".leitura").textContent; ch.value = "2"; ch.dispatchEvent(new dom.window.Event("input"));
@@ -98,6 +106,7 @@ if (process.argv[2] === "--pagina") {
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
+  if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
   let falhou = paginas.length === 0;
   for (const p of paginas) {
     let r;
@@ -140,6 +149,13 @@ if (process.argv[2] === "--pagina") {
       ["divulg", "doze", "saar", "nucleos", "cat", "contrib", "dif", "saz", "pib", "mensais", "energia", "conf", "credito", "anp", "trab", "renda", "nowcast", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`economia real: seção ${k} ausente`); });
       if (!(v.temas >= 30)) problemas.push(`economia real: ${v.temas || 0} explicações`);
       if (!(v.graficos >= 17)) problemas.push(`economia real: ${v.graficos || 0} gráficos`);
+    }
+    if (p === "exterior.html#global") {
+      const v = r.gm || {};
+      ["fed", "curva", "inflacao", "trabalho", "atividade", "tga", "divida", "deficit", "juros", "leiloes", "estrangeiros", "comparacao", "moedas", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`global macro: seção ${k} ausente`); });
+      if (!(v.calor >= 60)) problemas.push(`global macro: mapa de calor com ${v.calor || 0} células`);
+      if (!(v.temas >= 20)) problemas.push(`global macro: ${v.temas || 0} explicações`);
+      if (!(v.graficos >= 15)) problemas.push(`global macro: ${v.graficos || 0} gráficos`);
     }
     if (p === "fiscal.html#divida") {
       const v = r.pf || {};
