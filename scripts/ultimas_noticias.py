@@ -21,7 +21,7 @@ import sys
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -53,15 +53,18 @@ MAX_OG = 14            # páginas abertas para buscar a foto de capa, por rodada
 RE_MERCADO = (r"selic|copom|juro|infla|ipca|igp|fiscal|arcabou|d[íi]vida|d[ée]ficit|super[áa]vit|d[óo]lar|c[âa]mbio|"
               r"tesouro|banco central|\bbc\b|galípolo|haddad|\bpib\b|recess|desemprego|caged|\bfed\b|powell|\bbce\b|"
               r"china|petr[óo]leo|opep|tarifa|or[çc]amento|\bldo\b|bolsa|ibovespa|a[çc][õo]es|b3\b|mercado|investid|"
-              r"cr[ée]dito|banco|imposto|tribut|receita|gasto|economia|bilh|lucro|empresa|ind[úu]stria|varejo|com[ée]rcio")
-RE_POLITICA = (r"congresso|c[âa]mara|senado|stf|supremo|lula|governo|planalto|minist|\bpec\b|projeto|vota|elei[çc]|"
+              r"cr[ée]dito|banco|imposto|tribut|receita|gasto|economia|bilh|lucro|ind[úu]stria|varejo|com[ée]rcio|petrol|export|import|safra|infla")
+RE_POLITICA = (r"congresso|c[âa]mara|senado|stf|supremo|governo|planalto|minist|\bpec\b|projeto|vota|elei[çc]|"
                r"partido|deputad|senador|or[çc]amento|\bldo\b|emenda|veto|haddad|reforma|imposto|fiscal|tcu|pgr")
 RE_GEO = (r"guerra|\bir[ãa]\b|israel|gaza|r[úu]ssia|ucr[âa]nia|china|taiwan|eua|estados unidos|trump|tarifa|otan|"
           r"san[çc][õo]es|petr[óo]leo|opep|venezuela|argentina|uni[ãa]o europeia|\bonu\b|cessar-fogo|ataque|"
           r"diplom|g7|g20|brics|coreia|jap[ãa]o|europa|alemanha|fran[çc]a|reino unido|oriente m[ée]dio|m[ée]xico")
-FILTRO = {("g1", "mercado"): RE_MERCADO, ("g1", "politica"): RE_POLITICA, ("Valor", "politica"): RE_POLITICA,
+FILTRO = {("g1", "mercado"): RE_MERCADO, ("Valor", "mercado"): RE_MERCADO, ("g1", "politica"): RE_POLITICA, ("Valor", "politica"): RE_POLITICA,
           ("g1", "geopolitica"): RE_GEO}
 BLOQUEIO = re.compile(r"fachesf", re.I)  # o site não cita a entidade (regra de 11/12/2026)
+# fora: checagem de boato, curiosidades, retrospectivas e coberturas ao vivo
+RUIDO = re.compile(r"#?\bfake\b|[ée] falso|[óo]culos|figurinha|relembre|\btrends?\b|\bbbb\b|novela|hor[óo]scopo|\bquiz\b|veja fotos|"
+                   r"v[íi]deo mostra|acompanhe|ao vivo|minuto a minuto", re.I)
 
 
 def _get(url: str, timeout: int = 30) -> requests.Response:
@@ -134,8 +137,9 @@ def ler_feed(fonte: str, tema: str, url: str, desde: datetime) -> list[dict]:
         except (TypeError, ValueError):
             continue
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=BR)
-        if dt < desde or BLOQUEIO.search(tit) or (rx and not re.search(rx, tit.lower())):
+            # RSS com "-0000" ou "GMT" vira data sem fuso no Python: é UTC. Data ISO sem fuso: horário de Brasília.
+            dt = dt.replace(tzinfo=timezone.utc if "," in bruto else BR)
+        if dt < desde or BLOQUEIO.search(tit) or RUIDO.search(tit) or (rx and not re.search(rx, tit.lower())):
             continue
         out.append({"titulo": tit, "link": link, "fonte": fonte, "tema": tema,
                     "quando": dt.astimezone(BR).isoformat(timespec="minutes"), "imagem": imagem_do_item(it)})

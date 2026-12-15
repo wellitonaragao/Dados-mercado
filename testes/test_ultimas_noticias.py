@@ -57,3 +57,17 @@ def test_escolher_limite_por_tema():
     itens = [_it(f"N{i}", f"F{i % 3}", "geopolitica", i) for i in range(20)]
     out = un.escolher(itens)
     assert len(out) == un.POR_TEMA
+
+
+RSS_GMT = """<?xml version="1.0"?><rss><channel>
+<item><title>Copom mantém a Selic</title><link>https://valor.globo.com/a</link><pubDate>Tue, 15 Dec 2026 18:20:00 -0000</pubDate></item>
+<item><title>É #FAKE que vídeo mostre o dólar a R$ 1</title><link>https://g1.globo.com/b</link><pubDate>Tue, 15 Dec 2026 15:00:00 GMT</pubDate></item>
+<item><title>Dos anos 80 à figurinha da Copa: relembre</title><link>https://valor.globo.com/c</link><pubDate>Tue, 15 Dec 2026 15:00:00 GMT</pubDate></item>
+</channel></rss>"""
+
+
+def test_horario_sem_fuso_e_utc_e_ruido_fica_fora(monkeypatch):
+    monkeypatch.setattr(un, "_get", lambda url, timeout=30: SimpleNamespace(content=RSS_GMT.encode()))
+    itens = un.ler_feed("Valor", "mercado", "https://exemplo", AGORA - timedelta(hours=un.JANELA_H))
+    assert [i["titulo"] for i in itens] == ["Copom mantém a Selic"]
+    assert itens[0]["quando"] == "2026-12-15T15:20-03:00"  # 18:20 em UTC = 15:20 em Brasília
