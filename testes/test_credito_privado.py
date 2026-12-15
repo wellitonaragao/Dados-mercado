@@ -109,9 +109,9 @@ def _zip_ofertas(series: bool = False) -> bytes:
                          "Publico_alvo": ["Investidores profissionais", "Investidores profissionais", "Público em geral"], "Titulo_incentivado": ["S", "N", "N"],
                          "Titulo_classificado_como_sustentavel": ["N", "N", "N"], "Tipo_Oferta": ["PRIMARIA", "PRIMARIA", "PRIMARIA"], "Tipo_requerimento": ["Automático", "Automático", "Automático"],
                          "Data_requerimento": ["2026-10-01", "2026-10-01", "2026-10-01"]})
-    if series:  # duas séries do mesmo tamanho na mesma oferta: a base antiga tem uma linha por série
-        antigo = pd.concat([antigo, antigo.iloc[[0]]], ignore_index=True)
-        antigo["Serie"] = ["1", "", "", "2"]
+    if series:  # duas séries do mesmo tamanho na mesma oferta (uma linha por série) e uma linha repetida idêntica
+        antigo = pd.concat([antigo, antigo.iloc[[0]], antigo.iloc[[1]]], ignore_index=True)
+        antigo["Serie"] = ["1", "Única", "", "2", "Única"]
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w") as z:
         z.writestr("oferta_distribuicao.csv", antigo.to_csv(index=False, sep=";").encode("latin-1"))
@@ -137,6 +137,7 @@ def test_series_iguais_da_mesma_oferta_nao_viram_linhas_repetidas():
     assert len(a) == 2 and set(a.serie) == {"1", "2"}
     assert not o.duplicated().any()
     assert a.valor.sum() == pytest.approx(1e9)
+    assert len(o[o.emissor == "SECURITIZADORA B"]) == 1  # linha idêntica no arquivo da CVM conta uma vez
 
 
 def test_grava_recusa_resultado_incompleto(tmp_path, monkeypatch):

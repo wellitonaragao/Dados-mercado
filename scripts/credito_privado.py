@@ -171,7 +171,7 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
 
     a = ler("oferta_distribuicao.csv")
     a = a[a.Tipo_Ativo.str.strip().str.upper().isin(TIPOS_ANTIGOS)].copy()
-    a = a[a.Tipo_Oferta.isin(["Primária", "Mista"])]
+    a = a[a.Tipo_Oferta.isin(["Primária", "Mista"])].drop_duplicates()  # linha idêntica no arquivo da CVM conta uma vez
     data = _data(a.Data_Registro_Oferta).fillna(_data(a.Data_Inicio_Oferta)).fillna(_data(a.Data_Encerramento_Oferta))
     a = pd.DataFrame({
         "base": "ICVM 400/476", "id": a.Numero_Processo.fillna(a.Numero_Registro_Oferta).astype(str),
@@ -181,6 +181,8 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
         "valor": pd.to_numeric(a.Valor_Total, errors="coerce"), "situacao": a.Modalidade_Registro.fillna(""),
         # a base antiga tem uma linha por série; séries do mesmo tamanho repetiriam a linha sem esta coluna
         "serie": a.get("Serie", pd.Series("", index=a.index)).fillna("").astype(str).str.strip().str.replace(r"\.0$", "", regex=True),
+        "emissao": a.get("Emissao", pd.Series("", index=a.index)).fillna("").astype(str).str.strip().str.replace(r"\.0$", "", regex=True),
+        "vencimento": _data(a.get("Data_Vencimento", pd.Series("", index=a.index))).dt.date.astype(str).replace({"NaT": ""}),
     })
 
     b = ler("oferta_resolucao_160.csv")
@@ -193,13 +195,14 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
         "publico": b.Publico_alvo.fillna(""), "incentivado": b.Titulo_incentivado.fillna(""),
         "sustentavel": b.Titulo_classificado_como_sustentavel.fillna(""),
         "valor": pd.to_numeric(b.Valor_Total_Registrado, errors="coerce"), "situacao": b.Status_Requerimento,
-        "serie": "",
+        "serie": "", "emissao": b.get("Emissao", pd.Series("", index=b.index)).fillna("").astype(str).str.replace(r"\.0$", "", regex=True),
+        "vencimento": "",
     })
     df = pd.concat([a, b], ignore_index=True)
     df = df[df.data.notna() & (df.data >= "1995-01-01") & (df.data <= pd.Timestamp.today() + pd.Timedelta(days=1))]
     df["data"] = df.data.dt.date.astype(str)
     df["cnpj"] = df.cnpj.replace({"nan": ""})
-    return df.sort_values(["data", "base", "id", "serie"]).reset_index(drop=True)
+    return df.sort_values(["data", "base", "id", "emissao", "serie"]).reset_index(drop=True)
 
 
 def _norm(nome: str) -> str:
