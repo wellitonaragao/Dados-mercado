@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 13: Investimentos institucionais
+
+- Nova página Institucional (`institucional.html`) com cinco abas no grupo "Institucional" do menu: benchmarks, juros reais contra a meta atuarial (`#metaatuarial`), cenários (`#cenariosins`), normas e limites (`#regulatorio`) e fundamentos de previdência e ALM (`#fundamentos`).
+- Benchmarks: CDI, Selic, IMA-B, IMA-B 5, IMA-B 5+, IRF-M, IDA-IPCA, IDA-DI, Ibovespa, ações globais e renda fixa dos EUA (ETFs ACWI e AGG em reais e em dólares) e o índice exterior 80/20, com retorno, retorno ao ano, volatilidade, pior queda, Sharpe, retorno acima do CDI e retorno real em 12 meses, 3, 5 e 10 anos e desde 2009; evolução em base 100 (nominal ou real) e correlações. Séries do Yahoo seguem marcadas como não oficiais. IHFA e IFMM ficaram de fora (sem fonte gratuita testada).
+- Juros reais contra a meta: taxa de cada NTN-B contra uma meta digitada (exemplo hipotético, guardado só no navegador), diferença em pontos-base, duration calculada e a da ANBIMA, percentil histórico por prazo (2, 5, 10 e 20 anos), fluxos de cada vencimento com choque de taxa e retorno até o vencimento com reinvestimento, retorno esperado de cada classe contra a meta e a taxa de juros parâmetro da Previc (ETTJ de 2026, Portaria Previc nº 324/2026) para uma duração digitada.
+- Cenários: base com o Focus e as curvas de hoje e três cenários hipotéticos (otimista, pessimista e estresse) com choques editáveis em Selic, IPCA, PIB, câmbio, curvas nominal e real, spreads, bolsa e volatilidade; retorno esperado de cada classe por regras explícitas, volatilidade e correlação dos últimos 60 meses, comparação do estresse com o pior movimento de 12 meses do histórico e exportação das premissas em JSON e CSV.
+- Normas e limites: resumo das Resoluções CMN nº 4.994/2022 (com a redação da nº 5.202/2025), CNPC nº 30/2018 e Previc nº 23/2023 e da Portaria Previc nº 324/2026, limites por segmento, por emissor e de concentração e agenda regulatória, pela Coletânea de Normas do MPS (edição 2026). Revisão manual a cada 180 dias, com aviso na página quando atrasar. A página avisa que não verifica conformidade.
+- Fundamentos: 11 temas (ALM, planos BD e CD, meta atuarial, imunização, casamento de fluxos, duration, solvência, liquidez, diversificação, otimização e limites dos modelos), cada um com prática e limitações, e um exemplo interativo hipotético de imunização.
+- Novos arquivos: `scripts/institucional.py`, `config/institucional.json`, `config/regulatorio.json`, `testes/test_institucional.py` (17 testes); 6 fichas no catálogo, 11 termos no glossário e cinco abas novas no teste de fumaça, que confere se a tabela do navegador repete as contas do Python.
+- Só dados públicos e exemplos hipotéticos; nenhuma carteira, passivo ou dado de participante. Nenhuma fonte paga. Ferramentas educacionais, não validadas para uso institucional nem recomendação de investimento.
+
 ## 15/12/2026, etapa 12: Research
 
 - Nova página Research (`research.html`) com três abas no grupo "Research" do menu: briefing macro do dia, comunicação dos bancos centrais (`#bancoscentrais`) e assistente de pesquisa (`#assistente`).
