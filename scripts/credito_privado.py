@@ -198,6 +198,9 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
         "serie": "", "emissao": b.get("Emissao", pd.Series("", index=b.index)).fillna("").astype(str).str.replace(r"\.0$", "", regex=True),
         "vencimento": "",
     })
+    # A base antiga repete a mesma série (mesma oferta, emissão, série, vencimento e valor) quando muda outro campo,
+    # como o último comunicado; somar as duas contaria a série duas vezes.
+    a = a.drop_duplicates()
     df = pd.concat([a, b], ignore_index=True)
     df = df[df.data.notna() & (df.data >= "1995-01-01") & (df.data <= pd.Timestamp.today() + pd.Timedelta(days=1))]
     df["data"] = df.data.dt.date.astype(str)
