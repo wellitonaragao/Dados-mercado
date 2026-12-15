@@ -10,7 +10,7 @@ def log(*a):
     s = " ".join(str(x) for x in a); print(s); LOG.append(s)
 
 def get(u, **kw):
-    r = requests.get(u, headers=H, timeout=120, **kw); log("GET", u[:140], r.status_code, len(r.content)); return r
+    r = requests.get(u, headers=H, timeout=(15, 60), **kw); log("GET", u[:140], r.status_code, len(r.content)); return r
 
 def bloco(nome):
     def deco(f):
@@ -18,6 +18,7 @@ def bloco(nome):
             log(f"\n===== {nome}")
             try: f()
             except Exception: log(traceback.format_exc()[-1500:])
+            (OUT / "log.txt").write_text("\n".join(LOG))
         return w
     return deco
 
@@ -87,5 +88,18 @@ def snd():
             r = get(u); log(" trecho:", r.text[:400].replace("\n", " "))
         except Exception as e: log(u, e)
 
-for f in [cvm_lista, cvm_ofertas, cvm_cad, fred, sgs, snd]: f()
+@bloco("ANBIMA debentures mercado secundario (arquivo diario)")
+def anbima_deb():
+    from datetime import date
+    for d in [date(2026, 12, 11), date(2026, 12, 1), date(2026, 6, 1), date(2025, 1, 2), date(2022, 1, 3), date(2018, 1, 2)]:
+        for u in [f"https://www.anbima.com.br/informacoes/merc-sec-debentures/arqs/db{d:%y%m%d}.txt",
+                  f"https://www.anbima.com.br/informacoes/merc-sec-debentures/arqs/d{d:%y%m%d}.txt"]:
+            try:
+                r = get(u)
+                if r.status_code == 200 and len(r.content) > 1000:
+                    t = r.content.decode("latin-1"); log(" trecho:", t[:1500].replace("\r", ""))
+                    (OUT / f"deb_{d:%y%m%d}.txt").write_text(t[:400000]); break
+            except Exception as e: log(u, e)
+
+for f in [cvm_lista, cvm_cad, sgs, anbima_deb, cvm_ofertas, fred, snd]: f()
 (OUT / "log.txt").write_text("\n".join(LOG))
