@@ -112,6 +112,7 @@ def _zip_ofertas(series: bool = False) -> bytes:
     if series:  # duas séries do mesmo tamanho na mesma oferta (uma linha por série) e uma linha repetida idêntica
         antigo = pd.concat([antigo, antigo.iloc[[0]], antigo.iloc[[1]]], ignore_index=True)
         antigo["Serie"] = ["1", "Única", "", "2", "Única"]
+        antigo["Ultimo_Comunicado"] = ["", "Anúncio de início", "", "", "Anúncio de encerramento"]
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w") as z:
         z.writestr("oferta_distribuicao.csv", antigo.to_csv(index=False, sep=";").encode("latin-1"))
@@ -137,7 +138,7 @@ def test_series_iguais_da_mesma_oferta_nao_viram_linhas_repetidas():
     assert len(a) == 2 and set(a.serie) == {"1", "2"}
     assert not o.duplicated().any()
     assert a.valor.sum() == pytest.approx(1e9)
-    assert len(o[o.emissor == "SECURITIZADORA B"]) == 1  # linha idêntica no arquivo da CVM conta uma vez
+    assert len(o[o.emissor == "SECURITIZADORA B"]) == 1  # mesma série repetida com outro comunicado conta uma vez
 
 
 def test_grava_recusa_resultado_incompleto(tmp_path, monkeypatch):
