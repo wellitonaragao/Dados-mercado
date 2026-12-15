@@ -177,7 +177,8 @@ def leiloes_eua() -> None:
     p = pd.concat([x.reindex(columns=cols) for x in (a, u) if not x.empty], ignore_index=True) if not (a.empty and u.empty) else pd.DataFrame(columns=cols)
     if not p.empty:
         p = p.replace("null", pd.NA)
-        p = p[p.auction_date > ultimo]
+        hoje = hoje_brasilia().isoformat()
+        p = p[(p.auction_date > ultimo) & (p.auction_date >= hoje)]  # a base atrasa; anúncio com data passada não é agenda
         p["offering_amt"] = (pd.to_numeric(p.offering_amt, errors="coerce") / 1e9).round(3)
         p = p.sort_values("offering_amt", na_position="first").drop_duplicates(["auction_date", "security_type", "security_term"], keep="last")
         p = p.sort_values(["auction_date", "security_type", "security_term"])
@@ -253,7 +254,7 @@ def ocde() -> None:
     partes.append(pd.DataFrame({"pais": q.REF_AREA, "periodo": tri, "indicador": q.TRANSFORMATION.map({"G1": "pib_tt", "GY": "pib_aa"}),
                                 "valor": pd.to_numeric(q.OBS_VALUE, errors="coerce"), "fonte": "OCDE"}))
     # Zona do Euro: a OCDE não traz desemprego nem PIB trimestral da área; vêm do Eurostat
-    for tab_, filtro, ind in [("une_rt_m", "geo=EA20&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&sinceTimePeriod=2000-01", "desemprego"),
+    for tab_, filtro, ind in [("une_rt_m", "geo=EA21&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&sinceTimePeriod=2000-01", "desemprego"),
                               ("namq_10_gdp", "geo=EA20&s_adj=SCA&na_item=B1GQ&unit=CLV_PCH_PRE&sinceTimePeriod=2000-Q1", "pib_tt"),
                               ("namq_10_gdp", "geo=EA20&s_adj=SCA&na_item=B1GQ&unit=CLV_PCH_SM&sinceTimePeriod=2000-Q1", "pib_aa")]:
         try:
