@@ -28,6 +28,7 @@ import re
 import sys
 import time
 import zipfile
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -283,10 +284,59 @@ def bp_brasil() -> None:
     _grava(pd.concat(partes), "bp_brasil.csv", 300)
 
 
+# ---------------------------------------------------------------- curvas futuras (Yahoo, fonte não oficial)
+# A EIA parou de publicar os contratos futuros de 1 a 4 meses em abril de 2024 (o arquivo eia_futuros.csv guarda o
+# histórico de 2005 até lá). A curva atual vem do Yahoo, contrato a contrato (ex.: CLF27.NYM = WTI de janeiro de 2027).
+# Fonte não oficial, marcada como tal na página; o arquivo guarda uma foto por dia de coleta, para formar histórico.
+CURVAS_YAHOO = {"WTI": ("CL", "NYM"), "Brent": ("BZ", "NYM"), "Gás natural": ("NG", "NYM")}
+MESES_FUT = "FGHJKMNQUVXZ"
+N_VENCIMENTOS = 12
+
+
+def _vencimentos(hoje: date, n: int = N_VENCIMENTOS + 2) -> list[tuple[str, str]]:
+    """Próximos meses de vencimento como (código do mês + ano com 2 dígitos, AAAA-MM). Começa no mês seguinte,
+    porque o contrato do mês corrente já venceu ou vence em poucos dias."""
+    out, a, m = [], hoje.year, hoje.month
+    for _ in range(n):
+        m += 1
+        if m > 12:
+            a, m = a + 1, 1
+        out.append((f"{MESES_FUT[m - 1]}{a % 100:02d}", f"{a}-{m:02d}"))
+    return out
+
+
+def curvas_yahoo() -> None:
+    import yfinance as yf
+    hoje = date.today()
+    linhas = []
+    for prod, (raiz, bolsa) in CURVAS_YAHOO.items():
+        for cod, venc in _vencimentos(hoje):
+            t = f"{raiz}{cod}.{bolsa}"
+            try:
+                h = yf.Ticker(t).history(period="10d", auto_adjust=False)
+            except Exception as e:  # noqa: BLE001
+                print(f"  Yahoo {t}: {e}")
+                continue
+            h = h.dropna(subset=["Close"]) if len(h) else h
+            if len(h):
+                linhas.append({"data": h.index[-1].tz_localize(None).strftime("%Y-%m-%d"), "produto": prod,
+                               "vencimento": venc, "ticker": t, "preco": float(f"{h.Close.iloc[-1]:.6g}")})
+    novo = pd.DataFrame(linhas)
+    if novo.empty or novo.groupby("produto").size().min() < 4:
+        raise RuntimeError(f"curvas Yahoo incompletas: {novo.groupby('produto').size().to_dict() if len(novo) else 0}")
+    # descarta preços parados há mais de 7 dias (contrato sem negócio) para não misturar datas na mesma curva
+    novo = novo[pd.to_datetime(novo.data) >= pd.to_datetime(novo.data).max() - pd.Timedelta(days=7)]
+    cam = PASTA / "curvas_futuros.csv"
+    if cam.exists():
+        novo = pd.concat([pd.read_csv(cam), novo]).drop_duplicates(["data", "produto", "vencimento"], keep="last")
+    _grava(novo.sort_values(["data", "produto", "vencimento"]), "curvas_futuros.csv", 8)
+
+
 def atualizar() -> int:
     erros = 0
     for nome, f in [("BIS – balanços dos bancos centrais", bancos_centrais), ("OFR – estresse financeiro", ofr),
                     ("CFTC – Commitments of Traders", cot), ("EIA – estoques e futuros", eia),
+                    ("Yahoo – curvas futuras de petróleo e gás", curvas_yahoo),
                     ("USDA – oferta e demanda", usda), ("Banco Mundial – commodities", banco_mundial),
                     ("BCB – balanço de pagamentos", bp_brasil)]:
         try:
