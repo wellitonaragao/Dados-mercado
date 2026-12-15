@@ -1674,7 +1674,7 @@
    "secoes": [
     "Crédito: estoque, concessões, taxas, spread e inadimplência",
     "Ciclos passados: o que aconteceu depois",
-    "Confiança do consumidor e concessões de crédito"
+    "Concessões de crédito com ajuste sazonal"
    ],
    "fonte": "Banco Central do Brasil, estatísticas de crédito (SGS 20539, 20631, 20714, 20783, 21082 a 21084)",
    "unidade": "R$ bilhões; % ao ano; % da carteira",
@@ -2381,6 +2381,96 @@
     ]
    },
    "revisao": "2026-12-14"
+  },
+  {
+   "id": "confianca_pesquisas",
+   "nome": "Confiança de famílias e empresas (Fecomercio SP, CNC, CNI e FGV)",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "Confiança de famílias e empresas"
+   ],
+   "fonte": "Fecomercio SP (via Banco Central, SGS 4393); CNC, CNI e FGV IBRE (via Ipeadata)",
+   "unidade": "índice, na escala de cada instituição; desvios-padrão no gráfico comparativo",
+   "frequencia": "Mensal",
+   "data_base": "Mês da pesquisa",
+   "licenca": "Séries das próprias instituições, republicadas com crédito por decisão do dono do site; sem liberação para exportação (exceto a do SGS)",
+   "revisao": "Índices com ajuste sazonal são recalculados quando entra um mês novo",
+   "relacionados": [
+    "credito_bancario"
+   ],
+   "essencial": {
+    "o_que_e": "Pesquisas mensais que perguntam a consumidores e empresários como avaliam a situação atual e o que esperam para os próximos meses.",
+    "o_que_mede": "O ânimo de quem decide consumir, produzir, contratar e investir.",
+    "por_que_importa": "Ânimo costuma mudar antes das decisões: confiança em queda tende a vir antes de consumo e investimento mais fracos.",
+    "alta": "Famílias e empresas mais otimistas; tende a anteceder mais consumo, produção e contratações.",
+    "queda": "Mais pessimismo; tende a anteceder cautela nas compras, nos estoques e no investimento."
+   },
+   "analista": {
+    "como_calculado": "Cada instituição faz perguntas com respostas do tipo melhor, igual ou pior, transforma as respostas em pontos e agrega num índice com escala própria. O ICEI (CNI) vai de 0 a 100, com 50 separando confiança de falta de confiança; o ICF e o ICEC (CNC) usam 100 como linha neutra. Para comparar escalas diferentes, o site mostra quantos desvios-padrão cada índice está da sua média desde 2013.",
+    "por_que_acompanham": "Saem antes dos dados de produção e vendas e ajudam a ver viradas de ciclo.",
+    "historico": "Os índices caíram fortemente em 2015-2016 e em abril de 2020 e se recuperaram depois; o ICF e o ICEC da CNC começam em 2013 nesta base.",
+    "influencias": "Emprego e renda, inflação de alimentos e combustíveis, juros e crédito, eleições e notícias.",
+    "analisar_junto": "Varejo (PMC), produção industrial (PIM), concessões de crédito, desemprego e Selic.",
+    "impactos_economia": "Ajuda a antecipar consumo, estoques e investimento.",
+    "impactos_mercados": "Surpresas de confiança mexem pouco com o mercado sozinhas, mas reforçam ou enfraquecem leituras sobre atividade e juros.",
+    "aplicacoes": "Checar se o ânimo de famílias e empresas confirma a fase do ciclo que os dados de atividade mostram."
+   },
+   "avancado": {
+    "formula": "Distância da média em desvios-padrão = (valor do mês − média desde jan/2013) ÷ desvio-padrão desde jan/2013.",
+    "limitacoes": "É opinião, não comportamento: pode cair sem que o consumo acompanhe. Cada instituição tem amostra, perguntas e escala próprias. A média e o desvio usados no gráfico mudam um pouco a cada mês novo.",
+    "erros_comuns": "Comparar o nível de índices de instituições diferentes como se tivessem a mesma escala; ler um mês isolado como tendência.",
+    "referencias": [
+     "CNI. Índice de Confiança do Empresário Industrial (ICEI): nota metodológica.",
+     "CNC. Intenção de Consumo das Famílias (ICF) e Índice de Confiança do Empresário do Comércio (Icec): notas metodológicas.",
+     "Ipeadata (http://www.ipeadata.gov.br), metadados das séries CNI12_ICEIGER12, CNC12_ICFAJ12, CNC12_ICECAJ12 e FGV12_ICSTCA12."
+    ]
+   }
+  },
+  {
+   "id": "combustiveis_anp",
+   "nome": "Vendas de combustíveis (ANP)",
+   "visoes": [
+    "economia"
+   ],
+   "secoes": [
+    "Vendas de combustíveis (ANP)"
+   ],
+   "fonte": "ANP, dados abertos de vendas de derivados de petróleo e biocombustíveis",
+   "unidade": "m³; variação em %",
+   "frequencia": "Mensal",
+   "data_base": "Mês de venda",
+   "licenca": "Dados abertos do governo federal, de uso livre com citação da fonte",
+   "revisao": "Meses recentes podem ser revisados pela ANP",
+   "relacionados": [
+    "confianca_pesquisas"
+   ],
+   "essencial": {
+    "o_que_e": "Quanto as distribuidoras venderam de diesel, gasolina, etanol, gás de cozinha e querosene de aviação em todo o Brasil no mês.",
+    "o_que_mede": "Uso de combustível por caminhões, máquinas, carros e aviões.",
+    "por_que_importa": "Sai antes de boa parte dos dados do IBGE e mostra, com volume físico, se a economia está andando mais ou menos.",
+    "alta": "Diesel subindo costuma acompanhar mais produção, safra e frete; gasolina e etanol subindo, mais uso de carros.",
+    "queda": "Diesel caindo costuma acompanhar atividade mais fraca na indústria, no agro e no transporte de cargas."
+   },
+   "analista": {
+    "como_calculado": "O site soma as vendas dos 27 estados de cada produto no mês e compara os últimos 3 meses com os mesmos 3 meses do ano anterior, o que tira a sazonalidade sem modelo.",
+    "por_que_acompanham": "É um dado físico, com pouca revisão, que confirma ou contradiz pesquisas de produção e vendas.",
+    "historico": "As vendas caíram em 2015-2016, despencaram em abril de 2020 e voltaram depois; a troca entre gasolina e etanol muda com o preço relativo nas bombas.",
+    "influencias": "Atividade, safra, frete, preço nas bombas, mistura obrigatória de biodiesel e etanol, greves de caminhoneiros.",
+    "analisar_junto": "Produção industrial, IBC-Br, carga de energia, PIB do agro e preço do petróleo.",
+    "impactos_economia": "Ajuda a antecipar o PIB da indústria, do agro e dos transportes.",
+    "impactos_mercados": "Relevante para distribuidoras, Petrobras, transportadoras e para leituras sobre atividade.",
+    "aplicacoes": "Conferir a força da atividade antes dos dados oficiais."
+   },
+   "avancado": {
+    "formula": "Variação = (soma dos 3 últimos meses ÷ soma dos mesmos 3 meses do ano anterior − 1) × 100.",
+    "limitacoes": "Mede vendas das distribuidoras, não consumo final; estoques nos postos podem deslocar volumes entre meses. Gasolina C e etanol hidratado são somados em volume, sem converter para a mesma energia.",
+    "erros_comuns": "Comparar um mês com o mês anterior sem considerar a sazonalidade (dezembro e meses de safra têm mais vendas).",
+    "referencias": [
+     "ANP. Dados abertos de vendas de derivados de petróleo e biocombustíveis (https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis)."
+    ]
+   }
   }
  ]
 }
