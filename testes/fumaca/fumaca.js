@@ -47,6 +47,16 @@ function abrir(arquivo, hash) {
         if (pr) { const tb = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"), t0 = tb && tb.textContent; pr.value = "30"; pr.dispatchEvent(new dom.window.Event("input"));
           const tb2 = pr.closest("section").querySelector("table tbody tr td:nth-child(4)"); r.rf.premioMudou = !!tb2 && tb2.textContent !== t0; }
       }
+      if (hash === "indicadores") {  // indicadores próprios (etapa 10)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
+        const tem = (t) => tits.some((x) => x.startsWith(t));
+        r.ip = {comoler: tem("Como ler os indicadores próprios"), icf: tem("Índice de condições financeiras"), fiscal: tem("Índice de estresse fiscal"), surpresas: tem("Índices de surpresas"),
+          regimes: tem("Regimes macroeconômicos"), aversao: tem("Índice de aversão ao risco"), pressao: tem("Índice de pressão inflacionária"), simulador: tem("Simulador de pesos"),
+          versoes: tem("Versões, validação"), entenda: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+        const inp = d.querySelector('[id^="ip-sim-"]');
+        if (inp) { const sec = inp.closest("section"), t0 = sec.querySelector('[aria-live]').textContent;
+          inp.value = "5"; inp.dispatchEvent(new dom.window.Event("input")); r.ip.simMudou = sec.querySelector('[aria-live]').textContent !== t0; }
+      }
       if (hash === "monetaria") {  // política monetária (etapa 04)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
         const tem = (t) => tits.some((x) => x.startsWith(t));
@@ -126,6 +136,7 @@ if (process.argv[2] === "--pagina") {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
+  if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
@@ -158,6 +169,13 @@ if (process.argv[2] === "--pagina") {
       if (!(v.graficos >= 8)) problemas.push(`renda fixa: ${v.graficos || 0} gráficos`);
       if (!v.calcMudou) problemas.push("renda fixa: calculadora não reagiu à taxa");
       if (!v.premioMudou) problemas.push("renda fixa: prêmio não mudou a Selic implícita");
+    }
+    if (p === "brasil.html#indicadores") {
+      const v = r.ip || {};
+      ["comoler", "icf", "fiscal", "surpresas", "regimes", "aversao", "pressao", "simulador", "versoes"].forEach((k) => { if (!v[k]) problemas.push(`indicadores próprios: seção ${k} ausente`); });
+      if (!(v.entenda >= 20)) problemas.push(`indicadores próprios: ${v.entenda || 0} explicações`);
+      if (!(v.graficos >= 6)) problemas.push(`indicadores próprios: ${v.graficos || 0} gráficos`);
+      if (!v.simMudou) problemas.push("indicadores próprios: simulador não reagiu ao peso");
     }
     if (p === "brasil.html#monetaria") {
       const v = r.pm || {};

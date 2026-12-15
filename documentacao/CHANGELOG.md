@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 15/12/2026, etapa 10: indicadores próprios
+
+- Nova aba "Indicadores próprios – condições financeiras, fiscal, surpresas e regimes" na página Brasil (`brasil.html#indicadores`), com 9 blocos, "Entenda" em cada indicador e 8 conceitos explicados (z-score, percentil, normalização, correlação, PCA, validação fora da amostra, viés de antecipação e sensibilidade).
+- Seis indicadores, versão 1.0, todos em desvios-padrão e padronizados só com o passado: condições financeiras do Brasil (ICF-BR, 7 componentes, desde 2004), estresse fiscal (6 componentes, desde 2013), surpresas de inflação, atividade, emprego e fiscal, regimes macroeconômicos de Brasil, EUA, China, Alemanha e Japão, aversão ao risco semanal (desde 2002) e pressão inflacionária (6 componentes, desde 2002).
+- Para cada índice: componentes, contribuições, faixa de 1.000 pesos sorteados, percentil e validação fora da amostra contra um modelo de referência, com o teste de Clark e West. Resultado honesto: o ICF-BR melhora pouco a previsão do IBC-Br; o fiscal e a pressão inflacionária não superam a referência e a página diz isso.
+- Regimes: matriz de transição, duração média e retorno anualizado das classes de ativos brasileiras em cada regime, com 2 meses de defasagem para não usar informação futura.
+- Simulador de pesos experimental no navegador.
+- Os valores publicados ficam registrados em `dados/indicadores/publicados.csv` (só acrescenta), e as versões dos modelos em `config/indicadores_proprios.json`.
+- Novos arquivos: `scripts/indicadores_proprios.py`, `config/indicadores_proprios.json`, `testes/test_indicadores_proprios.py` (24 testes). A montagem dos retornos mensais saiu de `regimes()` para a função `retornos_mensais()` em `scripts/analises_macro.py`, sem mudar o resultado. Seis fichas novas, 18 termos no glossário e o arquivo de valores publicados no catálogo de séries. A aba entra no teste de fumaça, com o uso do simulador.
+- Ficam de fora, com o motivo na página: modelo probit de recessão, desancoragem, liquidez e divergência entre expectativas e mercado (os três últimos já existem em outras abas). A comparação com índices de condições financeiras do Banco Central fica pendente porque não há série pública.
+
 ## 15/12/2026, coleta diária: mais tempo e log em tempo real
 
 - As duas rodadas da coleta diária de 14/12/2026 pararam antes do fim: a de 20h44 com erro de download de um contrato da B3 e a de 23h11 no limite de 40 minutos, depois das fontes novas das etapas 05 a 09. Os dados coletados até a interrupção foram gravados, mas as tarefas do fim da lista ficaram para a rodada seguinte.

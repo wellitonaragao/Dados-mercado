@@ -597,21 +597,9 @@ def painel_eua() -> dict:
 REGIMES = {(1, -1): "Recuperação", (1, 1): "Aquecimento", (-1, 1): "Estagflação", (-1, -1): "Desaceleração"}
 
 
-def regimes() -> dict:
-    """Relógio de investimento (Merrill Lynch, 2004; Kritzman, Page e Turkington, 2012): o regime do mês sai da
-    direção do crescimento (IBC-Br, média de 3 meses sobre 1 ano antes, contra 3 meses atrás) e da inflação
-    (média dos núcleos do IPCA em 12 meses, contra 3 meses atrás). Retornos por regime com o sinal que se
-    conhecia na época (IBC-Br sai ~45 dias depois do mês; uso o regime de 2 meses antes)."""
-    ib = sgs(24364)
-    ib.index = ib.index.to_period("M")
-    m3 = ib.rolling(3).mean()
-    cres = (m3 / m3.shift(12) - 1) * 100
-    nuc = pd.DataFrame({c: acum12(sgs(c).set_axis(sgs(c).index.to_period("M"))) for c in NUCLEOS}).mean(axis=1)
-    sinal = pd.DataFrame({"cres": cres, "infl": nuc}).dropna()
-    sinal["dc"], sinal["di"] = sinal.cres.diff(3), sinal.infl.diff(3)
-    sinal = sinal.dropna()
-    sinal["reg"] = [REGIMES[(1 if a >= 0 else -1, 1 if b >= 0 else -1)] for a, b in zip(sinal.dc, sinal.di)]
-    # retornos mensais (%)
+def retornos_mensais() -> pd.DataFrame:
+    """Retornos mensais (%) das classes de ativos usadas nas tabelas por regime (CDI, IMA-B, IRF-M, IMA-B 5, IDA-DI,
+    IDA-IPCA, Ibovespa, dólar e índice 80/20), indexados por mês (Period). Usado também em scripts/indicadores_proprios.py."""
     ativos = {}
     cdi = sgs(4391)
     cdi.index = cdi.index.to_period("M")
@@ -633,7 +621,24 @@ def regimes() -> dict:
     i8 = ler("indice_8020_a.csv", RAIZ / "data")
     if len(i8):
         ativos["Índice 80/20"] = ret_m(pd.Series(i8.valor.astype(float).values, index=pd.to_datetime(i8.data)))
-    R = pd.DataFrame(ativos)
+    return pd.DataFrame(ativos)
+
+
+def regimes() -> dict:
+    """Relógio de investimento (Merrill Lynch, 2004; Kritzman, Page e Turkington, 2012): o regime do mês sai da
+    direção do crescimento (IBC-Br, média de 3 meses sobre 1 ano antes, contra 3 meses atrás) e da inflação
+    (média dos núcleos do IPCA em 12 meses, contra 3 meses atrás). Retornos por regime com o sinal que se
+    conhecia na época (IBC-Br sai ~45 dias depois do mês; uso o regime de 2 meses antes)."""
+    ib = sgs(24364)
+    ib.index = ib.index.to_period("M")
+    m3 = ib.rolling(3).mean()
+    cres = (m3 / m3.shift(12) - 1) * 100
+    nuc = pd.DataFrame({c: acum12(sgs(c).set_axis(sgs(c).index.to_period("M"))) for c in NUCLEOS}).mean(axis=1)
+    sinal = pd.DataFrame({"cres": cres, "infl": nuc}).dropna()
+    sinal["dc"], sinal["di"] = sinal.cres.diff(3), sinal.infl.diff(3)
+    sinal = sinal.dropna()
+    sinal["reg"] = [REGIMES[(1 if a >= 0 else -1, 1 if b >= 0 else -1)] for a, b in zip(sinal.dc, sinal.di)]
+    R = retornos_mensais()
     reg_conhecido = sinal.reg.shift(2)                              # regime publicado 2 meses depois
     tab = []
     for reg in REGIMES.values():
