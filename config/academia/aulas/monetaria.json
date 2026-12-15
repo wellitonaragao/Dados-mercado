@@ -1,0 +1,188 @@
+[
+ {"id": "m-bc", "nivel": "essencial", "titulo": "Bancos centrais e o regime de metas de inflação",
+  "objetivo": "Entender o que faz um banco central, como funciona o regime de metas de inflação no Brasil e por que a credibilidade importa.",
+  "introducao": ["O banco central cuida do valor da moeda. No Brasil, o Banco Central tem como objetivo principal garantir a estabilidade de preços e, sem prejuízo dele, suavizar a atividade e fomentar o pleno emprego, segundo a Lei Complementar 179 de 2021, que também deu autonomia à instituição.", "Desde 1999 o país usa o regime de metas de inflação: o Conselho Monetário Nacional define a meta e o Copom ajusta a Selic para alcançá-la. Desde 2025 a meta é contínua, de 3% com intervalo de tolerância de 1,5 ponto, e é considerada descumprida quando a inflação em 12 meses fica fora do intervalo por seis meses seguidos."],
+  "conceitos": [
+   {"termo": "Meta de inflação", "def": "Número para a inflação que o banco central se compromete a buscar, com um intervalo de tolerância."},
+   {"termo": "Copom", "def": "Comitê de Política Monetária do Banco Central, que define a Selic em reuniões a cada cerca de 45 dias."},
+   {"termo": "Horizonte relevante", "def": "Período à frente, em geral de 18 a 24 meses, em que o Copom busca levar a inflação à meta, por causa das defasagens."},
+   {"termo": "Credibilidade", "def": "Confiança de que o banco central fará o necessário para cumprir a meta; ajuda a ancorar as expectativas."},
+   {"termo": "Carta aberta", "def": "Explicação pública que o presidente do Banco Central envia ao ministro da Fazenda quando a meta é descumprida."}
+  ],
+  "formulas": [
+   {"nome": "Intervalo da meta", "expr": "Piso = meta − tolerância\nTeto = meta + tolerância", "onde": "Com meta de 3% e tolerância de 1,5 ponto, o intervalo vai de 1,5% a 4,5%.", "tipo": "convencao"},
+   {"nome": "Desvio da meta", "expr": "Desvio = inflação em 12 meses − meta", "onde": "Em pontos percentuais.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "A inflação em 12 meses está em 4,8% e a meta é 3% com tolerância de 1,5 ponto.", "passos": ["Teto do intervalo: 3 + 1,5 = 4,5%.", "Desvio da meta: 4,8 − 3 = 1,8 ponto.", "Se a inflação ficar acima de 4,5% por seis meses seguidos, a meta é descumprida e o Banco Central publica uma carta aberta."], "resultado": "A inflação está 1,8 ponto acima da meta e 0,3 ponto acima do teto."},
+  "grafico": {"tipo": "empirico", "series": ["ipca12", "focus_ipca12"], "desde": "2002-01", "titulo": "Inflação em 12 meses e expectativa do Focus", "como_ler": "Compare a inflação com o que o mercado espera para os 12 meses seguintes. Expectativas perto da meta, mesmo com a inflação alta, indicam credibilidade.", "por_que": "O regime de metas funciona por meio das expectativas: se as pessoas acreditam na meta, a inflação converge com menos custo."},
+  "aplicacao": ["Comunicados e atas do Copom movem os juros futuros porque mostram como o comitê lê a inflação e o que pretende fazer.", "Investidores comparam expectativas e meta para avaliar se a política monetária precisará ficar mais apertada."],
+  "limitacoes": ["A meta não garante o resultado: choques grandes podem tirar a inflação do intervalo por um tempo.", "A credibilidade depende também da política fiscal; um banco central sozinho tem limites.", "As regras citadas valem para o desenho atual; mudanças de lei ou decreto podem alterá-las."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "A meta é 3% com tolerância de 1,5 ponto. Qual o teto do intervalo, em %?", "resposta": 4.5, "tolerancia": 0.001, "casas": 1, "unidade": "%", "dica": "Some a tolerância à meta.", "explicacao": "3 + 1,5 = 4,5%. O piso é 3 − 1,5 = 1,5%."},
+   {"tipo": "multipla", "pergunta": "Quem define a meta de inflação no Brasil?", "opcoes": ["O Conselho Monetário Nacional", "O Copom", "O Congresso, por lei anual", "O IBGE"], "certa": 0, "explicacoes": ["Certo: o CMN fixa a meta; o Banco Central decide os juros para cumpri-la.", "O Copom define a Selic, não a meta.", "A meta não é votada pelo Congresso a cada ano.", "O IBGE calcula o IPCA, mas não define a meta."]}
+  ],
+  "referencias": ["Banco Central do Brasil. Regime de metas para a inflação no Brasil (página institucional e histórico de metas).", "Brasil. Lei Complementar nº 179, de 24 de fevereiro de 2021.", "Bernanke, B., Laubach, T., Mishkin, F. e Posen, A. (1999). Inflation Targeting: Lessons from the International Experience. Princeton University Press."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "indicadores", "rotulo": "Indicadores"}],
+  "laboratorios": [],
+  "termos": ["meta de inflação", "Copom", "Focus", "desancoragem", "IPCA"]},
+
+ {"id": "m-selic-fed", "nivel": "essencial", "titulo": "Selic, Fed Funds e juro real",
+  "objetivo": "Saber o que são a Selic e a Fed Funds, como se calcula o juro real e por que a diferença de juros entre países importa.",
+  "introducao": ["A Selic é a taxa básica de juros do Brasil: o Copom define uma meta, e o Banco Central atua no mercado de títulos públicos para que a taxa das operações de um dia (a Selic efetiva) fique perto dela. Nos EUA, o Fed define um intervalo para a Fed Funds, a taxa de empréstimos de reservas entre bancos.", "O que importa para decisões de consumo e investimento é o juro real: quanto o dinheiro rende acima da inflação. O juro real alto desestimula crédito e consumo; o baixo, estimula."],
+  "conceitos": [
+   {"termo": "Selic meta e Selic efetiva", "def": "A meta é a decisão do Copom; a efetiva é a média das operações compromissadas de um dia com títulos públicos."},
+   {"termo": "CDI", "def": "Taxa de empréstimos de um dia entre bancos, muito próxima da Selic efetiva e referência de fundos e CDBs."},
+   {"termo": "Fed Funds", "def": "Taxa básica dos EUA, definida pelo FOMC como um intervalo de 0,25 ponto."},
+   {"termo": "Juro real ex-ante", "def": "Juro nominal descontado da inflação esperada."},
+   {"termo": "Juro real ex-post", "def": "Juro nominal descontado da inflação que de fato ocorreu."},
+   {"termo": "Diferencial de juros", "def": "Diferença entre juros de dois países; atrai ou afasta capital e afeta o câmbio."}
+  ],
+  "formulas": [
+   {"nome": "Equação de Fisher", "expr": "1 + i = (1 + r)·(1 + πᵉ)\nr = (1 + i)/(1 + πᵉ) − 1", "onde": "i juro nominal, r juro real e πᵉ inflação esperada, em decimal. A aproximação r ≈ i − πᵉ erra mais com taxas altas.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "A Selic está em 15% e a inflação esperada para 12 meses é 5%.", "passos": ["Juro real exato: 1,15 / 1,05 − 1 = 0,0952.", "Aproximação: 15 − 5 = 10%.", "A diferença de quase meio ponto vem da composição."], "resultado": "Juro real de cerca de 9,5% ao ano."},
+  "grafico": {"tipo": "empirico", "series": ["selic", "fedfunds"], "desde": "2000-01", "titulo": "Selic meta e Fed Funds", "como_ler": "A Selic ficou quase sempre muito acima da taxa americana. A diferença diminuiu em 2017 a 2020 e voltou a abrir depois de 2021.", "por_que": "O diferencial de juros é uma das forças que movem o câmbio e os fluxos de capital."},
+  "aplicacao": ["Aplicações atreladas ao CDI acompanham a Selic; quando ela sobe, o retorno dessas aplicações sobe logo, enquanto títulos prefixados perdem valor.", "Estratégias de carry trade tomam dinheiro na moeda de juro baixo e aplicam na de juro alto; ganham se o câmbio não se mover contra elas."],
+  "limitacoes": ["A Selic é uma taxa de um dia; empresas e famílias pagam taxas bem maiores, com spreads.", "O juro real ex-ante depende de uma expectativa de inflação, que não é observada diretamente.", "Comparar juros de países sem considerar o risco de câmbio e de crédito leva a conclusões erradas."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Com Selic de 14,25% e inflação esperada de 4,5%, qual o juro real ex-ante, em %?", "resposta": 9.33, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Use (1 + i) / (1 + π) − 1.", "explicacao": "1,1425 / 1,045 − 1 = 0,0933, ou 9,33%. A subtração simples daria 9,75%."},
+   {"tipo": "multipla", "pergunta": "O que acontece com o juro real ex-post quando a inflação vem acima do esperado?", "opcoes": ["Fica menor que o juro real ex-ante", "Fica maior que o juro real ex-ante", "Não muda", "Fica igual à Selic"], "certa": 0, "explicacoes": ["Certo: a mesma taxa nominal descontada de uma inflação maior dá um juro real realizado menor.", "Só seria maior se a inflação viesse abaixo do esperado.", "O ex-post muda com a inflação realizada; por isso difere do ex-ante.", "A Selic é nominal; o juro real a desconta da inflação."]}
+  ],
+  "referencias": ["Banco Central do Brasil. Taxa Selic: definição e histórico.", "Federal Reserve. Policy Tools: Federal Funds Rate.", "Fisher, I. (1930). The Theory of Interest. Macmillan."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "global", "rotulo": "Global Macro"}],
+  "laboratorios": ["juros_reais"],
+  "termos": ["Selic", "Selic efetiva", "CDI", "juro real", "FOMC"]},
+
+ {"id": "m-transmissao", "nivel": "analista", "titulo": "Mecanismos de transmissão da política monetária",
+  "objetivo": "Entender os canais pelos quais uma mudança na Selic chega à atividade e à inflação, e por que o efeito demora.",
+  "introducao": ["Quando o Copom sobe a Selic, o efeito sobre a inflação não é imediato. A decisão passa por vários canais: juros de mercado e crédito, preços de ativos, câmbio e expectativas.", "Cada canal tem sua velocidade. O câmbio e as expectativas reagem em dias; o crédito e a atividade, em meses; a inflação, por último. Por isso o banco central olha a inflação esperada à frente, não só a atual."],
+  "conceitos": [
+   {"termo": "Canal do crédito", "def": "Juros maiores encarecem empréstimos e reduzem consumo e investimento financiados."},
+   {"termo": "Canal dos preços de ativos", "def": "Juros maiores reduzem o valor presente de ações e imóveis e diminuem a sensação de riqueza."},
+   {"termo": "Canal do câmbio", "def": "Juros maiores atraem capital e tendem a valorizar a moeda, barateando importados."},
+   {"termo": "Canal das expectativas", "def": "Um banco central crível que reage cedo reduz a inflação esperada e os reajustes futuros."},
+   {"termo": "Defasagem", "def": "Tempo entre a decisão e o efeito principal; incerto e variável."}
+  ],
+  "formulas": [
+   {"nome": "Valor presente de um fluxo perpétuo", "expr": "V = F / r", "onde": "Ilustra o canal dos preços de ativos: com fluxo F constante, um juro r maior reduz o valor V.", "tipo": "identidade"},
+   {"nome": "Variação ao longo de um ciclo (laboratório)", "expr": "Δx(h) = x(t₀ + h) − x(t₀)", "onde": "Variação da variável h meses depois do início do ciclo t₀; mede associação, não causalidade.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "Um ativo paga 10 por ano para sempre e o juro relevante sobe de 10% para 12%.", "passos": ["Antes: V = 10 / 0,10 = 100.", "Depois: V = 10 / 0,12 = 83,33.", "Variação: 83,33 / 100 − 1 = −16,7%."], "resultado": "O valor do ativo cai cerca de 16,7% só pela mudança de juro."},
+  "grafico": {"tipo": "lab", "lab": "transmissao", "titulo": "O que veio depois dos ciclos de juros no Brasil", "como_ler": "Cada linha cinza é um ciclo; a linha forte é a média. Note que a inflação muitas vezes continua subindo no início de um ciclo de alta."},
+  "aplicacao": ["Ao avaliar uma decisão do Copom, pense em qual canal pesa mais no momento: com câmbio pressionado, o canal cambial; com crédito muito alto, o canal do crédito.", "Para carteiras, o canal dos preços de ativos é imediato: juros futuros, ações e câmbio reagem no dia da decisão."],
+  "limitacoes": ["A força de cada canal muda com o tempo, por exemplo com a participação do crédito direcionado, que reage pouco à Selic.", "O laboratório mostra associações em poucos episódios; não estima o efeito causal.", "Choques simultâneos (fiscais, externos, de oferta) se misturam com o efeito dos juros."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Um ativo paga 8 por ano para sempre. Se o juro relevante cai de 10% para 8%, qual a variação do valor, em %?", "resposta": 25.0, "tolerancia": 0.05, "casas": 1, "unidade": "%", "dica": "Calcule V = F / r antes e depois.", "explicacao": "Antes 8 / 0,10 = 80; depois 8 / 0,08 = 100. Alta de 100 / 80 − 1 = 25%."},
+   {"tipo": "multipla", "pergunta": "No início de muitos ciclos de alta da Selic, a inflação continua subindo por alguns meses. Qual a melhor explicação?", "opcoes": ["O Copom sobe juros porque a inflação já está subindo, e o efeito dos juros demora", "Juros mais altos aumentam a inflação", "Os dados de inflação estão errados", "A Selic não afeta a inflação"], "certa": 0, "explicacoes": ["Certo: há causalidade reversa e defasagem; por isso a comparação simples não mede o efeito.", "Essa leitura confunde associação com causalidade; estudos com métodos de identificação acham o efeito contrário.", "Não há indício de erro: é um padrão esperado pela forma como as decisões são tomadas.", "Os juros afetam a inflação, mas com defasagem de vários trimestres."]}
+  ],
+  "referencias": ["Bernanke, B. e Gertler, M. (1995). Inside the Black Box: The Credit Channel of Monetary Policy Transmission. Journal of Economic Perspectives, 9(4).", "Mishkin, F. (1995). Symposium on the Monetary Transmission Mechanism. Journal of Economic Perspectives, 9(4).", "Banco Central do Brasil. Relatório de Inflação, boxes sobre transmissão da política monetária."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "curva", "rotulo": "Curva de juros"}],
+  "laboratorios": ["transmissao"],
+  "termos": ["Copom", "condições financeiras", "fluxo cambial", "compulsório"]},
+
+ {"id": "m-neutro-hiato", "nivel": "avancado", "titulo": "Juro neutro e hiato do produto",
+  "objetivo": "Entender o que são o juro neutro e o hiato do produto, como são estimados e por que a incerteza sobre eles é central na política monetária.",
+  "introducao": ["O juro neutro é a taxa real que não acelera nem desacelera a economia quando ela está no seu potencial. O hiato do produto é a distância entre o PIB efetivo e o potencial. Nenhum dos dois é observado: ambos são estimados com modelos.", "Laubach e Williams propuseram estimar juntos o PIB potencial, o hiato e o juro neutro com um filtro de Kalman. A versão de Holston, Laubach e Williams é publicada pelo Fed de Nova York e aparece no gráfico."],
+  "conceitos": [
+   {"termo": "Juro neutro (r*)", "def": "Juro real compatível com inflação estável e produto no potencial no médio prazo."},
+   {"termo": "Hiato do produto", "def": "(PIB efetivo − PIB potencial) / PIB potencial. Positivo indica economia aquecida."},
+   {"termo": "Postura da política monetária", "def": "Juro real acima do neutro é contracionista; abaixo, estimulativo."},
+   {"termo": "Filtro de Kalman", "def": "Método estatístico que estima variáveis não observadas a partir das observadas, atualizando a estimativa a cada novo dado."}
+  ],
+  "formulas": [
+   {"nome": "Curva IS (Laubach-Williams, simplificada)", "expr": "ỹ_t = a₁·ỹ_(t−1) + a₂·ỹ_(t−2) + (a_r/2)·Σ (r_(t−j) − r*_(t−j)) + ε", "onde": "ỹ hiato, r juro real, r* juro neutro. Juro acima do neutro reduz o hiato à frente.", "tipo": "modelo"},
+   {"nome": "Curva de Phillips (simplificada)", "expr": "π_t = b·π_(t−1) + (1 − b)·π_(t−2,4) + b_y·ỹ_(t−1) + ε", "onde": "Hiato positivo pressiona a inflação.", "tipo": "modelo"},
+   {"nome": "Grau de aperto", "expr": "Aperto = r − r*", "onde": "r juro real ex-ante e r* estimativa de juro neutro, em pontos percentuais.", "tipo": "definicao"}
+  ],
+  "exemplo": {"enunciado": "A Selic está em 15%, o Focus espera 4% de inflação e uma estimativa de juro neutro é 5%.", "passos": ["Juro real: 1,15 / 1,04 − 1 = 10,58%.", "Aperto: 10,58 − 5 = 5,58 pontos.", "Com juro neutro de 6%, o aperto seria 4,58 pontos: a conclusão depende muito da estimativa."], "resultado": "Postura muito contracionista, com grau de aperto entre 4,6 e 5,6 pontos conforme o juro neutro suposto."},
+  "grafico": {"tipo": "empirico", "series": ["rstar_eua"], "desde": "2000-01", "titulo": "Juro neutro real dos EUA (Holston-Laubach-Williams)", "como_ler": "A estimativa caiu de cerca de 2% a 3% antes de 2008 para perto de zero a 1% na década seguinte. Cada nova estimativa pode revisar o passado.", "por_que": "O nível do juro neutro global influencia juros longos, valuations e o juro neutro de países emergentes."},
+  "aplicacao": ["Quando o mercado acha que o juro neutro subiu, os juros longos sobem mesmo sem mudança na taxa básica.", "O Banco Central do Brasil publica suas estimativas de hiato e discute o juro neutro nos relatórios; mudanças nessas estimativas alteram a leitura do Copom."],
+  "limitacoes": ["As estimativas têm intervalos de confiança muito largos, muitas vezes de vários pontos.", "Revisões são frequentes: a estimativa de um trimestre muda quando novos dados chegam.", "Modelos diferentes dão números diferentes; nenhum é o verdadeiro."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Juro nominal de 12%, inflação esperada de 4% e juro neutro estimado de 5%. Qual o grau de aperto, em pontos percentuais?", "resposta": 2.69, "tolerancia": 0.02, "casas": 2, "unidade": "p.p.", "dica": "Calcule o juro real exato e subtraia o neutro.", "explicacao": "1,12 / 1,04 − 1 = 7,69%; 7,69 − 5 = 2,69 pontos de aperto."},
+   {"tipo": "multipla", "pergunta": "Por que o juro neutro é difícil de usar na prática?", "opcoes": ["Não é observado e as estimativas são muito incertas", "Porque o Banco Central não o divulga de jeito nenhum", "Porque é igual à Selic por definição", "Porque só existe nos EUA"], "certa": 0, "explicacoes": ["Certo: o juro neutro é inferido por modelos, com erro grande e revisões.", "O Banco Central discute estimativas em seus relatórios; o problema é a incerteza, não a falta de divulgação.", "O neutro é um conceito diferente da taxa de política; a Selic pode ficar acima ou abaixo dele.", "Há estimativas para muitos países, inclusive o Brasil."]}
+  ],
+  "referencias": ["Laubach, T. e Williams, J. (2003). Measuring the Natural Rate of Interest. Review of Economics and Statistics, 85(4).", "Holston, K., Laubach, T. e Williams, J. (2017). Measuring the natural rate of interest: International trends and determinants. Journal of International Economics, 108.", "Wicksell, K. (1898). Interest and Prices (edição em inglês de 1936, Macmillan)."],
+  "links": [{"visao": "global", "rotulo": "Global Macro"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
+  "laboratorios": ["taylor"],
+  "termos": ["juro neutro", "hiato do produto", "juro real"]},
+
+ {"id": "m-taylor", "nivel": "analista", "titulo": "Regra de Taylor",
+  "objetivo": "Saber como a regra de Taylor resume a reação dos bancos centrais à inflação e ao hiato, e usá-la como referência crítica.",
+  "introducao": ["Em 1993, John Taylor mostrou que a taxa do Fed podia ser descrita por uma regra simples: juro neutro mais inflação, mais uma reação aos desvios da inflação da meta e do PIB do potencial.", "A regra não é seguida mecanicamente por nenhum banco central, mas é usada como referência: se a taxa está muito abaixo da sugerida, a política pode estar frouxa demais, e vice-versa."],
+  "conceitos": [
+   {"termo": "Princípio de Taylor", "def": "O juro nominal deve subir mais que a inflação, para que o juro real suba quando a inflação sobe."},
+   {"termo": "Peso da inflação (α)", "def": "Quanto o juro reage ao desvio da inflação em relação à meta."},
+   {"termo": "Peso do hiato (β)", "def": "Quanto o juro reage ao hiato do produto."},
+   {"termo": "Regra com inércia", "def": "Versão em que o juro se move aos poucos em direção ao sugerido pela regra."}
+  ],
+  "formulas": [
+   {"nome": "Regra de Taylor (versão com inflação esperada)", "expr": "i = r* + πᵉ + α·(πᵉ − π*) + β·hiato", "onde": "r* juro neutro real, πᵉ inflação esperada, π* meta, hiato em % do potencial. Taylor (1993) usou α = β = 0,5 e inflação passada.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "Hipóteses: juro neutro 5%, inflação esperada 4%, meta 3%, hiato −1%, α = β = 0,5.", "passos": ["Base: 5 + 4 = 9%.", "Reação à inflação: 0,5 × (4 − 3) = +0,5.", "Reação ao hiato: 0,5 × (−1) = −0,5.", "Total: 9 + 0,5 − 0,5 = 9,0%."], "resultado": "A regra sugere juro nominal de 9,0% ao ano."},
+  "grafico": {"tipo": "lab", "lab": "taylor", "titulo": "Calcule a regra de Taylor com suas hipóteses", "como_ler": "Mude o juro neutro em um ponto e veja o juro sugerido mudar um ponto: a incerteza sobre o neutro domina o resultado."},
+  "aplicacao": ["Analistas comparam a Selic com faixas de regras de Taylor para avaliar se o Copom está atrás ou à frente da curva.", "A regra ajuda a entender reações: uma alta de expectativas de inflação pede juro maior, mais que proporcionalmente."],
+  "limitacoes": ["Depende de variáveis não observadas (juro neutro e hiato).", "Bancos centrais olham também câmbio, riscos fiscais e estabilidade financeira.", "Calibrada originalmente para os EUA; para o Brasil os pesos e o neutro são outros."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Juro neutro 4,5%, inflação esperada 5%, meta 3%, hiato +1%, α = β = 0,5. Qual o juro sugerido pela regra, em %?", "resposta": 11.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Some neutro, inflação esperada, 0,5 × desvio da meta e 0,5 × hiato.", "explicacao": "4,5 + 5 + 0,5 × 2 + 0,5 × 1 = 11,0%."},
+   {"tipo": "multipla", "pergunta": "Pelo princípio de Taylor, se a inflação esperada sobe 1 ponto, o juro nominal deve:", "opcoes": ["Subir mais de 1 ponto", "Subir exatamente 1 ponto", "Subir menos de 1 ponto", "Cair"], "certa": 0, "explicacoes": ["Certo: com α > 0 o juro sobe 1 + α pontos, e o juro real sobe.", "Subir só 1 ponto deixaria o juro real igual, sem aperto adicional.", "Subir menos faria o juro real cair, alimentando a inflação.", "Cair reduziria o juro real e seria o oposto do princípio."]}
+  ],
+  "referencias": ["Taylor, J. B. (1993). Discretion versus policy rules in practice. Carnegie-Rochester Conference Series on Public Policy, 39.", "Clarida, R., Galí, J. e Gertler, M. (1999). The Science of Monetary Policy: A New Keynesian Perspective. Journal of Economic Literature, 37(4).", "Woodford, M. (2003). Interest and Prices. Princeton University Press."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "cenario", "rotulo": "Cenário"}],
+  "laboratorios": ["taylor"],
+  "termos": ["Regra de Taylor", "juro neutro", "hiato do produto", "hawkish", "dovish"]},
+
+ {"id": "m-expectativas", "nivel": "analista", "titulo": "Expectativas de inflação e credibilidade",
+  "objetivo": "Entender como se medem as expectativas de inflação, o que é desancoragem e como expectativas aparecem nos preços dos títulos.",
+  "introducao": ["Empresas e trabalhadores reajustam preços e salários olhando a inflação que esperam. Por isso a inflação esperada ajuda a determinar a inflação de amanhã.", "No Brasil, o Focus reúne semanalmente as projeções de cerca de cem instituições. Os preços dos títulos públicos também revelam uma medida de expectativa, a inflação implícita, que inclui prêmios de risco."],
+  "conceitos": [
+   {"termo": "Focus", "def": "Pesquisa do Banco Central com projeções de analistas para inflação, juros, câmbio, PIB e fiscal."},
+   {"termo": "Expectativa ancorada", "def": "Expectativa de prazo mais longo que fica perto da meta mesmo após choques."},
+   {"termo": "Desancoragem", "def": "Quando as expectativas se afastam da meta e passam a seguir a inflação corrente."},
+   {"termo": "Inflação implícita", "def": "Diferença entre a taxa prefixada e a real de mesmo prazo; mistura expectativa e prêmio de risco."},
+   {"termo": "Expectativas adaptativas e racionais", "def": "Adaptativas olham para a inflação passada; racionais usam toda a informação disponível, incluindo a política esperada."}
+  ],
+  "formulas": [
+   {"nome": "Prêmio entre implícita e Focus", "expr": "Prêmio ≈ (1 + implícita) / (1 + Focus) − 1", "onde": "Aproximação do prêmio de risco de inflação e de liquidez; não é observado diretamente.", "tipo": "definicao"},
+   {"nome": "Curva de Phillips com expectativas", "expr": "π_t = πᵉ_t + κ·hiato_t + choque", "onde": "Mostra o papel das expectativas: com expectativas na meta, a inflação só se afasta por hiato ou choques.", "tipo": "modelo"}
+  ],
+  "exemplo": {"enunciado": "A inflação implícita de 5 anos está em 6,0% e o Focus espera em média 4,5% ao ano no mesmo período.", "passos": ["Razão: 1,060 / 1,045 = 1,01435.", "Prêmio aproximado: 1,44% ao ano."], "resultado": "Cerca de 1,4 ponto da inflação implícita seria prêmio de risco ou de liquidez, não expectativa."},
+  "grafico": {"tipo": "empirico", "series": ["focus_ipca12", "ipca12"], "desde": "2002-01", "titulo": "Inflação esperada (Focus) e realizada em 12 meses", "como_ler": "Expectativas que sobem junto com a inflação corrente sugerem menor credibilidade; expectativas estáveis, ancoragem.", "por_que": "Expectativas altas exigem juros maiores por mais tempo para trazer a inflação à meta."},
+  "aplicacao": ["Investidores comparam Focus e inflação implícita para decidir entre títulos prefixados e indexados ao IPCA.", "Revisões semanais do Focus movem a curva de juros quando surpreendem."],
+  "limitacoes": ["O Focus reflete a opinião de analistas, não de empresas e famílias.", "A inflação implícita mistura expectativa e prêmios; separar os dois exige modelos.", "Pesquisas de expectativas podem seguir a inflação corrente com atraso."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "Inflação implícita de 5,5% e Focus de 4,0% para o mesmo prazo. Qual o prêmio aproximado, em %?", "resposta": 1.44, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Calcule (1 + implícita) / (1 + Focus) − 1.", "explicacao": "1,055 / 1,04 − 1 = 1,44%."},
+   {"tipo": "multipla", "pergunta": "Qual sinal indica desancoragem das expectativas?", "opcoes": ["Expectativas de 2 e 3 anos sobem junto com a inflação corrente", "A inflação corrente sobe e as expectativas de longo prazo ficam na meta", "O Focus para o ano corrente acompanha um choque de alimentos", "A inflação implícita cai"], "certa": 0, "explicacoes": ["Certo: quando expectativas longas reagem à inflação corrente, a âncora da meta está fraca.", "Esse é o sinal de ancoragem: o choque é visto como passageiro.", "A expectativa do ano corrente reflete choques já conhecidos; o que importa são prazos mais longos.", "Implícita em queda sugere expectativas ou prêmios menores, o oposto de desancoragem."]}
+  ],
+  "referencias": ["Banco Central do Brasil. Sistema Expectativas de Mercado (Focus): metodologia.", "Friedman, M. (1968). The Role of Monetary Policy. American Economic Review, 58(1).", "Kydland, F. e Prescott, E. (1977). Rules Rather than Discretion: The Inconsistency of Optimal Plans. Journal of Political Economy, 85(3)."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "ntnb", "rotulo": "NTN-B"}],
+  "laboratorios": ["juros_reais", "inflacao_implicita"],
+  "termos": ["Focus", "desancoragem", "inflação implícita", "breakeven", "consenso"]},
+
+ {"id": "m-qe-qt", "nivel": "avancado", "titulo": "QE, QT e o balanço dos bancos centrais",
+  "objetivo": "Entender como compras e vendas de títulos pelos bancos centrais afetam juros longos, liquidez e mercados.",
+  "introducao": ["Quando o juro básico chegou perto de zero em 2008, o Fed e outros bancos centrais passaram a comprar títulos em grande escala: o afrouxamento quantitativo (QE). As compras retiram títulos longos do mercado e criam reservas bancárias.", "O caminho inverso, deixar os títulos vencerem sem reinvestir ou vendê-los, é o aperto quantitativo (QT). Os efeitos passam pelo prêmio de prazo, pela liquidez do sistema e pela sinalização sobre os juros futuros."],
+  "conceitos": [
+   {"termo": "QE", "def": "Compra de títulos pelo banco central em larga escala, financiada com criação de reservas."},
+   {"termo": "QT", "def": "Redução do balanço do banco central, deixando títulos vencerem ou vendendo-os."},
+   {"termo": "Canal do balanço de carteira", "def": "Ao tirar duration do mercado, o banco central reduz o prêmio de prazo e empurra investidores para ativos mais arriscados."},
+   {"termo": "Canal de sinalização", "def": "Compras indicam que o juro básico ficará baixo por mais tempo."},
+   {"termo": "TGA e reverse repo", "def": "Contas que drenam reservas: o caixa do Tesouro no Fed e as operações compromissadas reversas."}
+  ],
+  "formulas": [
+   {"nome": "Liquidez líquida do Fed", "expr": "Liquidez = ativos do Fed − TGA − reverse repo", "onde": "Medida usada por analistas de mercado; não é uma série oficial do Fed.", "tipo": "convencao"},
+   {"nome": "Risco de taxa retirado do mercado", "expr": "DV01 = valor × duration modificada × 0,0001", "onde": "Quanto o valor da carteira comprada muda para cada 0,01 ponto de taxa.", "tipo": "identidade"}
+  ],
+  "exemplo": {"enunciado": "O banco central compra US$ 500 bilhões em títulos com duration modificada de 8.", "passos": ["DV01 = 500 bilhões × 8 × 0,0001.", "= US$ 400 milhões por ponto-base."], "resultado": "O mercado deixa de carregar US$ 400 milhões de risco por ponto-base, o que tende a reduzir o prêmio de prazo."},
+  "grafico": {"tipo": "empirico", "series": ["liquidez_fed"], "desde": "2007-01", "titulo": "Liquidez líquida do Fed", "como_ler": "Os saltos de 2008 a 2014 e de 2020 a 2021 correspondem aos programas de QE; as quedas, ao QT e à alta do reverse repo e do TGA.", "por_que": "Muitos analistas associam a liquidez do Fed a preços de ativos de risco, embora a relação não seja estável."},
+  "aplicacao": ["Anúncios sobre o ritmo de QT movem o Treasury de 10 anos e, por contágio, juros de emergentes.", "O taper tantrum de 2013 mostrou que a simples sinalização de menos compras afeta câmbio e juros no Brasil."],
+  "limitacoes": ["A relação entre liquidez e ações tem muitas exceções e pode ser só coincidência em parte do período.", "Estimativas do efeito do QE sobre juros longos variam muito entre estudos.", "O QT tem menos episódios para estudo do que o QE."],
+  "exercicios": [
+   {"tipo": "numero", "pergunta": "O Fed compra US$ 1 trilhão em títulos com duration modificada de 8. Quanto DV01 sai do mercado, em US$ milhões por ponto-base?", "resposta": 800, "tolerancia": 1, "casas": 0, "unidade": "US$ milhões", "dica": "Multiplique valor × duration × 0,0001.", "explicacao": "1.000.000 milhões × 8 × 0,0001 = 800 milhões por ponto-base."},
+   {"tipo": "multipla", "pergunta": "Qual efeito imediato o QT tem sobre as reservas bancárias?", "opcoes": ["Reduz as reservas", "Aumenta as reservas", "Não as altera", "Converte reservas em papel-moeda"], "certa": 0, "explicacoes": ["Certo: quando os títulos vencem sem reinvestimento, o pagamento ao Fed retira reservas do sistema.", "Aumentar reservas é efeito do QE.", "O QT muda o passivo do Fed, e as reservas são parte dele.", "Papel-moeda em circulação não depende diretamente do QT."]}
+  ],
+  "referencias": ["Bernanke, B. (2020). The New Tools of Monetary Policy. American Economic Review, 110(4).", "Gagnon, J., Raskin, M., Remache, J. e Sack, B. (2011). The Financial Market Effects of the Federal Reserve's Large-Scale Asset Purchases. International Journal of Central Banking, 7(1).", "Federal Reserve. Balanço semanal (H.4.1)."],
+  "links": [{"visao": "liquidez", "rotulo": "Liquidez global"}, {"visao": "global", "rotulo": "Global Macro"}],
+  "laboratorios": [],
+  "termos": ["QE", "QT", "TGA", "reverse repo", "liquidez líquida do Fed", "reservas bancárias", "prêmio de prazo"]}
+]

@@ -603,3 +603,21 @@ Contas em `scripts/quantlab_nucleo.js` (JavaScript puro, roda no navegador), bas
 **Avisos automáticos.** Amostra com menos de 30 observações, série em nível em regressão, fonte não oficial, expectativa (Focus), indicador próprio do site, janelas sobrepostas (12 meses), mais de 20% de datas sem dado, R² alto com Durbin-Watson baixo e VIF acima de 10.
 
 **Limitações.** Resultados descrevem o passado e não são previsão nem recomendação; amostras curtas têm pouco poder; carteiras hipotéticas sem custos, impostos e passivos; o laboratório não guarda estudos no servidor (a configuração pode ser baixada ou copiada como link).
+
+## Macro Academy (página Academia, etapa 14)
+
+Conteúdo em `config/academia/academia.json` (trilhas, níveis, laboratórios e estudos de caso) e `config/academia/aulas/<trilha>.json` (aulas), conferido por `scripts/academia.py` e por `testes/test_academia.py`. A página `academia.html` tem quatro abas: trilhas e aulas (`#academia`), laboratórios (`#laboratorios`), estudos de caso (`#casos`) e progresso (`#progresso`).
+
+**Aulas.** 44 aulas em 7 trilhas (Fundamentos, Política monetária, Política fiscal, Renda fixa, Macro internacional, Gestão de investimentos e Métodos quantitativos) e 3 níveis (essencial, analista e avançado). Todas têm a mesma estrutura: objetivo, explicação, conceitos, fórmulas, exemplo numérico, gráfico, aplicação prática, limitações, exercícios, referências e links para as páginas do site. Cada fórmula diz se é definição, identidade contábil, convenção de mercado, modelo teórico ou relação empírica, para não confundir teoria com evidência.
+
+**Gráficos.** Usam as séries de `docs/quantlab.json`, mensais, pelo último valor válido do mês; as transformações são variação em 12 meses (`var12`) e diferença em 12 meses (`dif`). Nenhum dado ausente é preenchido. A nota de cada gráfico mostra a fonte e se a série é oficial.
+
+**Laboratórios.** 11 simuladores: juros compostos, juros reais (equação de Fisher), inflação acumulada, preço e taxa de um título, duration e convexidade, inflação implícita, regra de Taylor (Taylor, 1993), dinâmica da dívida pública, diversificação de dois ativos, fronteira eficiente com dados reais (núcleo do Quant Lab) e transmissão da política monetária (séries reais, com o ciclo da Selic). Cada laboratório lista como usar, o que observar, hipóteses e limitações. São modelos simplificados, não previsões.
+
+**Estudos de caso.** 2008, 2013 (taper tantrum), 2014 a 2016, 2020 e 2021 a 2023. Cada caso separa o que se sabia na época (linha do tempo e expectativa do Focus para 12 meses) do que se soube depois, para não usar informação posterior como se estivesse disponível aos agentes.
+
+**Exercícios e progresso.** Questões de múltipla escolha com explicação para cada alternativa e questões numéricas com tolerância, dica e solução. As respostas numéricas são conferidas de forma independente em `testes/test_academia.py`. O progresso (aulas lidas, acertos e conceitos a revisar) fica só no navegador (`localStorage`, chave `academia_v1`) e pode ser baixado ou apagado na aba de progresso; nada vai para servidor.
+
+**Glossário.** O glossário do site ganhou 18 termos; cada termo liga para até três aulas que o usam, e os termos dentro das aulas abrem a definição.
+
+**Limitações.** Aulas introdutórias a intermediárias, que não substituem cursos completos; os exemplos de carteira, macroalocação e ALM são hipotéticos e não são recomendação; resumos históricos simplificam episódios complexos.
