@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: tabelas longas recolhidas
+
+- Tabelas com mais de 6 linhas abrem mostrando só as 6 primeiras, com o botão "Ver mais" logo abaixo (e "Ver menos" para recolher). A ordenação por coluna continua valendo; na impressão e na tela cheia aparecem todas as linhas. Nenhum dado muda.
+
 ## 16/12/2026: página inicial em uma coluna
 
 - "Resumo do dia" e "Últimas notícias" ficam embaixo do quadro "Números do dia", na largura toda, em vez de ao lado. O resumo não tem mais rolagem interna.
