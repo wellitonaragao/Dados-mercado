@@ -69,7 +69,7 @@ def situacao(hoje: date | None = None) -> list[dict]:
             tol = max(tol, int(s["defasagem_dias"]))
         if s["arquivo"] in ENCERRADAS:
             x["situacao"] = "série encerrada pela fonte"
-        elif "/importados/" in s["arquivo"]:
+        elif "/importados/" in s["arquivo"] or s.get("historico_fixo"):
             x["situacao"] = "histórico importado"
         elif not s.get("coletor"):
             x["situacao"] = "sem coleta automática"
