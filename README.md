@@ -34,7 +34,7 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 | Zona do Euro: taxa de depósito do BCE, juros de 2 e 10 anos (curva AAA) e inflação HICP cheia e núcleo | BCE e Eurostat | 1999 (curva: 2004; HICP: 1997) | aba Macro: juros e inflação no mundo |
 | Projeções do FMI (PIB e inflação no fim do ano) para mundo, avançados, emergentes, EUA, Zona do Euro, China, Japão, Brasil, México e Índia | FMI – World Economic Outlook (DataMapper) | 2015; cada nova edição fica guardada | aba Macro: projeções do FMI × Focus |
 | Prêmio de prazo do Treasury 10 anos (modelo ACM) | Fed de Nova York | 1961 | risco e condições financeiras |
-| EMBI+ Brasil | JP Morgan via Ipeadata | 1994 (encerrada em 07/2024) | risco-país histórico |
+| EMBI+ Brasil | JP Morgan via Ipeadata | 1994 (encerrada em 07/2024) | só o arquivo de dados; fora do site desde 12/2026 |
 | Calendário de divulgações | IBGE (API de calendário), Federal Reserve, Copom (estimado) | próximos 150 dias | agenda |
 | Captação líquida e patrimônio dos fundos por classe (sem fundos de cotas) | CVM (informe diário e cadastro RCVM 175) | 2021 | fluxo da indústria de fundos |
 | Cruzamentos (calculados na página) | DI1, ETTJ, Focus, SGS, IMA | – | Selic implícita na curva DI × Focus, inflação implícita × Focus, juro real ex-ante e ex-post, meta atuarial dos planos × CDI e IMA |

@@ -85,11 +85,6 @@ def cdi_indice() -> pd.Series:
     return (1 + r / 100).cumprod() * 100
 
 
-def embi() -> pd.Series:
-    f = _csv("dados/macro/embi_ipeadata.csv")
-    return f.set_index("data")["embi"].astype(float).sort_index().dropna()
-
-
 _V = None
 
 
@@ -272,7 +267,6 @@ def lista_series(ip: dict | None) -> list[dict]:
         m("ntnb5", "Juros Brasil", "NTN-B, 5 anos (juro real)", "D", lambda: ntnb_constante(5), TP, "ANBIMA (taxa indicativa), interpolado pelo site", "% a.a.", "taxa",
           nota="Interpolação linear no prazo entre as NTN-B vizinhas do dia; sem extrapolar."),
         m("ntnb10", "Juros Brasil", "NTN-B, 10 anos (juro real)", "D", lambda: ntnb_constante(10), TP, "ANBIMA (taxa indicativa), interpolado pelo site", "% a.a.", "taxa"),
-        m("embi", "Juros Brasil", "EMBI+ Brasil (risco-país, JP Morgan via Ipeadata)", "D", embi, "dados/macro/embi_ipeadata.csv", "Ipeadata (JP Morgan)", "pontos-base", "taxa"),
         # Câmbio
         m("ptax", "Câmbio", "Dólar PTAX (R$/US$)", "D", lambda: sgs(1), S, BCB, "R$/US$", "preco"),
         m("dolar_global", "Câmbio", "Dólar global, índice amplo do Fed", "D", lambda: fred("DTWEXBGS"), F, FRED, "índice", "preco"),
