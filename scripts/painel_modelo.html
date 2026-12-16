@@ -81,48 +81,48 @@
   color-scheme:light;
 }
 html[data-tema=escuro]{
-  --primary:#0B1620;
-  --primary-secondary:#8CB8E8;
-  --accent:#4FB8BD;
-  --accent-light:#40C9A2;
-  --background:#0C1218;
-  --surface:#0F1720;
-  --text-primary:#E6ECF1;
-  --text-secondary:#A3B0BC;
-  --border:#1F2B36;
-  --positive:#63C48F;
-  --negative:#F08A82;
-  --warning:#E8A85C;
-  --fundo:#0C1218;
-  --fundo-2:#111A23;
-  --superficie:#0F1720;
-  --superficie-2:#17222D;
-  --linha:#1F2B36;
-  --linha-forte:#2D3B48;
-  --texto:#E6ECF1;
-  --texto-2:#A3B0BC;
-  --texto-3:#8593A0;
-  --marca:#8CB8E8;
-  --marca-2:#6CC3D6;
-  --marca-suave:#16263A;
-  --sobre-marca:#0C1218;
-  --pos:#63C48F;
-  --pos-suave:#12291D;
-  --neg:#F08A82;
-  --neg-suave:#33191A;
-  --alerta:#E8A85C;
-  --alerta-suave:#2E2213;
-  --info:#6CC3D6;
-  --info-suave:#132A2E;
+  --primary:#080F1B;
+  --primary-secondary:#60A5FA;
+  --accent:#2DD4BF;
+  --accent-light:#2DD4BF;
+  --background:#0B1220;
+  --surface:#111C2E;
+  --text-primary:#E8EEF6;
+  --text-secondary:#A0AEC0;
+  --border:#26364D;
+  --positive:#34D399;
+  --negative:#FB7185;
+  --warning:#FBBF24;
+  --fundo:#0B1220;
+  --fundo-2:#0E1727;
+  --superficie:#111C2E;
+  --superficie-2:#172438;
+  --linha:#26364D;
+  --linha-forte:#33465F;
+  --texto:#E8EEF6;
+  --texto-2:#A0AEC0;
+  --texto-3:#8A98AD;
+  --marca:#60A5FA;
+  --marca-2:#2DD4BF;
+  --marca-suave:#13243D;
+  --sobre-marca:#0B1220;
+  --pos:#34D399;
+  --pos-suave:#0F2A22;
+  --neg:#FB7185;
+  --neg-suave:#33161E;
+  --alerta:#FBBF24;
+  --alerta-suave:#2E2410;
+  --info:#2DD4BF;
+  --info-suave:#0F2A2C;
   --violeta:#C7B8F5;
   --violeta-suave:#241F38;
-  --banda-fundo:#0B1620;
-  --banda-linha:#1F2B36;
-  --banda-texto:#E6ECF1;
-  --banda-texto-2:#A3B0BC;
-  --banda-destaque:#40C9A2;
-  --banda-borda:#2D3B48;
-  --banda-hover:#16222E;
+  --banda-fundo:#080F1B;
+  --banda-linha:#26364D;
+  --banda-texto:#E8EEF6;
+  --banda-texto-2:#A0AEC0;
+  --banda-destaque:#2DD4BF;
+  --banda-borda:#33465F;
+  --banda-hover:#111C2E;
   --sombra-cartao:none;
   --sombra-flutua:0 10px 28px rgba(0,0,0,.5);
   color-scheme:dark;
@@ -1088,8 +1088,12 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .vg-curva .mira{stroke:var(--texto-2);stroke-dasharray:3 3}
 .vg-2x2 .vg-curva .sub{margin:2px 0 0;font-size:12px}
 @media (max-width:699.98px){.vg-2x2{grid-template-columns:1fr}.vg-2x2 .vg-curva{border-left:0!important;border-top:1px solid var(--linha)!important}.vg-2x2 .vg-curva:first-child{border-top:0!important}}
+.legenda .leg-bt{cursor:pointer;border-radius:var(--raio-1);padding:2px 4px;margin:-2px -4px}
+.legenda .leg-bt:hover{background:var(--superficie-2)}
+.legenda .leg-bt:focus-visible{outline:2px solid var(--marca-2);outline-offset:1px}
+.legenda .leg-bt.off{opacity:.45;text-decoration:line-through}
 </style>
-<script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
+<script>try{var t=localStorage.getItem('tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
 <body>
 <header class="banda">
@@ -1186,11 +1190,11 @@ const D = /*__DADOS__*/null;
 // separação CIEDE2000 ≥ 5 entre quaisquer duas cores na visão normal e nas simulações de daltonismo (deuteranopia, protanopia, tritanopia).
 // Vermelho fica fora da paleta: no site ele quer dizer queda.
 const COR_CLARO = ["#103B60", "#087E83", "#C27C00", "#6A4FB8", "#5B8FD0", "#C2477A", "#2F7A45", "#8A6D00"];
-const COR_ESCURO = ["#6FA8E0", "#40C9A2", "#D9A21E", "#8E7AE0", "#93B6FA", "#E07AA8", "#6CC07A", "#F0C86A"];  // mesmas famílias de cor do claro, mais claras sobre o fundo escuro
+const COR_ESCURO = ["#60A5FA", "#2DD4BF", "#D9A21E", "#8E7AE0", "#93B6FA", "#E07AA8", "#6CC07A", "#F0C86A"];  // mesmas famílias de cor do claro, mais claras sobre o fundo escuro
 const ESCURO = () => document.documentElement.dataset.tema === "escuro";
 const COR = (ESCURO() ? COR_ESCURO : COR_CLARO).slice();
 // No modo noturno, cores fixas usadas nos gráficos são trocadas pelas equivalentes do tema escuro.
-const TROCA_ESCURO = {"#103B60": "#8CB8E8", "#087E83": "#40C9A2", "#C27C00": "#D9A21E", "#6A4FB8": "#8E7AE0", "#5B8FD0": "#93B6FA", "#C2477A": "#E07AA8", "#2F7A45": "#6CC07A", "#8A6D00": "#F0C86A", "#006940": "#4E9A44", "#006070": "#2A9FC9", "#3291A4": "#2A9FC9", "#98BFE7": "#6C9FD8", "#69B186": "#69B186",
+const TROCA_ESCURO = {"#103B60": "#60A5FA", "#087E83": "#2DD4BF", "#C27C00": "#D9A21E", "#6A4FB8": "#8E7AE0", "#5B8FD0": "#93B6FA", "#C2477A": "#E07AA8", "#2F7A45": "#6CC07A", "#8A6D00": "#F0C86A", "#006940": "#4E9A44", "#006070": "#2A9FC9", "#3291A4": "#2A9FC9", "#98BFE7": "#6C9FD8", "#69B186": "#69B186",
   "#586D81": "#9AAEC2", "#BAE1C9": "#7FBF95", "#F0B21B": "#C38D17", "#137E4B": "#4CAF7A", "#B43938": "#E06A66", "#A94A00": "#E08A3C", "#E29B03": "#D9A21E",
   "#E3ECF6": "#24384D", "#AEBDCB": "#4A5F74", "#8FA1B2": "#6B8095", "#CCD7E3": "#2E4458", "#DDEDFF": "#1E3A57", "#F0F8FF": "#182E44", "#F1F8FF": "#182E44",
   "#F5F8FB": "#0B1724", "#F0F4F8": "#182E44", "#EEF4FA": "#182E44", "#242F3A": "#DCE6F0", "#354350": "#C5D2DF", "#465768": "#C5D2DF", "#276EAA": "#6FA8E0",
@@ -1354,8 +1358,25 @@ function semSobrepor(gx) {
   });
   return gx;
 }
+// Séries escondidas pela legenda (clique no nome), por seção; valem até a página recarregar.
+const OCULTAS = new Set();
+const chaveSerie = (g, nome) => { const s = g.closest && g.closest("section"); return (location.pathname.split("/").pop() || "") + "|" + ((s && s.querySelector("h2")?.textContent) || "") + "|" + nome; };
+function ligarLegenda(g, nomes) {  // depois de desenhar: os nomes da legenda que são séries deste gráfico viram botões de mostrar e esconder
+  setTimeout(() => { const sec = g.closest && g.closest("section"); if (!sec) return;
+    sec.querySelectorAll(".legenda > span").forEach((sp) => { const nome = sp.textContent.trim(); if (!nomes.includes(nome) || sp.dataset.liga) return;
+      sp.dataset.liga = "1"; sp.classList.add("leg-bt"); sp.setAttribute("role", "button"); sp.tabIndex = 0;
+      const k = chaveSerie(g, nome), off = OCULTAS.has(k); sp.classList.toggle("off", off); sp.setAttribute("aria-pressed", off ? "false" : "true");
+      sp.title = off ? "Mostrar " + nome : "Esconder " + nome;
+      const vai = () => { const vis = nomes.filter((n) => !OCULTAS.has(chaveSerie(g, n)));
+        if (!OCULTAS.has(k) && vis.length <= 1) { aviso("O gráfico precisa de pelo menos uma série"); return; }
+        OCULTAS.has(k) ? OCULTAS.delete(k) : OCULTAS.add(k); render(); };
+      sp.onclick = vai; sp.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vai(); } }; }); }, 0);
+}
 function linhas(g, cfg) {
-  const series = cfg.series.filter((s) => s.pts.length);
+  const todas = cfg.series.filter((s) => s.pts.length);
+  let series = todas.filter((s) => !OCULTAS.has(chaveSerie(g, s.nome)));
+  if (!series.length) series = todas;
+  if (todas.length > 1) ligarLegenda(g, todas.map((s) => s.nome));
   if (!series.length) return vazio(g, cfg.vazio || "Sem dados para esta data.");
   g.replaceChildren();
   const H = cfg.H || 360, m = {t: 10, r: 16, b: 28, l: 56};
@@ -1841,6 +1862,35 @@ function visaoDI1(d) {
   linhas(areaGrafico(s3), {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva DI1 de fechamento em várias datas", series: ser3,
     tituloTip: (xv, aqui) => aqui.length ? rotFut(aqui[0].p.c, aqui[0].p.v) : "",
     extraTip: (xv) => ser3.map((s) => { const p = s.pts.find((o) => +o.x === xv); return p ? [`Negócios em ${s.nome.split("(")[1].replace(")", "")}`, fInt(p.n)] : null; }).filter(Boolean)});
+
+  // quanto cada vencimento andou (estação de trabalho, 16/12/2026): barras em bps e tabela ordenável, só com taxas negociadas nas duas datas, sem interpolar
+  { const sV = secao("Quanto cada vencimento andou (bps)", "Último negócio na data escolhida menos o da data de comparação, para os mesmos contratos. Entram só os contratos com 20 negócios ou mais nas duas datas; nada é interpolado.");
+    const estV = (ESTADO.di1var ||= {k: 1});
+    const opts = [[1, "1 pregão"], [5, "5 pregões"], [20, "20 pregões"]].filter(([k]) => anteriorEm(b.datas, d, k));
+    if (!opts.some(([k]) => k === estV.k) && opts.length) estV.k = opts[0][0];
+    const at = el("div", {class: "atalhos"}, el("span", {text: "Comparar com:"})); sV.appendChild(at);
+    const corpo = el("div"); sV.appendChild(corpo);
+    const desenhaV = () => {
+      corpo.replaceChildren();
+      at.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.k === estV.k ? "true" : "false"));
+      const dc = anteriorEm(b.datas, d, estV.k); if (!dc) { corpo.appendChild(el("p", {class: "nota", text: "Sem pregão anterior para comparar."})); return; }
+      const antes = new Map(futDia(b, dc).filter((o) => o.negocios >= 20).map((o) => [o.contrato, o]));
+      const L = r.filter((o) => o.negocios >= 20 && antes.has(o.contrato) && o.ultimo != null && antes.get(o.contrato).ultimo != null)
+        .sort((x, y) => x.vencimento.localeCompare(y.vencimento))
+        .map((o) => { const p = antes.get(o.contrato); return {o, p, dv: bps(o.ultimo, p.ultimo)}; });
+      if (!L.length) { corpo.appendChild(el("p", {class: "nota", text: "Nenhum contrato teve 20 negócios ou mais nas duas datas."})); return; }
+      corpo.appendChild(el("p", {class: "sub", text: `${fd(d)} contra ${fd(dc)}. Azul: a taxa subiu; verde-petróleo: a taxa caiu. A cor indica só a direção, não se o movimento é bom ou ruim.`}));
+      barrasDesvio(corpo, L.map(({o, p, dv}) => ({rot: rotFut(o.contrato, o.vencimento), v: dv, cor: dv >= 0 ? COR[0] : COR[1], txt: fBps(dv) + " bps",
+        titulo: `${rotFut(o.contrato, o.vencimento)}: ${f3(p.ultimo)}% em ${fd(dc)} e ${f3(o.ultimo)}% em ${fd(d)}`})), {fx: (v) => fBps(v), aria: `Variação em bps de cada vencimento do DI1 entre ${fd(dc)} e ${fd(d)}`});
+      tabela(corpo, ["Contrato", "Vencimento", `Taxa em ${fdc(d)} (% a.a.)`, `Taxa em ${fdc(dc)} (% a.a.)`, "Diferença (bps)", "Negócios no dia"],
+        L.map(({o, p, dv}) => [rotFut(o.contrato, o.vencimento), fd(o.vencimento), f3(o.ultimo), f3(p.ultimo), fBps(dv), fInt(o.negocios)]));
+      tabelasOrdenaveis();
+    };
+    opts.forEach(([k, rot]) => { const bt = el("button", {type: "button", class: "opcao", text: rot}); bt.dataset.k = k; bt.onclick = () => { estV.k = k; desenhaV(); }; at.appendChild(bt); });
+    desenhaV();
+    explica(sV, "cada barra é um vencimento do DI1, do mais curto (em cima) ao mais longo. O tamanho é quanto a taxa do último negócio mudou entre as duas datas, em pontos-base (100 bps = 1 ponto percentual). A tabela tem os mesmos números e ordena por qualquer coluna; o menu da seção baixa a tabela em CSV e abre a tela cheia.",
+      "mostra que parte da curva mais se mexeu: quando os curtos andam mais, o mercado está revendo a Selic dos próximos meses; quando os longos andam mais, pesam o risco fiscal e os juros lá fora.");
+  }
 
   // curva ao longo do tempo
   const sAn = secao("Curva DI1 ao longo do tempo", "Pregão a pregão: a curva de fechamento de cada dia. Hora a hora: escolha um pregão e veja a curva se formar a cada 5 minutos desde a abertura (só nos pregões com dados intradiários). Contratos com 500 negócios ou mais no pregão.");
@@ -10403,6 +10453,11 @@ window.addEventListener("hashchange", () => { const b = ALIAS[location.hash.repl
     try { localStorage.setItem("tema", e ? "escuro" : "claro"); } catch (x) { /* sem armazenamento */ }
     COR.splice(0, COR.length, ...(e ? COR_ESCURO : COR_CLARO)); pinta(); render(); };
   pinta();
+  // sem escolha salva, acompanha o sistema (modo escuro do celular ou do computador) também com a página aberta
+  try { const mq = matchMedia("(prefers-color-scheme: dark)"), segue = () => { let s = null; try { s = localStorage.getItem("tema"); } catch (x) { /* sem armazenamento */ }
+      if (s || mq.matches === ESCURO()) return; if (mq.matches) document.documentElement.dataset.tema = "escuro"; else delete document.documentElement.dataset.tema;
+      COR.splice(0, COR.length, ...(mq.matches ? COR_ESCURO : COR_CLARO)); pinta(); render(); };
+    if (mq.addEventListener) mq.addEventListener("change", segue); } catch (x) { /* navegador antigo */ }
 })();
 // ============================================================ marcos de eventos nos gráficos de série histórica
 // Datas que mudaram o rumo dos mercados; aparecem como linhas finas nos gráficos com eixo de datas (dá para esconder no menu da seção).
@@ -10583,6 +10638,8 @@ function abrirMenu(sec, b, tit) {
   if (tab) itens.push(["table", "Baixar a tabela (CSV)", () => { baixar(nomeArq(tit) + "-tabela.csv", new Blob([paraCSV(csvDaTabela(tab))], {type: "text/csv;charset=utf-8"})); aviso("Tabela baixada"); }]);
   const ficha = fichaDe(tit);
   if (ficha) itens.push(["graduation-cap", "Entenda este indicador", () => abrirFicha(ficha.id, b)]);
+  const como = sec.querySelector("details.explica");
+  if (como) itens.push(["book-open", "Como ler e metodologia", () => { como.open = true; como.querySelector("summary")?.focus(); como.scrollIntoView({block: "nearest"}); }]);
   if (svg) itens.push(["image", "Baixar imagem do gráfico (PNG)", () => imagemDoGrafico(sec, svg, tit)]);
   if (svg) itens.push(["file-code", "Baixar imagem vetorial (SVG)", () => svgDoGrafico(sec, svg, tit)]);
   if (sec.dataset.cheia && sec.querySelector(".grafico")) itens.push(sec.classList.contains("cheio") ? ["minimize-2", "Sair da tela cheia", () => telaCheia(null)] : ["maximize-2", "Ver em tela cheia", () => telaCheia(tit)]);
