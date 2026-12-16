@@ -1,6 +1,6 @@
 {
  "versao": "2026-12",
- "subtitulo": "Trilhas de economia, finanças, crédito, derivativos, valuation, contabilidade, estatística e econometria, com laboratórios interativos e casos reais.",
+ "subtitulo": "Trilhas de economia, finanças, crédito, títulos públicos, derivativos, valuation, ações, carteiras, contabilidade, estatística e econometria, com laboratórios interativos e casos reais.",
  "introducao": [
   "A Macro Academy ensina economia, finanças e investimentos usando os mesmos dados, gráficos e ferramentas do site. Cada aula diz o que o conceito mede, como funciona, por que importa, como interpretar, onde se aplica e quais são seus limites.",
   "As aulas têm três níveis. Essencial: para quem está começando, com linguagem simples. Analista: para quem acompanha mercado e precisa ler os indicadores com cuidado. Avançado: com fórmulas, modelos e as discussões técnicas por trás deles. Comece por onde fizer sentido para você."
@@ -101,6 +101,30 @@
    "nome": "Econometria",
    "icone": "activity",
    "descricao": "Regressão e MQO, inferência, problemas da regressão, séries temporais, cointegração e VAR."
+  },
+  {
+   "id": "soberana",
+   "nome": "Títulos públicos e curva de juros",
+   "icone": "line-chart",
+   "descricao": "LTN, NTN-F, NTN-B e LFT em detalhe, leilões e dívida, construção da curva, estratégias de curva e como analisar juros de verdade."
+  },
+  {
+   "id": "financas",
+   "nome": "Finanças corporativas",
+   "icone": "briefcase",
+   "descricao": "VPL e TIR, estrutura de capital, dividendos e recompras, fusões e aquisições e opções reais."
+  },
+  {
+   "id": "carteiras",
+   "nome": "Gestão de carteiras e risco",
+   "icone": "pie-chart",
+   "descricao": "Política de investimentos, medidas de desempenho, VaR e estresse, fatores e atribuição, rebalanceamento e seleção de gestores."
+  },
+  {
+   "id": "acoes",
+   "nome": "Análise de ações",
+   "icone": "bar-chart",
+   "descricao": "Ações e retorno total, análise setorial, análise qualitativa (Philip Fisher), lucro residual e como montar uma tese."
   }
  ],
  "laboratorios": [
@@ -741,6 +765,34 @@
    "referencias": [
     "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.",
     "Larson, R. e Farber, B. Estatística Aplicada. Pearson."
+   ]
+  },
+  {
+   "id": "vpl_tir",
+   "nome": "VPL e TIR de um projeto",
+   "trilha": "financas",
+   "natureza": "simulacao",
+   "descricao": "Monte os fluxos de um projeto e veja o VPL para cada taxa de desconto e a TIR, onde o VPL cruza o zero.",
+   "padrao": {
+    "investimento": 1000,
+    "fluxo": 600,
+    "anos": 2,
+    "cresc": 0,
+    "taxa": 10
+   },
+   "como_usar": "Informe o investimento inicial, o fluxo do primeiro ano, quantos anos o projeto dura, o crescimento anual do fluxo e o custo de capital.",
+   "o_que_observar": "O VPL cai quando a taxa sobe; a TIR é a taxa em que a curva corta o zero. Projetos longos são mais sensíveis à taxa.",
+   "hipoteses": "Fluxos no fim de cada ano, crescendo a uma taxa constante; investimento único no início; taxa de desconto constante.",
+   "limitacoes": [
+    "Fluxos reais variam e têm risco.",
+    "Não considera capital de giro, impostos ou valor residual, a menos que estejam embutidos nos fluxos.",
+    "Fluxos com mais de uma troca de sinal podem ter mais de uma TIR."
+   ],
+   "aulas": [
+    "fc-orcamento"
+   ],
+   "referencias": [
+    "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill."
    ]
   }
  ],

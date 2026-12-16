@@ -1,0 +1,737 @@
+[
+ {
+  "id": "sob-tesouro",
+  "nivel": "analista",
+  "titulo": "Títulos do Tesouro em detalhe: LTN, NTN-F, NTN-B e LFT",
+  "objetivo": "Saber calcular o preço de cada título público, entender como os cupons e o valor nominal atualizado funcionam e onde cada um se encaixa.",
+  "introducao": [
+   "A LTN é prefixada e não paga cupom: compra-se com desconto e recebe-se R$ 1.000 no vencimento. A NTN-F também é prefixada, mas paga cupom de 10% ao ano, em duas parcelas semestrais. A LFT acompanha a Selic: seu valor nominal é corrigido pela taxa Selic diária, e o preço oscila pouco, com ágio ou deságio pequeno.",
+   "A NTN-B paga IPCA mais uma taxa real. O valor nominal atualizado (VNA) cresce com o IPCA desde 2000, e o preço é a cotação (porcentagem do VNA) calculada com a taxa real. Paga cupom de 6% ao ano, em parcelas semestrais; a versão sem cupom, a NTN-B Principal, paga tudo no vencimento.",
+   "No Brasil, prazos contam em dias úteis sobre 252, e a taxa é anual efetiva. No Tesouro Direto incidem imposto de renda regressivo e taxa de custódia da B3."
+  ],
+  "conceitos": [
+   {
+    "termo": "LTN",
+    "def": "Prefixado sem cupom, com valor de face de R$ 1.000."
+   },
+   {
+    "termo": "NTN-F",
+    "def": "Prefixado com cupom de 10% ao ano pago semestralmente."
+   },
+   {
+    "termo": "LFT",
+    "def": "Pós-fixado atrelado à Selic; seu VNA acumula a Selic diária."
+   },
+   {
+    "termo": "NTN-B",
+    "def": "Atrelado ao IPCA, com cupom de 6% ao ano pago semestralmente (a NTN-B Principal não tem cupom)."
+   },
+   {
+    "termo": "VNA",
+    "def": "Valor nominal atualizado: o valor de face corrigido pelo indexador desde a data-base."
+   },
+   {
+    "termo": "Cotação",
+    "def": "Preço em porcentagem do VNA, usado para títulos indexados."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Preço da LTN",
+    "expr": "PU = 1.000 / (1 + i)^(du/252)",
+    "onde": "i taxa anual; du dias úteis até o vencimento.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Cupom semestral equivalente",
+    "expr": "c_sem = (1 + c_anual)^(1/2) − 1",
+    "onde": "Para 6% ao ano: 2,9563% por semestre; para 10% ao ano: 4,8809%.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Preço da NTN-B",
+    "expr": "PU = VNA × Σ [c_sem / (1 + r)^(du_k/252)] + VNA × 1/(1 + r)^(du_n/252)",
+    "onde": "r taxa real anual; a soma vai até o último cupom.",
+    "tipo": "convencao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma LTN vence em 504 dias úteis (dois anos úteis) e é negociada a 12% ao ano.",
+   "passos": [
+    "PU = 1.000 ÷ 1,12^(504/252) = 1.000 ÷ 1,12².",
+    "1,12² = 1,2544.",
+    "PU = R$ 797,19."
+   ],
+   "resultado": "A LTN custa R$ 797,19 e paga R$ 1.000 em dois anos úteis."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "preco_taxa",
+   "titulo": "Preço e taxa de um título",
+   "como_ler": "Use o simulador com cupom zero (LTN) e com cupom semestral (NTN-F) e compare a sensibilidade ao juro."
+  },
+  "aplicacao": [
+   "LFT é o título de menor oscilação: serve como caixa de longo prazo. LTN e NTN-F são apostas em juros prefixados; NTN-B protege da inflação.",
+   "Compare a taxa da NTN-B com a do prefixado de mesmo prazo para ler a inflação implícita.",
+   "Em carteiras, a duration depende do cupom: NTN-B Principal tem duration bem maior que a NTN-B com cupom de mesmo vencimento."
+  ],
+  "limitacoes": [
+   "A conta exata usa convenções de arredondamento e truncamento definidas pelo Tesouro e pela ANBIMA.",
+   "Preços do Tesouro Direto diferem dos do mercado secundário por spread e horário.",
+   "O VNA da NTN-B usa a projeção de IPCA do mês corrente até sair o índice oficial."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Uma LTN vence em 504 dias úteis e é negociada a 12% ao ano. Qual o PU, em R$?",
+    "resposta": 797.193878,
+    "tolerancia": 0.05,
+    "casas": 2,
+    "unidade": "R$",
+    "dica": "Divida 1.000 por 1,12².",
+    "explicacao": "1.000 ÷ 1,2544 = R$ 797,19."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Qual o cupom semestral equivalente a 6% ao ano, em %?",
+    "resposta": 2.956301,
+    "tolerancia": 0.001,
+    "casas": 4,
+    "unidade": "%",
+    "dica": "Use (1,06)^(1/2) − 1.",
+    "explicacao": "1,06^0,5 − 1 = 2,9563% por semestre."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual título público tende a oscilar menos de preço quando os juros mudam?",
+    "opcoes": [
+     "LTN longa",
+     "NTN-B Principal longa",
+     "LFT",
+     "NTN-F longa"
+    ],
+    "certa": 2,
+    "explicacoes": [
+     "LTN longa tem duration alta e oscila bastante.",
+     "Sem cupom e longa, tem duration ainda maior.",
+     "Certo: a LFT acompanha a Selic dia a dia; só o ágio ou deságio muda.",
+     "A NTN-F longa também tem duration relevante."
+    ]
+   }
+  ],
+  "referencias": [
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "Tesouro Nacional. Metodologia de cálculo dos títulos públicos federais ofertados no Tesouro Direto e Plano Anual de Financiamento (PAF).",
+   "ANBIMA. Metodologia da Estrutura a Termo das Taxas de Juros (modelo de Svensson) e de precificação de títulos públicos."
+  ],
+  "links": [
+   {
+    "visao": "ntnb",
+    "rotulo": "NTN-B"
+   },
+   {
+    "visao": "indices",
+    "rotulo": "Índices de renda fixa"
+   }
+  ],
+  "laboratorios": [
+   "preco_taxa"
+  ],
+  "termos": [
+   "LTN",
+   "NTN-B",
+   "LFT",
+   "VNA"
+  ],
+  "analise": {
+   "checklist": [
+    "Confirme a contagem de dias úteis e o calendário de cupons.",
+    "Separe o efeito do VNA (inflação) do efeito da taxa real no retorno da NTN-B.",
+    "Compare preço do Tesouro Direto com o do mercado secundário (ANBIMA)."
+   ],
+   "alertas": [
+    "Comparar taxas de títulos com e sem cupom sem considerar a duration.",
+    "Esquecer IR e custódia no retorno líquido."
+   ]
+  }
+ },
+ {
+  "id": "sob-leiloes-divida",
+  "nivel": "essencial",
+  "titulo": "Como o Tesouro se financia: leilões, composição da dívida e demanda",
+  "objetivo": "Entender os leilões de títulos públicos e o que a composição da dívida e a demanda dizem sobre o risco soberano.",
+  "introducao": [
+   "O Tesouro vende títulos em leilões semanais, seguindo o Plano Anual de Financiamento. Os dealers (instituições credenciadas) fazem as propostas. O volume vendido, a taxa e a relação entre propostas e oferta mostram quanto o mercado está disposto a financiar o governo e a que preço.",
+   "A composição da dívida (prefixada, Selic, inflação, câmbio) e o prazo médio definem a vulnerabilidade: dívida curta e pós-fixada reage rápido a juros altos; dívida longa e prefixada protege o Tesouro, mas custa mais em prêmio."
+  ],
+  "conceitos": [
+   {
+    "termo": "Leilão de títulos",
+    "def": "Venda primária pelo Tesouro, com propostas de preço ou taxa dos dealers."
+   },
+   {
+    "termo": "PAF",
+    "def": "Plano Anual de Financiamento: metas de composição, prazo e vencimentos da dívida."
+   },
+   {
+    "termo": "Bid-to-cover",
+    "def": "Volume de propostas dividido pelo volume ofertado; mede o apetite."
+   },
+   {
+    "termo": "Prazo médio",
+    "def": "Tempo médio até o vencimento da dívida, ponderado pelo estoque."
+   },
+   {
+    "termo": "Colchão de liquidez",
+    "def": "Caixa do Tesouro para pagar vencimentos sem depender de leilões em momentos ruins."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Bid-to-cover",
+    "expr": "BTC = propostas / oferta",
+    "onde": "Acima de 1, há mais demanda que oferta.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Prazo médio ponderado",
+    "expr": "PM = Σ (estoque_i × prazo_i) / Σ estoque_i",
+    "onde": "Ponderado pelo valor de cada título.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "O Tesouro oferta R$ 10 bilhões e recebe R$ 30 bilhões em propostas.",
+   "passos": [
+    "BTC = 30 ÷ 10 = 3.",
+    "Há três reais de demanda para cada real ofertado.",
+    "Se o Tesouro aceitasse só as taxas mais baixas, venderia tudo com prêmio menor."
+   ],
+   "resultado": "Bid-to-cover de 3: demanda forte."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Dívida bruta do governo geral (% do PIB)",
+   "series": [
+    "dbgg"
+   ],
+   "como_ler": "A trajetória da dívida é o pano de fundo do prêmio pago nos leilões."
+  },
+  "aplicacao": [
+   "Leilões com taxa acima da do mercado secundário e venda abaixo da oferta indicam estresse.",
+   "Aumento da parcela de LFT na dívida reduz o risco de rolagem para o Tesouro, mas o deixa exposto à Selic.",
+   "Vencimentos concentrados em um mês exigem colchão de liquidez maior."
+  ],
+  "limitacoes": [
+   "Bid-to-cover sozinho não mede o preço: pode ser alto com taxas caras.",
+   "Leilões extraordinários e trocas mudam os dados semanais.",
+   "Composição ótima depende do custo e do risco; não há regra única."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Oferta de R$ 10 bilhões e propostas de R$ 30 bilhões. Qual o bid-to-cover?",
+    "resposta": 3.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Divida propostas por oferta.",
+    "explicacao": "A conta: 30 ÷ 10 = 3 vezes a oferta."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Estoque de R$ 100 com prazo de 2 anos e R$ 300 com prazo de 6 anos. Qual o prazo médio ponderado, em anos?",
+    "resposta": 5.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "anos",
+    "dica": "Pondere cada prazo pelo estoque.",
+    "explicacao": "(200 + 1.800) ÷ 400 = 5 anos."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "O que mais aumenta a vulnerabilidade da dívida a uma alta da Selic?",
+    "opcoes": [
+     "Mais títulos prefixados longos",
+     "Mais LFT e prazo curto",
+     "Colchão de liquidez maior",
+     "Menos dívida em câmbio"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Prefixados longos travam o custo.",
+     "Certo: LFT acompanha a Selic, e prazo curto obriga a rolar rápido.",
+     "Colchão maior reduz o risco.",
+     "Menos câmbio reduz outro risco."
+    ]
+   }
+  ],
+  "referencias": [
+   "Tesouro Nacional. Metodologia de cálculo dos títulos públicos federais ofertados no Tesouro Direto e Plano Anual de Financiamento (PAF).",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "Tesouro Nacional. Relatório Mensal da Dívida (RMD) e Relatório Anual da Dívida."
+  ],
+  "links": [
+   {
+    "visao": "divida",
+    "rotulo": "Dívida pública"
+   },
+   {
+    "visao": "fiscal",
+    "rotulo": "Fiscal"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "bid-to-cover",
+   "taxa de rolagem"
+  ],
+  "analise": {
+   "checklist": [
+    "Compare a taxa do leilão com a do secundário no mesmo dia.",
+    "Acompanhe composição e prazo médio contra as metas do PAF.",
+    "Verifique o colchão de liquidez e os vencimentos dos próximos 12 meses."
+   ],
+   "alertas": [
+    "Leilões encurtados ou cancelados.",
+    "Aumento rápido da dívida em LFT por falta de demanda por prefixados."
+   ]
+  }
+ },
+ {
+  "id": "sob-ettj",
+  "nivel": "avancado",
+  "titulo": "Construindo a curva: bootstrapping, interpolação e Nelson-Siegel-Svensson",
+  "objetivo": "Entender como a estrutura a termo é montada a partir de preços de mercado e o que os fatores nível, inclinação e curvatura representam.",
+  "introducao": [
+   "Os títulos e os contratos de DI dão taxas em poucos prazos. Para precificar qualquer fluxo, é preciso uma curva contínua. O bootstrapping extrai taxas zero de títulos com cupom, um vencimento por vez. Entre os vértices, interpola-se: o mercado de DI usa a interpolação flat forward (taxa a termo constante entre dois vértices).",
+   "A ANBIMA ajusta curvas de títulos públicos com o modelo de Svensson, uma extensão de Nelson e Siegel. Três a quatro parâmetros descrevem o nível (longo prazo), a inclinação (curto contra longo) e a curvatura (barriga). Análises de componentes principais mostram que esses três fatores explicam quase toda a variação das curvas."
+  ],
+  "conceitos": [
+   {
+    "termo": "Taxa zero (spot)",
+    "def": "Taxa de um fluxo único em um prazo."
+   },
+   {
+    "termo": "Bootstrapping",
+    "def": "Processo de extrair taxas zero sucessivas a partir de títulos com cupom."
+   },
+   {
+    "termo": "Flat forward",
+    "def": "Interpolação que supõe taxa a termo constante entre vértices."
+   },
+   {
+    "termo": "Nelson-Siegel-Svensson",
+    "def": "Modelo paramétrico da curva com fatores de nível, inclinação e curvatura."
+   },
+   {
+    "termo": "Componentes principais",
+    "def": "Fatores estatísticos que resumem os movimentos da curva."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Taxa a termo entre dois prazos",
+    "expr": "(1 + f) = (1 + r₂)^(t₂) / (1 + r₁)^(t₁), anualizada pelo intervalo",
+    "onde": "Com t em anos (dias úteis/252).",
+    "tipo": "identidade"
+   },
+   {
+    "nome": "Nelson-Siegel",
+    "expr": "y(τ) = β₀ + β₁·[(1 − e^(−τ/λ))/(τ/λ)] + β₂·[(1 − e^(−τ/λ))/(τ/λ) − e^(−τ/λ)]",
+    "onde": "β₀ nível, β₁ inclinação e β₂ curvatura; Svensson acrescenta um segundo termo de curvatura.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "A taxa zero de 1 ano é 12% e a de 2 anos é 13%.",
+   "passos": [
+    "Fator de 2 anos = 1,13² = 1,2769.",
+    "Fator de 1 ano = 1,12.",
+    "Taxa a termo do segundo ano = 1,2769 ÷ 1,12 − 1 = 14,01%."
+   ],
+   "resultado": "O mercado embute 14,01% para o período entre 1 e 2 anos."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "DI de 1, 5 e 10 anos",
+   "series": [
+    "di1a",
+    "di5a",
+    "di10a"
+   ],
+   "como_ler": "As três linhas resumem nível e inclinação. Quando o DI de 1 ano passa o de 10, a curva fica invertida."
+  },
+  "aplicacao": [
+   "Use sempre a mesma metodologia de curva ao comparar datas; mudar a interpolação muda as taxas a termo.",
+   "Componentes principais ajudam a montar hedges: proteger nível, inclinação e curvatura separadamente.",
+   "Taxas a termo muito altas num trecho podem indicar prêmio concentrado (por exemplo, em anos eleitorais)."
+  ],
+  "limitacoes": [
+   "Curvas ajustadas suavizam; não reproduzem exatamente cada título.",
+   "Trechos com poucos títulos têm mais incerteza.",
+   "Fatores estatísticos não têm interpretação econômica garantida."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Taxa zero de 1 ano de 12% e de 2 anos de 13%. Qual a taxa a termo do segundo ano, em %?",
+    "resposta": 14.008929,
+    "tolerancia": 0.02,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Divida 1,13² por 1,12 e subtraia 1.",
+    "explicacao": "1,2769 ÷ 1,12 − 1 = 14,01%."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Taxa zero de 1 ano de 10% e de 3 anos de 11%. Qual a taxa a termo anual entre o ano 1 e o ano 3, em %?",
+    "resposta": 11.503404,
+    "tolerancia": 0.02,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Calcule 1,11³ ÷ 1,10 e tire a raiz quadrada (dois anos).",
+    "explicacao": "1,367631 ÷ 1,10 = 1,24330; raiz = 1,11503; termo de 11,50% ao ano."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "No modelo de Nelson-Siegel, o parâmetro β₀ representa:",
+    "opcoes": [
+     "A curvatura",
+     "O nível de longo prazo",
+     "A inclinação",
+     "A volatilidade"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "A curvatura é β₂.",
+     "Certo: quando o prazo cresce, a taxa converge para β₀.",
+     "A inclinação é β₁.",
+     "O modelo não estima volatilidade."
+    ]
+   }
+  ],
+  "referencias": [
+   "ANBIMA. Metodologia da Estrutura a Termo das Taxas de Juros (modelo de Svensson) e de precificação de títulos públicos.",
+   "CFA Institute. CFA Program Curriculum, Level II: Fixed Income (term structure and interest rate dynamics; yield curve strategies).",
+   "Fabozzi, F. Bond Markets, Analysis, and Strategies. Pearson.",
+   "Nelson, C. e Siegel, A. (1987). Parsimonious Modeling of Yield Curves. Journal of Business, 60(4)."
+  ],
+  "links": [
+   {
+    "visao": "ettj",
+    "rotulo": "Estrutura a termo"
+   },
+   {
+    "visao": "curva",
+    "rotulo": "Curva de juros"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "ETTJ",
+   "taxa a termo",
+   "componentes principais (PCA)"
+  ],
+  "analise": {
+   "checklist": [
+    "Verifique a metodologia e o horário da curva usada.",
+    "Calcule as taxas a termo dos trechos relevantes.",
+    "Decomponha movimentos em nível, inclinação e curvatura."
+   ],
+   "alertas": [
+    "Comparar curvas de fontes diferentes como se fossem iguais.",
+    "Ler um trecho mal interpolado como sinal de mercado."
+   ]
+  }
+ },
+ {
+  "id": "sob-estrategias",
+  "nivel": "avancado",
+  "titulo": "Estratégias de curva: bullet, barbell, inclinação e borboleta",
+  "objetivo": "Conhecer as estratégias que gestores usam para expressar visões sobre a curva e como neutralizar a exposição ao nível dos juros.",
+  "introducao": [
+   "Gestores de renda fixa não apostam só na direção dos juros. Uma estratégia de inclinação (steepener) compra o curto e vende o longo, esperando que a curva fique mais inclinada; o flattener faz o contrário. Para que o resultado dependa só da inclinação, as pernas são dimensionadas pelo DV01, de modo que um deslocamento paralelo não gere ganho nem perda.",
+   "Bullet concentra a carteira num prazo; barbell divide entre curto e longo com a mesma duration. O barbell tem mais convexidade e ganha em grandes movimentos, mas costuma render menos. A borboleta combina as pernas para apostar na curvatura (a 'barriga' da curva)."
+  ],
+  "conceitos": [
+   {
+    "termo": "DV01",
+    "def": "Variação de valor da posição para 1 ponto-base de alta na taxa."
+   },
+   {
+    "termo": "Steepener e flattener",
+    "def": "Posições que ganham com aumento ou redução da inclinação."
+   },
+   {
+    "termo": "Bullet e barbell",
+    "def": "Concentrar num prazo ou dividir entre extremos com a mesma duration."
+   },
+   {
+    "termo": "Borboleta",
+    "def": "Posição na barriga contra as duas asas, para apostar na curvatura."
+   },
+   {
+    "termo": "Ride the curve",
+    "def": "Comprar um prazo em que a curva é inclinada e ganhar com a passagem do tempo (roll-down)."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Razão de hedge neutra em DV01",
+    "expr": "quantidade curta = DV01_longa / DV01_curta",
+    "onde": "Iguala a sensibilidade das duas pernas a um movimento paralelo.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Resultado de uma posição neutra",
+    "expr": "resultado ≈ DV01 × (Δtaxa_curta − Δtaxa_longa) em pb, com sinais da posição",
+    "onde": "Depende só da mudança de inclinação.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "A perna longa tem DV01 de R$ 0,08 por R$ 100 e a curta, de R$ 0,03 por R$ 100.",
+   "passos": [
+    "Razão = 0,08 ÷ 0,03 = 2,67.",
+    "Para cada R$ 100 na perna longa, usam-se R$ 267 na curta.",
+    "Um deslocamento paralelo de 10 pb muda as duas pernas em R$ 0,80 em sentidos opostos."
+   ],
+   "resultado": "Razão de 2,67 vezes neutraliza o nível."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "duration_convexidade",
+   "titulo": "Compare duration e convexidade de prazos diferentes",
+   "como_ler": "Veja como títulos longos têm mais convexidade: é a base da diferença entre bullet e barbell."
+  },
+  "aplicacao": [
+   "Escreva a visão em termos de fatores (nível, inclinação, curvatura) antes de montar a posição.",
+   "Monitore o carry e o roll-down de cada perna: podem pagar ou custar o tempo de espera.",
+   "Recalcule o DV01 periodicamente: ele muda com o tempo e com as taxas."
+  ],
+  "limitacoes": [
+   "Neutralidade em DV01 não protege contra movimentos não paralelos.",
+   "Custos de rolagem e liquidez dos vértices afetam o resultado.",
+   "Convexidade tem preço: barbells costumam render menos em mercados parados."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "DV01 da perna longa de 0,08 e da curta de 0,03 por R$ 100. Qual a razão de hedge?",
+    "resposta": 2.666667,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "",
+    "dica": "Divida o DV01 longo pelo curto.",
+    "explicacao": "A conta: 0,08 ÷ 0,03 = 2,67. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma posição steepener neutra tem DV01 de R$ 1.000 por pb em cada perna. A curta cai 20 pb e a longa sobe 10 pb. Qual o ganho, em R$ mil?",
+    "resposta": 30.0,
+    "tolerancia": 0.1,
+    "casas": 1,
+    "unidade": "R$ mil",
+    "dica": "Some o ganho das duas pernas: 20 pb + 10 pb a favor.",
+    "explicacao": "R$ 1.000 × (20 + 10) = R$ 30 mil."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual estrutura tem mais convexidade para a mesma duration?",
+    "opcoes": [
+     "Bullet",
+     "Barbell",
+     "São iguais",
+     "Depende só do cupom"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "O bullet concentra o prazo e tem menos convexidade.",
+     "Certo: espalhar entre extremos aumenta a convexidade.",
+     "A convexidade muda com a distribuição dos prazos.",
+     "O cupom influencia, mas a distribuição de prazos é o fator principal."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Fixed Income (term structure and interest rate dynamics; yield curve strategies).",
+   "Fabozzi, F. Bond Markets, Analysis, and Strategies. Pearson.",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul."
+  ],
+  "links": [
+   {
+    "visao": "curva",
+    "rotulo": "Curva de juros"
+   },
+   {
+    "visao": "di1",
+    "rotulo": "DI futuro"
+   }
+  ],
+  "laboratorios": [
+   "duration_convexidade"
+  ],
+  "termos": [
+   "DV01",
+   "inclinação",
+   "roll-down"
+  ],
+  "analise": {
+   "checklist": [
+    "Defina a visão por fator.",
+    "Dimensione pelo DV01 e teste movimentos não paralelos.",
+    "Calcule carry e roll-down de cada perna."
+   ],
+   "alertas": [
+    "Posição 'neutra' que ganha ou perde muito em movimentos paralelos.",
+    "Pernas em vértices ilíquidos."
+   ]
+  }
+ },
+ {
+  "id": "sob-como-analisar",
+  "nivel": "avancado",
+  "titulo": "Como analisar a curva de juros de verdade",
+  "objetivo": "Ler a curva separando expectativa de juros, prêmio de risco, inflação implícita e influência externa.",
+  "introducao": [
+   "A taxa de um DI ou de um prefixado tem três partes: a média esperada da Selic no prazo, o prêmio de prazo (pago por carregar risco de juros) e, em alguns trechos, prêmios ligados a risco fiscal ou político. Comparar o DI com a Selic média esperada pelo Focus dá uma estimativa grosseira do prêmio.",
+   "Do lado real, a NTN-B mostra o juro real; a diferença para o prefixado é a inflação implícita, que mistura expectativa de inflação e prêmio de risco inflacionário. O Treasury americano e o risco-país completam o quadro: boa parte dos movimentos da curva brasileira vem de fora."
+  ],
+  "conceitos": [
+   {
+    "termo": "Prêmio de prazo",
+    "def": "Parte da taxa longa acima da média esperada dos juros curtos."
+   },
+   {
+    "termo": "Inflação implícita",
+    "def": "Diferença entre a taxa prefixada e a real de mesmo prazo."
+   },
+   {
+    "termo": "Selic média esperada",
+    "def": "Média da Selic que o mercado (Focus ou curva) espera no prazo."
+   },
+   {
+    "termo": "Prêmio fiscal",
+    "def": "Parte da taxa associada ao risco da dívida pública."
+   },
+   {
+    "termo": "Beta ao Treasury",
+    "def": "Quanto os juros locais costumam se mover para cada movimento do Treasury."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Prêmio aproximado",
+    "expr": "prêmio ≈ DI(prazo) − Selic média esperada(prazo)",
+    "onde": "Usando o Focus como expectativa; mistura erros de expectativa.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Inflação implícita",
+    "expr": "(1 + i_pré) / (1 + r_real) − 1",
+    "onde": "Equação de Fisher.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "O DI de 1 ano está em 14% e a Selic média esperada pelo Focus para os próximos 12 meses é 13%.",
+   "passos": [
+    "Prêmio aproximado = 14% − 13% = 1 ponto.",
+    "O mercado cobra um ponto acima da média esperada.",
+    "Se a Selic seguir o Focus, quem recebe taxa prefixada ganha esse ponto."
+   ],
+   "resultado": "Prêmio aproximado de 1 ponto percentual."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "inflacao_implicita",
+   "titulo": "Inflação implícita com dados reais",
+   "como_ler": "Compare a inflação implícita com a meta e com o Focus."
+  },
+  "aplicacao": [
+   "Monte um painel com Selic esperada, DI, NTN-B, inflação implícita, Treasury e risco-país e acompanhe as mudanças diárias.",
+   "Quando juros longos sobem com Treasury estável e câmbio fraco, o motor costuma ser local (fiscal).",
+   "Prêmios altos são oportunidade só se houver tese para sua redução."
+  ],
+  "limitacoes": [
+   "Expectativas do Focus são de economistas, não do mercado, e mudam devagar.",
+   "Prêmio de prazo não é observado; os modelos discordam.",
+   "Inflação implícita inclui prêmio e liquidez da NTN-B."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "DI de 1 ano a 14% e Selic média esperada de 13%. Qual o prêmio aproximado, em p.p.?",
+    "resposta": 1.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "p.p.",
+    "dica": "Subtraia a média esperada da taxa do DI.",
+    "explicacao": "A conta: 14 − 13 = 1 ponto percentual."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Prefixado de 5 anos a 13,5% e NTN-B de 5 anos a 7%. Qual a inflação implícita, em %?",
+    "resposta": 6.074766,
+    "tolerancia": 0.02,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Use (1,135 ÷ 1,07) − 1.",
+    "explicacao": "1,135 ÷ 1,07 − 1 = 6,07% ao ano."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Juros longos brasileiros sobem 50 pb, o Treasury fica estável e o real se desvaloriza. O motor mais provável é:",
+    "opcoes": [
+     "Choque externo",
+     "Risco local, em geral fiscal",
+     "Queda da inflação",
+     "Corte da Selic"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Sem movimento do Treasury, o choque externo é menos provável.",
+     "Certo: juros e câmbio piorando juntos sem fator externo apontam para risco local.",
+     "Queda da inflação reduziria os juros.",
+     "Corte da Selic reduziria os juros curtos."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Fixed Income (term structure and interest rate dynamics; yield curve strategies).",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "Adrian, T., Crump, R. e Moench, E. (2013). Pricing the Term Structure with Linear Regressions. Journal of Financial Economics, 110(1)."
+  ],
+  "links": [
+   {
+    "visao": "curva",
+    "rotulo": "Curva de juros"
+   },
+   {
+    "visao": "ntnb",
+    "rotulo": "NTN-B"
+   }
+  ],
+  "laboratorios": [
+   "inflacao_implicita"
+  ],
+  "termos": [
+   "prêmio de prazo",
+   "inflação implícita",
+   "risco-país"
+  ],
+  "analise": {
+   "checklist": [
+    "Compare DI com a Selic média esperada em cada vértice.",
+    "Separe juro real e inflação implícita.",
+    "Cheque Treasury, dólar global e risco-país no mesmo dia.",
+    "Liste os eventos (Copom, fiscal, eleições) que podem mudar o prêmio."
+   ],
+   "alertas": [
+    "Ler o DI como previsão pura da Selic.",
+    "Ignorar o componente externo."
+   ]
+  }
+ }
+]

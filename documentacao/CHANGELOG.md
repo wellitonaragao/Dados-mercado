@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: Academia com mais quatro cursos
+
+- Trilhas novas: títulos públicos e curva de juros (5 aulas), finanças corporativas (5), gestão de carteiras e risco (6) e análise de ações (5). Total de 114 aulas em 19 trilhas.
+- Laboratório de VPL e TIR. Glossário com mais 18 termos.
+
 ## 16/12/2026: Academia com cursos de crédito, derivativos, valuation, contabilidade, micro, macro, estatística e econometria
 
 - 8 trilhas novas com 49 aulas (93 no total): crédito privado e estruturado (mercado, análise de emissor, perda esperada e rating, debêntures e garantias, FIDC, securitização, crédito bancário e FGC, bonds e high yield, contabilidade forense e monitoramento), derivativos, valuation, contabilidade e análise de balanços, microeconomia, macroeconomia, estatística e econometria. Cada aula tem exercícios que se corrigem sozinhos e a seção "Como analisar de verdade" (roteiro e sinais de alerta).
