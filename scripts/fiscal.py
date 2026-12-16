@@ -131,8 +131,12 @@ def juntar_dpf(antigo: pd.DataFrame, novo: pd.DataFrame) -> pd.DataFrame:
     return junto[antigo.columns.union(novo.columns, sort=False)] if len(antigo) else junto
 
 
+# o RMD é lido sempre da pasta do repositório (também quando a auditoria troca PASTA por uma pasta temporária)
+RMD_ARQ = Path(__file__).resolve().parents[1] / "dados" / "fiscal" / "rmd_divida.csv"
+
+
 def dpf() -> None:
-    arq, rmd_arq = PASTA / "dpf.csv", PASTA / "rmd_divida.csv"
+    arq, rmd_arq = PASTA / "dpf.csv", RMD_ARQ
     if not rmd_arq.exists():
         raise RuntimeError("DPF: falta dados/fiscal/rmd_divida.csv (anexo do RMD)")
     antigo = pd.read_csv(arq, index_col="mes") if arq.exists() else pd.DataFrame()
