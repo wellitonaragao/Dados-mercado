@@ -122,7 +122,7 @@ O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste 
 | Arquivo | Conteúdo |
 |---|---|
 | `dados/fiscal/rtn.csv` | Resultado do Tesouro Nacional, mensal, valores correntes e constantes (IPCA) |
-| `dados/fiscal/dpf.csv` | Dívida Pública Federal em mercado: total, prazo médio até o vencimento (aproximado), % vencendo em 12 meses e composição |
+| `dados/fiscal/dpf.csv` | Dívida Pública Federal em mercado: total, prazo médio até o vencimento (aproximado), % vencendo em 12 meses e composição. Até set/2026 calculado título a título; desde out/2026, total e composição do anexo 2.4 do RMD, com prazo e vencimentos vazios |
 | `dados/fiscal/noticias.csv` | Manchetes fiscais guardadas a cada dia (título, fonte, data, link, tema) |
 | `dados/fiscal/fgv_series.csv` | FGV IBRE (Observatório de Política Fiscal): carga tributária, investimento público e despesa primária federal, anual, % do PIB |
 | `config/fiscal.json` | Metas de primário do governo central, banda, limites do arcabouço e episódios de comparação |

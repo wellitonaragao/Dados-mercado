@@ -1,7 +1,7 @@
 """Coleta para a página Fiscal.
 
 - Tesouro Transparente (CKAN): Resultado do Tesouro Nacional (série histórica mensal, valores constantes pelo IPCA)
-  e estoque da Dívida Pública Federal por título e vencimento (composição, prazo e vencimentos em 12 meses).
+  e estoque da Dívida Pública Federal (até set/2026 por título e vencimento; meses novos do anexo 2.4 do RMD).
 - Tesouro Direto: taxa da LFT (Tesouro Selic) desde 2004, para o ágio/deságio.
 - FMI (DataMapper): dívida bruta, primário e nominal do Brasil e de outros emergentes.
 - IFI (Senado): Relatórios de Acompanhamento Fiscal em PDF; lê o primário necessário para estabilizar a dívida.
@@ -19,7 +19,6 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import requests
 
@@ -100,124 +99,50 @@ def rtn() -> None:
 
 
 # ---------------------------------------------------------------- estoque da DPF
-def _grupo(titulo: str, tipo: str) -> str:
-    if "Extern" in tipo:
-        return "Câmbio (dívida externa)"
-    t = titulo.upper()
-    if t.startswith("LFT"):
-        return "Selic (LFT)"
-    if t.startswith(("LTN", "NTN-F")):
-        return "Prefixado (LTN e NTN-F)"
-    if t.startswith(("NTN-B", "NTN-C")):
-        return "Inflação (NTN-B)"
-    return "Outros"
+# Até nov/2026 o Tesouro publicava no CKAN o estoque da DPF título a título, e daí saíam total, composição,
+# prazo médio e parcela que vence em 12 meses (cálculo do site). Em dez/2026 o pacote passou a trazer só a
+# tabela agregada do anexo 2.1, sem vencimentos. Os meses novos passam a vir do anexo 2.4 do Relatório Mensal
+# da Dívida (já coletado em fiscal_divida.py): mesmo estoque (DPF em poder do público) e a composição por
+# indexador. Prazo médio e vencimentos em 12 meses ficam vazios nesses meses, porque o cálculo antigo não pode
+# ser refeito e os números oficiais do RMD usam outro método (estão na página Política, com essa fonte).
+RMD_DPF = {"Câmbio": "pct_Câmbio (dívida externa)", "Índice": "pct_Inflação (NTN-B)", "Prefixado": "pct_Prefixado (LTN e NTN-F)",
+           "Taxa Flutuante": "pct_Selic (LFT)", "Demais": "pct_Outros"}
 
 
-# Colunas do estoque da DPF, achadas pelo começo do nome (sem acento e em minúsculas). O Tesouro publicava
-# um CSV com 7 colunas nesta ordem; em 2026 passou a publicar só XLSX.
-COLUNAS_DPF = {"titulo": ("titulo", "tipo titulo", "nome titulo"), "vencimento": ("vencimento", "data vencimento", "data de vencimento"),
-               "valor": ("valor",), "quantidade": ("quantidade",), "mes": ("mes", "mes do estoque", "mes estoque", "data"),
-               "carteira": ("carteira", "detentor"), "tipo": ("tipo divida", "tipo da divida", "tipo de divida", "tipo")}
-ORDEM_CSV_DPF = ["titulo", "vencimento", "valor", "quantidade", "mes", "carteira", "tipo"]
+def dpf_do_rmd(rmd: pd.DataFrame) -> pd.DataFrame:
+    """Estoque (R$ bilhões) e composição por indexador (%) da DPF, um mês por linha, do anexo 2.4 do RMD."""
+    x = rmd[rmd.tabela.astype(str) == "2.4"]
+    w = x.pivot_table(index="data", columns="serie", values="valor", aggfunc="last").sort_index()
+    valores = [c for c in w.columns if not c.endswith("(%)")]
+    out = pd.DataFrame({"total_bi": w[valores].sum(axis=1, min_count=len(valores))}, index=w.index)
+    for comeco, col in RMD_DPF.items():
+        achou = [c for c in valores if c.startswith(comeco)]
+        if len(achou) != 1:
+            raise ValueError(f"DPF: série '{comeco}' não encontrada no anexo 2.4 do RMD ({valores})")
+        out[col] = w[achou[0]] / out.total_bi * 100
+    out.index.name = "mes"
+    return out.dropna(subset=["total_bi"])
 
 
-def _sem_acento(t: str) -> str:
-    import unicodedata
-    return " ".join(unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower().replace("_", " ").split())
-
-
-def colunas_dpf(cols: list[str]) -> dict[str, str]:
-    """Liga cada coluna da planilha ao nome interno (titulo, vencimento, valor, quantidade, mes, carteira, tipo).
-    Casa primeiro o nome exato, depois o começo do nome; cada coluna é usada uma vez."""
-    norm = {c: _sem_acento(c) for c in cols}
-    achadas: dict[str, str] = {}
-    for exato in (True, False):
-        for nome, apelidos in COLUNAS_DPF.items():
-            if nome in achadas.values():
-                continue
-            for c, n in norm.items():
-                if c in achadas:
-                    continue
-                if any(n == a if exato else n.startswith(a) for a in apelidos):
-                    achadas[c] = nome
-                    break
-    faltam = [n for n in ("titulo", "vencimento", "valor", "mes", "carteira", "tipo") if n not in achadas.values()]
-    if faltam:
-        raise RuntimeError(f"DPF: colunas não reconhecidas ({', '.join(faltam)}); a planilha tem {list(cols)}")
-    return achadas
-
-
-def ler_estoque_dpf(conteudo: bytes, formato: str) -> pd.DataFrame:
-    """Lê o estoque da DPF (CSV antigo ou XLSX atual) com as colunas internas e o mês como texto MM/AAAA."""
-    if formato == "CSV":
-        e = pd.read_csv(io.BytesIO(conteudo), sep=";", decimal=",", encoding="utf-8")
-        if len(e.columns) == len(ORDEM_CSV_DPF):
-            e.columns = ORDEM_CSV_DPF
-            return e
-    else:
-        e = pd.read_excel(io.BytesIO(conteudo))
-        # cabeçalho fora da primeira linha: procura a linha que tem "valor" e "vencimento"
-        if not any(_sem_acento(c).startswith("valor") for c in e.columns):
-            for i in range(min(20, len(e))):
-                linha = [_sem_acento(x) for x in e.iloc[i].tolist()]
-                if any(x.startswith("valor") for x in linha) and any("vencimento" in x for x in linha):
-                    e.columns = e.iloc[i].astype(str).tolist()
-                    e = e.iloc[i + 1:].reset_index(drop=True)
-                    break
-    try:
-        mapa = colunas_dpf(list(e.columns))
-    except RuntimeError:
-        if formato != "CSV":  # mostra o começo de cada aba no log, para ajustar a leitura
-            for aba, t in pd.read_excel(io.BytesIO(conteudo), sheet_name=None, header=None, nrows=12).items():
-                print(f"  DPF aba {aba!r} ({t.shape[1]} colunas):")
-                for _, linha in t.iterrows():
-                    print("    " + " | ".join("" if pd.isna(x) else str(x)[:25] for x in linha.tolist()[:14]))
-        raise
-    e = e.rename(columns=mapa)
-    v = e.valor
-    if not pd.api.types.is_numeric_dtype(v) and v.astype(str).str.contains(",", regex=False).any():  # 1.234,56
-        v = v.astype(str).str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
-    e["valor"] = pd.to_numeric(v, errors="coerce")
-    mes = e.mes
-    if not pd.api.types.is_datetime64_any_dtype(mes):
-        texto = mes.astype(str).str.strip()
-        mes = pd.to_datetime(texto, format="%m/%Y", errors="coerce").fillna(pd.to_datetime(texto, dayfirst=True, errors="coerce"))
-    e["mes"] = mes.dt.strftime("%m/%Y")
-    venc = e.vencimento
-    if not pd.api.types.is_datetime64_any_dtype(venc):
-        venc = pd.to_datetime(venc.astype(str).str.strip(), dayfirst=True, errors="coerce")
-    e["vencimento"] = venc.dt.strftime("%d/%m/%Y")
-    return e
+def juntar_dpf(antigo: pd.DataFrame, novo: pd.DataFrame) -> pd.DataFrame:
+    """Acrescenta ao arquivo só os meses posteriores ao último guardado; o histórico fica como está."""
+    ult = antigo.index.max() if len(antigo) else ""
+    junto = pd.concat([antigo, novo[novo.index > ult]])
+    return junto[antigo.columns.union(novo.columns, sort=False)] if len(antigo) else junto
 
 
 def dpf() -> None:
-    rs = _get(CKAN + "estoque-da-divida-publica-federal").json()["result"]["resources"]
-    r = next((r for r in rs if r["format"].upper() in ("XLSX", "XLS", "CSV")), None)
-    if r is None:
-        raise RuntimeError("recurso não encontrado em estoque-da-divida-publica-federal")
-    e = ler_estoque_dpf(_get(r["url"]).content, r["format"].upper())
-    e = e[e.carteira.str.strip() == "Mercado"].copy()  # DPF em poder do mercado (sem a carteira do Banco Central)
-    e["mes"] = pd.to_datetime(e.mes, format="%m/%Y")
-    e["venc"] = pd.to_datetime(e.vencimento, format="%d/%m/%Y", errors="coerce")
-    e["grupo"] = [_grupo(t, p) for t, p in zip(e.titulo.astype(str), e.tipo.astype(str))]
-    fim_mes = e.mes + pd.offsets.MonthEnd(0)
-    e["anos"] = ((e.venc - fim_mes).dt.days / 365.25).clip(lower=0)
-    comp = e.groupby(["mes", "grupo"]).valor.sum().unstack(fill_value=0)
-    tot = comp.sum(axis=1)
-    ind = pd.DataFrame({
-        "total_bi": tot / 1e9,
-        "prazo_medio_anos": e.groupby("mes").apply(lambda g: np.average(g.anos.fillna(0), weights=g.valor), include_groups=False),
-        "vence_12m_pct": e[e.anos <= 1].groupby("mes").valor.sum().reindex(tot.index, fill_value=0) / tot * 100,
-    })
-    for g in comp.columns:
-        ind[f"pct_{g}"] = comp[g] / tot * 100
-    ind.index = ind.index.strftime("%Y-%m-01")
-    ind.index.name = "mes"
-    ind.round(4).to_csv(PASTA / "dpf.csv")
-    print(f"  DPF (Tesouro): {ind.index.min()[:7]} a {ind.index.max()[:7]}, {len(ind)} meses")
+    arq, rmd_arq = PASTA / "dpf.csv", PASTA / "rmd_divida.csv"
+    if not rmd_arq.exists():
+        raise RuntimeError("DPF: falta dados/fiscal/rmd_divida.csv (anexo do RMD)")
+    antigo = pd.read_csv(arq, index_col="mes") if arq.exists() else pd.DataFrame()
+    novo = dpf_do_rmd(pd.read_csv(rmd_arq, dtype={"tabela": str}))
+    ind = juntar_dpf(antigo, novo)
+    ind.round(4).to_csv(arq)
+    print(f"  DPF (Tesouro): {ind.index.min()[:7]} a {ind.index.max()[:7]}, {len(ind)} meses; "
+          f"{len(ind) - len(antigo)} novo(s) do anexo 2.4 do RMD")
 
 
-# ---------------------------------------------------------------- notícias
 def _temas(texto: str) -> list[str]:
     t = texto.lower()
     temas = [k for k, ps in FORTES.items() if any(p in t for p in ps)]
