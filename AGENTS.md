@@ -31,7 +31,7 @@ Vale para qualquer agente (Claude Code, Codex, Copilot etc.) que trabalhe neste 
 - **Custos**: nenhuma dependência paga, API paga ou serviço com chave sem autorização explícita do dono do repositório.
 - **Segredos**: nunca gravar chave, token ou dado privado no repositório (ele é público) nem no HTML.
 - **Dados institucionais**: nada de carteiras, passivos, participantes ou documentos internos de qualquer entidade. Só dados públicos e exemplos hipotéticos.
-- **Visual**: modo claro e escuro sempre; acessibilidade WCAG 2.1 AA; cor nunca é a única forma de transmitir informação; alta de juros ou inflação não é "verde" por padrão.
+- **Visual**: seguir as diretrizes permanentes da seção "Evolução visual" do `CLAUDE.md` (valem para qualquer agente); modo claro e escuro sempre; acessibilidade WCAG 2.1 AA; cor nunca é a única forma de transmitir informação; alta de juros ou inflação não é "verde" por padrão.
 - **Coleta automática**: não quebrar `.github/workflows/coleta-diaria.yml`, `coleta-exterior.yml` e `pagina.yml`. Depois de mexer em `scripts/`, rodar `gerar_painel.py` localmente e conferir que todas as páginas saem.
 - **Destrutivo**: nada de apagar dados, reescrever histórico do git ou reestruturar tudo de uma vez sem aprovação.
 

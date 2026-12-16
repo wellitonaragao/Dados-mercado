@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: diretrizes da evolução visual
+
+- `CLAUDE.md` ganhou a seção "Evolução visual: diretrizes permanentes" (referências, objetivo, regras e como aplicar). `AGENTS.md` aponta para ela e `.ux-profile.md` troca a referência visual (antes Stripe).
+- Só documentação: nenhuma página, dado, coletor ou workflow foi alterado.
+
 ## 16/12/2026: Academia com mais quatro cursos
 
 - Trilhas novas: títulos públicos e curva de juros (5 aulas), finanças corporativas (5), gestão de carteiras e risco (6) e análise de ações (5). Total de 114 aulas em 19 trilhas.
