@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: página inicial em uma coluna
+
+- "Resumo do dia" e "Últimas notícias" ficam embaixo do quadro "Números do dia", na largura toda, em vez de ao lado. O resumo não tem mais rolagem interna.
+- A notícia principal mostra a foto ao lado do título; as demais aparecem em duas colunas em telas largas. As curvas de juros vêm depois das notícias.
+
 ## 16/12/2026: acabamento do quadro "Números do dia" e do resumo
 
 - Cada linha do quadro agora mostra o nome, o número com o minigráfico ao lado e, abaixo, a variação e a situação do dado. Os minigráficos não ficam mais por cima dos números e os nomes não são cortados.
