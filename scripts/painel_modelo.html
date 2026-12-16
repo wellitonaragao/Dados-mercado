@@ -871,18 +871,89 @@ html.apresentacao .bloco>h2:first-child{font-size:24px}
 :where(a,button,select,input,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){:where(a,button,select,input,summary,.subabas button,.pill){transition:none}}
 
+/* ===== cabeçalho institucional (16/12/2026) ===== */
+/* primeira linha: marca, data de referência, atualização, busca e tema; recolhe ao rolar no computador */
+header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:30;background:var(--banda-fundo)}
+.banda-in{max-width:1280px;margin:0 auto;padding:0 24px;min-height:52px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--e-4)}
+.marca{display:flex;align-items:center;gap:10px;min-width:0;color:var(--banda-texto);text-decoration:none}
+.marca:hover{color:var(--banda-texto)}
+.marca-simbolo{width:26px;height:26px;flex:none;color:var(--banda-texto)}
+.marca-nome{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.marca .slogan{font-size:12.5px;font-weight:400;color:var(--banda-texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;margin-left:2px;border-left:1px solid var(--banda-borda)}
+.banda-ferr{display:flex;align-items:center;gap:var(--e-2);flex:none}
+.banda-ferr .seletores{gap:var(--e-2)}
+.banda .controle{font-size:12.5px;color:var(--banda-texto-2);gap:6px}
+.banda select,.banda #sel-base{background:var(--banda-hover);color:var(--banda-texto);border:1px solid var(--banda-borda);border-radius:var(--raio-2);min-height:32px;padding:0 8px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.banda select option{background:var(--superficie);color:var(--texto)}
+.atualizado{font-size:12.5px;color:var(--banda-texto-2);white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 var(--e-1)}
+#btn-busca,#btn-tema,#btn-menu{min-height:34px;min-width:34px;font-size:13px;padding:0 10px;margin:0}
+#btn-menu{display:none;flex:none;align-items:center;justify-content:center;background:transparent;color:var(--banda-texto);border:1px solid var(--banda-borda);border-radius:var(--raio-2);cursor:pointer}
+#btn-menu:hover{background:var(--banda-hover)}
+#btn-busca svg,#btn-tema svg,#btn-menu svg{width:16px;height:16px}
+/* segunda linha: seis menus com painéis */
+nav.abas{position:relative;z-index:31;background:var(--banda-fundo);border-top:1px solid var(--banda-linha);border-bottom:0}
+nav.abas .nav-in{max-width:1280px;margin:0 auto;padding:0 12px;display:block}
+ul#abas{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow:visible;flex-wrap:nowrap;cursor:auto;-webkit-mask-image:none;mask-image:none}
+#abas .cat{position:relative}
+#abas .cat>button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--banda-texto-2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+#abas .cat>button svg{width:16px;height:16px;stroke-width:2;opacity:.8}
+#abas .cat>button .seta{width:14px;height:14px;opacity:.6;margin-left:-2px;transition:transform var(--transicao)}
+#abas .cat>button:hover,#abas .cat.aberta>button{color:var(--banda-texto);background:var(--banda-hover)}
+#abas .cat.ativa>button{color:var(--banda-texto);border-bottom-color:var(--banda-destaque)}
+#abas .cat.ativa>button svg:first-child{opacity:1;color:var(--banda-destaque)}
+#abas .cat.aberta>button .seta{transform:rotate(180deg)}
+#abas .cat>button:focus-visible{outline:2px solid var(--banda-destaque);outline-offset:-2px}
+#abas .painel{position:absolute;top:100%;left:0;margin-top:4px;min-width:240px;background:var(--superficie);color:var(--texto);border:1px solid var(--linha);border-radius:var(--raio-cartao);box-shadow:var(--sombra-flutua);padding:var(--e-3);display:none;grid-template-columns:repeat(var(--colunas,1),minmax(190px,auto));gap:var(--e-2) var(--e-4);z-index:41}
+#abas .cat.aberta>.painel{display:grid}
+#abas .painel::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+#abas .grupo-tit{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--texto-2);margin:4px 8px 6px}
+#abas .grupo ul{list-style:none;margin:0;padding:0}
+#abas .painel a{display:block;padding:7px 8px;border-radius:6px;color:var(--texto);text-decoration:none;font-size:14px;line-height:1.3;white-space:nowrap}
+#abas .painel a:hover{background:var(--superficie-2)}
+#abas .painel a:focus-visible{background:var(--superficie-2);outline:2px solid var(--accent);outline-offset:-2px}
+#abas .painel a[aria-current=page]{color:var(--accent);font-weight:600;box-shadow:inset 2px 0 0 var(--accent)}
+/* título da página abre o conteúdo */
+.pagina-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--e-4);flex-wrap:wrap;margin:0 0 var(--e-6)}
+.pagina-cab .sub{margin-top:var(--e-1);color:var(--texto-2);font-size:13px}
+html.apresentacao .pagina-cab{display:none!important}
+@media (max-width:1199.98px){.marca .slogan{display:none}}
+@media (max-width:1023.98px){#btn-busca .txt,#btn-tema .txt{display:none}#btn-busca,#btn-tema{padding:0}#abas .cat>button{padding:0 9px}#abas .cat>button svg:first-child{display:none}}
+@media (max-width:899.98px){.atualizado{display:none}}
+/* celular: menu recolhível em lista, com as seções abrindo uma de cada vez */
+@media (max-width:767.98px){
+  .banda-in{padding:0 12px;min-height:52px;gap:var(--e-2)}
+  .marca-nome{font-size:15px}
+  .banda .controle .rot{display:none}
+  .banda select{max-width:8.5em}
+  #btn-menu{display:inline-flex}
+  nav.abas{display:none;max-height:calc(100svh - 52px);overflow-y:auto;overscroll-behavior:contain}
+  header.banda.menu-aberto nav.abas{display:block}
+  nav.abas .nav-in{padding:4px 12px 12px}
+  ul#abas{flex-direction:column;gap:0}
+  #abas .cat>button{width:100%;justify-content:flex-start;min-height:48px;padding:0 8px;border-bottom:1px solid var(--banda-linha)}
+  #abas .cat>button svg:first-child{display:inline}
+  #abas .cat>button .seta{margin-left:auto}
+  #abas .cat.ativa>button{border-bottom-color:var(--banda-linha);box-shadow:inset 3px 0 0 var(--banda-destaque)}
+  #abas .painel{position:static;margin:8px 0 12px;box-shadow:none;grid-template-columns:1fr;min-width:0}
+  #abas .painel::before{display:none}
+  #abas .painel a{white-space:normal;min-height:40px;display:flex;align-items:center}
+  .pagina-cab .sub{display:none}
+  .pagina-cab{margin-bottom:var(--e-4)}
+}
+@media print{.banda-ferr,#btn-menu{display:none!important}.marca,.marca-simbolo{color:var(--texto)!important}.marca .slogan{color:var(--texto-2)!important;border-color:var(--linha)!important}}
 </style>
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
 <body>
 <header class="banda">
   <div class="banda-in">
-    <div>
-      <div class="rotulo">Dados de Mercado <span class="slogan">· Mais do que acompanhar o mercado. Entender o mercado.</span></div>
-      <h1 id="titulo">Dados de Mercado</h1>
-      <p class="sub" id="cobertura"></p>
-    </div>
-    <div class="seletores">
+    <a class="marca" href="index.html#cenario" aria-label="Dados de Mercado, página inicial">
+      <svg class="marca-simbolo" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".32"/><path d="M6 20.5h16" stroke="currentColor" stroke-opacity=".32" stroke-linecap="round"/><polyline points="6,17 10.5,12.5 14,14.5 18.5,8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.5" cy="10" r="2.4" fill="var(--banda-destaque)"/></svg>
+      <span class="marca-nome">Dados de Mercado</span>
+      <span class="slogan">Mais do que acompanhar o mercado. Entender o mercado.</span>
+    </a>
+    <div class="banda-ferr">
+      <div class="seletores">
       <label class="controle" id="ctl-base">Ver
         <select id="sel-base">
           <optgroup label="Resumo">
@@ -928,21 +999,25 @@ html.apresentacao .bloco>h2:first-child{font-size:24px}
           </optgroup>
         </select>
       </label>
-      <label class="controle">Data <select id="sel-data"></select></label>
+      <label class="controle"><span class="rot">Data de referência</span> <select id="sel-data"></select></label>
+    </div>
+    <span class="atualizado" id="atualizado"></span>
+    <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button>
+    <button type="button" id="btn-tema" aria-pressed="false" title="Alternar modo noturno"><i data-lucide="moon"></i><span class="txt">Modo noturno</span></button>
+    <button type="button" id="btn-menu" aria-expanded="false" aria-controls="abas" aria-label="Abrir o menu"><i data-lucide="menu"></i></button>
     </div>
   </div>
-  <nav class="abas" aria-label="Páginas"><div class="nav-in"><button type="button" class="nav-seta" data-dir="-1" aria-label="Ver as abas anteriores" tabindex="-1"><i data-lucide="chevron-left"></i></button><div class="in" id="abas"></div><button type="button" class="nav-seta" data-dir="1" aria-label="Ver mais abas" tabindex="-1"><i data-lucide="chevron-right"></i></button>
-    <button type="button" id="btn-tema" aria-pressed="false" title="Alternar modo noturno"><i data-lucide="moon"></i><span class="txt">Modo noturno</span></button>
-    <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button></div>
+  <nav class="abas" aria-label="Páginas"><div class="nav-in"><ul class="in" id="abas"></ul></div></nav>
     <div class="busca" id="busca" role="dialog" aria-label="Buscar no site" hidden>
       <div class="busca-cab"><i data-lucide="search"></i><input type="search" id="busca-q" aria-label="Buscar no site" placeholder="Buscar: Selic, petróleo, NTN-B, Irã…" autocomplete="off" spellcheck="false" aria-describedby="busca-dica" aria-controls="busca-res">
         <button type="button" id="busca-fechar" aria-label="Fechar busca"><i data-lucide="x"></i></button></div>
       <p class="busca-dica" id="busca-dica">Digite pelo menos 2 letras. Procura nesta página, inclusive nos blocos fechados, e nas outras páginas do site.</p>
       <div class="busca-res" id="busca-res" aria-live="polite"></div>
-    </div></nav>
+    </div>
 </header>
 <div class="faixa"></div>
 <div class="pagina">
+  <div class="pagina-cab"><div><h1 id="titulo">Dados de Mercado</h1><p class="sub" id="cobertura"></p></div></div>
   <div class="corpo" id="corpo"><aside class="indice" id="indice" aria-label="Nesta página"></aside>
   <main><div class="subabas" id="subabas" role="tablist" aria-label="Ver"></div><div id="conteudo"></div></main></div>
   <p class="rodape" id="rodape"></p>
@@ -3926,7 +4001,7 @@ const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: tr
   b.onclick = () => {
     if (LENIS) LENIS.scrollTo(0, {force: true, duration: 1.2}); else scrollTo({top: 0, behavior: REDUZIDO ? "auto" : "smooth"});
     // o foco vai para a aba aberta, no topo, para quem navega pelo teclado
-    const alvo = document.querySelector("#abas a.ativa") || document.querySelector("#abas a");
+    const alvo = document.querySelector("#abas .cat.ativa > button") || document.querySelector("#abas button");
     alvo?.focus({preventScroll: true});
   };
 })();
@@ -5316,7 +5391,7 @@ function abrirEntendaPagina(origem) {
     return el("li", {}, a, sb ? el("span", {text: " – " + (sb.match(/^.*?[.!?](\s|$)/) || [sb])[0].trim()}) : null); })));
   partes.push(el("p", {class: "ed-aviso", text: "Conteúdo informativo e educacional. Não é recomendação de investimento."}));
   ED_CORPO.replaceChildren(...partes);
-  const nome = (ABAS.find(([v]) => ARQUIVO[v] === arquivoAtual) || [, "Esta página"])[1];
+  const nome = (MENU_TOPO.find((c) => c.grupos.some((g) => g.itens.some(([v]) => ARQUIVO[v] === arquivoAtual))) || {t: "Esta página"}).t;
   abrirPainel("Entenda esta página", (VISOES[base] && VISOES[base].titulo) || nome, origem);
 }
 function botoesEntenda() {
@@ -9599,35 +9674,42 @@ function render() {
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
 // Abas das páginas e índice lateral das seções
-const ABAS = [["cenario", "Resumo", "layout-dashboard"], ["posicionamento", "Posicionamento", "target"], ["politica", "Política", "scale"], ["di1", "Juros e títulos", "line-chart"], ["bolsa", "Bolsa", "chart-candlestick"], ["brasil", "Brasil", "percent"], ["atividade", "Atividade", "activity"], ["fiscal", "Fiscal", "landmark"], ["exterior", "Exterior", "globe"], ["academia", "Academia", "graduation-cap"], ["dados", "Dados", "database"]];
+// Os seis menus do topo. Cada visão do site aparece uma vez (um teste confere que nenhuma ficou de fora).
+const MENU_TOPO = [
+  {id: "visao", t: "Visão geral", ic: "layout-dashboard", grupos: [{itens: [["cenario", "Resumo"], ["monitor", "Monitor de mercado e mapa de calor"]]}]},
+  {id: "mercados", t: "Mercados", ic: "line-chart", grupos: [
+    {t: "Juros e títulos", itens: [["di1", "Juros futuros – DI1"], ["ntnb", "Juro real – NTN-B e DAP"], ["ettj", "Curva de juros ANBIMA"], ["curva", "Curva e ferramentas de renda fixa"], ["credito", "Curvas de crédito ANBIMA"], ["indices", "Índices ANBIMA – IMA e IDA"]]},
+    {t: "Bolsa", itens: [["bolsa", "Fluxo, Ibovespa e fundos"]]},
+    {t: "Crédito privado", itens: [["creditoprivado", "Spreads, emissões e vencimentos"]]}]},
+  {id: "macro", t: "Macroeconomia", ic: "globe", grupos: [
+    {t: "Brasil", itens: [["brasil", "Juros e inflação"], ["monetaria", "Política monetária"], ["bancoscentrais", "Comunicação dos bancos centrais"], ["indicadores", "Indicadores próprios"]]},
+    {t: "Atividade", itens: [["atividade", "Atividade e setor externo"], ["economia", "Economia real"]]},
+    {t: "Fiscal", itens: [["fiscal", "O Brasil está no bom caminho?"], ["divida", "Dívida, leilões e expectativas"]]},
+    {t: "Exterior", itens: [["exterior", "Mercados e economia global"], ["global", "Global Macro – EUA"], ["liquidez", "Liquidez global"]]}]},
+  {id: "estrategia", t: "Estratégia", ic: "target", grupos: [{itens: [["posicionamento", "Posicionamento"], ["politica", "Política"]]}]},
+  {id: "research", t: "Research", ic: "graduation-cap", grupos: [
+    {t: "Academia", itens: [["academia", "Trilhas e aulas"], ["laboratorios", "Laboratórios"], ["casos", "Estudos de caso"], ["conceitos", "Entenda o momento"], ["assistente", "Assistente de pesquisa"], ["progresso", "Seu progresso"]]},
+    {t: "Estudos e publicações", itens: [["quantlab", "Quant Lab – estudos estatísticos e de risco"]]}]},
+  {id: "dados", t: "Dados", ic: "database", grupos: [{t: "Séries e ferramentas", itens: [["dados", "Qualidade, catálogo e explorador"]]}]},
+];
 // Altura do que fica preso no alto da tela (abas e, no Resumo, a faixa de números): usada no índice lateral e ao rolar até uma seção.
-function topoFixo() { const nav = document.querySelector("nav.abas"), tk = document.querySelector(".ticker"); return (nav ? nav.offsetHeight : 0) + (tk ? tk.offsetHeight : 0) + 12; }
+const CELULAR = () => innerWidth < 768;
+function alturaRecolhe() { const f = document.querySelector("header.banda .banda-in"); return f && !CELULAR() ? f.offsetHeight : 0; }
+// tudo que fica preso no alto: no computador a primeira linha recolhe ao rolar; no celular ela fica (é onde está o menu)
+function topoFixo() { const h = document.querySelector("header.banda"), m = h && h.classList.contains("menu-aberto") ? (document.querySelector("nav.abas")?.offsetHeight || 0) : 0; return (h ? h.offsetHeight - m : 0) - alturaRecolhe() + 12; }
 // Barra que rola para o lado: some suave na borda direita enquanto há mais itens para ver
 function marcarMais(b) {
   const dir = b.scrollLeft + b.clientWidth < b.scrollWidth - 4, esq = b.scrollLeft > 4 && !b.classList.contains("tabela-wrap");
   b.classList.toggle("rola-mais", dir && !esq); b.classList.toggle("rola-antes", esq && !dir); b.classList.toggle("rola-ambos", esq && dir);
   if (b.id === "abas") { const ss = document.querySelectorAll("nav.abas .nav-seta"); if (ss.length === 2) { ss[0].classList.toggle("on", b.scrollLeft > 4); ss[1].classList.toggle("on", dir); } }
 }
-// abas: setas, arrastar com o mouse e roda do mouse (barra sem rolagem visível não andava em computadores sem trackpad)
-(function abasRolaveis() {
-  const box = document.getElementById("abas"); if (!box) return;
-  const anda = (dx) => box.scrollBy({left: dx, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-  document.querySelectorAll("nav.abas .nav-seta").forEach((b) => { b.onclick = () => anda(+b.dataset.dir * Math.max(200, box.clientWidth * 0.6)); });
-  box.addEventListener("wheel", (e) => { if (box.scrollWidth <= box.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); box.scrollLeft += e.deltaY; }, {passive: false});
-  let ini = null, moveu = false;
-  box.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0 || box.scrollWidth <= box.clientWidth) return; ini = {x: e.clientX, l: box.scrollLeft}; moveu = false; });
-  addEventListener("pointermove", (e) => { if (!ini) return; const dx = e.clientX - ini.x; if (!moveu && Math.abs(dx) > 5) { moveu = true; box.classList.add("arrastando"); } if (moveu) box.scrollLeft = ini.l - dx; });
-  addEventListener("pointerup", () => { if (!ini) return; ini = null; if (moveu) setTimeout(() => box.classList.remove("arrastando"), 0); });
-  box.addEventListener("click", (e) => { if (moveu) { e.preventDefault(); e.stopPropagation(); moveu = false; } }, true);
-  box.addEventListener("dragstart", (e) => e.preventDefault());
-})();
 // Glossário e Apresentar: abaixo de "Nesta página" no computador; no topo quando a página não tem índice; dentro da lista de seções no celular
 function posicionarFerramentas() {
   const f = document.getElementById("ferr-pag"), ind = document.getElementById("indice"), corpo = document.getElementById("corpo"), dlg = document.getElementById("secoes-dlg"); if (!f) return;
   const largo = innerWidth > 1100;
   f.classList.remove("no-topo");
   if (largo && corpo.classList.contains("com-indice")) { if (f.parentElement !== ind) ind.appendChild(f); }
-  else if (largo) { const bi = document.querySelector("header.banda .banda-in"); f.classList.add("no-topo"); if (bi && f.parentElement !== bi) bi.appendChild(f); }
+  else if (largo) { const bi = document.querySelector(".pagina-cab"); f.classList.add("no-topo"); if (bi && f.parentElement !== bi) bi.appendChild(f); }
   else if (dlg && f.parentElement !== dlg) dlg.appendChild(f);
 }
 addEventListener("resize", () => posicionarFerramentas(), {passive: true});
@@ -9639,22 +9721,71 @@ addEventListener("resize", marcarTabelas, {passive: true});
 function centrar(b, item) { if (b && item && b.scrollWidth > b.clientWidth) b.scrollLeft = item.offsetLeft - b.offsetLeft - (b.clientWidth - item.offsetWidth) / 2; }
 addEventListener("scroll", (e) => { const b = e.target; if (b && b.matches && b.matches("#abas, .subabas, .tabela-wrap:not([style*=max-height])")) marcarMais(b); }, {capture: true, passive: true});
 function ajustarTopo() {
-  const raiz = document.documentElement, faixa = document.querySelector("header.banda .banda-in"), box = document.getElementById("abas");
-  if (faixa) raiz.style.setProperty("--recolhe", faixa.offsetHeight + "px");
+  const raiz = document.documentElement, h = document.querySelector("header.banda");
+  raiz.style.setProperty("--recolhe", alturaRecolhe() + "px");
   raiz.style.setProperty("--topo-fixo", topoFixo() + "px");
-  const nav = document.querySelector("nav.abas"), tkf = document.querySelector(".ticker"); if (nav) raiz.style.setProperty("--altura-abas", nav.offsetHeight + (tkf ? tkf.offsetHeight : 0) + "px");
-  document.querySelectorAll("#abas, .subabas").forEach(marcarMais);
+  if (h) raiz.style.setProperty("--altura-abas", topoFixo() - 12 + "px");
+  document.querySelectorAll(".subabas").forEach(marcarMais);
+}
+// "Atualizado em 16/12 às 18:40", a partir da hora em que a página foi gerada
+function marcarAtualizado() { const g = /^(\d\d)\/(\d\d)\/\d{4}\s+(\d\d:\d\d)/.exec(D.gerado || ""), s = document.getElementById("atualizado"); if (s) s.textContent = g ? `Atualizado em ${g[1]}/${g[2]} às ${g[3]}` : ""; }
+// abre a visão pedida sem recarregar quando ela está nesta mesma página
+function irPara(v) {
+  if (v !== base) { base = v; selBase.value = v; history.replaceState(null, "", (PAG === "academia" ? location.pathname : "") + "#" + v); montarDatas(); render(); }
+  window.scrollTo({top: 0});
+}
+function fecharMenusTopo(foco) {
+  document.querySelectorAll("#abas .cat.aberta").forEach((c) => { c.classList.remove("aberta"); c.firstElementChild.setAttribute("aria-expanded", "false"); if (foco) c.firstElementChild.focus(); });
+}
+function abrirMenuTopo(li) {
+  if (li.classList.contains("aberta")) return;
+  fecharMenusTopo(); li.classList.add("aberta"); li.firstElementChild.setAttribute("aria-expanded", "true");
+  const p = li.querySelector(".painel"); p.style.left = ""; p.style.right = "";
+  if (CELULAR()) return;
+  // painel largo perto da borda direita: encosta na direita para não sair da tela
+  const r = p.getBoundingClientRect(); if (r.right > innerWidth - 12) { p.style.left = "auto"; p.style.right = "0"; }
+  if (p.getBoundingClientRect().left < 12) { p.style.right = "auto"; p.style.left = 12 - li.getBoundingClientRect().left + "px"; }
 }
 function montarAbas() {
-  const box = document.getElementById("abas");
-  box.replaceChildren(...ABAS.map(([v, t, ic]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v}, el("i", {"data-lucide": ic}), t);
-    if (ARQUIVO[v] === arquivoAtual && (ARQUIVO[v] !== "juros.html" || ARQUIVO[base] === "juros.html")) a.className = "ativa";
-    if (ARQUIVO[v] === arquivoAtual) a.onclick = (e) => { e.preventDefault(); if (v !== base && arquivoAtual !== "juros.html") { base = v; selBase.value = v; montarDatas(); render(); } window.scrollTo({top: 0}); };
-    return a; }));
-  centrar(box, box.querySelector("a.ativa"));
+  const box = document.getElementById("abas"), hdr = document.querySelector("header.banda");
+  const catAtiva = MENU_TOPO.findIndex((c) => c.grupos.some((g) => g.itens.some(([v]) => v === base)));
+  box.replaceChildren(...MENU_TOPO.map((c, i) => {
+    const pid = "menu-" + c.id;
+    const bt = el("button", {type: "button", "aria-expanded": "false", "aria-controls": pid}, el("i", {"data-lucide": c.ic}), el("span", {text: c.t}), el("i", {"data-lucide": "chevron-down", class: "seta"}));
+    const painel = el("div", {class: "painel", id: pid});
+    painel.style.setProperty("--colunas", c.grupos.length);
+    c.grupos.forEach((g) => painel.append(el("div", {class: "grupo"}, g.t ? el("p", {class: "grupo-tit", text: g.t}) : null,
+      el("ul", {}, ...g.itens.map(([v, t]) => { const a = el("a", {href: ARQUIVO[v] + "#" + v, text: t});
+        if (v === base) a.setAttribute("aria-current", "page");
+        if (ARQUIVO[v] === arquivoAtual) a.onclick = (e) => { e.preventDefault(); fecharMenusTopo(); hdr.classList.remove("menu-aberto"); document.getElementById("btn-menu")?.setAttribute("aria-expanded", "false"); irPara(v); };
+        return el("li", {}, a); })))));
+    const li = el("li", {class: "cat" + (i === catAtiva ? " ativa" : "")}, bt, painel);
+    bt.onclick = () => { if (li.classList.contains("aberta")) fecharMenusTopo(); else abrirMenuTopo(li); };
+    // no computador, passar o mouse abre; sair fecha com uma pequena folga para chegar ao painel
+    let espera = 0;
+    li.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || CELULAR()) return; clearTimeout(espera); espera = setTimeout(() => abrirMenuTopo(li), 90); });
+    li.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse" || CELULAR()) return; clearTimeout(espera); espera = setTimeout(() => { if (!li.contains(document.activeElement)) { li.classList.remove("aberta"); bt.setAttribute("aria-expanded", "false"); } }, 180); });
+    return li; }));
   if (!box.dataset.ouvindo) { box.dataset.ouvindo = "1"; addEventListener("resize", ajustarTopo, {passive: true});
+    // teclado: setas andam entre os menus e dentro do menu aberto; Esc fecha e devolve o foco
+    box.addEventListener("keydown", (e) => {
+      const cats = [...box.querySelectorAll(":scope > .cat")], li = e.target.closest(".cat"); if (!li) return;
+      const k = cats.indexOf(li), noBotao = e.target === li.firstElementChild, links = [...li.querySelectorAll(".painel a")], j = links.indexOf(e.target);
+      if (e.key === "Escape") { if (li.classList.contains("aberta")) { e.preventDefault(); fecharMenusTopo(true); } return; }
+      if (!CELULAR() && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const n = cats[(k + (e.key === "ArrowRight" ? 1 : cats.length - 1)) % cats.length]; const aberto = li.classList.contains("aberta"); fecharMenusTopo(); n.firstElementChild.focus(); if (aberto) abrirMenuTopo(n); return; }
+      if (e.key === "ArrowDown") { e.preventDefault(); if (noBotao) { abrirMenuTopo(li); links[0]?.focus(); } else links[Math.min(j + 1, links.length - 1)]?.focus(); return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); if (j > 0) links[j - 1].focus(); else if (j === 0) li.firstElementChild.focus(); return; }
+      if (e.key === "Home" && j >= 0) { e.preventDefault(); links[0].focus(); } else if (e.key === "End" && j >= 0) { e.preventDefault(); links[links.length - 1].focus(); }
+    });
+    box.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) fecharMenusTopo(); });
+    document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#abas")) fecharMenusTopo(); if (!e.target.closest("header.banda") && hdr.classList.contains("menu-aberto")) { hdr.classList.remove("menu-aberto"); document.getElementById("btn-menu").setAttribute("aria-expanded", "false"); } });
+    const bm = document.getElementById("btn-menu");
+    if (bm) bm.onclick = () => { const ab = hdr.classList.toggle("menu-aberto"); bm.setAttribute("aria-expanded", ab ? "true" : "false"); bm.setAttribute("aria-label", ab ? "Fechar o menu" : "Abrir o menu"); bm.innerHTML = `<i data-lucide="${ab ? "x" : "menu"}"></i>`; icones();
+      // no celular, abre já a seção da página em que a pessoa está
+      if (ab) { const at = box.querySelector(".cat.ativa"); if (at) abrirMenuTopo(at); } else fecharMenusTopo(); };
+    marcarAtualizado();
     // a fonte chega depois e muda a altura do topo: mede de novo quando ele muda de tamanho
-    if (window.ResizeObserver) new ResizeObserver(ajustarTopo).observe(document.querySelector("header.banda")); document.fonts?.ready.then(ajustarTopo); }
+    if (window.ResizeObserver) new ResizeObserver(ajustarTopo).observe(hdr); document.fonts?.ready.then(ajustarTopo); }
   ajustarTopo();
   const opcoes = [...selBase.options].filter((o) => ARQUIVO[o.value] === arquivoAtual);
   document.getElementById("ctl-base").style.display = "none";
@@ -9777,7 +9908,7 @@ const Busca = (() => {
   function ir(u, ts) {
     for (let p = u; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
     const alvo = u;
-    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches, topo = (document.querySelector("nav.abas")?.getBoundingClientRect().height || 0) + 70;
+    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches, topo = topoFixo() + 24;
     if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(alvo.getBoundingClientRect().top + scrollY - topo), {immediate: reduz, force: true}); } else { const y = alvo.getBoundingClientRect().top + scrollY - topo; scrollTo({top: y, behavior: reduz ? "auto" : "smooth"}); }
     document.querySelectorAll(".busca-alvo").forEach((x) => x.classList.remove("busca-alvo"));
     alvo.classList.add("busca-alvo");
