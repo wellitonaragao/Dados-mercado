@@ -2,9 +2,17 @@ name: Coleta diária de dados de mercado
 
 on:
   schedule:
-    # 19h30 de Brasília (22h30 UTC), de segunda a sexta, depois do fim do pregão.
+    # Horários em Brasília (UTC-3). O GitHub costuma começar a rodada agendada de 40 min a 1h40 depois do
+    # horário marcado, por isso cada uma é marcada antes da publicação e a seguinte pega o que faltar.
+    # Manhã, 8h: Focus de segunda (sai às 8h25) e séries do BCB do dia anterior.
+    - cron: "0 11 * * 1-5"
+    # Meio-dia, 11h10: ETTJ das 12h da ANBIMA.
+    - cron: "10 14 * * 1-5"
+    # Fechamento, 18h10 e 18h50: ajustes da B3 (depois das 18h30) e taxas indicativas e ETTJ da ANBIMA (até 19h).
+    - cron: "10 21 * * 1-5"
+    - cron: "50 21 * * 1-5"
+    # Rodada completa às 19h30 e segunda tentativa às 21h30, para tudo o que ainda faltar.
     - cron: "30 22 * * 1-5"
-    # Segunda tentativa às 21h30 de Brasília, para o que a ANBIMA ou a B3 publicarem mais tarde.
     - cron: "30 0 * * 2-6"
   workflow_dispatch:
     inputs:
@@ -44,20 +52,37 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
+      # Rodadas curtas só buscam o que acabou de sair; a completa (e a manual) busca tudo.
+      - name: Escolher o que coletar
+        id: modo
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 11 * * 1-5")  modo=manha;      bases="macro" ;;
+            "10 14 * * 1-5") modo=meio-dia;   bases="ettj_12h" ;;
+            "10 21 * * 1-5"|"50 21 * * 1-5") modo=fechamento; bases="di1 dap ajustes_b3 titulos_publicos ettj" ;;
+            *)               modo=completa;   bases="" ;;
+          esac
+          echo "modo=$modo" >> "$GITHUB_OUTPUT"
+          echo "bases=$bases" >> "$GITHUB_OUTPUT"
+          echo "Rodada: $modo ${bases:+($bases)}"
+
       - name: Coletar DI1, DAP e ANBIMA
+        env:
+          BASES: ${{ steps.modo.outputs.bases }}
         run: |
           INICIO="${{ github.event.inputs.data_inicio }}"
           FIM="${{ github.event.inputs.data_fim }}"
           if [ -n "$INICIO" ]; then
             python scripts/rotina.py "$INICIO" "${FIM:-$INICIO}"
           else
-            python scripts/rotina.py
+            python scripts/rotina.py $BASES
           fi
 
       # Dados das análises macro (Fed de Nova York, Fed, Fed de São Francisco, BIS e dispersão do Focus).
       # Se uma fonte falhar, o script mantém o arquivo anterior e a página sai sem aquela linha.
       - name: Coletar dados das análises macro
-        if: ${{ !cancelled() }}  # roda mesmo se uma base da B3 falhou no passo anterior
+        # roda mesmo se uma base da B3 falhou no passo anterior; nas rodadas curtas da tarde fica para a completa
+        if: ${{ !cancelled() && (steps.modo.outputs.modo == 'completa' || steps.modo.outputs.modo == 'manha') }}
         continue-on-error: true
         run: python scripts/coletar_analises.py
 
