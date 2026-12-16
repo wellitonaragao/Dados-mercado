@@ -136,7 +136,7 @@ def fed_futuros(periodo: str = "1mo") -> None:
     import yfinance as yf
     hoje = datetime.now(BR).date()
     linhas = []
-    for k in range(-2, 15):
+    for k in range(0, 15):  # contratos de meses passados já venceram e o Yahoo responde 404
         m = (hoje.replace(day=1) + pd.DateOffset(months=k)).date()
         tk = f"ZQ{CODIGO_MES[m.month - 1]}{m.year % 100:02d}.CBT"
         try:
