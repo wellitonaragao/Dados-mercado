@@ -164,7 +164,16 @@ def ler_estoque_dpf(conteudo: bytes, formato: str) -> pd.DataFrame:
                     e.columns = e.iloc[i].astype(str).tolist()
                     e = e.iloc[i + 1:].reset_index(drop=True)
                     break
-    e = e.rename(columns=colunas_dpf(list(e.columns)))
+    try:
+        mapa = colunas_dpf(list(e.columns))
+    except RuntimeError:
+        if formato != "CSV":  # mostra o começo de cada aba no log, para ajustar a leitura
+            for aba, t in pd.read_excel(io.BytesIO(conteudo), sheet_name=None, header=None, nrows=12).items():
+                print(f"  DPF aba {aba!r} ({t.shape[1]} colunas):")
+                for _, linha in t.iterrows():
+                    print("    " + " | ".join("" if pd.isna(x) else str(x)[:25] for x in linha.tolist()[:14]))
+        raise
+    e = e.rename(columns=mapa)
     v = e.valor
     if not pd.api.types.is_numeric_dtype(v) and v.astype(str).str.contains(",", regex=False).any():  # 1.234,56
         v = v.astype(str).str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
