@@ -1,7 +1,7 @@
 """Coleta para a página Fiscal.
 
 - Tesouro Transparente (CKAN): Resultado do Tesouro Nacional (série histórica mensal, valores constantes pelo IPCA)
-  e estoque da Dívida Pública Federal por título e vencimento (composição, prazo e vencimentos em 12 meses).
+  e estoque da Dívida Pública Federal (até set/2026 por título e vencimento; meses novos do anexo 2.4 do RMD).
 - Tesouro Direto: taxa da LFT (Tesouro Selic) desde 2004, para o ágio/deságio.
 - FMI (DataMapper): dívida bruta, primário e nominal do Brasil e de outros emergentes.
 - IFI (Senado): Relatórios de Acompanhamento Fiscal em PDF; lê o primário necessário para estabilizar a dívida.
@@ -19,7 +19,6 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import requests
 
@@ -51,7 +50,7 @@ def _get(url: str) -> requests.Response:
     import time
     for i in range(4):
         try:
-            r = requests.get(url, headers=CAB, timeout=120)
+            r = requests.get(url, headers=CAB, timeout=(20, 120))
             if r.status_code == 200:
                 return r
         except requests.RequestException:
@@ -100,45 +99,54 @@ def rtn() -> None:
 
 
 # ---------------------------------------------------------------- estoque da DPF
-def _grupo(titulo: str, tipo: str) -> str:
-    if "Extern" in tipo:
-        return "Câmbio (dívida externa)"
-    t = titulo.upper()
-    if t.startswith("LFT"):
-        return "Selic (LFT)"
-    if t.startswith(("LTN", "NTN-F")):
-        return "Prefixado (LTN e NTN-F)"
-    if t.startswith(("NTN-B", "NTN-C")):
-        return "Inflação (NTN-B)"
-    return "Outros"
+# Até nov/2026 o Tesouro publicava no CKAN o estoque da DPF título a título, e daí saíam total, composição,
+# prazo médio e parcela que vence em 12 meses (cálculo do site). Em dez/2026 o pacote passou a trazer só a
+# tabela agregada do anexo 2.1, sem vencimentos. Os meses novos passam a vir do anexo 2.4 do Relatório Mensal
+# da Dívida (já coletado em fiscal_divida.py): mesmo estoque (DPF em poder do público) e a composição por
+# indexador. Prazo médio e vencimentos em 12 meses ficam vazios nesses meses, porque o cálculo antigo não pode
+# ser refeito e os números oficiais do RMD usam outro método (estão na página Política, com essa fonte).
+RMD_DPF = {"Câmbio": "pct_Câmbio (dívida externa)", "Índice": "pct_Inflação (NTN-B)", "Prefixado": "pct_Prefixado (LTN e NTN-F)",
+           "Taxa Flutuante": "pct_Selic (LFT)", "Demais": "pct_Outros"}
+
+
+def dpf_do_rmd(rmd: pd.DataFrame) -> pd.DataFrame:
+    """Estoque (R$ bilhões) e composição por indexador (%) da DPF, um mês por linha, do anexo 2.4 do RMD."""
+    x = rmd[rmd.tabela.astype(str) == "2.4"]
+    w = x.pivot_table(index="data", columns="serie", values="valor", aggfunc="last").sort_index()
+    valores = [c for c in w.columns if not c.endswith("(%)")]
+    out = pd.DataFrame({"total_bi": w[valores].sum(axis=1, min_count=len(valores))}, index=w.index)
+    for comeco, col in RMD_DPF.items():
+        achou = [c for c in valores if c.startswith(comeco)]
+        if len(achou) != 1:
+            raise ValueError(f"DPF: série '{comeco}' não encontrada no anexo 2.4 do RMD ({valores})")
+        out[col] = w[achou[0]] / out.total_bi * 100
+    out.index.name = "mes"
+    return out.dropna(subset=["total_bi"])
+
+
+def juntar_dpf(antigo: pd.DataFrame, novo: pd.DataFrame) -> pd.DataFrame:
+    """Acrescenta ao arquivo só os meses posteriores ao último guardado; o histórico fica como está."""
+    ult = antigo.index.max() if len(antigo) else ""
+    junto = pd.concat([antigo, novo[novo.index > ult]])
+    return junto[antigo.columns.union(novo.columns, sort=False)] if len(antigo) else junto
+
+
+# o RMD é lido sempre da pasta do repositório (também quando a auditoria troca PASTA por uma pasta temporária)
+RMD_ARQ = Path(__file__).resolve().parents[1] / "dados" / "fiscal" / "rmd_divida.csv"
 
 
 def dpf() -> None:
-    url = _recurso("estoque-da-divida-publica-federal", lambda r: r["format"].upper() == "CSV")
-    e = pd.read_csv(io.BytesIO(_get(url).content), sep=";", decimal=",", encoding="utf-8")
-    e.columns = ["titulo", "vencimento", "valor", "quantidade", "mes", "carteira", "tipo"]
-    e = e[e.carteira.str.strip() == "Mercado"].copy()  # DPF em poder do mercado (sem a carteira do Banco Central)
-    e["mes"] = pd.to_datetime(e.mes, format="%m/%Y")
-    e["venc"] = pd.to_datetime(e.vencimento, format="%d/%m/%Y", errors="coerce")
-    e["grupo"] = [_grupo(t, p) for t, p in zip(e.titulo.astype(str), e.tipo.astype(str))]
-    fim_mes = e.mes + pd.offsets.MonthEnd(0)
-    e["anos"] = ((e.venc - fim_mes).dt.days / 365.25).clip(lower=0)
-    comp = e.groupby(["mes", "grupo"]).valor.sum().unstack(fill_value=0)
-    tot = comp.sum(axis=1)
-    ind = pd.DataFrame({
-        "total_bi": tot / 1e9,
-        "prazo_medio_anos": e.groupby("mes").apply(lambda g: np.average(g.anos.fillna(0), weights=g.valor), include_groups=False),
-        "vence_12m_pct": e[e.anos <= 1].groupby("mes").valor.sum().reindex(tot.index, fill_value=0) / tot * 100,
-    })
-    for g in comp.columns:
-        ind[f"pct_{g}"] = comp[g] / tot * 100
-    ind.index = ind.index.strftime("%Y-%m-01")
-    ind.index.name = "mes"
-    ind.round(4).to_csv(PASTA / "dpf.csv")
-    print(f"  DPF (Tesouro): {ind.index.min()[:7]} a {ind.index.max()[:7]}, {len(ind)} meses")
+    arq, rmd_arq = PASTA / "dpf.csv", RMD_ARQ
+    if not rmd_arq.exists():
+        raise RuntimeError("DPF: falta dados/fiscal/rmd_divida.csv (anexo do RMD)")
+    antigo = pd.read_csv(arq, index_col="mes") if arq.exists() else pd.DataFrame()
+    novo = dpf_do_rmd(pd.read_csv(rmd_arq, dtype={"tabela": str}))
+    ind = juntar_dpf(antigo, novo)
+    ind.round(4).to_csv(arq)
+    print(f"  DPF (Tesouro): {ind.index.min()[:7]} a {ind.index.max()[:7]}, {len(ind)} meses; "
+          f"{len(ind) - len(antigo)} novo(s) do anexo 2.4 do RMD")
 
 
-# ---------------------------------------------------------------- notícias
 def _temas(texto: str) -> list[str]:
     t = texto.lower()
     temas = [k for k, ps in FORTES.items() if any(p in t for p in ps)]

@@ -48,7 +48,7 @@ MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "
 def _get(url: str, tentativas: int = 4) -> requests.Response:
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=CAB, timeout=180)
+            r = requests.get(url, headers=CAB, timeout=(20, 180))
             if r.status_code == 200:
                 return r
             if r.status_code == 404:

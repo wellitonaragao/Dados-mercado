@@ -117,11 +117,46 @@ def ja_coletado(prod: str, d: date) -> bool:
     return (DADOS / prod.lower() / "barras_1min" / str(d.year) / f"{d.isoformat()}.csv.gz").exists()
 
 
+def contratos_negociados(prod: str) -> set[str]:
+    """Contratos que já tiveram negócio em algum pregão salvo no resumo diário."""
+    arq = DADOS / prod.lower() / "resumo_diario.csv"
+    if not arq.exists():
+        return set()
+    return set(pd.read_csv(arq, usecols=["contrato"])["contrato"].astype(str))
+
+
+def separar_falhas(falhas: list[str], negociados: set[str]) -> tuple[list[str], list[str]]:
+    """Divide os contratos que falharam em (críticos, ignoráveis).
+
+    Crítico: contrato que já teve negócio; sem ele o pregão ficaria incompleto.
+    Ignorável: contrato que nunca foi negociado (a B3 às vezes responde com erro
+    em vez de 404 para esses); a falha vira aviso e o resto do pregão é gravado.
+    """
+    criticos = sorted(t for t in falhas if t in negociados)
+    ignoraveis = sorted(t for t in falhas if t not in negociados)
+    return criticos, ignoraveis
+
+
 def coletar(prod: str, d: date) -> bool:
     """Baixa e grava um pregão. Devolve False se não houve negócios."""
     tickers = contratos_possiveis(prod, d)
+
+    def tentar(s: requests.Session, t: str) -> tuple[str, bytes | None, bool]:
+        try:
+            return (*baixar(s, t, d), False)
+        except RuntimeError:
+            return t, None, True
+
     with requests.Session() as s, ThreadPoolExecutor(max_workers=12) as ex:
-        resultados = list(ex.map(lambda t: baixar(s, t, d), tickers))
+        brutos = list(ex.map(lambda t: tentar(s, t), tickers))
+    falhas = [t for t, _, falhou in brutos if falhou]
+    if falhas:
+        criticos, ignoraveis = separar_falhas(falhas, contratos_negociados(prod))
+        if criticos:
+            raise RuntimeError(f"falha ao baixar {', '.join(criticos)} {d}")
+        print(f"  aviso: {prod} {d}: sem resposta da B3 para {', '.join(ignoraveis)} "
+              "(nunca negociado; pregão gravado sem ele)")
+    resultados = [(t, c) for t, c, _ in brutos]
 
     pasta_bruta = BRUTOS / prod.lower() / d.isoformat()
     partes = []

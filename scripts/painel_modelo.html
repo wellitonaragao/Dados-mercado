@@ -6162,7 +6162,7 @@ function visaoPoliticaMonetaria(d) {
       est.no = id; const n = P.get(id), sai = TR.ligacoes.filter((l) => l.de === id);
       nos.classed("ativo", (o) => o.id === id); lig.classed("ativa", (l) => l.de === id).classed("apagada", (l) => l.de !== id);
       const chega = TR.ligacoes.filter((l) => l.para === id).map((l) => P.get(l.de).titulo);
-      info.replaceChildren(el("h3", {text: n.titulo}), chega.length ? el("p", {class: "nota", text: "Recebe efeito de: " + chega.join(", ") + "."}) : null, ...sai.map((l) => el("p", {}, el("b", {text: `→ ${P.get(l.para).titulo} (${l.sinal === "+" ? "sobe" : l.sinal === "−" || l.sinal === "-" ? "cai" : l.sinal} numa alta da Selic): `}), l.texto, l.condicao ? el("span", {class: "nota", text: ` Vale quando: ${l.condicao}`}) : null)),
+      info.replaceChildren(el("h3", {text: n.titulo}), chega.length ? el("p", {class: "nota", text: "Recebe efeito de: " + chega.join(", ") + "."}) : el("span"), ...sai.map((l) => el("p", {}, el("b", {text: `→ ${P.get(l.para).titulo} (${l.sinal === "+" ? "sobe" : l.sinal === "−" || l.sinal === "-" ? "cai" : l.sinal} numa alta da Selic): `}), l.texto, l.condicao ? el("span", {class: "nota", text: ` Vale quando: ${l.condicao}`}) : null)),
         sai.length ? el("span") : el("p", {class: "nota", text: "Este é um ponto de chegada do diagrama."}));
     };
     nos.on("click", (ev, n) => escolher(n.id)).on("keydown", (ev, n) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); escolher(n.id); } });
@@ -6955,7 +6955,7 @@ function lqDiagrama(s, est, TR) {
     est.no = id; const n = P.get(id), sai = TR.ligacoes.filter((l) => l.de === id);
     nos.classed("ativo", (o) => o.id === id); lig.classed("ativa", (l) => l.de === id).classed("apagada", (l) => l.de !== id);
     const chega = TR.ligacoes.filter((l) => l.para === id).map((l) => P.get(l.de).titulo);
-    info.replaceChildren(el("h3", {text: n.titulo}), chega.length ? el("p", {class: "nota", text: "Recebe efeito de: " + chega.join(", ") + "."}) : null,
+    info.replaceChildren(el("h3", {text: n.titulo}), chega.length ? el("p", {class: "nota", text: "Recebe efeito de: " + chega.join(", ") + "."}) : el("span"),
       ...sai.map((l) => el("p", {}, el("b", {text: `→ ${P.get(l.para).titulo} (${sentido(l.sinal)} num aperto externo): `}), l.texto, l.condicao ? el("span", {class: "nota", text: ` Vale quando: ${l.condicao}.`}) : null)),
       sai.length ? el("span") : el("p", {class: "nota", text: "Este é um ponto de chegada do diagrama."}));
   };
