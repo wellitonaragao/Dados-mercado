@@ -116,13 +116,13 @@ O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste 
 - **A conta fecha?**: dívida bruta e líquida, primário de 12 meses contra o primário que estabiliza a dívida [(i − g) ÷ (1 + g) × dívida], juro implícito, crescimento real da despesa e da receita do governo central, meta do ano.
 - **Focus fiscal**: primário, nominal, dívida bruta e líquida projetados.
 - **Mercado**: juro real de 10 anos Brasil × TIPS (prêmio), inflação implícita de 10 anos, inclinação do DI, câmbio contra fundamentos (resíduo de regressão móvel), teste de dominância fiscal (correlação DI 1 ano × dólar).
-- **Qualidade da dívida e leilões**: composição da DPF por indexador, prazo médio, vencimentos em 12 meses; vendas do Tesouro por tipo e aceite.
+- **Qualidade da dívida e leilões**: composição da DPF por indexador; prazo médio e vencimentos em 12 meses pelos números oficiais do RMD (anexos 3.7, 3.3 e 2.4), desde 2005; vendas do Tesouro por tipo e aceite.
 - **Notícias fiscais** (Agência Brasil, Senado e Câmara) com a variação do DI, da NTN-B e do dólar no pregão; agenda fiscal; simulador da dívida; comparação com 2015, 2020 e dez/2024.
 
 | Arquivo | Conteúdo |
 |---|---|
 | `dados/fiscal/rtn.csv` | Resultado do Tesouro Nacional, mensal, valores correntes e constantes (IPCA) |
-| `dados/fiscal/dpf.csv` | Dívida Pública Federal em mercado: total, prazo médio até o vencimento (aproximado), % vencendo em 12 meses e composição. Até set/2026 calculado título a título; desde out/2026, total e composição do anexo 2.4 do RMD, com prazo e vencimentos vazios |
+| `dados/fiscal/dpf.csv` | Dívida Pública Federal em mercado: total, prazo médio até o vencimento (aproximado), % vencendo em 12 meses e composição. Até set/2026 calculado título a título; desde out/2026, total e composição do anexo 2.4 do RMD, com prazo e vencimentos vazios (o site mostra os números oficiais do RMD em rmd_divida.csv) |
 | `dados/fiscal/noticias.csv` | Manchetes fiscais guardadas a cada dia (título, fonte, data, link, tema) |
 | `dados/fiscal/fgv_series.csv` | FGV IBRE (Observatório de Política Fiscal): carga tributária, investimento público e despesa primária federal, anual, % do PIB |
 | `config/fiscal.json` | Metas de primário do governo central, banda, limites do arcabouço e episódios de comparação |

@@ -437,7 +437,7 @@ Cálculos em `scripts/politica_fiscal.py`, testados em `testes/test_fiscal_divid
 
 **Três medidas.** DBGG e DLSP vêm do BCB em % do PIB (SGS 13762 e 4513). A DPF ÷ PIB é cálculo do site: estoque da DPF do Tesouro ÷ PIB acumulado em 12 meses do BCB (SGS 4382), no mesmo mês. As três medem coisas diferentes e não devem ser somadas nem subtraídas.
 
-**Custo, prazo e vencimentos.** Custo médio do estoque e das emissões, prazo médio e composição são os números publicados no anexo do RMD, sem recálculo. Parcela que vence em 12 meses = soma do anexo 3.3 ÷ soma do estoque por indexador no anexo 2.4, cálculo do site.
+**Custo, prazo e vencimentos.** Custo médio do estoque e das emissões, prazo médio e composição são os números publicados no anexo do RMD, sem recálculo. Parcela que vence em 12 meses = soma do anexo 3.3 ÷ soma do estoque por indexador no anexo 2.4, cálculo do site. O quadro Qualidade da dívida usa estes mesmos números desde 16/12/2026; as colunas de prazo e vencimentos de `dados/fiscal/dpf.csv` (conta própria título a título, até set/2026) ficam guardadas, mas não aparecem mais no gráfico.
 
 **Rolagem.** Emissões da DPMFi em 12 meses ÷ resgates da DPMFi em 12 meses × 100. Acima de 100%, o Tesouro emitiu mais do que resgatou no período. A reserva de liquidez tem série própria.
 

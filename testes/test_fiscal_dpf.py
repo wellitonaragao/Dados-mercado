@@ -55,3 +55,21 @@ def test_juntar_so_acrescenta_meses_novos():
     assert pd.isna(j.loc["2026-10-01", "prazo_medio_anos"])   # sem prazo no RMD 2.4: fica vazio
     assert j.loc["2026-10-01", "total_bi"] == pytest.approx(1000.0)
     assert list(j.columns)[:4] == list(antigo.columns)
+
+
+def test_prazo_e_vencimentos_oficiais_do_rmd():
+    import fiscal_painel
+    linhas = [("2.4", "2026-09-01", "Prefixado", 300.0), ("2.4", "2026-09-01", "Prefixado (%)", 30.0),
+              ("2.4", "2026-09-01", "Câmbio", 700.0),
+              ("3.3", "2026-09-01", "Prefixado", 150.0), ("3.3", "2026-09-01", "Câmbio", 50.0),
+              ("3.3", "2026-09-01", "Câmbio (%)", 25.0),
+              ("3.7", "2026-09-01", "DPF", 4.1), ("3.7", "2026-09-01", "LFT", 2.0),
+              # outubro sem o anexo 3.3 completo: a parcela fica vazia, o prazo continua
+              ("2.4", "2026-10-01", "Prefixado", 310.0), ("2.4", "2026-10-01", "Câmbio", 700.0),
+              ("3.3", "2026-10-01", "Prefixado", 160.0), ("3.7", "2026-10-01", "DPF", 4.0)]
+    rmd = pd.DataFrame(linhas, columns=["tabela", "data", "serie", "valor"])
+    of = fiscal_painel.prazo_vencimentos_rmd(rmd)
+    assert of.loc["2026-09-01", "prazo_medio_anos"] == 4.1
+    assert of.loc["2026-09-01", "vence_12m_pct"] == pytest.approx(200 / 1000 * 100)   # (150 + 50) / (300 + 700)
+    assert of.loc["2026-10-01", "prazo_medio_anos"] == 4.0
+    assert pd.isna(of.loc["2026-10-01", "vence_12m_pct"])

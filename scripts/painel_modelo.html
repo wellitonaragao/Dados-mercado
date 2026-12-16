@@ -3582,7 +3582,7 @@ function visaoFiscal(d) {
 
   // ---------------- qualidade da dívida e leilões
   if (fM("pct_lft").length) {
-    const s = secao("Qualidade da dívida e leilões do Tesouro", "Estoque da Dívida Pública Federal em mercado (Tesouro Transparente, por título): composição por indexador, prazo médio até o vencimento (aproximado: o oficial conta os cupons e fica menor) e parcela que vence em 12 meses. Leilões: resultado de todos os leilões de venda do Tesouro.");
+    const s = secao("Qualidade da dívida e leilões do Tesouro", "Estoque da Dívida Pública Federal em mercado (Tesouro Transparente, por título): composição por indexador; prazo médio e parcela que vence em 12 meses pelos números oficiais do Relatório Mensal da Dívida (RMD). Leilões: resultado de todos os leilões de venda do Tesouro.");
     explica(s, "dívida saudável tem prazo longo, pouco vencimento no curto prazo e menos LFT (que paga a Selic do dia). Quando o mercado exige mais prêmio, o Tesouro reage vendendo mais LFT e títulos curtos, e aceitando menos do que oferece nos leilões.",
       "uma dívida mais curta e mais atrelada à Selic deixa as contas públicas mais sensíveis aos juros, e o Banco Central com menos espaço.");
     if (PF.gestao) s.appendChild(el("p", {class: "nota", text: "Os números oficiais do Tesouro (custo médio do estoque e das emissões, prazo médio, detentores, cronograma de vencimentos, reserva de liquidez) e o monitor de cada leilão estão em Fiscal – dívida, leilões e expectativas, no seletor Ver."}));
@@ -3595,7 +3595,7 @@ function visaoFiscal(d) {
     blocoSeries(s, EF.div, [
       ["comp", "Composição (%)", () => [{nome: "Selic (LFT)", cor: COR[0], rows: fM("pct_lft")}, {nome: "Inflação (NTN-B)", cor: COR[1], rows: fM("pct_ntnb")},
         {nome: "Prefixado", cor: COR[2], rows: fM("pct_pre")}, {nome: "Câmbio", cor: COR[5], rows: fM("pct_cambio")}]],
-      ["prazo", "Prazo e vencimentos", () => [{nome: "Prazo médio até o vencimento (anos)", cor: COR[0], rows: fM("prazo_medio_anos")}, {nome: "Vence em 12 meses (%)", cor: COR[1], rows: fM("vence_12m_pct")}]],
+      ["prazo", "Prazo e vencimentos", () => [{nome: "Prazo médio (anos, Tesouro)", cor: COR[0], rows: fM("prazo_medio_anos")}, {nome: "Vence em 12 meses (%)", cor: COR[1], rows: fM("vence_12m_pct")}]],
       ["leil", "Leilões: vendas por mês (R$ bi)", () => [{nome: "LFT", cor: COR[0], rows: lsr("lft")}, {nome: "NTN-B", cor: COR[1], rows: lsr("ntnb")}, {nome: "Prefixados", cor: COR[2], rows: lsr("pre")}]],
       ["leilp", "Leilões: LFT e aceite", () => [{nome: "LFT no total vendido – 12 meses (%)", cor: COR[0], rows: lsr("pct_lft_12m")}, {nome: "Aceito ÷ ofertado na 1ª volta (%)", cor: COR[1], rows: lsr("aceite_pct")}]],
       ["selic", "Custo de 1 p.p. de Selic", () => [{nome: "Custo anual de 1 p.p. a mais de Selic na dívida em LFT (% do PIB)", cor: COR[0], rows: fM("custo_selic_lft")}]],
