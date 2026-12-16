@@ -27,9 +27,9 @@ def test_validador_sem_problemas():
 
 
 def test_tamanho_minimo_do_pedido():
-    assert len(AC["trilhas"]) >= 15
-    assert {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria"} <= {t["id"] for t in AC["trilhas"]}
-    assert len(AC["laboratorios"]) >= 19
+    assert len(AC["trilhas"]) >= 19
+    assert {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria", "soberana", "financas", "carteiras", "acoes"} <= {t["id"] for t in AC["trilhas"]}
+    assert len(AC["laboratorios"]) >= 20
     assert len(AC["casos"]) >= 4
     assert {"2008", "2014-2016", "2020", "2021-2023"} <= {c["id"] for c in AC["casos"]}
     assert {"americanas", "banco-master", "cruzeiro-do-sul", "enron", "svb"} <= {c["id"] for c in AC["casos"]}
@@ -109,6 +109,19 @@ CONTAS = {  # respostas numéricas conferidas de forma independente
     ("est-armadilhas", 0): (1 - 0.95 ** 20) * 100,
     ("eco-problemas", 0): 2 + 3 * 0.5,
     ("eco-series", 1): math.log(0.5) / math.log(0.8),
+    ("sob-tesouro", 0): 1000 / 1.12 ** 2,
+    ("sob-ettj", 0): (1.13 ** 2 / 1.12 - 1) * 100,
+    ("sob-como-analisar", 1): (1.135 / 1.07 - 1) * 100,
+    ("fc-orcamento", 0): 600 / 1.1 + 600 / 1.21 - 1000,
+    ("fc-orcamento", 1): 13.0662,
+    ("fc-estrutura", 0): 1000 + 0.34 * 300,
+    ("fc-opcoes-reais", 0): 0.5 * 200 / 1.1,
+    ("gc-desempenho", 0): (12 - 10) / 8,
+    ("gc-risco", 0): 1.645 * 0.01 * 10000,
+    ("gc-fatores", 0): (0.6 - 0.5) * (15 - 10),
+    ("gc-selecao-gestores", 0): (15 - 2) - 0.2 * ((15 - 2) - 10),
+    ("aa-lucro-residual", 0): 100 + (15 - 12) / 0.12,
+    ("aa-como-analisar", 1): (0.5 * 28 + 0.3 * 22 + 0.2 * 16 - 20) / 20 * 100,
 }
 
 
@@ -127,8 +140,14 @@ def test_para_site_sem_dados_privados():
 
 
 def test_aulas_novas_tem_roteiro_de_analise():
-    novas = [a for a in AC["aulas"] if a["trilha"] in {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria"}]
-    assert len(novas) >= 45
+    novas = [a for a in AC["aulas"] if a["trilha"] in {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria", "soberana", "financas", "carteiras", "acoes"}]
+    assert len(novas) >= 66
     for a in novas:
         an = a.get("analise") or {}
         assert an.get("checklist") and an.get("alertas"), a["id"]
+
+
+def test_tir_do_exemplo():
+    from scipy.optimize import brentq
+    tir = brentq(lambda r: 600 / (1 + r) + 600 / (1 + r) ** 2 - 1000, 0, 1) * 100
+    assert abs(tir - 13.0662) < 0.001
