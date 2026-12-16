@@ -52,3 +52,9 @@ def test_situacao_calculada_sem_alterar_dados():
     assert len(sit) == len(CAT)
     assert all(x["situacao"] for x in sit)
     assert antes == {f: (RAIZ / f).stat().st_mtime for f in _arquivos()}
+
+
+def test_previa_fixa_nao_conta_como_sem_coleta():
+    """Arquivo salvo uma vez, cuja série viva vem de outro coletor, não aparece como 'sem coleta automática'."""
+    sit = {x["arquivo"]: x["situacao"] for x in catalogo_series.situacao()}
+    assert sit["dados/macro/agregados_monetarios.csv"] == "histórico importado"

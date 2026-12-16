@@ -27,6 +27,22 @@ REF = json.loads((RAIZ / "config" / "referencias.json").read_text(encoding="utf-
 META = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
 
 
+
+def prazo_vencimentos_rmd(rmd: pd.DataFrame) -> pd.DataFrame:
+    """Prazo médio da DPF (anos, anexo 3.7 do RMD) e parcela do estoque que vence em 12 meses (%):
+    soma do anexo 3.3 (a vencer em 12 meses, R$ bi) dividida pela soma do anexo 2.4 (estoque, R$ bi).
+    Mês em que falta alguma parte fica vazio."""
+    tab = rmd.tabela.astype(str)
+
+    def soma(t: str) -> pd.Series:
+        x = rmd[(tab == t) & ~rmd.serie.str.endswith("(%)")]
+        w = x.pivot_table(index="data", columns="serie", values="valor", aggfunc="last")
+        return w.sum(axis=1, min_count=w.shape[1]) if w.shape[1] else pd.Series(dtype=float)
+
+    prazo = rmd[(tab == "3.7") & (rmd.serie == "DPF")].groupby("data").valor.last()
+    vence = soma("3.3") / soma("2.4") * 100
+    return pd.DataFrame({"prazo_medio_anos": prazo, "vence_12m_pct": vence}).sort_index()
+
 def _r(v, n=4):
     return None if v is None or (isinstance(v, float) and not np.isfinite(v)) or pd.isna(v) else round(float(v), n)
 
@@ -107,6 +123,12 @@ def fundamentos() -> pd.DataFrame:
     for c in ["total_bi", "prazo_medio_anos", "vence_12m_pct", *ren.values()]:
         if c in d:
             f[c] = d[c].reindex(f.index)
+    # prazo médio e parcela que vence em 12 meses: números oficiais do Tesouro (RMD), com a mesma conta desde 2005
+    rmd_arq = DADOS / "fiscal" / "rmd_divida.csv"
+    if rmd_arq.exists():
+        of = prazo_vencimentos_rmd(pd.read_csv(rmd_arq, dtype={"tabela": str, "data": str}))
+        for c in of:
+            f[c] = of[c].reindex(f.index)
     f["lft_var12"] = f.pct_lft - f.pct_lft.shift(12)
     # decomposição da variação da dívida bruta em 12 meses (p.p. do PIB): juros + crescimento + primário + resto
     f["dec_juros"] = f.juros12
