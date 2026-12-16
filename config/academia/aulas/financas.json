@@ -1,0 +1,703 @@
+[
+ {
+  "id": "fc-orcamento",
+  "nivel": "essencial",
+  "titulo": "Decisões de investimento: VPL, TIR e payback",
+  "objetivo": "Avaliar projetos de investimento com valor presente líquido e taxa interna de retorno e saber quando cada regra falha.",
+  "introducao": [
+   "A pergunta de toda decisão de investimento é: o projeto vale mais do que custa? O valor presente líquido (VPL) soma os fluxos futuros descontados pelo custo de capital e subtrai o investimento. VPL positivo cria valor.",
+   "A taxa interna de retorno (TIR) é a taxa que zera o VPL. É intuitiva, mas pode enganar: projetos com fluxos que mudam de sinal várias vezes podem ter várias TIRs, e ao comparar projetos de tamanhos diferentes a maior TIR não é necessariamente o maior valor. O payback mede só o tempo de recuperação e ignora o que vem depois."
+  ],
+  "conceitos": [
+   {
+    "termo": "VPL",
+    "def": "Valor presente dos fluxos menos o investimento inicial."
+   },
+   {
+    "termo": "TIR",
+    "def": "Taxa de desconto que torna o VPL igual a zero."
+   },
+   {
+    "termo": "Payback",
+    "def": "Tempo para recuperar o investimento; ignora o valor do dinheiro no tempo na versão simples."
+   },
+   {
+    "termo": "Custo de oportunidade do capital",
+    "def": "Retorno de investimentos de risco parecido, usado como taxa de desconto."
+   },
+   {
+    "termo": "Projetos mutuamente excludentes",
+    "def": "Escolher um impede o outro; decidir pelo maior VPL."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "VPL",
+    "expr": "VPL = −I₀ + Σ FC_t / (1 + r)^t",
+    "onde": "r custo de capital do projeto.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "TIR",
+    "expr": "0 = −I₀ + Σ FC_t / (1 + TIR)^t",
+    "onde": "Resolvida por tentativa ou numericamente.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Projeto custa R$ 1.000 e paga R$ 600 em cada um dos próximos dois anos. Custo de capital de 10%.",
+   "passos": [
+    "VP do ano 1 = 600 ÷ 1,10 = 545,45.",
+    "VP do ano 2 = 600 ÷ 1,21 = 495,87.",
+    "VPL = 545,45 + 495,87 − 1.000 = R$ 41,32. A TIR é cerca de 13,07%, acima de 10%."
+   ],
+   "resultado": "VPL de R$ 41,32 e TIR de 13,07%: o projeto cria valor."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "vpl_tir",
+   "titulo": "Calcule VPL e TIR de um projeto",
+   "como_ler": "Mude a taxa e veja o VPL cruzar o zero exatamente na TIR."
+  },
+  "aplicacao": [
+   "Use o VPL como regra principal; a TIR ajuda a comunicar.",
+   "Desconte cada projeto pelo risco dele, não pelo custo médio da empresa, se o risco for diferente.",
+   "Inclua capital de giro, impostos e valor residual nos fluxos."
+  ],
+  "limitacoes": [
+   "Fluxos projetados são estimativas otimistas com frequência.",
+   "A TIR supõe reinvestimento à própria TIR.",
+   "Projetos com opções (esperar, expandir) podem ter valor além do VPL estático."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Projeto de R$ 1.000 que paga R$ 600 em cada um dos dois anos seguintes, com custo de capital de 10%. Qual o VPL, em R$?",
+    "resposta": 41.322314,
+    "tolerancia": 0.05,
+    "casas": 2,
+    "unidade": "R$",
+    "dica": "Desconte cada fluxo e subtraia o investimento.",
+    "explicacao": "545,45 + 495,87 − 1.000 = R$ 41,32."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "No mesmo projeto, qual a TIR, em %?",
+    "resposta": 13.0662,
+    "tolerancia": 0.05,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Procure a taxa que zera o VPL (entre 13% e 14%).",
+    "explicacao": "A taxa que zera o VPL é cerca de 13,07% ao ano."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Dois projetos excludentes: A tem VPL de 100 e TIR de 30%; B tem VPL de 300 e TIR de 18%. Qual escolher?",
+    "opcoes": [
+     "A, pela TIR maior",
+     "B, pelo VPL maior",
+     "Os dois",
+     "Nenhum"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "A TIR maior não significa mais valor quando os tamanhos diferem.",
+     "Certo: o VPL mede o valor criado.",
+     "São excludentes.",
+     "Os dois criam valor; escolhe-se o de maior VPL."
+    ]
+   }
+  ],
+  "referencias": [
+   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
+   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [
+   "vpl_tir"
+  ],
+  "termos": [
+   "VPL",
+   "TIR",
+   "valor presente"
+  ],
+  "analise": {
+   "checklist": [
+    "Liste e justifique cada fluxo (incluindo capital de giro e impostos).",
+    "Use taxa compatível com o risco do projeto.",
+    "Faça sensibilidade e cenários.",
+    "Pergunte de onde vem a vantagem que gera VPL positivo."
+   ],
+   "alertas": [
+    "VPL positivo sem vantagem competitiva clara.",
+    "Valor residual responsável pela maior parte do VPL."
+   ]
+  }
+ },
+ {
+  "id": "fc-estrutura",
+  "nivel": "analista",
+  "titulo": "Estrutura de capital: Modigliani-Miller, impostos, falência e pecking order",
+  "objetivo": "Entender quando a dívida cria valor, quando destrói e como as empresas escolhem a forma de se financiar.",
+  "introducao": [
+   "Modigliani e Miller mostraram que, num mundo sem impostos, custos de falência ou assimetria de informação, a forma de financiamento não muda o valor da empresa: a dívida só redistribui o risco entre credores e acionistas, e o custo do capital próprio sobe com a alavancagem.",
+   "No mundo real, juros são dedutíveis do imposto, o que favorece a dívida; mas dívida demais traz custos de dificuldades financeiras (perda de clientes, fornecedores mais duros, investimento interrompido). A teoria do trade-off busca o equilíbrio. A teoria da hierarquia (pecking order) observa que empresas preferem lucro retido, depois dívida e só por último emitir ações, porque emitir ações sinaliza que a ação pode estar cara."
+  ],
+  "conceitos": [
+   {
+    "termo": "Modigliani-Miller (MM)",
+    "def": "Teoremas sobre a irrelevância da estrutura de capital sob hipóteses ideais."
+   },
+   {
+    "termo": "Benefício fiscal da dívida",
+    "def": "Valor presente da economia de imposto gerada pelos juros."
+   },
+   {
+    "termo": "Custos de dificuldades financeiras",
+    "def": "Perdas diretas e indiretas associadas ao risco de falência."
+   },
+   {
+    "termo": "Trade-off",
+    "def": "Escolha da dívida que equilibra benefício fiscal e custo de dificuldades financeiras."
+   },
+   {
+    "termo": "Pecking order",
+    "def": "Preferência por financiamento interno, depois dívida e por último ações."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "MM com impostos (dívida perpétua)",
+    "expr": "V_L = V_U + t × D",
+    "onde": "V_L valor alavancado; V_U sem dívida; t alíquota; D dívida.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "MM II (sem impostos)",
+    "expr": "r_E = r_A + (r_A − r_D) × D/E",
+    "onde": "O custo do capital próprio sobe com a alavancagem.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma empresa sem dívida vale R$ 1.000. Ela toma R$ 300 de dívida perpétua; alíquota de 34%.",
+   "passos": [
+    "Benefício fiscal = 0,34 × 300 = R$ 102.",
+    "Valor alavancado = 1.000 + 102 = R$ 1.102.",
+    "Na prática, parte desse ganho é consumida pelo custo esperado de dificuldades financeiras."
+   ],
+   "resultado": "Valor de R$ 1.102 pelo modelo MM com impostos."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "dcf",
+   "titulo": "Veja o efeito do WACC no valor",
+   "como_ler": "A estrutura de capital entra no WACC; mude-o e veja o valor reagir."
+  },
+  "aplicacao": [
+   "Empresas com caixa estável e ativos tangíveis suportam mais dívida.",
+   "Para o credor, o lado do trade-off que importa é o custo de dificuldades financeiras.",
+   "Emissões de ações costumam derrubar o preço: o mercado lê como sinal."
+  ],
+  "limitacoes": [
+   "As teorias explicam padrões, mas não dão um número ótimo exato.",
+   "Benefício fiscal depende de lucro tributável futuro.",
+   "Regras tributárias mudam."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Valor sem dívida de R$ 1.000, dívida perpétua de R$ 300 e alíquota de 34%. Qual o valor alavancado, em R$?",
+    "resposta": 1102.0,
+    "tolerancia": 0.5,
+    "casas": 0,
+    "unidade": "R$",
+    "dica": "Some t × D ao valor sem dívida.",
+    "explicacao": "1.000 + 0,34 × 300 = R$ 1.102."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Custo dos ativos de 12%, custo da dívida de 8% e D/E de 1. Pelo MM II, qual o custo do capital próprio, em %?",
+    "resposta": 16.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Use r_E = r_A + (r_A − r_D) × D/E.",
+    "explicacao": "12 + (12 − 8) × 1 = 16%."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Segundo a pecking order, uma empresa que precisa de recursos prefere primeiro:",
+    "opcoes": [
+     "Emitir ações",
+     "Lucros retidos",
+     "Dívida subordinada",
+     "Vender a empresa"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Emitir ações é a última opção.",
+     "Certo: recurso interno não exige revelar informação ao mercado.",
+     "Dívida vem depois do recurso interno.",
+     "Não faz parte da hierarquia."
+    ]
+   }
+  ],
+  "referencias": [
+   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
+   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman.",
+   "Modigliani, F. e Miller, M. (1958). The Cost of Capital, Corporation Finance and the Theory of Investment. American Economic Review, 48(3)."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   }
+  ],
+  "laboratorios": [
+   "dcf"
+  ],
+  "termos": [
+   "Modigliani-Miller",
+   "alavancagem",
+   "WACC"
+  ],
+  "analise": {
+   "checklist": [
+    "Compare alavancagem com pares e com a estabilidade do caixa.",
+    "Estime o custo de dificuldades financeiras do setor.",
+    "Verifique se há lucro tributável para usar o benefício fiscal."
+   ],
+   "alertas": [
+    "Alavancagem crescendo para pagar dividendos.",
+    "Emissão de ações logo após um pico de preço."
+   ]
+  }
+ },
+ {
+  "id": "fc-dividendos",
+  "nivel": "analista",
+  "titulo": "Dividendos, JCP e recompras: como a empresa devolve caixa ao acionista",
+  "objetivo": "Entender as formas de remunerar o acionista, o que elas sinalizam e os efeitos fiscais no Brasil.",
+  "introducao": [
+   "Empresas devolvem caixa por dividendos, juros sobre capital próprio (JCP) e recompras de ações. Num mundo sem impostos e custos, a forma seria irrelevante (outra contribuição de Miller e Modigliani). Na prática, impostos, sinalização e a disciplina sobre a gestão importam.",
+   "No Brasil, a lei exige um dividendo mínimo e o JCP é dedutível para a empresa e tributado na fonte para o acionista; as regras tributárias de dividendos e JCP têm mudado, e é preciso conferir as vigentes. Recompras reduzem o número de ações e aumentam o lucro por ação, e são boas quando a ação está barata."
+  ],
+  "conceitos": [
+   {
+    "termo": "Dividend yield",
+    "def": "Dividendos dos últimos 12 meses divididos pelo preço."
+   },
+   {
+    "termo": "Payout",
+    "def": "Parte do lucro distribuída aos acionistas."
+   },
+   {
+    "termo": "JCP",
+    "def": "Juros sobre capital próprio: remuneração dedutível para a empresa, tributada na fonte."
+   },
+   {
+    "termo": "Recompra",
+    "def": "Compra das próprias ações pela empresa."
+   },
+   {
+    "termo": "Sinalização",
+    "def": "Mudanças na política de dividendos transmitem informação sobre o futuro."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Dividend yield",
+    "expr": "DY = dividendos por ação / preço",
+    "onde": "Em % ao ano.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Crescimento sustentável",
+    "expr": "g = ROE × (1 − payout)",
+    "onde": "Lucro retido reinvestido ao ROE.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma ação de R$ 40 pagou R$ 2 de dividendos no ano; lucro por ação de R$ 5 e ROE de 15%.",
+   "passos": [
+    "DY = 2 ÷ 40 = 5%.",
+    "Payout = 2 ÷ 5 = 40%.",
+    "Crescimento sustentável = 15% × 0,60 = 9%."
+   ],
+   "resultado": "DY de 5%, payout de 40% e crescimento sustentável de 9%."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Ibovespa, variação em 12 meses",
+   "series": [
+    "ibov"
+   ],
+   "como_ler": "Parte relevante do retorno das ações brasileiras vem de dividendos; o índice já os reinveste.",
+   "tr": {
+    "ibov": "var12"
+   }
+  },
+  "aplicacao": [
+   "Dividend yield alto pode refletir preço caído por um problema, não generosidade.",
+   "Para o credor, dividendos altos com alavancagem crescente são sinal de alerta.",
+   "Recompras com a ação cara destroem valor."
+  ],
+  "limitacoes": [
+   "Tributação de dividendos e JCP pode mudar.",
+   "Payout alto limita o crescimento sem nova captação.",
+   "Dividendos extraordinários distorcem o yield."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Ação de R$ 40 que pagou R$ 2 em dividendos no ano. Qual o dividend yield, em %?",
+    "resposta": 5.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Divida os dividendos pelo preço.",
+    "explicacao": "A conta: 2 ÷ 40 = 5% ao ano."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "ROE de 15% e payout de 40%. Qual o crescimento sustentável, em %?",
+    "resposta": 9.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Use ROE × (1 − payout).",
+    "explicacao": "A conta: 15% × 0,6 = 9% ao ano."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Uma empresa com dívida crescente aumenta muito os dividendos. Para o credor isso é:",
+    "opcoes": [
+     "Bom sinal",
+     "Sinal de alerta",
+     "Indiferente",
+     "Sempre exigido por lei"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Caixa saindo para acionistas reduz o colchão dos credores.",
+     "Certo: transfere valor dos credores para os acionistas.",
+     "Afeta diretamente o risco de crédito.",
+     "A lei exige mínimo, não aumentos."
+    ]
+   }
+  ],
+  "referencias": [
+   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
+   "Lei nº 6.404/1976 (dividendo obrigatório) e Lei nº 9.249/1995 (juros sobre capital próprio)."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "dividend yield",
+   "payout",
+   "JCP"
+  ],
+  "analise": {
+   "checklist": [
+    "Compare dividendos com o fluxo de caixa livre.",
+    "Veja se a dívida está financiando a distribuição.",
+    "Confira a tributação vigente."
+   ],
+   "alertas": [
+    "Dividendos maiores que o FCL por vários anos.",
+    "Recompras com dinheiro emprestado e ação cara."
+   ]
+  }
+ },
+ {
+  "id": "fc-fusoes",
+  "nivel": "avancado",
+  "titulo": "Fusões e aquisições: sinergias, prêmio e quem ganha",
+  "objetivo": "Avaliar se uma aquisição cria valor e para quem.",
+  "introducao": [
+   "Uma aquisição cria valor quando a empresa combinada vale mais que as duas separadas: é a sinergia (redução de custos, ganhos de receita, benefícios fiscais). Mas o comprador paga um prêmio sobre o preço de mercado do alvo, e muitas vezes a sinergia inteira vai para os acionistas do alvo.",
+   "Estudos mostram que, em média, os acionistas do alvo ganham e os do comprador ganham pouco ou perdem. Excesso de confiança da gestão, integração difícil e pagamento em ações supervalorizadas explicam boa parte. Para credores, aquisições alavancadas mudam o risco do emissor da noite para o dia."
+  ],
+  "conceitos": [
+   {
+    "termo": "Sinergia",
+    "def": "Valor da combinação acima da soma dos valores separados."
+   },
+   {
+    "termo": "Prêmio de aquisição",
+    "def": "Diferença entre o preço pago e o valor de mercado do alvo antes do anúncio."
+   },
+   {
+    "termo": "Ganho do adquirente",
+    "def": "Sinergia menos prêmio pago."
+   },
+   {
+    "termo": "Aquisição alavancada (LBO)",
+    "def": "Compra financiada majoritariamente com dívida."
+   },
+   {
+    "termo": "Cláusula de mudança de controle",
+    "def": "Garante a credores o direito de vender o título ou receber antecipadamente em caso de troca de controle."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Sinergia",
+    "expr": "S = V_AB − (V_A + V_B)",
+    "onde": "Valor criado pela combinação.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Ganho do adquirente",
+    "expr": "ganho = S − prêmio",
+    "onde": "Se o prêmio supera a sinergia, o comprador perde.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "A vale R$ 900, B vale R$ 500 e a combinada valeria R$ 1.500. A paga R$ 560 por B.",
+   "passos": [
+    "Sinergia = 1.500 − 1.400 = R$ 100.",
+    "Prêmio = 560 − 500 = R$ 60.",
+    "Ganho do adquirente = 100 − 60 = R$ 40."
+   ],
+   "resultado": "A sinergia de R$ 100 é dividida: R$ 60 para os acionistas de B e R$ 40 para os de A."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "dcf",
+   "titulo": "Avalie as sinergias com fluxo de caixa descontado",
+   "como_ler": "Modele as sinergias como fluxo adicional e veja quanto do valor depende delas."
+  },
+  "aplicacao": [
+   "Desconte as sinergias com ceticismo e pelo tempo que levam para aparecer.",
+   "Compare o prêmio com as sinergias realistas.",
+   "Credores devem ler as cláusulas de mudança de controle e o novo nível de alavancagem."
+  ],
+  "limitacoes": [
+   "Sinergias são estimadas por quem quer fazer o negócio.",
+   "Integração tem custos e riscos de execução.",
+   "Estudos de eventos medem a reação de curto prazo."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "A vale R$ 900, B vale R$ 500, combinada R$ 1.500 e A paga R$ 560 por B. Qual o ganho do adquirente, em R$?",
+    "resposta": 40.0,
+    "tolerancia": 0.01,
+    "casas": 0,
+    "unidade": "R$",
+    "dica": "Calcule sinergia menos prêmio.",
+    "explicacao": "A conta: (1.500 − 1.400) − (560 − 500) = R$ 40."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Sinergia de R$ 100 e prêmio de R$ 130. Qual o ganho do adquirente, em R$?",
+    "resposta": -30.0,
+    "tolerancia": 0.01,
+    "casas": 0,
+    "unidade": "R$",
+    "dica": "Subtraia o prêmio da sinergia.",
+    "explicacao": "A conta: 100 − 130 = −R$ 30; o comprador perde valor."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Em média, quem mais ganha em aquisições, segundo os estudos?",
+    "opcoes": [
+     "Acionistas do comprador",
+     "Acionistas do alvo",
+     "Credores do alvo sempre",
+     "Ninguém"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Os compradores ganham pouco ou perdem, em média.",
+     "Certo: o prêmio transfere a maior parte do valor para o alvo.",
+     "Credores podem ganhar ou perder conforme a alavancagem.",
+     "Há ganhos, mas mal distribuídos."
+    ]
+   }
+  ],
+  "referencias": [
+   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
+   "Andrade, G., Mitchell, M. e Stafford, E. (2001). New Evidence and Perspectives on Mergers. Journal of Economic Perspectives, 15(2)."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [
+   "dcf"
+  ],
+  "termos": [
+   "sinergia"
+  ],
+  "analise": {
+   "checklist": [
+    "Separe valor do alvo, sinergias e prêmio.",
+    "Teste sinergias menores e mais lentas.",
+    "Avalie o financiamento e a alavancagem resultante."
+   ],
+   "alertas": [
+    "Prêmio maior que as sinergias realistas.",
+    "Compras sucessivas para sustentar crescimento."
+   ]
+  }
+ },
+ {
+  "id": "fc-opcoes-reais",
+  "nivel": "avancado",
+  "titulo": "Opções reais: o valor de esperar, expandir e abandonar",
+  "objetivo": "Entender por que projetos com flexibilidade valem mais que o VPL tradicional e como estimar esse valor.",
+  "introducao": [
+   "O VPL tradicional supõe que a empresa decide hoje e não muda mais. Na prática, gestores podem esperar informação, expandir se der certo ou abandonar se der errado. Essas flexibilidades são opções e têm valor, sobretudo quando a incerteza é alta.",
+   "Uma árvore de decisão simples mostra a ideia: se esperar um ano revela se o mercado é bom, a empresa investe só no cenário bom. O valor de esperar pode tornar atraente um projeto de VPL negativo hoje."
+  ],
+  "conceitos": [
+   {
+    "termo": "Opção real",
+    "def": "Direito, sem obrigação, de tomar uma decisão de investimento no futuro."
+   },
+   {
+    "termo": "Opção de esperar",
+    "def": "Adiar o investimento para obter informação."
+   },
+   {
+    "termo": "Opção de expandir",
+    "def": "Ampliar o projeto se as condições forem boas."
+   },
+   {
+    "termo": "Opção de abandonar",
+    "def": "Encerrar e recuperar parte do investimento se for ruim."
+   },
+   {
+    "termo": "Árvore de decisão",
+    "def": "Representação de decisões e cenários com probabilidades."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Valor com flexibilidade",
+    "expr": "VPL expandido = VPL estático + valor das opções",
+    "onde": "Incerteza maior aumenta o valor das opções.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Valor de esperar (um período)",
+    "expr": "V = Σ p_s × max(VPL_s, 0) / (1 + r)",
+    "onde": "Investe-se só nos cenários com VPL positivo.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Investir hoje tem VPL de −50. Se esperar um ano, há 50% de chance de VPL de 200 e 50% de −100 (nesse caso não se investe). Taxa de 10%.",
+   "passos": [
+    "Esperando, investe-se só no cenário bom: 0,5 × 200 + 0,5 × 0 = 100.",
+    "Valor hoje = 100 ÷ 1,10 = 90,91.",
+    "Esperar vale 90,91, contra −50 de investir agora."
+   ],
+   "resultado": "A opção de esperar torna o projeto valioso: R$ 90,91."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "opcoes",
+   "titulo": "Use o simulador de opções como analogia",
+   "como_ler": "A volatilidade do projeto faz o papel da volatilidade do ativo: mais incerteza, mais valor da flexibilidade."
+  },
+  "aplicacao": [
+   "Em setores incertos (exploração, tecnologia), o VPL tradicional subestima projetos com etapas.",
+   "Investimentos em etapas preservam a opção de abandonar.",
+   "Desconfie de quem usa 'opções reais' para justificar qualquer projeto ruim."
+  ],
+  "limitacoes": [
+   "Probabilidades e cenários são estimativas.",
+   "Modelos de opções financeiras supõem mercados que nem sempre existem para ativos reais.",
+   "A flexibilidade pode ser limitada por concorrentes que investem primeiro."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "VPL hoje de −50; esperando um ano, 50% de VPL 200 e 50% de −100 (não investe). Taxa de 10%. Qual o valor de esperar, em R$?",
+    "resposta": 90.909091,
+    "tolerancia": 0.05,
+    "casas": 2,
+    "unidade": "R$",
+    "dica": "Considere só o cenário bom e desconte.",
+    "explicacao": "0,5 × 200 ÷ 1,10 = R$ 90,91."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "No mesmo exemplo, se a chance do cenário bom fosse 30%, qual seria o valor de esperar, em R$?",
+    "resposta": 54.545455,
+    "tolerancia": 0.05,
+    "casas": 2,
+    "unidade": "R$",
+    "dica": "Multiplique 200 por 0,3 e desconte.",
+    "explicacao": "0,3 × 200 ÷ 1,10 = R$ 54,55."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Quando a incerteza de um projeto aumenta, o valor da opção de esperar:",
+    "opcoes": [
+     "Diminui",
+     "Aumenta",
+     "Não muda",
+     "Vira zero"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Mais incerteza aumenta o ganho de decidir depois.",
+     "Certo: como nas opções financeiras, mais volatilidade, mais valor.",
+     "A incerteza é central no valor da opção.",
+     "Só vira zero se não houver incerteza."
+    ]
+   }
+  ],
+  "referencias": [
+   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
+   "Dixit, A. e Pindyck, R. (1994). Investment under Uncertainty. Princeton University Press.",
+   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman (capítulo de opções reais)."
+  ],
+  "links": [
+   {
+    "visao": "laboratorios",
+    "rotulo": "Laboratórios"
+   }
+  ],
+  "laboratorios": [
+   "opcoes"
+  ],
+  "termos": [
+   "opção real"
+  ],
+  "analise": {
+   "checklist": [
+    "Identifique as decisões futuras possíveis.",
+    "Monte a árvore com probabilidades e fluxos.",
+    "Compare com o VPL estático."
+   ],
+   "alertas": [
+    "Opções usadas para justificar VPL muito negativo.",
+    "Ignorar concorrentes que eliminam a opção de esperar."
+   ]
+  }
+ }
+]

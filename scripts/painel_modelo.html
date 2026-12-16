@@ -9063,6 +9063,26 @@ const AC_LABS = {
       el("div", {class: "atalhos"}, acNum("Tamanho da amostra", e, "n", {min: 2, passo: 10}, rodar), acNum("Confiança do intervalo", e, "conf", {min: 50, max: 99.9, passo: 1, unid: "%"}, rodar)));
     rodar();
   },
+  vpl_tir(ctl, res, e) {
+    const fluxos = () => { const n = Math.max(1, Math.round(e.anos)); return d3.range(1, n + 1).map((t) => e.fluxo * Math.pow(1 + e.cresc / 100, t - 1)); };
+    const vpl = (r, f) => f.reduce((s, x, i) => s + x / Math.pow(1 + r / 100, i + 1), -e.investimento);
+    const tir = (f) => { let lo = -99, hi = 1000; if (vpl(lo, f) * vpl(hi, f) > 0) return NaN; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (vpl(m, f) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const rodar = () => {
+      res.replaceChildren();
+      const f = fluxos(), v = vpl(e.taxa, f), t = tir(f);
+      let ac = -e.investimento, pb = NaN; f.forEach((x, i) => { if (isNaN(pb) && ac + x >= 0) pb = i + (-ac) / x; ac += x; });
+      acLeitura(res, `Com custo de capital de ${acPct(e.taxa, 1)}, o VPL é R$ ${acN(v)}: o projeto ${v >= 0 ? "cria" : "destrói"} valor. ` + (isFinite(t) ? `A TIR é ${acPct(t)}, ${t >= e.taxa ? "acima" : "abaixo"} do custo de capital. ` : "Não há TIR para esses fluxos. ") +
+        (isFinite(pb) ? `O investimento volta em ${acN(pb, 1)} anos (payback simples, sem desconto).` : "O investimento não é recuperado no prazo."));
+      tabela(res, ["Ano", "Fluxo (R$)", "Valor presente (R$)"], [["0", acN(-e.investimento, 0), acN(-e.investimento, 0)], ...f.map((x, i) => [String(i + 1), acN(x, 1), acN(x / Math.pow(1 + e.taxa / 100, i + 1), 1)])]);
+      const g = acGrafArea(res, "VPL para cada taxa de desconto");
+      const top = Math.max(30, isFinite(t) ? t * 1.6 : 30), pts = d3.range(0, top + 0.01, top / 60).map((r) => ({x: r, y: vpl(r, f)}));
+      acLinear(g, [{nome: "VPL", ...estilo(0), pts}, {nome: "Taxa escolhida", ...estilo(1), soPontos: true, pts: [{x: e.taxa, y: v}]}, {nome: "TIR", ...estilo(2), soPontos: true, pts: isFinite(t) && t >= 0 ? [{x: t, y: 0}] : []}],
+        {rotX: "Taxa de desconto (% a.a.)", fx: (x) => L.format(",.0f")(x) + "%", fy: (x) => "R$ " + L.format(",.0f")(x), zero: true});
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("Investimento inicial", e, "investimento", {min: 0, passo: 50, unid: "R$"}, rodar), acNum("Fluxo do ano 1", e, "fluxo", {passo: 50, unid: "R$"}, rodar),
+      acNum("Anos", e, "anos", {min: 1, max: 50, passo: 1}, rodar), acNum("Crescimento do fluxo", e, "cresc", {min: -50, max: 100, passo: 1, unid: "% a.a."}, rodar), acNum("Custo de capital", e, "taxa", {min: 0, max: 100, passo: 0.5, unid: "% a.a."}, rodar)));
+    rodar();
+  },
 };
 function visaoLaboratorios() {
   const id = acParam("lab"), c = id && acLabCfg(id);

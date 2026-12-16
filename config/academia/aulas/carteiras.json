@@ -1,0 +1,860 @@
+[
+ {
+  "id": "gc-processo",
+  "nivel": "essencial",
+  "titulo": "O processo de investimento: objetivos, restrições e política de investimentos",
+  "objetivo": "Entender como uma carteira começa: definindo objetivos, restrições e uma política escrita.",
+  "introducao": [
+   "Toda carteira bem gerida começa com uma política de investimentos (no exterior, o IPS): um documento com objetivo de retorno, tolerância a risco, horizonte, necessidade de liquidez, restrições legais e fiscais e preferências específicas. Ela define a alocação estratégica, que é responsável pela maior parte do resultado de longo prazo.",
+   "A gestão tática faz desvios temporários da estratégica para aproveitar oportunidades. A seleção de ativos e de gestores vem depois. Revisar a política periodicamente e documentar as decisões evita que o calor do momento mude o rumo."
+  ],
+  "conceitos": [
+   {
+    "termo": "Política de investimentos (IPS)",
+    "def": "Documento com objetivos, restrições, alocação e regras de revisão da carteira."
+   },
+   {
+    "termo": "Alocação estratégica",
+    "def": "Pesos de longo prazo entre classes de ativos."
+   },
+   {
+    "termo": "Alocação tática",
+    "def": "Desvios temporários da estratégica com base em cenário."
+   },
+   {
+    "termo": "Restrições",
+    "def": "Liquidez, horizonte, impostos, limites legais e preferências."
+   },
+   {
+    "termo": "Retorno requerido",
+    "def": "Retorno necessário para cumprir o objetivo, considerando inflação."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Retorno nominal requerido",
+    "expr": "(1 + nominal) = (1 + real) × (1 + inflação)",
+    "onde": "Converte a meta real em nominal.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um investidor precisa de 5% de retorno real com inflação esperada de 4%.",
+   "passos": [
+    "(1,05 × 1,04) − 1 = 9,2%.",
+    "A carteira precisa render 9,2% ao ano em termos nominais.",
+    "Se a renda fixa sem risco paga menos que isso, a carteira precisará de ativos com risco."
+   ],
+   "resultado": "Retorno nominal requerido de 9,2% ao ano."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "diversificacao",
+   "titulo": "Combine dois ativos",
+   "como_ler": "Veja como a alocação muda risco e retorno da carteira."
+  },
+  "aplicacao": [
+   "Escreva a política antes de escolher ativos.",
+   "Defina bandas de desvio e o que fazer quando forem atingidas.",
+   "Revise a política quando o objetivo ou as restrições mudarem, não por causa do mercado."
+  ],
+  "limitacoes": [
+   "Retornos esperados são incertos.",
+   "Tolerância a risco declarada costuma ser maior que a real em crises.",
+   "Restrições legais mudam."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Meta de 5% real com inflação de 4%. Qual o retorno nominal requerido, em %?",
+    "resposta": 9.2,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Multiplique 1,05 por 1,04 e subtraia 1.",
+    "explicacao": "A conta: 1,092 − 1 = 9,2% ao ano."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma carteira tem 60% em ações com retorno esperado de 12% e 40% em renda fixa com 9%. Qual o retorno esperado, em %?",
+    "resposta": 10.8,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Faça a média ponderada.",
+    "explicacao": "A conta: 7,2 + 3,6 = 10,8% ao ano."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "O que mais explica o retorno de longo prazo de uma carteira diversificada?",
+    "opcoes": [
+     "A escolha de ações individuais",
+     "A alocação estratégica entre classes",
+     "O horário das compras",
+     "A corretora"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "A seleção importa, mas menos que a alocação.",
+     "Certo: os pesos entre classes dominam o resultado de longo prazo.",
+     "Timing de curto prazo tem pouco efeito sistemático.",
+     "A corretora afeta custos, não o grosso do retorno."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level I: Portfolio Management (portfolio planning and construction).",
+   "Bodie, Z., Kane, A. e Marcus, A. Investments. McGraw-Hill.",
+   "Brinson, G., Hood, L. e Beebower, G. (1986). Determinants of Portfolio Performance. Financial Analysts Journal, 42(4)."
+  ],
+  "links": [
+   {
+    "visao": "posicionamento",
+    "rotulo": "Análise e cenários"
+   }
+  ],
+  "laboratorios": [
+   "diversificacao"
+  ],
+  "termos": [
+   "benchmark",
+   "diversificação"
+  ],
+  "analise": {
+   "checklist": [
+    "Escreva objetivo, restrições e alocação.",
+    "Defina bandas e regras de rebalanceamento.",
+    "Registre decisões e motivos."
+   ],
+   "alertas": [
+    "Mudar a estratégia depois de uma queda forte.",
+    "Política genérica que não diz nada."
+   ]
+  }
+ },
+ {
+  "id": "gc-desempenho",
+  "nivel": "analista",
+  "titulo": "Medindo desempenho: Sharpe, Treynor, alfa de Jensen, tracking error e information ratio",
+  "objetivo": "Avaliar se um gestor entregou retorno compatível com o risco e se o excesso sobre o benchmark é consistente.",
+  "introducao": [
+   "Retorno sozinho não diz nada: é preciso comparar com o risco assumido. O índice de Sharpe divide o retorno acima da taxa livre de risco pela volatilidade. O de Treynor usa o beta no lugar da volatilidade. O alfa de Jensen é o retorno acima do previsto pelo CAPM.",
+   "Para gestores com benchmark, o tracking error mede o quanto a carteira se afasta do índice, e o information ratio divide o retorno ativo pelo tracking error: mostra quanto retorno extra veio por unidade de risco ativo."
+  ],
+  "conceitos": [
+   {
+    "termo": "Índice de Sharpe",
+    "def": "Retorno em excesso dividido pela volatilidade."
+   },
+   {
+    "termo": "Índice de Treynor",
+    "def": "Retorno em excesso dividido pelo beta."
+   },
+   {
+    "termo": "Alfa de Jensen",
+    "def": "Retorno acima do previsto pelo CAPM."
+   },
+   {
+    "termo": "Tracking error",
+    "def": "Volatilidade da diferença entre o retorno da carteira e o do benchmark."
+   },
+   {
+    "termo": "Information ratio",
+    "def": "Retorno ativo dividido pelo tracking error."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Sharpe",
+    "expr": "S = (R_p − r_f) / σ_p",
+    "onde": "Usado para a carteira inteira.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Alfa de Jensen",
+    "expr": "α = R_p − [r_f + β(R_m − r_f)]",
+    "onde": "Retorno não explicado pelo mercado.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Information ratio",
+    "expr": "IR = (R_p − R_b) / TE",
+    "onde": "R_b retorno do benchmark.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Carteira com retorno de 14%, beta de 1,2; taxa livre de 10%, mercado de 13%.",
+   "passos": [
+    "Retorno previsto pelo CAPM = 10 + 1,2 × 3 = 13,6%.",
+    "Alfa = 14 − 13,6 = 0,4 ponto.",
+    "Pouco alfa: quase todo o retorno veio do risco de mercado assumido."
+   ],
+   "resultado": "Alfa de Jensen de 0,4 ponto."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Ibovespa e CDI, retorno em 12 meses",
+   "series": [
+    "ibov",
+    "cdi"
+   ],
+   "como_ler": "A distância entre as linhas é o prêmio (ou castigo) de correr risco de ações em cada janela.",
+   "tr": {
+    "ibov": "var12",
+    "cdi": "var12"
+   }
+  },
+  "aplicacao": [
+   "Compare gestores pelo information ratio contra o benchmark certo.",
+   "Olhe janelas longas: um ou dois anos têm muito ruído.",
+   "Desconte taxas antes de comparar."
+  ],
+  "limitacoes": [
+   "Volatilidade não captura caudas e iliquidez.",
+   "Benchmarks mal escolhidos geram alfa falso.",
+   "Sharpe de ativos ilíquidos é inflado por preços suavizados."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Retorno de 12%, taxa livre de 10% e volatilidade de 8%. Qual o Sharpe?",
+    "resposta": 0.25,
+    "tolerancia": 0.001,
+    "casas": 2,
+    "unidade": "",
+    "dica": "Divida o excesso pela volatilidade.",
+    "explicacao": "A conta: (12 − 10) ÷ 8 = 0,25."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Retorno ativo de 2% ao ano com tracking error de 4%. Qual o information ratio?",
+    "resposta": 0.5,
+    "tolerancia": 0.001,
+    "casas": 2,
+    "unidade": "",
+    "dica": "Divida o retorno ativo pelo tracking error.",
+    "explicacao": "A conta: 2 ÷ 4 = 0,5."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Um fundo de crédito ilíquido mostra Sharpe de 3. O que desconfiar primeiro?",
+    "opcoes": [
+     "Gestor genial",
+     "Volatilidade subestimada por preços pouco atualizados",
+     "Erro de soma",
+     "Taxa livre de risco errada"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Possível, mas raro.",
+     "Certo: preços que pouco mudam reduzem a volatilidade medida.",
+     "Pode haver, mas não é o primeiro suspeito.",
+     "Mudaria pouco o resultado."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Portfolio Management (multifactor models, measuring and managing market risk, trading costs).",
+   "Bodie, Z., Kane, A. e Marcus, A. Investments. McGraw-Hill.",
+   "Sharpe, W. (1966). Mutual Fund Performance. Journal of Business, 39(1)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "Sharpe",
+   "tracking error",
+   "information ratio"
+  ],
+  "analise": {
+   "checklist": [
+    "Escolha o benchmark adequado à estratégia.",
+    "Calcule medidas em janelas móveis.",
+    "Ajuste ativos ilíquidos (autocorrelação dos retornos)."
+   ],
+   "alertas": [
+    "Sharpe muito alto em ativos ilíquidos.",
+    "Benchmark trocado após desempenho ruim."
+   ]
+  }
+ },
+ {
+  "id": "gc-risco",
+  "nivel": "analista",
+  "titulo": "Gestão de risco: VaR, Expected Shortfall, drawdown e testes de estresse",
+  "objetivo": "Medir e limitar o risco de perda de uma carteira e conhecer as limitações de cada medida.",
+  "introducao": [
+   "O VaR (valor em risco) diz a perda que não deve ser superada com certa confiança num horizonte: um VaR de 1 dia a 95% de R$ 1 milhão significa que, em 95% dos dias, a perda deve ficar abaixo disso. Não diz quanto se perde nos outros 5%. O Expected Shortfall é a perda média nesses piores casos.",
+   "O VaR pode ser calculado pela normal (paramétrico), pelo histórico ou por simulação. Testes de estresse completam: aplicam cenários extremos (2008, 2020, choque fiscal) sem depender de probabilidades. Drawdown mede a maior queda do pico ao vale e é como o investidor sente o risco."
+  ],
+  "conceitos": [
+   {
+    "termo": "VaR",
+    "def": "Perda que não deve ser superada com dada confiança e horizonte."
+   },
+   {
+    "termo": "Expected Shortfall",
+    "def": "Perda média além do VaR."
+   },
+   {
+    "termo": "Teste de estresse",
+    "def": "Impacto de cenários extremos específicos."
+   },
+   {
+    "termo": "Drawdown máximo",
+    "def": "Maior queda percentual do pico ao vale."
+   },
+   {
+    "termo": "Backtesting do VaR",
+    "def": "Verificar se as perdas acima do VaR ocorrem na frequência esperada."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "VaR paramétrico",
+    "expr": "VaR = z × σ × valor",
+    "onde": "z = 1,645 para 95% e 2,326 para 99%; σ volatilidade no horizonte.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Escala no tempo",
+    "expr": "VaR_h = VaR_1 × √h",
+    "onde": "Supõe retornos independentes e idênticos.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Carteira de R$ 10 milhões com volatilidade diária de 1%.",
+   "passos": [
+    "VaR 95% de 1 dia = 1,645 × 1% × 10.000.000 = R$ 164.500.",
+    "VaR de 10 dias ≈ 164.500 × √10 = R$ 520.200.",
+    "Num dia ruim de cada 20, a perda passaria de R$ 164.500."
+   ],
+   "resultado": "VaR diário de R$ 164.500 a 95%."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "distribuicao_normal",
+   "titulo": "Probabilidades de perda na normal",
+   "como_ler": "Use a média, o desvio e um limite de perda para ver a chance pela normal."
+  },
+  "aplicacao": [
+   "Use VaR junto com Expected Shortfall e testes de estresse.",
+   "Faça backtesting: perdas acima do VaR em mais de 5% dos dias indicam modelo otimista.",
+   "Limites de risco precisam de ações definidas quando são atingidos."
+  ],
+  "limitacoes": [
+   "VaR paramétrico normal subestima caudas.",
+   "Correlações sobem nas crises.",
+   "A regra da raiz do tempo falha com autocorrelação."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Carteira de R$ 10 milhões, volatilidade diária de 1%. Qual o VaR 95% de 1 dia, em R$ mil?",
+    "resposta": 164.5,
+    "tolerancia": 0.5,
+    "casas": 1,
+    "unidade": "R$ mil",
+    "dica": "Multiplique 1,645 pela volatilidade e pelo valor.",
+    "explicacao": "A conta: 1,645 × 0,01 × 10.000 = R$ 164,5 mil."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Um VaR de 1 dia é R$ 100 mil. Pela regra da raiz do tempo, qual o VaR de 25 dias, em R$ mil?",
+    "resposta": 500.0,
+    "tolerancia": 0.5,
+    "casas": 0,
+    "unidade": "R$ mil",
+    "dica": "Multiplique pela raiz de 25.",
+    "explicacao": "A conta: 100 × 5 = R$ 500 mil."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "O que o VaR de 95% NÃO informa?",
+    "opcoes": [
+     "A perda limite em 95% dos dias",
+     "O tamanho das perdas nos 5% piores dias",
+     "O horizonte",
+     "A confiança"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Isso é exatamente o que o VaR informa.",
+     "Certo: para isso existe o Expected Shortfall.",
+     "O horizonte faz parte da definição.",
+     "A confiança também."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Portfolio Management (multifactor models, measuring and managing market risk, trading costs).",
+   "Jorion, P. Value at Risk: The New Benchmark for Managing Financial Risk. McGraw-Hill.",
+   "Comitê de Basileia (BIS). Fundamental Review of the Trading Book (Expected Shortfall)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [
+   "distribuicao_normal"
+  ],
+  "termos": [
+   "VaR",
+   "Expected Shortfall",
+   "drawdown",
+   "teste de estresse"
+  ],
+  "analise": {
+   "checklist": [
+    "Compare VaR paramétrico, histórico e de simulação.",
+    "Faça backtesting (por exemplo, o teste de Kupiec).",
+    "Rode estresses históricos e hipotéticos."
+   ],
+   "alertas": [
+    "VaR estável enquanto a volatilidade sobe.",
+    "Estresse que ignora correlações de crise."
+   ]
+  }
+ },
+ {
+  "id": "gc-fatores",
+  "nivel": "avancado",
+  "titulo": "Modelos multifatores e atribuição de desempenho",
+  "objetivo": "Explicar o retorno de uma carteira por fatores e separar o efeito de alocação do de seleção.",
+  "introducao": [
+   "Modelos multifatores (como a APT e os fatores de Fama e French) dizem que o retorno esperado depende da exposição a vários riscos sistemáticos: mercado, tamanho, valor, momentum, qualidade, juros, câmbio. A carteira tem betas para cada fator; o que sobra é o alfa.",
+   "A atribuição de Brinson separa o retorno ativo em alocação (estar mais ou menos em setores que foram bem) e seleção (escolher melhores ativos dentro dos setores). Ajuda a saber de onde veio o resultado e se o gestor fez o que disse que faria."
+  ],
+  "conceitos": [
+   {
+    "termo": "APT",
+    "def": "Teoria de precificação por arbitragem: retorno esperado ligado a vários fatores."
+   },
+   {
+    "termo": "Exposição a fator",
+    "def": "Sensibilidade (beta) da carteira a um fator."
+   },
+   {
+    "termo": "Efeito alocação",
+    "def": "Ganho por sobreponderar setores que superaram o benchmark."
+   },
+   {
+    "termo": "Efeito seleção",
+    "def": "Ganho por escolher ativos melhores dentro dos setores."
+   },
+   {
+    "termo": "Fator de estilo",
+    "def": "Característica sistemática como valor, tamanho ou momentum."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Modelo multifator",
+    "expr": "R_i = α_i + Σ β_ik × F_k + e_i",
+    "onde": "F_k retornos dos fatores.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Efeito alocação (Brinson)",
+    "expr": "(w_p,s − w_b,s) × (R_b,s − R_b)",
+    "onde": "Por setor s; somar entre setores.",
+    "tipo": "identidade"
+   },
+   {
+    "nome": "Efeito seleção (Brinson)",
+    "expr": "w_b,s × (R_p,s − R_b,s)",
+    "onde": "Por setor s.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Carteira tem 60% num setor que pesa 50% no benchmark. O setor rendeu 15% no benchmark, e o benchmark inteiro 10%.",
+   "passos": [
+    "Diferença de peso = 0,60 − 0,50 = 0,10.",
+    "Excesso do setor = 15 − 10 = 5 pontos.",
+    "Efeito alocação = 0,10 × 5 = 0,5 ponto."
+   ],
+   "resultado": "A sobreponderação no setor rendeu 0,5 ponto."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "fronteira",
+   "titulo": "Construa carteiras com dados reais",
+   "como_ler": "Veja como a combinação de ativos muda a exposição e o risco."
+  },
+  "aplicacao": [
+   "Verifique se o alfa de um gestor não é só exposição a fatores baratos de obter (como valor ou pequenas empresas).",
+   "Use atribuição para conferir se o resultado veio do processo declarado.",
+   "Controle exposições a fatores não desejados."
+  ],
+  "limitacoes": [
+   "Fatores encontrados em dados históricos podem ser fruto de mineração de dados.",
+   "Exposições mudam ao longo do tempo.",
+   "Atribuição depende do benchmark e da classificação setorial."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Peso de 60% na carteira e 50% no benchmark; setor rendeu 15% e benchmark 10%. Qual o efeito alocação, em p.p.?",
+    "resposta": 0.5,
+    "tolerancia": 0.001,
+    "casas": 2,
+    "unidade": "p.p.",
+    "dica": "Multiplique a diferença de peso pelo excesso do setor.",
+    "explicacao": "A conta: 0,10 × 5 = 0,5 ponto."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Peso de 50% no benchmark; a carteira rendeu 18% no setor e o benchmark 15%. Qual o efeito seleção, em p.p.?",
+    "resposta": 1.5,
+    "tolerancia": 0.001,
+    "casas": 2,
+    "unidade": "p.p.",
+    "dica": "Multiplique o peso do benchmark pela diferença de retorno no setor.",
+    "explicacao": "A conta: 0,50 × 3 = 1,5 ponto."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Um gestor com 'alfa' de 3% ao ano tem forte exposição ao fator valor, que rendeu 3% no período. O alfa verdadeiro é:",
+    "opcoes": [
+     "3%",
+     "Próximo de zero",
+     "6%",
+     "Impossível saber"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Parte do retorno veio do fator.",
+     "Certo: descontado o fator, sobra pouco alfa.",
+     "Não se soma o fator ao alfa; ele deve ser descontado.",
+     "O modelo de fatores permite estimar o alfa líquido."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Portfolio Management (multifactor models, measuring and managing market risk, trading costs).",
+   "Bodie, Z., Kane, A. e Marcus, A. Investments. McGraw-Hill.",
+   "Fama, E. e French, K. (1993). Common Risk Factors in the Returns on Stocks and Bonds. Journal of Financial Economics, 33(1).",
+   "Brinson, G., Hood, L. e Beebower, G. (1986). Financial Analysts Journal, 42(4)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [
+   "fronteira"
+  ],
+  "termos": [
+   "fatores de risco",
+   "beta"
+  ],
+  "analise": {
+   "checklist": [
+    "Rode regressão do retorno do gestor contra fatores.",
+    "Faça atribuição por setor e por fator.",
+    "Compare com o processo declarado."
+   ],
+   "alertas": [
+    "Alfa que some ao controlar por fatores conhecidos.",
+    "Exposições que mudam sem explicação."
+   ]
+  }
+ },
+ {
+  "id": "gc-rebalanceamento",
+  "nivel": "avancado",
+  "titulo": "Rebalanceamento, custos de transação e liquidez",
+  "objetivo": "Decidir quando e como rebalancear e medir os custos que corroem o retorno.",
+  "introducao": [
+   "Com o tempo, os pesos da carteira se afastam da alocação estratégica: o que subiu passa a pesar mais. Rebalancear vende o que subiu e compra o que caiu, mantendo o risco desejado. Pode ser por calendário (todo trimestre) ou por bandas (quando o peso sai de uma faixa).",
+   "Cada operação tem custos: corretagem, spread de compra e venda, impacto no preço e impostos. Em ativos ilíquidos, o impacto pode ser grande. Rebalancear demais custa; de menos, deixa o risco descontrolado."
+  ],
+  "conceitos": [
+   {
+    "termo": "Rebalanceamento por calendário",
+    "def": "Volta aos pesos-alvo em datas fixas."
+   },
+   {
+    "termo": "Rebalanceamento por bandas",
+    "def": "Volta aos pesos quando o desvio passa um limite."
+   },
+   {
+    "termo": "Spread de compra e venda",
+    "def": "Diferença entre o preço de compra e o de venda; custo implícito."
+   },
+   {
+    "termo": "Impacto de mercado",
+    "def": "Mudança de preço causada pela própria operação."
+   },
+   {
+    "termo": "Implementation shortfall",
+    "def": "Diferença entre o retorno da decisão no papel e o efetivamente obtido."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Ajuste para voltar ao peso-alvo",
+    "expr": "operação = (peso-alvo − peso atual) × valor da carteira",
+    "onde": "Positivo compra, negativo vende.",
+    "tipo": "identidade"
+   },
+   {
+    "nome": "Custo total aproximado",
+    "expr": "custo ≈ comissões + ½ spread + impacto",
+    "onde": "Por operação, em % do valor.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Carteira de R$ 100 em 60/40 ações e renda fixa. As ações sobem e a carteira fica 70/30 com valor de R$ 100.",
+   "passos": [
+    "Peso-alvo de ações = 60% de 100 = 60.",
+    "Atual = 70: vender R$ 10 de ações.",
+    "Comprar R$ 10 de renda fixa para voltar a 40."
+   ],
+   "resultado": "Vender R$ 10 de ações e comprar R$ 10 de renda fixa."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Ibovespa e IMA-B, retorno em 12 meses",
+   "series": [
+    "ibov",
+    "imab"
+   ],
+   "como_ler": "Quando uma classe dispara e a outra cai, os pesos se afastam do alvo: é quando o rebalanceamento mais trabalha.",
+   "tr": {
+    "ibov": "var12",
+    "imab": "var12"
+   }
+  },
+  "aplicacao": [
+   "Use bandas proporcionais à volatilidade e ao custo de cada classe.",
+   "Use fluxos (aportes e resgates) para rebalancear sem vender.",
+   "Em ativos ilíquidos, planeje a execução em várias etapas."
+  ],
+  "limitacoes": [
+   "Rebalancear contra tendências fortes pode custar retorno no curto prazo.",
+   "Impostos mudam a conta para pessoas físicas.",
+   "Custos de impacto são difíceis de estimar antes."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Carteira de R$ 100 com alvo de 60% em ações que está em 70%. Quanto vender de ações, em R$?",
+    "resposta": 10.0,
+    "tolerancia": 0.01,
+    "casas": 0,
+    "unidade": "R$",
+    "dica": "Multiplique a diferença de peso pelo valor.",
+    "explicacao": "A conta: (0,70 − 0,60) × 100 = R$ 10."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma operação de R$ 1 milhão paga corretagem de 0,05%, spread total de 0,20% e impacto de 0,10%. Qual o custo, em R$ mil?",
+    "resposta": 2.5,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "R$ mil",
+    "dica": "Some corretagem, metade do spread e o impacto.",
+    "explicacao": "A conta: 0,05% + 0,10% + 0,10% = 0,25% de R$ 1 milhão = R$ 2,5 mil."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual a vantagem do rebalanceamento por bandas sobre o por calendário?",
+    "opcoes": [
+     "Elimina custos",
+     "Opera só quando o desvio é relevante",
+     "Garante maior retorno",
+     "Dispensa a política"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Ainda há custos.",
+     "Certo: evita operar quando o desvio é pequeno.",
+     "Não há garantia de retorno.",
+     "As bandas fazem parte da política."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Portfolio Management (multifactor models, measuring and managing market risk, trading costs).",
+   "CFA Institute. CFA Program Curriculum, Level I: Portfolio Management (portfolio planning and construction).",
+   "Perold, A. (1988). The Implementation Shortfall: Paper versus Reality. Journal of Portfolio Management, 14(3)."
+  ],
+  "links": [
+   {
+    "visao": "indices",
+    "rotulo": "Índices de renda fixa"
+   },
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "rebalanceamento"
+  ],
+  "analise": {
+   "checklist": [
+    "Defina bandas por classe.",
+    "Meça custos efetivos das operações.",
+    "Planeje execução de ativos ilíquidos."
+   ],
+   "alertas": [
+    "Rebalancear todo mês com custos altos.",
+    "Carteira longe do alvo por anos."
+   ]
+  }
+ },
+ {
+  "id": "gc-selecao-gestores",
+  "nivel": "avancado",
+  "titulo": "Como analisar um gestor ou fundo de verdade",
+  "objetivo": "Fazer due diligence de gestores e fundos, separando habilidade de sorte, alfa de beta e o efeito das taxas.",
+  "introducao": [
+   "Escolher gestores é decidir sob muito ruído: poucos anos de histórico não separam habilidade de sorte. Por isso a análise olha o processo (como decidem), as pessoas (quem decide, incentivos, rotatividade), o portfólio (o que de fato têm) e o resultado (consistência, comportamento em quedas).",
+   "As taxas importam muito: taxa de administração e de performance consomem parte relevante do retorno bruto. A capacidade também: estratégias com bom histórico às vezes param de funcionar quando o fundo cresce demais."
+  ],
+  "conceitos": [
+   {
+    "termo": "Due diligence",
+    "def": "Análise detalhada de gestor, processo, risco e operação antes de investir."
+   },
+   {
+    "termo": "Taxa de performance",
+    "def": "Parte do retorno acima de um índice de referência paga ao gestor."
+   },
+   {
+    "termo": "Capacidade",
+    "def": "Volume máximo que a estratégia comporta sem perder eficiência."
+   },
+   {
+    "termo": "Risco operacional",
+    "def": "Falhas de processos, sistemas, pessoas ou fraude."
+   },
+   {
+    "termo": "Estilo derivado (style drift)",
+    "def": "Mudança do que o gestor faz em relação ao declarado."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Retorno líquido (aproximação)",
+    "expr": "líquido ≈ bruto − adm − perf × max(bruto − adm − benchmark, 0)",
+    "onde": "Simplificação anual; regulamentos têm regras próprias (marca d'água, base de cálculo).",
+    "tipo": "convencao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Fundo com retorno bruto de 15%, taxa de administração de 2% e performance de 20% sobre o que passar do CDI de 10%.",
+   "passos": [
+    "Depois da administração: 15 − 2 = 13%.",
+    "Excesso sobre o CDI: 13 − 10 = 3 pontos; performance = 0,2 × 3 = 0,6.",
+    "Líquido ≈ 13 − 0,6 = 12,4%."
+   ],
+   "resultado": "Retorno líquido de cerca de 12,4%: as taxas levam 2,6 pontos dos 15%."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "CDI e Ibovespa, retorno em 12 meses",
+   "series": [
+    "cdi",
+    "ibov"
+   ],
+   "como_ler": "Fundos de ações devem ser comparados ao índice e ao CDI no mesmo período; muitos anos bons de mercado inflam a percepção de habilidade.",
+   "tr": {
+    "cdi": "var12",
+    "ibov": "var12"
+   }
+  },
+  "aplicacao": [
+   "Peça carteiras completas e compare com o discurso.",
+   "Avalie comportamento nas quedas: drawdown e tempo de recuperação.",
+   "Calcule o retorno líquido e compare com alternativas passivas."
+  ],
+  "limitacoes": [
+   "Histórico curto é pouco informativo.",
+   "Viés de sobrevivência infla as médias da indústria.",
+   "Fundos com bom passado atraem fluxo e podem perder eficiência."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Bruto de 15%, administração de 2% e performance de 20% sobre o excesso ao CDI de 10%. Qual o retorno líquido aproximado, em %?",
+    "resposta": 12.4,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Desconte a administração e depois 20% do excesso sobre o CDI.",
+    "explicacao": "A conta: 13 − 0,2 × 3 = 12,4%."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Com 5 anos de dados, retorno ativo médio de 2% e tracking error de 6%, qual a estatística t aproximada do alfa?",
+    "resposta": 0.745356,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "",
+    "dica": "Divida o retorno ativo pelo erro-padrão (TE ÷ √anos).",
+    "explicacao": "2 ÷ (6 ÷ 2,236) = 0,75: não dá para distinguir de sorte."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "O que é mais importante verificar antes de investir num fundo de crédito estruturado?",
+    "opcoes": [
+     "Só o retorno passado",
+     "Processo de originação, verificação de lastro e independência dos prestadores",
+     "O logotipo",
+     "A quantidade de cotistas"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Retorno passado não mostra riscos ocultos.",
+     "Certo: é onde as perdas grandes costumam nascer.",
+     "Não tem relação com risco.",
+     "Quantidade de cotistas pouco diz sobre risco."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Portfolio Management (multifactor models, measuring and managing market risk, trading costs).",
+   "CFA Institute. Investment Manager Due Diligence (materiais de referência).",
+   "Carhart, M. (1997). On Persistence in Mutual Fund Performance. Journal of Finance, 52(1)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "viés de sobrevivência",
+   "drawdown"
+  ],
+  "analise": {
+   "checklist": [
+    "Entreviste o gestor sobre processo, erros e mudanças.",
+    "Compare carteira e discurso.",
+    "Calcule retorno líquido, drawdown e consistência.",
+    "Verifique prestadores, auditoria e riscos operacionais."
+   ],
+   "alertas": [
+    "Retornos sempre positivos e pouco voláteis (como em esquemas de fraude).",
+    "Gestor que não explica perdas.",
+    "Fundo que cresceu muito rápido."
+   ]
+  }
+ }
+]

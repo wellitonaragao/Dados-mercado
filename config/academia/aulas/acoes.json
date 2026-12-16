@@ -1,0 +1,702 @@
+[
+ {
+  "id": "aa-fundamentos",
+  "nivel": "essencial",
+  "titulo": "Ações: o que são, como remuneram e como medir o retorno",
+  "objetivo": "Entender o que é ser sócio de uma empresa listada e como calcular o retorno total de uma ação.",
+  "introducao": [
+   "Ação é uma fração do capital de uma empresa. Quem tem ação participa dos lucros (dividendos e JCP) e da valorização, mas é o último a receber se a empresa quebrar. Ações ordinárias (ON) dão voto; preferenciais (PN) têm prioridade em dividendos e, em geral, não votam. Units são pacotes de ON e PN.",
+   "O retorno total soma a variação de preço e os proventos recebidos. Índices como o Ibovespa reinvestem proventos e mostram o retorno médio de uma cesta de ações."
+  ],
+  "conceitos": [
+   {
+    "termo": "Ação ON e PN",
+    "def": "Ordinária com direito a voto; preferencial com prioridade em dividendos."
+   },
+   {
+    "termo": "Proventos",
+    "def": "Dividendos, JCP e bonificações distribuídos aos acionistas."
+   },
+   {
+    "termo": "Retorno total",
+    "def": "Variação de preço mais proventos, em relação ao preço inicial."
+   },
+   {
+    "termo": "Oferta pública (IPO e follow-on)",
+    "def": "Emissão de ações para o público, inicial ou subsequente."
+   },
+   {
+    "termo": "Tag along",
+    "def": "Direito do minoritário de vender ações pelo mesmo preço (ou percentual dele) em caso de venda do controle."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Retorno total",
+    "expr": "R = (P₁ − P₀ + proventos) / P₀",
+    "onde": "Em um período.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Compra a R$ 20, recebe R$ 1 de dividendos e vende a R$ 22.",
+   "passos": [
+    "Ganho de preço = 22 − 20 = 2.",
+    "Proventos = 1.",
+    "Retorno total = (2 + 1) ÷ 20 = 15%."
+   ],
+   "resultado": "Retorno total de 15%."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Ibovespa e S&P 500, retorno em 12 meses",
+   "series": [
+    "ibov",
+    "sp500"
+   ],
+   "como_ler": "Ações oscilam muito ano a ano; o prêmio sobre a renda fixa aparece em horizontes longos.",
+   "tr": {
+    "ibov": "var12",
+    "sp500": "var12"
+   }
+  },
+  "aplicacao": [
+   "Compare ações pelo retorno total, não só pelo preço.",
+   "Verifique direitos de voto e tag along antes de comprar PN ou units.",
+   "Diversifique: o risco de uma ação isolada é muito maior que o do índice."
+  ],
+  "limitacoes": [
+   "Retorno passado não garante futuro.",
+   "Proventos são tributados conforme regras que podem mudar.",
+   "Liquidez varia muito entre ações."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Compra a R$ 20, dividendos de R$ 1 e venda a R$ 22. Qual o retorno total, em %?",
+    "resposta": 15.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Some ganho de preço e proventos e divida pelo preço inicial.",
+    "explicacao": "A conta: (2 + 1) ÷ 20 = 15%."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Compra a R$ 50, dividendos de R$ 2 e venda a R$ 45. Qual o retorno total, em %?",
+    "resposta": -6.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Some a variação de preço (negativa) e os proventos.",
+    "explicacao": "A conta: (−5 + 2) ÷ 50 = −6%."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual direito protege o minoritário numa venda de controle?",
+    "opcoes": [
+     "Payout",
+     "Tag along",
+     "Split",
+     "Free float"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Payout é a parcela do lucro distribuída.",
+     "Certo: o tag along garante vender junto com o controlador.",
+     "Split é desdobramento de ações.",
+     "Free float é a parcela em circulação."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level I e II: Equity Investments e Equity Valuation (industry and company analysis; residual income valuation).",
+   "Bodie, Z., Kane, A. e Marcus, A. Investments. McGraw-Hill.",
+   "B3. Regulamento do Novo Mercado (governança e tag along)."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "ON e PN",
+   "tag along",
+   "JCP"
+  ],
+  "analise": {
+   "checklist": [
+    "Confira tipo da ação, direitos e liquidez.",
+    "Calcule retorno total com proventos.",
+    "Leia o segmento de listagem (Novo Mercado, Nível 1, Nível 2)."
+   ],
+   "alertas": [
+    "Ação com baixa liquidez e controle concentrado sem tag along.",
+    "Proventos pagos com dívida."
+   ]
+  }
+ },
+ {
+  "id": "aa-setorial",
+  "nivel": "analista",
+  "titulo": "Análise setorial: as cinco forças, ciclos e sensibilidade a juros e câmbio",
+  "objetivo": "Entender a estrutura de um setor e como ela determina margens, risco e reação ao cenário macro.",
+  "introducao": [
+   "Antes da empresa, olhe o setor. As cinco forças de Porter (rivalidade, ameaça de entrantes, de substitutos, poder de fornecedores e de clientes) explicam por que alguns setores têm margens altas e estáveis e outros vivem em guerra de preços.",
+   "Setores cíclicos (siderurgia, construção, varejo de bens duráveis) acompanham a economia e os juros; defensivos (alimentos, energia regulada, saneamento) oscilam menos. Exportadores ganham com dólar alto; empresas com dívida em dólar perdem. Mapear essas sensibilidades liga a análise macro do site à escolha de ações."
+  ],
+  "conceitos": [
+   {
+    "termo": "Cinco forças de Porter",
+    "def": "Rivalidade, entrantes, substitutos, poder de fornecedores e de clientes."
+   },
+   {
+    "termo": "Setor cíclico",
+    "def": "Resultado acompanha o ciclo econômico."
+   },
+   {
+    "termo": "Setor defensivo",
+    "def": "Demanda estável mesmo em recessões."
+   },
+   {
+    "termo": "Barreira de entrada",
+    "def": "Custo ou obstáculo que dificulta a chegada de concorrentes."
+   },
+   {
+    "termo": "Sensibilidade macro",
+    "def": "Como juros, câmbio, inflação e PIB afetam receitas e custos."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Efeito do câmbio na receita (aproximação)",
+    "expr": "ΔReceita ≈ parcela em dólar × Δcâmbio",
+    "onde": "Supondo volumes e preços em dólar constantes.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma empresa tem 60% da receita em dólar. O dólar sobe 10%.",
+   "passos": [
+    "Efeito na receita ≈ 0,6 × 10% = 6%.",
+    "Se os custos forem em reais, a margem melhora.",
+    "Se a dívida for em dólar, parte do ganho vai para juros e principal maiores."
+   ],
+   "resultado": "Receita cerca de 6% maior em reais."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Dólar (PTAX) e Índice de Commodities Brasil",
+   "series": [
+    "ptax",
+    "icbr"
+   ],
+   "como_ler": "Exportadoras de commodities dependem dos dois: preço em dólar e câmbio.",
+   "tr": {
+    "icbr": "var12"
+   }
+  },
+  "aplicacao": [
+   "Classifique setores por sensibilidade a juros, câmbio e atividade e cruze com o cenário do site.",
+   "Setores com forças fracas (pouca rivalidade, barreiras altas) sustentam margens e retorno sobre capital.",
+   "No ciclo de alta de juros, setores alavancados e de bens duráveis sofrem mais."
+  ],
+  "limitacoes": [
+   "As forças mudam com tecnologia e regulação.",
+   "Empresas dentro do mesmo setor podem ter posições muito diferentes.",
+   "Sensibilidades históricas mudam."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "60% da receita em dólar e alta de 10% do dólar. Quanto a receita em reais muda, aproximadamente, em %?",
+    "resposta": 6.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Multiplique a parcela em dólar pela variação.",
+    "explicacao": "A conta: 0,6 × 10% = 6%."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma empresa tem 30% da receita em dólar e o dólar cai 20%. Quanto a receita muda, em %?",
+    "resposta": -6.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Multiplique a parcela pela variação.",
+    "explicacao": "A conta: 0,3 × (−20%) = −6%."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual setor tende a sofrer mais com um ciclo forte de alta de juros?",
+    "opcoes": [
+     "Saneamento regulado",
+     "Bens duráveis vendidos a crédito",
+     "Alimentos básicos",
+     "Transmissão de energia"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Receita regulada e demanda estável protegem.",
+     "Certo: juros altos encarecem o crédito ao consumidor e derrubam a demanda.",
+     "Demanda pouco sensível a juros.",
+     "Receita regulada e contratos longos."
+    ]
+   }
+  ],
+  "referencias": [
+   "Porter, M. Estratégia Competitiva: técnicas para análise de indústrias e da concorrência. Campus/Elsevier.",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Equity Investments e Equity Valuation (industry and company analysis; residual income valuation).",
+   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   },
+   {
+    "visao": "posicionamento",
+    "rotulo": "Análise e cenários"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "cinco forças"
+  ],
+  "analise": {
+   "checklist": [
+    "Aplique as cinco forças ao setor.",
+    "Mapeie sensibilidades a juros, câmbio, PIB e inflação.",
+    "Compare margens e ROIC dos líderes e dos menores."
+   ],
+   "alertas": [
+    "Setor com margens recordes e entrada fácil.",
+    "Dívida em moeda diferente da receita."
+   ]
+  }
+ },
+ {
+  "id": "aa-fisher",
+  "nivel": "analista",
+  "titulo": "Análise qualitativa: crescimento, gestão e as perguntas de Philip Fisher",
+  "objetivo": "Avaliar a qualidade de uma empresa além dos números, com as perguntas que Fisher popularizou.",
+  "introducao": [
+   "Philip Fisher defendia comprar empresas excepcionais e mantê-las por muito tempo. Para encontrá-las, propunha perguntas sobre o potencial de crescimento das vendas, a disposição da gestão em desenvolver novos produtos, a eficiência em pesquisa, a força comercial, as margens e sua defesa, as relações com funcionários, a profundidade da gestão, os controles de custo, a franqueza com os acionistas e a integridade.",
+   "Ele também sugeria o método do 'disse me disse' (scuttlebutt): conversar com clientes, fornecedores, ex-funcionários e concorrentes para entender a empresa por fora. Hoje, isso inclui ler avaliações de clientes, relatórios setoriais e dados alternativos."
+  ],
+  "conceitos": [
+   {
+    "termo": "Crescimento de longo prazo",
+    "def": "Capacidade de aumentar vendas por muitos anos, não só no próximo trimestre."
+   },
+   {
+    "termo": "Scuttlebutt",
+    "def": "Pesquisa de campo com quem conhece a empresa de fora."
+   },
+   {
+    "termo": "Profundidade da gestão",
+    "def": "Existência de sucessores e de equipe além do principal executivo."
+   },
+   {
+    "termo": "Margem defensável",
+    "def": "Margem protegida por vantagens que a concorrência não copia fácil."
+   },
+   {
+    "termo": "Integridade da gestão",
+    "def": "Franqueza com acionistas, inclusive sobre problemas."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Crescimento composto",
+    "expr": "valor final = valor inicial × (1 + g)^n",
+    "onde": "Mostra o efeito de crescer por muitos anos.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um lucro cresce 15% ao ano por 5 anos.",
+   "passos": [
+    "1,15^5 = 2,011.",
+    "O lucro mais que dobra (+101%).",
+    "Com 10 anos, multiplicaria por 4,05."
+   ],
+   "resultado": "Lucro 2,01 vezes maior em 5 anos."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Ibovespa e S&P 500, retorno em 12 meses",
+   "series": [
+    "ibov",
+    "sp500"
+   ],
+   "como_ler": "No longo prazo, o preço das ações acompanha o crescimento dos lucros; empresas que crescem por décadas puxam os índices.",
+   "tr": {
+    "ibov": "var12",
+    "sp500": "var12"
+   }
+  },
+  "aplicacao": [
+   "Escreva por que a empresa vai crescer por muitos anos e o que poderia impedir.",
+   "Converse (ou leia) quem está do lado de fora: clientes e ex-funcionários contam o que o relatório não conta.",
+   "Avalie como a gestão fala de erros: franqueza é sinal de integridade."
+  ],
+  "limitacoes": [
+   "Análise qualitativa é subjetiva e sujeita a viés de confirmação.",
+   "Empresas excelentes podem estar caras: qualidade não dispensa preço.",
+   "Informação de campo pode ser anedótica."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Lucro cresce 15% ao ano por 5 anos. Quantas vezes o lucro inicial ele se torna?",
+    "resposta": 2.011357,
+    "tolerancia": 0.005,
+    "casas": 2,
+    "unidade": "vezes",
+    "dica": "Eleve 1,15 à quinta potência.",
+    "explicacao": "A conta: 1,15^5 = 2,01 vezes."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Vendas de R$ 100 crescem 20% ao ano por 3 anos. Qual o valor final, em R$?",
+    "resposta": 172.8,
+    "tolerancia": 0.05,
+    "casas": 1,
+    "unidade": "R$",
+    "dica": "Multiplique por 1,2 três vezes.",
+    "explicacao": "A conta: 100 × 1,728 = R$ 172,80."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual atitude da gestão Fisher via como sinal positivo?",
+    "opcoes": [
+     "Esconder problemas até resolvê-los",
+     "Falar abertamente de dificuldades com os acionistas",
+     "Prometer crescimento sem dizer como",
+     "Mudar a estratégia a cada ano"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Esconder problemas é sinal de alerta.",
+     "Certo: franqueza em momentos ruins indica integridade.",
+     "Promessas vagas não ajudam.",
+     "Mudanças constantes indicam falta de rumo."
+    ]
+   }
+  ],
+  "referencias": [
+   "Fisher, P. Ações Comuns, Lucros Extraordinários (Common Stocks and Uncommon Profits).",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Equity Investments e Equity Valuation (industry and company analysis; residual income valuation).",
+   "Porter, M. Estratégia Competitiva: técnicas para análise de indústrias e da concorrência. Campus/Elsevier."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "scuttlebutt"
+  ],
+  "analise": {
+   "checklist": [
+    "Responda às perguntas de qualidade com evidências.",
+    "Faça pesquisa de campo (clientes, fornecedores, ex-funcionários).",
+    "Compare a narrativa da gestão com os números de anos anteriores."
+   ],
+   "alertas": [
+    "Gestão que culpa sempre fatores externos.",
+    "Crescimento comprado com aquisições caras."
+   ]
+  }
+ },
+ {
+  "id": "aa-lucro-residual",
+  "nivel": "avancado",
+  "titulo": "Lucro residual: quando o retorno supera o custo do capital",
+  "objetivo": "Avaliar ações pelo lucro acima do custo do capital próprio e ligar o múltiplo P/VPA ao ROE.",
+  "introducao": [
+   "O modelo de lucro residual parte do patrimônio líquido e soma o valor presente dos lucros acima do custo de oportunidade dos acionistas. Lucro residual = lucro líquido − custo do capital próprio × patrimônio. Se a empresa rende exatamente o custo do capital, vale o patrimônio contábil.",
+   "O modelo é útil para bancos, seguradoras e empresas sem fluxo de caixa livre previsível. Também ajuda a interpretar o P/VPA: preço acima do patrimônio só se justifica com ROE acima do custo do capital por algum tempo."
+  ],
+  "conceitos": [
+   {
+    "termo": "Lucro residual",
+    "def": "Lucro acima do custo do capital próprio aplicado ao patrimônio."
+   },
+   {
+    "termo": "Custo do capital próprio",
+    "def": "Retorno exigido pelos acionistas."
+   },
+   {
+    "termo": "Valor econômico adicionado (EVA)",
+    "def": "Versão para a firma: lucro operacional menos o custo de todo o capital."
+   },
+   {
+    "termo": "Persistência",
+    "def": "Ritmo em que o lucro residual tende a desaparecer pela concorrência."
+   },
+   {
+    "termo": "P/VPA",
+    "def": "Preço sobre valor patrimonial por ação."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Lucro residual",
+    "expr": "LR_t = LL_t − k_e × PL_(t−1)",
+    "onde": "PL do início do período.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Valor pelo lucro residual",
+    "expr": "V₀ = PL₀ + Σ LR_t / (1 + k_e)^t",
+    "onde": "Com LR constante e perpétuo: V₀ = PL₀ + LR/k_e.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "PL de R$ 100, ROE de 15% e custo do capital próprio de 12%.",
+   "passos": [
+    "Lucro = 15; custo do capital = 12.",
+    "Lucro residual = 3 por ano.",
+    "Se perpétuo e constante: V = 100 + 3 ÷ 0,12 = R$ 125 (P/VPA de 1,25)."
+   ],
+   "resultado": "Valor de R$ 125: 25% acima do patrimônio."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "dupont",
+   "titulo": "Veja de onde vem o ROE",
+   "como_ler": "O ROE acima do custo do capital é o que gera lucro residual."
+  },
+  "aplicacao": [
+   "Para bancos, compare P/VPA com o spread entre ROE e custo do capital.",
+   "Use um fator de persistência: lucros residuais altos tendem a cair com a concorrência.",
+   "Ajuste o PL por itens contábeis que distorcem o ROE."
+  ],
+  "limitacoes": [
+   "Depende da qualidade do patrimônio contábil.",
+   "Ajustes contábeis mudam o lucro residual sem mudar o caixa.",
+   "Perpetuidade do lucro residual é hipótese forte."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "PL de R$ 100, ROE de 15% e custo do capital de 12%, com lucro residual perpétuo e constante. Qual o valor, em R$?",
+    "resposta": 125.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "R$",
+    "dica": "Some ao PL o lucro residual dividido por k_e.",
+    "explicacao": "A conta: 100 + 3 ÷ 0,12 = R$ 125."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "ROE de 10% e custo do capital de 12%, com PL de R$ 100 e lucro residual perpétuo. Qual o valor, em R$?",
+    "resposta": 83.333333,
+    "tolerancia": 0.05,
+    "casas": 2,
+    "unidade": "R$",
+    "dica": "O lucro residual é negativo: 10 − 12 = −2.",
+    "explicacao": "A conta: 100 − 2 ÷ 0,12 = R$ 83,33: vale menos que o patrimônio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Um banco com ROE abaixo do custo do capital deveria negociar:",
+    "opcoes": [
+     "Acima do patrimônio",
+     "Abaixo do patrimônio",
+     "Exatamente no patrimônio",
+     "Sem relação com o patrimônio"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Prêmio sobre o patrimônio exige ROE acima do custo.",
+     "Certo: destruir valor implica P/VPA abaixo de 1.",
+     "Isso ocorre quando o ROE iguala o custo.",
+     "O modelo liga os dois diretamente."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level I e II: Equity Investments e Equity Valuation (industry and company analysis; residual income valuation).",
+   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman.",
+   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
+   "Ohlson, J. (1995). Earnings, Book Values, and Dividends in Equity Valuation. Contemporary Accounting Research, 11(2)."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   }
+  ],
+  "laboratorios": [
+   "dupont"
+  ],
+  "termos": [
+   "lucro residual",
+   "ROE"
+  ],
+  "analise": {
+   "checklist": [
+    "Projete ROE e PL por alguns anos.",
+    "Defina a persistência do lucro residual.",
+    "Compare o P/VPA implícito com o de mercado."
+   ],
+   "alertas": [
+    "ROE alto vindo de PL pequeno ou de recompras.",
+    "Ajustes contábeis recorrentes."
+   ]
+  }
+ },
+ {
+  "id": "aa-como-analisar",
+  "nivel": "avancado",
+  "titulo": "Como analisar uma ação de verdade: tese, catalisadores, riscos e governança",
+  "objetivo": "Montar e acompanhar uma tese de investimento em ações de forma disciplinada.",
+  "introducao": [
+   "Uma tese de investimento responde a três perguntas: o que o mercado está precificando, onde ele está errado e o que vai fazer o preço convergir (catalisador). Sem a segunda resposta, não há tese: só a opinião de que a empresa é boa.",
+   "A governança é parte da análise: estrutura de controle, conselho, remuneração da gestão, partes relacionadas e respeito aos minoritários. A assimetria entre o que se ganha no cenário bom e o que se perde no ruim orienta o tamanho da posição. Um diário de decisões, escrito antes, evita reescrever a história depois."
+  ],
+  "conceitos": [
+   {
+    "termo": "Tese de investimento",
+    "def": "Razão, escrita e testável, para o preço estar errado."
+   },
+   {
+    "termo": "Catalisador",
+    "def": "Evento que pode fazer o mercado reconhecer o valor."
+   },
+   {
+    "termo": "Assimetria",
+    "def": "Razão entre ganho potencial e perda potencial."
+   },
+   {
+    "termo": "Governança",
+    "def": "Regras e práticas que alinham controladores, gestão e minoritários."
+   },
+   {
+    "termo": "Diário de decisões",
+    "def": "Registro da tese, dos riscos e do que faria mudar de ideia."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Razão de assimetria",
+    "expr": "assimetria = (alvo − preço) / (preço − pior cenário)",
+    "onde": "Acima de 2 a 3 costuma justificar posições maiores.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Retorno esperado por cenários",
+    "expr": "E(R) = Σ p_i × (V_i − P) / P",
+    "onde": "p_i probabilidades; V_i valores.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Ação a R$ 20; alvo de R$ 28 no cenário base e R$ 16 no pior cenário.",
+   "passos": [
+    "Ganho potencial = 8.",
+    "Perda potencial = 4.",
+    "Assimetria = 8 ÷ 4 = 2."
+   ],
+   "resultado": "Assimetria de 2 para 1."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "dcf",
+   "titulo": "Faça a avaliação reversa da ação",
+   "como_ler": "Descubra o crescimento que o preço atual implica antes de escrever a tese."
+  },
+  "aplicacao": [
+   "Escreva a tese em um parágrafo com o que o mercado erra.",
+   "Liste catalisadores com datas e riscos com probabilidade.",
+   "Defina antes o que faria vender: tese quebrada, preço atingido ou alternativa melhor."
+  ],
+  "limitacoes": [
+   "Probabilidades de cenários são subjetivas.",
+   "Catalisadores podem demorar mais que o previsto.",
+   "Governança boa no papel pode falhar na prática."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Ação a R$ 20, alvo de R$ 28 e pior cenário de R$ 16. Qual a razão de assimetria?",
+    "resposta": 2.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Divida o ganho potencial pela perda potencial.",
+    "explicacao": "Ganho de 8 contra perda de 4: 8 ÷ 4 = 2."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Cenários: 50% de valer R$ 28, 30% de R$ 22 e 20% de R$ 16, com preço de R$ 20. Qual o retorno esperado, em %?",
+    "resposta": 19.0,
+    "tolerancia": 0.05,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Calcule o valor esperado e compare com o preço.",
+    "explicacao": "A conta: valor esperado de 23,8; (23,8 − 20) ÷ 20 = 19%."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual destes NÃO é uma tese de investimento?",
+    "opcoes": [
+     "O mercado subestima a melhora de margem após a nova fábrica",
+     "A empresa é boa",
+     "O preço implica crescimento zero, mas contratos garantem 8% ao ano",
+     "O mercado ignora o valor de um ativo não operacional"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Diz onde o mercado erra e por quê.",
+     "Certo: qualidade sem dizer onde o preço está errado não é tese.",
+     "Compara o implícito no preço com evidência.",
+     "Aponta valor não reconhecido."
+    ]
+   }
+  ],
+  "referencias": [
+   "Fisher, P. Ações Comuns, Lucros Extraordinários (Common Stocks and Uncommon Profits).",
+   "CFA Institute. CFA Program Curriculum, Level I e II: Equity Investments e Equity Valuation (industry and company analysis; residual income valuation).",
+   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman.",
+   "IBGC. Código das Melhores Práticas de Governança Corporativa."
+  ],
+  "links": [
+   {
+    "visao": "bolsa",
+    "rotulo": "Bolsa"
+   },
+   {
+    "visao": "posicionamento",
+    "rotulo": "Análise e cenários"
+   }
+  ],
+  "laboratorios": [
+   "dcf"
+  ],
+  "termos": [
+   "tag along"
+  ],
+  "analise": {
+   "checklist": [
+    "Faça a avaliação reversa.",
+    "Escreva tese, catalisadores, riscos e gatilhos de saída.",
+    "Avalie governança: controle, conselho, partes relacionadas.",
+    "Dimensione a posição pela assimetria e pela convicção."
+   ],
+   "alertas": [
+    "Tese que muda a cada trimestre para justificar a posição.",
+    "Ignorar sinais de governança fraca porque a ação está barata."
+   ]
+  }
+ }
+]
