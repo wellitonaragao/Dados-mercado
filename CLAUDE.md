@@ -12,3 +12,41 @@ Before UI or microcopy work, read `.ux-profile.md`, then the matching domain ski
 Before creating a new page, read `page-patterns` and name the pattern. Do not write page markup until the pattern is named.
 Layouts must pass `viewports` at 375px and 1280px.
 Before finishing UI, run `ux-audit`.
+
+## Evolução visual: diretrizes permanentes
+
+Valem para toda mudança de layout, CSS, gráfico ou texto de interface, em qualquer página. Ao trabalhar no visual, atuar como product designer sênior de plataformas financeiras institucionais, terminais de mercado e painéis de inteligência macroeconômica.
+
+**Referências** (inspiração, nunca cópia de marca, logotipo ou layout):
+
+- Koyfin: organização e densidade de informações financeiras.
+- MacroMicro: apresentação de dados macroeconômicos.
+- TradingView: qualidade e interatividade dos gráficos.
+- Financial Times: hierarquia editorial.
+- Linear: acabamento, espaçamentos e minimalismo.
+
+**Objetivo**: identidade visual própria, sofisticada, institucional, moderna e profissional. Evitar a aparência genérica de painel feito por IA.
+
+**Regras**
+
+- Preservar todos os dados, cálculos, APIs e automações.
+- Preservar todas as funcionalidades existentes.
+- Manter compatibilidade com o GitHub Pages.
+- Preservar o modo noturno e o modo apresentação.
+- Não alterar metodologias financeiras.
+- Não criar dados fictícios.
+- Evitar bibliotecas desnecessárias.
+- Priorizar desempenho e velocidade de carregamento.
+- Garantir responsividade.
+- Manter consistência visual entre todas as páginas.
+- Priorizar legibilidade e alta nitidez dos números.
+- Não usar emojis como elementos de interface.
+- Evitar gradientes excessivos, glassmorphism, sombras fortes, bordas exageradas e excesso de elementos arredondados.
+
+**Como aplicar**
+
+- Antes de mudar qualquer visual, analisar a arquitetura atual e os componentes compartilhados entre as páginas (todos vivem em `scripts/painel_modelo.html`). Mudar o componente, não a página.
+- Reestilizar sem renomear classes e ids: o teste de fumaça (`testes/fumaca/`) e o JavaScript dependem deles.
+- Não mudar o formato de `config/analise.json` e `config/analise_politica.json`, gravados todo dia por rotinas automáticas.
+- Nunca escrever no site o nome de entidades ou dizer que o texto foi feito por IA (ver `.ux-profile.md`).
+- Em caso de conflito com `.ux-profile.md`, valem estas diretrizes; o perfil continua valendo para acessibilidade, tom do texto e ícones.
