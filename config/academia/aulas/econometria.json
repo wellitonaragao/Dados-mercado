@@ -1,0 +1,886 @@
+[
+ {
+  "id": "eco-introducao",
+  "nivel": "essencial",
+  "titulo": "O que é econometria: modelos, dados e a diferença entre correlação e causa",
+  "objetivo": "Entender para que serve a econometria, os tipos de dados e a leitura básica de um modelo de regressão.",
+  "introducao": [
+   "Econometria é o uso de estatística para medir relações econômicas: quanto o consumo responde à renda, quanto a inflação responde ao câmbio, quanto o spread responde à alavancagem. Ela parte de um modelo, como y = β₀ + β₁x + u, em que u reúne tudo o que afeta y e não está em x.",
+   "Os dados podem ser de corte transversal (várias empresas num momento), séries temporais (uma variável ao longo do tempo) ou painel (várias empresas ao longo do tempo). O grande desafio é a causalidade: só interpretamos β₁ como efeito causal se x não estiver correlacionado com os fatores escondidos em u."
+  ],
+  "conceitos": [
+   {
+    "termo": "Variável dependente",
+    "def": "O que se quer explicar (y)."
+   },
+   {
+    "termo": "Variável explicativa",
+    "def": "O que se usa para explicar (x)."
+   },
+   {
+    "termo": "Termo de erro",
+    "def": "Fatores não observados que afetam y."
+   },
+   {
+    "termo": "Dados em painel",
+    "def": "Mesmas unidades observadas em vários períodos."
+   },
+   {
+    "termo": "Ceteris paribus",
+    "def": "Tudo o mais constante; a interpretação de um coeficiente de regressão múltipla."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Regressão linear simples",
+    "expr": "y = β₀ + β₁·x + u",
+    "onde": "β₁ é a variação de y por unidade de x, com o resto constante.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Valor previsto",
+    "expr": "ŷ = b₀ + b₁·x",
+    "onde": "b₀ e b₁ são as estimativas.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um modelo estimado é ŷ = 2 + 0,5x. Qual o valor previsto para x = 6?",
+   "passos": [
+    "ŷ = 2 + 0,5 × 6.",
+    "ŷ = 2 + 3 = 5.",
+    "Cada unidade a mais de x está associada a 0,5 a mais de y."
+   ],
+   "resultado": "Previsão de 5."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Selic e IPCA em 12 meses",
+   "series": [
+    "selic",
+    "ipca12"
+   ],
+   "como_ler": "As duas séries se movem juntas, mas a causalidade vai nos dois sentidos: inflação alta leva o BC a subir juros, e juros altos reduzem a inflação depois. Uma regressão simples não separa isso."
+  },
+  "aplicacao": [
+   "Antes de rodar uma regressão, escreva o mecanismo econômico esperado e o sinal dos coeficientes.",
+   "Escolha o tipo de dado adequado à pergunta.",
+   "Desconfie de relações fortes sem explicação econômica."
+  ],
+  "limitacoes": [
+   "Modelos são simplificações.",
+   "Causalidade exige hipóteses que os dados sozinhos não provam.",
+   "Relações mudam ao longo do tempo (instabilidade estrutural)."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "ŷ = 2 + 0,5x. Qual a previsão para x = 6?",
+    "resposta": 5.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Substitua x na equação.",
+    "explicacao": "A conta: 2 + 3 = 5. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "No mesmo modelo, quanto muda ŷ se x aumentar 4?",
+    "resposta": 2.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Multiplique o coeficiente pela variação.",
+    "explicacao": "A conta: 0,5 × 4 = 2. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Uma regressão mostra que bairros com mais policiais têm mais crimes. A conclusão correta é:",
+    "opcoes": [
+     "Policiais causam crimes",
+     "Pode haver causalidade reversa: onde há mais crime, colocam-se mais policiais",
+     "Policiais não fazem diferença",
+     "A regressão está errada"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Associação não prova causa.",
+     "Certo: a alocação de policiais depende do crime, o que gera causalidade reversa.",
+     "A regressão não permite concluir isso.",
+     "A conta pode estar certa; a interpretação é que exige cuidado."
+    ]
+   }
+  ],
+  "referencias": [
+   "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage.",
+   "Gujarati, D. e Porter, D. Econometria Básica. AMGH/McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level II: Quantitative Methods (multiple regression, time-series analysis)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "regressão linear",
+   "correlação"
+  ],
+  "analise": {
+   "checklist": [
+    "Escreva o mecanismo e o sinal esperado.",
+    "Pense em variáveis omitidas e causalidade reversa.",
+    "Veja o gráfico de dispersão antes."
+   ],
+   "alertas": [
+    "Interpretar coeficiente como efeito causal sem justificar.",
+    "Relação forte sem mecanismo."
+   ]
+  }
+ },
+ {
+  "id": "eco-mqo",
+  "nivel": "analista",
+  "titulo": "Mínimos quadrados ordinários: como a regressão é estimada e o que o R² diz",
+  "objetivo": "Entender o método de MQO, suas hipóteses e as medidas de ajuste.",
+  "introducao": [
+   "O MQO escolhe a reta que minimiza a soma dos quadrados dos resíduos (diferenças entre o observado e o previsto). Na regressão simples, a inclinação é a covariância entre x e y dividida pela variância de x.",
+   "Sob as hipóteses de Gauss-Markov (relação linear, amostra aleatória, sem colinearidade perfeita, erro com média zero dado x e variância constante), o MQO é o melhor estimador linear não viesado. O R² mede a fração da variação de y explicada pelo modelo; um R² alto não significa modelo correto, e um baixo não significa coeficiente inútil."
+  ],
+  "conceitos": [
+   {
+    "termo": "Resíduo",
+    "def": "Diferença entre o valor observado e o previsto."
+   },
+   {
+    "termo": "MQO",
+    "def": "Método que minimiza a soma dos resíduos ao quadrado."
+   },
+   {
+    "termo": "R²",
+    "def": "Fração da variação de y explicada pelos regressores."
+   },
+   {
+    "termo": "R² ajustado",
+    "def": "R² penalizado pelo número de variáveis."
+   },
+   {
+    "termo": "Gauss-Markov",
+    "def": "Conjunto de hipóteses sob as quais o MQO é o melhor estimador linear não viesado."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Inclinação de MQO",
+    "expr": "b₁ = Cov(x, y) / Var(x)",
+    "onde": "Regressão simples.",
+    "tipo": "identidade"
+   },
+   {
+    "nome": "Intercepto",
+    "expr": "b₀ = ȳ − b₁·x̄",
+    "onde": "A reta passa pelas médias.",
+    "tipo": "identidade"
+   },
+   {
+    "nome": "R²",
+    "expr": "R² = 1 − SQR / SQT",
+    "onde": "SQR soma dos resíduos ao quadrado; SQT soma total ao quadrado em torno da média.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Cov(x, y) = 12, Var(x) = 8, média de x = 2 e de y = 10.",
+   "passos": [
+    "b₁ = 12 ÷ 8 = 1,5.",
+    "b₀ = 10 − 1,5 × 2 = 7.",
+    "Reta: ŷ = 7 + 1,5x."
+   ],
+   "resultado": "Inclinação de 1,5 e intercepto de 7."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "DI de 10 anos e Treasury de 10 anos",
+   "series": [
+    "di10a",
+    "ust10"
+   ],
+   "como_ler": "Uma regressão do DI longo no Treasury mede quanto dos juros longos brasileiros acompanha os americanos; o R² mostra quanto da variação fica sem explicar (risco local)."
+  },
+  "aplicacao": [
+   "Use o R² ajustado para comparar modelos com números diferentes de variáveis.",
+   "Olhe os resíduos: padrões indicam que algo ficou de fora.",
+   "Em séries com tendência, R² alto é comum e pode ser espúrio."
+  ],
+  "limitacoes": [
+   "MQO é sensível a valores extremos.",
+   "Violação das hipóteses compromete as conclusões.",
+   "R² não mede causalidade nem qualidade da previsão fora da amostra."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Cov(x, y) = 12 e Var(x) = 8. Qual a inclinação de MQO?",
+    "resposta": 1.5,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "",
+    "dica": "Divida a covariância pela variância.",
+    "explicacao": "A conta: 12 ÷ 8 = 1,5. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "SQR = 30 e SQT = 100. Qual o R²?",
+    "resposta": 0.7,
+    "tolerancia": 0.001,
+    "casas": 2,
+    "unidade": "",
+    "dica": "Use 1 − SQR/SQT.",
+    "explicacao": "A conta: 1 − 0,3 = 0,70. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Uma regressão de duas séries com tendência de alta tem R² de 0,95. Isso prova que uma explica a outra?",
+    "opcoes": [
+     "Sim",
+     "Não; pode ser regressão espúria por tendência comum",
+     "Sim, se o valor-p for baixo",
+     "Só se a amostra for grande"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "R² alto não prova relação.",
+     "Certo: séries não estacionárias podem gerar R² alto sem relação real.",
+     "Valor-p baixo também aparece em regressões espúrias.",
+     "Amostra grande não resolve o problema."
+    ]
+   }
+  ],
+  "referencias": [
+   "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage.",
+   "Gujarati, D. e Porter, D. Econometria Básica. AMGH/McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level II: Quantitative Methods (multiple regression, time-series analysis)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "R²",
+   "regressão linear"
+  ],
+  "analise": {
+   "checklist": [
+    "Plote os resíduos.",
+    "Verifique valores extremos e alavancagem.",
+    "Compare R² dentro e fora da amostra."
+   ],
+   "alertas": [
+    "R² alto com séries com tendência.",
+    "Coeficientes que mudam muito com poucos dados a mais."
+   ]
+  }
+ },
+ {
+  "id": "eco-inferencia",
+  "nivel": "analista",
+  "titulo": "Inferência na regressão: erro-padrão, testes t e F e especificações em log",
+  "objetivo": "Testar coeficientes, interpretar especificações em logaritmo e montar intervalos para efeitos.",
+  "introducao": [
+   "Cada coeficiente estimado tem um erro-padrão. A estatística t (coeficiente dividido pelo erro-padrão) testa se o efeito é diferente de zero; acima de cerca de 2 em módulo, o coeficiente é significante a 5% em amostras grandes. O teste F testa várias restrições ao mesmo tempo.",
+   "Logaritmos mudam a interpretação. Com y e x em log, o coeficiente é uma elasticidade: 1% a mais em x muda y em β%. Com só y em log, β × 100 é a variação percentual de y por unidade de x."
+  ],
+  "conceitos": [
+   {
+    "termo": "Erro-padrão do coeficiente",
+    "def": "Incerteza da estimativa de um coeficiente."
+   },
+   {
+    "termo": "Estatística t",
+    "def": "Coeficiente dividido pelo erro-padrão."
+   },
+   {
+    "termo": "Teste F",
+    "def": "Testa conjuntamente várias hipóteses sobre os coeficientes."
+   },
+   {
+    "termo": "Modelo log-log",
+    "def": "Ambas as variáveis em log; coeficiente é elasticidade."
+   },
+   {
+    "termo": "Variável binária (dummy)",
+    "def": "Assume 0 ou 1 para representar categorias ou períodos."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Estatística t",
+    "expr": "t = b / EP(b)",
+    "onde": "Compara o coeficiente com zero.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Intervalo de confiança do coeficiente",
+    "expr": "b ± t_crítico × EP(b)",
+    "onde": "Cerca de ±2 erros-padrão para 95% em amostras grandes.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Interpretação log-log",
+    "expr": "ln y = β₀ + β₁ ln x ⇒ %Δy ≈ β₁ × %Δx",
+    "onde": "Elasticidade constante.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Coeficiente de 0,8 com erro-padrão de 0,25.",
+   "passos": [
+    "t = 0,8 ÷ 0,25 = 3,2.",
+    "Como |t| > 2, o coeficiente é significante a 5%.",
+    "IC de 95% ≈ 0,8 ± 1,96 × 0,25 = 0,31 a 1,29."
+   ],
+   "resultado": "t de 3,2 e intervalo de 0,31 a 1,29."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Câmbio e preços: PTAX e IGP-M",
+   "series": [
+    "ptax",
+    "igpm12"
+   ],
+   "como_ler": "Uma regressão do IGP-M na variação do câmbio estima o repasse cambial; em log, o coeficiente é a elasticidade do índice ao dólar.",
+   "tr": {
+    "ptax": "var12"
+   }
+  },
+  "aplicacao": [
+   "Relate o intervalo de confiança do efeito, não só se é significante.",
+   "Use erros-padrão robustos em dados financeiros.",
+   "Prefira log quando a relação for proporcional."
+  ],
+  "limitacoes": [
+   "Significância não indica importância econômica.",
+   "Muitos testes aumentam falsos positivos.",
+   "Log não pode ser aplicado a valores zero ou negativos."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Coeficiente de 0,8 e erro-padrão de 0,25. Qual a estatística t?",
+    "resposta": 3.2,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Divida o coeficiente pelo erro-padrão.",
+    "explicacao": "A conta: 0,8 ÷ 0,25 = 3,2. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Num modelo log-log com coeficiente de 0,6, se x subir 10%, quanto y sobe, aproximadamente, em %?",
+    "resposta": 6.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Multiplique a elasticidade pela variação percentual.",
+    "explicacao": "A conta: 0,6 × 10% = 6%. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Um coeficiente tem t = 1,2. O que se pode dizer a 5%?",
+    "opcoes": [
+     "É significante",
+     "Não se rejeita que seja zero",
+     "É grande",
+     "O modelo está errado"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Com |t| < 2, não é significante a 5%.",
+     "Certo: os dados são compatíveis com efeito zero, o que não prova que seja zero.",
+     "Tamanho e significância são coisas diferentes.",
+     "Um coeficiente não significante não invalida o modelo."
+    ]
+   }
+  ],
+  "referencias": [
+   "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage.",
+   "Gujarati, D. e Porter, D. Econometria Básica. AMGH/McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level II: Quantitative Methods (multiple regression, time-series analysis)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   },
+   {
+    "visao": "economia",
+    "rotulo": "Inflação"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "valor-p",
+   "repasse cambial"
+  ],
+  "analise": {
+   "checklist": [
+    "Use erros-padrão robustos (White ou Newey-West).",
+    "Reporte intervalos de confiança.",
+    "Teste restrições conjuntas com F."
+   ],
+   "alertas": [
+    "Escolher especificação pela significância.",
+    "Ignorar autocorrelação nos erros."
+   ]
+  }
+ },
+ {
+  "id": "eco-problemas",
+  "nivel": "avancado",
+  "titulo": "Problemas da regressão: heterocedasticidade, autocorrelação, multicolinearidade e endogeneidade",
+  "objetivo": "Diagnosticar e tratar os problemas mais comuns que tornam uma regressão enganosa.",
+  "introducao": [
+   "Heterocedasticidade (variância do erro que muda) e autocorrelação (erros correlacionados no tempo) não viesam os coeficientes de MQO, mas tornam os erros-padrão errados; a solução usual são erros-padrão robustos, como White e Newey-West.",
+   "Multicolinearidade (regressores muito correlacionados) aumenta os erros-padrão e torna os coeficientes instáveis. Endogeneidade é o problema mais grave: quando x está correlacionado com o erro (por variável omitida, causalidade reversa ou erro de medida), os coeficientes ficam viesados. Variáveis instrumentais, experimentos naturais e dados em painel são as saídas."
+  ],
+  "conceitos": [
+   {
+    "termo": "Heterocedasticidade",
+    "def": "Variância do erro diferente entre observações."
+   },
+   {
+    "termo": "Autocorrelação",
+    "def": "Erros correlacionados ao longo do tempo."
+   },
+   {
+    "termo": "Multicolinearidade",
+    "def": "Regressores muito correlacionados entre si."
+   },
+   {
+    "termo": "Viés de variável omitida",
+    "def": "Viés quando uma variável relevante e correlacionada com x fica de fora."
+   },
+   {
+    "termo": "Variável instrumental",
+    "def": "Variável que afeta x mas não afeta y diretamente, usada para isolar o efeito causal."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Viés de variável omitida",
+    "expr": "plim b₁ = β₁ + β₂ × δ",
+    "onde": "β₂ efeito da variável omitida em y; δ coeficiente da regressão da omitida em x.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Fator de inflação da variância",
+    "expr": "VIF = 1 / (1 − R²ⱼ)",
+    "onde": "R²ⱼ da regressão de xⱼ nos demais regressores; acima de 10 indica colinearidade forte.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Durbin-Watson",
+    "expr": "DW ≈ 2(1 − ρ)",
+    "onde": "ρ autocorrelação de primeira ordem dos resíduos; perto de 2, sem autocorrelação.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Modelo verdadeiro: y = β₁x₁ + β₂x₂ + u, com β₁ = 2 e β₂ = 3. O analista omite x₂, que tem δ = 0,5 na regressão sobre x₁.",
+   "passos": [
+    "Viés = β₂ × δ = 3 × 0,5 = 1,5.",
+    "O coeficiente estimado de x₁ converge para 2 + 1,5 = 3,5.",
+    "O efeito de x₁ fica superestimado em 75%."
+   ],
+   "resultado": "Estimativa de 3,5 para um efeito verdadeiro de 2."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Spread de crédito e estresse financeiro",
+   "series": [
+    "baa_spread",
+    "nfci"
+   ],
+   "como_ler": "Spread e condições financeiras se determinam juntos; regressões entre eles sofrem de endogeneidade e precisam de identificação cuidadosa."
+  },
+  "aplicacao": [
+   "Em séries financeiras, use Newey-West por padrão.",
+   "Antes de concluir causalidade, liste as variáveis omitidas plausíveis.",
+   "Se dois regressores são quase iguais, interprete o efeito conjunto, não cada um."
+  ],
+  "limitacoes": [
+   "Instrumentos fracos produzem estimativas piores que o MQO.",
+   "Testes de diagnóstico têm poder limitado em amostras pequenas.",
+   "Nenhuma técnica resolve variáveis omitidas que não se conhecem."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "β₁ = 2, β₂ = 3 e δ = 0,5. Para quanto converge o coeficiente de x₁ se x₂ for omitida?",
+    "resposta": 3.5,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Some β₂ × δ a β₁.",
+    "explicacao": "A conta: 2 + 3 × 0,5 = 3,5. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "A regressão de x₁ nos demais regressores tem R² de 0,9. Qual o VIF?",
+    "resposta": 10.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Use 1 ÷ (1 − R²).",
+    "explicacao": "A conta: 1 ÷ 0,1 = 10. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Heterocedasticidade nos erros causa:",
+    "opcoes": [
+     "Coeficientes viesados",
+     "Erros-padrão incorretos, com coeficientes ainda não viesados",
+     "R² negativo",
+     "Nada"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Os coeficientes continuam não viesados sob as demais hipóteses.",
+     "Certo: a inferência fica errada; use erros-padrão robustos.",
+     "O R² não fica negativo por isso.",
+     "Os testes t e F ficam errados."
+    ]
+   }
+  ],
+  "referencias": [
+   "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage.",
+   "Gujarati, D. e Porter, D. Econometria Básica. AMGH/McGraw-Hill.",
+   "CFA Institute. CFA Program Curriculum, Level II: Quantitative Methods (multiple regression, time-series analysis).",
+   "Newey, W. e West, K. (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica, 55(3)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "Newey-West",
+   "Durbin-Watson",
+   "endogeneidade"
+  ],
+  "analise": {
+   "checklist": [
+    "Teste heterocedasticidade e autocorrelação.",
+    "Calcule VIFs.",
+    "Liste fontes de endogeneidade e possíveis instrumentos.",
+    "Teste a estabilidade dos coeficientes."
+   ],
+   "alertas": [
+    "Coeficiente com sinal contrário ao esperado.",
+    "Erros-padrão clássicos em séries diárias."
+   ]
+  }
+ },
+ {
+  "id": "eco-series",
+  "nivel": "avancado",
+  "titulo": "Séries temporais: estacionariedade, raiz unitária e modelos ARIMA",
+  "objetivo": "Saber quando uma série é estacionária, testar raiz unitária e modelar a dinâmica com modelos ARMA e ARIMA.",
+  "introducao": [
+   "Uma série é estacionária quando sua média, variância e autocorrelações não mudam com o tempo. Muitas séries econômicas (PIB, preços, câmbio) não são: têm tendência ou raiz unitária, e choques têm efeito permanente. Regredir séries não estacionárias uma na outra pode gerar relações espúrias.",
+   "O teste de Dickey-Fuller aumentado (ADF) verifica a raiz unitária. Se a série não é estacionária, trabalha-se com diferenças. A metodologia de Box-Jenkins identifica, estima e verifica modelos ARIMA, que descrevem uma série pelos próprios valores passados e choques passados."
+  ],
+  "conceitos": [
+   {
+    "termo": "Estacionariedade",
+    "def": "Propriedades estatísticas constantes ao longo do tempo."
+   },
+   {
+    "termo": "Raiz unitária",
+    "def": "Processo em que choques são permanentes, como um passeio aleatório."
+   },
+   {
+    "termo": "Modelo AR(1)",
+    "def": "y_t = c + φ·y_(t−1) + e_t; estacionário se |φ| < 1."
+   },
+   {
+    "termo": "ARIMA(p, d, q)",
+    "def": "Modelo autorregressivo (p) integrado (d diferenças) de médias móveis (q)."
+   },
+   {
+    "termo": "Meia-vida",
+    "def": "Tempo para um choque perder metade do efeito."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Média de longo prazo do AR(1)",
+    "expr": "μ = c / (1 − φ)",
+    "onde": "Valor para o qual a série volta.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Meia-vida de um choque",
+    "expr": "h = ln(0,5) / ln(φ)",
+    "onde": "Em períodos da série.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Regressão do ADF",
+    "expr": "Δy_t = α + γ·y_(t−1) + Σ βᵢ·Δy_(t−i) + e_t",
+    "onde": "Testa γ = 0 (raiz unitária) com valores críticos próprios.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um AR(1): y_t = 2 + 0,8·y_(t−1) + e_t.",
+   "passos": [
+    "Média de longo prazo = 2 ÷ (1 − 0,8) = 10.",
+    "Meia-vida = ln 0,5 ÷ ln 0,8 = 3,1 períodos.",
+    "Se y está em 14, a expectativa é que volte para perto de 10, perdendo metade da distância em cerca de 3 períodos."
+   ],
+   "resultado": "Média de 10 e meia-vida de 3,1 períodos."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Selic meta",
+   "series": [
+    "selic"
+   ],
+   "como_ler": "A Selic tem alta persistência: o nível de um mês explica quase todo o do mês seguinte. Por isso séries de juros são modeladas com cuidado quanto à estacionariedade."
+  },
+  "aplicacao": [
+   "Teste raiz unitária antes de qualquer regressão entre séries.",
+   "Use modelos AR simples como referência de previsão: muitas vezes são difíceis de bater.",
+   "Meia-vida ajuda a entender a persistência de choques de inflação e spreads."
+  ],
+  "limitacoes": [
+   "Testes de raiz unitária têm baixo poder em amostras curtas.",
+   "Quebras estruturais podem parecer raiz unitária.",
+   "Modelos ARIMA não incorporam informação econômica externa."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "AR(1) y_t = 2 + 0,8·y_(t−1) + e_t. Qual a média de longo prazo?",
+    "resposta": 10.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "",
+    "dica": "Use c ÷ (1 − φ).",
+    "explicacao": "A conta: 2 ÷ 0,2 = 10. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Qual a meia-vida de um choque com φ = 0,8, em períodos?",
+    "resposta": 3.106284,
+    "tolerancia": 0.02,
+    "casas": 2,
+    "unidade": "períodos",
+    "dica": "Use ln(0,5) ÷ ln(0,8).",
+    "explicacao": "−0,693 ÷ −0,223 = 3,11."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Uma série com raiz unitária:",
+    "opcoes": [
+     "Volta sempre à média",
+     "Tem choques com efeito permanente",
+     "Tem variância constante",
+     "É sempre previsível"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Isso descreve séries estacionárias.",
+     "Certo: num passeio aleatório, choques não se dissipam.",
+     "A variância cresce com o tempo.",
+     "Ao contrário, é pouco previsível."
+    ]
+   }
+  ],
+  "referencias": [
+   "Bueno, R. L. S. Econometria de Séries Temporais. Cengage.",
+   "Gujarati, D. e Porter, D. Econometria Básica. AMGH/McGraw-Hill.",
+   "Wooldridge, J. Introdução à Econometria: uma abordagem moderna. Cengage.",
+   "CFA Institute. CFA Program Curriculum, Level II: Quantitative Methods (multiple regression, time-series analysis)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   },
+   {
+    "visao": "monetaria",
+    "rotulo": "Política monetária"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "estacionariedade",
+   "raiz unitária",
+   "modelo autorregressivo"
+  ],
+  "analise": {
+   "checklist": [
+    "Faça o gráfico e o teste ADF.",
+    "Procure quebras estruturais.",
+    "Compare o modelo com um AR simples fora da amostra."
+   ],
+   "alertas": [
+    "Regressão de níveis com tendência.",
+    "Modelo ajustado demais com muitos termos."
+   ]
+  }
+ },
+ {
+  "id": "eco-cointegracao-var",
+  "nivel": "avancado",
+  "titulo": "Cointegração, VAR e causalidade de Granger",
+  "objetivo": "Modelar relações de longo prazo entre séries e a dinâmica conjunta de várias variáveis.",
+  "introducao": [
+   "Duas séries não estacionárias são cointegradas quando uma combinação linear delas é estacionária: andam juntas no longo prazo, como juros curtos e longos ou preços de commodities parecidas. Nesse caso, a regressão em níveis não é espúria, e um modelo de correção de erros descreve como os desvios se corrigem.",
+   "O VAR modela várias variáveis ao mesmo tempo, cada uma explicada pelos próprios atrasos e pelos das outras. Funções de impulso-resposta mostram o efeito de um choque ao longo do tempo. A causalidade de Granger testa se o passado de x ajuda a prever y: é precedência temporal, não causalidade no sentido econômico."
+  ],
+  "conceitos": [
+   {
+    "termo": "Cointegração",
+    "def": "Relação de equilíbrio de longo prazo entre séries não estacionárias."
+   },
+   {
+    "termo": "Modelo de correção de erros",
+    "def": "Modelo em que as variações respondem ao desvio da relação de longo prazo."
+   },
+   {
+    "termo": "VAR",
+    "def": "Vetor autorregressivo: sistema em que cada variável depende dos atrasos de todas."
+   },
+   {
+    "termo": "Impulso-resposta",
+    "def": "Trajetória de uma variável após um choque em outra."
+   },
+   {
+    "termo": "Causalidade de Granger",
+    "def": "Teste de se o passado de x melhora a previsão de y."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Teste de Engle-Granger",
+    "expr": "1) yₜ = a + b·xₜ + uₜ; 2) testar raiz unitária em uₜ",
+    "onde": "Resíduo estacionário indica cointegração.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Número de parâmetros de um VAR(p) com constante",
+    "expr": "k × (1 + k·p)",
+    "onde": "k variáveis e p defasagens; cresce rápido.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um VAR com 3 variáveis e 2 defasagens, com constante.",
+   "passos": [
+    "Cada equação tem 1 constante + 3 × 2 = 7 coeficientes.",
+    "Total = 3 × 7 = 21 parâmetros.",
+    "Com 60 observações mensais, sobram poucos graus de liberdade."
+   ],
+   "resultado": "21 parâmetros: VARs grandes exigem muitos dados."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "DI de 1 ano e de 10 anos",
+   "series": [
+    "di1a",
+    "di10a"
+   ],
+   "como_ler": "Juros curtos e longos tendem a andar juntos no longo prazo; a inclinação (a diferença) é a variável que se corrige."
+  },
+  "aplicacao": [
+   "Use cointegração para relações de longo prazo, como spreads entre ativos parecidos (base de estratégias de valor relativo).",
+   "Impulso-resposta de VAR ajuda a medir a transmissão da política monetária.",
+   "Trate Granger como teste de previsão, não de causa."
+  ],
+  "limitacoes": [
+   "Resultados de VAR dependem da ordem e da identificação dos choques.",
+   "Cointegração pode quebrar com mudanças de regime.",
+   "Muitos parâmetros levam a sobreajuste."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Um VAR com 3 variáveis, 2 defasagens e constante tem quantos parâmetros?",
+    "resposta": 21.0,
+    "tolerancia": 0.01,
+    "casas": 0,
+    "unidade": "",
+    "dica": "Use k × (1 + k·p).",
+    "explicacao": "A conta: 3 × (1 + 6) = 21. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Um VAR com 4 variáveis, 3 defasagens e constante tem quantos parâmetros?",
+    "resposta": 52,
+    "tolerancia": 0.01,
+    "casas": 0,
+    "unidade": "",
+    "dica": "Use k × (1 + k·p).",
+    "explicacao": "A conta: 4 × (1 + 12) = 52. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Se x 'Granger-causa' y, isso significa que:",
+    "opcoes": [
+     "x causa y economicamente",
+     "O passado de x ajuda a prever y",
+     "y não afeta x",
+     "x e y são cointegradas"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Granger é sobre previsão, não sobre causa estrutural.",
+     "Certo: é precedência temporal com conteúdo preditivo.",
+     "O teste não exclui efeito de y sobre x.",
+     "Granger e cointegração são conceitos diferentes."
+    ]
+   }
+  ],
+  "referencias": [
+   "Bueno, R. L. S. Econometria de Séries Temporais. Cengage.",
+   "Gujarati, D. e Porter, D. Econometria Básica. AMGH/McGraw-Hill.",
+   "Engle, R. e Granger, C. (1987). Co-integration and Error Correction: Representation, Estimation, and Testing. Econometrica, 55(2).",
+   "Sims, C. (1980). Macroeconomics and Reality. Econometrica, 48(1)."
+  ],
+  "links": [
+   {
+    "visao": "quantlab",
+    "rotulo": "Quant Lab"
+   },
+   {
+    "visao": "curva",
+    "rotulo": "Curva de juros"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "cointegração",
+   "regressão espúria"
+  ],
+  "analise": {
+   "checklist": [
+    "Teste raiz unitária em cada série e nos resíduos.",
+    "Escolha defasagens por critério de informação.",
+    "Teste estabilidade e reporte bandas de confiança da impulso-resposta."
+   ],
+   "alertas": [
+    "VAR com muitas variáveis e poucos dados.",
+    "Causalidade de Granger lida como causa."
+   ]
+  }
+ }
+]
