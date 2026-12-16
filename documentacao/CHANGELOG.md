@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: sistema visual, cabeçalho com seis menus e abertura da Selic (etapa 3 da evolução visual)
+
+- Sistema visual em variáveis CSS: paleta azul-marinho e verde-petróleo (`--primary`, `--accent`, `--background`, `--surface`, `--positive`, `--negative`, `--warning` e as demais), com os papéis antigos apontando para ela. O alerta usa `#9A5E07` em vez de `#A86608` para passar no contraste AA sobre o fundo claro.
+- Tipografia Inter (sai a Source Serif 4): título da página 28 px, seção 20 px, gráfico 16 px, texto analítico 16 px, indicadores 30 px, tabelas 14 px, notas 12,5 px; algarismos de largura fixa em valores, indicadores e tabelas. Escala de espaços 4, 8, 12, 16, 24, 32 e 48 px.
+- Cartões e blocos com fundo branco, borda de 1 px, canto de 10 px (pedido explícito de 16/12/2026), sombra quase imperceptível e transições de 160 ms; foco visível em verde-petróleo.
+- Cabeçalho azul-marinho em duas linhas: marca com símbolo próprio, slogan, data de referência, horário da atualização, busca e modo noturno; abaixo, seis menus (Visão geral, Mercados, Macroeconomia, Estratégia, Research e Dados) com painéis, navegação por teclado e menu recolhível no celular. As 31 visões e os endereços atuais continuam iguais; o mapa de calor fica dentro do Monitor de mercado. Teste novo confere que o menu cobre todas as visões.
+- Título da página saiu do cabeçalho e abre o conteúdo. A faixa de cotações segue logo abaixo do menu.
+- Resumo: a abertura da Selic virou um cartão de 360 px com o valor atual, a leitura do momento e o gráfico do histórico com Focus, curva de juros, área de projeção e linha de hoje (entrada de até 1,5 segundo). A animação completa abre em tela cheia pelo botão "Explorar trajetória"; a rolagem da página não é mais presa. O componente aceita outros temas macro no futuro.
+- Nenhum dado, projeção, cálculo, coletor ou workflow mudou.
+
 ## 16/12/2026: fundação da identidade visual (etapa 2 da evolução visual)
 
 - Todas as cores, fontes, cantos e sombras do `painel_modelo.html` saem de variáveis no `:root` (cerca de 30 papéis: fundo, superfície, linha, texto, marca, alta, queda, alerta, informação, violeta e a banda do topo). O modo noturno troca as variáveis num bloco só, em `html[data-tema=escuro]`; das 303 regras escuras antigas, sobraram as que mudam de papel no escuro, a revisar na etapa 3.
