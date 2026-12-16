@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: fundação da identidade visual (etapa 2 da evolução visual)
+
+- Todas as cores, fontes, cantos e sombras do `painel_modelo.html` saem de variáveis no `:root` (cerca de 30 papéis: fundo, superfície, linha, texto, marca, alta, queda, alerta, informação, violeta e a banda do topo). O modo noturno troca as variáveis num bloco só, em `html[data-tema=escuro]`; das 303 regras escuras antigas, sobraram as que mudam de papel no escuro, a revisar na etapa 3.
+- Cores fixas no CSS caíram de 689 para 94 (62 delas são as próprias variáveis; o resto é a animação da Selic, que tem fundo escuro próprio). Os nomes antigos (`--azul-900`, `--cinza-600` etc.) continuam como apelidos.
+- Títulos `h1` e `h2` em Source Serif 4; números de tabelas e cartões com algarismos de largura fixa. Fundo da página branco, textos de destaque em tinta escura (antes azul), cantos de 4 e 6 px, sem sombra em cartões e blocos (só painéis flutuantes têm sombra leve).
+- Teste de contraste passou a conferir os pares de texto e fundo das variáveis nos dois modos (AA, 4,5:1).
+- Nenhum dado, cálculo, coletor, workflow, nome de classe ou id mudou. Gráficos (paleta das séries) ficam para a etapa 4.
+
 ## 16/12/2026: diretrizes da evolução visual
 
 - `CLAUDE.md` ganhou a seção "Evolução visual: diretrizes permanentes" (referências, objetivo, regras e como aplicar). `AGENTS.md` aponta para ela e `.ux-profile.md` troca a referência visual (antes Stripe).
