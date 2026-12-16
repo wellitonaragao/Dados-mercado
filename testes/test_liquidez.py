@@ -169,3 +169,9 @@ def test_yahoo_fica_marcado_como_nao_oficial():
 def test_coleta_diaria_inclui_a_liquidez():
     txt = (RAIZ / "scripts" / "macro.py").read_text(encoding="utf-8")
     assert "_liquidez" in txt and "RRPONTSYD" in txt and "WRESBAL" in txt
+
+
+def test_brent_comeca_dois_meses_a_frente():
+    # em dezembro o Brent de janeiro (BZF27) já venceu no fim de novembro
+    assert lq._vencimentos(date(2026, 12, 16), 2, inicio=2) == [("G27", "2027-02"), ("H27", "2027-03")]
+    assert lq._vencimentos(date(2026, 11, 5), 1, inicio=2) == [("F27", "2027-01")]

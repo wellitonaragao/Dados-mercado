@@ -95,7 +95,7 @@ def _get(url: str, tentativas: int = 4, **kw) -> requests.Response:
     motivo = "sem resposta"
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=kw.pop("headers", CAB), timeout=180, **kw)
+            r = requests.get(url, headers=kw.pop("headers", CAB), timeout=(20, 180), **kw)
             if r.status_code == 200:
                 return r
             motivo = f"HTTP {r.status_code}"
@@ -289,14 +289,19 @@ def bp_brasil() -> None:
 # histórico de 2005 até lá). A curva atual vem do Yahoo, contrato a contrato (ex.: CLF27.NYM = WTI de janeiro de 2027).
 # Fonte não oficial, marcada como tal na página; o arquivo guarda uma foto por dia de coleta, para formar histórico.
 CURVAS_YAHOO = {"WTI": ("CL", "NYM"), "Brent": ("BZ", "NYM"), "Gás natural": ("NG", "NYM")}
+# Meses à frente do primeiro contrato ainda negociado: o Brent de um mês vence no último dia útil
+# de dois meses antes (o de janeiro vence no fim de novembro); WTI e gás vencem no mês anterior.
+INICIO_CURVA = {"Brent": 2}
 MESES_FUT = "FGHJKMNQUVXZ"
 N_VENCIMENTOS = 12
 
 
-def _vencimentos(hoje: date, n: int = N_VENCIMENTOS + 2) -> list[tuple[str, str]]:
-    """Próximos meses de vencimento como (código do mês + ano com 2 dígitos, AAAA-MM). Começa no mês seguinte,
-    porque o contrato do mês corrente já venceu ou vence em poucos dias."""
-    out, a, m = [], hoje.year, hoje.month
+def _vencimentos(hoje: date, n: int = N_VENCIMENTOS + 2, inicio: int = 1) -> list[tuple[str, str]]:
+    """Próximos meses de vencimento como (código do mês + ano com 2 dígitos, AAAA-MM). Começa `inicio` meses à frente
+    (padrão: o mês seguinte, porque o contrato do mês corrente já venceu ou vence em poucos dias)."""
+    out, a, m = [], hoje.year, hoje.month + inicio - 1
+    if m > 12:
+        a, m = a + 1, m - 12
     for _ in range(n):
         m += 1
         if m > 12:
@@ -310,7 +315,7 @@ def curvas_yahoo() -> None:
     hoje = date.today()
     linhas = []
     for prod, (raiz, bolsa) in CURVAS_YAHOO.items():
-        for cod, venc in _vencimentos(hoje):
+        for cod, venc in _vencimentos(hoje, inicio=INICIO_CURVA.get(prod, 1)):
             t = f"{raiz}{cod}.{bolsa}"
             try:
                 h = yf.Ticker(t).history(period="10d", auto_adjust=False)

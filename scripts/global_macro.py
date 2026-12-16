@@ -63,7 +63,7 @@ def _get(url: str, tentativas: int = 4, **kw) -> requests.Response:
     motivo = "sem resposta"
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=CAB, timeout=180, **kw)
+            r = requests.get(url, headers=CAB, timeout=(20, 180), **kw)
             if r.status_code == 200:
                 return r
             motivo = f"HTTP {r.status_code}"

@@ -246,6 +246,10 @@ def g_focus():
             f = pd.concat(partes)
             if "indicador" in f and "indicador" in x:
                 f = f[f.indicador.isin(set(x.indicador))]
+                # cada indicador é coletado desde uma data (ex.: IPCA e Selic desde 2015): boletim mais antigo
+                # que o início guardado daquele indicador não é linha faltando
+                inicio = x.groupby("indicador").data.min()
+                f = f[f.data.astype(str) >= f.indicador.map(inicio).astype(str)]
             xs = x[x.data.isin(amostra)]
             m = xs.merge(f, on=["data"] + chaves, how="outer", suffixes=("_s", "_f"), indicator=True)
             so_fonte = m[m._merge == "right_only"]

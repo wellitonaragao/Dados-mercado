@@ -41,7 +41,7 @@ Hedge para R$ de qualquer série em US$ (`hedge_brl()`): r = (1 + r_US$) × (1 +
 
 ### Armazenamento
 
-Tudo em `data/`, um CSV por série com data, valor, fonte e data da coleta. A coleta só acrescenta: se uma fonte mudar um valor já salvo, a diferença vai para `data/revisoes.csv` e o valor salvo fica como estava. Coleta diária às 7h (workflow `coleta-exterior.yml`).
+Tudo em `data/`, um CSV por série com data, valor, fonte e data da coleta. A coleta só acrescenta: se uma fonte mudar um valor já salvo, a diferença vai para `data/revisoes.csv` e o valor salvo fica como estava. Coleta diária às 11h30 de Brasília (workflow `coleta-exterior.yml`), depois de o SOFR do dia anterior sair.
 
 Fontes: Yahoo Finance (ETFs, fonte não oficial), BCB (PTAX, CDI), FRED (SOFR, Fed Funds), B3 (TaxaSwap).
 
