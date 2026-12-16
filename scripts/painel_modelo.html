@@ -332,22 +332,10 @@ table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first
 .kpi .d{font-size:12px;color:var(--texto-2);font-variant-numeric:tabular-nums}
 .kpi .d .alta{color:var(--texto-2)}
 /* faixa que desce ao rolar */
-.noticias-car .nt-palco{position:relative}
-.nt-item{display:grid;grid-template-columns:minmax(0,52%) 1fr;gap:20px;align-items:center;text-decoration:none;color:inherit;border-radius:var(--raio-2);min-height:44px}
-.nt-item:hover h3{text-decoration:underline}.nt-item:focus-visible{outline:3px solid var(--marca-2);outline-offset:3px}
-.nt-foto{aspect-ratio:16/9;border-radius:var(--raio-2);overflow:hidden;background:var(--marca-suave)}
+.nt-foto{aspect-ratio:16/8;border-radius:var(--raio-2);overflow:hidden;background:var(--marca-suave)}
 .nt-foto img{width:100%;height:100%;object-fit:cover;display:block}
-.nt-sem-foto{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--marca),var(--marca-2));color:var(--marca-suave);font-weight:700;font-size:18px}.nt-sem-foto svg{width:36px;height:36px;stroke-width:1.6}
-.nt-txt h3{font-size:22px;line-height:1.3;margin:8px 0 12px;color:var(--texto)}
 .nt-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--texto-2)}
-.nt-ir{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--marca-2)}.nt-ir svg{width:15px;height:15px}
-.nt-ctl{display:flex;align-items:center;gap:8px;margin-top:12px}
-.nt-bt{width:44px;height:44px;border-radius:var(--raio-pilula);border:1px solid var(--linha-forte);background:var(--superficie);color:var(--texto);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.nt-bt svg{width:20px;height:20px}
-.nt-bt:hover{background:var(--superficie-2)}.nt-bt[aria-pressed=true]{background:var(--marca);color:var(--sobre-marca);border-color:var(--marca)}
-.nt-cont{font-size:13px;color:var(--texto-2);margin-left:8px;font-variant-numeric:tabular-nums}
-.nt-pontos{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;max-width:50%}.nt-pontos i{width:7px;height:7px;border-radius:var(--raio-1);background:var(--linha-forte)}.nt-pontos i.on{background:var(--marca);width:18px}
-.nt-origem{margin-top:8px}html[data-tema=escuro] .nt-ir{color:var(--marca)}html[data-tema=escuro] .nt-foto{background:var(--superficie-2)}
-@media (max-width:767.98px){.nt-item{grid-template-columns:1fr;gap:12px}.nt-txt h3{font-size:18px}.nt-pontos{display:none}}
+.nt-origem{margin-top:8px}html[data-tema=escuro] .nt-foto{background:var(--superficie-2)}
 .pol-texto p{font-size:15.5px;line-height:1.65;margin:0 0 12px;max-width:78ch}.pol-datas{font-size:14px;margin:4px 0 8px}
 .pol-ver a{color:var(--marca-2);font-weight:600}
 .selos-efeito{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}.selo-ef{display:inline-flex;align-items:center;gap:4px}.selo-ef svg{width:14px;height:14px;stroke-width:2.2}
@@ -1015,6 +1003,91 @@ html[data-tema=escuro] .atalhos .grupo button.opcao[aria-pressed=true]{backgroun
 h1,h2,h3,.dm-titulo{text-wrap:balance}
 .sl-num small,.dm-valor,.kpi b,.cartao b{font-variant-numeric:tabular-nums}
 button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
+/* página inicial (16/12/2026): quadro de cotações, resumo em três níveis, curvas 2x2 e notícias em lista */
+.ini-grade{display:grid;gap:var(--e-6);margin-bottom:var(--e-6);align-items:start}
+.ini-grade>*{margin:0!important;min-width:0}
+@media (min-width:1200px){.ini-grade{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.ini-grade>.ini-resumo,.ini-grade>.nt-feed{align-self:stretch}}
+.kpis.qd{padding:var(--e-4) 0 0;overflow:hidden}
+.qd .kpis-cab{padding:0 var(--e-4) var(--e-3)}
+.qd .desde-visita{margin:0 var(--e-4) var(--e-4)}
+.qd-quadro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--linha)}
+.qd-col+.qd-col{border-left:1px solid var(--linha)}
+.qd-cab{display:flex;align-items:baseline;gap:8px;padding:var(--e-3) var(--e-4) var(--e-2)}
+.qd-cab h3{margin:0;font-size:13px;font-weight:600;color:var(--marca-2)}
+.qd-cab small{font-size:12px;color:var(--texto-2)}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;min-height:44px;padding:10px var(--e-4);border:0;border-top:1px solid var(--linha);background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:background .15s}
+.qr:hover{background:var(--superficie-2)}
+.qr:focus-visible{outline:2px solid var(--marca-2);outline-offset:-2px}
+.qr .nm{grid-column:1;font-size:13px;color:var(--texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr .vl{grid-column:1;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--texto);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.qr .vr{grid-column:1;font-size:12.5px;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.qr .vr b{font-weight:500;color:var(--texto)}
+.qr .vr b.tom-sobe{color:var(--pos)}.qr .vr b.tom-desce{color:var(--neg)}
+.qr .dir{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.qd-sp path{fill:none;stroke:var(--marca);stroke-width:1.6;stroke-linejoin:round}
+.qd-sp circle{fill:var(--marca-2)}
+.qd-st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--texto-2);white-space:nowrap}
+.qd-st::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--texto-2)}
+.qd-st.ok::before{background:var(--pos)}.qd-st.atraso::before{background:var(--marca-2)}.qd-st.fech::before{background:var(--marca)}.qd-st.periodico::before{background:var(--texto-3)}.qd-st.atrasado::before{background:var(--alerta)}.qd-st.parado::before{background:var(--linha-forte)}
+@media (max-width:899.98px){.qd-quadro{grid-template-columns:1fr}.qd-col+.qd-col{border-left:0;border-top:1px solid var(--linha)}.qr .vl{font-size:24px}}
+.qh-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qh-v{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;color:var(--texto)}
+.qh-vr{margin:2px 0 0;font-size:14px;color:var(--texto-2)}
+.qh-var{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linha);border-radius:var(--raio-2);margin:12px 0}
+.qh-var>div{padding:8px 10px}.qh-var>div+div{border-left:1px solid var(--linha)}
+.qh-var small{display:block;font-size:12px;color:var(--texto-2)}.qh-var b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--texto)}
+.qh-per{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--superficie-2);border-radius:var(--raio-2);width:max-content;max-width:100%}
+.qh-per button{border:0;background:none;padding:5px 10px;border-radius:var(--raio-1);font:inherit;font-size:12.5px;font-weight:500;color:var(--texto-2);cursor:pointer;min-height:30px}
+.qh-per button[aria-pressed=true]{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-cartao)}
+.qh-per button:disabled{opacity:.45;cursor:not-allowed}
+.qh-g{margin-top:8px}.qh-g .grade line{stroke:var(--linha)}.qh-g .eixo text,.qh-ex{font-size:11px;fill:var(--texto-2)}.qh-g .mira{stroke:var(--texto-2);stroke-dasharray:3 3}
+.qh-ir{font-weight:600}
+.ini-resumo{display:flex;flex-direction:column}
+.rn-cab{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:var(--e-3)}
+.rn-cab h2{margin:0}
+.rn-data{font-size:13px;color:var(--texto-2)}
+.rn-abas{display:flex;gap:2px;padding:3px;background:var(--superficie-2);border-radius:var(--raio-2);width:max-content;max-width:100%;overflow-x:auto;margin-bottom:var(--e-4)}
+.rn-abas button{border:0;background:none;padding:6px 12px;border-radius:var(--raio-1);font:inherit;font-size:13px;font-weight:500;color:var(--texto-2);cursor:pointer;white-space:nowrap;min-height:32px}
+.rn-abas button[aria-selected=true]{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-cartao)}
+.rn-abas button:focus-visible{outline:2px solid var(--marca-2);outline-offset:1px}
+.rn-corpo{font-size:16px;line-height:1.6;color:var(--texto)}
+@media (min-width:1200px){.rn-corpo{max-height:620px;overflow:auto;padding-right:6px}}
+.rn-30{margin:0;padding:0;list-style:none;counter-reset:rn}
+.rn-30 li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--linha)}
+.rn-30 li:first-child{border-top:0;padding-top:0}
+.rn-30 li::before{counter-increment:rn;content:counter(rn);font-size:13px;font-weight:600;color:var(--marca-2);padding-top:3px}
+.rn-rex .carta p{margin:0 0 12px;max-width:72ch}
+.rn-rex .carta .lead{display:block;font-size:18px;line-height:1.45;font-weight:600;color:var(--texto);margin-bottom:6px}
+.rn-reg>div{padding:12px 0;border-top:1px solid var(--linha)}.rn-reg>div:first-child{border-top:0;padding-top:0}
+.rn-reg h3,.rn-riscos h3{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--marca-2)}
+.rn-reg p{margin:0 0 6px}
+.rn-ir{border:0;background:none;padding:4px 0;min-height:32px;color:var(--marca-2);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rn-riscos{border-top:1px solid var(--linha);padding-top:12px;margin-top:4px}.rn-riscos ul{margin:0;padding-left:18px}.rn-riscos li{margin:4px 0}
+.nt-feed>.sub{margin-bottom:var(--e-3)}
+.nt-fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--e-2)}
+.nt-fl button{border:1px solid var(--linha-forte);background:var(--superficie);color:var(--texto-2);border-radius:var(--raio-pilula);padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
+.nt-fl button[aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:var(--sobre-marca)}
+.nt-lista{list-style:none;margin:0;padding:0}
+.nt-lista>li{border-top:1px solid var(--linha)}.nt-lista>li:first-child{border-top:0}
+.nt-lista a{display:block;padding:12px 0;text-decoration:none;color:inherit}
+.nt-lista a:hover h3{text-decoration:underline;text-underline-offset:3px}
+.nt-lista a:focus-visible{outline:2px solid var(--marca-2);outline-offset:2px}
+.nt-lista h3{margin:4px 0 0;font-size:15px;font-weight:500;line-height:1.45;color:var(--texto)}
+.nt-lista .top h3{font-size:17px;font-weight:600}
+.nt-lista .nt-foto{aspect-ratio:16/8;border-radius:var(--raio-2);overflow:hidden;background:var(--superficie-2);margin-bottom:10px}
+.nt-lista .nt-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.nt-meta time{font-variant-numeric:tabular-nums}
+.nt-mais{margin-top:8px}
+.vg-2x2{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--linha);border-radius:var(--raio-2);margin-top:var(--e-3)}
+.vg-2x2 .vg-curva{margin:0;padding:12px 14px 8px;border-top:1px solid var(--linha)}
+.vg-2x2 .vg-curva:nth-child(-n+2){border-top:0}
+.vg-2x2 .vg-curva:nth-child(even){border-left:1px solid var(--linha)}
+.vg-2x2 .vg-curva h3{display:flex;gap:8px;align-items:baseline;margin:0 0 4px}
+.vg-2x2 .vg-curva h3 small{margin-left:auto;font-weight:400;font-size:12px;color:var(--texto-2);white-space:nowrap}
+.vg-curva .grade line{stroke:var(--linha);stroke-width:1}
+.vg-curva .mira{stroke:var(--texto-2);stroke-dasharray:3 3}
+.vg-2x2 .vg-curva .sub{margin:2px 0 0;font-size:12px}
+@media (max-width:699.98px){.vg-2x2{grid-template-columns:1fr}.vg-2x2 .vg-curva{border-left:0!important;border-top:1px solid var(--linha)!important}.vg-2x2 .vg-curva:first-child{border-top:0!important}}
 </style>
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
@@ -4161,38 +4234,153 @@ const dapRef = (L) => L.filter((s) => s.ajuste != null).sort((a, b) => Math.abs(
 const MESC = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], rotVenc = (s) => s.symb.slice(0, 3) + " " + MESC[+s.venc.slice(5, 7) - 1] + "/" + s.venc.slice(2, 4);
 
 const PARAR_VIVO = [];
-// ============================================================ Resumo: números do dia e faixa fixa
+// ============================================================ Resumo: números do dia (quadro com minigráficos e histórico desde 16/12/2026)
+// ============================================================ Resumo: números do dia em quadro de cotações (pedido de 16/12/2026)
+// Três colunas: Agora (B3 ao vivo), Brasil e Mundo. Cada linha traz o valor, a variação com o período, o minigráfico do último
+// ano só quando a série tem histórico guardado na página, e a situação do dado (ao vivo, atraso, fechamento, mensal, atrasado).
+// Clicar abre o histórico ao lado. A cor de alta e queda fica só para a bolsa: juros, inflação, câmbio e petróleo ficam neutros.
 const NUM_DIA = [["Brasil", [["brasil", "Selic", "Selic"], ["brasil", "IPCA em 12 meses", "IPCA 12 meses"], ["brasil", "Dólar (PTAX)", "Dólar PTAX"], ["brasil", "Juro real NTN-B 10 anos", "NTN-B 10 anos"]]],
   ["Mundo", [["eua", "Fed Funds", "Fed Funds"], ["eua", "Treasury 10 anos", "Treasury 10 anos"], ["mundo", "Petróleo Brent", "Brent"], ["eua", "Dólar global", "Dólar global"]]]];
-function numerosDia(N) {
+// série guardada na página para cada linha (visão geral: último ano, até 60 pontos); dólar à vista, DI e DAP não têm, e ficam sem minigráfico
+const NUM_IND = {"Selic": "selic", "IPCA 12 meses": "ipca12", "Dólar PTAX": "ptax", "NTN-B 10 anos": "real10", "Fed Funds": "fed_funds", "Treasury 10 anos": "ust10", "Brent": "brent", "Dólar global": "dolar_global", "Ibovespa": "ibov"};
+const qdInd = (id) => ((D.visao || {}).indicadores || []).find((i) => i.id === id && !i.sem_dados) || null;
+const qdRef = (data, freq) => !data ? "" : freq === "mensal" || /-01$/.test(data) && freq !== "diária" && freq !== "semanal" ? MESC[+data.slice(5, 7) - 1] + "/" + data.slice(2, 4) : data.slice(8, 10) + "/" + data.slice(5, 7);
+const qdSit = (i) => !i ? ["fechamento", "fech"] : i.atrasado ? ["atrasado", "atrasado"] : i.freq === "mensal" ? ["mensal", "periodico"] : i.freq === "semanal" ? ["semanal", "periodico"] : ["fechamento", "fech"];
+// seta e sinal tirados do próprio texto da variação ("+0,36 p.p. em 12 meses", "-5,5% em 12 meses")
+function qdVar(txt) {
+  const t = String(txt || "").trim(), m = /^([+\-−]?)\s*(\d+(?:[.,]\d+)?)/.exec(t);
+  const n = m ? parseFloat(m[2].replace(",", ".")) * (m[1] === "+" ? 1 : m[1] ? -1 : 0) : 0;
+  return {txt: t.replace(/^-/, "−"), seta: n > 0 ? "▲" : n < 0 ? "▼" : "", sentido: n > 0 ? "sobe" : n < 0 ? "desce" : ""};
+}
+function qdSpark(v, w = 84, h = 26) {
+  const s = (v || []).filter((x) => x != null); if (s.length < 3) return null;
+  const x = d3.scaleLinear([0, s.length - 1], [1, w - 4]), y = d3.scaleLinear(d3.extent(s), [h - 3, 3]);
+  const svg = d3.create("svg").attr("class", "qd-sp").attr("width", w).attr("height", h).attr("viewBox", `0 0 ${w} ${h}`).attr("aria-hidden", "true");
+  svg.append("path").attr("d", d3.line((q, i) => x(i), (q) => y(q))(s));
+  svg.append("circle").attr("cx", x(s.length - 1)).attr("cy", y(s[s.length - 1])).attr("r", 2.2);
+  return svg.node();
+}
+// formato do eixo e da dica conforme a unidade da série
+function qdFmt(i) {
+  const u = (i && i.unidade) || "";
+  if (/%/.test(u)) return (v) => fBR(v, 2) + "%";
+  if (u === "R$") return (v) => "R$ " + fBR(v, 4);
+  if (/US\$/.test(u)) return (v) => "US$ " + fBR(v, 2);
+  if (u === "pontos") return (v) => fBR(v, 0);
+  return (v) => fBR(v, Math.abs(v) >= 1000 ? 0 : 1);
+}
+// Painel lateral com o histórico. A página inicial guarda o último ano em até 60 pontos tirados a intervalos iguais de observações,
+// sem as datas de cada ponto; por isso os períodos curtos são aproximados e os longos ficam no gráfico completo da página do indicador.
+const QD_PER = [["1M", 1 / 12], ["3M", 0.25], ["6M", 0.5], ["YTD", 0], ["1A", 1], ["3A", 0], ["5A", 0], ["Máx.", 0]];
+const QD_PAG = {"bolsa.html": "Bolsa", "brasil.html": "Brasil", "exterior.html": "Exterior", "juros.html": "Juros", "fiscal.html": "Fiscal", "atividade.html": "Atividade"};
+function qdHistorico(o, origem) {
+  const i = o.ind, partes = [];
+  partes.push(el("div", {class: "qh-topo"}, el("div", {class: "qh-v", text: o.val()}), el("span", {class: "qd-st " + o.cls(), text: o.sit()})));
+  if (o.vr()) partes.push(el("p", {class: "qh-vr", text: o.vr()}));
+  if (o.fonte) partes.push(el("p", {class: "sub", text: "Fonte: " + o.fonte}));
+  if (i) partes.push(el("div", {class: "qh-var", role: "list", "aria-label": "Variação por período"}, [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "12 meses"]].map(([k, r]) =>
+    el("div", {role: "listitem"}, el("small", {text: r}), el("b", {text: String((i.var_txt || {})[k] || "–").replace(/^-/, "−")})))));
+  const serie = i ? (i.spark || []).filter((x) => x != null) : [];
+  const g = el("div", {class: "grafico qh-g"}), chips = el("div", {class: "qh-per", role: "group", "aria-label": "Período do gráfico"});
+  if (serie.length >= 3) {
+    partes.push(el("h3", {text: "Histórico" + (o.vivo ? " de fechamento" : "")}), chips, g);
+    partes.push(el("p", {class: "nota", text: "A página inicial guarda o último ano desta série em até 60 pontos, sem a data de cada um; por isso 1M, 3M e 6M são aproximados. Começo do ano, 3 e 5 anos e o histórico inteiro ficam no gráfico completo."}));
+  } else partes.push(el("p", {class: "nota", text: o.vivo ? "Cotação do pregão de hoje. O histórico deste contrato fica no gráfico completo." : "Esta página não guarda o histórico desta série; o gráfico completo fica na página do indicador."}));
+  const pag = (i && i.link) || o.link;
+  if (pag) partes.push(el("p", {}, el("a", {class: "qh-ir", href: pag + (pag.includes("#") ? "" : "#" + pag.replace(".html", "")), text: "Ver o gráfico completo" + (QD_PAG[pag.split("#")[0]] ? " na página " + QD_PAG[pag.split("#")[0]] : "")})));
+  if (i && i.ficha && FICHAS[i.ficha]) { const b = el("button", {type: "button", class: "opcao", text: "Entenda este indicador"}); b.onclick = () => abrirFicha(i.ficha, b); partes.push(el("p", {}, b)); }
+  ED_CORPO.replaceChildren(...partes);
+  abrirPainel("Números do dia", o.nome, origem);
+  if (serie.length < 3) return;
+  const fy = qdFmt(i), ref = qdRef(i.data, i.freq);
+  const desenhar = (p) => {
+    chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
+    const fr = (QD_PER.find((q) => q[0] === p) || [0, 1])[1], k = Math.min(serie.length, Math.max(3, Math.round(serie.length * fr)));
+    qdGrafico(g, serie.slice(serie.length - k), fy, ref, `Histórico de ${o.nome}, ${p}`);
+  };
+  chips.replaceChildren(...QD_PER.map(([p, fr]) => { const b = el("button", {type: "button", "data-p": p, text: p});
+    if (!fr) { b.disabled = true; b.title = "Este período fica no gráfico completo da página do indicador"; } else b.onclick = () => desenhar(p); return b; }));
+  desenhar("1A");
+}
+function qdGrafico(g, s, fy, ref, aria) {
+  g.replaceChildren();
+  const W = Math.max(260, g.clientWidth || 440), H = 220, m = {t: 12, r: 12, b: 26, l: 8 + 7 * Math.max(...[d3.min(s), d3.max(s)].map((v) => fy(v).length))};
+  const x = d3.scaleLinear([0, s.length - 1], [m.l, W - m.r]);
+  const [a, b] = d3.extent(s), f = (b - a) * 0.12 || Math.abs(a) * 0.01 || 1, y = d3.scaleLinear([a - f, b + f], [H - m.b, m.t]).nice(4);
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
+  svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
+  svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
+  svg.append("text").attr("class", "qh-ex").attr("x", m.l).attr("y", H - 8).text("começo do período");
+  svg.append("text").attr("class", "qh-ex").attr("x", W - m.r).attr("y", H - 8).attr("text-anchor", "end").text(ref ? "último dado, " + ref : "último dado");
+  svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("d", d3.line((q, k) => x(k), (q) => y(q))(s));
+  svg.append("circle").attr("cx", x(s.length - 1)).attr("cy", y(s[s.length - 1])).attr("r", 3.4).attr("fill", COR[0]);
+  const guia = svg.append("line").attr("class", "mira").attr("y1", m.t).attr("y2", H - m.b).attr("visibility", "hidden"), ponto = svg.append("circle").attr("r", 3.6).attr("fill", COR[0]).attr("visibility", "hidden");
+  const tip = el("div", {class: "tip"}); tip.hidden = true; g.appendChild(tip);
+  const sair = () => { tip.hidden = true; guia.attr("visibility", "hidden"); ponto.attr("visibility", "hidden"); };
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent").style("touch-action", "pan-y")
+    .on("pointermove pointerdown", (ev) => {
+      const [px, py] = d3.pointer(ev, g), k = Math.max(0, Math.min(s.length - 1, Math.round(x.invert(px))));
+      guia.attr("x1", x(k)).attr("x2", x(k)).attr("visibility", "visible"); ponto.attr("cx", x(k)).attr("cy", y(s[k])).attr("visibility", "visible");
+      tip.replaceChildren(el("div", {class: "th", text: k === s.length - 1 ? (ref ? "Último dado, " + ref : "Último dado") : `Ponto ${k + 1} de ${s.length}`}),
+        el("div", {class: "tr"}, el("span", {text: "Valor"}), el("span", {text: fy(s[k])})),
+        k < s.length - 1 ? el("div", {class: "tr"}, el("span", {text: "Até o último"}), el("span", {text: qdDif(s[s.length - 1] - s[k], fy)})) : null);
+      tip.hidden = false;
+      const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, py - 10) + "px";
+    }).on("pointerleave", sair);
+}
+// diferença com sinal: em pontos-base para taxas, na unidade da série para o resto
+const qdDif = (d, fy) => /%$/.test(fy(1)) ? sinalBps(d * 100).replace(/^-/, "−") : (d > 0 ? "+" : d < 0 ? "−" : "") + fy(Math.abs(d));
+function numerosDia(N, alvo = conteudo) {
   const acha = (reg, rot) => (N[reg] || []).find((x) => x.rot.startsWith(rot));
-  const fdt = (s) => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
-  const box = el("section", {class: "kpis", "aria-label": "Números do dia"}, el("div", {class: "kpis-cab"}, el("h2", {text: "Números do dia"}), el("span", {class: "kpis-hora", text: "Agora: buscando cotações da B3…"})));
-  // grupo ao vivo (atualiza a cada minuto)
-  const VV = [["ibov", "Ibovespa"], ["dolar", "Dólar"], ["di", "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0")], ["dap", "Juro real (DAP)"]];
-  const tiles = {};
-  box.appendChild(el("div", {class: "kpis-grupo", text: "Agora (pregão de hoje)"}));
-  box.appendChild(el("div", {class: "kpis-grade"}, VV.map(([k, nome]) => { const v = el("div", {class: "v", text: "–"}), dd = el("div", {class: "d", text: " "}), sel = el("span", {class: "selo"});
-    tiles[k] = {v, dd, sel, r: el("div", {class: "r"}, nome, " ", sel)}; return el("div", {class: "kpi vivo"}, tiles[k].r, v, dd); })));
+  const hora = el("span", {class: "kpis-hora", text: "Agora: buscando cotações da B3…"});
+  const box = el("section", {class: "kpis qd", "aria-label": "Números do dia"}, el("div", {class: "kpis-cab"}, el("h2", {text: "Números do dia"}), hora));
+  const quadro = el("div", {class: "qd-quadro"}); box.appendChild(quadro);
+  // uma linha do quadro; os textos mudam quando chega a cotação ao vivo, e o botão abre o histórico
+  const linha = (nome, ind, extra = {}) => {
+    const r = {nm: el("span", {class: "nm", text: nome}), vl: el("span", {class: "vl", text: "–"}), vr: el("span", {class: "vr", text: " "}), st: el("span", {class: "qd-st"})};
+    const sp = ind ? qdSpark(ind.spark) : null;
+    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, r.vr, el("span", {class: "dir"}, sp, r.st));
+    const o = {nome, ind, vivo: !!extra.vivo, link: extra.link, fonte: extra.fonte || (ind && ind.fonte), val: () => r.vl.textContent, vr: () => r.vr.textContent.trim(), sit: () => r.st.textContent, cls: () => r.st.className.replace(/^qd-st\s*/, "")};
+    r.bt.onclick = () => qdHistorico(o, r.bt);
+    r.pinta = (val, vtxt, sit, cls, tom) => {
+      const v = qdVar(vtxt); r.vl.textContent = val;
+      r.vr.replaceChildren(v.txt ? el("b", {class: tom && v.sentido ? "tom-" + v.sentido : "", text: (v.seta ? v.seta + " " : "") + v.txt}) : el("b", {text: "–"}));
+      r.st.className = "qd-st " + cls; r.st.textContent = sit;
+      r.bt.setAttribute("aria-label", `${nome}: ${val}${v.txt ? ", " + v.txt : ""}. ${sit}. Abre o histórico`);
+    };
+    return r;
+  };
+  const coluna = (tit, sub, linhas) => el("div", {class: "qd-col"}, el("div", {class: "qd-cab"}, el("h3", {text: tit}), sub ? el("small", {text: sub}) : null), linhas.map((r) => r.bt));
+  // grupo ao vivo (atualiza a cada minuto); o Ibovespa mostra o fechamento guardado até a B3 responder
+  const IB = qdInd("ibov"), anoDI = String((new Date().getFullYear() + 2) % 100).padStart(2, "0");
+  const T = {ibov: linha("Ibovespa", IB, {vivo: true, link: "bolsa.html", fonte: "B3"}), dolar: linha("Dólar à vista", null, {vivo: true, link: "brasil.html", fonte: "AwesomeAPI (à vista) ou B3 (futuro)"}),
+    di: linha("DI jan/" + anoDI, null, {vivo: true, link: "juros.html", fonte: "B3"}), dap: linha("Juro real (DAP)", null, {vivo: true, link: "juros.html", fonte: "B3"})};
+  if (IB) T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true);
+  ["dolar", "di", "dap"].forEach((k) => T[k].pinta("–", "", "buscando", "parado"));
+  quadro.appendChild(coluna("Agora", "pregão de hoje", Object.values(T)));
+  const vals = [];
   NUM_DIA.forEach(([g, its]) => {
-    box.appendChild(el("div", {class: "kpis-grupo", text: g}));
-    box.appendChild(el("div", {class: "kpis-grade"}, its.map(([reg, rot, nome]) => { const x = acha(reg, rot); if (!x) return null;
-      return el("div", {class: "kpi"}, el("div", {class: "r", title: x.rot, text: nome}), el("div", {class: "v", text: x.val}),
-        el("div", {class: "d", title: x.data ? "Dado de " + fdt(x.data) : "", text: x.var || (x.data ? "em " + fdt(x.data) : " ")})); })));
+    const rs = its.map(([reg, rot, nome]) => { const x = acha(reg, rot); if (!x) return null;
+      const ind = qdInd(NUM_IND[nome]), [sit, cls] = qdSit(ind), r = linha(nome, ind, {fonte: x.fonte});
+      r.pinta(x.val, x.var || "", `${sit} ${qdRef(x.data, ind ? ind.freq : "")}`.trim(), cls); vals.push([nome, x.val]); return r; }).filter(Boolean);
+    if (rs.length) quadro.appendChild(coluna(g, g === "Brasil" ? "fechamento e últimas divulgações" : "EUA e commodities", rs));
   });
-  try { desdeVisita(box, NUM_DIA.flatMap(([, its]) => its).map(([reg, rot, nome]) => { const x = acha(reg, rot); return x ? [nome, x.val] : null; }).filter(Boolean)); } catch (e) { /* segue */ }
-  conteudo.appendChild(box);
-  const hora = box.querySelector(".kpis-hora");
-  const selo = (s, txt, cls) => { s.textContent = txt; s.className = "selo " + cls; };
+  try { desdeVisita(box, vals); } catch (e) { /* segue */ }
+  alvo.appendChild(box);
   const sair = ouvirVivo((V) => {
     hora.textContent = V.hora ? `Agora: B3 às ${V.hora.slice(11, 16)} (até 15 min de atraso); demais: fechamento` : "Cotações ao vivo indisponíveis agora; números de fechamento";
-    if (V.ibov) { tiles.ibov.v.textContent = fBR(V.ibov.v, 0); tiles.ibov.dd.textContent = sinalPct(V.ibov.var) + " no dia"; selo(tiles.ibov.sel, "15 min", "atraso"); }
-    if (V.dolar) { tiles.dolar.v.textContent = "R$ " + fBR(V.dolar.v, 3); tiles.dolar.dd.textContent = sinalPct(V.dolar.var) + " no dia · " + V.dolar.fonte; selo(tiles.dolar.sel, V.dolar.fonte === "à vista" ? "ao vivo" : "15 min", V.dolar.fonte === "à vista" ? "ok" : "atraso"); }
-    const a = diRef(V.di); if (a) { const x = a.taxa ?? a.ajuste; tiles.di.v.textContent = fBR(x, 3) + "%"; tiles.di.dd.textContent = a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste de ontem" : "ajuste de ontem"; selo(tiles.di.sel, a.taxa != null ? "15 min" : "sem negócio", a.taxa != null ? "atraso" : "parado"); }
-    const r = dapRef(V.dap); if (r) { const x = r.taxa ?? r.ajuste; tiles.dap.v.textContent = fBR(x, 2) + "%"; tiles.dap.dd.textContent = (r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste · " : "ajuste de ontem · ") + rotVenc(r); selo(tiles.dap.sel, r.taxa != null ? "15 min" : "sem negócio hoje", r.taxa != null ? "atraso" : "parado"); }
+    if (V.ibov) T.ibov.pinta(fBR(V.ibov.v, 0), sinalPct(V.ibov.var) + " no dia", "15 min de atraso", "atraso", true);
+    if (V.dolar) { const av = V.dolar.fonte === "à vista"; T.dolar.nm.textContent = av ? "Dólar à vista" : "Dólar " + V.dolar.fonte;
+      T.dolar.pinta("R$ " + fBR(V.dolar.v, 3), sinalPct(V.dolar.var) + " no dia", av ? "ao vivo" : "15 min de atraso", av ? "ok" : "atraso"); }
+    const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste;
+      T.di.pinta(fBR(x, 3) + "%", a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste" : "", a.taxa != null ? "15 min de atraso" : "sem negócio, ajuste de ontem", a.taxa != null ? "atraso" : "parado"); }
+    const r = dapRef(V.dap || []); if (r) { const x = r.taxa ?? r.ajuste; T.dap.nm.textContent = "Juro real, " + rotVenc(r);
+      T.dap.pinta(fBR(x, 2) + "%", r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste" : "", r.taxa != null ? "15 min de atraso" : "sem negócio, ajuste de ontem", r.taxa != null ? "atraso" : "parado"); }
+    ["dolar", "di", "dap"].forEach((k) => { if (T[k].vl.textContent === "–") T[k].pinta("–", "", "indisponível agora", "parado"); });
   });
   PARAR_VIVO.push(sair);
 }
+
 // Faixa em movimento no alto de todas as páginas (pedido de 15/12/2026): ao vivo (B3) + fechamento dos indicadores.
 // Fica dentro do cabeçalho fixo, logo abaixo das abas; o conteúdo vai duplicado para o giro não ter emenda.
 function faixaGlobal() {
@@ -4244,64 +4432,93 @@ function ntQuando(x) {
   const dia = (d) => d.toLocaleDateString("pt-BR"), ontem = new Date(agora - 864e5);
   return dia(t) === dia(agora) ? "hoje, " + hh : dia(t) === dia(ontem) ? "ontem, " + hh : t.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + ", " + hh;
 }
-function ultimasNoticias() {
-  const sec = el("section", {class: "bloco noticias-car", id: "ultimas-noticias"}, el("h2", {text: "Últimas notícias"}),
+function ultimasNoticias(alvo = conteudo) {
+  const sec = el("section", {class: "bloco noticias-car nt-feed", id: "ultimas-noticias"}, el("h2", {text: "Últimas notícias"}),
     el("p", {class: "sub", text: "Mercado, política e geopolítica no g1, no Valor, na Investidor Institucional e no Blog do IBRE (FGV). Atualizado de hora em hora; cada notícia abre no site do veículo."}));
-  conteudo.appendChild(sec);
-  const palco = el("div", {class: "nt-palco", role: "region", "aria-roledescription": "carrossel", "aria-label": "Últimas notícias"});
-  const vivo = el("div", {class: "nt-vivo", "aria-live": "off"});
-  const ant = el("button", {type: "button", class: "nt-bt", "aria-label": "Notícia anterior"}, el("i", {"data-lucide": "chevron-left"}));
-  const pausa = el("button", {type: "button", class: "nt-bt", "aria-label": "Pausar a troca automática", "aria-pressed": "false"}, el("i", {"data-lucide": "pause"}));
-  const prox = el("button", {type: "button", class: "nt-bt", "aria-label": "Próxima notícia"}, el("i", {"data-lucide": "chevron-right"}));
-  const cont = el("span", {class: "nt-cont", "aria-hidden": "true"}), pontos = el("div", {class: "nt-pontos", "aria-hidden": "true"});
+  alvo.appendChild(sec);
+  // lista compacta (pedido de 16/12/2026): filtros só com os temas que existem no arquivo, foto só na primeira, sem troca automática
+  const filtros = el("div", {class: "nt-fl", role: "group", "aria-label": "Filtrar notícias por tema"});
+  const lista = el("ul", {class: "nt-lista"}), mais = el("button", {type: "button", class: "opcao nt-mais", text: "Mostrar mais notícias"});
   const rodape = el("p", {class: "nota nt-origem"});
-  palco.append(vivo, el("div", {class: "nt-ctl"}, ant, pausa, prox, cont, pontos));
-  sec.append(palco, rodape);
-  let L = [], i = 0, tm = 0, parado = matchMedia("(prefers-reduced-motion: reduce)").matches, sobre = false;
-  const capa = (x) => {
-    const sem = () => el("div", {class: "nt-sem-foto"}, el("i", {"data-lucide": "newspaper"}), el("span", {text: x.fonte}));
-    if (!x.imagem) return sem();
-    const im = el("img", {src: x.imagem, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer"});
-    im.onerror = () => { im.replaceWith(sem()); icones(); };
-    return im;
-  };
-  function mostrar(k, foco) {
-    if (!L.length) return;
-    i = (k + L.length) % L.length; const x = L[i], [cor, rot] = NT_TEMA[x.tema] || ["neutro", "Notícia"];
-    const a = el("a", {class: "nt-item", href: x.link, target: "_blank", rel: "noopener", "aria-label": `${x.titulo} (${x.fonte}, abre o site do veículo)`},
-      el("div", {class: "nt-foto"}, capa(x)),
-      el("div", {class: "nt-txt"}, el("div", {class: "nt-meta"}, el("span", {class: `pill ${cor}`, text: rot}), el("span", {text: `${x.fonte} · ${ntQuando(x)}`})),
-        el("h3", {text: x.titulo}), el("span", {class: "nt-ir"}, "Ler no ", x.fonte, " ", el("i", {"data-lucide": "external-link"}))));
-    vivo.replaceChildren(a); cont.textContent = `${i + 1} de ${L.length}`;
-    pontos.replaceChildren(...L.map((_, j) => el("i", {class: j === i ? "on" : ""})));
-    icones(); if (foco) a.focus();
+  sec.append(filtros, lista, mais, rodape);
+  let L = [], filtro = "todas", qtd = 7;
+  const capa = (x) => { const im = el("img", {src: x.imagem, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer"}); im.onerror = () => im.closest(".nt-foto")?.remove(); return el("div", {class: "nt-foto"}, im); };
+  function pintar() {
+    const temas = Object.keys(NT_TEMA).filter((k) => L.some((x) => x.tema === k));
+    if (filtro !== "todas" && !temas.includes(filtro)) filtro = "todas";
+    filtros.replaceChildren(...[["todas", "Todas"], ...temas.map((k) => [k, NT_TEMA[k][1]])].map(([k, t]) => {
+      const b = el("button", {type: "button", text: t, "aria-pressed": k === filtro ? "true" : "false"}); b.onclick = () => { filtro = k; qtd = 7; pintar(); }; return b; }));
+    filtros.hidden = temas.length < 2;
+    const F = L.filter((x) => filtro === "todas" || x.tema === filtro);
+    lista.replaceChildren(...F.slice(0, qtd).map((x, i) => {
+      const [cor, rot] = NT_TEMA[x.tema] || ["neutro", "Notícia"];
+      return el("li", {class: i ? "" : "top"}, el("a", {href: x.link, target: "_blank", rel: "noopener", "aria-label": `${x.titulo} (${x.fonte}, abre o site do veículo)`},
+        !i && x.imagem ? capa(x) : null,
+        el("div", {class: "nt-meta"}, el("time", {text: ntQuando(x)}), el("span", {class: `pill ${cor}`, text: rot}), el("span", {text: x.fonte})),
+        el("h3", {text: x.titulo})));
+    }));
+    mais.hidden = F.length <= qtd;
   }
-  const girar = () => { clearTimeout(tm); if (!parado && !sobre && L.length > 1 && sec.isConnected) tm = setTimeout(() => { mostrar(i + 1); girar(); }, 6000); };
-  ant.onclick = () => { mostrar(i - 1); girar(); }; prox.onclick = () => { mostrar(i + 1); girar(); };
-  pausa.onclick = () => { parado = !parado; pausa.setAttribute("aria-pressed", parado ? "true" : "false"); pausa.setAttribute("aria-label", parado ? "Retomar a troca automática" : "Pausar a troca automática");
-    pausa.replaceChildren(el("i", {"data-lucide": parado ? "play" : "pause"})); icones(); vivo.setAttribute("aria-live", parado ? "polite" : "off"); girar(); };
-  if (parado) { pausa.setAttribute("aria-pressed", "true"); pausa.setAttribute("aria-label", "Retomar a troca automática"); pausa.replaceChildren(el("i", {"data-lucide": "play"})); }
-  palco.addEventListener("mouseenter", () => { sobre = true; clearTimeout(tm); }); palco.addEventListener("mouseleave", () => { sobre = false; girar(); });
-  palco.addEventListener("focusin", () => { sobre = true; clearTimeout(tm); }); palco.addEventListener("focusout", (e) => { if (!palco.contains(e.relatedTarget)) { sobre = false; girar(); } });
-  palco.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); mostrar(i + 1, true); } if (e.key === "ArrowLeft") { e.preventDefault(); mostrar(i - 1, true); } });
+  mais.onclick = () => { qtd += 6; pintar(); lista.children[qtd - 6]?.querySelector("a")?.focus(); };
   function usar(N, origem) {
     const novos = (N && N.itens || []).filter((x) => x.titulo && /^https?:/.test(x.link || ""));
     if (!novos.length) return false;
-    const atual = L[i] && L[i].link; L = novos; const k = L.findIndex((x) => x.link === atual);
-    mostrar(k >= 0 ? k : 0); girar();
+    L = novos; pintar();
     rodape.textContent = (N.atualizado ? `Lido em ${new Date(N.atualizado).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"})}` : "Manchetes da coleta diária") +
       (origem === "copia" ? " (cópia guardada na página)" : "") + ". Títulos e fotos são dos veículos; o site não resume nem comenta as notícias.";
     return true;
   }
-  const temCopia = usar(D.noticias, "copia");
-  if (!temCopia) vivo.replaceChildren(el("p", {class: "nota", text: "Buscando as últimas notícias…"}));
-  const buscar = () => fetch(ntURL(), {cache: "no-store"}).then((r) => r.ok ? r.json() : null).then((N) => { if (!usar(N, "ramo") && !L.length) vivo.replaceChildren(el("p", {class: "nota", text: "As notícias não abriram agora. Tente de novo mais tarde."})); })
-    .catch(() => { if (!L.length) vivo.replaceChildren(el("p", {class: "nota", text: "As notícias não abriram agora. Tente de novo mais tarde."})); });
+  const falhou = () => { if (!L.length) lista.replaceChildren(el("li", {class: "nota", text: "As notícias não abriram agora. Tente de novo mais tarde."})); };
+  if (!usar(D.noticias, "copia")) lista.replaceChildren(el("li", {class: "nota", text: "Buscando as últimas notícias…"}));
+  const buscar = () => fetch(ntURL(), {cache: "no-store"}).then((r) => r.ok ? r.json() : null).then((N) => { if (!usar(N, "ramo")) falhou(); }).catch(falhou);
   buscar();
-  const rel = setInterval(() => { if (!sec.isConnected) { clearInterval(rel); clearTimeout(tm); return; } if (!document.hidden) buscar(); }, 30 * 60000);
-  PARAR_VIVO.push(() => { clearInterval(rel); clearTimeout(tm); });
+  const rel = setInterval(() => { if (!sec.isConnected) { clearInterval(rel); return; } if (!document.hidden) buscar(); }, 30 * 60000);
+  PARAR_VIVO.push(() => clearInterval(rel));
 }
 
+// ============================================================ Resumo do dia em três níveis (pedido de 16/12/2026)
+// Em 30 segundos: os pontos de "O que mudou". Resumo executivo: o texto do dia, como antes. Análise completa: a manchete de cada
+// região, que leva aos temas com fontes mais abaixo, e os riscos. Os textos são os mesmos de config/cenario.json, sem cortes nem reescrita.
+function resumoNiveis(R, alvo = conteudo) {
+  const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"], MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const dt = R.atualizado_em ? pData(R.atualizado_em) : null;
+  const quando = dt ? `${DIAS[dt.getUTCDay()]}, ${dt.getUTCDate()} de ${MESES[dt.getUTCMonth()]} de ${dt.getUTCFullYear()}` : "";
+  const sec = el("section", {class: "bloco ini-resumo", id: "resumo-do-dia"});
+  alvo.appendChild(sec);
+  sec.appendChild(el("div", {class: "rn-cab"}, el("h2", {text: "Resumo do dia"}), quando ? el("span", {class: "rn-data", text: quando}) : null));
+  const paras = (R.resumo_geral || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const focos = REGIOES.map(([id, nome]) => [id, nome, (R.focos || []).find((x) => x.id === id) || {}]).filter(([, , f]) => f.manchete || (f.temas || []).length);
+  const NIV = [
+    ["r30", "Em 30 segundos", (R.mudancas || []).length ? () => [el("ol", {class: "rn-30"}, R.mudancas.map((x) => el("li", {text: x}))),
+      el("p", {class: "sub", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})] : null],
+    ["rex", "Resumo executivo", paras.length ? () => { const g0 = paras[0], i = g0.search(/[.!?]\s/);
+      return [el("article", {class: "carta"}, el("p", {}, i > 0 ? el("span", {class: "lead", text: g0.slice(0, i + 1)}) : null, i > 0 ? g0.slice(i + 2) : g0), paras.slice(1).map((x) => el("p", {text: x})))]; } : null],
+    ["rco", "Análise completa", focos.length || (R.riscos || []).length ? () => [
+      focos.length ? el("div", {class: "rn-reg"}, focos.map(([id, nome, f]) => { const b = el("button", {type: "button", class: "rn-ir", text: `Ler os ${(f.temas || []).length} temas de ${nome}, com fontes`});
+        b.onclick = () => { const s = document.getElementById("regiao-" + id); if (!s) return; const top = Math.round(s.getBoundingClientRect().top + scrollY - topoFixo());
+          if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true, immediate: REDUZIDO}); } else scrollTo({top, behavior: REDUZIDO ? "auto" : "smooth"}); s.setAttribute("tabindex", "-1"); s.focus({preventScroll: true}); };
+        return el("div", {}, el("h3", {text: nome}), f.manchete ? el("p", {text: f.manchete}) : null, (f.temas || []).length ? b : null); })) : null,
+      (R.riscos || []).length ? el("div", {class: "rn-riscos"}, el("h3", {text: "Riscos a acompanhar"}), el("ul", {}, R.riscos.map((r) => el("li", {}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))) : null] : null],
+  ].filter((n) => n[2]);
+  if (!NIV.length) { sec.appendChild(el("p", {class: "sub", text: "O resumo escrito ainda não foi gerado. Os números e as publicações abaixo já são atualizados todo dia."})); return; }
+  let atual = (() => { try { return localStorage.getItem("dm_resumo_nivel"); } catch (e) { return null; } })();
+  if (!NIV.some((n) => n[0] === atual)) atual = NIV[0][0];
+  const lista = el("div", {class: "rn-abas", role: "tablist", "aria-label": "Nível de leitura"}), corpo = el("div", {class: "rn-corpo"});
+  const abas = NIV.map(([k, t, f]) => {
+    const b = el("button", {type: "button", role: "tab", id: "rn-t-" + k, "aria-controls": "rn-p-" + k, text: t});
+    const p = el("div", {role: "tabpanel", id: "rn-p-" + k, "aria-labelledby": "rn-t-" + k, class: "rn-p rn-" + k}, f());
+    corpo.appendChild(p); b.onclick = () => escolher(k, false); return [k, b, p];
+  });
+  function escolher(k, foco) {
+    atual = k; try { localStorage.setItem("dm_resumo_nivel", k); } catch (e) { /* segue */ }
+    abas.forEach(([q, b, p]) => { const on = q === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on; if (on && foco) b.focus(); });
+  }
+  lista.addEventListener("keydown", (e) => { const i = abas.findIndex(([q]) => q === atual), n = abas.length;
+    if (e.key === "ArrowRight") { e.preventDefault(); escolher(abas[(i + 1) % n][0], true); } if (e.key === "ArrowLeft") { e.preventDefault(); escolher(abas[(i + n - 1) % n][0], true); }
+    if (e.key === "Home") { e.preventDefault(); escolher(abas[0][0], true); } if (e.key === "End") { e.preventDefault(); escolher(abas[n - 1][0], true); } });
+  abas.forEach(([, b]) => lista.appendChild(b));
+  sec.append(lista, corpo); escolher(atual, false);
+}
 
 // ============================================================ Resumo: a trajetória da Selic se desenha com a rolagem
 // 0,04–0,80  quatro etapas, uma em cada fatia (choque, alívio, novo ciclo, dois caminhos); 0,80–1,00 segura o quadro final
@@ -4626,30 +4843,51 @@ function visaoGeral(modo = "resumo") {
       (M.cenario || []).map((x) => el("li", {text: x.texto})), "Nenhuma mudança de faixa histórica nem decisão de juros recente.");
     s.appendChild(el("p", {class: "sub", text: "A leitura escrita do cenário, com fontes, fica mais abaixo nesta página."}));
   }
-  // ---------- Curvas
+  // ---------- Curvas (grade 2x2 desde 16/12/2026: dica com a taxa de hoje, a de um mês antes e a diferença em bps; só os prazos calculados, sem interpolar)
   if (mostra("curvas")) {
     const C = VG.curvas || {};
     const s = secao("Curvas de juros: hoje e há um mês", "Brasil: DI futuro em prazos fixos (B3), juro real e inflação implícita das NTN-B (ANBIMA), calculados pelo site. EUA: Treasuries (Tesouro dos EUA via FRED).");
-    const grade = el("div", {class: "vg-curvas"}); s.appendChild(grade);
+    const ig = modo === "resumo" && document.getElementById("ini-grade-b"); if (ig) ig.prepend(s);  // na página inicial, ao lado das notícias
+    const grade = el("div", {class: "vg-curvas vg-2x2"}); s.appendChild(grade);
+    const corH = COR[0], corM = ESCURO() ? "#7C8DA3" : "#8A9BB0", fP = (p) => p < 1 ? Math.round(p * 12) + " meses" : p === 1 ? "1 ano" : p + " anos";
     [["nominal", "Brasil: juro nominal (DI)"], ["real", "Brasil: juro real (NTN-B)"], ["implicita", "Brasil: inflação implícita"], ["eua", "EUA: Treasuries"]].forEach(([k, tit]) => {
       const c = C[k]; if (!c || !c.hoje) return;
-      const box = el("div", {class: "vg-curva"}, el("h3", {class: "resumo-tit", text: tit})); grade.appendChild(box);
-      const W = 300, H = 170, m = {l: 40, r: 10, t: 10, b: 28};
+      const box = el("div", {class: "vg-curva grafico"}, el("h3", {class: "resumo-tit"}, tit, c.data_mes ? el("small", {text: `${fd(c.data).slice(0, 5)} contra ${fd(c.data_mes).slice(0, 5)}`}) : null)); grade.appendChild(box);
+      const W = Math.max(280, Math.min(640, box.clientWidth || 300)), H = 190, m = {l: 42, r: 12, t: 10, b: 28};
       const pts = (arr) => c.prazos.map((p, j) => [p, arr ? arr[j] : null]).filter((x) => x[1] != null);
       const h = pts(c.hoje), mm = pts(c.mes), todos = [...h, ...mm].map((x) => x[1]);
       const x = (k === "eua" ? d3.scaleLog() : d3.scaleLinear()).domain(d3.extent(c.prazos)).range([m.l, W - m.r]);
       const ext = d3.extent(todos), folga = (ext[1] - ext[0]) * 0.15 || 0.2, y = d3.scaleLinear([ext[0] - folga, ext[1] + folga], [H - m.b, m.t]);
       const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%").attr("role", "img").attr("aria-label", `${tit}: hoje e há um mês`);
-      svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(c.prazos).tickFormat((p) => p < 1 ? "3m" : p + "a"));
-      svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => String(v.toFixed(1)).replace(".", ",")));
+      svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
+      svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(c.prazos).tickSizeOuter(0).tickFormat((p) => p < 1 ? Math.round(p * 12) + "m" : p + "a"));
+      svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat((v) => String(v.toFixed(1)).replace(".", ","))).call((e) => e.select(".domain").remove());
       const ln = d3.line((p) => x(p[0]), (p) => y(p[1]));
-      if (mm.length) svg.append("path").attr("fill", "none").attr("stroke", "#AEBDCB").attr("stroke-width", 2).attr("stroke-dasharray", "4 3").attr("d", ln(mm));
-      svg.append("path").attr("fill", "none").attr("stroke", ESCURO() ? "#8CB8E8" : "#103B60").attr("stroke-width", 2.4).attr("d", ln(h));
-      h.forEach((p) => svg.append("circle").attr("cx", x(p[0])).attr("cy", y(p[1])).attr("r", 3).attr("fill", ESCURO() ? "#8CB8E8" : "#103B60").append("title").text(`${p[0] < 1 ? "3 meses" : p[0] + " anos"}: ${String(p[1].toFixed(2)).replace(".", ",")}%`));
-      box.appendChild(svg.node());
+      if (mm.length) svg.append("path").attr("fill", "none").attr("stroke", corM).attr("stroke-width", 2).attr("stroke-dasharray", "4 3").attr("d", ln(mm));
+      svg.append("path").attr("fill", "none").attr("stroke", corH).attr("stroke-width", 2.4).attr("d", ln(h));
+      h.forEach((p) => svg.append("circle").attr("cx", x(p[0])).attr("cy", y(p[1])).attr("r", 3).attr("fill", corH).append("title").text(`${fP(p[0])}: ${String(p[1].toFixed(2)).replace(".", ",")}%`));
+      // dica: o prazo calculado mais perto do ponteiro, com as duas taxas e a diferença
+      const guia = svg.append("line").attr("class", "mira").attr("y1", m.t).attr("y2", H - m.b).attr("visibility", "hidden");
+      const mk = svg.append("g");
+      const tip = el("div", {class: "tip"}); tip.hidden = true;
+      const sair = () => { tip.hidden = true; guia.attr("visibility", "hidden"); mk.selectAll("*").remove(); };
+      svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent").style("touch-action", "pan-y")
+        .on("pointermove pointerdown", (ev) => {
+          const [sx] = d3.pointer(ev), p = d3.least(c.prazos, (q) => Math.abs(x(q) - sx)), j = c.prazos.indexOf(p), a = c.hoje[j], b = c.mes ? c.mes[j] : null;
+          if (a == null) return sair();
+          guia.attr("x1", x(p)).attr("x2", x(p)).attr("visibility", "visible");
+          mk.selectAll("*").remove(); mk.append("circle").attr("cx", x(p)).attr("cy", y(a)).attr("r", 4).attr("fill", corH); if (b != null) mk.append("circle").attr("cx", x(p)).attr("cy", y(b)).attr("r", 3.5).attr("fill", corM);
+          const lin = (n, v, cor) => { const s1 = el("span", {text: n}); if (cor) s1.style.color = cor; return el("div", {class: "tr"}, s1, el("span", {text: v})); };
+          tip.replaceChildren(el("div", {class: "th", text: "Prazo de " + fP(p)}), lin(`Hoje, ${fd(c.data).slice(0, 5)}`, fBR(a, 2) + "%", corH),
+            b != null ? lin(`Um mês antes, ${fd(c.data_mes).slice(0, 5)}`, fBR(b, 2) + "%", corM) : null, b != null ? lin("Diferença", sinalBps((a - b) * 100).replace(/^-/, "−")) : null);
+          tip.hidden = false;
+          const [px, py] = d3.pointer(ev, box), bw = box.clientWidth || W, w = tip.offsetWidth;
+          let left = px + 14; if (left + w > bw) left = px - w - 14; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, py - 12) + "px";
+        }).on("pointerleave", sair);
+      box.appendChild(svg.node()); box.appendChild(tip);
       box.appendChild(el("p", {class: "sub", text: `Linha cheia: ${fd(c.data)}` + (c.data_mes ? `. Tracejada: ${fd(c.data_mes)}.` : ".")}));
     });
-    explica(s, "cada ponto é a taxa para um prazo. Curva subindo da esquerda para a direita indica juros mais altos nos prazos longos; a distância entre a linha cheia e a tracejada mostra quanto a curva mudou em um mês.",
+    explica(s, "cada ponto é a taxa para um prazo. Curva subindo da esquerda para a direita indica juros mais altos nos prazos longos; a distância entre a linha cheia e a tracejada mostra quanto a curva mudou em um mês. Passe o mouse para ver as duas taxas e a diferença em pontos-base (100 bps = 1 ponto percentual).",
       "a forma da curva resume o que o mercado espera para os juros e quanto cobra para emprestar por mais tempo. As curvas completas, com todos os vencimentos, estão na página Juros.");
   }
   // ---------- Extremos
@@ -4677,25 +4915,13 @@ function visaoGeral(modo = "resumo") {
 }
 function visaoCenario() {
   const R = CEN.resumo || {}, N = CEN.numeros || {}, LT = CEN.leituras || [];
-  palcoSelic(D.selic_traj || {});
-  numerosDia(N);
-  ultimasNoticias();  // "Mundo agora" (TradingView) saiu em 15/12/2026: S&P 500, Brent, dólar global e ouro já passam na faixa do alto da página
+  palcoSelic(D.selic_traj || {});  // abertura da Selic preservada como está (pedido de 16/12/2026)
+  // página inicial desde 16/12/2026: quadro de cotações ao lado do resumo em três níveis; curvas 2x2 ao lado das notícias
+  const g1 = el("div", {class: "ini-grade"}); conteudo.appendChild(g1);
+  numerosDia(N, g1); resumoNiveis(R, g1);
+  const g2 = el("div", {class: "ini-grade", id: "ini-grade-b"}); conteudo.appendChild(g2);
+  ultimasNoticias(g2);
   visaoGeral();
-  if (R.resumo_geral) {  // em estilo de carta: data por extenso, primeira frase em destaque e parágrafos curtos
-    const paras = R.resumo_geral.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
-    const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"], MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-    const dt = R.atualizado_em ? pData(R.atualizado_em) : null;
-    const quando = dt ? `${DIAS[dt.getUTCDay()]}, ${dt.getUTCDate()} de ${MESES[dt.getUTCMonth()]} de ${dt.getUTCFullYear()}` : "";
-    const g0 = paras[0] || "", i = g0.search(/[.!?]\s/);
-    const carta = el("article", {class: "frase carta"}, el("div", {class: "carta-cab"}, el("b", {text: "Resumo do dia"}), quando ? el("span", {text: quando}) : null),
-      el("p", {}, i > 0 ? el("span", {class: "lead", text: g0.slice(0, i + 1)}) : null, i > 0 ? g0.slice(i + 2) : g0),
-      paras.slice(1).map((x) => el("p", {text: x})));
-    conteudo.appendChild(carta); }
-  else conteudo.appendChild(el("div", {class: "frase", text: "O resumo escrito ainda não foi gerado. Os números e as publicações abaixo já são atualizados todo dia."}));
-  if ((R.mudancas || []).length) { const m = el("section", {class: "bloco"}); conteudo.appendChild(m);
-    m.appendChild(el("h2", {text: R.atualizado_em ? `O que mudou na leitura do cenário – ${fd(R.atualizado_em)}` : "O que mudou na leitura do cenário"}));
-    m.appendChild(el("ul", {style: "margin:6px 0 0 18px;padding:0;line-height:1.6;font-size:14.5px"}, R.mudancas.map((x) => el("li", {text: x}))));
-    m.appendChild(el("p", {class: "sub", style: "margin-top:8px", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})); }
   { const PR = D.pol_recente || {};  // texto corrido, só o que mexe com o mercado (pedido de 15/12/2026); listas de votações e notícias ficam na página Política
     const paras = (PR.resumo_mercado || []).length ? PR.resumo_mercado : (PR.sintese ? [PR.sintese] : []);
     if (PR.manchete || paras.length) {
