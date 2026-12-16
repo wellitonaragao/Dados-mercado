@@ -20,6 +20,7 @@ Saídas em dados/macro/:
 from __future__ import annotations
 
 import io
+import os
 import re
 import sys
 import time
@@ -595,6 +596,14 @@ def _leituras() -> None:
 
 
 FALHAS: list[str] = []  # nomes das tarefas que falharam na última chamada de atualizar() (a rotina decide o que é grave)
+# Tempo máximo da coleta macro. Passado o limite, as tarefas que faltam ficam para a próxima rodada
+# (contam como falha do dia), para a rodada do GitHub (limite de 75 min) ter tempo de gravar o que já coletou.
+ORCAMENTO_MIN = float(os.environ.get("ORCAMENTO_MACRO_MIN", "45"))
+
+
+def sem_tempo(inicio: float, agora: float, orcamento_min: float = ORCAMENTO_MIN) -> bool:
+    """True quando a coleta macro já passou do orçamento (em minutos)."""
+    return orcamento_min > 0 and (agora - inicio) / 60 > orcamento_min
 
 
 def atualizar(historico: bool = False) -> int:
@@ -627,8 +636,14 @@ def atualizar(historico: bool = False) -> int:
         ("Probabilidades dos cenários (histórico)", lambda: __import__("cenario_prob").atualizar()),
         ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
     ]
+    inicio = time.monotonic()
     for nome, f in tarefas:
         t0 = time.monotonic()
+        if nome not in ("SGS", "Focus") and sem_tempo(inicio, t0):
+            erros += 1
+            FALHAS.append(nome)
+            print(f"  PULADA {nome}: coleta macro passou de {ORCAMENTO_MIN:.0f} min; fica para a próxima rodada")
+            continue
         try:
             f()
         except Exception as e:  # uma fonte com problema não derruba as outras

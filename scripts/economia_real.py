@@ -54,7 +54,7 @@ SGS_EXTRA = {4393: "Índice de Confiança do Consumidor – Fecomercio SP", 2443
 
 
 # ---------------------------------------------------------------- utilidades
-def _get(url: str, tentativas: int = 4, json_ok: bool = False, timeout=180, **kw) -> requests.Response:
+def _get(url: str, tentativas: int = 4, json_ok: bool = False, timeout=(20, 180), **kw) -> requests.Response:
     """GET com novas tentativas. Com json_ok, só aceita resposta que seja JSON (o BCB às vezes responde 200 com página de erro)."""
     motivo = "sem resposta"
     for i in range(tentativas):

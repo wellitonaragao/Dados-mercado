@@ -51,7 +51,7 @@ def _get(url: str) -> requests.Response:
     import time
     for i in range(4):
         try:
-            r = requests.get(url, headers=CAB, timeout=120)
+            r = requests.get(url, headers=CAB, timeout=(20, 120))
             if r.status_code == 200:
                 return r
         except requests.RequestException:

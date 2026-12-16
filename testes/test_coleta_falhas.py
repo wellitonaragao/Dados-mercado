@@ -1,4 +1,4 @@
-"""Falha de download de contrato da B3: só contrato já negociado derruba o pregão."""
+"""Falhas na coleta: contrato da B3 sem negócio e orçamento de tempo da coleta macro."""
 import sys
 from pathlib import Path
 
@@ -28,3 +28,10 @@ def test_contratos_negociados_le_resumo_salvo():
     di1 = b3_futuros.contratos_negociados("DI1")
     assert "DAPM27" not in dap  # nunca teve negócio até 15/12/2026
     assert len(dap) > 0 and len(di1) > 0
+
+
+def test_orcamento_da_coleta_macro():
+    import macro
+    assert not macro.sem_tempo(0, 44 * 60, 45)
+    assert macro.sem_tempo(0, 46 * 60, 45)
+    assert not macro.sem_tempo(0, 999 * 60, 0)  # 0 desliga o limite
