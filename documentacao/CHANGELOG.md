@@ -2,6 +2,15 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: gráficos e acabamento apontado pelo verificador de design (etapa 4 da evolução visual)
+
+- Paleta das séries: azul-marinho e verde-petróleo primeiro, seguidos de âmbar, violeta, azul-claro, magenta, verde e oliva. As oito cores têm contraste mínimo de 3:1 com o fundo e diferença CIEDE2000 mínima de 5 entre si na visão normal e nas simulações de deuteranopia, protanopia e tritanopia (a paleta anterior chegava a 1,7 no modo escuro). Vermelho fica fora: no site ele quer dizer queda. O modo escuro tem as mesmas famílias, mais claras.
+- Gráficos de linha (função `linhas`, usada por quase todos): grade horizontal suave, eixo vertical sem linha, mira tracejada com a data no eixo de baixo e o valor sob o ponteiro no eixo da esquerda, e etiqueta com o último valor de cada linha no eixo direito (séries no tempo, até seis linhas, empurradas para não se sobreporem).
+- Seletores de período e demais grupos de opção viram um controle único, com o período escolhido em azul-marinho.
+- Correção: gráficos sem título próprio de dica davam erro ao passar o mouse; agora mostram a data.
+- Acabamento apontado pelo verificador do Hallmark: 331 espaçamentos levados à escala de 4, 8, 12, 16, 24, 32 e 48 px; 76 cores soltas passadas para 22 variáveis novas; 10 rótulos em caixa alta voltam para caixa normal; larguras com `100vw` trocadas por `100%`; títulos com quebra equilibrada; números grandes com algarismos de largura fixa; estado de clique nos botões.
+- Nada muda em dados, cálculos, coleta ou automações.
+
 ## 16/12/2026: sistema visual, cabeçalho com seis menus e abertura da Selic (etapa 3 da evolução visual)
 
 - Sistema visual em variáveis CSS: paleta azul-marinho e verde-petróleo (`--primary`, `--accent`, `--background`, `--surface`, `--positive`, `--negative`, `--warning` e as demais), com os papéis antigos apontando para ela. O alerta usa `#9A5E07` em vez de `#A86608` para passar no contraste AA sobre o fundo claro.
