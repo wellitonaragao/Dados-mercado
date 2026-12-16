@@ -259,6 +259,9 @@ table.cal td,table.cal th{text-align:left}
 .pick input{margin:0}
 .vazio{color:var(--cinza-600);font-size:14px;padding:40px 0;text-align:center}
 .tabela-wrap{overflow-x:auto;margin-top:12px}
+table.compacta>tbody>tr:nth-child(n+7){display:none}
+.ver-mais{margin-top:8px}
+section.cheio table.compacta>tbody>tr:nth-child(n+7){display:table-row}section.cheio .ver-mais{display:none}
 table{border-collapse:collapse;width:auto;font-size:13px;font-variant-numeric:tabular-nums}
 th{background:transparent;color:var(--texto-2);border-bottom:1px solid var(--linha-forte);font-weight:500;font-size:12.5px;padding:8px 12px;text-align:right;white-space:nowrap}
 td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--linha);white-space:nowrap}
@@ -669,6 +672,7 @@ html.apresentacao .pagina{max-width:1400px}
 .ed-secoes{padding-left:24px;line-height:1.5}.ed-secoes li{margin:8px 0}.ed-secoes a{font-weight:600}
 .ed-ficha{margin:8px 0 4px;min-height:44px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
 @media print{.entenda-pag{display:none!important}}
+@media print{table.compacta>tbody>tr{display:table-row!important}.ver-mais{display:none!important}}
 html.apresentacao .entenda-pag{display:none!important}
 /* Glossário e Apresentar: abaixo de "Nesta página" (computador) ou dentro da lista de seções (celular e tablet) */
 .ferr-pag{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px;padding:12px 0 0 12px;border-top:1px solid var(--cinza-200)}
@@ -10492,6 +10496,31 @@ function numeroDe(txt) {
 
 // ============================================================ tabelas ordenáveis: tocar no título da coluna ordena (maior primeiro nos números)
 const vazioCel = (v) => v == null || v === "" || /^[–—-]$/.test(v);
+// tabelas longas (pedido de 16/12/2026): abrem com as 6 primeiras linhas e um botão "Ver mais" logo abaixo;
+// a ordenação continua valendo, porque o corte é feito no CSS sobre a ordem que estiver na tela
+const LINHAS_COMPACTA = 6;
+function tabelasCompactas() {
+  document.querySelectorAll("#conteudo .tabela-wrap > table:not(.calor):not(.cal):not([data-compacta])").forEach((t) => {
+    t.dataset.compacta = "0";
+    const corpo = t.tBodies[0], wrap = t.parentElement;
+    if (!corpo || t.tBodies.length !== 1 || corpo.rows.length <= LINHAS_COMPACTA) return;
+    if ([...corpo.rows].some((r) => r.classList.contains("dia"))) return;
+    t.dataset.compacta = "1"; t.classList.add("compacta");
+    const n = corpo.rows.length - LINHAS_COMPACTA;
+    if (wrap.nextElementSibling && wrap.nextElementSibling.classList.contains("ver-mais")) wrap.nextElementSibling.remove();
+    const b = el("button", {type: "button", class: "opcao ver-mais"});
+    const pinta = () => { const aberta = !t.classList.contains("compacta");
+      b.textContent = aberta ? "Ver menos" : `Ver mais (${n} ${n === 1 ? "linha" : "linhas"})`; b.setAttribute("aria-expanded", aberta ? "true" : "false"); };
+    b.onclick = () => {
+      const fechando = !t.classList.contains("compacta"); t.classList.toggle("compacta"); pinta();
+      if (!fechando) return;
+      const r = wrap.getBoundingClientRect(); if (r.top >= topoFixo()) return;  // ao recolher, volta para o começo da tabela se ele saiu da tela
+      const top = Math.round(r.top + scrollY - topoFixo() - 12);
+      if (LENIS) LENIS.scrollTo(top, {immediate: true}); else scrollTo({top});
+    };
+    pinta(); wrap.after(b);
+  });
+}
 function tabelasOrdenaveis() {
   document.querySelectorAll("#conteudo .tabela-wrap > table:not(.calor):not(.cal):not([data-ordem])").forEach((t) => {
     t.dataset.ordem = "0";
@@ -10509,6 +10538,7 @@ function tabelasOrdenaveis() {
       b.onclick = () => ordenarTabela(t, k, th);
     });
   });
+  tabelasCompactas();
 }
 function ordenarTabela(t, k, th) {
   const corpo = t.tBodies[0], rows = [...corpo.rows];
