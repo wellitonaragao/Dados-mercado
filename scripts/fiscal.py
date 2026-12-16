@@ -113,10 +113,80 @@ def _grupo(titulo: str, tipo: str) -> str:
     return "Outros"
 
 
+# Colunas do estoque da DPF, achadas pelo começo do nome (sem acento e em minúsculas). O Tesouro publicava
+# um CSV com 7 colunas nesta ordem; em 2026 passou a publicar só XLSX.
+COLUNAS_DPF = {"titulo": ("titulo", "tipo titulo", "nome titulo"), "vencimento": ("vencimento", "data vencimento", "data de vencimento"),
+               "valor": ("valor",), "quantidade": ("quantidade",), "mes": ("mes", "mes do estoque", "mes estoque", "data"),
+               "carteira": ("carteira", "detentor"), "tipo": ("tipo divida", "tipo da divida", "tipo de divida", "tipo")}
+ORDEM_CSV_DPF = ["titulo", "vencimento", "valor", "quantidade", "mes", "carteira", "tipo"]
+
+
+def _sem_acento(t: str) -> str:
+    import unicodedata
+    return " ".join(unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower().replace("_", " ").split())
+
+
+def colunas_dpf(cols: list[str]) -> dict[str, str]:
+    """Liga cada coluna da planilha ao nome interno (titulo, vencimento, valor, quantidade, mes, carteira, tipo).
+    Casa primeiro o nome exato, depois o começo do nome; cada coluna é usada uma vez."""
+    norm = {c: _sem_acento(c) for c in cols}
+    achadas: dict[str, str] = {}
+    for exato in (True, False):
+        for nome, apelidos in COLUNAS_DPF.items():
+            if nome in achadas.values():
+                continue
+            for c, n in norm.items():
+                if c in achadas:
+                    continue
+                if any(n == a if exato else n.startswith(a) for a in apelidos):
+                    achadas[c] = nome
+                    break
+    faltam = [n for n in ("titulo", "vencimento", "valor", "mes", "carteira", "tipo") if n not in achadas.values()]
+    if faltam:
+        raise RuntimeError(f"DPF: colunas não reconhecidas ({', '.join(faltam)}); a planilha tem {list(cols)}")
+    return achadas
+
+
+def ler_estoque_dpf(conteudo: bytes, formato: str) -> pd.DataFrame:
+    """Lê o estoque da DPF (CSV antigo ou XLSX atual) com as colunas internas e o mês como texto MM/AAAA."""
+    if formato == "CSV":
+        e = pd.read_csv(io.BytesIO(conteudo), sep=";", decimal=",", encoding="utf-8")
+        if len(e.columns) == len(ORDEM_CSV_DPF):
+            e.columns = ORDEM_CSV_DPF
+            return e
+    else:
+        e = pd.read_excel(io.BytesIO(conteudo))
+        # cabeçalho fora da primeira linha: procura a linha que tem "valor" e "vencimento"
+        if not any(_sem_acento(c).startswith("valor") for c in e.columns):
+            for i in range(min(20, len(e))):
+                linha = [_sem_acento(x) for x in e.iloc[i].tolist()]
+                if any(x.startswith("valor") for x in linha) and any("vencimento" in x for x in linha):
+                    e.columns = e.iloc[i].astype(str).tolist()
+                    e = e.iloc[i + 1:].reset_index(drop=True)
+                    break
+    e = e.rename(columns=colunas_dpf(list(e.columns)))
+    v = e.valor
+    if not pd.api.types.is_numeric_dtype(v) and v.astype(str).str.contains(",", regex=False).any():  # 1.234,56
+        v = v.astype(str).str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
+    e["valor"] = pd.to_numeric(v, errors="coerce")
+    mes = e.mes
+    if not pd.api.types.is_datetime64_any_dtype(mes):
+        texto = mes.astype(str).str.strip()
+        mes = pd.to_datetime(texto, format="%m/%Y", errors="coerce").fillna(pd.to_datetime(texto, dayfirst=True, errors="coerce"))
+    e["mes"] = mes.dt.strftime("%m/%Y")
+    venc = e.vencimento
+    if not pd.api.types.is_datetime64_any_dtype(venc):
+        venc = pd.to_datetime(venc.astype(str).str.strip(), dayfirst=True, errors="coerce")
+    e["vencimento"] = venc.dt.strftime("%d/%m/%Y")
+    return e
+
+
 def dpf() -> None:
-    url = _recurso("estoque-da-divida-publica-federal", lambda r: r["format"].upper() == "CSV")
-    e = pd.read_csv(io.BytesIO(_get(url).content), sep=";", decimal=",", encoding="utf-8")
-    e.columns = ["titulo", "vencimento", "valor", "quantidade", "mes", "carteira", "tipo"]
+    rs = _get(CKAN + "estoque-da-divida-publica-federal").json()["result"]["resources"]
+    r = next((r for r in rs if r["format"].upper() in ("XLSX", "XLS", "CSV")), None)
+    if r is None:
+        raise RuntimeError("recurso não encontrado em estoque-da-divida-publica-federal")
+    e = ler_estoque_dpf(_get(r["url"]).content, r["format"].upper())
     e = e[e.carteira.str.strip() == "Mercado"].copy()  # DPF em poder do mercado (sem a carteira do Banco Central)
     e["mes"] = pd.to_datetime(e.mes, format="%m/%Y")
     e["venc"] = pd.to_datetime(e.vencimento, format="%d/%m/%Y", errors="coerce")
