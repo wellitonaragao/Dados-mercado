@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: acabamento do quadro "Números do dia" e do resumo
+
+- Cada linha do quadro agora mostra o nome, o número com o minigráfico ao lado e, abaixo, a variação e a situação do dado. Os minigráficos não ficam mais por cima dos números e os nomes não são cortados.
+- As abas do "Resumo do dia" quebram linha em vez de rolar de lado, e o texto ficou um pouco menor na coluna estreita.
+
 ## 16/12/2026: modo noturno com a nova paleta, legendas que escondem séries e variação por vencimento do DI1
 
 - Modo noturno com a paleta escolhida (fundo #0B1220, superfícies #111C2E e #172438, cabeçalho #080F1B, bordas #26364D, textos #E8EEF6 e #A0AEC0, destaques #60A5FA e #2DD4BF, estados #34D399, #FB7185 e #FBBF24). A escolha salva continua valendo; sem escolha, a página segue o modo do sistema desde o primeiro carregamento, sem piscar.
