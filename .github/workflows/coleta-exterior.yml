@@ -2,8 +2,9 @@ name: Coleta exterior – índice 80/20
 
 on:
   schedule:
-    # 7h de Brasília (10h UTC), de segunda a sexta: fechamento de ontem nos EUA e CDI/SOFR publicados.
-    - cron: "0 10 * * 1-5"
+    # 11h30 de Brasília (14h30 UTC), de segunda a sexta. O SOFR de ontem sai às 8h de Nova York (10h de Brasília);
+    # às 7h ele ainda não existia e o índice parava sempre dois dias atrás.
+    - cron: "30 14 * * 1-5"
   workflow_dispatch:
     inputs:
       aceitar_saltos:
