@@ -1,0 +1,1466 @@
+[
+ {
+  "id": "cr-mercado",
+  "nivel": "essencial",
+  "titulo": "O mercado de crédito privado: quem empresta, quem toma e por quais instrumentos",
+  "objetivo": "Conhecer os principais títulos de crédito privado do Brasil e do exterior, como são remunerados e quem são os participantes.",
+  "introducao": [
+   "Crédito privado é dinheiro emprestado a empresas e bancos, e não ao governo. Quem compra uma debênture, um CRI ou uma cota de FIDC está, na prática, emprestando dinheiro e aceitando o risco de não receber de volta tudo o que foi combinado.",
+   "Por esse risco, o investidor pede uma taxa acima da dos títulos públicos de prazo parecido. Essa diferença é o spread de crédito. Ele paga a perda esperada com calotes, a falta de liquidez do papel e o prêmio por correr um risco que não se elimina diversificando.",
+   "No Brasil, a maior parte do crédito privado é atrelada ao CDI (CDI + spread ou um percentual do CDI) ou ao IPCA (IPCA + taxa). Lá fora, os bonds corporativos costumam pagar cupom fixo, e o spread é medido sobre o Treasury americano."
+  ],
+  "conceitos": [
+   {
+    "termo": "Debênture",
+    "def": "Título de dívida emitido por sociedade anônima, com regras definidas na escritura de emissão e acompanhado por um agente fiduciário que representa os investidores."
+   },
+   {
+    "termo": "Nota comercial",
+    "def": "Título de dívida de curto ou médio prazo que também pode ser emitido por sociedades limitadas e cooperativas, com regras mais simples que as da debênture."
+   },
+   {
+    "termo": "CRI e CRA",
+    "def": "Certificados emitidos por securitizadoras com lastro em recebíveis imobiliários (CRI) ou do agronegócio (CRA). Para pessoa física, o rendimento é isento de imposto de renda."
+   },
+   {
+    "termo": "FIDC",
+    "def": "Fundo que compra direitos de crédito (duplicatas, cheques, contratos de financiamento, precatórios) e divide o risco em classes de cotas com prioridades diferentes."
+   },
+   {
+    "termo": "CDB, LF e DPGE",
+    "def": "Títulos de bancos. O CDB tem garantia do FGC dentro do limite; a Letra Financeira não tem garantia do FGC e prazo mínimo de 24 meses; o DPGE tem garantia própria do FGC, com limites específicos."
+   },
+   {
+    "termo": "Bond corporativo",
+    "def": "Título de dívida emitido no mercado internacional, em geral em dólar, com cupom fixo e regido pela lei de Nova York ou de Londres."
+   },
+   {
+    "termo": "Spread de crédito",
+    "def": "Taxa adicional que o título paga sobre a taxa livre de risco de prazo parecido (título público ou DI)."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "CDI + spread",
+    "expr": "(1 + taxa) = (1 + CDI) × (1 + spread)",
+    "onde": "Convenção de mercado no Brasil para títulos pós-fixados com spread; as taxas são anuais na base 252 dias úteis.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Percentual do CDI",
+    "expr": "fator diário = 1 + p × [(1 + CDI)^(1/252) − 1]",
+    "onde": "p é o percentual contratado (por exemplo, 110% do CDI = 1,10). Acumula-se dia a dia.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Equivalência da isenção (aproximação)",
+    "expr": "taxa bruta equivalente ≈ taxa isenta ÷ (1 − alíquota de IR)",
+    "onde": "Compara um título isento (debênture incentivada, CRI, CRA) com um tributado. Vale como aproximação; a conta exata considera o prazo e a tabela regressiva.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma debênture paga CDI + 1,5% ao ano. O CDI está em 13% ao ano.",
+   "passos": [
+    "Pela convenção, as taxas se compõem: (1 + 0,13) × (1 + 0,015).",
+    "1,13 × 1,015 = 1,14695.",
+    "A taxa total é 14,695% ao ano, um pouco mais que a soma simples (14,5%)."
+   ],
+   "resultado": "A debênture rende cerca de 14,70% ao ano, se o CDI ficar em 13%."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Retorno em 12 meses de debêntures (IDA-DI) e do CDI",
+   "series": [
+    "ida_di",
+    "cdi"
+   ],
+   "como_ler": "Quando a linha do IDA-DI fica acima do CDI, as debêntures pós-fixadas renderam mais que o CDI no período. Quedas abruptas do IDA-DI mostram momentos de estresse, como no início de 2023, em que os spreads subiram e os preços caíram.",
+   "tr": {
+    "ida_di": "var12",
+    "cdi": "var12"
+   }
+  },
+  "aplicacao": [
+   "Compare sempre o spread de um título com o de outros emissores parecidos (mesmo setor, mesmo rating, mesmo prazo). Spread muito acima dos pares raramente é presente: costuma ser risco que o mercado já viu.",
+   "Títulos isentos precisam ser comparados com tributados pela taxa equivalente. Muita gente compara a taxa nominal e escolhe errado.",
+   "No crédito, o ganho máximo é receber o que foi combinado. A perda pode ser quase total. Por isso a análise começa pelo que pode dar errado, e não pelo retorno prometido."
+  ],
+  "limitacoes": [
+   "Spread alto não é sinônimo de bom negócio: ele pode estar pagando um risco de calote maior que o compensado.",
+   "A liquidez do mercado secundário de crédito no Brasil é baixa; vender antes do vencimento pode custar caro em momentos de estresse.",
+   "A aproximação da isenção ignora prazos e a tabela regressiva do imposto de renda."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Uma debênture paga CDI + 1,5% ao ano e o CDI está em 13% ao ano. Qual a taxa total ao ano, em %?",
+    "resposta": 14.695,
+    "tolerancia": 0.02,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Multiplique (1 + CDI) por (1 + spread) e subtraia 1.",
+    "explicacao": "1,13 × 1,015 = 1,14695, ou 14,70% ao ano. Somar 13% + 1,5% daria 14,5%, um pouco menos, porque o spread também rende sobre o CDI."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma debênture incentivada isenta paga IPCA + 6% ao ano. Pela aproximação, qual taxa real um título tributado com IR de 15% precisaria pagar para empatar, em %?",
+    "resposta": 7.058824,
+    "tolerancia": 0.02,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Divida a taxa isenta por (1 − 0,15).",
+    "explicacao": "6 ÷ 0,85 = 7,06%. Um título tributado precisaria pagar cerca de IPCA + 7,06% para entregar o mesmo líquido."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual destes títulos NÃO tem garantia do FGC?",
+    "opcoes": [
+     "CDB de banco médio",
+     "Letra Financeira",
+     "Poupança",
+     "LCI"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "O CDB tem garantia do FGC até o limite por CPF e por instituição.",
+     "Certo: a Letra Financeira não tem garantia do FGC. Por isso costuma pagar mais que o CDB do mesmo banco.",
+     "A poupança tem garantia do FGC dentro do limite.",
+     "A LCI tem garantia do FGC dentro do limite."
+    ]
+   }
+  ],
+  "referencias": [
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "CFA Institute. CFA Program Curriculum, Level I: Fixed Income (Fundamentals of Credit Analysis).",
+   "ANBIMA. Metodologias dos índices IDA (Índice de Debêntures ANBIMA) e boletins de mercado de capitais.",
+   "Lei nº 12.431/2011 (debêntures incentivadas) e Lei nº 14.801/2024 (debêntures de infraestrutura).",
+   "Fundo Garantidor de Créditos (FGC). Regulamento e perguntas frequentes sobre a garantia ordinária."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   },
+   {
+    "visao": "indices",
+    "rotulo": "Índices de renda fixa"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "spread",
+   "debênture",
+   "nota comercial",
+   "CRI e CRA",
+   "FIDC"
+  ],
+  "analise": {
+   "checklist": [
+    "Quem é o devedor de fato? Em FIDC e CRI, pode ser um conjunto de sacados, e não a empresa que aparece no nome.",
+    "O que acontece se o devedor não pagar: há garantia, prioridade, subordinação?",
+    "O spread está acima ou abaixo de títulos parecidos? Por quê?",
+    "Quanto custaria vender o título amanhã num mercado nervoso?"
+   ],
+   "alertas": [
+    "Taxa muito acima dos pares sem explicação clara.",
+    "Emissor que capta cada vez mais caro e mais curto.",
+    "Distribuição agressiva para pessoa física de um papel que institucionais evitam."
+   ]
+  }
+ },
+ {
+  "id": "cr-analise-emissor",
+  "nivel": "analista",
+  "titulo": "Análise de crédito do emissor: alavancagem, cobertura, liquidez e caixa",
+  "objetivo": "Aprender a medir a capacidade de uma empresa pagar suas dívidas com os indicadores usados por analistas de crédito.",
+  "introducao": [
+   "A pergunta do analista de crédito é simples: a empresa vai conseguir pagar juros e amortizações em dia, mesmo num cenário ruim? Para responder, ele olha quatro coisas: quanto a empresa deve em relação ao que gera de caixa (alavancagem), quantas vezes o resultado cobre os juros (cobertura), se há caixa para as dívidas que vencem logo (liquidez) e se o caixa gerado pela operação é real e estável.",
+   "Os chamados 4 Cs do crédito resumem a análise qualitativa: capacidade (gerar caixa), capital (o colchão de patrimônio), colateral (garantias) e caráter (governança e histórico do controlador). Uma empresa com bons números e governança ruim é um risco que os indicadores não mostram.",
+   "O analista de ações pergunta quanto a empresa pode crescer; o de crédito pergunta quanto ela pode piorar sem deixar de pagar. Por isso o crédito dá mais peso à estabilidade do caixa, ao cronograma da dívida e à proteção contratual."
+  ],
+  "conceitos": [
+   {
+    "termo": "EBITDA",
+    "def": "Lucro antes de juros, impostos, depreciação e amortização. Aproxima o caixa gerado pela operação, mas ignora investimentos, impostos e capital de giro."
+   },
+   {
+    "termo": "Dívida líquida",
+    "def": "Dívida bruta (empréstimos, debêntures, bonds, arrendamentos) menos caixa e aplicações de curto prazo."
+   },
+   {
+    "termo": "Alavancagem",
+    "def": "Dívida líquida dividida pelo EBITDA dos últimos 12 meses. Diz quantos anos de EBITDA seriam necessários para pagar a dívida."
+   },
+   {
+    "termo": "Índice de cobertura",
+    "def": "EBITDA (ou EBIT) dividido pela despesa financeira líquida. Mostra quantas vezes o resultado cobre os juros."
+   },
+   {
+    "termo": "Cronograma de amortização",
+    "def": "Quanto da dívida vence em cada ano. Dívida concentrada no curto prazo aumenta o risco de refinanciamento."
+   },
+   {
+    "termo": "Fluxo de caixa livre",
+    "def": "Caixa da operação menos investimentos. É o que sobra para pagar dívida e dividendos."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Alavancagem",
+    "expr": "Dívida líquida / EBITDA (12 meses)",
+    "onde": "Usada em covenants. Acima de 3 a 4 vezes costuma indicar empresa bastante alavancada, mas o limite aceitável depende do setor.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Cobertura de juros",
+    "expr": "EBITDA / Despesa financeira líquida",
+    "onde": "Abaixo de 2 vezes, uma queda moderada do resultado já pode impedir o pagamento dos juros.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Liquidez de curto prazo",
+    "expr": "(Caixa + FCO dos próximos 12 meses) / Dívida que vence em 12 meses",
+    "onde": "Abaixo de 1 vez, a empresa depende de refinanciar para pagar o que vence.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Fluxo de caixa livre",
+    "expr": "FCL = FCO − Investimentos (capex)",
+    "onde": "FCO é o fluxo de caixa operacional da demonstração de fluxos de caixa, já depois de impostos e capital de giro.",
+    "tipo": "identidade"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma empresa tem dívida bruta de R$ 10.000 milhões, caixa de R$ 2.000 milhões, EBITDA de 12 meses de R$ 2.500 milhões e despesa financeira líquida de R$ 1.000 milhões.",
+   "passos": [
+    "Dívida líquida = 10.000 − 2.000 = R$ 8.000 milhões.",
+    "Alavancagem = 8.000 ÷ 2.500 = 3,2 vezes.",
+    "Cobertura = 2.500 ÷ 1.000 = 2,5 vezes."
+   ],
+   "resultado": "Alavancagem de 3,2 vezes e cobertura de 2,5 vezes: a empresa paga os juros com folga moderada, mas uma queda de 40% do EBITDA já a deixaria perto de 1,5 vez de cobertura."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "emissor_estresse",
+   "titulo": "Teste a dívida de uma empresa contra queda de resultado e alta de juros",
+   "como_ler": "Mude a queda do EBITDA e a alta dos juros e veja quando a alavancagem rompe o covenant e a cobertura fica abaixo de 1,5 vez."
+  },
+  "aplicacao": [
+   "Calcule os indicadores com dados de 12 meses e compare com o mesmo trimestre do ano anterior; resultado de um trimestre isolado engana em setores sazonais.",
+   "Some à dívida os itens que funcionam como dívida: arrendamentos, risco sacado, fianças relevantes, dívida de empresas não consolidadas garantida pela controladora.",
+   "Olhe o cronograma: uma alavancagem de 2 vezes com tudo vencendo em 12 meses pode ser mais arriscada que 3,5 vezes com prazo longo."
+  ],
+  "limitacoes": [
+   "O EBITDA não é caixa: empresas que precisam investir muito ou que financiam clientes podem ter EBITDA alto e caixa negativo.",
+   "Indicadores contábeis olham para trás; o crédito depende do caixa futuro.",
+   "Comparações entre setores enganam: 3 vezes de alavancagem é muito para varejo e pouco para uma transmissora de energia com receita regulada."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Dívida bruta de R$ 10.000 milhões, caixa de R$ 2.000 milhões e EBITDA de R$ 2.500 milhões. Qual a alavancagem (dívida líquida/EBITDA), em vezes?",
+    "resposta": 3.2,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "vezes",
+    "dica": "Subtraia o caixa da dívida bruta e divida pelo EBITDA.",
+    "explicacao": "(10.000 − 2.000) ÷ 2.500 = 3,2 vezes."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Com EBITDA de R$ 2.500 milhões e despesa financeira líquida de R$ 1.000 milhões, qual a cobertura de juros, em vezes?",
+    "resposta": 2.5,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "vezes",
+    "dica": "Divida o EBITDA pela despesa financeira.",
+    "explicacao": "2.500 ÷ 1.000 = 2,5 vezes: o resultado cobre os juros duas vezes e meia."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Duas empresas têm a mesma alavancagem de 3 vezes. Qual delas tende a ter menor risco de crédito?",
+    "opcoes": [
+     "A que tem 70% da dívida vencendo em 12 meses",
+     "A que tem receita regulada e dívida longa",
+     "A que tem EBITDA muito volátil",
+     "A que distribuiu todo o lucro como dividendos"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "Dívida concentrada no curto prazo cria risco de refinanciamento, sobretudo se o mercado fechar.",
+     "Certo: receita previsível e prazo longo dão tempo e caixa para pagar.",
+     "EBITDA volátil faz a alavancagem saltar numa queda de resultado.",
+     "Pagar todo o lucro em dividendos reduz o colchão de caixa para os credores."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level I: Fixed Income (Fundamentals of Credit Analysis).",
+   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill (capítulos de dívida, risco de crédito e estrutura de capital).",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "Altman, E. (1968). Financial Ratios, Discriminant Analysis and the Prediction of Corporate Bankruptcy. Journal of Finance, 23(4)."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   },
+   {
+    "visao": "credito",
+    "rotulo": "Crédito no Brasil"
+   }
+  ],
+  "laboratorios": [
+   "emissor_estresse"
+  ],
+  "termos": [
+   "alavancagem",
+   "EBITDA",
+   "covenant"
+  ],
+  "analise": {
+   "checklist": [
+    "Refaça a dívida líquida somando arrendamentos, risco sacado, fianças e dívida fora do balanço.",
+    "Compare EBITDA com FCO por três anos: se o EBITDA cresce e o FCO não, investigue capital de giro.",
+    "Monte o cronograma de amortização e cruze com caixa + FCO esperado.",
+    "Estresse: EBITDA −30% e juros +3 p.p. Os covenants aguentam?",
+    "Leia as notas explicativas de partes relacionadas, contingências e garantias dadas."
+   ],
+   "alertas": [
+    "Fornecedores crescendo muito mais que as vendas.",
+    "Mudanças frequentes de auditor ou de diretor financeiro.",
+    "EBITDA 'ajustado' muito acima do EBITDA contábil.",
+    "Dívida de curto prazo rolada a custos cada vez maiores."
+   ]
+  }
+ },
+ {
+  "id": "cr-spread-perda",
+  "nivel": "analista",
+  "titulo": "Probabilidade de default, perda esperada, rating e spread",
+  "objetivo": "Entender como o risco de calote vira números (PD, LGD, perda esperada) e como o spread de mercado se relaciona com eles.",
+  "introducao": [
+   "Um título de crédito pode dar errado de dois jeitos: o emissor deixa de pagar (default), ou o mercado passa a achar que ele pode deixar de pagar, e o preço cai antes de qualquer calote (risco de spread ou de migração de rating).",
+   "A perda esperada junta três números: a probabilidade de default (PD), a parte que se perde quando o default acontece (LGD, que é 1 menos a taxa de recuperação) e o valor exposto no momento do default (EAD).",
+   "Na prática, os spreads de mercado costumam ser bem maiores que a perda esperada histórica. A diferença paga liquidez, incerteza sobre a própria PD e o fato de os calotes se concentrarem nas recessões, justamente quando os investidores mais sofrem."
+  ],
+  "conceitos": [
+   {
+    "termo": "PD",
+    "def": "Probabilidade de default em um horizonte, em geral um ano."
+   },
+   {
+    "termo": "LGD",
+    "def": "Perda dado o default: fração da exposição que não é recuperada. LGD = 1 − taxa de recuperação."
+   },
+   {
+    "termo": "EAD",
+    "def": "Exposição no momento do default: quanto o credor tem a receber quando o calote acontece."
+   },
+   {
+    "termo": "Perda esperada",
+    "def": "Média das perdas: PD × LGD × EAD. É um custo que o spread precisa cobrir."
+   },
+   {
+    "termo": "Rating",
+    "def": "Opinião de uma agência (S&P, Moody's, Fitch) sobre a capacidade de pagamento. Abaixo de BBB− (ou Baa3) o título é chamado de grau especulativo ou high yield. No Brasil, usa-se também a escala nacional (br), que compara emissores só dentro do país."
+   },
+   {
+    "termo": "Migração de rating",
+    "def": "Mudança da nota ao longo do tempo. Rebaixamentos derrubam o preço antes de qualquer calote."
+   },
+   {
+    "termo": "Spread implícito",
+    "def": "Probabilidade de default que o spread de mercado está precificando, dada uma hipótese de recuperação."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Perda esperada",
+    "expr": "PE = PD × LGD × EAD",
+    "onde": "Medida de perda média; não diz nada sobre a perda num cenário ruim.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Spread e perda (aproximação)",
+    "expr": "spread ≈ PD × (1 − R) + prêmios",
+    "onde": "R é a taxa de recuperação. Sem prêmios, o spread seria só a perda esperada anual. É a base do modelo de intensidade de default.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "PD implícita no spread",
+    "expr": "PD implícita ≈ spread / (1 − R)",
+    "onde": "Probabilidade 'neutra ao risco': inclui os prêmios e por isso costuma ser maior que a PD histórica.",
+    "tipo": "modelo"
+   },
+   {
+    "nome": "Sobrevivência com PD anual constante",
+    "expr": "S(t) = (1 − PD)^t",
+    "onde": "Probabilidade de não ter havido default até o ano t.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um emissor tem PD de 2% ao ano e recuperação esperada de 40%. O título paga spread de 3% ao ano.",
+   "passos": [
+    "LGD = 1 − 0,40 = 0,60.",
+    "Perda esperada anual = 0,02 × 0,60 = 1,2% ao ano.",
+    "O spread de 3% cobre a perda esperada e deixa 1,8 ponto de prêmio por liquidez e risco.",
+    "PD implícita = 3% ÷ 0,60 = 5% ao ano: o mercado precifica como se o default fosse mais provável que os 2% estimados."
+   ],
+   "resultado": "Perda esperada de 1,2% ao ano contra spread de 3%. O excesso de 1,8 ponto é a remuneração pelo risco além da média."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "perda_esperada",
+   "titulo": "Compare spread, perda esperada e probabilidade de sobreviver",
+   "como_ler": "Veja quanto do spread é perda esperada e quanto é prêmio, e como a probabilidade de sobreviver cai com o prazo."
+  },
+  "aplicacao": [
+   "Para decidir se um spread compensa, estime a perda esperada com PD e recuperação razoáveis para o rating e a garantia, e veja quanto sobra de prêmio.",
+   "A recuperação depende muito da garantia e da senioridade: dívida com garantia real recupera mais que dívida quirografária, que recupera mais que dívida subordinada.",
+   "Acompanhe a migração: o investidor costuma perder mais com rebaixamentos e alargamento de spread do que com defaults efetivos."
+  ],
+  "limitacoes": [
+   "PDs históricas por rating vêm de amostras de empresas americanas e de outros ciclos; aplicá-las ao Brasil exige cuidado.",
+   "A recuperação varia muito entre ciclos e setores, e no Brasil depende do tempo e do resultado de processos de recuperação judicial.",
+   "Perda esperada não mede risco de cauda: duas carteiras com a mesma perda esperada podem ter perdas muito diferentes numa crise."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Um emissor tem PD de 2% ao ano e LGD de 60%. Qual a perda esperada anual, em % da exposição?",
+    "resposta": 1.2,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Multiplique PD por LGD.",
+    "explicacao": "0,02 × 0,60 = 0,012, ou 1,2% ao ano."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Um título paga spread de 3% ao ano. Supondo recuperação de 40% e nenhum prêmio, qual a PD implícita, em % ao ano?",
+    "resposta": 5.0,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Divida o spread por (1 − recuperação).",
+    "explicacao": "3% ÷ 0,60 = 5% ao ano. Como o spread também paga prêmios, a PD real tende a ser menor."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Por que os spreads de mercado costumam ser maiores que a perda esperada histórica?",
+    "opcoes": [
+     "Porque as agências de rating erram sempre",
+     "Porque o spread também paga liquidez e o risco de perdas concentradas em crises",
+     "Porque a recuperação é sempre zero",
+     "Porque o spread inclui a inflação"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "As agências erram às vezes, mas isso não explica a diferença sistemática.",
+     "Certo: o investidor pede prêmio por iliquidez, por incerteza e porque os calotes chegam juntos nas recessões.",
+     "A recuperação média costuma ser positiva, em especial com garantias.",
+     "O spread é medido sobre um título de mesma indexação; a inflação já está na taxa de referência."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Fixed Income (Credit Analysis Models; Credit Default Swaps).",
+   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman (capítulos de risco de crédito e derivativos de crédito).",
+   "Moody's Investors Service. Annual Default Study: Corporate Default and Recovery Rates.",
+   "Merton, R. (1974). On the Pricing of Corporate Debt: The Risk Structure of Interest Rates. Journal of Finance, 29(2)."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   },
+   {
+    "visao": "global",
+    "rotulo": "Spreads e condições financeiras no mundo"
+   }
+  ],
+  "laboratorios": [
+   "perda_esperada"
+  ],
+  "termos": [
+   "perda esperada",
+   "rating",
+   "high yield",
+   "grau de investimento"
+  ],
+  "analise": {
+   "checklist": [
+    "Estime PD por três caminhos: rating, indicadores financeiros (por exemplo, o escore Z de Altman) e spread de mercado. Grandes diferenças pedem explicação.",
+    "Defina a recuperação pela posição do título na estrutura de capital e pelas garantias, não por média genérica.",
+    "Calcule quanto o spread pode abrir antes de o carrego do ano ser zerado (spread ÷ duration).",
+    "Separe o risco de default do risco de rebaixamento: qual o impacto de cair uma nota?"
+   ],
+   "alertas": [
+    "Rating estável enquanto o spread de mercado dispara: o mercado costuma antecipar as agências.",
+    "Recuperação assumida alta para dívida sem garantia.",
+    "Carteira com muitos emissores do mesmo setor ou do mesmo controlador, que dão default juntos."
+   ]
+  }
+ },
+ {
+  "id": "cr-debentures-garantias",
+  "nivel": "analista",
+  "titulo": "Debêntures por dentro: escritura, garantias, covenants e vencimento antecipado",
+  "objetivo": "Saber ler a escritura de uma debênture e entender o que protege o credor quando as coisas dão errado.",
+  "introducao": [
+   "A escritura é o contrato da debênture. Ela define taxa, prazo, amortizações, garantias, as obrigações da empresa (covenants) e os eventos que permitem aos debenturistas cobrar tudo antes do prazo (vencimento antecipado). O agente fiduciário fiscaliza o cumprimento em nome dos investidores.",
+   "A espécie da debênture define a prioridade no recebimento: com garantia real (um bem específico), com garantia flutuante (privilégio geral sobre o ativo), quirografária (sem garantia, junto com os demais credores comuns) ou subordinada (recebe depois dos quirografários). Garantias adicionais, como fiança dos controladores ou cessão fiduciária de recebíveis, mudam muito a recuperação.",
+   "Debêntures incentivadas financiam projetos de infraestrutura e são isentas de imposto de renda para pessoa física. Desde 2024 também existem as debêntures de infraestrutura, em que o benefício fiscal vai para o emissor, e não para o investidor."
+  ],
+  "conceitos": [
+   {
+    "termo": "Agente fiduciário",
+    "def": "Representante dos debenturistas: fiscaliza a escritura, convoca assembleias e pode executar garantias."
+   },
+   {
+    "termo": "Covenant",
+    "def": "Obrigação contratual, como manter a dívida líquida abaixo de 3,5 vezes o EBITDA, não vender ativos relevantes ou não pagar dividendos acima do mínimo legal se estiver desenquadrada."
+   },
+   {
+    "termo": "Vencimento antecipado",
+    "def": "Direito de cobrar toda a dívida antes do prazo quando ocorre um evento previsto, como atraso, quebra de covenant ou pedido de recuperação judicial. Pode ser automático ou depender de assembleia."
+   },
+   {
+    "termo": "Cross-default",
+    "def": "Cláusula que torna o vencimento antecipado de outra dívida da empresa um evento de vencimento desta debênture."
+   },
+   {
+    "termo": "Alienação e cessão fiduciária",
+    "def": "Garantias em que o bem ou os recebíveis ficam em nome do credor. Na recuperação judicial, ficam fora do plano (créditos extraconcursais), o que protege muito o credor."
+   },
+   {
+    "termo": "Resgate antecipado e amortização extraordinária",
+    "def": "Opções da empresa de pagar antes, em geral com prêmio. Limitam o ganho do investidor quando os juros caem."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Folga do covenant",
+    "expr": "queda máxima do EBITDA = 1 − (Dívida líquida / limite) / EBITDA atual",
+    "onde": "Quanto o EBITDA pode cair, com a dívida constante, até a alavancagem bater o limite.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Duration de spread",
+    "expr": "variação do preço ≈ − duration × variação do spread",
+    "onde": "Mede quanto a debênture perde se o spread exigido pelo mercado subir.",
+    "tipo": "convencao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "A escritura exige dívida líquida/EBITDA de no máximo 3,5 vezes. A empresa tem dívida líquida de R$ 3.000 milhões e EBITDA de R$ 1.000 milhões.",
+   "passos": [
+    "Alavancagem atual = 3.000 ÷ 1.000 = 3,0 vezes.",
+    "EBITDA mínimo para cumprir o limite = 3.000 ÷ 3,5 = R$ 857,1 milhões.",
+    "Queda máxima = 1 − 857,1 ÷ 1.000 = 14,3%."
+   ],
+   "resultado": "Uma queda de 14,3% no EBITDA, com a dívida constante, já desenquadra o covenant: a folga é pequena."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Debêntures atreladas ao IPCA (IDA-IPCA) e NTN-B (IMA-B), retorno em 12 meses",
+   "series": [
+    "ida_ipca",
+    "imab"
+   ],
+   "como_ler": "As duas linhas andam juntas porque o juro real das NTN-B é a base das debêntures em IPCA. Quando a linha das debêntures fica abaixo, o spread de crédito abriu ou houve perdas com emissores.",
+   "tr": {
+    "ida_ipca": "var12",
+    "imab": "var12"
+   }
+  },
+  "aplicacao": [
+   "Leia o capítulo de vencimento antecipado antes de tudo: ele diz quando o credor pode agir e com qual quórum.",
+   "Garantias fiduciárias de recebíveis precisam de controle: conta vinculada, percentual mínimo de fluxo e verificação periódica pelo agente.",
+   "Em debêntures de projeto (project finance), a garantia principal é o fluxo do próprio projeto; o risco de construção e de demanda vem antes do risco do patrocinador."
+  ],
+  "limitacoes": [
+   "Covenants medidos uma vez por ano deixam o credor cego por muitos meses.",
+   "Garantia boa no papel pode valer pouco na prática se for difícil executar ou se o bem perder valor na crise.",
+   "Em assembleias, debenturistas muitas vezes aceitam renegociar (waiver) para evitar o vencimento antecipado, porque cobrar tudo pode levar a empresa à recuperação judicial."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "O covenant limita a dívida líquida/EBITDA a 3,5 vezes. Com dívida líquida de R$ 3.000 milhões e EBITDA de R$ 1.000 milhões, quanto o EBITDA pode cair, em %, até atingir o limite?",
+    "resposta": 14.285714,
+    "tolerancia": 0.05,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Calcule o EBITDA mínimo (3.000 ÷ 3,5) e compare com 1.000.",
+    "explicacao": "3.000 ÷ 3,5 = 857,1; 1 − 857,1 ÷ 1.000 = 14,3%."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma debênture tem duration de 4 anos. Se o spread exigido subir 1,5 ponto percentual, quanto o preço cai, aproximadamente, em %?",
+    "resposta": 6.0,
+    "tolerancia": 0.05,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Multiplique a duration pela variação do spread em decimal.",
+    "explicacao": "4 × 0,015 = 0,06, ou 6%. É por isso que debêntures longas sofrem mais em crises de crédito."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Numa recuperação judicial, qual credor tende a ter mais proteção?",
+    "opcoes": [
+     "Debenturista quirografário",
+     "Debenturista com cessão fiduciária de recebíveis",
+     "Debenturista subordinado",
+     "Acionista"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "O quirografário entra no plano com os demais credores sem garantia e costuma sofrer descontos.",
+     "Certo: créditos com alienação ou cessão fiduciária ficam fora do plano de recuperação (extraconcursais).",
+     "O subordinado recebe só depois dos quirografários.",
+     "O acionista é o último a receber; é dono, não credor."
+    ]
+   }
+  ],
+  "referencias": [
+   "Lei nº 6.404/1976 (Lei das S.A.), capítulo das debêntures.",
+   "Lei nº 12.431/2011 (debêntures incentivadas) e Lei nº 14.801/2024 (debêntures de infraestrutura).",
+   "Lei nº 11.101/2005 (recuperação judicial e falência), com as mudanças da Lei nº 14.112/2020.",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "CFA Institute. CFA Program Curriculum, Level I: Fixed Income (Fundamentals of Credit Analysis)."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   },
+   {
+    "visao": "indices",
+    "rotulo": "Índices de renda fixa"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "debênture",
+   "debênture incentivada",
+   "covenant",
+   "vencimento antecipado"
+  ],
+  "analise": {
+   "checklist": [
+    "Liste todos os eventos de vencimento antecipado e diga quais são automáticos.",
+    "Confira se há cross-default e cross-acceleration com outras dívidas.",
+    "Avalie as garantias: o que são, quanto valem num cenário de estresse, quem controla e como se executa.",
+    "Veja se a escritura restringe dividendos, venda de ativos e novas dívidas (negative pledge).",
+    "Compare a folga dos covenants com a volatilidade histórica do EBITDA."
+   ],
+   "alertas": [
+    "Covenants 'frouxos' ou medidos só anualmente.",
+    "Garantias que dependem de terceiros ligados ao controlador.",
+    "Waivers repetidos a cada ano.",
+    "Emissão nova para pagar emissão velha, sem melhora operacional."
+   ]
+  }
+ },
+ {
+  "id": "cr-fidc",
+  "nivel": "analista",
+  "titulo": "FIDC: cotas, subordinação, cedente, sacado e lastro",
+  "objetivo": "Entender como um FIDC funciona, quem absorve as perdas e o que um analista precisa verificar antes de investir.",
+  "introducao": [
+   "O FIDC compra direitos de crédito, como duplicatas, contratos de financiamento de veículos, consignado, cartão ou precatórios, e emite cotas para financiar essa compra. A empresa que vende os créditos é o cedente; quem deve pagar os créditos é o sacado (ou devedor).",
+   "O risco é repartido em classes. As cotas subordinadas júnior absorvem as primeiras perdas, depois as mezanino, e só então as sênior. Em troca, as subordinadas ficam com o retorno que sobra depois de pagar as sênior. A subordinação mínima, prevista no regulamento, é o colchão que protege o sênior.",
+   "Desde a Resolução CVM 175, o FIDC é regulado no Anexo Normativo II, e investidores de varejo podem comprar cotas em condições específicas. Prestadores de serviço com papéis separados (administrador, gestor, custodiante, agente de cobrança) existem para que ninguém controle sozinho a originação, a verificação e o pagamento."
+  ],
+  "conceitos": [
+   {
+    "termo": "Cedente",
+    "def": "Quem vende os direitos de crédito ao fundo. Se o FIDC tem coobrigação, o cedente garante a inadimplência dos sacados."
+   },
+   {
+    "termo": "Sacado",
+    "def": "Devedor dos créditos. Em FIDCs de duplicatas, são os clientes do cedente; a concentração em poucos sacados aumenta o risco."
+   },
+   {
+    "termo": "Lastro",
+    "def": "Documentação que prova que o crédito existe: nota fiscal, comprovante de entrega, contrato assinado. Verificar o lastro é tarefa do custodiante."
+   },
+   {
+    "termo": "Subordinação",
+    "def": "Parcela do patrimônio em cotas subordinadas; mede quanto de perda a carteira aguenta antes de atingir o sênior."
+   },
+   {
+    "termo": "Eventos de avaliação e de liquidação",
+    "def": "Gatilhos do regulamento (subordinação abaixo do mínimo, inadimplência acima de um limite, troca de prestador) que obrigam assembleia ou liquidam o fundo antecipadamente."
+   },
+   {
+    "termo": "Excesso de spread",
+    "def": "Diferença entre a taxa dos créditos comprados e o custo das cotas sênior e das despesas. É o primeiro colchão contra perdas, antes mesmo da subordinação."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Índice de subordinação",
+    "expr": "IS = (subordinadas + mezanino) / patrimônio total",
+    "onde": "Do ponto de vista do sênior, toda cota abaixo dele conta como proteção.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Cascata de perdas",
+    "expr": "perda júnior = min(perda, júnior); perda mezanino = min(perda − júnior, mezanino)⁺; perda sênior = (perda − júnior − mezanino)⁺",
+    "onde": "Distribuição das perdas por ordem de prioridade; (x)⁺ significa o maior entre x e zero.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Perda que a carteira suporta antes do sênior",
+    "expr": "perda suportável ≈ subordinação + excesso de spread acumulado",
+    "onde": "Aproximação: o excesso de spread do período também absorve perdas.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um FIDC tem patrimônio de 100: 70 em cotas sênior, 10 em mezanino e 20 em subordinada júnior. A carteira perde 25.",
+   "passos": [
+    "A júnior absorve as primeiras 20 de perda e é zerada.",
+    "Sobram 5 de perda para a mezanino, que perde 5 de 10, ou 50%.",
+    "O sênior não perde nada, porque a perda total (25) ficou abaixo das cotas que o protegem (30)."
+   ],
+   "resultado": "Júnior perde 100%, mezanino perde 50% e sênior fica intacto."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "fidc_cascata",
+   "titulo": "Simule perdas numa estrutura de FIDC",
+   "como_ler": "Aumente a inadimplência e veja a ordem: primeiro a júnior zera, depois a mezanino, e só então o sênior começa a perder."
+  },
+  "aplicacao": [
+   "Antes de olhar a taxa da cota, olhe a carteira: quem são os sacados, qual a inadimplência histórica por safra, a concentração e o prazo.",
+   "Confira se o cedente retém subordinada. Se ele fica com a primeira perda, tem incentivo para ceder créditos bons.",
+   "Peça relatórios de verificação de lastro: amostras, percentuais conferidos e exceções encontradas."
+  ],
+  "limitacoes": [
+   "A subordinação protege contra inadimplência normal, mas não contra fraude em grande escala: créditos que não existem geram perda maior que qualquer colchão.",
+   "Em crise, a inadimplência de muitos sacados sobe junto; a diversificação ajuda menos do que parece.",
+   "Cotas de FIDC têm liquidez muito baixa no mercado secundário."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Um FIDC tem 70 de sênior, 10 de mezanino e 20 de júnior. A carteira perde 25. Quanto a cota mezanino perde, em % do seu valor?",
+    "resposta": 50.0,
+    "tolerancia": 0.1,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "A júnior absorve 20; o que sobra vai para a mezanino.",
+    "explicacao": "25 − 20 = 5 de perda para a mezanino; 5 ÷ 10 = 50%."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "No mesmo FIDC, qual o índice de subordinação do ponto de vista do sênior, em %?",
+    "resposta": 30.0,
+    "tolerancia": 0.1,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Some mezanino e júnior e divida pelo patrimônio.",
+    "explicacao": "(10 + 20) ÷ 100 = 30%: a carteira pode perder até 30% antes de o sênior ser atingido."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual prestador deve verificar se os créditos comprados pelo FIDC realmente existem?",
+    "opcoes": [
+     "O cedente",
+     "O custodiante",
+     "O próprio sacado",
+     "O cotista sênior"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "O cedente tem conflito: é quem vende os créditos ao fundo.",
+     "Certo: a verificação do lastro cabe ao custodiante (ou a quem ele contrata), conforme a regulação.",
+     "O sacado só paga; não verifica a carteira do fundo.",
+     "O cotista pode pedir relatórios, mas não é quem faz a verificação."
+    ]
+   }
+  ],
+  "referencias": [
+   "CVM. Resolução CVM nº 175/2022, Anexo Normativo II (fundos de investimento em direitos creditórios).",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "Uqbar. Anuário de Finanças Estruturadas (FIDC, CRI e CRA).",
+   "CFA Institute. CFA Program Curriculum, Level I: Fixed Income (Fundamentals of Credit Analysis)."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   }
+  ],
+  "laboratorios": [
+   "fidc_cascata"
+  ],
+  "termos": [
+   "FIDC",
+   "subordinação",
+   "cedente",
+   "sacado",
+   "lastro"
+  ],
+  "analise": {
+   "checklist": [
+    "Peça a curva de inadimplência por safra (mês de cessão) e compare safras antigas e recentes.",
+    "Calcule a concentração nos 10 maiores sacados e no maior cedente.",
+    "Leia os eventos de avaliação e liquidação: os gatilhos disparam cedo o suficiente?",
+    "Verifique a independência entre cedente, gestor, consultoria e custodiante.",
+    "Simule uma perda igual a 2 a 3 vezes a pior safra histórica: o sênior aguenta?"
+   ],
+   "alertas": [
+    "Cedente e consultoria do mesmo grupo econômico, sem subordinada relevante do cedente.",
+    "Recompra frequente de créditos vencidos pelo cedente (mascara a inadimplência).",
+    "Verificação de lastro por amostra pequena ou feita só depois da cessão.",
+    "Crescimento muito rápido da carteira com taxa de desconto abaixo do mercado."
+   ]
+  }
+ },
+ {
+  "id": "cr-securitizacao",
+  "nivel": "avancado",
+  "titulo": "Securitização: CRI, CRA, patrimônio separado e cascata de pagamentos",
+  "objetivo": "Entender como recebíveis viram títulos, quais reforços de crédito protegem o investidor e onde ficam os riscos escondidos.",
+  "introducao": [
+   "Securitizar é transformar um conjunto de recebíveis (aluguéis, parcelas de financiamento imobiliário, contratos de venda de soja) em títulos vendidos a investidores. A securitizadora compra os créditos e emite CRI ou CRA lastreados neles.",
+   "O regime fiduciário separa os créditos do patrimônio da securitizadora: se ela quebrar, os recebíveis continuam pertencendo aos investidores daquela emissão. Esse patrimônio separado é a base de toda a estrutura.",
+   "Muitos CRI e CRA são, na prática, risco de uma única empresa (crédito corporativo), porque o lastro é uma debênture ou uma CPR da própria empresa. Outros são pulverizados, com milhares de devedores. A análise muda completamente entre os dois casos."
+  ],
+  "conceitos": [
+   {
+    "termo": "Patrimônio separado",
+    "def": "Conjunto de créditos e garantias de uma emissão, segregado do patrimônio da securitizadora pelo regime fiduciário."
+   },
+   {
+    "termo": "Sobrecolateralização",
+    "def": "Lastro de valor maior que os títulos emitidos (por exemplo, 120 de recebíveis para 100 de CRI), criando um colchão contra perdas."
+   },
+   {
+    "termo": "Cascata de pagamentos (waterfall)",
+    "def": "Ordem em que o dinheiro recebido é usado: despesas, juros do sênior, amortização do sênior, fundos de reserva e, por último, subordinadas."
+   },
+   {
+    "termo": "Fundo de reserva",
+    "def": "Caixa retido para cobrir atrasos temporários nos pagamentos."
+   },
+   {
+    "termo": "Pré-pagamento",
+    "def": "Devedores que quitam antes do prazo; mudam o fluxo e o retorno, sobretudo quando os juros caem."
+   },
+   {
+    "termo": "Lastro corporativo × pulverizado",
+    "def": "No primeiro, o risco é de uma empresa; no segundo, de uma carteira com muitos devedores, analisada por estatística de perdas."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Razão de sobrecolateralização",
+    "expr": "OC = valor do lastro / valor dos títulos emitidos",
+    "onde": "Acima de 1, o lastro excede a dívida.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Excesso de spread anual",
+    "expr": "ES = taxa da carteira − custo dos títulos − despesas",
+    "onde": "Colchão de cada ano contra perdas.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Vida média ponderada",
+    "expr": "WAL = Σ (t × amortização_t) / Σ amortização_t",
+    "onde": "Prazo médio de devolução do principal; muda com pré-pagamentos.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma carteira de recebíveis de R$ 120 milhões lastreia um CRI de R$ 100 milhões. A carteira rende 18% ao ano; o CRI custa 12% e as despesas somam 1% ao ano.",
+   "passos": [
+    "Sobrecolateralização = 120 ÷ 100 = 1,2 (20% de colchão).",
+    "Excesso de spread = 18% − 12% − 1% = 5% ao ano.",
+    "A estrutura aguenta perdas de cerca de 5% da carteira por ano só com o excesso de spread, antes de consumir a sobrecolateralização."
+   ],
+   "resultado": "Dois colchões: 20% de lastro extra e cerca de 5% ao ano de excesso de spread."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "fidc_cascata",
+   "titulo": "A mesma lógica de prioridade vale para CRI e CRA subordinados",
+   "como_ler": "Use o simulador de FIDC com uma estrutura de sênior e subordinada para ver como a perda se distribui."
+  },
+  "aplicacao": [
+   "Descubra primeiro se o risco é corporativo ou pulverizado. Se for corporativo, faça a análise do emissor como numa debênture.",
+   "Em CRI com lastro em aluguel, avalie o inquilino, o prazo do contrato, a multa por rescisão e o valor do imóvel em garantia.",
+   "Em CRA, verifique o risco de safra, de preço da commodity e a qualidade das garantias (penhor de safra, cessão de recebíveis, aval)."
+  ],
+  "limitacoes": [
+   "A isenção de IR para pessoa física pode fazer o investidor aceitar spreads baixos demais para o risco.",
+   "Fundos de reserva e sobrecolateralização protegem contra perdas normais, não contra fraude ou colapso do devedor único.",
+   "Regras sobre que tipo de lastro pode ser usado mudaram nos últimos anos; confira a regra vigente na data da emissão."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Uma carteira de R$ 120 milhões lastreia títulos de R$ 100 milhões. Qual a razão de sobrecolateralização, em %?",
+    "resposta": 120.0,
+    "tolerancia": 0.1,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Divida o lastro pelo valor dos títulos.",
+    "explicacao": "120 ÷ 100 = 1,2, ou 120%: há 20% de lastro além da dívida."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "A carteira rende 18% ao ano, os títulos custam 12% e as despesas são 1%. Qual o excesso de spread, em % ao ano?",
+    "resposta": 5.0,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "%",
+    "dica": "Subtraia custo e despesas da taxa da carteira.",
+    "explicacao": "18 − 12 − 1 = 5% ao ano."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "O que o regime fiduciário garante numa securitização?",
+    "opcoes": [
+     "Que os devedores vão pagar em dia",
+     "Que os créditos da emissão ficam separados do patrimônio da securitizadora",
+     "Que o FGC cobre a perda",
+     "Que o título tem rating AAA"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "O regime fiduciário não muda a capacidade de pagamento dos devedores.",
+     "Certo: se a securitizadora quebrar, os credores dela não alcançam o patrimônio separado.",
+     "CRI e CRA não têm garantia do FGC.",
+     "O rating depende do risco do lastro, não do regime fiduciário."
+    ]
+   }
+  ],
+  "referencias": [
+   "Lei nº 14.430/2022 (securitização, regime fiduciário e patrimônio separado).",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul.",
+   "Fabozzi, F. Bond Markets, Analysis, and Strategies. Pearson (capítulos de títulos lastreados em ativos).",
+   "CFA Institute. CFA Program Curriculum, Level II: Fixed Income (Credit Analysis Models; Credit Default Swaps)."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   }
+  ],
+  "laboratorios": [
+   "fidc_cascata"
+  ],
+  "termos": [
+   "CRI e CRA",
+   "subordinação",
+   "lastro"
+  ],
+  "analise": {
+   "checklist": [
+    "Identifique o devedor real e se há coobrigação do cedente.",
+    "Desenhe a cascata de pagamentos e marque o que acontece primeiro num atraso.",
+    "Teste pré-pagamento e atraso juntos.",
+    "Avalie a securitizadora: histórico, governança e qualidade dos relatórios.",
+    "Confira registro e execução das garantias (cartório, registro de penhor)."
+   ],
+   "alertas": [
+    "Lastro de empresa ligada ao próprio estruturador.",
+    "Garantia imobiliária avaliada por laudo antigo ou otimista.",
+    "Relatórios mensais atrasados ou incompletos."
+   ]
+  }
+ },
+ {
+  "id": "cr-bancario",
+  "nivel": "analista",
+  "titulo": "Crédito bancário: CDB, LF, FGC, capital regulatório e dívida subordinada",
+  "objetivo": "Entender o risco de emprestar a um banco e o que o FGC e o capital regulatório protegem ou não.",
+  "introducao": [
+   "Bancos são empresas alavancadas por natureza: cada real de patrimônio sustenta muitos reais de empréstimos. O que os mantém de pé é a qualidade da carteira de crédito, a liquidez para atender saques e a confiança dos depositantes.",
+   "O FGC protege depositantes e investidores de CDB, LCI, LCA e poupança até R$ 250 mil por CPF ou CNPJ, por instituição, com teto de R$ 1 milhão a cada quatro anos para garantias pagas. Acima disso, o investidor vira credor da massa e depende da liquidação.",
+   "Pela regra de Basileia, o banco precisa manter capital proporcional aos ativos ponderados pelo risco. Parte desse capital pode ser dívida: as letras financeiras subordinadas (Nível 2) e os instrumentos perpétuos (Nível 1 adicional), que podem ser convertidos em ações ou zerados quando o banco fica fraco."
+  ],
+  "conceitos": [
+   {
+    "termo": "FGC",
+    "def": "Fundo Garantidor de Créditos, entidade privada mantida pelos bancos que paga as garantias quando uma instituição associada é liquidada."
+   },
+   {
+    "termo": "Letra Financeira (LF)",
+    "def": "Dívida de banco de prazo mínimo de 24 meses, sem garantia do FGC. Pode ser sênior ou subordinada."
+   },
+   {
+    "termo": "Ativos ponderados pelo risco (RWA)",
+    "def": "Ativos do banco multiplicados por pesos de risco; a base para calcular o capital exigido."
+   },
+   {
+    "termo": "Índice de Basileia",
+    "def": "Capital regulatório dividido pelos ativos ponderados pelo risco."
+   },
+   {
+    "termo": "Nível 1 adicional (AT1)",
+    "def": "Dívida perpétua que conta como capital e pode ser zerada ou convertida em ações em situações de estresse."
+   },
+   {
+    "termo": "Descasamento de prazo",
+    "def": "Banco que capta curto e empresta longo; corridas de saque expõem o descasamento."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Índice de Basileia",
+    "expr": "Índice = Capital regulatório / RWA",
+    "onde": "O mínimo regulatório no Brasil, somados os adicionais, fica perto de 10,5% para o capital total.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Parte coberta pelo FGC",
+    "expr": "coberto = min(saldo por instituição, R$ 250 mil)",
+    "onde": "Inclui principal e rendimentos até a data da liquidação.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Alavancagem bancária",
+    "expr": "Ativos totais / Patrimônio líquido",
+    "onde": "Quanto maior, menor a perda de ativos que zera o patrimônio.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um investidor tem R$ 400 mil em CDBs de um banco que é liquidado.",
+   "passos": [
+    "O FGC cobre até R$ 250 mil por CPF e por instituição.",
+    "Os R$ 150 mil restantes viram crédito na liquidação do banco.",
+    "O investidor recebe o que a liquidação conseguir pagar, em geral anos depois e com perdas."
+   ],
+   "resultado": "R$ 250 mil garantidos e R$ 150 mil expostos ao risco do banco."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Spread de crédito corporativo nos EUA (Baa sobre Treasury) e VIX",
+   "series": [
+    "baa_spread",
+    "vix"
+   ],
+   "como_ler": "Spreads e volatilidade sobem juntos nas crises de crédito (2008, 2020). Bancos sofrem quando o crédito piora e quando os investidores fogem do risco."
+  },
+  "aplicacao": [
+   "Quem compra CDB acima do limite do FGC precisa analisar o banco como um credor sem garantia.",
+   "Taxas de CDB muito acima das dos grandes bancos indicam que o banco precisa pagar caro para captar. Isso tem uma razão, e a garantia do FGC esconde o risco só até o limite.",
+   "Leia os indicadores do banco: Basileia, inadimplência, provisões, concentração de crédito e dependência de captação no varejo via plataformas."
+  ],
+  "limitacoes": [
+   "O FGC tem recursos limitados; uma quebra muito grande testa a sua capacidade.",
+   "Indicadores regulatórios são divulgados com atraso e podem esconder ativos mal avaliados.",
+   "Dívida subordinada e AT1 podem perder tudo mesmo sem falência formal."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Um investidor tem R$ 400 mil em CDBs de um único banco liquidado. Quanto fica sem garantia do FGC, em R$ mil?",
+    "resposta": 150.0,
+    "tolerancia": 0.5,
+    "casas": 0,
+    "unidade": "R$ mil",
+    "dica": "O FGC cobre até R$ 250 mil por CPF e por instituição.",
+    "explicacao": "400 − 250 = R$ 150 mil sem garantia."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Um banco tem capital regulatório de 120 e ativos ponderados pelo risco de 1.000. Qual o índice de Basileia, em %?",
+    "resposta": 12.0,
+    "tolerancia": 0.01,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Divida o capital pelos ativos ponderados.",
+    "explicacao": "A conta: 120 ÷ 1.000 = 12%. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual destes títulos bancários pode ser zerado para recompor o capital do banco em estresse?",
+    "opcoes": [
+     "CDB",
+     "Poupança",
+     "Instrumento perpétuo de Nível 1 adicional",
+     "LCI"
+    ],
+    "certa": 2,
+    "explicacoes": [
+     "O CDB é dívida comum do banco, com garantia do FGC até o limite.",
+     "A poupança é depósito com garantia do FGC até o limite.",
+     "Certo: instrumentos de Nível 1 adicional têm cláusula de absorção de perdas e podem ser convertidos ou zerados.",
+     "A LCI tem garantia do FGC até o limite e lastro em crédito imobiliário."
+    ]
+   }
+  ],
+  "referencias": [
+   "Fundo Garantidor de Créditos (FGC). Regulamento e perguntas frequentes sobre a garantia ordinária.",
+   "Comitê de Basileia (BIS). Basileia III: estrutura de capital, Nível 1 e Nível 2.",
+   "Banco Central do Brasil. Relatório de Estabilidade Financeira (semestral).",
+   "CFA Institute. CFA Program Curriculum, Level I: Fixed Income (Fundamentals of Credit Analysis)."
+  ],
+  "links": [
+   {
+    "visao": "credito",
+    "rotulo": "Crédito no Brasil"
+   },
+   {
+    "visao": "monetaria",
+    "rotulo": "Política monetária"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "FGC",
+   "Letra Financeira",
+   "índice de Basileia"
+  ],
+  "analise": {
+   "checklist": [
+    "Compare o custo de captação do banco com o dos grandes bancos: quanto ele paga a mais?",
+    "Veja a composição da captação: quanto vem de CDB vendido em plataformas?",
+    "Leia a carteira de crédito: concentração, partes relacionadas, ativos difíceis de avaliar (precatórios, créditos judiciais).",
+    "Confira provisões contra a inadimplência e a evolução do índice de Basileia.",
+    "Avalie a liquidez: ativos líquidos contra saídas possíveis em 30 dias."
+   ],
+   "alertas": [
+    "Crescimento muito rápido da captação pagando bem acima do mercado.",
+    "Ativos ilíquidos e de avaliação subjetiva crescendo no balanço.",
+    "Notícias de exigências do Banco Central ou de venda do banco que não se concretiza."
+   ]
+  }
+ },
+ {
+  "id": "cr-bonds-hy",
+  "nivel": "avancado",
+  "titulo": "Bonds corporativos e soberanos, high yield, CDS e o ciclo de crédito",
+  "objetivo": "Conhecer o mercado internacional de crédito, medir spreads de forma correta e entender como o ciclo de crédito afeta preços e calotes.",
+  "introducao": [
+   "Empresas e governos de países emergentes captam em dólar emitindo bonds. O spread desses títulos sobre o Treasury americano reflete o risco do emissor, o risco do país (soberano) e o apetite global por risco. O EMBI+ mede o spread médio dos títulos soberanos emergentes.",
+   "O spread pode ser medido de várias formas. O spread nominal compara a taxa do bond com a do Treasury de prazo parecido. O Z-spread é o acréscimo constante sobre toda a curva de juros que reproduz o preço do bond. O OAS também desconta o efeito de opções embutidas, como o direito de resgate antecipado.",
+   "O CDS é um seguro contra calote: quem compra paga um prêmio periódico e recebe a perda se ocorrer um evento de crédito. O prêmio do CDS é uma medida de mercado do risco do emissor, negociada separadamente do título.",
+   "O ciclo de crédito tem fases: expansão (spreads baixos, emissões abundantes, cláusulas mais frouxas), excesso, estresse (spreads disparam, mercado fecha) e reparação (defaults, reestruturações, spreads altos). Comprar crédito no fim da expansão costuma ser pior que comprar no estresse."
+  ],
+  "conceitos": [
+   {
+    "termo": "Z-spread",
+    "def": "Spread constante somado a cada ponto da curva livre de risco que faz o valor presente dos fluxos igualar o preço do bond."
+   },
+   {
+    "termo": "OAS",
+    "def": "Spread ajustado por opções: retira do Z-spread o valor das opções embutidas no título."
+   },
+   {
+    "termo": "CDS",
+    "def": "Contrato em que o comprador paga um prêmio e recebe a perda em caso de evento de crédito do emissor de referência."
+   },
+   {
+    "termo": "EMBI+",
+    "def": "Índice de títulos soberanos de emergentes calculado pelo J.P. Morgan; seu spread é usado como medida de risco-país."
+   },
+   {
+    "termo": "Cláusulas de bonds high yield",
+    "def": "Restrições de novas dívidas, de pagamentos a acionistas e de venda de ativos, mais duras que nos bonds de grau de investimento."
+   },
+   {
+    "termo": "Recuperação",
+    "def": "Valor recebido após o default, em geral como fração do valor de face; depende da senioridade e das garantias."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Spread nominal",
+    "expr": "spread = yield do bond − yield do Treasury de prazo parecido",
+    "onde": "Medida simples; não considera a forma da curva nem opções.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Variação de preço por spread",
+    "expr": "ΔP/P ≈ − duration de spread × Δspread",
+    "onde": "Mostra a sensibilidade do preço a mudanças no risco percebido.",
+    "tipo": "convencao"
+   },
+   {
+    "nome": "Retorno anual esperado de um bond com risco",
+    "expr": "retorno ≈ yield − perda esperada − duration × Δspread",
+    "onde": "Aproximação para um horizonte de um ano.",
+    "tipo": "modelo"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Um bond corporativo rende 7,5% ao ano; o Treasury de prazo parecido rende 4,2%. A duration de spread é 5.",
+   "passos": [
+    "Spread nominal = 7,5% − 4,2% = 3,3 pontos, ou 330 pontos-base.",
+    "Se o spread abrir 100 pontos-base: perda de preço ≈ 5 × 0,01 = 5%.",
+    "Retorno de um ano ≈ 7,5% de carrego − 5% de perda de preço = cerca de 2,5% (sem default)."
+   ],
+   "resultado": "Spread de 330 pontos-base; um alargamento de 100 pontos tira cerca de 5% do preço."
+  },
+  "grafico": {
+   "tipo": "empirico",
+   "titulo": "Risco-país (EMBI+ Brasil) e spread Baa nos EUA",
+   "series": [
+    "embi",
+    "baa_spread"
+   ],
+   "como_ler": "Os dois sobem juntos nos choques globais de aversão a risco. Quando o EMBI+ Brasil sobe e o Baa não, o problema costuma ser local, em geral fiscal."
+  },
+  "aplicacao": [
+   "Compare bonds pela mesma medida de spread; misturar spread nominal com Z-spread leva a conclusões erradas.",
+   "Para emissores brasileiros em dólar, o spread do soberano é quase um piso: poucas empresas captam abaixo do país.",
+   "Use o ciclo de crédito como pano de fundo: spreads apertados e cláusulas frouxas pedem mais seletividade."
+  ],
+  "limitacoes": [
+   "Spreads de bonds ilíquidos podem refletir falta de negociação, e não risco.",
+   "O CDS pode divergir do bond (base CDS-bond) por liquidez, financiamento e detalhes contratuais.",
+   "Taxas de default históricas variam muito entre ciclos; médias longas escondem anos muito piores."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Um bond rende 7,5% ao ano e o Treasury de mesmo prazo rende 4,2%. Qual o spread nominal, em pontos-base?",
+    "resposta": 330.0,
+    "tolerancia": 0.5,
+    "casas": 0,
+    "unidade": "pb",
+    "dica": "Subtraia e multiplique por 100.",
+    "explicacao": "(7,5 − 4,2) × 100 = 330 pontos-base."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Um bond tem duration de spread de 5. Se o spread abrir 100 pontos-base, quanto o preço cai, aproximadamente, em %?",
+    "resposta": 5.0,
+    "tolerancia": 0.05,
+    "casas": 1,
+    "unidade": "%",
+    "dica": "Multiplique a duration pela variação do spread em decimal.",
+    "explicacao": "A conta: 5 × 0,01 = 5%. O exemplo numérico da aula mostra o raciocínio."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Em que fase do ciclo de crédito comprar títulos high yield costuma ter o pior retorno à frente?",
+    "opcoes": [
+     "No estresse, com spreads muito altos",
+     "No fim da expansão, com spreads apertados e cláusulas frouxas",
+     "Na reparação, após a onda de defaults",
+     "Não há diferença entre as fases"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "No estresse os preços já caíram muito; historicamente, os retornos seguintes costumam ser bons para quem aguenta a volatilidade.",
+     "Certo: spread baixo paga pouco pelo risco e a proteção contratual é menor justamente antes da piora.",
+     "Na reparação, os spreads ainda altos tendem a compensar os defaults remanescentes.",
+     "Os retornos futuros do crédito dependem muito do spread de entrada e da fase do ciclo."
+    ]
+   }
+  ],
+  "referencias": [
+   "CFA Institute. CFA Program Curriculum, Level II: Fixed Income (Credit Analysis Models; Credit Default Swaps).",
+   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman (capítulos de risco de crédito e derivativos de crédito).",
+   "Fabozzi, F. Bond Markets, Analysis, and Strategies. Pearson.",
+   "Moody's Investors Service. Annual Default Study: Corporate Default and Recovery Rates."
+  ],
+  "links": [
+   {
+    "visao": "global",
+    "rotulo": "Global macro"
+   },
+   {
+    "visao": "exterior",
+    "rotulo": "Exterior"
+   }
+  ],
+  "laboratorios": [],
+  "termos": [
+   "OAS",
+   "high yield",
+   "risco-país",
+   "spread"
+  ],
+  "analise": {
+   "checklist": [
+    "Meça o spread pela mesma métrica (Z-spread ou OAS) contra pares de rating e prazo.",
+    "Calcule quanto o spread pode abrir em um ano antes de o carrego ser consumido (yield ÷ duration).",
+    "Leia o prospecto: restrições a novas dívidas, mudança de controle, subordinação estrutural (dívida da holding versus das operacionais).",
+    "Cheque se o CDS e o bond contam a mesma história.",
+    "Situe o momento do ciclo: emissões, cláusulas e defaults recentes."
+   ],
+   "alertas": [
+    "Bond da holding sem garantia das subsidiárias operacionais (subordinação estrutural).",
+    "Emissões com cláusulas mínimas (covenant-lite) num mercado eufórico.",
+    "Spread do emissor abaixo do spread do próprio país."
+   ]
+  }
+ },
+ {
+  "id": "cr-como-analisar",
+  "nivel": "avancado",
+  "titulo": "Como analisar crédito de verdade: contabilidade forense, risco sacado e monitoramento",
+  "objetivo": "Montar um roteiro prático de análise e de acompanhamento de crédito, com os sinais de alerta que apareceram antes dos grandes calotes.",
+  "introducao": [
+   "Os grandes casos de crédito que deram errado raramente apareceram de surpresa nos números. Em geral, havia sinais: caixa operacional muito abaixo do lucro, fornecedores crescendo mais que as vendas, operações com partes relacionadas, mudanças de auditor, estruturas fora do balanço.",
+   "O risco sacado é um exemplo. A empresa combina com um banco que ele antecipe o pagamento aos fornecedores, e ela passa a dever ao banco com prazo maior. Economicamente, é uma dívida financeira. Se fica contabilizada como 'fornecedores', a alavancagem real fica escondida, como mostrou o caso Americanas.",
+   "Analisar crédito também é acompanhar: definir indicadores e gatilhos antes de investir, ler cada balanço contra a tese, ouvir as teleconferências, conferir os relatórios do agente fiduciário e agir cedo quando a tese muda. A pior posição é a que ninguém revisa."
+  ],
+  "conceitos": [
+   {
+    "termo": "Risco sacado (forfait, confirming)",
+    "def": "Operação em que um banco paga o fornecedor da empresa antecipadamente e a empresa paga o banco depois. Funciona como dívida financeira."
+   },
+   {
+    "termo": "Capital de giro",
+    "def": "Recursos presos no ciclo operacional: estoques e contas a receber menos fornecedores."
+   },
+   {
+    "termo": "Ciclo de caixa",
+    "def": "Prazo médio de estoques + prazo médio de recebimento − prazo médio de pagamento a fornecedores."
+   },
+   {
+    "termo": "Qualidade do lucro",
+    "def": "Quanto do lucro vira caixa. Lucro que nunca vira caixa é um sinal de alerta."
+   },
+   {
+    "termo": "Partes relacionadas",
+    "def": "Empresas e pessoas ligadas ao controlador. Transações com elas podem transferir valor dos credores para os donos."
+   },
+   {
+    "termo": "Lista de monitoramento (watchlist)",
+    "def": "Relação de posições com sinais de piora, revisadas com mais frequência e com plano de ação definido."
+   }
+  ],
+  "formulas": [
+   {
+    "nome": "Dívida ajustada",
+    "expr": "Dívida ajustada = dívida financeira + risco sacado + arrendamentos + garantias relevantes",
+    "onde": "Visão econômica da dívida, além do que aparece como empréstimo.",
+    "tipo": "definicao"
+   },
+   {
+    "nome": "Ciclo de caixa",
+    "expr": "CCC = PME + PMR − PMP",
+    "onde": "PME prazo de estoque, PMR prazo de recebimento, PMP prazo de pagamento, em dias.",
+    "tipo": "identidade"
+   },
+   {
+    "nome": "Conversão de caixa",
+    "expr": "FCO / EBITDA",
+    "onde": "Abaixo de 50% de forma persistente pede explicação.",
+    "tipo": "definicao"
+   }
+  ],
+  "exemplo": {
+   "enunciado": "Uma varejista mostra dívida bruta de R$ 6.000 milhões, caixa de R$ 1.000 milhões e EBITDA de R$ 2.000 milhões. Nas notas, há R$ 4.000 milhões de fornecedores financiados por bancos (risco sacado) classificados como fornecedores.",
+   "passos": [
+    "Alavancagem divulgada = (6.000 − 1.000) ÷ 2.000 = 2,5 vezes.",
+    "Dívida ajustada = 6.000 + 4.000 = 10.000.",
+    "Alavancagem ajustada = (10.000 − 1.000) ÷ 2.000 = 4,5 vezes."
+   ],
+   "resultado": "A alavancagem real é 4,5 vezes, e não 2,5: a empresa é muito mais arriscada do que o balanço sugere."
+  },
+  "grafico": {
+   "tipo": "lab",
+   "lab": "emissor_estresse",
+   "titulo": "Reestime a dívida com o risco sacado e teste o covenant",
+   "como_ler": "Aumente a dívida para incluir o risco sacado e veja a alavancagem e a folga do covenant mudarem."
+  },
+  "aplicacao": [
+   "Monte um modelo de três demonstrações (resultado, balanço e caixa) antes de investir e atualize a cada trimestre.",
+   "Defina gatilhos objetivos: alavancagem acima de X, cobertura abaixo de Y, spread acima de Z, rebaixamento de rating. Ao bater um gatilho, a posição vai para a lista de monitoramento.",
+   "Compare o que a empresa diz nas teleconferências com o que aparece nos números do trimestre seguinte."
+  ],
+  "limitacoes": [
+   "Mesmo uma análise cuidadosa pode não detectar uma fraude bem montada; diversificação e limites por emissor continuam necessários.",
+   "Ajustes contábeis exigem julgamento; dois analistas podem chegar a dívidas ajustadas diferentes.",
+   "Dados trimestrais chegam com atraso; o mercado pode reagir antes."
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": "Dívida bruta de R$ 6.000 milhões, caixa de R$ 1.000 milhões, EBITDA de R$ 2.000 milhões e R$ 4.000 milhões de risco sacado. Qual a alavancagem ajustada, em vezes?",
+    "resposta": 4.5,
+    "tolerancia": 0.01,
+    "casas": 2,
+    "unidade": "vezes",
+    "dica": "Some o risco sacado à dívida antes de subtrair o caixa.",
+    "explicacao": "(6.000 + 4.000 − 1.000) ÷ 2.000 = 4,5 vezes."
+   },
+   {
+    "tipo": "numero",
+    "pergunta": "Uma empresa tem prazo médio de estoque de 90 dias, de recebimento de 60 dias e de pagamento a fornecedores de 120 dias. Qual o ciclo de caixa, em dias?",
+    "resposta": 30.0,
+    "tolerancia": 0.5,
+    "casas": 0,
+    "unidade": "dias",
+    "dica": "Some estoque e recebimento e subtraia o pagamento.",
+    "explicacao": "90 + 60 − 120 = 30 dias."
+   },
+   {
+    "tipo": "multipla",
+    "pergunta": "Qual destes sinais mais sugere que o lucro de uma empresa pode não ser de boa qualidade?",
+    "opcoes": [
+     "FCO próximo do EBITDA por vários anos",
+     "Fornecedores crescendo muito mais que as vendas e FCO bem abaixo do lucro",
+     "Dívida longa com custo estável",
+     "Auditor estável e parecer sem ressalvas"
+    ],
+    "certa": 1,
+    "explicacoes": [
+     "FCO perto do EBITDA indica que o resultado vira caixa.",
+     "Certo: lucro que não vira caixa e fornecedores inchados podem indicar dívida escondida ou receita antecipada.",
+     "Dívida longa e custo estável são sinais neutros ou positivos.",
+     "Auditor estável e parecer limpo não garantem, mas não são sinal de alerta por si."
+    ]
+   }
+  ],
+  "referencias": [
+   "Schilit, H., Perler, J. e Engelhart, Y. Financial Shenanigans. McGraw-Hill (manobras contábeis e sinais de alerta).",
+   "CFA Institute. CFA Program Curriculum, Level I: Fixed Income (Fundamentals of Credit Analysis).",
+   "IASB. Supplier Finance Arrangements: alterações à IAS 7 e à IFRS 7 (2023), sobre divulgação de financiamento de fornecedores.",
+   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul."
+  ],
+  "links": [
+   {
+    "visao": "creditoprivado",
+    "rotulo": "Crédito privado"
+   },
+   {
+    "visao": "casos",
+    "rotulo": "Casos de crédito"
+   }
+  ],
+  "laboratorios": [
+   "emissor_estresse"
+  ],
+  "termos": [
+   "risco sacado",
+   "capital de giro",
+   "ciclo de caixa"
+  ],
+  "analise": {
+   "checklist": [
+    "Reconcilie lucro, EBITDA e FCO por pelo menos três anos.",
+    "Refaça a dívida ajustada com risco sacado, arrendamentos, fianças e dívida de coligadas.",
+    "Leia todas as notas de partes relacionadas e contingências.",
+    "Acompanhe prazos médios de estoque, recebimento e pagamento trimestre a trimestre.",
+    "Defina por escrito a tese, os gatilhos de saída e quem revisa a posição.",
+    "Releia os casos Americanas, Enron e Wirecard e pergunte: o que meus números diriam?"
+   ],
+   "alertas": [
+    "Lucro crescente com FCO estagnado ou negativo.",
+    "Fornecedores e 'outras contas a pagar' crescendo sem explicação.",
+    "Receitas ou bônus de fornecedores (como verbas de propaganda) difíceis de verificar.",
+    "Saída repentina de executivos-chave, atraso na divulgação do balanço, troca de auditor.",
+    "Estruturas complexas em paraísos fiscais ou com partes relacionadas."
+   ]
+  }
+ }
+]

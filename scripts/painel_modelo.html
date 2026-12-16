@@ -797,7 +797,7 @@ html[data-tema=escuro] .ql-matriz td.ql-cel{color:#E6EEF6}
 .ac-formula{border:1px solid var(--cinza-300);border-radius:10px;padding:10px 14px;margin:10px 0}.ac-formula pre{white-space:pre-wrap;font-size:14.5px;margin:8px 0;background:transparent;overflow-x:auto}
 .ac-f-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ac-selo{font-size:11.5px;border-radius:999px;padding:1px 8px;background:#E6EEF6;color:#00345B}
 .ac-modelo{background:#F3E8DA;color:#6B4512}.ac-empirica{background:#E3F1F3;color:#1F5F6B}.ac-identidade{background:#ECE6F5;color:#4B3A73}
-.ac-passos li,.ac-lista li{margin:4px 0}.ac-ref{font-size:14px;line-height:1.5;padding-left:20px}.ac-ref li{margin:3px 0}
+.ac-passos li,.ac-lista li{margin:4px 0}.ac-tema{margin:22px 0 6px;font-size:15px;font-weight:600;color:var(--azul-900)}.ac-roteiro{padding-left:22px}.ac-alertas{padding-left:0;list-style:none}.ac-alertas li{border-left:3px solid var(--laranja-600,#A94A00);padding:2px 0 2px 10px;margin:6px 0}.ac-audio{align-items:center;gap:10px;flex-wrap:wrap}.ac-ouvir{display:inline-flex;align-items:center;gap:6px;min-height:44px}.ac-ouvir svg{width:16px;height:16px}.ac-casos-nav select{max-width:100%}.ac-ref{font-size:14px;line-height:1.5;padding-left:20px}.ac-ref li{margin:3px 0}
 .ac-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.ac-ir{text-decoration:none}
 .ac-ex{border:1px solid var(--cinza-300);border-radius:12px;padding:10px 14px;margin:10px 0}.ac-perg{margin:0 0 8px;line-height:1.5}
 .ac-ops{display:flex;flex-direction:column;gap:6px}.ac-op{text-align:left;white-space:normal;min-height:44px}
@@ -805,7 +805,7 @@ html[data-tema=escuro] .ql-matriz td.ql-cel{color:#E6EEF6}
 .ac-op.certa::before,.ac-op.errada::before{content:none}
 .ac-ok{color:#2F6B43;font-weight:700;margin:8px 0 2px}.ac-erro{color:#A33B31;font-weight:700;margin:8px 0 2px}.ac-resp{width:8em;min-height:40px}
 .ac-nav{margin-top:14px}.ac-canais{padding-left:22px}.ac-canais li{margin:6px 0}.gl-aula{font-size:13px;white-space:nowrap}
-html[data-tema=escuro] .ac-objetivo{background:#13263A}html[data-tema=escuro] .ac-trilha,html[data-tema=escuro] .ac-formula,html[data-tema=escuro] .ac-ex{border-color:#3A4F64}
+html[data-tema=escuro] .ac-objetivo{background:#13263A}html[data-tema=escuro] .ac-tema{color:#BED9F6}html[data-tema=escuro] .ac-alertas li{border-left-color:#DD8556}html[data-tema=escuro] .ac-trilha,html[data-tema=escuro] .ac-formula,html[data-tema=escuro] .ac-ex{border-color:#3A4F64}
 html[data-tema=escuro] .ac-trilha h3,html[data-tema=escuro] .ac-conceitos dt{color:#BFD7EE}html[data-tema=escuro] .ac-trilha h3 small{color:#A9BACB}
 html[data-tema=escuro] .ac-nivel,html[data-tema=escuro] .ac-selo{background:#1C3550;color:#D6E6F5}html[data-tema=escuro] .ac-n-analista,html[data-tema=escuro] .ac-empirica{background:#173B40;color:#BFE6EB}
 html[data-tema=escuro] .ac-n-avancado,html[data-tema=escuro] .ac-modelo{background:#3D2E17;color:#F1D6AE}html[data-tema=escuro] .ac-identidade{background:#2E2645;color:#DCD1F2}
@@ -8459,6 +8459,28 @@ function acExercicios(box, a) {
   });
 }
 
+// ---------------------------------------------------------------- áudio da aula (leitura em voz alta do navegador, sem arquivo nem servidor)
+function acOuvir(s, a) {
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+  try { speechSynthesis.cancel(); } catch (_) {}
+  const partes = [a.titulo + ".", "Objetivo: " + a.objetivo, ...(a.introducao || []), ...(a.conceitos || []).map((c) => c.termo + ": " + c.def + "."),
+    "Na prática.", ...(a.aplicacao || []), "Limitações.", ...(a.limitacoes || [])];
+  if (a.analise) partes.push("Como analisar de verdade.", ...(a.analise.checklist || []), "Sinais de alerta.", ...(a.analise.alertas || []));
+  const frases = partes.join(" ").replace(/\s+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+  const b = el("button", {type: "button", class: "opcao ac-ouvir", "aria-pressed": "false"}, el("i", {"data-lucide": "volume-2"}), el("span", {text: "Ouvir a aula"}));
+  const nota = el("span", {class: "nota", text: "Leitura em voz alta pelo próprio navegador (voz em português, quando instalada)."});
+  let tocando = false;
+  const parar = () => { tocando = false; try { speechSynthesis.cancel(); } catch (_) {} b.setAttribute("aria-pressed", "false"); b.lastChild.textContent = "Ouvir a aula"; };
+  b.onclick = () => {
+    if (tocando) { parar(); return; }
+    tocando = true; b.setAttribute("aria-pressed", "true"); b.lastChild.textContent = "Parar a leitura";
+    const voz = (speechSynthesis.getVoices() || []).find((v) => /^pt(-|_)BR/i.test(v.lang)) || (speechSynthesis.getVoices() || []).find((v) => /^pt/i.test(v.lang));
+    frases.forEach((f, i) => { const u = new SpeechSynthesisUtterance(f.trim()); u.lang = "pt-BR"; if (voz) u.voice = voz; u.rate = 1;
+      if (i === frases.length - 1) u.onend = parar; speechSynthesis.speak(u); });
+  };
+  s.appendChild(el("div", {class: "atalhos ac-audio"}, b, nota));
+}
+
 // ---------------------------------------------------------------- aula
 function acDesenharAula(a) {
   const t = acTrilha(a.trilha), lista = acAulas().filter((x) => x.trilha === a.trilha), pos = lista.indexOf(a);
@@ -8466,6 +8488,7 @@ function acDesenharAula(a) {
   s.classList.add("ac-aula");
   s.appendChild(el("nav", {class: "ac-trilha-nav", "aria-label": "Navegação da trilha"}, acLink("Todas as trilhas", "academia"), " · ", acLink(t.nome, "academia", {trilha: t.id})));
   s.appendChild(el("div", {class: "ac-objetivo"}, el("b", {text: "Objetivo: "}), a.objetivo));
+  acOuvir(s, a);
   acTexto(s, a.introducao);
   if ((a.conceitos || []).length) {
     s.appendChild(el("h3", {text: "Conceitos"}));
@@ -8493,6 +8516,11 @@ function acDesenharAula(a) {
   if ((a.links || []).length) sa.appendChild(el("div", {class: "ac-links"}, el("span", {text: "No site: "}), a.links.map((l) => acLink(l.rotulo, l.visao, l.params || null, "opcao ac-ir"))));
   const sl = secao("Limitações – " + a.titulo, "O que o conceito não diz e onde costuma levar a erro.");
   sl.appendChild(el("ul", {class: "ac-lista"}, (a.limitacoes || []).map((x) => el("li", {class: "ac-texto", text: x}))));
+  if (a.analise && ((a.analise.checklist || []).length || (a.analise.alertas || []).length)) {
+    const sv = secao("Como analisar de verdade – " + a.titulo, "O roteiro que um analista experiente segue e os sinais de alerta que costumam aparecer antes dos problemas.");
+    if ((a.analise.checklist || []).length) { sv.appendChild(el("h3", {text: "Roteiro de análise"})); sv.appendChild(el("ol", {class: "ac-lista ac-roteiro"}, a.analise.checklist.map((x) => el("li", {class: "ac-texto", text: x})))); }
+    if ((a.analise.alertas || []).length) { sv.appendChild(el("h3", {text: "Sinais de alerta"})); sv.appendChild(el("ul", {class: "ac-lista ac-alertas"}, a.analise.alertas.map((x) => el("li", {class: "ac-texto", text: x})))); }
+  }
   const sx = secao("Exercícios – " + a.titulo, "Respostas e explicações aparecem na hora. O resultado fica salvo só neste navegador.");
   acExercicios(sx, a);
   const sr = secao("Referências – " + a.titulo, "Fontes oficiais, livros-texto e artigos para aprofundar.");
@@ -8544,7 +8572,7 @@ function visaoAcademia() {
   const sl = secao("Laboratórios interativos da Academia", "Simuladores para testar os conceitos mudando os números. Abra um para ver as fórmulas em ação.");
   sl.appendChild(el("div", {class: "ql-estudos"}, (ACC.laboratorios || []).map((l) => el("div", {class: "ql-estudo"}, el("h3", {text: l.nome}), el("p", {text: l.descricao}), acLink("Abrir", "laboratorios", {lab: l.id}, "opcao")))));
   const sc = secao("Estudos de caso históricos", "Episódios reais contados com o que se sabia em cada data e com os dados do site.");
-  sc.appendChild(el("div", {class: "ql-estudos"}, (ACC.casos || []).map((c) => el("div", {class: "ql-estudo"}, el("h3", {text: c.titulo}), el("p", {text: c.resumo}), acLink("Abrir", "casos", {caso: c.id}, "opcao")))));
+  acGradeCasos(sc, ACC.casos || []);
   const sg = secao("Glossário da Academia", "Os termos sublinhados nos textos do site abrem o glossário sem sair da página. Aqui, cada termo aponta para a aula que o explica.");
   const gq = el("input", {type: "search", class: "gl-busca", placeholder: "Filtrar termos", "aria-label": "Filtrar termos do glossário da Academia", autocomplete: "off"});
   const gl = el("dl", {class: "gl-lista ac-gl"}), mapa = (CAT.academia || {});
@@ -8566,6 +8594,7 @@ function acNum(rot, est, chave, {min = null, max = null, passo = 0.1, unid = ""}
   return el("label", {class: "controle"}, rot + (unid ? ` (${unid})` : ""), inp);
 }
 function acLinear(g, series, {rotX, fx, fy, H = 300, zero = false, aria = ""} = {}) {
+  series = series.filter((s) => s.pts && s.pts.length);
   linhas(g, {series, tipoX: "linear", fx: fx || ((v) => L.format(",.2~f")(v)), fy: fy || ((v) => L.format(",.2~f")(v)), aria, zero, variacao: false, marcos: false, H, rotX,
     tituloTip: (xv) => `${rotX || "x"}: ${(fx || ((v) => L.format(",.2~f")(v)))(xv)}`});
 }
@@ -8598,7 +8627,7 @@ function acDesenharLab(s, id, embutido) {
 function acLeitura(res, txt) { res.appendChild(el("div", {class: "leitura"}, el("b", {text: "Leitura: "}), txt)); }
 function acGrafArea(res, titulo) { if (titulo) res.appendChild(el("h3", {text: titulo})); const g = el("div", {class: "grafico"}); res.appendChild(g); return g; }
 
-// ---------------------------------------------------------------- os 11 laboratórios
+// ---------------------------------------------------------------- os laboratórios
 const AC_LABS = {
   preco_taxa(ctl, res, e) {
     const rodar = () => {
@@ -8865,6 +8894,175 @@ const AC_LABS = {
     res.appendChild(el("p", {class: "nota", text: "Carregando as séries…"}));
     qlCarregar().then(montar).catch((err) => vazio(res, "Não foi possível carregar os dados (" + err.message + ")."));
   },
+  emissor_estresse(ctl, res, e) {
+    const rodar = () => {
+      res.replaceChildren();
+      const div = e.divida + e.extra, dl = div - e.caixa, alav = e.ebitda > 0 ? dl / e.ebitda : NaN, jur = div * e.custo / 100, cob = jur > 0 ? e.ebitda / jur : NaN;
+      const eb2 = e.ebitda * (1 - e.queda / 100), jur2 = div * (e.custo + e.juros) / 100, alav2 = eb2 > 0 ? dl / eb2 : NaN, cob2 = jur2 > 0 ? eb2 / jur2 : NaN;
+      const folga = e.limite > 0 && e.ebitda > 0 ? (1 - (dl / e.limite) / e.ebitda) * 100 : NaN, rompe = alav2 > e.limite || !(eb2 > 0);
+      acLeitura(res, `Hoje a alavancagem é ${acN(alav)} vezes e a cobertura de juros ${acN(cob)} vezes. ` + (e.extra > 0 ? `Os R$ ${acN(e.extra, 0)} de dívida escondida (como risco sacado) somam ${acN(e.extra / e.ebitda)} vez à alavancagem. ` : "") +
+        `No estresse (EBITDA −${acN(e.queda, 0)}% e juros +${acN(e.juros, 1)} ponto), a alavancagem vai a ${isFinite(alav2) ? acN(alav2) : "infinito"} vezes e a cobertura a ${acN(cob2)} vez. ` +
+        (rompe ? `O covenant de ${acN(e.limite, 1)} vezes é rompido.` : `O covenant de ${acN(e.limite, 1)} vezes ainda é cumprido.`) + (isFinite(folga) ? ` Com a dívida atual, o EBITDA pode cair até ${acPct(Math.max(folga, 0), 1)} antes de romper o limite.` : ""));
+      tabela(res, ["Indicador", "Hoje", "Estresse"], [["EBITDA (R$)", acN(e.ebitda, 0), acN(eb2, 0)], ["Dívida bruta, com a escondida (R$)", acN(div, 0), acN(div, 0)], ["Dívida líquida (R$)", acN(dl, 0), acN(dl, 0)],
+        ["Despesa financeira (R$)", acN(jur, 0), acN(jur2, 0)], ["Dívida líquida / EBITDA (vezes)", acN(alav), isFinite(alav2) ? acN(alav2) : "–"], ["EBITDA / juros (vezes)", acN(cob), acN(cob2)]]);
+      const g = acGrafArea(res, "Alavancagem para cada queda do EBITDA");
+      const pts = d3.range(0, 71, 2.5).map((q) => ({x: q, y: dl / (e.ebitda * (1 - q / 100))})).filter((p) => isFinite(p.y) && p.y < 40);
+      acLinear(g, [{nome: "Dívida líquida / EBITDA", ...estilo(0), pts}, {nome: "Limite do covenant", ...estilo(5), tracejada: true, pts: [{x: 0, y: e.limite}, {x: 70, y: e.limite}]}, {nome: "Cenário escolhido", ...estilo(1), soPontos: true, pts: isFinite(alav2) ? [{x: e.queda, y: alav2}] : []}],
+        {rotX: "Queda do EBITDA (%)", fx: (v) => L.format(",.0f")(v) + "%", fy: (v) => L.format(",.1f")(v) + "x"});
+      legenda(res, [["Dívida líquida / EBITDA", estilo(0)], ["Limite do covenant", {...estilo(5), tracejada: true}]]);
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("EBITDA 12 meses", e, "ebitda", {min: 1, passo: 50, unid: "R$"}, rodar), acNum("Dívida bruta", e, "divida", {min: 0, passo: 100, unid: "R$"}, rodar),
+      acNum("Caixa", e, "caixa", {min: 0, passo: 50, unid: "R$"}, rodar), acNum("Dívida escondida (risco sacado etc.)", e, "extra", {min: 0, passo: 100, unid: "R$"}, rodar)),
+      el("div", {class: "atalhos"}, acNum("Custo médio da dívida", e, "custo", {min: 0, max: 60, passo: 0.5, unid: "% a.a."}, rodar), acNum("Limite do covenant", e, "limite", {min: 0.5, max: 20, passo: 0.25, unid: "vezes"}, rodar),
+      acNum("Queda do EBITDA no estresse", e, "queda", {min: 0, max: 95, passo: 5, unid: "%"}, rodar), acNum("Alta dos juros no estresse", e, "juros", {min: 0, max: 20, passo: 0.5, unid: "p.p."}, rodar)));
+    rodar();
+  },
+  perda_esperada(ctl, res, e) {
+    const rodar = () => {
+      res.replaceChildren();
+      const pd = e.pd / 100, lgd = 1 - e.recuperacao / 100, pe = pd * lgd * 100, premio = e.spread - pe, pdi = lgd > 0 ? e.spread / lgd : NaN;
+      const sobrev = Math.pow(1 - pd, e.prazo) * 100;
+      acLeitura(res, `Com PD de ${acPct(e.pd)} ao ano e recuperação de ${acPct(e.recuperacao, 0)}, a perda esperada é ${acPct(pe)} ao ano. O spread de ${acPct(e.spread)} deixa ${acPct(premio)} de prêmio por risco e liquidez. ` +
+        `O spread equivale a uma PD implícita de ${acPct(pdi)} ao ano. A chance de chegar ao fim de ${acN(e.prazo, 0)} anos sem default é ${acPct(sobrev, 1)}.` + (premio < 0 ? " O spread não cobre nem a perda esperada." : ""));
+      tabela(res, ["Medida", "Valor"], [["Perda esperada (% a.a.)", acN(pe)], ["Prêmio além da perda (p.p.)", acN(premio)], ["PD implícita no spread (% a.a.)", acN(pdi)], ["Probabilidade de sobreviver no prazo", acPct(sobrev, 1)], ["Perda esperada acumulada no prazo (% do valor)", acN((1 - sobrev / 100) * lgd * 100)]]);
+      const g = acGrafArea(res, "Probabilidade de não haver default até cada ano");
+      const n = Math.max(1, Math.round(e.prazo)), pts = d3.range(0, n + 1).map((t) => ({x: t, y: Math.pow(1 - pd, t) * 100})), pts2 = d3.range(0, n + 1).map((t) => ({x: t, y: lgd > 0 ? Math.pow(1 - Math.min(pdi / 100, 1), t) * 100 : 100}));
+      acLinear(g, [{nome: "Com a PD estimada", ...estilo(0), pts}, {nome: "Com a PD implícita no spread", ...estilo(1), tracejada: true, pts: pts2}], {rotX: "Anos", fx: (v) => L.format(",.0f")(v), fy: (v) => L.format(",.0f")(v) + "%"});
+      legenda(res, [["Com a PD estimada", estilo(0)], ["Com a PD implícita no spread", {...estilo(1), tracejada: true}]]);
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("Probabilidade de default", e, "pd", {min: 0, max: 100, passo: 0.25, unid: "% a.a."}, rodar), acNum("Recuperação", e, "recuperacao", {min: 0, max: 100, passo: 5, unid: "%"}, rodar),
+      acNum("Spread do título", e, "spread", {min: 0, max: 50, passo: 0.25, unid: "% a.a."}, rodar), acNum("Prazo", e, "prazo", {min: 1, max: 30, passo: 1, unid: "anos"}, rodar)));
+    rodar();
+  },
+  fidc_cascata(ctl, res, e) {
+    const corte = (perda, sub, mez) => { const j = Math.min(perda, sub), m = Math.min(Math.max(perda - sub, 0), mez), s = Math.max(perda - sub - mez, 0); return [j, m, s]; };
+    const rodar = () => {
+      res.replaceChildren();
+      const sen = Math.min(e.senior, 100), mez = Math.min(e.mezanino, 100 - sen), sub = Math.max(100 - sen - mez, 0);
+      const bruta = e.inad * (1 - e.recuperacao / 100), liq = Math.max(bruta - e.excesso, 0), [pj, pm, ps] = corte(liq, sub, mez);
+      const pct = (p, t) => t > 0 ? p / t * 100 : 0;
+      acLeitura(res, `Estrutura: sênior ${acN(sen, 0)}%, mezanino ${acN(mez, 0)}% e subordinada ${acN(sub, 0)}%. Inadimplência de ${acPct(e.inad, 1)} com recuperação de ${acPct(e.recuperacao, 0)} dá perda bruta de ${acPct(bruta, 1)}; o excesso de spread absorve ${acPct(Math.min(e.excesso, bruta), 1)} e sobra perda de ${acPct(liq, 1)} da carteira. ` +
+        `A subordinada perde ${acPct(pct(pj, sub), 0)} do seu valor, a mezanino ${acPct(pct(pm, mez), 0)} e a sênior ${acPct(pct(ps, sen), 1)}. O sênior aguenta perda líquida de até ${acPct(sub + mez, 0)} da carteira.`);
+      tabela(res, ["Cota", "Tamanho (% do fundo)", "Perda absorvida (p.p. da carteira)", "Perda da cota (% do seu valor)"], [["Subordinada (júnior)", acN(sub, 0), acN(pj, 1), acPct(pct(pj, sub), 0)], ["Mezanino", acN(mez, 0), acN(pm, 1), acPct(pct(pm, mez), 0)], ["Sênior", acN(sen, 0), acN(ps, 1), acPct(pct(ps, sen), 1)]]);
+      const g = acGrafArea(res, "Perda de cada cota para cada perda líquida da carteira");
+      const xs = d3.range(0, 61, 1), lin = (k, t) => xs.map((x) => ({x, y: pct(corte(x, sub, mez)[k], t)}));
+      acLinear(g, [{nome: "Subordinada", ...estilo(2), pts: lin(0, sub)}, {nome: "Mezanino", ...estilo(1), pts: lin(1, mez)}, {nome: "Sênior", ...estilo(0), pts: lin(2, sen)}, {nome: "Cenário escolhido", ...estilo(5), soPontos: true, pts: [{x: Math.min(liq, 60), y: pct(ps, sen)}]}],
+        {rotX: "Perda líquida da carteira (%)", fx: (v) => L.format(",.0f")(v) + "%", fy: (v) => L.format(",.0f")(v) + "%"});
+      legenda(res, [["Subordinada", estilo(2)], ["Mezanino", estilo(1)], ["Sênior", estilo(0)]]);
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("Cota sênior", e, "senior", {min: 0, max: 100, passo: 5, unid: "% do fundo"}, rodar), acNum("Cota mezanino", e, "mezanino", {min: 0, max: 100, passo: 5, unid: "% do fundo"}, rodar),
+      acNum("Excesso de spread do período", e, "excesso", {min: 0, max: 30, passo: 0.5, unid: "% da carteira"}, rodar)),
+      el("div", {class: "atalhos"}, acNum("Inadimplência da carteira", e, "inad", {min: 0, max: 100, passo: 1, unid: "%"}, rodar), acNum("Recuperação dos inadimplentes", e, "recuperacao", {min: 0, max: 100, passo: 5, unid: "%"}, rodar)),
+      el("p", {class: "nota", text: "A subordinada é o que sobra: 100% menos sênior e mezanino."}));
+    rodar();
+  },
+  opcoes(ctl, res, e) {
+    const N = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989422804014327 * Math.exp(-x * x / 2), p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x >= 0 ? 1 - p : p; };
+    const nd = (x) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+    const bs = (S, K, s, r, T, call) => {
+      if (T <= 0 || s <= 0) { const v = call ? Math.max(S - K, 0) : Math.max(K - S, 0); return {p: v, d: call ? (S > K ? 1 : 0) : (S < K ? -1 : 0), g: 0, v: 0, th: 0}; }
+      const d1 = (Math.log(S / K) + (r + s * s / 2) * T) / (s * Math.sqrt(T)), d2 = d1 - s * Math.sqrt(T), dk = K * Math.exp(-r * T);
+      const p = call ? S * N(d1) - dk * N(d2) : dk * N(-d2) - S * N(-d1);
+      const th = call ? (-S * nd(d1) * s / (2 * Math.sqrt(T)) - r * dk * N(d2)) : (-S * nd(d1) * s / (2 * Math.sqrt(T)) + r * dk * N(-d2));
+      return {p, d: call ? N(d1) : N(d1) - 1, g: nd(d1) / (S * s * Math.sqrt(T)), v: S * nd(d1) * Math.sqrt(T) / 100, th: th / 365, d1, d2};
+    };
+    const rodar = () => {
+      res.replaceChildren();
+      const call = e.tipo === "call", s = e.vol / 100, r = e.r / 100, o = bs(e.s, e.k, s, r, e.t, call), intr = call ? Math.max(e.s - e.k, 0) : Math.max(e.k - e.s, 0);
+      acLeitura(res, `A ${call ? "call" : "put"} vale R$ ${acN(o.p)} por Black-Scholes: R$ ${acN(intr)} de valor intrínseco e R$ ${acN(o.p - intr)} de valor no tempo. Delta de ${acN(o.d, 3)}: para cada R$ 1 de alta do ativo, a opção ${o.d >= 0 ? "ganha" : "perde"} cerca de R$ ${acN(Math.abs(o.d), 2)}. ` +
+        `Um ponto a mais de volatilidade vale R$ ${acN(o.v, 3)}, e cada dia que passa custa R$ ${acN(-o.th, 3)}.`);
+      tabela(res, ["Medida", "Valor"], [["Preço (R$)", acN(o.p)], ["Valor intrínseco (R$)", acN(intr)], ["d1 / d2", o.d1 != null ? `${acN(o.d1, 3)} / ${acN(o.d2, 3)}` : "–"], ["Delta", acN(o.d, 3)], ["Gama", acN(o.g, 4)], ["Vega (R$ por 1 ponto de volatilidade)", acN(o.v, 3)], ["Teta (R$ por dia)", acN(o.th, 3)]]);
+      const g = acGrafArea(res, "Valor da opção hoje e resultado no vencimento, para cada preço do ativo");
+      const xs = d3.range(Math.max(0.01, e.k * 0.5), e.k * 1.5 + 0.001, e.k / 100);
+      acLinear(g, [{nome: "Valor hoje (Black-Scholes)", ...estilo(0), pts: xs.map((x) => ({x, y: bs(x, e.k, s, r, e.t, call).p}))}, {nome: "Resultado no vencimento (sem o prêmio)", ...estilo(1), tracejada: true, pts: xs.map((x) => ({x, y: call ? Math.max(x - e.k, 0) : Math.max(e.k - x, 0)}))},
+        {nome: "Preço atual", ...estilo(2), soPontos: true, pts: [{x: e.s, y: o.p}]}], {rotX: "Preço do ativo (R$)", fx: (v) => L.format(",.0f")(v), fy: (v) => "R$ " + L.format(",.1f")(v)});
+      legenda(res, [["Valor hoje (Black-Scholes)", estilo(0)], ["Resultado no vencimento", {...estilo(1), tracejada: true}]]);
+    };
+    ctl.append(el("div", {class: "atalhos"}, el("span", {text: "Tipo:"}), grupoOpcoes([["call", "Call (compra)"], ["put", "Put (venda)"]], e.tipo, (v) => { e.tipo = v; rodar(); })),
+      el("div", {class: "atalhos"}, acNum("Preço do ativo", e, "s", {min: 0.01, passo: 1, unid: "R$"}, rodar), acNum("Preço de exercício", e, "k", {min: 0.01, passo: 1, unid: "R$"}, rodar),
+      acNum("Volatilidade", e, "vol", {min: 0.1, max: 300, passo: 1, unid: "% a.a."}, rodar), acNum("Juro (contínuo)", e, "r", {min: -5, max: 50, passo: 0.25, unid: "% a.a."}, rodar), acNum("Prazo", e, "t", {min: 0, max: 10, passo: 0.05, unid: "anos"}, rodar)));
+    rodar();
+  },
+  dcf(ctl, res, e) {
+    const avaliar = (w, g) => { const W = w / 100, G = g / 100, n = Math.max(1, Math.round(e.anos)); let vp = 0, f = e.fcff; const fl = [];
+      for (let t = 1; t <= n; t++) { if (t > 1) f *= 1 + e.g1 / 100; const d = f / Math.pow(1 + W, t); vp += d; fl.push([t, f, d]); }
+      const vt = W > G ? f * (1 + G) / (W - G) : NaN, vpt = vt / Math.pow(1 + W, n); return {vp, vt, vpt, ev: vp + vpt, fl}; };
+    const rodar = () => {
+      res.replaceChildren();
+      const a = avaliar(e.wacc, e.g), eq = a.ev - e.divida, pa = e.acoes > 0 ? eq / e.acoes : NaN;
+      if (!(e.wacc > e.g)) { acLeitura(res, "O crescimento perpétuo precisa ser menor que o WACC; caso contrário, a perpetuidade não tem valor finito."); return; }
+      acLeitura(res, `Valor da firma de R$ ${acN(a.ev, 0)}: R$ ${acN(a.vp, 0)} dos fluxos explícitos e R$ ${acN(a.vpt, 0)} do valor terminal, que responde por ${acPct(a.vpt / a.ev * 100, 0)} do total. ` +
+        `Menos a dívida líquida, o acionista fica com R$ ${acN(eq, 0)}, ou R$ ${acN(pa)} por ação.` + (a.vpt / a.ev > 0.75 ? " Mais de três quartos do valor vêm da perpetuidade: as hipóteses de longo prazo mandam no resultado." : ""));
+      tabela(res, ["Ano", "FCFF (R$)", "Valor presente (R$)"], a.fl.map(([t, f, d]) => [String(t), acN(f, 1), acN(d, 1)]).concat([["Valor terminal", acN(a.vt, 0), acN(a.vpt, 0)]]));
+      res.appendChild(el("h3", {text: "Valor por ação para combinações de WACC (linhas) e crescimento perpétuo (colunas)"}));
+      const gs = [-1, -0.5, 0, 0.5, 1].map((x) => e.g + x), ws = [-1, -0.5, 0, 0.5, 1].map((x) => e.wacc + x);
+      tabela(res, ["WACC \\ g", ...gs.map((x) => acPct(x, 1))], ws.map((w) => [acPct(w, 1), ...gs.map((g) => { const v = avaliar(w, g); return w > g ? acN((v.ev - e.divida) / e.acoes) : "–"; })]));
+      const g = acGrafArea(res, "Valor por ação para cada crescimento perpétuo");
+      const pts = d3.range(Math.min(0, e.g - 3), e.wacc - 0.49, 0.25).map((x) => { const v = avaliar(e.wacc, x); return {x, y: (v.ev - e.divida) / e.acoes}; }).filter((p) => isFinite(p.y));
+      acLinear(g, [{nome: "Valor por ação", ...estilo(0), pts}, {nome: "Hipótese escolhida", ...estilo(1), soPontos: true, pts: [{x: e.g, y: pa}]}], {rotX: "Crescimento perpétuo (%)", fx: (v) => L.format(",.1f")(v) + "%", fy: (v) => "R$ " + L.format(",.0f")(v)});
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("FCFF do próximo ano", e, "fcff", {passo: 10, unid: "R$"}, rodar), acNum("Crescimento na fase explícita", e, "g1", {min: -50, max: 100, passo: 0.5, unid: "% a.a."}, rodar),
+      acNum("Anos da fase explícita", e, "anos", {min: 1, max: 30, passo: 1}, rodar)),
+      el("div", {class: "atalhos"}, acNum("Crescimento perpétuo", e, "g", {min: -5, max: 30, passo: 0.25, unid: "% a.a."}, rodar), acNum("WACC", e, "wacc", {min: 0.5, max: 50, passo: 0.25, unid: "% a.a."}, rodar),
+      acNum("Dívida líquida", e, "divida", {passo: 10, unid: "R$"}, rodar), acNum("Número de ações", e, "acoes", {min: 1, passo: 1}, rodar)));
+    rodar();
+  },
+  dupont(ctl, res, e) {
+    const rodar = () => {
+      res.replaceChildren();
+      const roa = e.margem * e.giro, roe = roa * e.alavancagem, pl = 100 / e.alavancagem;
+      acLeitura(res, `Margem de ${acPct(e.margem, 1)} vezes giro de ${acN(e.giro)} dá ROA de ${acPct(roa, 1)}. Com ativo ${acN(e.alavancagem)} vezes o patrimônio, o ROE é ${acPct(roe, 1)}. ` +
+        `De cada R$ 100 de ativo, R$ ${acN(pl, 0)} são capital próprio e R$ ${acN(100 - pl, 0)} vêm de terceiros. Uma perda de ${acPct(pl, 0)} do ativo zeraria o patrimônio.`);
+      tabela(res, ["Motor", "Valor", "Contribuição"], [["Margem líquida", acPct(e.margem, 1), "Quanto sobra de cada real vendido"], ["Giro do ativo", acN(e.giro), "Receita gerada por real de ativo"], ["Ativo / PL", acN(e.alavancagem), "Quanto do ativo vem de dívida"], ["ROA", acPct(roa, 1), "Margem × giro"], ["ROE", acPct(roe, 1), "ROA × alavancagem"]]);
+      const g = acGrafArea(res, "ROE para cada nível de alavancagem, com a margem e o giro escolhidos");
+      acLinear(g, [{nome: "ROE", ...estilo(0), pts: d3.range(1, 10.01, 0.25).map((x) => ({x, y: roa * x}))}, {nome: "Escolha", ...estilo(1), soPontos: true, pts: [{x: e.alavancagem, y: roe}]}], {rotX: "Ativo / patrimônio líquido", fx: (v) => L.format(",.1f")(v) + "x", fy: (v) => L.format(",.0f")(v) + "%"});
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("Margem líquida", e, "margem", {min: -50, max: 80, passo: 0.5, unid: "%"}, rodar), acNum("Giro do ativo", e, "giro", {min: 0.05, max: 10, passo: 0.05, unid: "vezes"}, rodar),
+      acNum("Ativo / PL", e, "alavancagem", {min: 1, max: 30, passo: 0.25, unid: "vezes"}, rodar)));
+    rodar();
+  },
+  oferta_demanda(ctl, res, e) {
+    const eq = (a, b, c, d) => { const p = (a - c) / (b + d); return {p, q: a - b * p}; };
+    const rodar = () => {
+      res.replaceChildren();
+      const a1 = e.a + e.choque_d, c1 = e.c + e.choque_o, o = eq(e.a, e.b, e.c, e.d), n = eq(a1, e.b, c1, e.d);
+      if (!(e.b + e.d > 0) || n.q < 0 || o.q < 0) { acLeitura(res, "Com esses parâmetros não há equilíbrio com quantidade positiva."); return; }
+      const el0 = o.q > 0 ? -e.b * o.p / o.q : NaN;
+      acLeitura(res, `Equilíbrio inicial: preço ${acN(o.p)} e quantidade ${acN(o.q)}. Depois dos choques: preço ${acN(n.p)} (${acPct((n.p / o.p - 1) * 100, 1)}) e quantidade ${acN(n.q)} (${acPct((n.q / o.q - 1) * 100, 1)}). A elasticidade-preço da demanda no equilíbrio inicial é ${acN(el0)}.`);
+      const g = acGrafArea(res, "Demanda e oferta (preço no eixo vertical)");
+      const qmax = Math.max(o.q, n.q) * 1.6 + 1, lin = (a, b, sinal) => d3.range(0, qmax, qmax / 60).map((q) => ({x: q, y: sinal < 0 ? (a - q) / b : (q - a) / b})).filter((p) => p.y >= 0);
+      const ss = [{nome: "Demanda", ...estilo(0), pts: lin(e.a, e.b, -1)}, {nome: "Oferta", ...estilo(1), pts: lin(e.c, e.d, 1)}];
+      if (e.choque_d) ss.push({nome: "Demanda depois", ...estilo(0), tracejada: true, pts: lin(a1, e.b, -1)});
+      if (e.choque_o) ss.push({nome: "Oferta depois", ...estilo(1), tracejada: true, pts: lin(c1, e.d, 1)});
+      ss.push({nome: "Equilíbrios", ...estilo(2), soPontos: true, pts: [{x: o.q, y: o.p}, {x: n.q, y: n.p}]});
+      acLinear(g, ss, {rotX: "Quantidade", fx: (v) => L.format(",.0f")(v), fy: (v) => L.format(",.1f")(v)});
+      legenda(res, [["Demanda", estilo(0)], ["Oferta", estilo(1)], ["Depois do choque", {...estilo(3), tracejada: true}]]);
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("Demanda: intercepto a", e, "a", {min: 1, passo: 5}, rodar), acNum("Demanda: sensibilidade ao preço b", e, "b", {min: 0.05, passo: 0.25}, rodar),
+      acNum("Oferta: intercepto c", e, "c", {passo: 5}, rodar), acNum("Oferta: sensibilidade ao preço d", e, "d", {min: 0.05, passo: 0.25}, rodar)),
+      el("div", {class: "atalhos"}, acNum("Choque na demanda", e, "choque_d", {passo: 5, unid: "unidades"}, rodar), acNum("Choque na oferta", e, "choque_o", {passo: 5, unid: "unidades"}, rodar)));
+    rodar();
+  },
+  distribuicao_normal(ctl, res, e) {
+    const N = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989422804014327 * Math.exp(-x * x / 2), p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x >= 0 ? 1 - p : p; };
+    const zInv = (p) => { let lo = -10, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (N(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const rodar = () => {
+      res.replaceChildren();
+      if (!(e.dp > 0) || !(e.n >= 2)) { acLeitura(res, "Use desvio-padrão positivo e amostra de pelo menos 2."); return; }
+      const z = (e.limite - e.media) / e.dp, p = N(z) * 100, ep = e.dp / Math.sqrt(e.n), zc = zInv(0.5 + e.conf / 200);
+      acLeitura(res, `O limite de ${acN(e.limite)} está a ${acN(z)} desvios da média. Pela normal, a chance de ficar abaixo dele é ${acPct(p, 2)}, ou cerca de uma vez a cada ${p > 0 ? acN(100 / p, 0) : "∞"} observações. ` +
+        `Com amostra de ${acN(e.n, 0)}, o erro-padrão da média é ${acN(ep)} e o intervalo de ${acN(e.conf, 0)}% vai de ${acN(e.media - zc * ep)} a ${acN(e.media + zc * ep)}.`);
+      tabela(res, ["Medida", "Valor"], [["Z do limite", acN(z)], ["P(abaixo do limite)", acPct(p, 2)], ["Erro-padrão da média", acN(ep, 3)], [`Valor crítico (${acN(e.conf, 0)}%)`, acN(zc, 3)], ["Intervalo para a média", `${acN(e.media - zc * ep)} a ${acN(e.media + zc * ep)}`]]);
+      const g = acGrafArea(res, "Densidade da distribuição normal");
+      const xs = d3.range(e.media - 4 * e.dp, e.media + 4 * e.dp + 1e-9, e.dp / 25), dens = (x) => Math.exp(-0.5 * ((x - e.media) / e.dp) ** 2) / (e.dp * Math.sqrt(2 * Math.PI));
+      acLinear(g, [{nome: "Densidade", ...estilo(0), pts: xs.map((x) => ({x, y: dens(x)}))}, {nome: "Abaixo do limite", ...estilo(1), pts: xs.filter((x) => x <= e.limite).map((x) => ({x, y: dens(x)}))}, {nome: "Limite", ...estilo(5), soPontos: true, pts: [{x: e.limite, y: dens(e.limite)}]}],
+        {rotX: "Valor", fx: (v) => L.format(",.0f")(v), fy: (v) => L.format(",.3f")(v)});
+      legenda(res, [["Densidade", estilo(0)], ["Região abaixo do limite", estilo(1)]]);
+    };
+    ctl.append(el("div", {class: "atalhos"}, acNum("Média", e, "media", {passo: 0.5}, rodar), acNum("Desvio-padrão", e, "dp", {min: 0.01, passo: 0.5}, rodar), acNum("Limite", e, "limite", {passo: 1}, rodar)),
+      el("div", {class: "atalhos"}, acNum("Tamanho da amostra", e, "n", {min: 2, passo: 10}, rodar), acNum("Confiança do intervalo", e, "conf", {min: 50, max: 99.9, passo: 1, unid: "%"}, rodar)));
+    rodar();
+  },
 };
 function visaoLaboratorios() {
   const id = acParam("lab"), c = id && acLabCfg(id);
@@ -8893,12 +9091,20 @@ function acGraficoExpectativa(box, x) {
     box.appendChild(el("p", {class: "nota", text: `Cada ponto da linha tracejada mostra, na data em que a inflação de 12 meses foi apurada, a mediana do Focus registrada ${h} meses antes: era o que o mercado esperava naquela época. ${acFonteNota([x.esperado, x.realizado])}.`}));
   }).catch((err) => vazio(area, "Não foi possível carregar os dados (" + err.message + ")."));
 }
+function acTemas(casos) { const m = new Map(); casos.forEach((x) => { const t = x.tema || "Outros"; if (!m.has(t)) m.set(t, []); m.get(t).push(x); }); return m; }
+function acGradeCasos(s, casos) {
+  acTemas(casos).forEach((lista, tema) => { s.appendChild(el("h3", {class: "ac-tema", text: tema}));
+    s.appendChild(el("div", {class: "ql-estudos"}, lista.map((x) => el("div", {class: "ql-estudo"}, el("h3", {text: x.titulo}), el("p", {text: x.resumo}), acLink("Abrir", "casos", {caso: x.id}, "opcao"))))); });
+}
 function visaoCasos() {
   const casos = ACC.casos || [], id = acParam("caso"), c = id && acCaso(id);
   if (!casos.length) { secao("Estudos de caso", "").appendChild(el("p", {class: "nota", text: "Os estudos de caso não foram montados nesta geração do site."})); return; }
   const s0 = secao("Estudos de caso históricos", "Cada caso separa o que se sabia em cada data do que só ficou claro depois.");
-  s0.appendChild(el("div", {class: "atalhos ac-casos-nav"}, casos.map((x) => { const a = acLink(x.titulo, "casos", {caso: x.id}, "opcao"); if (c && x.id === c.id) a.setAttribute("aria-current", "page"); return a; })));
-  if (!c) { acTexto(s0, ACC.casos_intro || []); s0.appendChild(el("div", {class: "ql-estudos"}, casos.map((x) => el("div", {class: "ql-estudo"}, el("h3", {text: x.titulo}), el("p", {text: x.resumo}), acLink("Abrir", "casos", {caso: x.id}, "opcao"))))); return; }
+  if (!c) { acTexto(s0, ACC.casos_intro || []); acGradeCasos(s0, casos); return; }
+  const selC = el("select", {"aria-label": "Escolher outro caso"});
+  acTemas(casos).forEach((lista, tema) => { const og = el("optgroup", {label: tema}); lista.forEach((x) => og.appendChild(new Option(x.titulo, x.id))); selC.appendChild(og); });
+  selC.value = c.id; selC.onchange = () => acIr("casos", {caso: selC.value});
+  s0.appendChild(el("div", {class: "atalhos ac-casos-nav"}, el("label", {class: "controle"}, "Outro caso", selC), acLink("Todos os casos", "casos", null, "opcao")));
   const s = secao(c.titulo, c.periodo_texto);
   acTexto(s, c.contexto);
   const st = secao("Linha do tempo – " + c.titulo, "Só o que era público em cada data. Nada aqui usa informação que apareceu depois.");

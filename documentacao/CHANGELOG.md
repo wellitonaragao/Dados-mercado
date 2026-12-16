@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: Academia com cursos de crédito, derivativos, valuation, contabilidade, micro, macro, estatística e econometria
+
+- 8 trilhas novas com 49 aulas (93 no total): crédito privado e estruturado (mercado, análise de emissor, perda esperada e rating, debêntures e garantias, FIDC, securitização, crédito bancário e FGC, bonds e high yield, contabilidade forense e monitoramento), derivativos, valuation, contabilidade e análise de balanços, microeconomia, macroeconomia, estatística e econometria. Cada aula tem exercícios que se corrigem sozinhos e a seção "Como analisar de verdade" (roteiro e sinais de alerta).
+- 8 laboratórios novos: estresse de emissor, perda esperada, cascata de FIDC, opções (Black-Scholes e gregas), fluxo de caixa descontado, DuPont, oferta e demanda e distribuição normal.
+- 13 estudos de caso de crédito que deram errado (Americanas, OGX, Oi, Odebrecht, Light, Cruzeiro do Sul, Banco Master, Enron, Evergrande, Wirecard, Greensill, Credit Suisse e SVB), com os casos agrupados por tema.
+- Botão "Ouvir a aula" (leitura em voz alta pelo navegador). Glossário ganhou 59 termos ligados às aulas.
+- Testes: respostas numéricas das aulas novas conferidas de forma independente e roteiro de análise obrigatório nas trilhas novas.
+
 ## 15/12/2026: terceira lista "Melhorias Site"
 
 - Listas longas de explicação (como cada linha é calculada, como cada sinal de preço é lido, fontes, limitações e referências, glossário da Academia) ficam recolhidas atrás de um botão (`recolhe()` em `painel_modelo.html`).
