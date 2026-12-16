@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados de Mercado: três propostas de identidade</title>
+<script>try{const t=localStorage.getItem("dm-proto-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#E9EDF2,#060B14);--sf:light-dark(#FFFFFF,#111C2E);--ink:light-dark(#172B3A,#E8EEF6);--ink2:light-dark(#526579,#A0AEC0);--line:light-dark(#D6DDE5,#26364D);--ac:light-dark(#087E83,#2DD4BF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--line)}
+.bar h1{font-size:14px;font-weight:600;margin:0}
+.bar .esp{flex:1}
+.grupo{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.grupo button{border:0;border-left:1px solid var(--line);background:none;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.grupo button:first-child{border-left:0}
+.grupo button[aria-pressed=true]{background:var(--ink);color:var(--sf)}
+.grupo button small{display:block;font-size:11.5px;opacity:.8}
+.desc{font-size:13px;color:var(--ink2);padding:8px 16px;background:var(--sf);border-bottom:1px solid var(--line)}
+.palco{flex:1;display:flex;justify-content:center;overflow:auto;padding:16px}
+iframe{border:1px solid var(--line);background:var(--sf);width:100%;height:100%;min-height:600px;transition:width .2s}
+@media (max-width:700px){.grupo button small{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Três propostas para a página inicial</h1>
+  <div class="grupo" role="group" aria-label="Proposta" id="prop">
+    <button type="button" data-f="preview-institucional.html" aria-pressed="true">A. Institucional<small>terminal de mercado</small></button>
+    <button type="button" data-f="preview-research.html" aria-pressed="false">B. Research<small>editorial macro</small></button>
+    <button type="button" data-f="preview-premium.html" aria-pressed="false">C. Fintech<small>painel minimalista</small></button>
+  </div>
+  <span class="esp"></span>
+  <div class="grupo" role="group" aria-label="Largura" id="larg">
+    <button type="button" data-w="100%" aria-pressed="true">Computador</button>
+    <button type="button" data-w="820px" aria-pressed="false">Tablet</button>
+    <button type="button" data-w="390px" aria-pressed="false">Celular</button>
+  </div>
+  <div class="grupo" role="group" aria-label="Tema" id="tema">
+    <button type="button" data-t="light" aria-pressed="true">Claro</button>
+    <button type="button" data-t="dark" aria-pressed="false">Escuro</button>
+  </div>
+</div>
+<p class="desc" id="desc"></p>
+<div class="palco"><iframe id="fr" title="Proposta de identidade" src="preview-institucional.html"></iframe></div>
+<script>
+const $ = (s) => document.querySelector(s), fr = $("#fr");
+const DESC = {
+  "preview-institucional.html": "Azul-marinho e verde-petróleo, alta densidade, quadro de cotações com minigráficos e cabeçalho escuro, no espírito de um terminal institucional.",
+  "preview-research.html": "Fundo branco, manchete e texto analítico em serifa, gráfico da Selic dentro do texto e curvas como figuras numeradas, no espírito de uma publicação de research.",
+  "preview-premium.html": "Inter, blocos de tamanhos diferentes, barra de comandos para busca (Ctrl K) e painel lateral para o histórico, no espírito de um painel financeiro moderno."
+};
+const marcar = (g, b) => g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+const temaAtual = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function tema(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("dm-proto-tema", t); } catch (e) {}
+  marcar($("#tema"), $(`#tema [data-t=${t}]`));
+  try { fr.contentWindow.postMessage({dmTema: t}, "*"); } catch (e) {}
+}
+$("#prop").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; marcar($("#prop"), b); fr.src = b.dataset.f; $("#desc").textContent = DESC[b.dataset.f]; });
+$("#larg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; marcar($("#larg"), b); fr.style.width = b.dataset.w; });
+$("#tema").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) tema(b.dataset.t); });
+fr.addEventListener("load", () => tema(temaAtual()));
+$("#desc").textContent = DESC["preview-institucional.html"];
+tema(temaAtual());
+</script>
+</body>
+</html>
