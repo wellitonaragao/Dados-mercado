@@ -734,11 +734,6 @@ def extras(s: pd.DataFrame) -> dict:
     wa = fred("WALCL")
     if len(wa):
         put("us_balanco_fed", "Balanço do Fed (US$ trilhões)", wa / 1e6)
-    emb = ler("embi_ipeadata.csv")
-    if len(emb):
-        em = emb.sort_values("data")
-        em = semanal_antes(em)
-        put("embi", "EMBI+ Brasil (pontos-base; série encerrada em 07/2024)", pd.Series(em.embi.values, index=em.data.values))
     acm = ler("premio_prazo_acm.csv")
     if len(acm):
         acm = semanal_antes(acm.sort_values("data"))

@@ -444,14 +444,7 @@ def estresse_fiscal() -> dict:
     out["validacao"] = {"alvo": "variação da dívida bruta do governo geral (% do PIB) nos 12 meses seguintes",
                         "referencia": "autorregressivo: constante + variação em 12 meses conhecida (2 meses antes)",
                         "pesos_iguais": oos(alvo, pd.DataFrame({"g": conhecido}), idx, 12, defasagem=2)}
-    emb = ler("embi_ipeadata.csv")
     out["comparacoes"] = []
-    if len(emb):
-        e = mes(pd.Series(emb.embi.astype(float).values, index=pd.to_datetime(emb.data)), "mean")
-        par = pd.concat([idx, e], axis=1, sort=True).dropna()
-        if len(par) >= 24:
-            out["comparacoes"].append({"nome": "EMBI+ Brasil (risco-país, Ipeadata; série encerrada em jul/2024)", "correlacao": _r(par.corr().iloc[0, 1], 2),
-                                       "meses": int(len(par)), "desde": str(par.index[0])})
     return out
 
 
