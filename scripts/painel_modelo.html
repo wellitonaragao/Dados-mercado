@@ -1015,21 +1015,24 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .qd-cab{display:flex;align-items:baseline;gap:8px;padding:var(--e-3) var(--e-4) var(--e-2)}
 .qd-cab h3{margin:0;font-size:13px;font-weight:600;color:var(--marca-2)}
 .qd-cab small{font-size:12px;color:var(--texto-2)}
-.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;min-height:44px;padding:10px var(--e-4);border:0;border-top:1px solid var(--linha);background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:background .15s}
+.qd-col{container-type:inline-size;min-width:0}
+.qr{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"nm nm" "vl sp" "vr vr" "st st";column-gap:12px;row-gap:2px;align-items:center;width:100%;min-height:44px;padding:12px var(--e-4);border:0;border-top:1px solid var(--linha);background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .qr:hover{background:var(--superficie-2)}
 .qr:focus-visible{outline:2px solid var(--marca-2);outline-offset:-2px}
-.qr .nm{grid-column:1;font-size:13px;color:var(--texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qr .vl{grid-column:1;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--texto);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
-.qr .vr{grid-column:1;font-size:12.5px;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.qr .nm{grid-area:nm;font-size:13px;line-height:1.35;color:var(--texto-2)}
+.qr .vl{grid-area:vl;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--texto);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.qr .qd-sp{grid-area:sp;justify-self:end;display:block;width:100%;max-width:96px;height:auto}
+.qr .vr{grid-area:vr;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--texto-2);font-variant-numeric:tabular-nums}
 .qr .vr b{font-weight:500;color:var(--texto)}
 .qr .vr b.tom-sobe{color:var(--pos)}.qr .vr b.tom-desce{color:var(--neg)}
-.qr .dir{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.qd-sp path{fill:none;stroke:var(--marca);stroke-width:1.6;stroke-linejoin:round}
+.qr .qd-st{grid-area:st}
+.qd-sp path{fill:none;stroke:var(--marca);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .qd-sp circle{fill:var(--marca-2)}
-.qd-st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--texto-2);white-space:nowrap}
+@container (max-width:240px){.qr .vl{font-size:21px}.qr{column-gap:8px}}
+.qd-st{display:flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.35;color:var(--texto-2)}
 .qd-st::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--texto-2)}
 .qd-st.ok::before{background:var(--pos)}.qd-st.atraso::before{background:var(--marca-2)}.qd-st.fech::before{background:var(--marca)}.qd-st.periodico::before{background:var(--texto-3)}.qd-st.atrasado::before{background:var(--alerta)}.qd-st.parado::before{background:var(--linha-forte)}
-@media (max-width:899.98px){.qd-quadro{grid-template-columns:1fr}.qd-col+.qd-col{border-left:0;border-top:1px solid var(--linha)}.qr .vl{font-size:24px}}
+@media (max-width:899.98px){.qd-quadro{grid-template-columns:1fr}.qd-col+.qd-col{border-left:0;border-top:1px solid var(--linha)}}
 .qh-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .qh-v{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;color:var(--texto)}
 .qh-vr{margin:2px 0 0;font-size:14px;color:var(--texto-2)}
@@ -1046,12 +1049,12 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .rn-cab{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:var(--e-3)}
 .rn-cab h2{margin:0}
 .rn-data{font-size:13px;color:var(--texto-2)}
-.rn-abas{display:flex;gap:2px;padding:3px;background:var(--superficie-2);border-radius:var(--raio-2);width:max-content;max-width:100%;overflow-x:auto;margin-bottom:var(--e-4)}
-.rn-abas button{border:0;background:none;padding:6px 12px;border-radius:var(--raio-1);font:inherit;font-size:13px;font-weight:500;color:var(--texto-2);cursor:pointer;white-space:nowrap;min-height:32px}
+.rn-abas{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--superficie-2);border-radius:var(--raio-2);width:fit-content;max-width:100%;margin-bottom:var(--e-4)}
+.rn-abas button{flex:1 1 auto;border:0;background:none;padding:6px 10px;border-radius:var(--raio-1);font:inherit;font-size:13px;font-weight:500;color:var(--texto-2);cursor:pointer;white-space:nowrap;min-height:32px}
 .rn-abas button[aria-selected=true]{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-cartao)}
 .rn-abas button:focus-visible{outline:2px solid var(--marca-2);outline-offset:1px}
-.rn-corpo{font-size:16px;line-height:1.6;color:var(--texto)}
-@media (min-width:1200px){.rn-corpo{max-height:620px;overflow:auto;padding-right:6px}}
+.rn-corpo{font-size:15px;line-height:1.6;color:var(--texto)}
+@media (min-width:1200px){.rn-corpo{max-height:620px;overflow:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--linha-forte) transparent}}
 .rn-30{margin:0;padding:0;list-style:none;counter-reset:rn}
 .rn-30 li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--linha)}
 .rn-30 li:first-child{border-top:0;padding-top:0}
@@ -4389,7 +4392,7 @@ function numerosDia(N, alvo = conteudo) {
   const linha = (nome, ind, extra = {}) => {
     const r = {nm: el("span", {class: "nm", text: nome}), vl: el("span", {class: "vl", text: "–"}), vr: el("span", {class: "vr", text: " "}), st: el("span", {class: "qd-st"})};
     const sp = ind ? qdSpark(ind.spark) : null;
-    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, r.vr, el("span", {class: "dir"}, sp, r.st));
+    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, sp, r.vr, r.st);
     const o = {nome, ind, vivo: !!extra.vivo, link: extra.link, fonte: extra.fonte || (ind && ind.fonte), val: () => r.vl.textContent, vr: () => r.vr.textContent.trim(), sit: () => r.st.textContent, cls: () => r.st.className.replace(/^qd-st\s*/, "")};
     r.bt.onclick = () => qdHistorico(o, r.bt);
     r.pinta = (val, vtxt, sit, cls, tom) => {
