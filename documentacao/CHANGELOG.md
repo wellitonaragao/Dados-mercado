@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: modo noturno com a nova paleta, legendas que escondem séries e variação por vencimento do DI1
+
+- Modo noturno com a paleta escolhida (fundo #0B1220, superfícies #111C2E e #172438, cabeçalho #080F1B, bordas #26364D, textos #E8EEF6 e #A0AEC0, destaques #60A5FA e #2DD4BF, estados #34D399, #FB7185 e #FBBF24). A escolha salva continua valendo; sem escolha, a página segue o modo do sistema desde o primeiro carregamento, sem piscar.
+- Gráficos de linha: clicar num nome da legenda esconde ou mostra a série (pelo menos uma fica à mostra). O menu de cada seção ganhou "Como ler e metodologia".
+- Juros futuros (DI1): nova seção "Quanto cada vencimento andou (bps)", com barras e tabela ordenável contra 1, 5 ou 20 pregões. Entram só contratos com 20 negócios ou mais nas duas datas, sem interpolar. A tabela sai em CSV e a seção abre em tela cheia pelo menu.
+
 ## 16/12/2026: página inicial no estilo institucional
 
 - Números do dia viram um quadro em três colunas (Agora, Brasil, Mundo): valor em destaque, variação, período, minigráfico só quando há histórico guardado, data e situação do dado (ao vivo, atrasado, fechamento ou periódico). Clicar abre um painel lateral com 1M, 3M, 6M e 1A; YTD, 3A, 5A e Máx. ficam desativados e apontam para o gráfico completo da página. Dólar à vista, DI e juro real não têm histórico guardado e mostram só o valor.
