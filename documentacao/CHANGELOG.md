@@ -2,6 +2,15 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 16/12/2026: página inicial no estilo institucional
+
+- Números do dia viram um quadro em três colunas (Agora, Brasil, Mundo): valor em destaque, variação, período, minigráfico só quando há histórico guardado, data e situação do dado (ao vivo, atrasado, fechamento ou periódico). Clicar abre um painel lateral com 1M, 3M, 6M e 1A; YTD, 3A, 5A e Máx. ficam desativados e apontam para o gráfico completo da página. Dólar à vista, DI e juro real não têm histórico guardado e mostram só o valor.
+- Variações de juros e inflação seguem em p.p.; só o Ibovespa ganha cor de alta ou queda.
+- Resumo do dia em três níveis: Em 30 segundos (o que mudou), Resumo executivo (a carta) e Análise completa (manchete de cada região com atalho para os temas e as fontes, e os riscos com link).
+- Últimas notícias em lista de 7 itens com hora, tema, fonte e link; filtro pelos temas presentes; foto só na primeira; sem rotação automática.
+- Curvas de juros em grade 2x2, com a taxa de hoje, a de um mês antes e a diferença em bps só nos prazos calculados, sem interpolar.
+- A abertura da Selic fica como estava.
+
 ## 16/12/2026: gráficos e acabamento apontado pelo verificador de design (etapa 4 da evolução visual)
 
 - Paleta das séries: azul-marinho e verde-petróleo primeiro, seguidos de âmbar, violeta, azul-claro, magenta, verde e oliva. As oito cores têm contraste mínimo de 3:1 com o fundo e diferença CIEDE2000 mínima de 5 entre si na visão normal e nas simulações de deuteranopia, protanopia e tritanopia (a paleta anterior chegava a 1,7 no modo escuro). Vermelho fica fora: no site ele quer dizer queda. O modo escuro tem as mesmas famílias, mais claras.
