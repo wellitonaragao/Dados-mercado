@@ -27,10 +27,13 @@ def test_validador_sem_problemas():
 
 
 def test_tamanho_minimo_do_pedido():
-    assert len(AC["trilhas"]) == 7
-    assert len(AC["laboratorios"]) >= 11
+    assert len(AC["trilhas"]) >= 15
+    assert {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria"} <= {t["id"] for t in AC["trilhas"]}
+    assert len(AC["laboratorios"]) >= 19
     assert len(AC["casos"]) >= 4
     assert {"2008", "2014-2016", "2020", "2021-2023"} <= {c["id"] for c in AC["casos"]}
+    assert {"americanas", "banco-master", "cruzeiro-do-sul", "enron", "svb"} <= {c["id"] for c in AC["casos"]}
+    assert all(c.get("tema") for c in AC["casos"])
     for t in AC["trilhas"]:
         aulas = [a for a in AC["aulas"] if a["trilha"] == t["id"]]
         assert len(aulas) >= 4, t["id"]
@@ -61,6 +64,10 @@ def test_termos_estao_no_glossario(aula):
     assert not faltam, faltam
 
 
+def _N(x):
+    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
 CONTAS = {  # respostas numéricas conferidas de forma independente
     ("inv-risco-retorno", 0): (14 - 10) / 16,
     ("inv-diversificacao", 0): math.sqrt(0.25 * 400 + 0.25 * 100),
@@ -74,6 +81,34 @@ CONTAS = {  # respostas numéricas conferidas de forma independente
     ("q-econometria", 0): 0.30 / 0.12,
     ("q-backtest", 0): 100 * (1 - 0.95 ** 10),
     ("q-monte-carlo", 0): 10 / math.sqrt(40000),
+    ("cr-mercado", 0): (1.13 * 1.015 - 1) * 100,
+    ("cr-mercado", 1): 6 / 0.85,
+    ("cr-analise-emissor", 0): (10000 - 2000) / 2500,
+    ("cr-spread-perda", 0): 0.02 * 0.6 * 100,
+    ("cr-spread-perda", 1): 3 / 0.6,
+    ("cr-debentures-garantias", 0): (1 - (3000 / 3.5) / 1000) * 100,
+    ("cr-fidc", 0): (25 - 20) / 10 * 100,
+    ("cr-como-analisar", 0): (6000 + 4000 - 1000) / 2000,
+    ("der-futuros", 0): 100000 / 1.12,
+    ("der-futuros", 1): 5 * 1.12 / 1.04,
+    ("der-opcoes", 0): 12 - 100 + 100 / 1.1,
+    ("der-opcoes", 1): ((1.05 - 0.8) / 0.4) * 20 / 1.05,
+    ("der-black-scholes", 0): 100 * _N(0.6) - 100 * math.exp(-0.1) * _N(0.4),
+    ("der-credito", 0): 0.02 * 0.6 * 10000,
+    ("val-fundamentos", 0): 5 / (0.12 - 0.04),
+    ("val-custo-capital", 1): 0.6 * 15 + 0.4 * 10 * (1 - 0.34),
+    ("val-perpetuidade", 0): 100 * 1.04 / (0.11 - 0.04),
+    ("val-multiplos", 0): 0.5 * 1.05 / (0.12 - 0.05),
+    ("cont-demonstracoes", 0): (1000 - 600 - 200 - 50) * (1 - 0.34),
+    ("cont-indicadores", 0): 10 * 1.5 * 2,
+    ("mic-firma-mercados", 0): (100 - 20) / 2,
+    ("mic-jogos-oligopolio", 0): (100 - 10) / 3,
+    ("mac-is-lm", 1): 1 / (1 - 0.8 * 0.75 + 0.2),
+    ("mac-politica-expectativas", 0): 5 + 5 + 0.5 * 2 + 0.5 * -1,
+    ("est-probabilidade", 0): 0.8 * 0.05 / (0.8 * 0.05 + 0.1 * 0.95) * 100,
+    ("est-armadilhas", 0): (1 - 0.95 ** 20) * 100,
+    ("eco-problemas", 0): 2 + 3 * 0.5,
+    ("eco-series", 1): math.log(0.5) / math.log(0.8),
 }
 
 
@@ -89,3 +124,11 @@ def test_para_site_sem_dados_privados():
     site = json.dumps(academia.para_site(AC), ensure_ascii=False)
     assert "localStorage" not in site
     assert not re.search(r"(api[_-]?key|token|senha)\s*[:=]", site, re.I)
+
+
+def test_aulas_novas_tem_roteiro_de_analise():
+    novas = [a for a in AC["aulas"] if a["trilha"] in {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria"}]
+    assert len(novas) >= 45
+    for a in novas:
+        an = a.get("analise") or {}
+        assert an.get("checklist") and an.get("alertas"), a["id"]
