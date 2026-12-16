@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados de Mercado, proposta A: institucional</title>
+<script>try{const t=localStorage.getItem("dm-proto-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --app:light-dark(#EDF1F5,#0B1220);--pn:light-dark(#FFFFFF,#111C2E);--pn2:light-dark(#F6F8FA,#172438);
+  --hd:light-dark(#08253D,#080F1B);--hd2:light-dark(#0D3050,#0F1A2B);--hd-t:#E6EEF6;--hd-t2:light-dark(#9DB6CC,#8FA3BA);
+  --ink:light-dark(#172B3A,#E8EEF6);--ink2:light-dark(#526579,#A0AEC0);--ink3:light-dark(#6B7C8D,#8494A8);
+  --ln:light-dark(#E2E8F0,#26364D);--ln2:light-dark(#EEF2F6,#1C2B40);
+  --nv:light-dark(#08253D,#60A5FA);--tl:light-dark(#087E83,#2DD4BF);--mint:#40C9A2;
+  --pos:light-dark(#087A55,#34D399);--neg:light-dark(#C83745,#FB7185);--warn:light-dark(#9A5E07,#FBBF24);
+  --comp:light-dark(#7F92A6,#7C8DA3);--grade:light-dark(#EEF2F6,#1E2C42);
+  --sombra:0 1px 2px light-dark(rgba(16,40,60,.05),rgba(0,0,0,.3));--sombra2:0 12px 32px light-dark(rgba(8,37,61,.14),rgba(0,0,0,.5));
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--app);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tl);outline-offset:2px;border-radius:3px}
+h1,h2,h3{margin:0;font-weight:600}
+
+/* cabeçalho */
+header{position:sticky;top:0;z-index:30;background:var(--hd);color:var(--hd-t)}
+.l1{display:flex;align-items:center;gap:16px;height:44px;padding:0 20px;max-width:1440px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.marca svg{width:24px;height:24px}
+.marca b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.slogan{color:var(--hd-t2);font-size:12px;border-left:1px solid #ffffff26;padding-left:12px;white-space:nowrap}
+.l1 .esp{flex:1}
+.meta{display:flex;gap:16px;color:var(--hd-t2);font-size:12px;white-space:nowrap}
+.meta b{color:var(--hd-t);font-weight:500}
+.busca{position:relative}
+.busca input{width:220px;height:30px;border-radius:6px;border:1px solid #ffffff22;background:#ffffff12;color:var(--hd-t);padding:0 10px 0 30px;font:inherit;font-size:13px}
+.busca input::placeholder{color:var(--hd-t2)}
+.busca svg{position:absolute;left:9px;top:8px;width:14px;height:14px;stroke:var(--hd-t2);fill:none;stroke-width:2}
+.res{position:absolute;right:0;top:36px;width:380px;max-height:60vh;overflow:auto;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:8px;box-shadow:var(--sombra2);padding:6px;display:none}
+.res.on{display:block}
+.res a{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:8px;border-radius:6px;text-decoration:none;font-size:13px}
+.res a:hover,.res a:focus{background:var(--pn2)}
+.res small{color:var(--ink3)}
+.res .vazio{padding:10px;color:var(--ink2);font-size:13px}
+.ic{width:32px;height:30px;display:grid;place-items:center;border-radius:6px;border:1px solid #ffffff22;background:transparent;cursor:pointer;color:var(--hd-t)}
+.ic:hover{background:#ffffff14}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#bt-menu{display:none}
+nav.l2{border-top:1px solid #ffffff14;background:var(--hd)}
+.mn{display:flex;gap:2px;list-style:none;margin:0 auto;padding:0 12px;max-width:1440px;height:38px}
+.mn-cat{position:relative}
+.mn-bt{height:38px;display:flex;align-items:center;gap:7px;padding:0 12px;border:0;background:none;color:var(--hd-t2);font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent}
+.mn-bt:hover,.mn-cat.aberta .mn-bt{color:var(--hd-t)}
+.mn-cat.ativa .mn-bt{color:#fff;border-bottom-color:var(--mint)}
+.mn-bt .cat-ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.8}
+.mn-seta{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .16s}
+.mn-cat.aberta .mn-seta{transform:rotate(180deg)}
+.mn-painel{position:absolute;left:0;top:40px;display:none;grid-template-columns:repeat(var(--cols),minmax(190px,1fr));gap:4px 20px;padding:14px 16px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:8px;box-shadow:var(--sombra2);min-width:240px;width:max-content;max-width:min(860px,92vw)}
+.mn-cat.aberta .mn-painel{display:grid}
+.mn-cat:nth-last-child(-n+2) .mn-painel{left:auto;right:0}
+.mn-gt{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--tl)}
+.mn-painel ul{list-style:none;margin:0;padding:0}
+.mn-painel a{display:block;padding:6px 8px;margin:0 -8px;border-radius:5px;text-decoration:none;font-size:13px}
+.mn-painel a:hover,.mn-painel a:focus{background:var(--pn2)}
+
+/* faixa de cotações */
+.tk{background:var(--hd2);color:var(--hd-t);height:30px;overflow:hidden;border-top:1px solid #ffffff10;font-size:12.5px}
+.tk-tr{display:flex;width:max-content;animation:gira var(--dur,90s) linear infinite}
+.tk:hover .tk-tr{animation-play-state:paused}
+.tk-g{display:flex}
+.tk span{display:flex;align-items:center;gap:7px;padding:0 16px;height:30px;border-right:1px solid #ffffff12;white-space:nowrap;color:var(--hd-t2)}
+.tk b{color:var(--hd-t);font-weight:500}
+.tk i{font-style:normal;font-size:11.5px}
+@keyframes gira{to{transform:translateX(-50%)}}
+
+/* área principal */
+main{max-width:1440px;margin:0 auto;padding:16px 20px 40px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:6px;box-shadow:var(--sombra);display:flex;flex-direction:column}
+.pn-h{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 14px;border-bottom:1px solid var(--ln2)}
+.pn-h h2{font-size:13px;font-weight:600}
+.pn-h .meta-p{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}
+.pn-b{padding:12px 14px;flex:1}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:1/-1}
+
+/* números do dia: quadro de cotações */
+.qd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.qd-col+.qd-col{border-left:1px solid var(--ln2)}
+.qd-cab{display:flex;align-items:baseline;gap:8px;padding:10px 14px 6px}
+.qd-cab h3{font-size:12.5px;font-weight:600;color:var(--tl)}
+.qd-cab small{color:var(--ink3);font-size:12px}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;padding:9px 14px;border:0;border-top:1px solid var(--ln2);background:none;text-align:left;cursor:pointer;transition:background .15s}
+.qr:hover{background:var(--pn2)}
+.qr .nm{font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.qr .vl{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.qr .vr{font-size:12.5px;color:var(--ink2)}
+.qr .vr b{font-weight:500;color:var(--ink)}
+.qr .vr .sobe.tom,.qr .vr .tom-sobe{color:var(--pos)}.qr .vr .tom-desce{color:var(--neg)}
+.qr .dir{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.qr .sp{display:block}
+.sp path{fill:none;stroke:var(--nv);stroke-width:1.6;stroke-linejoin:round}
+.sp circle{fill:var(--tl)}
+.st{font-size:11.5px;color:var(--ink3);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+.st.fechamento::before{background:var(--tl)}.st.atrasado::before{background:var(--warn)}.st.periodico::before{background:var(--comp)}
+.qd-nota{margin:0;padding:8px 14px 10px;color:var(--ink3);font-size:12px;border-top:1px solid var(--ln2)}
+
+/* resumo em três níveis */
+.ab{display:flex;gap:2px;padding:3px;background:var(--pn2);border-radius:6px;margin-left:auto}
+.ab button{border:0;background:none;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer}
+.ab button[aria-selected=true]{background:var(--pn);color:var(--ink);box-shadow:var(--sombra)}
+.r30{list-style:none;margin:0;padding:0;counter-reset:r}
+.r30 li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--ln2);font-size:14px;line-height:1.55}
+.r30 li:first-child{border-top:0;padding-top:2px}
+.r30 li::before{counter-increment:r;content:counter(r);font-size:12px;font-weight:600;color:var(--tl);padding-top:2px}
+.rx p{margin:0 0 12px;font-size:15px;line-height:1.6;max-width:68ch}
+.rx p:first-child{font-weight:500}
+.rc details{border-top:1px solid var(--ln2);padding:8px 0}
+.rc summary{cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;display:flex;gap:8px;align-items:baseline}
+.rc summary::-webkit-details-marker{display:none}
+.rc summary::before{content:"+";color:var(--tl);width:12px}
+.rc details[open] summary::before{content:"−"}
+.rc summary span{font-weight:400;color:var(--ink2);font-size:13px}
+.rc h4{margin:12px 0 4px;font-size:13px;color:var(--tl)}
+.rc p{margin:0 0 6px;font-size:14px;line-height:1.6}
+.rc .fts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-bottom:8px}
+.rc .fts a{color:var(--ink2)}
+.rolar{max-height:520px;overflow:auto}
+
+/* curvas */
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cv-it{padding:12px 14px 6px;border-top:1px solid var(--ln2)}
+.cv-it:nth-child(-n+2){border-top:0}
+.cv-it:nth-child(even){border-left:1px solid var(--ln2)}
+.cv-it h3{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.cv-it h3 small{color:var(--ink3);font-weight:400;font-size:12px;margin-left:auto}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--ink2)}
+.leg i{display:inline-block;width:16px;height:0;border-top:2.5px solid var(--nv);vertical-align:middle;margin-right:6px}
+.leg i.c{border-top:2px dashed var(--comp)}
+
+/* gráfico comum */
+.g-caixa{position:relative}
+.g{display:block;overflow:visible;font-family:inherit;touch-action:pan-y}
+.g-grade{stroke:var(--grade);stroke-width:1}
+.g-ey,.g-ex{fill:var(--ink3);font-size:12px}
+.g-l{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.g-atual{stroke:var(--nv);stroke-width:2.5}
+.g-comp{stroke:var(--comp);stroke-width:1.8;stroke-dasharray:4 4}
+.g-proj{stroke:var(--tl);stroke-width:2;stroke-dasharray:5 4}
+.g-proj2{stroke:var(--comp);stroke-width:1.8;stroke-dasharray:2 3}
+circle.g-atual,circle.g-foco.g-atual{fill:var(--nv);stroke:var(--pn);stroke-width:1.5}
+circle.g-comp,circle.g-foco.g-comp{fill:var(--comp);stroke:var(--pn);stroke-width:1.5}
+circle.g-foco.g-proj{fill:var(--tl)}circle.g-foco.g-proj2{fill:var(--comp)}
+.g-fim{fill:var(--tl)}
+.g-ult rect{fill:var(--nv)}.g-ult text{fill:var(--pn);font-size:12px;font-weight:600}
+.g-mira{stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 3}
+.g-marca{stroke:var(--ink3);stroke-width:1}.g-marca-t{fill:var(--ink3);font-size:12px}
+.g-tip{position:absolute;z-index:5;pointer-events:none;min-width:190px;background:var(--pn);border:1px solid var(--ln);border-radius:6px;box-shadow:var(--sombra2);padding:8px 10px;font-size:12.5px}
+.g-tip-t{font-weight:600;margin-bottom:4px}
+.g-tip-l,.g-tip-dif{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:1px 0}
+.g-tip-dif{grid-template-columns:1fr auto;border-top:1px solid var(--ln2);margin-top:4px;padding-top:4px;color:var(--ink2)}
+.g-tip-l b,.g-tip-dif b{text-align:right;color:var(--ink);font-weight:600}
+.g-tip-c{width:10px;height:2px;background:var(--nv)}.g-tip-c.g-comp,.g-tip-c.g-proj2{background:var(--comp)}.g-tip-c.g-proj{background:var(--tl)}
+.g-tip-u{color:var(--ink3);font-size:11.5px;margin-top:2px}
+@media (prefers-reduced-motion:no-preference){.anima .g-atual{stroke-dasharray:1;stroke-dashoffset:1;animation:traco 1.2s ease-out forwards}}
+@keyframes traco{to{stroke-dashoffset:0}}
+
+/* notícias */
+.fl{display:flex;flex-wrap:wrap;gap:4px}
+.fl button{border:1px solid var(--ln);background:var(--pn);border-radius:5px;padding:3px 9px;font-size:12px;color:var(--ink2);cursor:pointer}
+.fl button[aria-pressed=true]{background:var(--nv);border-color:var(--nv);color:var(--pn)}
+.nt{list-style:none;margin:0;padding:0}
+.nt li{border-top:1px solid var(--ln2)}
+.nt li:first-child{border-top:0}
+.nt a{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;text-decoration:none}
+.nt a:hover h3{color:var(--tl)}
+.nt time{font-size:12px;color:var(--ink3);padding-top:2px}
+.nt h3{font-size:14px;font-weight:500;line-height:1.4;transition:color .15s}
+.nt small{display:block;color:var(--ink3);font-size:12px;margin-top:3px}
+.nt .top a{grid-template-columns:1fr}
+.nt .top img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px;display:block;margin-bottom:8px;background:var(--pn2)}
+.nt .top h3{font-size:16px;font-weight:600}
+.mais{margin-top:6px;border:0;background:none;color:var(--tl);font-weight:500;font-size:13px;cursor:pointer;padding:4px 0}
+
+/* calendário */
+.cal{width:100%;border-collapse:collapse;font-size:13px}
+.cal th{font-size:12px;font-weight:500;color:var(--ink3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln)}
+.cal td{padding:6px 8px;border-bottom:1px solid var(--ln2)}
+.cal .n{text-align:right}
+.cal .dia td{background:var(--pn2);font-weight:600;font-size:12.5px;color:var(--tl);padding:5px 8px}
+.cal .ad{color:var(--ink3)}
+.scroll{overflow-x:auto}
+
+/* painel lateral do indicador */
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);background:var(--pn);color:var(--ink);box-shadow:var(--sombra2)}
+dialog::backdrop{background:light-dark(rgba(8,37,61,.32),rgba(0,0,0,.55))}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:entra .18s ease-out}}
+@keyframes entra{from{transform:translateX(24px);opacity:0}}
+.dl-h{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--ln)}
+.dl-h h2{font-size:16px}
+.dl-h p{margin:2px 0 0;color:var(--ink3);font-size:12.5px}
+.dl-h .ic{margin-left:auto;color:var(--ink);border-color:var(--ln)}
+.dl-b{padding:16px 20px;display:grid;gap:16px}
+.dl-vl{font-size:30px;font-weight:600;letter-spacing:-.01em}
+.vt{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ln);border-radius:6px}
+.vt div{padding:8px 10px}.vt div+div{border-left:1px solid var(--ln2)}
+.vt small{display:block;color:var(--ink3);font-size:12px}.vt b{font-weight:600}
+.pr{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--pn2);border-radius:6px;width:max-content;max-width:100%}
+.pr button{border:0;background:none;padding:5px 10px;border-radius:4px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}
+.pr button[aria-pressed=true]{background:var(--pn);color:var(--ink);box-shadow:var(--sombra)}
+.pr button:disabled{opacity:.4;cursor:not-allowed}
+.dl-nota{color:var(--ink3);font-size:12.5px;margin:0}
+.dl-b a.abrir{color:var(--tl);font-weight:500}
+footer{max-width:1440px;margin:0 auto;padding:0 20px 32px;color:var(--ink3);font-size:12px}
+
+@media (max-width:1180px){.c8,.c4,.c7,.c5{grid-column:1/-1}.slogan{display:none}}
+@media (max-width:900px){
+  .meta,.busca{display:none}
+  #bt-menu{display:grid}
+  nav.l2{display:none;max-height:calc(100dvh - 74px);overflow:auto}
+  header.menu-on nav.l2{display:block}
+  .mn{flex-direction:column;height:auto;padding:6px 12px 14px}
+  .mn-bt{width:100%;justify-content:space-between;border-bottom:0;height:44px}
+  .mn-cat.ativa .mn-bt{border-bottom:0;box-shadow:inset 3px 0 var(--mint)}
+  .mn-painel{position:static;width:auto;max-width:none;grid-template-columns:1fr;box-shadow:none;margin:0 0 8px}
+  .qd{grid-template-columns:1fr}.qd-col+.qd-col{border-left:0;border-top:1px solid var(--ln)}
+  .cv{grid-template-columns:1fr}.cv-it{border-left:0!important;border-top:1px solid var(--ln2)!important}.cv-it:first-child{border-top:0!important}
+  main{padding:12px}
+  .l1{padding:0 12px}
+}
+@media (max-width:600px){.cal{font-size:12.5px}.cal .op{display:none}.vt{grid-template-columns:repeat(2,1fr)}.vt div:nth-child(3){border-left:0}.vt div:nth-child(n+3){border-top:1px solid var(--ln2)}}
+@media (prefers-reduced-motion:reduce){.tk-tr{animation:none}}
+</style>
+</head>
+<body>
+<header id="topo">
+  <div class="l1">
+    <a class="marca" href="https://wellitonaragao.github.io/Dados-mercado/index.html" aria-label="Dados de Mercado, página inicial">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0F3B5F"/><path d="M4 17.5c3 0 3.5-6 6.5-6s3 3 5.5 3 2.5-6 4-8" fill="none" stroke="#40C9A2" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="6.5" r="1.6" fill="#E6EEF6"/></svg>
+      <b>Dados de Mercado</b>
+    </a>
+    <span class="slogan">Inteligência de mercado e macroeconomia</span>
+    <span class="esp"></span>
+    <div class="meta"><span>Referência <b id="m-ref"></b></span><span>Atualizado <b id="m-hora"></b></span></div>
+    <div class="busca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar páginas, indicadores e notícias" aria-label="Buscar" autocomplete="off">
+      <div class="res" id="res" role="listbox"></div>
+    </div>
+    <button class="ic" type="button" data-acao="tema" aria-label="Alternar modo escuro" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <button class="ic" id="bt-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="l2" id="nav" aria-label="Navegação principal"><ul class="mn" id="mn"></ul></nav>
+  <div class="tk" aria-hidden="true"><div class="tk-tr" id="tk"></div></div>
+</header>
+
+<main>
+  <section class="pn c8" aria-labelledby="h-num">
+    <div class="pn-h"><h2 id="h-num">Números do dia</h2><span class="meta-p">Clique em um indicador para ver o histórico</span></div>
+    <div class="qd" id="qd"></div>
+    <p class="qd-nota">No site, o grupo Agora segue a B3 ao vivo, com até 15 minutos de atraso. Neste protótipo ele mostra o fechamento de 15/12.</p>
+  </section>
+
+  <section class="pn c4" aria-labelledby="h-res">
+    <div class="pn-h"><h2 id="h-res">Resumo do dia</h2>
+      <div class="ab" role="tablist" aria-label="Nível de leitura">
+        <button role="tab" aria-selected="true" aria-controls="r-30" id="t-30">30 segundos</button>
+        <button role="tab" aria-selected="false" aria-controls="r-ex" id="t-ex">Executivo</button>
+        <button role="tab" aria-selected="false" aria-controls="r-co" id="t-co">Completo</button>
+      </div>
+    </div>
+    <div class="pn-b rolar">
+      <ol class="r30" id="r-30" role="tabpanel" aria-labelledby="t-30"></ol>
+      <div class="rx" id="r-ex" role="tabpanel" aria-labelledby="t-ex" hidden></div>
+      <div class="rc" id="r-co" role="tabpanel" aria-labelledby="t-co" hidden></div>
+    </div>
+  </section>
+
+  <section class="pn c8" aria-labelledby="h-cv">
+    <div class="pn-h"><h2 id="h-cv">Curvas de juros</h2><div class="leg"><span><i></i>Hoje</span><span><i class="c"></i>Um mês antes</span></div></div>
+    <div class="cv" id="cv"></div>
+  </section>
+
+  <section class="pn c4" aria-labelledby="h-nt">
+    <div class="pn-h"><h2 id="h-nt">Notícias</h2><span class="meta-p" id="nt-n"></span></div>
+    <div class="pn-b"><div class="fl" id="fl" role="group" aria-label="Filtrar notícias"></div><ul class="nt" id="nt"></ul><button class="mais" id="nt-mais" type="button">Mostrar mais notícias</button></div>
+  </section>
+
+  <section class="pn c7" aria-labelledby="h-cal">
+    <div class="pn-h"><h2 id="h-cal">Calendário econômico</h2><span class="meta-p">Horário de Brasília</span></div>
+    <div class="scroll"><table class="cal"><thead><tr><th>Hora</th><th>País</th><th>Divulgação</th><th class="n op">Anterior</th><th class="n">Consenso</th><th class="n">Resultado</th></tr></thead><tbody id="cal"></tbody></table></div>
+  </section>
+
+  <section class="pn c5" aria-labelledby="h-sl">
+    <div class="pn-h"><h2 id="h-sl">Selic: histórico e projeções</h2><span class="meta-p" id="sl-meta"></span></div>
+    <div class="pn-b"><div class="leg" style="margin-bottom:6px"><span><i></i>Meta Selic</span><span><i class="c" style="border-top-color:var(--tl)"></i>Focus</span><span><i class="c"></i>Curva de juros</span></div><div id="sl"></div></div>
+  </section>
+</main>
+<footer>Protótipo A, institucional. Dados reais da página inicial gerada em <span id="f-ger"></span>. Fontes nos painéis e no site.</footer>
+
+<dialog id="dl" aria-labelledby="dl-t">
+  <div class="dl-h"><div><h2 id="dl-t"></h2><p id="dl-f"></p></div><button class="ic" type="button" id="dl-x" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dl-b">
+    <div><div class="dl-vl" id="dl-v"></div><div class="st" id="dl-s"></div></div>
+    <div class="vt" id="dl-vt"></div>
+    <div class="pr" id="dl-pr" role="group" aria-label="Período"></div>
+    <div id="dl-g"></div>
+    <p class="dl-nota" id="dl-n"></p>
+    <a class="abrir" id="dl-a" href="#">Abrir no site</a>
+  </div>
+</dialog>
+
+<script src="dados.js"></script>
+<script src="comum.js"></script>
+<script>
+{
+const C = window.DMC, DM = C.DM, $ = (s) => document.querySelector(s), esc = C.esc;
+const ICONES = {"layout-dashboard": '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  "line-chart": '<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', "graduation-cap": '<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'};
+C.menu($("#mn"), {icone: (c) => `<svg class="cat-ic" viewBox="0 0 24 24" aria-hidden="true">${ICONES[c.ic] || ""}</svg>`});
+$("#bt-menu").addEventListener("click", (e) => { const on = $("#topo").classList.toggle("menu-on"); e.currentTarget.setAttribute("aria-expanded", String(on)); });
+document.querySelectorAll("[data-acao=tema]").forEach((b) => b.addEventListener("click", C.alternarTema));
+C.aplicarTema(document.documentElement.dataset.theme);
+$("#m-ref").textContent = C.ddmm(C.HOJE) + "/" + C.HOJE.slice(0, 4);
+$("#m-hora").textContent = C.HORA;
+$("#f-ger").textContent = DM.gerado;
+
+// busca
+const q = $("#q"), res = $("#res");
+q.addEventListener("input", () => { const r = C.buscar(q.value); res.classList.toggle("on", !!q.value.trim());
+  res.innerHTML = r.length ? r.map((x) => `<a href="${esc(x.u)}" role="option"><small>${esc(x.tipo)}</small><span>${esc(x.t)}<br><small>${esc(x.sub)}</small></span></a>`).join("") : `<div class="vazio">Nada encontrado para essa busca.</div>`; });
+q.addEventListener("keydown", (e) => { if (e.key === "Escape") { q.value = ""; res.classList.remove("on"); } if (e.key === "ArrowDown") { e.preventDefault(); res.querySelector("a")?.focus(); } });
+res.addEventListener("keydown", (e) => { const L = [...res.querySelectorAll("a")], k = L.indexOf(document.activeElement); if (e.key === "ArrowDown") { e.preventDefault(); L[(k + 1) % L.length]?.focus(); } if (e.key === "ArrowUp") { e.preventDefault(); k <= 0 ? q.focus() : L[k - 1].focus(); } });
+document.addEventListener("click", (e) => { if (!e.target.closest(".busca")) res.classList.remove("on"); });
+
+// faixa de cotações
+const itTk = DM.ticker.filter((id) => DM.ind[id]).map((id) => { const v = C.variacao(id); return `<span>${esc(C.I(id).c)} <b>${esc(C.I(id).v)}</b><i>${v.seta} ${esc(v.txt.replace(/^[+−]/, ""))}</i></span>`; }).join("");
+$("#tk").innerHTML = `<div class="tk-g">${itTk}</div><div class="tk-g">${itTk}</div>`;
+$("#tk").style.setProperty("--dur", DM.ticker.length * 4.5 + "s");
+
+// números do dia
+$("#qd").innerHTML = DM.grupos.map(([g, sub, ids]) => `<div class="qd-col"><div class="qd-cab"><h3>${esc(g)}</h3><small>${esc(sub)}</small></div>${ids.map((id) => {
+  const x = C.I(id), v = C.variacao(id), s = C.situacao(id);
+  return `<button class="qr" type="button" data-id="${id}" aria-label="${esc(x.n)}: ${esc(x.v)}, ${esc(v.txt)} ${esc(v.rot)}. Ver histórico">
+    <span class="nm">${esc(x.c)}</span>
+    <span class="dir">${C.spark(id, 84, 26)}<span class="st ${s.cls}">${esc(s.txt)} ${esc(C.dataRef(id))}</span></span>
+    <span class="vl">${esc(x.v)}</span>
+    <span class="vr"><b class="tom-${v.tom}">${v.seta} ${esc(v.txt)}</b> ${esc(v.rot)}</span></button>`; }).join("")}</div>`).join("");
+$("#qd").addEventListener("click", (e) => { const b = e.target.closest(".qr"); if (b) abrir(b.dataset.id); });
+
+// painel lateral com histórico
+const dl = $("#dl");
+function abrir(id) {
+  const x = C.I(id), s = C.situacao(id);
+  $("#dl-t").textContent = x.n; $("#dl-f").textContent = x.fonte + ", " + x.u;
+  $("#dl-v").textContent = x.v; $("#dl-s").className = "st " + s.cls; $("#dl-s").textContent = s.txt + " " + C.dataRef(id);
+  $("#dl-vt").innerHTML = [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "12 meses"]].map(([k, r]) => `<div><small>${r}</small><b>${esc((x.vt[k] || "–").replace(/^-/, "−"))}</b></div>`).join("");
+  const desenhar = (p) => { $("#dl-pr").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p))); C.historico($("#dl-g"), id, p); };
+  $("#dl-pr").innerHTML = C.PERIODOS.map(([p]) => `<button type="button" data-p="${p}" ${C.periodoDisponivel(p) ? "" : "disabled title=\"Este período fica na ficha completa do site\""}>${p}</button>`).join("");
+  $("#dl-pr").onclick = (e) => { const b = e.target.closest("button:not(:disabled)"); if (b) desenhar(b.dataset.p); };
+  $("#dl-n").textContent = "A página inicial guarda o último ano desta série em até 60 pontos. YTD, 3A, 5A e Máx. ficam na ficha completa do indicador no site.";
+  $("#dl-a").href = x.link;
+  dl.showModal(); desenhar("1A");
+}
+$("#dl-x").addEventListener("click", () => dl.close());
+dl.addEventListener("click", (e) => { if (e.target === dl) dl.close(); });
+
+// resumo em três níveis
+const R = DM.resumo;
+$("#r-30").innerHTML = R.mudancas.map((t) => `<li>${esc(t)}</li>`).join("");
+$("#r-ex").innerHTML = R.geral.split(/\n\n+/).map((p) => `<p>${esc(p)}</p>`).join("");
+$("#r-co").innerHTML = R.focos.map((f, i) => `<details${i ? "" : " open"}><summary>${esc(f.nome)} <span>${esc(f.manchete)}</span></summary>${f.temas.map((t) => `<h4>${esc(t.tema)}</h4><p>${esc(t.texto)}</p><div class="fts">${t.fontes.map((x) => `<a href="${esc(x.link)}">${esc(x.nome)}</a>`).join("")}</div>`).join("")}</details>`).join("")
+  + `<details><summary>Riscos <span>O que pode mudar o cenário</span></summary>${R.riscos.map((r) => `<p>${esc(r.texto)} ${r.link ? `<a href="${esc(r.link)}">Fonte</a>` : ""}</p>`).join("")}</details>`;
+const tabs = [...document.querySelectorAll("[role=tab]")];
+tabs.forEach((t, i) => { t.addEventListener("click", () => sel(i)); t.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { sel((i + 1) % 3); tabs[(i + 1) % 3].focus(); } if (e.key === "ArrowLeft") { sel((i + 2) % 3); tabs[(i + 2) % 3].focus(); } }); });
+function sel(i) { tabs.forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; document.getElementById(t.getAttribute("aria-controls")).hidden = k !== i; }); }
+sel(0);
+
+// curvas 2x2
+$("#cv").innerHTML = C.CURVAS.map(([k, t]) => `<div class="cv-it"><h3>${esc(t)}<small>${esc(C.ddmm(DM.curvas[k].data))} contra ${esc(C.ddmm(DM.curvas[k].data_mes))}</small></h3><div class="anima" id="cv-${k}"></div></div>`).join("");
+C.CURVAS.forEach(([k]) => { const s = C.serieCurva(k); s.series.forEach((x) => x.pontos = true); C.grafico(document.getElementById("cv-" + k), {...s, h: 190, dif: true, unidade: "% ao ano, diferença em pontos-base", rotulo: s.titulo, animar: true}); });
+
+// notícias
+let filtro = "todas", qtd = 7;
+$("#fl").innerHTML = C.filtrosNoticias().map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filtro}">${esc(t)}</button>`).join("");
+$("#fl").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; qtd = 7; $("#fl").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); noticias(); });
+$("#nt-mais").addEventListener("click", () => { qtd += 6; noticias(); });
+function noticias() {
+  const L = DM.noticias.filter((n) => filtro === "todas" || n.tema === filtro);
+  $("#nt").innerHTML = L.slice(0, qtd).map((n, i) => `<li class="${i ? "" : "top"}"><a href="${esc(n.l)}">${i ? `<time>${esc(C.quando(n.q))}</time>` : ""}<div>${!i && n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<h3>${esc(n.t)}</h3><small>${i ? "" : esc(C.quando(n.q)) + ", "}${esc(C.TEMAS[n.tema] || "")}, ${esc(n.f)}</small></div></a></li>`).join("");
+  $("#nt-mais").hidden = L.length <= qtd; $("#nt-n").textContent = L.length + " nas últimas horas";
+}
+noticias();
+
+// calendário
+$("#cal").innerHTML = C.agenda(4).map((d) => `<tr class="dia"><td colspan="6">${esc(d.rot)}</td></tr>` + d.itens.map((r) => `<tr><td>${esc(r.h)}</td><td>${esc(r.pais)}</td><td>${esc(r.ev)}</td><td class="n op">${esc(r.ant || "–")}</td><td class="n">${esc(r.cons || "–")}</td><td class="n${r.res ? "" : " ad"}">${esc(r.res || "a divulgar")}</td></tr>`).join("")).join("");
+
+// Selic
+const S = DM.selic, ts = (d) => new Date(d + "T12:00").getTime();
+$("#sl-meta").textContent = "Focus de " + C.ddmm(S.data_focus) + ", curva de " + C.ddmm(S.data_curva);
+const anos = []; for (let a = 2021; a <= 2029; a++) anos.push(ts(a + "-01-01"));
+C.grafico($("#sl"), {series: [{nome: "Meta Selic", pts: S.hist.map(([d, v]) => [ts(d), v]), tipo: "atual"}, {nome: "Focus", pts: S.focus.map(([d, v]) => [ts(d), v]), tipo: "proj", pontos: true}, {nome: "Curva de juros", pts: S.mercado.map(([d, v]) => [ts(d), v]), tipo: "proj2", pontos: true}],
+  h: 220, xTicks: anos, xFmt: (t) => String(new Date(t).getFullYear()), tipTitulo: (t) => { const d = new Date(t); return ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][d.getMonth()] + "/" + d.getFullYear(); },
+  tol: 20 * 864e5, marca: {x: ts(C.HOJE), rot: "Hoje"}, unidade: "% ao ano", rotulo: "Trajetória da Selic com projeções"});
+}
+</script>
+</body>
+</html>

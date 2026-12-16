@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados de Mercado, proposta B: research</title>
+<script>try{const t=localStorage.getItem("dm-proto-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#0B1220);--bg2:light-dark(#F4F6F8,#111C2E);--bg3:light-dark(#EAF2F2,#132A33);
+  --ink:light-dark(#15222D,#E8EEF6);--ink2:light-dark(#4F5D69,#A0AEC0);--ink3:light-dark(#6A7783,#8696AA);
+  --rule:light-dark(#D9DFE5,#26364D);--rule2:light-dark(#ECEFF2,#1A283C);--forte:light-dark(#15222D,#C9D4E2);
+  --nv:light-dark(#0E2F4D,#93B6FA);--tl:light-dark(#0A6F74,#2DD4BF);--comp:light-dark(#8592A0,#7C8DA3);--grade:light-dark(#EEF1F4,#1C2A3E);
+  --pos:light-dark(#087A55,#34D399);--neg:light-dark(#C83745,#FB7185);--warn:light-dark(#9A5E07,#FBBF24);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tl);outline-offset:2px;border-radius:2px}
+h1,h2,h3,h4{margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* cabeçalho editorial */
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--rule)}
+.util{display:flex;align-items:center;gap:16px;height:36px;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--rule2)}
+.util .esp{flex:1}
+.mast{display:flex;align-items:center;gap:20px;padding:12px 0 10px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+.marca svg{width:30px;height:30px;flex:none}
+.marca b{font:600 30px/1 var(--serif);letter-spacing:-.015em}
+.slogan{font:italic 400 16px/1.3 var(--serif);color:var(--ink2);padding-left:18px;border-left:1px solid var(--rule)}
+.mast .esp{flex:1}
+.bt{height:36px;min-width:36px;display:inline-grid;place-items:center;border:1px solid var(--rule);background:var(--bg);border-radius:18px;cursor:pointer;padding:0 12px;font-size:13px}
+.bt:hover{border-color:var(--forte)}
+.bt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.busca{position:relative}
+.busca input{width:240px;height:36px;border:1px solid var(--rule);border-radius:18px;padding:0 14px 0 36px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.busca svg{position:absolute;left:13px;top:10px;width:16px;height:16px;fill:none;stroke:var(--ink3);stroke-width:1.8}
+.res{position:absolute;right:0;top:42px;width:400px;max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--rule);box-shadow:0 14px 34px light-dark(rgba(21,34,45,.12),rgba(0,0,0,.5));padding:6px 0;display:none}
+.res.on{display:block}
+.res a{display:block;padding:8px 14px;text-decoration:none;font-size:14px}
+.res a:hover,.res a:focus{background:var(--bg2)}
+.res small{display:block;color:var(--ink3);font-size:12.5px}
+.res .vazio{padding:10px 14px;color:var(--ink2)}
+#bt-menu{display:none}
+nav{border-top:1px solid var(--rule2)}
+.mn{display:flex;list-style:none;margin:0;padding:0;gap:4px;height:42px}
+.mn-cat{position:relative}
+.mn-bt{height:42px;border:0;background:none;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent}
+.mn-cat:first-child .mn-bt{padding-left:0}
+.mn-bt:hover,.mn-cat.aberta .mn-bt{color:var(--ink)}
+.mn-cat.ativa .mn-bt{color:var(--ink);border-bottom-color:var(--tl)}
+.mn-seta{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6}
+.mn-painel{position:absolute;top:43px;left:0;display:none;grid-template-columns:repeat(var(--cols),minmax(200px,1fr));gap:6px 28px;padding:18px 20px;background:var(--bg);border:1px solid var(--rule);border-top:2px solid var(--tl);box-shadow:0 14px 34px light-dark(rgba(21,34,45,.1),rgba(0,0,0,.5));width:max-content;max-width:min(880px,92vw)}
+.mn-cat.aberta .mn-painel{display:grid}
+.mn-cat:nth-last-child(-n+2) .mn-painel{left:auto;right:0}
+.mn-gt{margin:0 0 6px;font:italic 500 15px/1.3 var(--serif);color:var(--tl)}
+.mn-painel ul{list-style:none;margin:0;padding:0}
+.mn-painel a{display:block;padding:5px 0;text-decoration:none;font-size:14px}
+.mn-painel a:hover,.mn-painel a:focus{color:var(--tl);text-decoration:underline;text-underline-offset:3px}
+
+/* cotações: linha estática que rola para o lado */
+.tk{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;font-size:13px;height:36px;border-top:1px solid var(--rule2)}
+.tk::-webkit-scrollbar{display:none}
+.tk .rot{flex:none;color:var(--ink3);padding-right:14px;font-style:italic;font-family:var(--serif);font-size:14px}
+.tk span{flex:none;padding:0 14px;border-left:1px solid var(--rule2);white-space:nowrap;color:var(--ink2)}
+.tk b{color:var(--ink);font-weight:600;margin-left:6px}
+.tk i{font-style:normal;margin-left:6px;color:var(--ink3)}
+
+/* abertura */
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;padding:36px 0 40px;border-bottom:1px solid var(--rule)}
+.kick{font:italic 400 17px/1.3 var(--serif);color:var(--tl);margin:0 0 12px}
+h1{font:600 clamp(32px,4.4vw,50px)/1.06 var(--serif);letter-spacing:-.02em;margin:0 0 16px;max-width:22ch;text-wrap:balance}
+.dek{font:400 21px/1.45 var(--serif);color:var(--ink2);margin:0 0 18px;max-width:58ch}
+.by{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink3);padding-bottom:20px;border-bottom:1px solid var(--rule2);margin-bottom:24px}
+.corpo p{font:400 18px/1.65 var(--serif);margin:0 0 18px;max-width:66ch}
+figure{margin:28px 0;padding:0}
+figure .ft{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+figure .ft b{font:600 15px/1.3 var(--sans)}
+figcaption{font:italic 400 15px/1.5 var(--serif);color:var(--ink2);margin-top:6px;max-width:66ch}
+.fonte{font-size:12.5px;color:var(--ink3);margin-top:2px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.leg i{display:inline-block;width:18px;border-top:2.5px solid var(--nv);vertical-align:middle;margin-right:6px}
+.leg i.p{border-top:2px dashed var(--tl)}.leg i.c{border-top:2px dashed var(--comp)}
+
+/* coluna lateral */
+aside h2,.sec-h h2{font:600 22px/1.2 var(--serif);letter-spacing:-.01em}
+.trinta{border-top:2px solid var(--forte);padding-top:12px;margin-bottom:32px}
+.trinta ul{list-style:none;margin:10px 0 0;padding:0}
+.trinta li{font-size:14.5px;line-height:1.5;padding:10px 0;border-top:1px solid var(--rule2)}
+.trinta li:first-child{border-top:0;padding-top:2px}
+.ledger{border-top:2px solid var(--forte);padding-top:12px}
+.ledger p.sub{margin:2px 0 8px;font-size:13px;color:var(--ink3)}
+.lg-g{font:italic 500 16px/1.3 var(--serif);color:var(--tl);margin:14px 0 2px}
+.lg-r{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--rule2);background:none;text-align:left;cursor:pointer}
+.lg-r:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.lg-r .nm{font-size:14px}
+.lg-r .nm small{display:block;font-size:12px;color:var(--ink3)}
+.lg-r .vl{text-align:right;font-size:16px;font-weight:600;white-space:nowrap}
+.lg-r .vl small{display:block;font-size:12px;font-weight:400;color:var(--ink2)}
+.tom-sobe{color:var(--pos)!important}.tom-desce{color:var(--neg)!important}
+.sp path{fill:none;stroke:var(--nv);stroke-width:1.4}
+.sp circle{fill:var(--tl)}
+.lg-nota{font-size:12.5px;color:var(--ink3);margin:10px 0 0}
+
+/* seções inferiores */
+section.sec{padding:40px 0;border-bottom:1px solid var(--rule)}
+.sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sec-h p{margin:0;color:var(--ink2);font:italic 400 17px/1.4 var(--serif)}
+.focos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px}
+.foco h3{font:600 20px/1.25 var(--serif);margin-bottom:6px}
+.foco .mch{font:400 16.5px/1.5 var(--serif);color:var(--ink2);margin:0 0 10px}
+.foco .ext{display:none}
+.focos.aberto .foco .ext{display:block}
+.foco h4{font:600 14px/1.4 var(--sans);margin:14px 0 4px;color:var(--tl)}
+.foco p.tx{font:400 16px/1.6 var(--serif);margin:0 0 8px}
+.foco ol{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink3)}
+.foco ol a{color:var(--ink2)}
+.expandir{margin-top:22px;border:1px solid var(--forte);background:var(--bg);padding:9px 18px;border-radius:20px;font-weight:500;cursor:pointer}
+.riscos{margin-top:28px;padding:18px 20px;background:var(--bg2)}
+.riscos h3{font:600 18px/1.3 var(--serif);margin-bottom:6px}
+.riscos ul{margin:0;padding-left:18px}
+.riscos li{font:400 15.5px/1.55 var(--serif);margin:6px 0}
+.riscos a{font-family:var(--sans);font-size:12.5px;color:var(--ink3)}
+.mult{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.mult figure{margin:0}
+.mult .ft{border-top:1px solid var(--forte);padding-top:8px}
+.mult .ft small{color:var(--ink3);font-size:12.5px;margin-left:auto}
+.baixo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fl button{border:1px solid var(--rule);background:var(--bg);border-radius:16px;padding:5px 12px;font-size:13px;color:var(--ink2);cursor:pointer}
+.fl button[aria-pressed=true]{border-color:var(--forte);color:var(--ink);background:var(--bg2);font-weight:500}
+.nt{list-style:none;margin:0;padding:0}
+.nt li{border-top:1px solid var(--rule2)}
+.nt a{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:12px 0;text-decoration:none}
+.nt a:hover h3{text-decoration:underline;text-underline-offset:3px}
+.nt time{font-size:13px;color:var(--ink3);padding-top:3px}
+.nt h3{font:500 17px/1.35 var(--serif)}
+.nt small{display:block;margin-top:4px;font-size:12.5px;color:var(--ink3)}
+.nt .top{border-top:0}
+.nt .top a{grid-template-columns:1fr;padding-top:0}
+.nt .top img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:10px;background:var(--bg2)}
+.nt .top h3{font:600 25px/1.18 var(--serif);letter-spacing:-.01em}
+.mais{border:0;background:none;padding:10px 0;color:var(--tl);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ag-d{font:italic 500 17px/1.3 var(--serif);color:var(--tl);margin:18px 0 4px}
+.ag-d:first-of-type{margin-top:0}
+.ag{width:100%;border-collapse:collapse;font-size:13.5px}
+.ag td{padding:7px 6px 7px 0;border-top:1px solid var(--rule2);vertical-align:top}
+.ag td.h{width:48px;color:var(--ink3)}
+.ag td.n{text-align:right;white-space:nowrap}
+.ag small{display:block;color:var(--ink3);font-size:12px}
+
+/* gráfico */
+.g-caixa{position:relative}
+.g{display:block;overflow:visible;font-family:var(--sans);touch-action:pan-y}
+.g-grade{stroke:var(--grade)}
+.g-ey,.g-ex{fill:var(--ink3);font-size:12px}
+.g-l{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.g-atual{stroke:var(--nv);stroke-width:2.5}
+.g-comp{stroke:var(--comp);stroke-width:1.8;stroke-dasharray:4 4}
+.g-proj{stroke:var(--tl);stroke-width:2;stroke-dasharray:5 4}
+.g-proj2{stroke:var(--comp);stroke-width:1.8;stroke-dasharray:2 3}
+circle.g-atual{fill:var(--nv);stroke:var(--bg);stroke-width:1.5}circle.g-comp{fill:var(--comp);stroke:var(--bg);stroke-width:1.5}
+circle.g-proj{fill:var(--tl)}circle.g-proj2{fill:var(--comp)}
+.g-fim{fill:var(--tl)}
+.g-ult rect{fill:var(--nv)}.g-ult text{fill:var(--bg);font-size:12px;font-weight:600}
+.g-mira{stroke:var(--ink3);stroke-dasharray:2 3}
+.g-marca{stroke:var(--ink3)}.g-marca-t{fill:var(--ink2);font:italic 13px var(--serif)}
+.g-tip{position:absolute;z-index:5;pointer-events:none;min-width:200px;background:var(--bg);border:1px solid var(--forte);padding:8px 10px;font-size:13px;box-shadow:0 10px 24px light-dark(rgba(21,34,45,.12),rgba(0,0,0,.5))}
+.g-tip-t{font:600 14px var(--serif);margin-bottom:4px}
+.g-tip-l,.g-tip-dif{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.g-tip-dif{grid-template-columns:1fr auto;border-top:1px solid var(--rule2);margin-top:4px;padding-top:4px;color:var(--ink2)}
+.g-tip-l b,.g-tip-dif b{text-align:right;color:var(--ink)}
+.g-tip-c{width:12px;height:2px;background:var(--nv)}.g-tip-c.g-comp,.g-tip-c.g-proj2{background:var(--comp)}.g-tip-c.g-proj{background:var(--tl)}
+.g-tip-u{color:var(--ink3);font-size:12px;margin-top:2px}
+@media (prefers-reduced-motion:no-preference){.anima .g-atual{stroke-dasharray:1;stroke-dashoffset:1;animation:traco 1.4s ease-out forwards}}
+@keyframes traco{to{stroke-dashoffset:0}}
+
+/* janela do indicador */
+dialog{border:1px solid var(--rule);padding:0;width:min(640px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 24px 60px light-dark(rgba(21,34,45,.2),rgba(0,0,0,.6))}
+dialog::backdrop{background:light-dark(rgba(21,34,45,.35),rgba(0,0,0,.6))}
+.dl-h{display:flex;gap:12px;align-items:flex-start;padding:20px 22px 12px;border-bottom:1px solid var(--rule2)}
+.dl-h h2{font:600 24px/1.2 var(--serif)}
+.dl-h p{margin:4px 0 0;font-size:13px;color:var(--ink3)}
+.dl-h .bt{margin-left:auto}
+.dl-b{padding:16px 22px 22px;display:grid;gap:14px}
+.dl-vl{font:600 34px/1.1 var(--sans);letter-spacing:-.01em}
+.dl-vl small{display:block;font:400 14px var(--sans);color:var(--ink2);margin-top:4px}
+.vt{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--ink2)}
+.vt b{color:var(--ink);font-weight:600;margin-left:4px}
+.pr{display:flex;flex-wrap:wrap;gap:4px}
+.pr button{border:1px solid var(--rule);background:var(--bg);border-radius:14px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.pr button[aria-pressed=true]{border-color:var(--forte);color:var(--ink);font-weight:600}
+.pr button:disabled{opacity:.4;cursor:not-allowed}
+.dl-n{font:italic 14px/1.5 var(--serif);color:var(--ink2);margin:0}
+.dl-b a{color:var(--tl);font-weight:500}
+footer{padding:28px 0 48px;color:var(--ink3);font-size:13px}
+
+@media (max-width:1080px){.lead{grid-template-columns:1fr;gap:36px}.baixo{grid-template-columns:1fr}.slogan{display:none}}
+@media (max-width:820px){
+  .busca,.util .data-l{display:none}
+  #bt-menu{display:inline-grid}
+  nav{display:none}
+  header.menu-on nav{display:block;max-height:calc(100dvh - 120px);overflow:auto}
+  .mn{flex-direction:column;height:auto;padding:4px 0 16px}
+  .mn-bt{width:100%;justify-content:space-between;height:46px;padding:0;border-bottom:1px solid var(--rule2)}
+  .mn-cat.ativa .mn-bt{border-bottom-color:var(--tl)}
+  .mn-painel{position:static;grid-template-columns:1fr;box-shadow:none;border:0;border-left:2px solid var(--tl);width:auto;padding:10px 14px}
+  .focos,.mult{grid-template-columns:1fr}
+  .marca b{font-size:24px}
+  .w{padding:0 16px}
+  .corpo p{font-size:17px}
+}
+@media (max-width:480px){.util .hora-l{display:none}.lg-r{grid-template-columns:minmax(0,1fr) auto}.lg-r .sp{display:none}}
+</style>
+</head>
+<body>
+<header id="topo">
+  <div class="w">
+    <div class="util"><span class="data-l" id="u-data"></span><span class="hora-l" id="u-hora"></span><span class="esp"></span>
+      <button class="bt" type="button" data-acao="tema" aria-label="Alternar modo escuro" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    </div>
+    <div class="mast">
+      <a class="marca" href="https://wellitonaragao.github.io/Dados-mercado/index.html" aria-label="Dados de Mercado, página inicial">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 19c3.5 0 4-7 8-7s3.5 4 6.5 4 3-5 4-7" fill="none" stroke="var(--tl)" stroke-width="2" stroke-linecap="round"/></svg>
+        <b>Dados de Mercado</b></a>
+      <span class="slogan">Leituras diárias de mercado e macroeconomia</span>
+      <span class="esp"></span>
+      <div class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar no site" aria-label="Buscar" autocomplete="off"><div class="res" id="res"></div></div>
+      <button class="bt" id="bt-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <nav id="nav" aria-label="Navegação principal"><ul class="mn" id="mn"></ul></nav>
+    <div class="tk" id="tk" aria-label="Cotações de fechamento"></div>
+  </div>
+</header>
+
+<main class="w">
+  <article class="lead">
+    <div>
+      <p class="kick" id="kick"></p>
+      <h1 id="h1"></h1>
+      <p class="dek" id="dek"></p>
+      <div class="by"><span id="by-a"></span><span>Fontes no fim de cada tema da análise completa</span></div>
+      <div class="corpo" id="corpo"></div>
+    </div>
+    <aside>
+      <div class="trinta"><h2>Em 30 segundos</h2><ul id="trinta"></ul></div>
+      <div class="ledger"><h2>Números do dia</h2><p class="sub">Clique em um número para ver o histórico</p><div id="ledger"></div>
+        <p class="lg-nota">No site, o grupo Agora segue a B3 ao vivo, com até 15 minutos de atraso. Aqui ele mostra o fechamento de 15/12.</p></div>
+    </aside>
+  </article>
+
+  <section class="sec" aria-labelledby="h-an">
+    <div class="sec-h"><h2 id="h-an">Análise completa</h2><p>O cenário por região, com as fontes de cada leitura</p></div>
+    <div class="focos" id="focos"></div>
+    <button class="expandir" id="expandir" type="button" aria-expanded="false" aria-controls="focos">Ler a análise completa</button>
+    <div class="riscos"><h3>O que pode mudar o cenário</h3><ul id="riscos"></ul></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-cv">
+    <div class="sec-h"><h2 id="h-cv">Curvas de juros</h2><p>Hoje contra um mês antes. Passe o mouse para ver a diferença em pontos-base</p></div>
+    <div class="leg" style="margin-bottom:16px"><span><i></i>Hoje</span><span><i class="c"></i>Um mês antes</span></div>
+    <div class="mult" id="mult"></div>
+  </section>
+
+  <section class="sec baixo">
+    <div aria-labelledby="h-nt"><div class="sec-h"><h2 id="h-nt">Notícias</h2></div><div class="fl" id="fl" role="group" aria-label="Filtrar notícias"></div><ul class="nt" id="nt"></ul><button class="mais" id="nt-mais" type="button">Mostrar mais notícias</button></div>
+    <div aria-labelledby="h-ag"><div class="sec-h"><h2 id="h-ag">Agenda</h2><p>Horário de Brasília</p></div><div id="ag"></div></div>
+  </section>
+  <footer>Protótipo B, research. Dados reais da página inicial gerada em <span id="f-ger"></span>.</footer>
+</main>
+
+<dialog id="dl" aria-labelledby="dl-t">
+  <div class="dl-h"><div><h2 id="dl-t"></h2><p id="dl-f"></p></div><button class="bt" type="button" id="dl-x" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dl-b"><div class="dl-vl" id="dl-v"></div><div class="vt" id="dl-vt"></div><div class="pr" id="dl-pr" role="group" aria-label="Período"></div><div id="dl-g"></div><p class="dl-n" id="dl-n"></p><a id="dl-a" href="#">Abrir a ficha no site</a></div>
+</dialog>
+
+<script src="dados.js"></script>
+<script src="comum.js"></script>
+<script>
+{
+const C = window.DMC, DM = C.DM, $ = (s) => document.querySelector(s), esc = C.esc;
+C.menu($("#mn"));
+$("#bt-menu").addEventListener("click", (e) => { const on = $("#topo").classList.toggle("menu-on"); e.currentTarget.setAttribute("aria-expanded", String(on)); });
+document.querySelectorAll("[data-acao=tema]").forEach((b) => b.addEventListener("click", C.alternarTema));
+C.aplicarTema(document.documentElement.dataset.theme);
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const dt = new Date(C.HOJE + "T12:00"), extenso = dt.getDate() + " de " + MESES[dt.getMonth()] + " de " + dt.getFullYear();
+$("#u-data").textContent = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][dt.getDay()] + ", " + extenso;
+$("#u-hora").textContent = "Atualizado às " + C.HORA;
+$("#f-ger").textContent = DM.gerado;
+
+// busca
+const q = $("#q"), res = $("#res");
+q.addEventListener("input", () => { const r = C.buscar(q.value); res.classList.toggle("on", !!q.value.trim());
+  res.innerHTML = r.length ? r.map((x) => `<a href="${esc(x.u)}">${esc(x.t)}<small>${esc(x.tipo)}, ${esc(x.sub)}</small></a>`).join("") : `<div class="vazio">Nada encontrado para essa busca.</div>`; });
+q.addEventListener("keydown", (e) => { if (e.key === "Escape") { q.value = ""; res.classList.remove("on"); } });
+document.addEventListener("click", (e) => { if (!e.target.closest(".busca")) res.classList.remove("on"); });
+
+// cotações
+$("#tk").innerHTML = `<span class="rot">Fechamento de 15/12</span>` + DM.ticker.filter((id) => DM.ind[id]).map((id) => { const v = C.variacao(id); return `<span>${esc(C.I(id).c)}<b>${esc(C.I(id).v)}</b><i>${esc(v.txt)}</i></span>`; }).join("");
+
+// abertura: a primeira frase do resumo é a manchete; o resto do primeiro parágrafo vira o subtítulo
+const R = DM.resumo, pars = R.geral.split(/\n\n+/);
+const corte = pars[0].search(/\.\s+[A-ZÁÉÍÓÚÂÊÔÃÕ]/);
+const manchete = corte > 0 ? pars[0].slice(0, corte + 1) : pars[0], resto = corte > 0 ? pars[0].slice(corte + 1).trim() : "";
+$("#kick").textContent = "Resumo do dia, " + extenso;
+$("#h1").textContent = manchete;
+$("#dek").textContent = resto;
+$("#by-a").textContent = "Atualizado às " + C.HORA;
+const S = DM.selic, ts = (d) => new Date(d + "T12:00").getTime();
+$("#corpo").innerHTML = pars.slice(1, 2).map((p) => `<p>${esc(p)}</p>`).join("")
+  + `<figure><div class="ft"><b>Figura 1. Selic: histórico e projeções</b></div><div class="leg"><span><i></i>Meta Selic</span><span><i class="p"></i>Mediana do Focus</span><span><i class="c"></i>Implícita na curva de juros</span></div><div class="anima" id="fig1"></div>
+     <figcaption>A meta está em ${esc(C.I("selic").v)}. O Focus vê cortes graduais a partir de 2027; a curva de juros precifica juro estável e depois em alta.</figcaption><div class="fonte">Fontes: Banco Central (meta e Focus de ${esc(C.ddmm(S.data_focus))}) e B3 (curva de ${esc(C.ddmm(S.data_curva))}).</div></figure>`
+  + pars.slice(2).map((p) => `<p>${esc(p)}</p>`).join("");
+const anos = []; for (let a = 2021; a <= 2029; a++) anos.push(ts(a + "-01-01"));
+C.grafico($("#fig1"), {series: [{nome: "Meta Selic", pts: S.hist.map(([d, v]) => [ts(d), v]), tipo: "atual"}, {nome: "Focus", pts: S.focus.map(([d, v]) => [ts(d), v]), tipo: "proj", pontos: true}, {nome: "Curva de juros", pts: S.mercado.map(([d, v]) => [ts(d), v]), tipo: "proj2", pontos: true}],
+  h: 260, xTicks: anos, xFmt: (t) => String(new Date(t).getFullYear()), tipTitulo: (t) => { const d = new Date(t); return MESES[d.getMonth()] + " de " + d.getFullYear(); }, tol: 20 * 864e5,
+  marca: {x: ts(C.HOJE), rot: "hoje"}, unidade: "% ao ano", rotulo: "Selic, histórico e projeções", animar: true});
+
+// em 30 segundos e números do dia
+$("#trinta").innerHTML = R.mudancas.map((t) => `<li>${esc(t)}</li>`).join("");
+$("#ledger").innerHTML = DM.grupos.map(([g, sub, ids]) => `<p class="lg-g">${esc(g)}</p>` + ids.map((id) => { const x = C.I(id), v = C.variacao(id), s = C.situacao(id);
+  return `<button class="lg-r" type="button" data-id="${id}" aria-label="${esc(x.n)}: ${esc(x.v)}. Ver histórico"><span class="nm">${esc(x.c)}<small>${esc(s.txt)} ${esc(C.dataRef(id))}</small></span>${C.spark(id, 64, 22)}<span class="vl">${esc(x.v)}<small class="tom-${v.tom}">${esc(v.txt)} ${esc(v.rot)}</small></span></button>`; }).join("")).join("");
+$("#ledger").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) abrir(b.dataset.id); });
+const dl = $("#dl");
+function abrir(id) {
+  const x = C.I(id), s = C.situacao(id);
+  $("#dl-t").textContent = x.n; $("#dl-f").textContent = x.fonte;
+  $("#dl-v").innerHTML = `${esc(x.v)}<small>${esc(s.txt)} de ${esc(C.dataRef(id))}, em ${esc(x.u)}</small>`;
+  $("#dl-vt").innerHTML = [["d", "No dia"], ["s", "Na semana"], ["m", "No mês"], ["a", "Em 12 meses"]].map(([k, r]) => `<span>${r}<b>${esc((x.vt[k] || "–").replace(/^-/, "−"))}</b></span>`).join("");
+  const desenhar = (p) => { $("#dl-pr").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p))); C.historico($("#dl-g"), id, p); };
+  $("#dl-pr").innerHTML = C.PERIODOS.map(([p]) => `<button type="button" data-p="${p}" ${C.periodoDisponivel(p) ? "" : "disabled title=\"Este período fica na ficha completa do site\""}>${p}</button>`).join("");
+  $("#dl-pr").onclick = (e) => { const b = e.target.closest("button:not(:disabled)"); if (b) desenhar(b.dataset.p); };
+  $("#dl-n").textContent = "Aqui está o último ano da série. Os períodos mais longos ficam na ficha do indicador.";
+  $("#dl-a").href = x.link; dl.showModal(); desenhar("1A");
+}
+$("#dl-x").addEventListener("click", () => dl.close());
+dl.addEventListener("click", (e) => { if (e.target === dl) dl.close(); });
+
+// análise completa
+$("#focos").innerHTML = R.focos.map((f) => `<div class="foco"><h3>${esc(f.nome)}</h3><p class="mch">${esc(f.manchete)}</p><div class="ext">${f.temas.map((t) => `<h4>${esc(t.tema)}</h4><p class="tx">${esc(t.texto)}</p>${t.fontes.length ? `<ol>${t.fontes.map((x) => `<li><a href="${esc(x.link)}">${esc(x.nome)}</a></li>`).join("")}</ol>` : ""}`).join("")}</div></div>`).join("");
+$("#expandir").addEventListener("click", (e) => { const on = $("#focos").classList.toggle("aberto"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "Recolher a análise" : "Ler a análise completa"; });
+$("#riscos").innerHTML = R.riscos.map((r) => `<li>${esc(r.texto)} ${r.link ? `<a href="${esc(r.link)}">fonte</a>` : ""}</li>`).join("");
+
+// curvas em pequenos múltiplos
+$("#mult").innerHTML = C.CURVAS.map(([k, t], i) => `<figure><div class="ft"><b>Figura ${i + 2}. ${esc(t)}</b><small>${esc(C.ddmm(DM.curvas[k].data))}</small></div><div id="cv-${k}"></div></figure>`).join("");
+C.CURVAS.forEach(([k]) => { const s = C.serieCurva(k); s.series.forEach((x) => x.pontos = true); C.grafico(document.getElementById("cv-" + k), {...s, h: 200, dif: true, unidade: "% ao ano, diferença em pontos-base", rotulo: s.titulo}); });
+
+// notícias e agenda
+let filtro = "todas", qtd = 6;
+$("#fl").innerHTML = C.filtrosNoticias().map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filtro}">${esc(t)}</button>`).join("");
+$("#fl").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; qtd = 6; $("#fl").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); noticias(); });
+$("#nt-mais").addEventListener("click", () => { qtd += 6; noticias(); });
+function noticias() {
+  const L = DM.noticias.filter((n) => filtro === "todas" || n.tema === filtro);
+  $("#nt").innerHTML = L.slice(0, qtd).map((n, i) => i ? `<li><a href="${esc(n.l)}"><time>${esc(C.quando(n.q))}</time><div><h3>${esc(n.t)}</h3><small>${esc(C.TEMAS[n.tema] || "")}, ${esc(n.f)}</small></div></a></li>`
+    : `<li class="top"><a href="${esc(n.l)}"><div>${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<h3>${esc(n.t)}</h3><small>${esc(C.quando(n.q))}, ${esc(C.TEMAS[n.tema] || "")}, ${esc(n.f)}</small></div></a></li>`).join("");
+  $("#nt-mais").hidden = L.length <= qtd;
+}
+noticias();
+$("#ag").innerHTML = C.agenda(4).map((d) => `<h3 class="ag-d">${esc(d.rot)}</h3><table class="ag"><tbody>${d.itens.map((r) => `<tr><td class="h">${esc(r.h)}</td><td>${esc(r.ev)}<small>${esc(r.pais)}</small></td><td class="n">${r.res ? esc(r.res) : esc(r.cons ? "consenso " + r.cons : "a divulgar")}<small>${r.ant ? "anterior " + esc(r.ant) : ""}</small></td></tr>`).join("")}</tbody></table>`).join("");
+}
+</script>
+</body>
+</html>
