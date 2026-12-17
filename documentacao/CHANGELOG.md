@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 17/12/2026: leituras da manhã sem pedido de permissão
+
+- Novo `scripts/leituras_textos.py` e workflow `leituras-textos.yml` (dias úteis, 5h20): baixam o texto das publicações oficiais de `dados/cenario/leituras.csv` (Copom/BCB pelo feed, Fed, BCE, BIS e Ipea) e gravam `textos.json` no ramo `leituras`, fora do site e do ramo principal. Jornais e Blog do IBRE ficam só com título, link e trecho.
+- `.claude/settings.json` libera WebSearch e WebFetch para as tarefas da manhã não pedirem permissão a cada página.
+- `CLAUDE.md` explica a ordem: primeiro o arquivo do ramo `leituras`, depois a internet para o que faltar.
+
 ## 17/12/2026: revisão de gráficos, cartões, tabelas e menus
 
 - Varredura automática de todas as páginas e sub-abas em 1280, 800 e 375 px, no tema claro e no noturno: cartões, tabelas, menus suspensos e seletores sem nada cortado ou fora da caixa.
