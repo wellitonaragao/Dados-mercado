@@ -5,7 +5,7 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 ## 17/12/2026: ajustes de layout (lista "Melhorias Site" de 17/12)
 
 - Seletores que passavam da caixa (filtro de fontes do catálogo, arquivo do explorador de dados e outros com nomes longos) agora ficam dentro do cartão em qualquer largura.
-- Emissões primárias de crédito privado: o gráfico aparecia em branco porque as datas mensais (AAAA-MM) não eram lidas. Corrigido no leitor de séries (`erSer`), sem mudar os dados.
+- Emissões primárias de crédito privado: o gráfico aparecia em branco porque as datas mensais (AAAA-MM) não eram lidas (corrigido no leitor de séries `erSer`). Agora é de barras empilhadas por mês, um pedaço por instrumento, com períodos de 3, 5 e 10 anos ou tudo; a soma em 12 meses continua como opção, também em barras.
 - Menus do topo: colunas alinhadas pelo alto, cada uma com a largura do próprio texto; no tablet os nomes quebram linha em vez de se sobrepor.
 - "Números do dia": dólar à vista, DI e juro real (DAP) passam a abrir com gráfico, usando a série de fechamento mais próxima, dita no título (PTAX, DI de 2 anos com prazo constante e juro real da NTN-B de 10 anos).
 - Spread de crédito por prazo: seletor "Comparar com" (data anterior, 1 semana, 1 mês, 3 meses, 1 ano antes ou qualquer data publicada).

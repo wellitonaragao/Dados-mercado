@@ -2554,7 +2554,7 @@ function barrasEmpilhadas(g, cfg) {
     });
   });
   if (y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
-  rows.filter((r) => r.total != null).forEach((r) => svg.append("line").attr("x1", x(r.x) - 2).attr("x2", x(r.x) + x.bandwidth() + 2).attr("y1", y(r.total)).attr("y2", y(r.total)).attr("stroke", "#242F3A").attr("stroke-width", 3));
+  rows.filter((r) => r.total != null && !cfg.semTraco).forEach((r) => svg.append("line").attr("x1", x(r.x) - 2).attr("x2", x(r.x) + x.bandwidth() + 2).attr("y1", y(r.total)).attr("y2", y(r.total)).attr("stroke", "#242F3A").attr("stroke-width", 3));
   const tip = el("div", {class: "tip"}); tip.hidden = true; g.appendChild(tip);
   svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.x) - x.step() * x.paddingInner() / 2).attr("width", x.step()).attr("y", m.t).attr("height", H - m.t - m.b).attr("fill", "transparent")
     .on("pointermove", (ev, r) => {
@@ -7964,11 +7964,19 @@ function visaoCreditoPrivado(d) {
   // ---------------------------------------------------------- 3. emissões primárias
   if ((OF.mensal || {}).linhas) {
     const s = secao("Emissões primárias: debêntures, CRI, CRA e notas comerciais", `Ofertas públicas registradas na CVM (instruções 400 e 476 até 2022 e Resolução 160 desde 2023), por data de registro ou de encerramento, em R$ bilhões. Desde ${mesAno(OF.desde)}; última oferta em ${fd(OF.ultima_data)}. Soma do site.`);
-    est.ofv = est.ofv || "soma_12m";
-    const tipos = OF.mensal.colunas.slice(1), box = el("div");
-    const des = () => { box.replaceChildren(); erGrafico(box, est, "ofP", tipos.map((t, i) => ({nome: t, cor: COR[i % COR.length], largura: 2, pts: erSer(OF[est.ofv], t)})), {aria: "Emissões primárias de crédito privado", fTip: (v) => cpBi(v, 2), fy: (v) => erN(v, 0)}, "10"); };
-    selectEm(s, "Mostrar", [["soma_12m", "Soma em 12 meses"], ["mensal", "Por mês"]], est.ofv, (k) => { est.ofv = k; des(); });
-    s.appendChild(box); des();
+    // barras empilhadas por mês, um pedaço por instrumento (pedido de 17/12/2026); a soma em 12 meses fica como segunda opção
+    est.ofv = est.ofv || "mensal"; est.ofP = est.ofP || "60";
+    const tipos = OF.mensal.colunas.slice(1), comps = tipos.map((t, i) => ({nome: t, cor: COR[i % COR.length]}));
+    const g = el("div", {class: "grafico"});
+    const des = () => {
+      const t = OF[est.ofv], rows = t.linhas.map((r) => ({x: r[0], vals: r.slice(1), total: d3.sum(r.slice(1).filter((v) => v != null))}));
+      barrasEmpilhadas(g, {rows: rows.slice(-+est.ofP), comps, semTraco: true, H: 320, fx: (m) => mesAno(m), fTit: (m) => (est.ofv === "mensal" ? "" : "12 meses até ") + mesAno(m),
+        fy: (v) => erN(v, 0), fTip: (v) => cpBi(v, 2), nomeTotal: "Total", aria: `Emissões primárias de crédito privado, ${est.ofv === "mensal" ? "por mês" : "soma em 12 meses"}, em R$ bilhões, barras empilhadas por instrumento`});
+    };
+    selectEm(s, "Mostrar", [["mensal", "Por mês"], ["soma_12m", "Soma em 12 meses"]], est.ofv, (k) => { est.ofv = k; des(); });
+    s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Período:"}), grupoOpcoes([["36", "3 anos"], ["60", "5 anos"], ["120", "10 anos"], ["400", "Tudo"]], est.ofP, (v) => { est.ofP = v; des(); })));
+    legenda(s, comps.map((c) => [c.nome, {cor: c.cor, tipo: "colunas"}]));
+    s.appendChild(g); des();
     tabela(s, ["Instrumento", "Últimos 12 meses", "Ofertas", "12 meses anteriores", "Variação"], (OF.resumo || []).map((r) => [r.tipo, cpBi(r.valor_12m), String(r.n_12m), cpBi(r.valor_12m_ant), r.var == null ? "–" : gmSinal(r.var, 1, "%")]));
     const PF = OF.perfil || {};
     if (PF.incentivadas_pct != null) leitura(s, `Nos últimos 12 meses, ${erN(PF.incentivadas_pct, 0)}% do valor das debêntures da Resolução 160 foi de debêntures incentivadas (Lei 12.431) e ${erN(PF.sustentaveis_pct, 0)}% das ofertas foram classificadas pelo emissor como sustentáveis. ${Object.keys(PF.publico || {}).length ? "Por público-alvo: " + Object.entries(PF.publico).map(([k, v]) => `${k}, ${cpBi(v)}`).join("; ") + "." : ""}`);
