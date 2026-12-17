@@ -249,6 +249,7 @@ table.cal td,table.cal th{text-align:left}
 .amostra.coluna-leg{width:10px;height:12px;border:none;border-radius:var(--raio-1);vertical-align:-1px}.amostra.area-leg{height:10px;border-top-width:3px;opacity:.55;vertical-align:-1px}
 .tip{position:absolute;pointer-events:none;background:var(--superficie);border:1px solid var(--cinza-200);box-shadow:none;border-radius:var(--raio-2);padding:8px 12px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:3}
 .tip .th{font-weight:700;color:var(--texto);margin-bottom:4px}
+.tip .tip-nome{display:inline-flex;align-items:center;gap:6px}.tip .tip-nome>.amostra{width:20px;border-top-width:2px;flex:none}
 .tip .tr{display:flex;justify-content:space-between;gap:16px}
 .atalhos{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--cinza-600)}
 .atalhos button{font-size:13px;padding:4px 12px}
@@ -1269,6 +1270,22 @@ const fmtBps = (v) => v == null ? "–" : fBps(v);
 function objetos(t) { return t.linhas.map((r) => Object.fromEntries(t.colunas.map((k, i) => [k, r[i]]))); }
 function datasDe(rows) { return Array.from(new Set(rows.map((r) => r.data))).sort(); }
 function anteriorEm(lista, d, k = 1) { const i = lista.indexOf(d); return i - k >= 0 ? lista[i - k] : null; }
+// "Comparar com": data anterior, atalhos para datas redondas (a publicação mais próxima antes de cada uma) e todas as datas.
+// padrao = [valor, rótulo] opcional para manter a comparação fixa que o gráfico já tinha (pedido de 17/12/2026)
+function compararCom(datas, d, valor, aoMudar, padrao = null) {
+  const antes = datas.filter((z) => z < d).slice().reverse();
+  if (!antes.length) return null;
+  const perto = (dias) => { const alvo = new Date(pData(d).getTime() - dias * 864e5).toISOString().slice(0, 10); return antes.find((z) => z <= alvo); };
+  const sel = el("select", {"aria-label": "Data para comparar"});
+  if (padrao) sel.add(new Option(padrao[1], padrao[0]));
+  sel.add(new Option(`Data anterior (${fd(antes[0])})`, antes[0]));
+  [["1 semana antes", 7], ["1 mês antes", 30], ["3 meses antes", 91], ["1 ano antes", 365]].map(([t, n]) => [perto(n), t])
+    .filter(([z]) => z && z !== antes[0]).forEach(([z, t], i, a) => { if (a.findIndex((x) => x[0] === z) === i) sel.add(new Option(`${t} (${fd(z)})`, z)); });
+  const og = el("optgroup", {label: "Todas as datas"}); antes.forEach((z) => og.appendChild(new Option(fd(z), z))); sel.appendChild(og);
+  sel.value = valor; if (sel.value !== valor) sel.value = padrao ? padrao[0] : antes[0];
+  sel.onchange = () => aoMudar(sel.value);
+  return el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Comparar com", sel));
+}
 function el(tag, props = {}, ...filhos) {
   const e = document.createElement(tag);
   Object.entries(props).forEach(([k, v]) => {
@@ -1542,11 +1559,16 @@ function linhas(g, cfg) {
         const passo = s._passo || (s._passo = d3.median(d3.pairs(vs, (a2, b2) => +b2.x - +a2.x)) || 0);
         return {s, p: p && Math.abs(+p.x - xv) <= passo * 0.6 ? p : null};
       }).filter((o) => o.p && o.p.y != null);
-      marcas.selectAll("circle").data(aqui).join("circle").attr("r", 3.5).attr("cx", (o) => x(o.p.x)).attr("cy", (o) => y(o.p.y)).attr("fill", (o) => o.s.cor);
+      // linha tracejada ou pontilhada: marcador vazado, para distinguir do ponto da linha cheia da mesma cor
+      const vaz = (o) => o.s.tracejada || o.s.pontilhada;
+      marcas.selectAll("circle").data(aqui).join("circle").attr("r", (o) => vaz(o) ? 4 : 3.5).attr("cx", (o) => x(o.p.x)).attr("cy", (o) => y(o.p.y))
+        .attr("fill", (o) => vaz(o) ? "var(--superficie)" : o.s.cor).attr("stroke", (o) => vaz(o) ? o.s.cor : null).attr("stroke-width", (o) => vaz(o) ? 2 : null);
       tip.replaceChildren(el("div", {class: "th", text: cfg.tituloTip ? cfg.tituloTip(xv, aqui) : fMiraX(xv)}));
       let comVar = null;
       aqui.forEach((o) => {
-        const a = el("span", {text: o.s.nome}); a.style.color = o.s.cor;
+        // amostra do traço (cheio, tracejado ou pontilhado) antes do nome, como na legenda: com a mesma cor, só o traço separa as linhas (pedido de 17/12/2026)
+        const sw = el("i", {class: "amostra" + (o.s.pontilhada ? " pontilhada" : o.s.tracejada ? " tracejada" : ""), "aria-hidden": "true"}); sw.style.borderTopColor = o.s.cor;
+        const a = el("span", {class: "tip-nome"}, sw, el("span", {text: o.s.nome})); a.style.color = o.s.cor;
         const v = el("span", {text: (cfg.fTip || cfg.fy)(o.p.y, o.p)}), p0 = variacao ? iniDe.get(o.s) : null;
         // entre parênteses: quanto a série andou desde o começo do período do gráfico
         if (p0 && +p0.x !== +o.p.x) { const dv = o.p.y - p0.y; v.appendChild(el("small", {class: "dv", text: ` (${dv >= 0 ? "+" : "−"}${fD(Math.abs(dv))})`})); comVar = comVar == null ? +p0.x : Math.min(comVar, +p0.x); }
@@ -1885,29 +1907,39 @@ function visaoDI1(d) {
   // comparação entre pregões
   // o mesmo conjunto de contratos nas quatro datas: entra quem teve 500 negócios ou mais em alguma delas;
   // em cada data o ponto só aparece com 20 negócios ou mais (com menos, o último negócio pode estar velho)
-  const s3 = secao("Curva de fechamento: comparação entre pregões", "Último negócio dos mesmos contratos nas quatro datas: entram os que tiveram 500 negócios ou mais em alguma delas. Num pregão com menos de 20 negócios no contrato, o ponto não aparece. Passe o mouse para ver quantos negócios houve.");
-  const alvos = [[d, 0], [anteriorEm(b.datas, d, 1), 1], [anteriorEm(b.datas, d, 5), 5], [anteriorEm(b.datas, d, 20), 20]].filter(([x]) => x);
-  const nomes = {0: "Data escolhida", 1: "1 pregão antes", 5: "5 pregões antes", 20: "20 pregões antes"};
-  const est3 = [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: CINZA, tracejada: true}];
-  const liq3 = new Set(alvos.flatMap(([x]) => futDia(b, x).filter((o) => o.negocios >= 500).map((o) => o.contrato)));
-  const ser3 = alvos.map(([x, k], i) => ({nome: `${nomes[k]} (${fdc(x)})`, ...est3[i], pontos: true,
-    pts: futDia(b, x).filter((o) => liq3.has(o.contrato) && o.negocios >= 20).map((o) => ({x: pData(o.vencimento), y: o.ultimo, c: o.contrato, v: o.vencimento, n: o.negocios}))}));
-  legenda(s3, ser3.map((s) => [s.nome, s]));
-  linhas(areaGrafico(s3), {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva DI1 de fechamento em várias datas", series: ser3,
-    tituloTip: (xv, aqui) => aqui.length ? rotFut(aqui[0].p.c, aqui[0].p.v) : "",
-    extraTip: (xv) => ser3.map((s) => { const p = s.pts.find((o) => +o.x === xv); return p ? [`Negócios em ${s.nome.split("(")[1].replace(")", "")}`, fInt(p.n)] : null; }).filter(Boolean)});
+  const s3 = secao("Curva de fechamento: comparação entre pregões", "Último negócio dos mesmos contratos nas datas comparadas: entram os que tiveram 500 negócios ou mais em alguma delas. Num pregão com menos de 20 negócios no contrato, o ponto não aparece. Passe o mouse para ver quantos negócios houve.");
+  const est3c = (ESTADO.di1Cmp ||= {d: "padrao"});
+  if (est3c.d !== "padrao" && !(est3c.d < d && b.datas.includes(est3c.d))) est3c.d = "padrao";
+  const leg3 = el("div"), g3 = el("div", {class: "grafico"});
+  const des3 = () => {
+    const nomes = {0: "Data escolhida", 1: "1 pregão antes", 5: "5 pregões antes", 20: "20 pregões antes"};
+    const alvos = est3c.d === "padrao" ? [[d, 0], [anteriorEm(b.datas, d, 1), 1], [anteriorEm(b.datas, d, 5), 5], [anteriorEm(b.datas, d, 20), 20]].filter(([x]) => x)
+      : [[d, 0], [est3c.d, "c"]];
+    const nome = (k) => k === "c" ? "Comparação" : nomes[k];
+    const est3 = alvos.length === 2 ? [{cor: COR[0]}, {cor: CINZA, tracejada: true}] : [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: CINZA, tracejada: true}];
+    const liq3 = new Set(alvos.flatMap(([x]) => futDia(b, x).filter((o) => o.negocios >= 500).map((o) => o.contrato)));
+    const ser3 = alvos.map(([x, k], i) => ({nome: `${nome(k)} (${fdc(x)})`, ...est3[i], pontos: true,
+      pts: futDia(b, x).filter((o) => liq3.has(o.contrato) && o.negocios >= 20).map((o) => ({x: pData(o.vencimento), y: o.ultimo, c: o.contrato, v: o.vencimento, n: o.negocios}))}));
+    leg3.replaceChildren(); legenda(leg3, ser3.map((s) => [s.nome, s]));
+    g3.replaceChildren();
+    linhas(g3, {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva DI1 de fechamento em várias datas", series: ser3,
+      tituloTip: (xv, aqui) => aqui.length ? rotFut(aqui[0].p.c, aqui[0].p.v) : "",
+      extraTip: (xv) => ser3.map((s) => { const p = s.pts.find((o) => +o.x === xv); return p ? [`Negócios em ${s.nome.split("(")[1].replace(")", "")}`, fInt(p.n)] : null; }).filter(Boolean)});
+  };
+  const ctl3 = compararCom(b.datas, d, est3c.d, (v) => { est3c.d = v; des3(); }, ["padrao", "1, 5 e 20 pregões antes"]);
+  if (ctl3) s3.appendChild(ctl3);
+  s3.append(leg3, g3); des3();
 
   // quanto cada vencimento andou (estação de trabalho, 16/12/2026): barras em bps e tabela ordenável, só com taxas negociadas nas duas datas, sem interpolar
   { const sV = secao("Quanto cada vencimento andou (bps)", "Último negócio na data escolhida menos o da data de comparação, para os mesmos contratos. Entram só os contratos com 20 negócios ou mais nas duas datas; nada é interpolado.");
-    const estV = (ESTADO.di1var ||= {k: 1});
-    const opts = [[1, "1 pregão"], [5, "5 pregões"], [20, "20 pregões"]].filter(([k]) => anteriorEm(b.datas, d, k));
-    if (!opts.some(([k]) => k === estV.k) && opts.length) estV.k = opts[0][0];
-    const at = el("div", {class: "atalhos"}, el("span", {text: "Comparar com:"})); sV.appendChild(at);
+    const estV = (ESTADO.di1var ||= {});
+    if (!(estV.d < d && b.datas.includes(estV.d))) estV.d = anteriorEm(b.datas, d) || "";
+    const ctlV = compararCom(b.datas, d, estV.d, (v) => { estV.d = v; desenhaV(); });
+    if (ctlV) sV.appendChild(ctlV);
     const corpo = el("div"); sV.appendChild(corpo);
     const desenhaV = () => {
       corpo.replaceChildren();
-      at.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.k === estV.k ? "true" : "false"));
-      const dc = anteriorEm(b.datas, d, estV.k); if (!dc) { corpo.appendChild(el("p", {class: "nota", text: "Sem pregão anterior para comparar."})); return; }
+      const dc = estV.d; if (!dc) { corpo.appendChild(el("p", {class: "nota", text: "Sem pregão anterior para comparar."})); return; }
       const antes = new Map(futDia(b, dc).filter((o) => o.negocios >= 20).map((o) => [o.contrato, o]));
       const L = r.filter((o) => o.negocios >= 20 && antes.has(o.contrato) && o.ultimo != null && antes.get(o.contrato).ultimo != null)
         .sort((x, y) => x.vencimento.localeCompare(y.vencimento))
@@ -1920,7 +1952,6 @@ function visaoDI1(d) {
         L.map(({o, p, dv}) => [rotFut(o.contrato, o.vencimento), fd(o.vencimento), f3(o.ultimo), f3(p.ultimo), fBps(dv), fInt(o.negocios)]));
       tabelasOrdenaveis();
     };
-    opts.forEach(([k, rot]) => { const bt = el("button", {type: "button", class: "opcao", text: rot}); bt.dataset.k = k; bt.onclick = () => { estV.k = k; desenhaV(); }; at.appendChild(bt); });
     desenhaV();
     explica(sV, "cada barra é um vencimento do DI1, do mais curto (em cima) ao mais longo. O tamanho é quanto a taxa do último negócio mudou entre as duas datas, em pontos-base (100 bps = 1 ponto percentual). A tabela tem os mesmos números e ordena por qualquer coluna; o menu da seção baixa a tabela em CSV e abre a tela cheia.",
       "mostra que parte da curva mais se mexeu: quando os curtos andam mais, o mercado está revendo a Selic dos próximos meses; quando os longos andam mais, pesam o risco fiscal e os juros lá fora.");
@@ -1988,19 +2019,29 @@ function visaoNTNB(d) {
 
   // curva NTN-B
   const s1 = secao("Curva de NTN-B: taxa indicativa ANBIMA", "Taxa indicativa (% a.a.) por vencimento, intervalo indicativo da ANBIMA (faixa) e o último negócio do DAP com o mesmo vencimento (pontos).");
-  const dAnt5 = anteriorEm(n.datas, d, 5);
-  const ser1 = [
-    {nome: `Indicativa (${fdc(d)})`, cor: COR[0], pontos: true, pts: tit.map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))},
-    dAntN ? {nome: `Indicativa (${fdc(dAntN)})`, cor: COR[2], pts: doDia(n, dAntN).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))} : null,
-    dAnt5 ? {nome: `Indicativa (${fdc(dAnt5)})`, cor: CINZA, tracejada: true, pts: doDia(n, dAnt5).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))} : null,
-    {nome: "DAP – último negócio", cor: COR[1], soPontos: true, pts: tit.filter((x) => dapV.has(x.vencimento) && dapV.get(x.vencimento).negocios >= 10).map((x) => ({x: pData(x.vencimento), y: dapV.get(x.vencimento).ultimo, v: x.vencimento}))},
-  ].filter(Boolean);
-  legenda(s1, [...ser1.map((s) => [s.nome, s]), ["Intervalo indicativo", {faixa: true}]]);
-  linhas(areaGrafico(s1), {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curva de NTN-B em ${fd(d)}`,
-    vazio: "Sem taxas da ANBIMA para esta data (a ANBIMA só tem dados a partir de 26/11/2026).",
-    banda: tit.map((x) => ({x: pData(x.vencimento), lo: x.int_inf_d0, hi: x.int_sup_d0})), series: tit.length ? ser1 : [],
-    tituloTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? rotNTNB(x.vencimento) : fData(new Date(xv)); },
-    extraTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? [...(x.int_inf_d0 != null ? [["Intervalo", `${f2(x.int_inf_d0)} – ${f2(x.int_sup_d0)}`]] : []), ["PU", "R$ " + f6(x.pu)], ...(x.duration_anos != null ? [["Duration", L.format(",.2f")(x.duration_anos) + " anos"]] : [])] : []; }});
+  const estN = (ESTADO.ntnbCmp ||= {d: "padrao"});
+  if (estN.d !== "padrao" && !(estN.d < d && n.datas.includes(estN.d))) estN.d = "padrao";
+  const leg1 = el("div"), g1 = el("div", {class: "grafico"});
+  const ctlN = compararCom(n.datas, d, estN.d, (v) => { estN.d = v; desN(); }, ["padrao", "Dia anterior e 5 dias antes"]);
+  if (ctlN) s1.appendChild(ctlN);
+  s1.append(leg1, g1);
+  const desN = () => {
+    const dAnt5 = estN.d === "padrao" ? anteriorEm(n.datas, d, 5) : null, dCmp = estN.d === "padrao" ? dAntN : estN.d;
+    const ser1 = [
+      {nome: `Indicativa (${fdc(d)})`, cor: COR[0], pontos: true, pts: tit.map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))},
+      dCmp ? {nome: `Indicativa (${fdc(dCmp)})`, cor: estN.d === "padrao" ? COR[2] : CINZA, tracejada: estN.d !== "padrao", pts: doDia(n, dCmp).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))} : null,
+      dAnt5 ? {nome: `Indicativa (${fdc(dAnt5)})`, cor: CINZA, tracejada: true, pts: doDia(n, dAnt5).map((x) => ({x: pData(x.vencimento), y: x.tx_indicativa, v: x.vencimento}))} : null,
+      {nome: "DAP – último negócio", cor: COR[1], soPontos: true, pts: tit.filter((x) => dapV.has(x.vencimento) && dapV.get(x.vencimento).negocios >= 10).map((x) => ({x: pData(x.vencimento), y: dapV.get(x.vencimento).ultimo, v: x.vencimento}))},
+    ].filter(Boolean);
+    leg1.replaceChildren(); legenda(leg1, [...ser1.map((s) => [s.nome, s]), ["Intervalo indicativo", {faixa: true}]]);
+    g1.replaceChildren();
+    linhas(g1, {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curva de NTN-B em ${fd(d)}`,
+      vazio: "Sem taxas da ANBIMA para esta data (a ANBIMA só tem dados a partir de 26/11/2026).",
+      banda: tit.map((x) => ({x: pData(x.vencimento), lo: x.int_inf_d0, hi: x.int_sup_d0})), series: tit.length ? ser1 : [],
+      tituloTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? rotNTNB(x.vencimento) : fData(new Date(xv)); },
+      extraTip: (xv) => { const x = tit.find((o) => +pData(o.vencimento) === xv); return x ? [...(x.int_inf_d0 != null ? [["Intervalo", `${f2(x.int_inf_d0)} – ${f2(x.int_sup_d0)}`]] : []), ["PU", "R$ " + f6(x.pu)], ...(x.duration_anos != null ? [["Duration", L.format(",.2f")(x.duration_anos) + " anos"]] : [])] : []; }});
+  };
+  desN();
 
   // curva ao longo do tempo
   const sAn = secao("Curva de NTN-B ao longo do tempo", "Aperte Reproduzir para ver a taxa indicativa da ANBIMA mudar dia a dia, ou arraste a barra até uma data.");
@@ -2134,15 +2175,21 @@ function visaoETTJ(d) {
   // comparação entre datas
   const s3 = secao("Comparação entre datas", "Curva de fechamento na data escolhida e em datas anteriores." + aviso);
   const g3 = el("div", {class: "grafico"}), leg3 = el("div");
+  const estE = (ESTADO.ettjCmp ||= {d: "padrao", k: "real"});
+  if (estE.d !== "padrao" && !(dRef && estE.d < dRef && e.datas.includes(estE.d))) estE.d = "padrao";
   const comp = (k) => {
-    const alvos = dRef ? [[dRef, 0], [anteriorEm(e.datas, dRef, 1), 1], [anteriorEm(e.datas, dRef, 5), 5], [anteriorEm(e.datas, dRef, 20), 20]].filter(([x]) => x) : [];
-    const est = [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: CINZA, tracejada: true}];
+    estE.k = k;
+    const alvos = !dRef ? [] : estE.d === "padrao" ? [[dRef, 0], [anteriorEm(e.datas, dRef, 1), 1], [anteriorEm(e.datas, dRef, 5), 5], [anteriorEm(e.datas, dRef, 20), 20]].filter(([x]) => x)
+      : [[dRef, 0], [estE.d, "c"]];
+    const est = alvos.length === 2 ? [{cor: COR[0]}, {cor: CINZA, tracejada: true}] : [{cor: COR[0]}, {cor: COR[1]}, {cor: COR[2]}, {cor: CINZA, tracejada: true}];
     const ser = alvos.map(([x], i) => ({nome: fd(x), ...est[i], pts: doDia(e, x).filter((o) => o[k] != null).map((o) => ({x: anos(o.dias_uteis), y: o[k]}))}));
     leg3.replaceChildren(); legenda(leg3, ser.map((s) => [s.nome, s]));
     linhas(g3, {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: "ETTJ em várias datas", series: ser, tituloTip: (xv) => `${fAnos(xv)} anos`});
   };
-  selectEm(s3, "Curva", [["real", "Real (IPCA)"], ["nominal", "Nominal (pré)"], ["implicita", "Inflação implícita"]], "real", comp);
-  s3.append(leg3, g3); comp("real");
+  selectEm(s3, "Curva", [["real", "Real (IPCA)"], ["nominal", "Nominal (pré)"], ["implicita", "Inflação implícita"]], estE.k, comp);
+  const ctlE = dRef ? compararCom(e.datas, dRef, estE.d, (v) => { estE.d = v; comp(estE.k); }, ["padrao", "1, 5 e 20 dias antes"]) : null;
+  if (ctlE) s3.appendChild(ctlE);
+  s3.append(leg3, g3); comp(estE.k);
 
   // mapa de calor
   const sCal = secao("Variação diária por vértice (bps)", "Fechamento do dia menos o do dia anterior.");
@@ -2190,17 +2237,8 @@ function visaoCredito(d) {
     linhas(g1, {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curvas de crédito ANBIMA em ${fd(d)}` + (dc ? ` comparadas com ${fd(dc)}` : ""), series: ser1,
       vazio: "A curva de crédito desta data ainda não foi publicada.", tituloTip: (xv) => `${fAnos(xv)} anos`});
   };
-  if (antes.length) {
-    // atalhos para datas redondas (a publicação mais próxima antes de cada uma) e a lista completa de datas
-    const perto = (dias) => { const alvo = new Date(pData(d).getTime() - dias * 864e5).toISOString().slice(0, 10); return antes.find((z) => z <= alvo); };
-    const atalhos = [["1 semana antes", 7], ["1 mês antes", 30], ["3 meses antes", 91], ["1 ano antes", 365]].map(([t, n]) => [perto(n), t]).filter(([z]) => z);
-    const sel = el("select", {"aria-label": "Data para comparar"});
-    sel.add(new Option(`Data anterior (${fd(antes[0])})`, antes[0]));
-    atalhos.forEach(([z, t]) => { if (z !== antes[0]) sel.add(new Option(`${t} (${fd(z)})`, z)); });
-    const og = el("optgroup", {label: "Todas as datas"}); antes.forEach((z) => og.appendChild(new Option(fd(z), z))); sel.appendChild(og);
-    sel.value = estCr.d; sel.onchange = () => { estCr.d = sel.value; des1(); };
-    s1.appendChild(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Comparar com", sel)));
-  }
+  const ctlCr = compararCom(c.datas, d, estCr.d, (v) => { estCr.d = v; des1(); });
+  if (ctlCr) s1.appendChild(ctlCr);
   s1.append(leg1, g1); des1();
 
   const s2 = secao("Histórico do spread", "Spread (% a.a.) de cada rating no prazo escolhido, dia a dia.");

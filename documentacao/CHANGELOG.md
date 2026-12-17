@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 17/12/2026: comparar com qualquer data nas curvas de juros e traço no quadro do mouse
+
+- "Comparar com" (data anterior, 1 semana, 1 mês, 3 meses, 1 ano antes ou qualquer data publicada) também nas curvas de DI1 (comparação entre pregões e quanto cada vencimento andou), na curva de NTN-B e na comparação entre datas da curva ANBIMA. A comparação fixa que já existia (1, 5 e 20 pregões; dia anterior e 5 dias) continua como primeira opção. O seletor virou um componente único (`compararCom`), usado também no spread de crédito.
+- Quadro que aparece ao passar o mouse nos gráficos de linha: cada série tem a amostra do traço (cheio, tracejado ou pontilhado) antes do nome, e o marcador das linhas tracejadas é vazado. Linhas da mesma cor agora se distinguem no quadro.
+
 ## 17/12/2026: revisão de gráficos, cartões, tabelas e menus
 
 - Varredura automática de todas as páginas e sub-abas em 1280, 800 e 375 px, no tema claro e no noturno: cartões, tabelas, menus suspensos e seletores sem nada cortado ou fora da caixa.
