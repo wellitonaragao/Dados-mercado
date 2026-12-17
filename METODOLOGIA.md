@@ -88,6 +88,7 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 ## Página Cenário
 
 - **Lista de publicações** (`dados/cenario/leituras.csv`, só acrescenta): todo dia o robô lê as fontes e grava título, link, data, fonte e um trecho. A região (Brasil, EUA, China, resto do mundo) vem da fonte ou de palavras-chave no título.
+- **Textos das publicações oficiais** (ramo `leituras`, arquivo `textos.json`, desde 17/12/2026): nos dias úteis às 5h20, `scripts/leituras_textos.py` (workflow `leituras-textos.yml`) baixa o texto corrido das publicações de Copom/BCB (pelo feed do BCB), Fed, BCE, BIS e Ipea desde a última atualização do resumo, com fonte, link e situação de cada leitura. A tarefa da manhã lê esse arquivo antes de ir à internet. Jornais e Blog do IBRE não têm o texto guardado, só título, link e trecho, porque o texto é dos veículos e o repositório é público. O arquivo não entra no site nem no ramo principal.
   - Fontes: Blog do IBRE (FGV) por categoria; Carta de Conjuntura do Ipea; atas e comunicados do Copom; Fed (decisões e discursos); Liberty Street Economics (Fed de Nova York); BCE; discursos de bancos centrais reunidos pelo BIS, só os de economia e mercados; manchetes de macro (filtradas por palavras-chave) de Valor Econômico, Folha, Estadão, InfoMoney e g1.
 - **Resumo escrito** (`config/cenario.json`): uma tarefa agendada, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo.
   - Cada ponto tem o link da fonte.
