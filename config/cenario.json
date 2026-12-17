@@ -1,5 +1,5 @@
 {
-  "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O bloco 'implicacoes' só aparece (e só vai para a página) com \"mostrar_implicacoes\": true. Não citar entidade nem planos de previdência específicos.",
+  "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O bloco 'implicacoes' só aparece (e só vai para a página) com \"mostrar_implicacoes\": true. Não citar entidade nem planos de previdência específicos. Cada região fala dos próprios mercados (pedido de 17/12/2026): as bolsas americanas (S&P 500, Nasdaq, Dow) ficam em EUA, num tema 'Bolsa'; o Ibovespa fica em Brasil, num tema 'Bolsa'; o tema 'Mercados' de Mundo trata de Europa, Ásia, emergentes e índices globais (ACWI), sem repetir os EUA.",
   "_estilo": "Resumo do dia em estilo de newsletter: texto corrido, humano e fluido, como uma carta curta a um leitor que conhece mercado mas não acompanhou o dia. Três ou quatro parágrafos separados por linha em branco (\\n\\n): 1) o fato que mais mexeu com os mercados e o porquê; 2) Brasil (juros, inflação, fiscal, bolsa e dólar); 3) exterior; 4) o que acompanhar nos próximos dias. Frases curtas, ligadas entre si (enquanto, por outro lado, no fim do dia), números com data, sem listas, sem jargão desnecessário e sem citar entidade nem planos de previdência. Primeira frase forte: ela vira o destaque da página.",
   "atualizado_em": "2026-12-17",
   "resumo_geral": "A China confirmou nesta quinta-feira (17/12) que a trégua comercial com os EUA será estendida, o que reduz um risco que vencia em 10 de janeiro. Pequim não disse por quanto tempo, e as notícias lidas não trazem confirmação formal de Washington.\n\nNo Brasil, o Ibovespa subiu 0,70% na quarta (16/12), para 163.610 pontos, depois de quatro quedas, com os grandes bancos à frente. O dólar ficou em R$ 5,78 e os juros futuros quase não mudaram, mesmo com a moeda americana forte no exterior. O Congresso tenta votar hoje o Orçamento de 2027, já adiado duas vezes.\n\nLá fora, o varejo dos EUA ficou parado em novembro, mas o grupo que entra na conta do PIB subiu 0,7%, e o Treasury de 10 anos voltou a 4,90%. O Brent avançou 3,6% na quarta, para US$ 86,18, e rondava US$ 88 nesta manhã, com mais ataques a navios e queda dos estoques americanos.\n\nPara acompanhar hoje: o Relatório de Política Monetária do Banco Central e as decisões do BCE e do Banco da Inglaterra, ambas com alta de juros esperada. Na sexta-feira (18/12) é a vez do Banco do Japão.",
@@ -159,6 +159,18 @@
               "link": "atividade.html#atividade"
             }
           ]
+        },
+        {
+          "tema": "Bolsa",
+          "direcao": "alta",
+          "avaliacao": "bom",
+          "texto": "O Ibovespa subiu 0,70% em 16/12, para 163.610 pontos, puxado pelos bancos. Bruno Perri (Forum Investimentos) vê uma volta ainda tímida do investidor estrangeiro.",
+          "fontes": [
+            {
+              "nome": "BPMoney – fechamento de 16/12",
+              "link": "https://bpmoney.com.br/mercado/ibovespa-sobe-070-fecha-163-mil-pontos-dolar-acompanha-exterior/"
+            }
+          ]
         }
       ]
     },
@@ -272,6 +284,26 @@
             {
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
+            }
+          ]
+        },
+        {
+          "tema": "Bolsa",
+          "direcao": "alta",
+          "avaliacao": "atencao",
+          "texto": "As bolsas americanas se recuperaram em 16/12: o S&P 500 subiu 1,17%, o Nasdaq, 1,48%, e o Dow, 0,43%. O índice de empresas de chips avançou 6%. Os três principais índices, porém, ainda estão de 11% a 15% abaixo das máximas em 12 meses, segundo o Econcurrents.",
+          "fontes": [
+            {
+              "nome": "STL News – fechamento de Wall Street em 16/12",
+              "link": "https://www.stl.news/stock-market-closing-report-december-16-2026/"
+            },
+            {
+              "nome": "TechFlow – chips, bolsas e juros em 16/12",
+              "link": "https://www.techflowpost.com/en-US/article/36241/us-stocks-dec-17-chip-stocks-rebound-sox-up-6-micron-apple-deal"
+            },
+            {
+              "nome": "Econcurrents – mercado em 16/12 (Gary Hall e Steven Hansen)",
+              "link": "https://econcurrents.substack.com/p/16-december-2026-market-close-and"
             }
           ]
         }
@@ -455,26 +487,10 @@
         },
         {
           "tema": "Mercados",
-          "direcao": "alta",
-          "avaliacao": "atencao",
-          "texto": "As bolsas americanas se recuperaram em 16/12: o S&P 500 subiu 1,17%, o Nasdaq, 1,48%, e o Dow, 0,43%. O índice de empresas de chips avançou 6%. Os três principais índices, porém, ainda estão de 11% a 15% abaixo das máximas em 12 meses, segundo o Econcurrents. O Ibovespa subiu 0,70%, para 163.610 pontos, com os bancos, e Bruno Perri (Forum Investimentos) vê uma volta ainda tímida do investidor estrangeiro. As bolsas globais (ACWI) sobem 4,0% em 12 meses em dólar.",
+          "direcao": "misto",
+          "avaliacao": "neutro",
+          "texto": "Fora dos EUA, o dia 16/12 foi dividido. Os emergentes (ETF EEM) subiram 1,93% em dólar e o índice global ACWI, 0,81%. Na Ásia, o Nikkei, de Tóquio, caiu 2,1% e o Hang Seng, de Hong Kong, 1,8%; em Londres, o FTSE recuou 1,0%. Em 17/12, o Nikkei devolveu a queda, com alta de 3,75%. As bolsas globais (ACWI) sobem 4,0% em 12 meses em dólar.",
           "fontes": [
-            {
-              "nome": "STL News – fechamento de Wall Street em 16/12",
-              "link": "https://www.stl.news/stock-market-closing-report-december-16-2026/"
-            },
-            {
-              "nome": "TechFlow – chips, bolsas e juros em 16/12",
-              "link": "https://www.techflowpost.com/en-US/article/36241/us-stocks-dec-17-chip-stocks-rebound-sox-up-6-micron-apple-deal"
-            },
-            {
-              "nome": "Econcurrents – mercado em 16/12 (Gary Hall e Steven Hansen)",
-              "link": "https://econcurrents.substack.com/p/16-december-2026-market-close-and"
-            },
-            {
-              "nome": "BPMoney – fechamento de 16/12",
-              "link": "https://bpmoney.com.br/mercado/ibovespa-sobe-070-fecha-163-mil-pontos-dolar-acompanha-exterior/"
-            },
             {
               "nome": "Página Exterior deste site",
               "link": "exterior.html"
