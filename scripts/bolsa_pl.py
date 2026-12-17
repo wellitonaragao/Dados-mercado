@@ -73,16 +73,18 @@ SEGMENTOS_COMMODITIES = ("Exploração. Refino e Distribuição", "Minerais Met�
 PAPEIS_FORA_COMMODITIES = ("VBBR3", "UGPA3", "CSAN3")  # distribuidoras e holding: margem de revenda, não preço de commodity
 PL_TETO = 50               # "sem extremos": tira papéis com prejuízo ou P/L acima deste teto (efeitos não recorrentes)
 PAUSA = 0.3                 # segundos entre chamadas à B3
+TIMEOUT_B3 = 30             # segundos por chamada à B3 (respostas pequenas em JSON; os zips da CVM usam 120)
+ORCAMENTO_B3_MIN = 8        # tempo máximo para passar pelas empresas na B3; o que faltar fica para a próxima rodada
 
 
 def _b64(o: dict) -> str:
     return base64.b64encode(json.dumps(o, separators=(",", ":")).encode()).decode()
 
 
-def _get(url: str, tentativas: int = 3, **kw):
+def _get(url: str, tentativas: int = 3, timeout: int = 120, **kw):
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=CAB, timeout=120, **kw)
+            r = requests.get(url, headers=CAB, timeout=timeout, **kw)
             if r.status_code == 200:
                 return r
             if r.status_code == 404:
@@ -125,7 +127,7 @@ def carteira() -> pd.DataFrame:
 
 # ---------------------------------------------------------------- cadastro e proventos (B3)
 def _emissor(raiz: str) -> dict | None:
-    r = _get(URL_EMPRESA.format(_b64({"issuingCompany": raiz, "language": "pt-br"})))
+    r = _get(URL_EMPRESA.format(_b64({"issuingCompany": raiz, "language": "pt-br"})), tentativas=2, timeout=TIMEOUT_B3)
     time.sleep(PAUSA)
     if r is None:
         return None
@@ -134,7 +136,7 @@ def _emissor(raiz: str) -> dict | None:
 
 
 def _detalhe(codigo_cvm: str) -> dict | None:
-    r = _get(URL_DETALHE.format(_b64({"codeCVM": codigo_cvm, "language": "pt-br"})))
+    r = _get(URL_DETALHE.format(_b64({"codeCVM": codigo_cvm, "language": "pt-br"})), tentativas=2, timeout=TIMEOUT_B3)
     time.sleep(PAUSA)
     return r.json() if r is not None else None
 
@@ -149,15 +151,24 @@ def _razao(prov: list[dict], isin_a: str | None, isin_b: str | None) -> float | 
     return float(np.median(r)) if r else None
 
 
-def cadastro_e_proventos(cart: pd.DataFrame, hoje: date) -> pd.DataFrame:
+def cadastro_e_proventos(cart: pd.DataFrame, hoje: date, orcamento_min: float = ORCAMENTO_B3_MIN) -> pd.DataFrame:
     antigo = pd.read_csv(ARQ_EMPRESAS, dtype=str) if ARQ_EMPRESAS.exists() else pd.DataFrame()
     refazer = antigo.empty or not set(cart.cod) <= set(antigo.cod) or (
         hoje - date.fromisoformat(antigo.atualizado.max()) > timedelta(days=DIAS_CADASTRO))
-    linhas, provs, evs, falhas = [], [], [], []
+    linhas, provs, evs, falhas, adiadas = [], [], [], [], []
+    inicio = time.monotonic()
     for raiz in sorted(set(cart.cod.str[:4])):
-        e = _emissor(raiz)
+        # B3 lenta: para de consultar e deixa o resto para a próxima rodada, sem segurar a coleta macro inteira
+        if orcamento_min > 0 and (time.monotonic() - inicio) / 60 > orcamento_min:
+            adiadas.append(raiz)
+            e = None
+        else:
+            e = _emissor(raiz)
         if not e:
-            falhas.append(raiz)
+            if raiz not in adiadas:
+                falhas.append(raiz)
+            if refazer and not antigo.empty:
+                linhas += antigo[antigo.raiz == raiz].to_dict("records")  # sem resposta: mantém o cadastro anterior
             continue
         prov = e.get("cashDividends") or []
         provs += [{"isin": p["isinCode"], "data_com": _data_br(p["lastDatePrior"]), "pagamento": _data_br(p["paymentDate"]),
@@ -193,6 +204,8 @@ def cadastro_e_proventos(cart: pd.DataFrame, hoje: date) -> pd.DataFrame:
                            "acoes_pn_b3": _num(e.get("numberPreferredShares")), "atualizado": hoje.isoformat()})
     if falhas:
         print(f"  aviso: B3 sem cadastro para {', '.join(falhas)}")
+    if adiadas:
+        print(f"  aviso: B3 lenta; {len(adiadas)} empresas ficam para a próxima rodada ({', '.join(adiadas)})")
     emp = pd.DataFrame(linhas) if refazer else antigo
     if refazer:
         emp.to_csv(ARQ_EMPRESAS, index=False)
