@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 17/12/2026: revisão de gráficos, cartões, tabelas e menus
+
+- Varredura automática de todas as páginas e sub-abas em 1280, 800 e 375 px, no tema claro e no noturno: cartões, tabelas, menus suspensos e seletores sem nada cortado ou fora da caixa.
+- Gráficos de linha (`linhas`) e de barras empilhadas (`barrasEmpilhadas`): a margem agora se ajusta quando um rótulo de eixo longo (−1.000,0, R$ 100.000, "10 anos", datas no celular) passava da borda do gráfico.
+- Relógio de investimento (Posicionamento): o rótulo do mês atual não encosta mais nos números dos eixos no celular e segue as cores do modo noturno.
+
 ## 17/12/2026: ajustes de layout (lista "Melhorias Site" de 17/12)
 
 - Seletores que passavam da caixa (filtro de fontes do catálogo, arquivo do explorador de dados e outros com nomes longos) agora ficam dentro do cartão em qualquer largura.

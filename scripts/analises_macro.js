@@ -255,16 +255,26 @@
       svg.append("rect").attr("x", x0).attr("y", y0).attr("width", (W - m.r - m.l) / 2).attr("height", (H - m.b - m.t) / 2).attr("fill", COR_REG[n]).attr("opacity", 0.08);
       svg.append("text").attr("x", sx > 0 ? W - m.r - 6 : m.l + 6).attr("y", sy > 0 ? m.t + 14 : H - m.b - 8).attr("text-anchor", sx > 0 ? "end" : "start").attr("font-size", 12).attr("font-weight", 600).attr("fill", COR_REG[n]).text(n);
     });
-    svg.append("g").attr("transform", `translate(0,${y(0)})`).call(d3.axisBottom(x).ticks(5).tickFormat(fSin).tickSizeOuter(0));
+    svg.append("g").attr("transform", `translate(0,${y(0)})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => v === 0 ? "" : fSin(v)).tickSizeOuter(0));
     svg.append("g").attr("transform", `translate(${x(0)},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fSin).tickSizeOuter(0));
-    svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#465768").text("crescimento acelerando →");
-    svg.append("text").attr("x", 4).attr("y", 12).attr("font-size", 11).attr("fill", "#465768").text("↑ inflação acelerando");
+    svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").attr("font-size", 11).style("fill", "var(--texto-2)").text("crescimento acelerando →");
+    svg.append("text").attr("x", 4).attr("y", 12).attr("font-size", 11).style("fill", "var(--texto-2)").text("↑ inflação acelerando");
     svg.append("path").attr("fill", "none").attr("stroke", "#8FA1B2").attr("stroke-width", 1.5).attr("d", d3.line((p) => x(p.dc), (p) => y(p.di))(P));
     svg.append("g").selectAll("circle").data(P).join("circle").attr("cx", (p) => x(p.dc)).attr("cy", (p) => y(p.di))
       .attr("r", (p, i) => i === P.length - 1 ? 6 : 3).attr("fill", (p, i) => i === P.length - 1 ? COR_REG[p.reg] : "#AEBDCB").attr("stroke", "#fff")
       .append("title").text((p) => `${mesAno(p.mes + "-01")}: crescimento ${fSin2(p.dc)} p.p., inflação ${fSin2(p.di)} p.p. (${p.reg})`);
     const u = P[P.length - 1];
-    svg.append("text").attr("x", x(u.dc) + 9).attr("y", y(u.di)).attr("dy", "0.35em").attr("font-size", 11).attr("fill", "#242F3A").text(mesAno(u.mes + "-01"));
+    // rótulo do mês atual: do lado de fora do eixo vertical e sem passar da borda; rótulos dos eixos que encostam nele somem
+    const lx = x(u.dc), esqDoEixo = lx < x(0), rot = svg.append("text").attr("x", esqDoEixo ? lx - 9 : lx + 9).attr("y", y(u.di)).attr("dy", "0.35em")
+      .attr("text-anchor", esqDoEixo ? "end" : "start").attr("font-size", 11).attr("font-weight", 600).style("fill", "var(--texto)").text(mesAno(u.mes + "-01"));
+    const br = rot.node().getBBox();
+    if (!esqDoEixo && br.x + br.width > W - 2) rot.attr("x", lx - 9).attr("text-anchor", "end");
+    if (esqDoEixo && br.x < 2) rot.attr("x", lx + 9).attr("text-anchor", "start");
+    const b2 = rot.node().getBBox();
+    svg.selectAll(".tick text").each(function () {
+      const t = this.getBBox(), m2 = this.getCTM(), r2 = svg.node().getCTM().inverse().multiply(m2), x1 = t.x + r2.e, y1 = t.y + r2.f;
+      if (x1 < b2.x + b2.width + 2 && x1 + t.width > b2.x - 2 && y1 < b2.y + b2.height && y1 + t.height > b2.y) d3.select(this).attr("display", "none");
+    });
   }
   function posicionamento() {
     const R = (AM.posicionamento || {}).regimes || {};

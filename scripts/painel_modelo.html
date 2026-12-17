@@ -1404,7 +1404,7 @@ function linhas(g, cfg) {
   if (todas.length > 1) ligarLegenda(g, todas.map((s) => s.nome));
   if (!series.length) return vazio(g, cfg.vazio || "Sem dados para esta data.");
   g.replaceChildren();
-  const H = cfg.H || 360, m = {t: 10, r: 16, b: 28, l: 56};
+  const H = cfg.H || 360, m = {t: 10, r: 16 + (cfg._mr || 0), b: 28, l: 56 + (cfg._ml || 0)};
   const W = Math.max(300, g.clientWidth);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
   const todos = series.flatMap((s) => s.pts);
@@ -1566,6 +1566,15 @@ function linhas(g, cfg) {
     .on("pointermove", mover)
     .on("pointerdown", (ev) => { if (ev.pointerType !== "mouse") mover(ev); })
     .on("pointerleave", (ev) => { if (ev.pointerType !== "touch") esconder(); });
+  // rótulos que saíram do desenho (números longos no eixo, último mês na borda): redesenha uma vez com a margem que falta (revisão de 17/12/2026)
+  if (!cfg._ajuste) { const f = foraDoSvg(svg.node()); if (f.esq > 1 || f.dir > 1) linhas(g, {...cfg, _ajuste: true, _ml: (cfg._ml || 0) + f.esq, _mr: (cfg._mr || 0) + f.dir}); }
+}
+// quanto os textos de um SVG passam das bordas esquerda e direita (0 quando o gráfico ainda não está na tela)
+function foraDoSvg(svg) {
+  const sr = svg.getBoundingClientRect(); let esq = 0, dir = 0; if (!sr.width) return {esq, dir};
+  svg.querySelectorAll("text").forEach((t) => { if (t.getAttribute("display") === "none") return; const r = t.getBoundingClientRect(); if (!r.width) return;
+    esq = Math.max(esq, sr.left - r.left); dir = Math.max(dir, r.right - sr.right); });
+  return {esq: esq > 1 ? Math.ceil(esq) + 4 : 0, dir: dir > 1 ? Math.ceil(dir) + 4 : 0};
 }
 
 // Botão liga/desliga do "Período ótimo": quando ligado, o início do período acompanha a data
@@ -2538,9 +2547,10 @@ function barrasEmpilhadas(g, cfg) {
   g.replaceChildren();
   const rows = cfg.rows; if (!rows.length) return vazio(g, "Sem dados no período escolhido.");
   const W = Math.max(300, g.clientWidth), H = cfg.H || 300, m = {t: 10, r: W < 600 ? 22 : 12, b: 28, l: 44};  // margem maior no celular: o rótulo do último mês não corta
-  const x = d3.scaleBand(rows.map((r) => r.x), [m.l, W - m.r]).padding(0.25);
   const soma = (r, sinal) => d3.sum(r.vals.filter((v) => v != null && sinal * v > 0));
   const y = d3.scaleLinear([Math.min(0, d3.min(rows, (r) => Math.min(soma(r, -1), r.total ?? 0))), Math.max(0, d3.max(rows, (r) => Math.max(soma(r, 1), r.total ?? 0)))], [H - m.b, m.t]).nice();
+  m.l = Math.max(44, 14 + 7 * d3.max(y.ticks(6), (v) => String(cfg.fy(v)).length));  // números longos no eixo (−400,0) não cortam
+  const x = d3.scaleBand(rows.map((r) => r.x), [m.l, W - m.r]).padding(0.25);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
   const passo = Math.ceil(rows.length / (W < 600 ? 5 : 10));
   semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.x).filter((_, i) => (rows.length - 1 - i) % passo === 0)).tickFormat(cfg.fx).tickSizeOuter(0)));
