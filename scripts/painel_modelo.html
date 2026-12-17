@@ -1102,6 +1102,21 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .legenda .leg-bt:hover{background:var(--superficie-2)}
 .legenda .leg-bt:focus-visible{outline:2px solid var(--marca-2);outline-offset:1px}
 .legenda .leg-bt.off{opacity:.45;text-decoration:line-through}
+/* ajustes de layout de 17/12/2026: seletores que passavam da caixa, menus do topo e números dos cartões */
+select{max-width:100%;text-overflow:ellipsis}
+.controle{min-width:0;max-width:100%}
+.controle select{min-width:0;flex:1 1 auto}
+.atalhos{min-width:0;max-width:100%}
+.cat-filtros select{flex:1 1 220px;max-width:min(100%,360px)}
+#abas .painel .grupo{display:block;align-self:start;gap:0}
+#abas .painel{align-items:start;grid-template-columns:repeat(var(--colunas,1),max-content);max-width:calc(100vw - 24px)}
+#abas .painel a{max-width:280px;white-space:normal}
+@media (min-width:768px) and (max-width:1100px){#abas .painel{grid-template-columns:repeat(var(--colunas,1),minmax(0,1fr));width:min(calc(var(--colunas,1) * 210px + 48px),calc(100vw - 24px))}}
+@media (max-width:767.98px){#abas .painel{grid-template-columns:1fr;max-width:none}}
+.cartoes>.cartao{min-width:0;container-type:inline-size}
+.cartao .texto{min-width:0;max-width:100%}
+.cartao .val{font-size:min(30px,max(20px,15cqi));white-space:nowrap}
+@media (max-width:767.98px){.cartao .val{font-size:min(24px,max(18px,14cqi))}}
 </style>
 <script>(function(){try{var tema=localStorage.getItem('tema');if(tema==='escuro'||(!tema&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='escuro'}catch(e){}})();</script>
 </head>
@@ -2149,14 +2164,35 @@ function visaoCredito(d) {
   if (x5) cartoes(RAT.map(([nome, k]) => ({rot: `Spread ${nome} – 5 anos`, val: f2(x5[k]) + "%", var: a5 ? `${fBps(bps(x5[k], a5[k]))} bps vs. ${fdc(dAnt)}` : "",
     serie: c.datas.filter((z) => z <= d).slice(-20).map((z) => (doDia(c, z).find((o) => o.prazo_anos === 5) || {})[k])})));
 
-  const s1 = secao("Spread de crédito por prazo", "Spread zero-cupom sobre a curva soberana (% a.a.), por rating, estimado pela ANBIMA a partir das debêntures que ela precifica. Tracejado: data anterior.");
-  const ser1 = [
-    ...RAT.map(([nome, k, i]) => ({nome, cor: COR[i], pontos: true, pts: rows.map((x) => ({x: x.prazo_anos, y: x[k]}))})),
-    ...(dAnt ? RAT.map(([nome, k, i]) => ({nome: `${nome} (${fdc(dAnt)})`, cor: COR[i], tracejada: true, largura: 1.2, pts: doDia(c, dAnt).map((x) => ({x: x.prazo_anos, y: x[k]}))})) : []),
-  ];
-  legenda(s1, [...RAT.map(([n, , i]) => [n, {cor: COR[i]}]), ...(dAnt ? [[`Data anterior (${fdc(dAnt)})`, {cor: CINZA, tracejada: true}]] : [])]);
-  linhas(areaGrafico(s1), {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curvas de crédito ANBIMA em ${fd(d)}`, series: ser1,
-    vazio: "A curva de crédito desta data ainda não foi publicada.", tituloTip: (xv) => `${fAnos(xv)} anos`});
+  const s1 = secao("Spread de crédito por prazo", "Spread zero-cupom sobre a curva soberana (% a.a.), por rating, estimado pela ANBIMA a partir das debêntures que ela precifica. Tracejado: a data escolhida para comparar.");
+  // data de comparação escolhida pelo leitor (pedido de 17/12/2026); padrão: a data anterior publicada
+  const estCr = ESTADO.crCmp || (ESTADO.crCmp = {});
+  const antes = c.datas.filter((z) => z < d).slice().reverse();
+  if (!antes.includes(estCr.d)) estCr.d = dAnt || "";
+  const leg1 = el("div"), g1 = el("div", {class: "grafico"});
+  const des1 = () => {
+    const dc = estCr.d;
+    const ser1 = [
+      ...RAT.map(([nome, k, i]) => ({nome, cor: COR[i], pontos: true, pts: rows.map((x) => ({x: x.prazo_anos, y: x[k]}))})),
+      ...(dc ? RAT.map(([nome, k, i]) => ({nome: `${nome} (${fdc(dc)})`, cor: COR[i], tracejada: true, largura: 1.2, pts: doDia(c, dc).map((x) => ({x: x.prazo_anos, y: x[k]}))})) : []),
+    ];
+    leg1.replaceChildren(); legenda(leg1, [...RAT.map(([n, , i]) => [n, {cor: COR[i]}]), ...(dc ? [[`Comparação (${fd(dc)})`, {cor: CINZA, tracejada: true}]] : [])]);
+    g1.replaceChildren();
+    linhas(g1, {tipoX: "linear", fx: (v) => fAnos(v), fy: f2, fTip: (v) => f4(v) + "%", aria: `Curvas de crédito ANBIMA em ${fd(d)}` + (dc ? ` comparadas com ${fd(dc)}` : ""), series: ser1,
+      vazio: "A curva de crédito desta data ainda não foi publicada.", tituloTip: (xv) => `${fAnos(xv)} anos`});
+  };
+  if (antes.length) {
+    // atalhos para datas redondas (a publicação mais próxima antes de cada uma) e a lista completa de datas
+    const perto = (dias) => { const alvo = new Date(pData(d).getTime() - dias * 864e5).toISOString().slice(0, 10); return antes.find((z) => z <= alvo); };
+    const atalhos = [["1 semana antes", 7], ["1 mês antes", 30], ["3 meses antes", 91], ["1 ano antes", 365]].map(([t, n]) => [perto(n), t]).filter(([z]) => z);
+    const sel = el("select", {"aria-label": "Data para comparar"});
+    sel.add(new Option(`Data anterior (${fd(antes[0])})`, antes[0]));
+    atalhos.forEach(([z, t]) => { if (z !== antes[0]) sel.add(new Option(`${t} (${fd(z)})`, z)); });
+    const og = el("optgroup", {label: "Todas as datas"}); antes.forEach((z) => og.appendChild(new Option(fd(z), z))); sel.appendChild(og);
+    sel.value = estCr.d; sel.onchange = () => { estCr.d = sel.value; des1(); };
+    s1.appendChild(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Comparar com", sel)));
+  }
+  s1.append(leg1, g1); des1();
 
   const s2 = secao("Histórico do spread", "Spread (% a.a.) de cada rating no prazo escolhido, dia a dia.");
   const prazos = Array.from(new Set(c.rows.map((x) => x.prazo_anos))).sort((a, b) => a - b);
@@ -4340,10 +4376,13 @@ function qdHistorico(o, origem) {
   if (o.fonte) partes.push(el("p", {class: "sub", text: "Fonte: " + o.fonte}));
   if (i) partes.push(el("div", {class: "qh-var", role: "list", "aria-label": "Variação por período"}, [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "12 meses"]].map(([k, r]) =>
     el("div", {role: "listitem"}, el("small", {text: r}), el("b", {text: String((i.var_txt || {})[k] || "–").replace(/^-/, "−")})))));
-  const serie = i ? (i.spark || []).filter((x) => x != null) : [];
+  // linhas ao vivo sem série própria (dólar à vista, DI, DAP): o gráfico usa a série de fechamento mais próxima, dita no título (pedido de 17/12/2026)
+  const hi = i || (o.hist && o.hist.ind) || null;
+  const serie = hi ? (hi.spark || []).filter((x) => x != null) : [];
   const g = el("div", {class: "grafico qh-g"}), chips = el("div", {class: "qh-per", role: "group", "aria-label": "Período do gráfico"});
   if (serie.length >= 3) {
-    partes.push(el("h3", {text: "Histórico" + (o.vivo ? " de fechamento" : "")}), chips, g);
+    partes.push(el("h3", {text: !i && o.hist ? "Histórico de fechamento: " + o.hist.nome : "Histórico" + (o.vivo ? " de fechamento" : "")}), chips, g);
+    if (!i && o.hist) partes.push(el("p", {class: "nota", text: o.hist.nota}));
     partes.push(el("p", {class: "nota", text: "A página inicial guarda o último ano desta série em até 60 pontos, sem a data de cada um; por isso 1M, 3M e 6M são aproximados. Começo do ano, 3 e 5 anos e o histórico inteiro ficam no gráfico completo."}));
   } else partes.push(el("p", {class: "nota", text: o.vivo ? "Cotação do pregão de hoje. O histórico deste contrato fica no gráfico completo." : "Esta página não guarda o histórico desta série; o gráfico completo fica na página do indicador."}));
   const pag = (i && i.link) || o.link;
@@ -4352,7 +4391,7 @@ function qdHistorico(o, origem) {
   ED_CORPO.replaceChildren(...partes);
   abrirPainel("Números do dia", o.nome, origem);
   if (serie.length < 3) return;
-  const fy = qdFmt(i), ref = qdRef(i.data, i.freq);
+  const fy = qdFmt(hi), ref = qdRef(hi.data, hi.freq);
   const desenhar = (p) => {
     chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
     const fr = (QD_PER.find((q) => q[0] === p) || [0, 1])[1], k = Math.min(serie.length, Math.max(3, Math.round(serie.length * fr)));
@@ -4400,7 +4439,7 @@ function numerosDia(N, alvo = conteudo) {
     const r = {nm: el("span", {class: "nm", text: nome}), vl: el("span", {class: "vl", text: "–"}), vr: el("span", {class: "vr", text: " "}), st: el("span", {class: "qd-st"})};
     const sp = ind ? qdSpark(ind.spark) : null;
     r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, sp, r.vr, r.st);
-    const o = {nome, ind, vivo: !!extra.vivo, link: extra.link, fonte: extra.fonte || (ind && ind.fonte), val: () => r.vl.textContent, vr: () => r.vr.textContent.trim(), sit: () => r.st.textContent, cls: () => r.st.className.replace(/^qd-st\s*/, "")};
+    const o = {nome, ind, vivo: !!extra.vivo, link: extra.link, hist: extra.hist, fonte: extra.fonte || (ind && ind.fonte), val: () => r.vl.textContent, vr: () => r.vr.textContent.trim(), sit: () => r.st.textContent, cls: () => r.st.className.replace(/^qd-st\s*/, "")};
     r.bt.onclick = () => qdHistorico(o, r.bt);
     r.pinta = (val, vtxt, sit, cls, tom) => {
       const v = qdVar(vtxt); r.vl.textContent = val;
@@ -4413,8 +4452,14 @@ function numerosDia(N, alvo = conteudo) {
   const coluna = (tit, sub, linhas) => el("div", {class: "qd-col"}, el("div", {class: "qd-cab"}, el("h3", {text: tit}), sub ? el("small", {text: sub}) : null), linhas.map((r) => r.bt));
   // grupo ao vivo (atualiza a cada minuto); o Ibovespa mostra o fechamento guardado até a B3 responder
   const IB = qdInd("ibov"), anoDI = String((new Date().getFullYear() + 2) % 100).padStart(2, "0");
-  const T = {ibov: linha("Ibovespa", IB, {vivo: true, link: "bolsa.html", fonte: "B3"}), dolar: linha("Dólar à vista", null, {vivo: true, link: "brasil.html", fonte: "AwesomeAPI (à vista) ou B3 (futuro)"}),
-    di: linha("DI jan/" + anoDI, null, {vivo: true, link: "juros.html", fonte: "B3"}), dap: linha("Juro real (DAP)", null, {vivo: true, link: "juros.html", fonte: "B3"})};
+  const hist = (id, nome, nota) => { const x = qdInd(id); return x ? {ind: x, nome, nota} : null; };
+  const T = {ibov: linha("Ibovespa", IB, {vivo: true, link: "bolsa.html", fonte: "B3"}),
+    dolar: linha("Dólar à vista", null, {vivo: true, link: "brasil.html", fonte: "AwesomeAPI (à vista) ou B3 (futuro)",
+      hist: hist("ptax", "dólar PTAX", "A cotação acima é a do mercado agora. O gráfico mostra a PTAX de fechamento do Banco Central, que acompanha o dólar à vista de perto.")}),
+    di: linha("DI jan/" + anoDI, null, {vivo: true, link: "juros.html", fonte: "B3",
+      hist: hist("di2", "DI de 2 anos", "A taxa acima é a do contrato no pregão de hoje. O gráfico mostra o DI de 2 anos com prazo constante, calculado pelo site com os ajustes diários da B3, que fica perto desse vencimento.")}),
+    dap: linha("Juro real (DAP)", null, {vivo: true, link: "juros.html", fonte: "B3",
+      hist: hist("real10", "juro real da NTN-B de 10 anos", "A taxa acima é a do DAP no pregão de hoje. O gráfico mostra o juro real de 10 anos das NTN-B (taxas indicativas da ANBIMA, prazo constante), referência próxima do vencimento mostrado; o DAP só tem histórico guardado desde novembro de 2026.")})};
   if (IB) T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true);
   ["dolar", "di", "dap"].forEach((k) => T[k].pinta("–", "", "buscando", "parado"));
   quadro.appendChild(coluna("Agora", "pregão de hoje", Object.values(T)));
@@ -7017,7 +7062,7 @@ function visaoPoliticaFiscal(d) {
 
 // ---------------- página Atividade: economia real – inflação, atividade, trabalho e nowcasts (etapa 06; dados de scripts/economia_painel.py)
 const ER = D.er || {};
-const erSer = (t, c, desde) => { if (!t || !t.colunas) return []; const i = t.colunas.indexOf(c); if (i < 0) return []; return t.linhas.filter((r) => r[i] != null && (!desde || r[0] >= desde)).map((r) => ({x: pData(r[0]), y: r[i], d: r[0]})); };
+const erSer = (t, c, desde) => { if (!t || !t.colunas) return []; const i = t.colunas.indexOf(c); if (i < 0) return []; return t.linhas.filter((r) => r[i] != null && (!desde || r[0] >= desde)).map((r) => ({x: pData(String(r[0]).length === 7 ? r[0] + "-01" : r[0]), y: r[i], d: r[0]})); };
 const erPar = (pares, desde) => (pares || []).filter((p) => p[1] != null && (!desde || p[0] >= desde)).map(([dd, v]) => ({x: pData(dd), y: v, d: dd}));
 const erUlt = (pts) => pts.length ? pts[pts.length - 1] : null;
 const erPct = (v, k = 2) => v == null ? "–" : L.format(`.${k}f`)(v) + "%";
