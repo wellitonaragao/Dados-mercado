@@ -200,9 +200,19 @@ def calcular(juros_prob: dict | None = None) -> dict:
         reun = sorted([r for r in cp if r[0] == dC], key=lambda r: r[1])
         if reun:
             put("copom_manut", sum(v for kk, v in reun[0][4].items() if int(float(kk)) == 0), 0, dC, "Copom na próxima reunião: chance de manutenção (%)")
-            marco = [r for r in reun if r[1] <= f"{ano + 1}-03"]
-            if marco:
-                put("copom_corte_mar", sum(v for kk, v in marco[-1][4].items() if int(float(kk)) < 0), 0, dC, f"Copom até março de {ano + 1}: chance de corte (%)")
+            # chance de corte numa reunião: só vale o dia com preço nas opções de corte e de manutenção (com uma só, a conta daria 0% ou 100% sem sentido)
+            def corte(filtro):
+                ok = [r for r in cp if filtro(r[1]) and any(int(float(k)) < 0 for k in r[4]) and any(int(float(k)) == 0 for k in r[4])]
+                if not ok:
+                    return None, dC
+                r = max(ok, key=lambda r: r[0])
+                return sum(v for k, v in r[4].items() if int(float(k)) < 0), r[0]
+            v, d = corte(lambda m: m == f"{ano + 1}-03")
+            put("copom_corte_mar", v, 0, d, f"Copom de março de {ano + 1}: chance de corte (%)")
+            abr = next((r[1] for r in reun if r[1].endswith("-04")), None)
+            if abr:
+                v, d = corte(lambda m: m == abr)
+                put("copom_corte_abr", v, 0, d, f"Copom de abril de {abr[:4]}: chance de corte (%)")
     fd = jp.get("fed") or []
     if fd:
         dF2 = max(r[0] for r in fd)
@@ -232,7 +242,7 @@ def preencher(obj, nums: dict):
 
 
 TABELA = ["selic", "cdi", "ipca12", "servicos12", "focus_ipca_12m", "focus_ipca_b", "focus_selic_b", "focus_selic_c", "di_1a", "di_2a", "di_5a", "di_10a", "fwd_1a1a",
-          "real_2a", "real_5a", "real_10a", "impl_3a", "impl_10a", "ptax", "reer_vs_media", "desemprego", "ibcbr_pico", "inad_12m", "cred_aa_2a", "copom_manut", "copom_corte_mar",
+          "real_2a", "real_5a", "real_10a", "impl_3a", "impl_10a", "ptax", "reer_vs_media", "desemprego", "ibcbr_pico", "inad_12m", "cred_aa_2a", "copom_manut", "copom_corte_abr",
           "t2", "t10", "tips10", "be10", "premio_prazo", "hy", "fed_alta_hoje", "fed_acum", "brent", "vix", "cli_g20", "cli_china",
           "ibov_ano", "spx_ano", "ouro_ano"]
 
