@@ -4586,7 +4586,8 @@ function qdGrafico(g, s0, fy, ref, aria, freq) {
   const x = (k) => xt ? xt(datas[k]) : xi(k);
   const perto = (px) => { if (!xt) return Math.max(0, Math.min(s.length - 1, Math.round(xi.invert(px))));
     const k = d3.bisectCenter(datas.map(Number), +xt.invert(px)); return Math.max(0, Math.min(s.length - 1, k)); };
-  const [a, b] = d3.extent(s), f = (b - a) * 0.12 || Math.abs(a) * 0.01 || 1, y = d3.scaleLinear([a - f, b + f], [H - m.b, m.t]).nice(4);
+  const [a, b] = d3.extent(s), f = (b - a) * 0.12 || Math.abs(a) * 0.01 || 1, y = d3.scaleLinear([a >= 0 ? Math.max(0, a - f) : a - f, b + f], [H - m.b, m.t]).nice(4);
+  if (a >= 0 && y.domain()[0] < 0) y.domain([0, y.domain()[1]]);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
   svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
   svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
