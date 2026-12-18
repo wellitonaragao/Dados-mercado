@@ -533,7 +533,12 @@ def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import visao_geral
-        return visao_geral.montar(macro, cal, agenda)
+        vg = visao_geral.montar(macro, cal, agenda)
+        # histórico com datas dos Números do dia, buscado pela página só quando o painel abre (18/12/2026)
+        hist = vg.pop("historico", None) or {}
+        SAIDA.parent.mkdir(exist_ok=True)
+        (SAIDA.parent / "numeros_historico.json").write_text(json.dumps(hist, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        return vg
     except Exception as e:  # noqa: BLE001
         import traceback
         traceback.print_exc()

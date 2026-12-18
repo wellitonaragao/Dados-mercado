@@ -218,6 +218,31 @@ def _fd(d: pd.Timestamp) -> str:
     return d.strftime("%d/%m/%Y")
 
 
+# ------------------------------------------------------------------ histórico dos Números do dia
+def historico_amostrado(s: pd.Series, freq: str) -> dict | None:
+    """Histórico com datas para o painel dos Números do dia (pedido de 18/12/2026): todos os dados dos últimos 400 dias,
+    um por semana (o último de cada semana) de 400 dias a 5 anos, e um por mês antes disso; o último dado sempre entra.
+    Formato compacto: data inicial, diferenças em dias entre um ponto e o seguinte e os valores. Fica num arquivo à parte,
+    que a página busca só quando a pessoa abre o painel."""
+    s = s.dropna()
+    if len(s) < 3:
+        return None
+    t = s.index[-1]
+    recente = s[s.index > t - pd.Timedelta(days=400)]
+    meio = s[(s.index > t - pd.DateOffset(years=5)) & (s.index <= t - pd.Timedelta(days=400))]
+    antigo = s[s.index <= t - pd.DateOffset(years=5)]
+    if freq == "mensal":
+        partes = [s]
+    else:
+        partes = [antigo.groupby(antigo.index.to_period("M")).tail(1),
+                  meio if freq == "semanal" else meio.groupby(meio.index.to_period("W")).tail(1), recente]
+    a = pd.concat([x for x in partes if len(x)])
+    a = a[~a.index.duplicated(keep="last")].sort_index()
+    dias = [int(x) for x in (a.index[1:] - a.index[:-1]).days]
+    casas = 2 if float(a.abs().median()) >= 100 else 4
+    return {"t0": a.index[0].strftime("%Y-%m-%d"), "dd": dias, "v": [round(float(x), casas) for x in a]}
+
+
 # ------------------------------------------------------------------ montagem
 def montar(macro: dict | None = None, calendario: dict | None = None, agenda: list | None = None,
            hoje: date | None = None, pasta: Path = DADOS, conf: dict | None = None) -> dict:
@@ -258,8 +283,15 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
                       "hist_curto": anos < c["historico_minimo_anos"], "z_dia": None if z is None else round(z, 2),
                       "atrasado": atrasado, "spark": spark})
     por_id = {i["id"]: i for i in itens}
+    hist = {}
+    for ind in c["indicadores"]:
+        if ind["id"] in series:
+            h = historico_amostrado(series[ind["id"]], ind["freq"])
+            if h:
+                hist[ind["id"]] = h
     return {
         "gerado": hoje.strftime("%Y-%m-%d"),
+        "historico": hist,  # sai da página em gerar_painel.py e vai para docs/numeros_historico.json
         "grupos": c["grupos"],
         "regras": rg,
         "janela_percentil_anos": c["janela_percentil_anos"],

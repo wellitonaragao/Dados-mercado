@@ -213,3 +213,14 @@ def test_calendario_sem_surpresa_quando_consenso_esta_em_outra_base():
                       "resultado": ["-0.3%", "6.20%", "-2.2%", "3.6%"]})
     d["a"], d["c"], d["r"] = d.anterior.map(cp.numero), d.consenso.map(cp.numero), d.resultado.map(cp.numero)
     assert cp.bases_diferentes(d).tolist() == [True, True, False, False]
+
+
+def test_historico_amostrado_guarda_datas_e_afina_o_passado():
+    idx = pd.bdate_range("2015-01-01", "2026-12-17")
+    s = pd.Series(np.arange(len(idx), dtype=float) + 100, index=idx)
+    h = vg.historico_amostrado(s, "diária")
+    datas = pd.Timestamp(h["t0"]) + pd.to_timedelta(np.cumsum([0] + h["dd"]), unit="D")
+    assert len(datas) == len(h["v"]) and datas[-1] == idx[-1] and h["v"][-1] == s.iloc[-1]
+    assert (datas > idx[-1] - pd.Timedelta(days=400)).sum() == (idx > idx[-1] - pd.Timedelta(days=400)).sum()  # último ano completo
+    assert len(h["v"]) < 1000 and datas[0] < pd.Timestamp("2015-02-01")
+    assert dict(zip(datas, h["v"]))[datas[0]] == s[datas[0]]

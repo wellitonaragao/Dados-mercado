@@ -1639,8 +1639,13 @@ function botaoOtimo(est, aoMudar, dica) {
 
 // Barra de período reutilizável: Período ótimo (liga/desliga), atalhos e datas De/até.
 // inicioComum() devolve a data em que todas as séries marcadas já têm dados.
-function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica) {
+// Histórico curto (menos de 2 anos até a data da página, ou soOtimo): fica só o Período ótimo, ligado; desligado, mostra todo
+// o histórico. Datas De/até e atalhos de 5 e 10 anos não fazem sentido aí (pedido de 18/12/2026, opções de Copom da B3).
+const HIST_CURTO_DIAS = 730;
+function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica, opc = {}) {
   const primeiro = datas[0] || d;
+  const curto = !!opc.soOtimo || (pData(d) - pData(primeiro)) / 864e5 < HIST_CURTO_DIAS;
+  if (curto) { if (est.otimo === undefined) est.otimo = true; est.preset = "Tudo"; }
   const menos = (anos) => { const t = pData(d); t.setUTCFullYear(t.getUTCFullYear() - anos); return d3.utcFormat("%Y-%m-%d")(t); };
   const PRESETS = {"No mês": () => d.slice(0, 8) + "01", "No ano": () => d.slice(0, 5) + "01-01", "12 meses": () => menos(1), "24 meses": () => menos(2),
     "5 anos": () => menos(5), "10 anos": () => menos(10), "Tudo": () => primeiro};
@@ -1648,9 +1653,11 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica) {
   if (est.dataRef !== d) { est.ate = d; est.dataRef = d; if (!est.de || est.de > d) est.de = menos(1); }
   const inDe = el("input", {type: "date", min: primeiro, max: d}), inAte = el("input", {type: "date", min: primeiro, max: d});
   const bOt = botaoOtimo(est, aoMudar, dica);
-  const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte), bOt);
-  const grupoP = el("span", {class: "grupo"}); ctrl.appendChild(grupoP);
-  const botoes = Object.keys(PRESETS).map((t) => {
+  const ctrl = curto ? el("div", {class: "atalhos"}, el("span", {text: "Período:"}), bOt)
+    : el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte), bOt);
+  if (curto) bOt.title = (dica ? dica + ". " : "") + "Histórico curto: desligado, o gráfico mostra todo o histórico guardado.";
+  const grupoP = el("span", {class: "grupo"}); if (!curto) ctrl.appendChild(grupoP);
+  const botoes = curto ? [] : Object.keys(PRESETS).map((t) => {
     const b = el("button", {class: "opcao", text: t});
     b.onclick = () => { bOt.desligar(); est.preset = t; aoMudar(); }; grupoP.appendChild(b); return [b, t];
   });
@@ -1660,6 +1667,7 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica) {
   return {
     ctrl, bOt,
     aplicar() {
+      if (curto) { est.ate = d; if (!est.otimo) est.preset = "Tudo"; }
       if (est.otimo) { const ini = inicioComum(); if (ini) est.de = ini; }
       else if (est.preset && PRESETS[est.preset]) est.de = PRESETS[est.preset]();
       if (est.de > est.ate) est.de = est.ate;
@@ -2530,7 +2538,7 @@ function blocoSeries(s, est, opcoes, d, cfg) {
   const primeiro = d3.min(opcoes.flatMap((o) => doOp(o[0]).map((x) => x.rows.length ? x.rows[0].data : null)).filter(Boolean)) || d;
   const bar = barraPeriodo(s, est, [primeiro], d, () => redes(),
     () => { const ini = atual().filter((x) => !x.referencia).map((x) => x.rows.length ? x.rows[0].data : null).filter(Boolean); return ini.length ? ini.sort().pop() : null; },
-    cfg.dicaOtimo || "Começa na data em que todas as séries do gráfico têm dados");
+    cfg.dicaOtimo || "Começa na data em que todas as séries do gráfico têm dados", {soOtimo: cfg.soOtimo});
   // base 100 no início do período (18/12/2026): liga e desliga ao lado de "Período ótimo"; a série de referência usa o mesmo fator
   if (cfg.base100) {
     const b100 = el("button", {class: "alternar", text: "Base 100 no início", title: "Mostra a série com valor 100 no primeiro mês do período escolhido"});
@@ -4316,7 +4324,7 @@ function copomOpcoes(sP, d, barras = true) {
         const rows = Array.from(porData, ([dd, g]) => ({data: dd, v: esp(g)})).sort((a, b) => a.data < b.data ? -1 : 1);
         const man = Array.from(porData, ([dd, g]) => ({data: dd, v: d3.sum(g.filter((r) => r.variacao_bps === 0), (r) => r.prob)})).sort((a, b) => a.data < b.data ? -1 : 1);
         return [{nome: "Variação esperada (bps)", cor: COR[0], rows}, {nome: "Probabilidade de manutenção (%)", cor: COR[2], tracejada: true, rows: man}];
-      }]), d, {preset: "12 meses", fy: (v) => f1(v), fTip: (v) => f1(v), zero: true, H: 260, aria: "Probabilidades do Copom ao longo do tempo"});
+      }]), d, {soOtimo: true, dicaOtimo: "Começa no primeiro pregão com preço para a reunião escolhida", fy: (v) => f1(v), fTip: (v) => f1(v), zero: true, H: 260, aria: "Probabilidades do Copom ao longo do tempo"});
     } else sP.appendChild(el("div", {class: "vazio", text: "Sem preços de opções de Copom até esta data."}));
   }
 }
@@ -4493,16 +4501,38 @@ function qdFmt(i) {
   if (u === "pontos") return (v) => fBR(v, 0);
   return (v) => fBR(v, Math.abs(v) >= 1000 ? 0 : 1);
 }
-// Painel lateral com o histórico. A página inicial guarda o último ano em até 60 pontos tirados a intervalos iguais de observações,
-// sem as datas de cada ponto; por isso os períodos curtos são aproximados e os longos ficam no gráfico completo da página do indicador.
+// Painel lateral com o histórico. Desde 18/12/2026 o histórico com datas fica em numeros_historico.json (todos os dados do último
+// ano e pouco, um por semana até 5 anos e um por mês antes), buscado só quando o painel abre; todos os períodos usam datas reais.
+// Sem o arquivo (página aberta do disco, por exemplo), o painel volta à mini-série da página: último ano em até 60 pontos, sem datas.
 const QD_PER = [["1M", 1 / 12], ["3M", 0.25], ["6M", 0.5], ["YTD", 0], ["1A", 1], ["3A", 0], ["5A", 0], ["Máx.", 0]];
+let QD_HIST = null;
+const qdHistArquivo = () => QD_HIST || (QD_HIST = fetch("numeros_historico.json").then((r) => r.ok ? r.json() : null).catch(() => null));
+// série com datas: [{d: Date, v}] a partir do formato compacto (data inicial, diferenças em dias, valores)
+function qdSerieDatada(h) {
+  if (!h || !h.t0 || !(h.v || []).length) return null;
+  let t = pData(h.t0).getTime();
+  return h.v.map((v, k) => { if (k) t += h.dd[k - 1] * 864e5; return {d: new Date(t), v}; });
+}
+// início de cada período, contado a partir do último dado; o ponto de partida é o último dado até essa data
+function qdInicio(p, fim) {
+  const t = new Date(fim.getTime()), m = (n) => { const x = new Date(fim.getTime()); x.setUTCMonth(x.getUTCMonth() - n); return x; };
+  return {"1M": m(1), "3M": m(3), "6M": m(6), "YTD": new Date(Date.UTC(t.getUTCFullYear() - 1, 11, 31)), "1A": m(12), "3A": m(36), "5A": m(60)}[p] || null;
+}
+function qdJanela(sd, p) {
+  if (p === "Máx.") return sd;
+  const ini = qdInicio(p, sd[sd.length - 1].d); if (!ini) return null;
+  let k = -1; for (let j = 0; j < sd.length && sd[j].d <= ini; j++) k = j;
+  if (k < 0 || ini - sd[k].d > 45 * 864e5) return null;  // o histórico não chega ao começo do período
+  const w = sd.slice(k); return w.length >= 2 ? w : null;
+}
+const qdDataTxt = (d, freq) => freq === "mensal" ? MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2) : fData(d);
 const QD_PAG = {"bolsa.html": "Bolsa", "brasil.html": "Brasil", "exterior.html": "Exterior", "juros.html": "Juros", "fiscal.html": "Fiscal", "atividade.html": "Atividade"};
 function qdHistorico(o, origem) {
   const i = o.ind, partes = [];
   partes.push(el("div", {class: "qh-topo"}, el("div", {class: "qh-v", text: o.val()}), el("span", {class: "qd-st " + o.cls(), text: o.sit()})));
   if (o.vr()) partes.push(el("p", {class: "qh-vr", text: o.vr()}));
   if (o.fonte) partes.push(el("p", {class: "sub", text: "Fonte: " + o.fonte}));
-  if (i) partes.push(el("div", {class: "qh-var", role: "list", "aria-label": "Variação por período"}, [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "12 meses"]].map(([k, r]) =>
+  if (i) partes.push(el("div", {class: "qh-var", role: "list", "aria-label": "Variação por período"}, [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "No ano"]].map(([k, r]) =>
     el("div", {role: "listitem"}, el("small", {text: r}), el("b", {text: String((i.var_txt || {})[k] || "–").replace(/^-/, "−")})))));
   // linhas ao vivo sem série própria (dólar à vista, DI, DAP): o gráfico usa a série de fechamento mais próxima, dita no título (pedido de 17/12/2026)
   const hi = i || (o.hist && o.hist.ind) || null;
@@ -4511,7 +4541,7 @@ function qdHistorico(o, origem) {
   if (serie.length >= 3) {
     partes.push(el("h3", {text: !i && o.hist ? "Histórico de fechamento: " + o.hist.nome : "Histórico" + (o.vivo ? " de fechamento" : "")}), chips, g);
     if (!i && o.hist) partes.push(el("p", {class: "nota", text: o.hist.nota}));
-    partes.push(el("p", {class: "nota", text: "A página inicial guarda o último ano desta série em até 60 pontos, sem a data de cada um; por isso 1M, 3M e 6M são aproximados. Começo do ano, 3 e 5 anos e o histórico inteiro ficam no gráfico completo."}));
+    partes.push(el("p", {class: "nota qh-nota-hist", text: "Último ano com todos os dados; de 1 a 5 anos atrás, um ponto por semana; antes disso, um por mês. YTD começa no último dado do ano anterior."}));
   } else partes.push(el("p", {class: "nota", text: o.vivo ? "Cotação do pregão de hoje. O histórico deste contrato fica no gráfico completo." : "Esta página não guarda o histórico desta série; o gráfico completo fica na página do indicador."}));
   const pag = (i && i.link) || o.link;
   if (pag) partes.push(el("p", {}, el("a", {class: "qh-ir", href: pag + (pag.includes("#") ? "" : "#" + pag.replace(".html", "")), text: "Ver o gráfico completo" + (QD_PAG[pag.split("#")[0]] ? " na página " + QD_PAG[pag.split("#")[0]] : "")})));
@@ -4520,25 +4550,55 @@ function qdHistorico(o, origem) {
   abrirPainel("Números do dia", o.nome, origem);
   if (serie.length < 3) return;
   const fy = qdFmt(hi), ref = qdRef(hi.data, hi.freq);
-  const desenhar = (p) => {
-    chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
-    const fr = (QD_PER.find((q) => q[0] === p) || [0, 1])[1], k = Math.min(serie.length, Math.max(3, Math.round(serie.length * fr)));
-    qdGrafico(g, serie.slice(serie.length - k), fy, ref, `Histórico de ${o.nome}, ${p}`);
-  };
-  chips.replaceChildren(...QD_PER.map(([p, fr]) => { const b = el("button", {type: "button", "data-p": p, text: p});
-    if (!fr) { b.disabled = true; b.title = "Este período fica no gráfico completo da página do indicador"; } else b.onclick = () => desenhar(p); return b; }));
-  desenhar("1A");
+  g.replaceChildren(el("p", {class: "nota", text: "Carregando o histórico…"}));
+  qdHistArquivo().then((arq) => {
+    if (!g.isConnected) return;
+    const sd = qdSerieDatada(arq && arq[hi.id]);
+    if (sd && sd.length >= 3) {  // histórico com datas: todos os períodos
+      const desenhar = (p) => {
+        chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
+        qdGrafico(g, qdJanela(sd, p) || sd, fy, ref, `Histórico de ${o.nome}, ${p}`, hi.freq);
+      };
+      chips.replaceChildren(...QD_PER.map(([p]) => { const b = el("button", {type: "button", "data-p": p, text: p});
+        if (!qdJanela(sd, p)) { b.disabled = true; b.title = "O histórico desta série não chega ao começo deste período"; } else b.onclick = () => desenhar(p); return b; }));
+      desenhar(qdJanela(sd, "1A") ? "1A" : "Máx.");
+      return;
+    }
+    // sem o arquivo: mini-série da página, só o último ano e sem datas
+    const nt = ED_CORPO.querySelector(".qh-nota-hist");
+    if (nt) nt.textContent = "Não foi possível carregar o histórico com datas. O gráfico mostra o último ano desta série em até 60 pontos, sem a data de cada um; por isso 1M, 3M e 6M são aproximados.";
+    const desenhar = (p) => {
+      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
+      const fr = (QD_PER.find((q) => q[0] === p) || [0, 1])[1], k = Math.min(serie.length, Math.max(3, Math.round(serie.length * fr)));
+      qdGrafico(g, serie.slice(serie.length - k), fy, ref, `Histórico de ${o.nome}, ${p}`);
+    };
+    chips.replaceChildren(...QD_PER.map(([p, fr]) => { const b = el("button", {type: "button", "data-p": p, text: p});
+      if (!fr) { b.disabled = true; b.title = "Este período fica no gráfico completo da página do indicador"; } else b.onclick = () => desenhar(p); return b; }));
+    desenhar("1A");
+  });
 }
-function qdGrafico(g, s, fy, ref, aria) {
+// s: lista de valores (sem datas) ou de {d, v} (com datas); com datas, o eixo de baixo e a dica mostram as datas reais
+function qdGrafico(g, s0, fy, ref, aria, freq) {
+  const datas = s0.length && s0[0] && s0[0].d instanceof Date ? s0.map((q) => q.d) : null, s = datas ? s0.map((q) => q.v) : s0;
   g.replaceChildren();
   const W = Math.max(260, g.clientWidth || 440), H = 220, m = {t: 12, r: 12, b: 26, l: 8 + 7 * Math.max(...[d3.min(s), d3.max(s)].map((v) => fy(v).length))};
-  const x = d3.scaleLinear([0, s.length - 1], [m.l, W - m.r]);
+  const xi = d3.scaleLinear([0, s.length - 1], [m.l, W - m.r]), xt = datas ? d3.scaleUtc(d3.extent(datas), [m.l, W - m.r]) : null;
+  const x = (k) => xt ? xt(datas[k]) : xi(k);
+  const perto = (px) => { if (!xt) return Math.max(0, Math.min(s.length - 1, Math.round(xi.invert(px))));
+    const k = d3.bisectCenter(datas.map(Number), +xt.invert(px)); return Math.max(0, Math.min(s.length - 1, k)); };
   const [a, b] = d3.extent(s), f = (b - a) * 0.12 || Math.abs(a) * 0.01 || 1, y = d3.scaleLinear([a - f, b + f], [H - m.b, m.t]).nice(4);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
   svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
   svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
-  svg.append("text").attr("class", "qh-ex").attr("x", m.l).attr("y", H - 8).text("começo do período");
-  svg.append("text").attr("class", "qh-ex").attr("x", W - m.r).attr("y", H - 8).attr("text-anchor", "end").text(ref ? "último dado, " + ref : "último dado");
+  if (xt) {  // eixo de datas: meses no último ano e pouco, anos em períodos maiores
+    const anos = (datas[datas.length - 1] - datas[0]) / (365.25 * 864e5), nt = Math.max(2, Math.min(5, Math.floor((W - m.l - m.r) / 90)));
+    const ft = (d) => anos > 2.5 ? String(d.getUTCFullYear()) : MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2);
+    const ticks = anos > 2.5 ? xt.ticks(d3.utcYear.every(Math.max(1, Math.ceil(anos / nt)))) : xt.ticks(nt);
+    svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(xt).tickValues(ticks).tickSize(0).tickPadding(8).tickFormat(ft)).call((e) => e.select(".domain").remove());
+  } else {
+    svg.append("text").attr("class", "qh-ex").attr("x", m.l).attr("y", H - 8).text("começo do período");
+    svg.append("text").attr("class", "qh-ex").attr("x", W - m.r).attr("y", H - 8).attr("text-anchor", "end").text(ref ? "último dado, " + ref : "último dado");
+  }
   svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("d", d3.line((q, k) => x(k), (q) => y(q))(s));
   svg.append("circle").attr("cx", x(s.length - 1)).attr("cy", y(s[s.length - 1])).attr("r", 3.4).attr("fill", COR[0]);
   const guia = svg.append("line").attr("class", "mira").attr("y1", m.t).attr("y2", H - m.b).attr("visibility", "hidden"), ponto = svg.append("circle").attr("r", 3.6).attr("fill", COR[0]).attr("visibility", "hidden");
@@ -4546,9 +4606,9 @@ function qdGrafico(g, s, fy, ref, aria) {
   const sair = () => { tip.hidden = true; guia.attr("visibility", "hidden"); ponto.attr("visibility", "hidden"); };
   svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent").style("touch-action", "pan-y")
     .on("pointermove pointerdown", (ev) => {
-      const [px, py] = d3.pointer(ev, g), k = Math.max(0, Math.min(s.length - 1, Math.round(x.invert(px))));
+      const [px, py] = d3.pointer(ev, g), k = perto(px);
       guia.attr("x1", x(k)).attr("x2", x(k)).attr("visibility", "visible"); ponto.attr("cx", x(k)).attr("cy", y(s[k])).attr("visibility", "visible");
-      tip.replaceChildren(el("div", {class: "th", text: k === s.length - 1 ? (ref ? "Último dado, " + ref : "Último dado") : `Ponto ${k + 1} de ${s.length}`}),
+      tip.replaceChildren(el("div", {class: "th", text: datas ? qdDataTxt(datas[k], freq) + (k === s.length - 1 ? " (último dado)" : "") : k === s.length - 1 ? (ref ? "Último dado, " + ref : "Último dado") : `Ponto ${k + 1} de ${s.length}`}),
         el("div", {class: "tr"}, el("span", {text: "Valor"}), el("span", {text: fy(s[k])})),
         k < s.length - 1 ? el("div", {class: "tr"}, el("span", {text: "Até o último"}), el("span", {text: qdDif(s[s.length - 1] - s[k], fy)})) : null);
       tip.hidden = false;
