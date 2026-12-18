@@ -1,944 +1,160 @@
 [
- {
-  "id": "der-fundamentos",
+ {"id": "der-fundamentos",
   "nivel": "essencial",
   "titulo": "O que são derivativos: termo, futuro, swap e opção",
   "objetivo": "Conhecer os quatro tipos básicos de derivativos, para que servem e qual o perfil de ganho e perda de cada um.",
-  "introducao": [
-   "Derivativo é um contrato cujo valor depende de outro ativo, chamado ativo-objeto: dólar, juros, ações, commodities, inflação ou até o risco de crédito de uma empresa. Ninguém precisa ter o ativo para negociar o derivativo.",
-   "Os derivativos servem a três usos. Hedge: proteger um risco que você já tem, como uma exportadora que vende dólar futuro. Especulação: assumir um risco para ganhar com uma visão. Arbitragem: aproveitar preços desalinhados entre o derivativo e o ativo.",
-   "Termo e futuro obrigam as duas partes a comprar e vender no futuro a um preço combinado hoje; o ganho de um é a perda do outro, e o perfil é linear. A opção dá um direito, e não uma obrigação, e por isso tem preço (o prêmio) e perfil assimétrico. O swap troca fluxos, como trocar uma taxa pós-fixada por uma prefixada."
-  ],
-  "conceitos": [
-   {
-    "termo": "Ativo-objeto",
-    "def": "O ativo de referência do derivativo (dólar, taxa DI, ação, índice, commodity)."
-   },
-   {
-    "termo": "Contrato a termo",
-    "def": "Acordo de balcão para comprar ou vender no futuro a um preço fixado hoje, liquidado no vencimento."
-   },
-   {
-    "termo": "Contrato futuro",
-    "def": "Termo padronizado negociado em bolsa, com ajuste diário de ganhos e perdas e margem de garantia."
-   },
-   {
-    "termo": "Swap",
-    "def": "Troca de fluxos financeiros entre duas partes, como trocar CDI por uma taxa prefixada sobre um valor de referência."
-   },
-   {
-    "termo": "Opção de compra (call)",
-    "def": "Direito de comprar o ativo a um preço fixo (preço de exercício) até ou em uma data."
-   },
-   {
-    "termo": "Opção de venda (put)",
-    "def": "Direito de vender o ativo a um preço fixo até ou em uma data."
-   },
-   {
-    "termo": "Hedge",
-    "def": "Operação que reduz um risco já existente; o ganho no derivativo compensa a perda na posição protegida."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Preço a termo sem custos de carregamento",
-    "expr": "F = S × (1 + r)^T",
-    "onde": "S preço à vista, r juro livre de risco anual, T prazo em anos. Se F fosse diferente, haveria arbitragem.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Resultado do termo comprado",
-    "expr": "resultado = S_T − F",
-    "onde": "Linear: ganha um real para cada real de alta do ativo.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Resultado da call comprada",
-    "expr": "resultado = max(S_T − K, 0) − prêmio",
-    "onde": "K preço de exercício. A perda máxima é o prêmio.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma ação custa R$ 100 e o juro é 10% ao ano, sem dividendos. Uma call com exercício em R$ 100 e vencimento em 1 ano custa R$ 5. No vencimento, a ação está em R$ 115.",
-   "passos": [
-    "Preço a termo justo = 100 × 1,10 = R$ 110.",
-    "Quem comprou a termo a R$ 110 ganha 115 − 110 = R$ 5.",
-    "Quem comprou a call ganha max(115 − 100, 0) − 5 = R$ 10.",
-    "Se a ação tivesse caído para R$ 80, o termo perderia R$ 30 e a call perderia só os R$ 5 do prêmio."
-   ],
-   "resultado": "O termo tem ganho e perda simétricos; a opção limita a perda ao prêmio."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "opcoes",
-   "titulo": "Veja o resultado de uma opção no vencimento e antes dele",
-   "como_ler": "Compare a linha do vencimento (quebrada no preço de exercício) com o valor atual da opção, que é uma curva suave acima dela."
-  },
-  "aplicacao": [
-   "Antes de usar um derivativo, defina se é hedge ou posição. Hedge mal dimensionado vira especulação.",
-   "Em bolsa, os futuros exigem margem e ajuste diário: mesmo um hedge correto pode exigir caixa no curto prazo.",
-   "Opções compradas protegem com custo conhecido; opções vendidas rendem o prêmio, mas expõem a perdas grandes."
-  ],
-  "limitacoes": [
-   "Preços a termo de arbitragem supõem que dá para tomar e emprestar à taxa livre de risco e vender o ativo a descoberto, o que nem sempre vale na prática.",
-   "Derivativos de balcão têm risco de contraparte, que os de bolsa reduzem com a câmara de compensação.",
-   "Alavancagem: com pouca margem, perdas podem superar o capital investido."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Uma ação custa R$ 100 e o juro é 10% ao ano. Qual o preço a termo justo para 1 ano, sem dividendos, em R$?",
-    "resposta": 110.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Multiplique o preço à vista por (1 + juro).",
-    "explicacao": "100 × 1,10 = R$ 110."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Uma call com exercício R$ 100 custou R$ 5. No vencimento a ação vale R$ 115. Qual o resultado líquido, em R$?",
-    "resposta": 10.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Calcule max(S − K, 0) e subtraia o prêmio.",
-    "explicacao": "115 − 100 = 15; 15 − 5 = R$ 10."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Uma exportadora vai receber US$ 1 milhão em 6 meses e quer se proteger da queda do dólar. Qual operação faz o hedge?",
-    "opcoes": [
-     "Comprar dólar futuro",
-     "Vender dólar futuro",
-     "Comprar call de dólar",
-     "Não fazer nada"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Comprar dólar futuro aumentaria a exposição à queda do dólar.",
-     "Certo: vendendo dólar futuro, a empresa trava o preço de venda; se o dólar cair, ganha no futuro o que perde na receita.",
-     "A call ganha com a alta do dólar, que já favorece a exportadora.",
-     "Sem hedge, a receita em reais fica exposta à queda do dólar."
-    ]
-   }
-  ],
-  "referencias": [
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.",
-   "CFA Institute. CFA Program Curriculum, Level I: Derivatives.",
-   "B3. Especificações dos contratos futuros de DI1, DAP e Dólar Comercial e manual de margem (metodologia CORE)."
-  ],
-  "links": [
-   {
-    "visao": "di1",
-    "rotulo": "DI futuro"
-   },
-   {
-    "visao": "exterior",
-    "rotulo": "Câmbio e mercados globais"
-   }
-  ],
-  "laboratorios": [
-   "opcoes"
-  ],
-  "termos": [
-   "hedge",
-   "opção de compra",
-   "opção de venda",
-   "swap"
-  ],
-  "analise": {
-   "checklist": [
-    "Escreva o perfil de resultado da posição inteira (ativo + derivativo) em vários cenários.",
-    "Confira o tamanho do hedge (razão de hedge) e o risco de base entre o derivativo e o ativo protegido.",
-    "Projete as chamadas de margem num cenário de estresse.",
-    "Liste o risco de contraparte e a liquidez de cada contrato."
-   ],
-   "alertas": [
-    "Hedge maior que a exposição real.",
-    "Vendas de opção para 'gerar renda' sem limite de perda.",
-    "Contratos de balcão sem garantias com contraparte fraca."
-   ]
-  }
- },
- {
-  "id": "der-futuros",
+  "introducao": ["Derivativo é um contrato cujo valor depende de outro ativo, o ativo-objeto: dólar, juros, ações, commodities, inflação ou o risco de crédito de uma empresa. Não é preciso ter o ativo para negociar o derivativo, e quase sempre se paga só uma margem ou um prêmio.", "Há quatro tipos básicos. Termo e futuro obrigam as duas partes a negociar no futuro a um preço fixado hoje, com ganho e perda simétricos. O swap troca fluxos de dois indexadores. A opção dá um direito, e não uma obrigação, por isso custa um prêmio e tem perfil assimétrico.", "Entender o perfil de resultado de cada um é o primeiro passo para usar derivativos como proteção, e não como fonte escondida de risco."],
+  "conceitos": [{"termo": "Ativo-objeto", "def": "O ativo de referência do derivativo (dólar, taxa DI, ação, índice, commodity)."}, {"termo": "Contrato a termo", "def": "Acordo de balcão para comprar ou vender no futuro a um preço fixado hoje, liquidado no vencimento."}, {"termo": "Contrato futuro", "def": "Termo padronizado negociado em bolsa, com ajuste diário de ganhos e perdas e margem de garantia."}, {"termo": "Swap", "def": "Troca de fluxos financeiros entre duas partes, como trocar CDI por uma taxa prefixada sobre um valor de referência."}, {"termo": "Opção de compra (call)", "def": "Direito de comprar o ativo a um preço fixo (preço de exercício) até ou em uma data."}, {"termo": "Opção de venda (put)", "def": "Direito de vender o ativo a um preço fixo até ou em uma data."}, {"termo": "Hedge", "def": "Operação que reduz um risco já existente; o ganho no derivativo compensa a perda na posição protegida."}],
+  "formulas": [{"nome": "Preço a termo sem custos de carregamento", "expr": "F = S × (1 + r)^T", "onde": "S preço à vista, r juro livre de risco anual, T prazo em anos. Se F fosse diferente, haveria arbitragem.", "tipo": "modelo"}, {"nome": "Resultado do termo comprado", "expr": "resultado = S_T − F", "onde": "Linear: ganha um real para cada real de alta do ativo.", "tipo": "identidade"}, {"nome": "Resultado da call comprada", "expr": "resultado = max(S_T − K, 0) − prêmio", "onde": "K preço de exercício. A perda máxima é o prêmio.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "Uma ação custa R$ 100 e o juro é 10% ao ano, sem dividendos. Uma call com exercício em R$ 100 e vencimento em 1 ano custa R$ 5. No vencimento, a ação está em R$ 115.", "passos": ["Preço a termo justo = 100 × 1,10 = R$ 110.", "Quem comprou a termo a R$ 110 ganha 115 − 110 = R$ 5.", "Quem comprou a call ganha max(115 − 100, 0) − 5 = R$ 10.", "Se a ação tivesse caído para R$ 80, o termo perderia R$ 30 e a call perderia só os R$ 5 do prêmio."], "resultado": "O termo tem ganho e perda simétricos; a opção limita a perda ao prêmio."},
+  "grafico": {"tipo": "lab", "lab": "opcoes", "titulo": "Veja o resultado de uma opção no vencimento e antes dele", "como_ler": "Compare a linha do vencimento (quebrada no preço de exercício) com o valor atual da opção, que é uma curva suave acima dela."},
+  "aplicacao": ["Antes de usar um derivativo, defina se é hedge ou posição. Hedge mal dimensionado vira especulação.", "Em bolsa, os futuros exigem margem e ajuste diário: mesmo um hedge correto pode exigir caixa no curto prazo.", "Opções compradas protegem com custo conhecido; opções vendidas rendem o prêmio, mas expõem a perdas grandes."],
+  "limitacoes": ["Preços a termo de arbitragem supõem que dá para tomar e emprestar à taxa livre de risco e vender o ativo a descoberto, o que nem sempre vale na prática.", "Derivativos de balcão têm risco de contraparte, que os de bolsa reduzem com a câmara de compensação.", "Alavancagem: com pouca margem, perdas podem superar o capital investido."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Uma ação custa R$ 100 e o juro é 10% ao ano. Qual o preço a termo justo para 1 ano, sem dividendos, em R$?", "resposta": 110.0, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Multiplique o preço à vista por (1 + juro).", "explicacao": "100 × 1,10 = R$ 110."}, {"tipo": "numero", "pergunta": "Uma call com exercício R$ 100 custou R$ 5. No vencimento a ação vale R$ 115. Qual o resultado líquido, em R$?", "resposta": 10.0, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Calcule max(S − K, 0) e subtraia o prêmio.", "explicacao": "115 − 100 = 15; 15 − 5 = R$ 10."}, {"tipo": "multipla", "pergunta": "Uma exportadora vai receber US$ 1 milhão em 6 meses e quer se proteger da queda do dólar. Qual operação faz o hedge?", "opcoes": ["Comprar dólar futuro", "Vender dólar futuro", "Comprar call de dólar", "Não fazer nada"], "certa": 1, "explicacoes": ["Comprar dólar futuro aumentaria a exposição à queda do dólar.", "Certo: vendendo dólar futuro, a empresa trava o preço de venda; se o dólar cair, ganha no futuro o que perde na receita.", "A call ganha com a alta do dólar, que já favorece a exportadora.", "Sem hedge, a receita em reais fica exposta à queda do dólar."]}],
+  "referencias": ["Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.", "CFA Institute. CFA Program Curriculum, Level I: Derivatives.", "B3. Especificações dos contratos futuros de DI1, DAP e Dólar Comercial e manual de margem (metodologia CORE).", "Taleb, N. N. (2007). The Black Swan: The Impact of the Highly Improbable. Random House.", "Comissão de Valores Mobiliários. Deliberação CVM 550/2008 (divulgação de instrumentos financeiros derivativos em notas explicativas)."],
+  "links": [{"visao": "di1", "rotulo": "DI futuro"}, {"visao": "exterior", "rotulo": "Câmbio e mercados globais"}],
+  "laboratorios": ["opcoes"],
+  "termos": ["hedge", "opção de compra", "opção de venda", "swap"],
+  "analise": {"checklist": ["Escreva o perfil de resultado da posição inteira (ativo + derivativo) em vários cenários.", "Confira o tamanho do hedge (razão de hedge) e o risco de base entre o derivativo e o ativo protegido.", "Projete as chamadas de margem num cenário de estresse.", "Liste o risco de contraparte e a liquidez de cada contrato."], "alertas": ["Hedge maior que a exposição real.", "Vendas de opção para 'gerar renda' sem limite de perda.", "Contratos de balcão sem garantias com contraparte fraca."]},
+  "completo": [
+   {"titulo": "A ideia central: um contrato sobre o preço de outra coisa", "paragrafos": ["Pense em um agricultor que vai colher soja daqui a seis meses e em uma indústria que vai precisar dessa soja na mesma época. Os dois têm medo do preço: o agricultor teme que caia, a indústria teme que suba. Se combinarem hoje um preço para a entrega futura, os dois dormem tranquilos. Esse acordo é um contrato a termo, a forma mais antiga de derivativo, usada em mercados de grãos há séculos.", "O nome derivativo vem justamente daí: o valor do contrato deriva do preço de outro ativo. Se a soja sobe, o contrato de quem vai comprar a preço fixo passa a valer mais; se cai, passa a valer menos. O contrato não é a soja, mas acompanha o que acontece com ela. O mesmo vale para dólar, taxa de juro, índice de ações, petróleo ou a chance de uma empresa dar calote.", "Um ponto que costuma surpreender quem chega ao tema: derivativos são, em grande parte, um jogo de soma zero entre as partes. O que um ganha, o outro perde. Isso não quer dizer que sejam inúteis. A troca de risco é o próprio produto: quem tem um risco que não quer carregar o transfere para quem aceita carregá-lo, em troca de um preço."]},
+   {"titulo": "Os quatro tipos e seus perfis de resultado", "paragrafos": ["O termo é o acordo de balcão, feito diretamente entre duas partes, com prazo, quantidade e preço sob medida. O futuro é o primo padronizado do termo, negociado em bolsa. Ele tem tamanho de contrato e vencimentos fixos, e uma câmara de compensação fica no meio de todas as operações, cobrando margem de garantia e liquidando ganhos e perdas todos os dias. Nos dois casos o resultado é linear: para cada real que o ativo sobe acima do preço combinado, quem comprou ganha um real e quem vendeu perde um real.", "O swap é uma troca de fluxos. A versão mais comum no Brasil é trocar a variação do CDI por uma taxa prefixada sobre um valor de referência, o nocional. Uma empresa com dívida em CDI que teme alta de juros pode, com um swap, transformar o custo da dívida em prefixado. Na prática, o swap é uma sequência de termos amarrados num só contrato.", "A opção é diferente de todos os outros. Quem compra uma opção de compra (call) ganha o direito de comprar o ativo a um preço fixo, o preço de exercício, mas não é obrigado a isso. Se o ativo subir, exerce e ganha; se cair, deixa a opção virar pó e perde só o que pagou por ela, o prêmio. A opção de venda (put) funciona ao contrário e é o seguro clássico contra quedas. Esse direito sem obrigação é o que dá à opção o perfil assimétrico: perda limitada para quem compra, ganho potencialmente grande. Para quem vende, o desenho se inverte: recebe o prêmio e assume perdas que podem ser muito maiores."]},
+   {"titulo": "Como se chega ao preço a termo", "paragrafos": ["A fórmula F = S × (1 + r)^T diz que o preço a termo justo é o preço à vista corrigido pelo juro do período. O raciocínio é de arbitragem, e vale a pena acompanhá-lo em palavras. Imagine que alguém ofereça vender a ação daqui a um ano por um preço acima disso. Você poderia tomar dinheiro emprestado, comprar a ação hoje, guardá-la e vendê-la no termo. No vencimento, entregaria a ação, pagaria o empréstimo com juros e ficaria com um lucro sem risco. Como todo mundo faria isso, o preço a termo cairia até a oportunidade sumir.", "O caminho inverso também funciona: se o termo estiver barato demais, vende-se a ação a descoberto, aplica-se o dinheiro e compra-se a termo. Por isso o preço a termo não é uma previsão de onde o ativo vai estar. É apenas o preço de carregar o ativo até a data, somando juros e descontando o que ele rende no caminho, como dividendos. Esse é um dos erros mais comuns de quem lê o mercado: achar que o dólar futuro acima do dólar à vista significa que o mercado espera desvalorização do real. Na maior parte, ele só reflete o juro mais alto no Brasil, como a aula de futuros detalha."]},
+   {"titulo": "Para que servem: hedge, especulação e arbitragem", "paragrafos": ["O uso mais nobre é o hedge, a proteção de um risco que já existe. Uma exportadora que vai receber dólares e vende dólar futuro trava o câmbio da receita: se o dólar cair, perde na receita e ganha no futuro. Um importador faz o contrário. Um fundo que tem ações e teme uma queda pode comprar puts. Nos três casos, o derivativo reduz a incerteza total da posição.", "A especulação é assumir um risco de propósito, para ganhar com uma visão. Ela tem função econômica: alguém precisa ficar do outro lado do hedge. O problema aparece quando a especulação se disfarça de proteção. Um hedge maior que a exposição real, ou num prazo diferente do fluxo protegido, deixa de ser hedge e vira aposta.", "A arbitragem explora preços desalinhados entre o derivativo e o ativo, como no raciocínio do preço a termo. Arbitradores mantêm os preços coerentes e, por isso, o mercado de derivativos costuma refletir de forma rápida as informações sobre juros, câmbio e risco."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["O Brasil tem um dos mercados de derivativos mais desenvolvidos entre os emergentes. A história ajuda a explicar: décadas de inflação alta e juros voláteis criaram uma demanda enorme por proteção, e o país aprendeu a negociar contratos indexados ao juro de um dia, o CDI. Hoje a B3 concentra bolsa e balcão, e o contrato futuro de DI é um dos derivativos de juros mais negociados do mundo.", "O país também tem lições amargas. Em 2008, com a forte alta do dólar após a quebra do Lehman Brothers, empresas como Sadia e Aracruz tiveram perdas bilionárias com derivativos cambiais que, na prática, eram apostas na valorização do real. Os contratos rendiam um pouco a mais enquanto o câmbio ficava calmo e multiplicavam a perda quando o dólar subia. O episódio levou a regras mais rígidas de registro e divulgação de derivativos pelas empresas e é lembrado até hoje como exemplo de especulação vestida de hedge."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O laboratório de opções do site mostra o resultado de uma opção no vencimento, que é uma linha quebrada no preço de exercício, e o valor antes do vencimento, que é uma curva suave acima dessa linha. A distância entre as duas é o valor no tempo: o que se paga pela chance de o ativo andar a favor. Brinque com o preço do ativo e com o prazo e veja essa distância encolher conforme o vencimento se aproxima.", "As páginas de DI futuro e de câmbio mostram derivativos em ação. A curva de DI é formada por contratos futuros, e a diferença entre dólar futuro e à vista é o custo de carregamento. Ler esses números com o olhar desta aula, como preços de carregar risco e não como previsões, já evita metade das interpretações erradas."]},
+   {"titulo": "Erros comuns e o que significa para investimentos", "paragrafos": ["O primeiro erro é olhar só a perna do derivativo. O que importa é a posição inteira: o ativo protegido mais o contrato. Monte uma tabela simples com alguns cenários de preço e veja o resultado total. Se em algum cenário a soma perde muito mais do que perderia sem o derivativo, há algo errado.", "O segundo erro é ignorar o caixa. Futuros têm ajuste diário: mesmo um hedge perfeito pode exigir pagamentos grandes antes do vencimento, enquanto o ganho no ativo protegido só aparece depois. Quem não tem liquidez pode ser obrigado a desfazer a proteção no pior momento.", "O terceiro é vender opções para gerar renda sem limitar a perda. O prêmio entra todo mês e dá a impressão de dinheiro fácil, até o dia em que o mercado dá um salto. Para investidores institucionais, como fundos de pensão, a regra prática é clara: derivativos devem ter finalidade definida, tamanho compatível com a exposição e limites de margem e de perda conhecidos de antemão."]},
+   {"titulo": "Para ir além", "paragrafos": ["O livro de John Hull é a referência mundial e tem edição em português; os primeiros capítulos cobrem termos, futuros, swaps e opções com muitos exemplos. Para o mercado brasileiro, as especificações de contratos publicadas pela B3 mostram como cada derivativo é de fato negociado e liquidado.", "Quem quiser entender por que derivativos podem concentrar riscos que ninguém vê encontra em Nassim Taleb, especialmente em A Lógica do Cisne Negro, uma discussão sobre eventos raros que derrubam estratégias aparentemente seguras. As próximas aulas da trilha aprofundam futuros, swaps, opções, Black-Scholes e derivativos de crédito."]}
+  ]},
+ {"id": "der-futuros",
   "nivel": "analista",
   "titulo": "Futuros na B3: DI1, dólar, ajuste diário e custo de carregamento",
   "objetivo": "Entender como funcionam os principais contratos futuros brasileiros e como seu preço se relaciona com o mercado à vista.",
-  "introducao": [
-   "O contrato futuro de DI (DI1) é o derivativo mais negociado do Brasil. Ele é cotado em taxa, mas liquidado em preço unitário (PU): o valor de R$ 100.000 no vencimento trazido a valor presente pela taxa negociada, contando dias úteis sobre 252. Comprar taxa é apostar que os juros vão subir; vender taxa é apostar na queda.",
-   "O dólar futuro (DOL) é cotado em reais por mil dólares e cada contrato vale US$ 50.000. O preço do futuro é maior que o à vista porque o juro no Brasil é maior que lá fora: é o custo de carregamento, ligado ao cupom cambial.",
-   "Todo dia a B3 calcula o preço de ajuste e transfere ganhos e perdas entre as partes. Isso reduz o risco de contraparte, mas exige caixa: uma posição perdedora paga ajustes diariamente, mesmo que vá ganhar no vencimento."
-  ],
-  "conceitos": [
-   {
-    "termo": "PU do DI1",
-    "def": "Preço unitário: 100.000 / (1 + taxa)^(dias úteis/252)."
-   },
-   {
-    "termo": "Ajuste diário",
-    "def": "Liquidação diária da diferença entre o preço de ajuste do dia e o do dia anterior (ou o preço da operação)."
-   },
-   {
-    "termo": "Margem de garantia",
-    "def": "Depósito exigido pela câmara para cobrir perdas potenciais da posição."
-   },
-   {
-    "termo": "Custo de carregamento",
-    "def": "Diferença entre preço futuro e à vista explicada por juros, dividendos, aluguel e custos de estocagem."
-   },
-   {
-    "termo": "Cupom cambial",
-    "def": "Taxa de juro em dólar implícita na relação entre o dólar futuro, o dólar à vista e o DI."
-   },
-   {
-    "termo": "Base",
-    "def": "Diferença entre o preço à vista e o futuro; o risco de base é o risco de essa diferença mudar."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "PU do DI1",
-    "expr": "PU = 100.000 / (1 + i)^(du/252)",
-    "onde": "i taxa anual negociada; du dias úteis até o vencimento.",
-    "tipo": "convencao"
-   },
-   {
-    "nome": "Preço futuro de moeda",
-    "expr": "F = S × (1 + r_BR)^T / (1 + r_EUA)^T",
-    "onde": "Paridade coberta de juros: o diferencial de juros define o prêmio do futuro sobre o à vista.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Ajuste do dólar futuro",
-    "expr": "ajuste = (P_hoje − P_ontem) × US$ 50 × número de contratos",
-    "onde": "Com cotação em R$ por US$ 1.000, cada ponto vale R$ 50 por contrato.",
-    "tipo": "convencao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Um DI1 vence em exatamente 252 dias úteis e é negociado a 12% ao ano.",
-   "passos": [
-    "PU = 100.000 ÷ 1,12^(252/252) = 100.000 ÷ 1,12.",
-    "PU = R$ 89.285,71.",
-    "Se a taxa subir para 13%, o PU cai para 100.000 ÷ 1,13 = R$ 88.495,58: quem vendeu PU (comprou taxa) ganha."
-   ],
-   "resultado": "PU de R$ 89.285,71 a 12% ao ano em um ano útil."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "DI futuro de 1 e de 5 anos",
-   "series": [
-    "di1a",
-    "di5a"
-   ],
-   "como_ler": "O DI de 1 ano acompanha a Selic esperada para os próximos 12 meses; o de 5 anos inclui expectativas mais longas e prêmio de risco. A distância entre eles é a inclinação da curva."
-  },
-  "aplicacao": [
-   "O DI1 é a principal ferramenta para gestores mudarem a duration de carteiras sem comprar títulos.",
-   "Exportadores, importadores e investidores estrangeiros usam o dólar futuro para hedge cambial; a diferença para o à vista reflete o diferencial de juros, não uma previsão do câmbio.",
-   "Planeje o caixa para ajustes diários: hedges corretos já forçaram empresas a vender ativos no pior momento por falta de liquidez."
-  ],
-  "limitacoes": [
-   "A taxa do DI1 inclui prêmio de risco; não é uma previsão pura da Selic.",
-   "Contagem de dias úteis e feriados muda o PU; erros de calendário são comuns em planilhas.",
-   "Limites de oscilação e liquidez caem em vencimentos longos."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Um DI1 vence em 252 dias úteis e é negociado a 12% ao ano. Qual o PU, em R$?",
-    "resposta": 89285.714286,
-    "tolerancia": 0.05,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Divida 100.000 por 1,12.",
-    "explicacao": "100.000 ÷ 1,12 = R$ 89.285,71."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "O dólar está em R$ 5,00, o juro no Brasil é 12% e nos EUA 4% ao ano. Pela paridade coberta, qual o dólar futuro para 1 ano, em R$ por dólar?",
-    "resposta": 5.384615,
-    "tolerancia": 0.001,
-    "casas": 4,
-    "unidade": "R$",
-    "dica": "Multiplique 5 por 1,12 e divida por 1,04.",
-    "explicacao": "5 × 1,12 ÷ 1,04 = R$ 5,3846: o prêmio do futuro paga o diferencial de juros."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Quem comprou taxa no DI1 ganha quando:",
-    "opcoes": [
-     "os juros futuros caem",
-     "os juros futuros sobem",
-     "o dólar cai",
-     "a bolsa sobe"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Se os juros caem, o PU sobe e quem comprou taxa (vendeu PU) perde.",
-     "Certo: comprar taxa equivale a vender PU; com juros maiores, o PU cai e a posição ganha.",
-     "O DI1 não depende diretamente do dólar.",
-     "A bolsa não entra no cálculo do DI1."
-    ]
-   }
-  ],
-  "referencias": [
-   "B3. Especificações dos contratos futuros de DI1, DAP e Dólar Comercial e manual de margem (metodologia CORE).",
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.",
-   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul (capítulos de DI futuro e swaps).",
-   "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options)."
-  ],
-  "links": [
-   {
-    "visao": "di1",
-    "rotulo": "DI futuro"
-   },
-   {
-    "visao": "curva",
-    "rotulo": "Curva de juros"
-   }
-  ],
+  "introducao": ["O contrato futuro de DI (DI1) é o derivativo mais negociado do Brasil. É cotado em taxa, mas liquidado em preço unitário: R$ 100.000 no vencimento trazidos a valor presente pela taxa negociada, em dias úteis sobre 252. Comprar taxa ganha com a alta dos juros.", "O dólar futuro vale US$ 50.000 por contrato e fica acima do à vista porque o juro no Brasil é maior que lá fora; essa diferença é custo de carregamento, não previsão.", "Todo dia a B3 liquida ganhos e perdas pelo preço de ajuste. Isso protege contra calote, mas exige caixa mesmo de quem está certo no longo prazo."],
+  "conceitos": [{"termo": "PU do DI1", "def": "Preço unitário: 100.000 / (1 + taxa)^(dias úteis/252)."}, {"termo": "Ajuste diário", "def": "Liquidação diária da diferença entre o preço de ajuste do dia e o do dia anterior (ou o preço da operação)."}, {"termo": "Margem de garantia", "def": "Depósito exigido pela câmara para cobrir perdas potenciais da posição."}, {"termo": "Custo de carregamento", "def": "Diferença entre preço futuro e à vista explicada por juros, dividendos, aluguel e custos de estocagem."}, {"termo": "Cupom cambial", "def": "Taxa de juro em dólar implícita na relação entre o dólar futuro, o dólar à vista e o DI."}, {"termo": "Base", "def": "Diferença entre o preço à vista e o futuro; o risco de base é o risco de essa diferença mudar."}],
+  "formulas": [{"nome": "PU do DI1", "expr": "PU = 100.000 / (1 + i)^(du/252)", "onde": "i taxa anual negociada; du dias úteis até o vencimento.", "tipo": "convencao"}, {"nome": "Preço futuro de moeda", "expr": "F = S × (1 + r_BR)^T / (1 + r_EUA)^T", "onde": "Paridade coberta de juros: o diferencial de juros define o prêmio do futuro sobre o à vista.", "tipo": "modelo"}, {"nome": "Ajuste do dólar futuro", "expr": "ajuste = (P_hoje − P_ontem) × US$ 50 × número de contratos", "onde": "Com cotação em R$ por US$ 1.000, cada ponto vale R$ 50 por contrato.", "tipo": "convencao"}],
+  "exemplo": {"enunciado": "Um DI1 vence em exatamente 252 dias úteis e é negociado a 12% ao ano.", "passos": ["PU = 100.000 ÷ 1,12^(252/252) = 100.000 ÷ 1,12.", "PU = R$ 89.285,71.", "Se a taxa subir para 13%, o PU cai para 100.000 ÷ 1,13 = R$ 88.495,58: quem vendeu PU (comprou taxa) ganha."], "resultado": "PU de R$ 89.285,71 a 12% ao ano em um ano útil."},
+  "grafico": {"tipo": "empirico", "titulo": "DI futuro de 1 e de 5 anos", "series": ["di1a", "di5a"], "como_ler": "O DI de 1 ano acompanha a Selic esperada para os próximos 12 meses; o de 5 anos inclui expectativas mais longas e prêmio de risco. A distância entre eles é a inclinação da curva."},
+  "aplicacao": ["O DI1 é a principal ferramenta para gestores mudarem a duration de carteiras sem comprar títulos.", "Exportadores, importadores e investidores estrangeiros usam o dólar futuro para hedge cambial; a diferença para o à vista reflete o diferencial de juros, não uma previsão do câmbio.", "Planeje o caixa para ajustes diários: hedges corretos já forçaram empresas a vender ativos no pior momento por falta de liquidez."],
+  "limitacoes": ["A taxa do DI1 inclui prêmio de risco; não é uma previsão pura da Selic.", "Contagem de dias úteis e feriados muda o PU; erros de calendário são comuns em planilhas.", "Limites de oscilação e liquidez caem em vencimentos longos."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Um DI1 vence em 252 dias úteis e é negociado a 12% ao ano. Qual o PU, em R$?", "resposta": 89285.714286, "tolerancia": 0.05, "casas": 2, "unidade": "R$", "dica": "Divida 100.000 por 1,12.", "explicacao": "100.000 ÷ 1,12 = R$ 89.285,71."}, {"tipo": "numero", "pergunta": "O dólar está em R$ 5,00, o juro no Brasil é 12% e nos EUA 4% ao ano. Pela paridade coberta, qual o dólar futuro para 1 ano, em R$ por dólar?", "resposta": 5.384615, "tolerancia": 0.001, "casas": 4, "unidade": "R$", "dica": "Multiplique 5 por 1,12 e divida por 1,04.", "explicacao": "5 × 1,12 ÷ 1,04 = R$ 5,3846: o prêmio do futuro paga o diferencial de juros."}, {"tipo": "multipla", "pergunta": "Quem comprou taxa no DI1 ganha quando:", "opcoes": ["os juros futuros caem", "os juros futuros sobem", "o dólar cai", "a bolsa sobe"], "certa": 1, "explicacoes": ["Se os juros caem, o PU sobe e quem comprou taxa (vendeu PU) perde.", "Certo: comprar taxa equivale a vender PU; com juros maiores, o PU cai e a posição ganha.", "O DI1 não depende diretamente do dólar.", "A bolsa não entra no cálculo do DI1."]}],
+  "referencias": ["B3. Especificações dos contratos futuros de DI1, DAP e Dólar Comercial e manual de margem (metodologia CORE).", "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.", "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul (capítulos de DI futuro e swaps).", "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).", "Tuckman, B. e Serrat, A. (2011). Fixed Income Securities: Tools for Today's Markets. 3a ed. Wiley.", "Culp, C. L. e Miller, M. H. (1995). Metallgesellschaft and the Economics of Synthetic Storage. Journal of Applied Corporate Finance, 7(4)."],
+  "links": [{"visao": "di1", "rotulo": "DI futuro"}, {"visao": "curva", "rotulo": "Curva de juros"}],
   "laboratorios": [],
-  "termos": [
-   "DI1",
-   "PU",
-   "cupom cambial",
-   "contango",
-   "backwardation"
-  ],
-  "analise": {
-   "checklist": [
-    "Converta taxa em PU e confira a contagem de dias úteis.",
-    "Calcule o DV01 da posição (quanto ganha ou perde por 1 ponto-base).",
-    "Projete os ajustes diários num choque de 200 pontos-base e compare com o caixa disponível.",
-    "Para dólar, separe o efeito do câmbio à vista do efeito do cupom cambial."
-   ],
-   "alertas": [
-    "Posição em DI longo sem limite de DV01.",
-    "Hedge cambial com vencimento diferente do fluxo protegido.",
-    "Caixa insuficiente para ajustes em dias de estresse."
-   ]
-  }
- },
- {
-  "id": "der-swaps",
+  "termos": ["DI1", "PU", "cupom cambial", "contango", "backwardation"],
+  "analise": {"checklist": ["Converta taxa em PU e confira a contagem de dias úteis.", "Calcule o DV01 da posição (quanto ganha ou perde por 1 ponto-base).", "Projete os ajustes diários num choque de 200 pontos-base e compare com o caixa disponível.", "Para dólar, separe o efeito do câmbio à vista do efeito do cupom cambial."], "alertas": ["Posição em DI longo sem limite de DV01.", "Hedge cambial com vencimento diferente do fluxo protegido.", "Caixa insuficiente para ajustes em dias de estresse."]},
+  "completo": [
+   {"titulo": "Por que o DI1 é o coração do mercado brasileiro", "paragrafos": ["O CDI é a taxa média dos empréstimos de um dia entre bancos e anda colado na Selic. Grande parte da economia brasileira está indexada a ele: dívidas de empresas, aplicações de renda fixa, fundos e o custo de carregamento de quase todos os ativos. O DI1 permite travar hoje a taxa média do CDI até uma data futura. Por isso, o conjunto dos contratos DI1, um para cada vencimento, forma a curva de juros prefixada que todo o mercado usa como referência.", "Na prática, gestores usam o DI1 para mudar a sensibilidade de uma carteira aos juros sem comprar ou vender títulos públicos. Bancos o usam para casar ativos prefixados com captações em CDI. Empresas o usam para proteger dívidas. E o mercado inteiro olha a curva para ler o que se espera do Copom: a página de DI futuro do site mostra exatamente esses contratos."]},
+   {"titulo": "A mecânica: taxa, PU e quem ganha com o quê", "paragrafos": ["O contrato vale R$ 100.000 no vencimento. Antes disso, seu preço unitário, o PU, é esse valor descontado pela taxa negociada, com capitalização em dias úteis sobre 252, que é a convenção brasileira. Taxa e PU andam em sentidos opostos: se a taxa sobe, o PU cai.", "Isso gera uma confusão de vocabulário que vale fixar. No pregão se negocia taxa. Quem compra taxa, na verdade, está vendido em PU e ganha quando os juros sobem. Quem vende taxa está comprado em PU e ganha quando os juros caem, exatamente como quem compra um título prefixado. Um gestor que acha que o Copom vai cortar mais do que o mercado espera vende taxa; uma empresa que quer se proteger da alta compra taxa.", "A sensibilidade de uma posição é medida pelo DV01, o ganho ou a perda por um ponto-base de variação da taxa. Contratos longos têm DV01 muito maior que os curtos, porque o desconto age sobre mais tempo. Por isso posições em vencimentos de cinco ou dez anos podem gerar perdas grandes com movimentos pequenos de taxa."]},
+   {"titulo": "Dólar futuro, paridade coberta e cupom cambial", "paragrafos": ["O dólar futuro é cotado em reais por mil dólares, e cada contrato equivale a US$ 50.000; existe também o minicontrato, menor, muito usado por pessoas físicas. O preço do futuro fica acima do à vista por um motivo de arbitragem chamado paridade coberta de juros. Quem tem reais pode aplicar no Brasil ao juro local; quem converte para dólares aplica ao juro americano e trava a volta pelo futuro. As duas operações não têm risco cambial, então precisam render o mesmo. O resultado é a fórmula F = S × (1 + r_BR)^T / (1 + r_EUA)^T.", "Na prática, o juro em dólar relevante para o mercado brasileiro não é o juro americano puro, e sim o cupom cambial: a taxa em dólar implícita na relação entre dólar futuro, dólar à vista e DI. Ele embute o risco de converter e remeter recursos do Brasil e sobe em momentos de escassez de dólares. A B3 negocia contratos de cupom cambial, e o Banco Central acompanha esse preço de perto quando decide intervir no câmbio.", "A consequência para investimentos é direta: proteger em reais um ativo em dólar custa, aproximadamente, a diferença de juros entre os dois países. Quando o juro no Brasil é muito maior que o americano, o investidor estrangeiro que faz hedge para reais ganha esse diferencial, e o investidor brasileiro que faz hedge de ativos no exterior abre mão dele."]},
+   {"titulo": "Ajuste diário, margem e o risco de liquidez", "paragrafos": ["A grande inovação dos futuros é a câmara de compensação. Ela se coloca entre comprador e vendedor e garante a liquidação. Para isso, exige margem de garantia e faz o ajuste diário: ao fim de cada pregão, calcula o preço de ajuste e transfere a diferença do dia de quem perdeu para quem ganhou. Ninguém acumula uma dívida grande sem pagar, e o risco de calote fica muito menor que no balcão.", "O preço disso é o risco de liquidez. Um hedge correto pode exigir pagamentos durante meses antes de o ganho no ativo protegido aparecer. O caso clássico é o da alemã Metallgesellschaft, no início dos anos 1990: a empresa vendeu petróleo a preço fixo para clientes por muitos anos e protegeu-se com futuros curtos, rolados mês a mês. Quando o petróleo caiu, a perda nos futuros exigiu caixa imediato, enquanto o ganho nos contratos de longo prazo só viria no futuro. A posição foi desmontada com grande prejuízo, e o caso virou exemplo em livros de finanças sobre o descasamento entre hedge e caixa.", "A lição prática é simular: qual seria o ajuste acumulado num choque de 200 pontos-base nos juros ou de 15% no câmbio, e há caixa para pagá-lo sem vender ativos no pior momento?"]},
+   {"titulo": "Base, contango e backwardation", "paragrafos": ["A base é a diferença entre o preço à vista e o futuro. Em ativos financeiros ela é explicada quase toda pelo custo de carregamento, então é bem previsível. Em commodities, entram armazenagem, seguro e o benefício de ter o produto na mão, chamado de conveniência. Quando os futuros estão acima do à vista, diz-se que o mercado está em contango; quando estão abaixo, em backwardation.", "O risco de base aparece quando o derivativo não corresponde exatamente ao que se quer proteger: prazo diferente, ativo parecido mas não igual, ou necessidade de rolar contratos curtos para proteger uma exposição longa. Uma empresa que protege uma dívida em euro com dólar futuro, por exemplo, fica exposta à relação entre euro e dólar."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico desta aula mostra o DI de 1 ano e o de 5 anos. O primeiro acompanha de perto a Selic esperada para os próximos doze meses, e é o que mais reage às falas e decisões do Copom. O segundo embute expectativas mais longas, mas também um prêmio de risco que sobe com incerteza fiscal e inflacionária. A distância entre os dois é a inclinação da curva: positiva quando o mercado espera juros mais altos ou pede mais prêmio no longo prazo, negativa quando espera cortes.", "Na página de DI futuro, compare as taxas com a Selic atual e com as expectativas do Focus. A diferença entre a taxa do DI e a trajetória esperada para a Selic é uma leitura aproximada do prêmio de risco. Na página da curva de juros, veja como esse prêmio se distribui pelos prazos."]},
+   {"titulo": "Erros comuns e limites", "paragrafos": ["O primeiro erro é ler a taxa do DI como previsão pura da Selic. Ela inclui prêmio de risco, que pode ser grande em momentos de estresse. O segundo é errar o calendário: um feriado a mais ou a menos muda o número de dias úteis e, portanto, o PU. Planilhas com calendário desatualizado são uma fonte recorrente de erro. O terceiro é tratar o prêmio do dólar futuro como aposta de desvalorização, quando ele reflete o diferencial de juros.", "Também é bom lembrar que a liquidez se concentra em alguns vencimentos. Contratos muito longos podem ter poucos negócios, preços de ajuste mais arbitrários e limites de oscilação que travam a saída em dias de pânico."]},
+   {"titulo": "Para ir além", "paragrafos": ["As especificações e o manual de margem da B3 explicam a metodologia oficial de cada contrato. O livro O Mercado de Renda Fixa no Brasil detalha a matemática do DI1 e dos swaps com exemplos locais.", "Para a teoria de preços futuros e paridade de juros, os capítulos iniciais de Hull são o ponto de partida, e Tuckman e Serrat aprofundam o uso de futuros de juros na gestão de carteiras. A aula de swaps mostra como uma sequência de DI1 replica um swap DI contra pré."]}
+  ]},
+ {"id": "der-swaps",
   "nivel": "analista",
   "titulo": "Swaps: trocando CDI por pré, IPCA ou dólar",
   "objetivo": "Entender como funcionam os swaps mais comuns no Brasil, como se calcula o resultado e como se avalia um swap antes do vencimento.",
-  "introducao": [
-   "No swap, duas partes trocam a variação de dois indexadores sobre um valor de referência (o nocional), sem trocar o nocional em si. O swap mais comum no Brasil é o DI × pré: uma ponta paga o CDI acumulado e a outra paga uma taxa prefixada.",
-   "Uma empresa com dívida em CDI que quer previsibilidade pode fazer um swap em que recebe CDI e paga pré: o CDI recebido paga a dívida e o custo fica fixo. Um banco faz o contrário para casar ativos e passivos.",
-   "Antes do vencimento, o valor do swap é o valor presente da ponta que se recebe menos o da ponta que se paga. Na prática, um swap DI × pré se comporta como uma carteira de DI1 e pode ser replicado com eles."
-  ],
-  "conceitos": [
-   {
-    "termo": "Nocional",
-    "def": "Valor de referência sobre o qual as taxas são aplicadas. Não é trocado entre as partes."
-   },
-   {
-    "termo": "Ponta ativa e ponta passiva",
-    "def": "Fluxo que se recebe e fluxo que se paga no swap."
-   },
-   {
-    "termo": "Swap DI × pré",
-    "def": "Troca da variação do CDI por uma taxa prefixada."
-   },
-   {
-    "termo": "Swap cambial",
-    "def": "Troca da variação do dólar mais cupom pela variação do CDI; o Banco Central usa swaps cambiais para oferecer proteção cambial ao mercado."
-   },
-   {
-    "termo": "Marcação a mercado do swap",
-    "def": "Valor presente de cada ponta com as curvas de mercado do dia."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Resultado de um swap DI × pré no vencimento",
-    "expr": "resultado (recebe pré) = N × [(1 + pré)^T − fator CDI]",
-    "onde": "N nocional; fator CDI é o CDI acumulado no período.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Valor de um swap antes do vencimento",
-    "expr": "V = VP(ponta ativa) − VP(ponta passiva)",
-    "onde": "Cada ponta é descontada pela curva adequada.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma empresa tem nocional de R$ 1 milhão num swap em que recebe 12% prefixado e paga CDI, por um ano. O CDI acumulado no ano foi 11%.",
-   "passos": [
-    "Ponta prefixada: 1.000.000 × 1,12 = 1.120.000.",
-    "Ponta CDI: 1.000.000 × 1,11 = 1.110.000.",
-    "Resultado = 1.120.000 − 1.110.000 = R$ 10.000 a favor de quem recebe o pré."
-   ],
-   "resultado": "Quem recebeu pré ganhou R$ 10.000, porque o CDI ficou abaixo da taxa travada."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Selic e DI futuro de 1 ano",
-   "series": [
-    "selic",
-    "di1a"
-   ],
-   "como_ler": "O DI de 1 ano é a taxa prefixada que se trava hoje contra o CDI dos próximos 12 meses. Quando ele está acima da Selic, o mercado espera alta de juros (ou pede prêmio)."
-  },
-  "aplicacao": [
-   "Antes de fazer um swap, compare a taxa travada com a curva de DI: ela já embute as expectativas para a Selic.",
-   "Swaps mudam a exposição de uma carteira sem comprar ou vender títulos; um fundo pode ficar prefixado sem ter prefixados.",
-   "Na contabilidade, swaps de hedge precisam de documentação para não gerar volatilidade no resultado."
-  ],
-  "limitacoes": [
-   "Swaps de balcão têm risco de contraparte, mitigado por garantias e registro na B3.",
-   "Swaps com vencimentos e fluxos diferentes do item protegido deixam risco residual.",
-   "A marcação a mercado de swaps longos é sensível à curva escolhida para descontar."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Nocional de R$ 1 milhão: recebe 12% prefixado e paga CDI por um ano; o CDI acumulou 11%. Qual o resultado de quem recebe o pré, em R$?",
-    "resposta": 10000.0,
-    "tolerancia": 1.0,
-    "casas": 0,
-    "unidade": "R$",
-    "dica": "Compare 1.000.000 × 1,12 com 1.000.000 × 1,11.",
-    "explicacao": "1.120.000 − 1.110.000 = R$ 10.000."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "No mesmo swap, se o CDI acumulasse 13,5%, qual seria o resultado de quem recebe o pré, em R$?",
-    "resposta": -15000.0,
-    "tolerancia": 1.0,
-    "casas": 0,
-    "unidade": "R$",
-    "dica": "Agora a ponta CDI é maior que a prefixada.",
-    "explicacao": "1.120.000 − 1.135.000 = −R$ 15.000: quem recebe pré perde."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Uma empresa tem dívida em CDI e teme alta de juros. Qual swap reduz esse risco?",
-    "opcoes": [
-     "Receber pré e pagar CDI",
-     "Receber CDI e pagar pré",
-     "Receber dólar e pagar CDI",
-     "Nenhum swap ajuda"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Receber pré e pagar CDI aumentaria a exposição ao CDI.",
-     "Certo: o CDI recebido paga a dívida e o custo final vira a taxa prefixada.",
-     "Um swap cambial troca o risco de juros por risco de câmbio.",
-     "O swap DI × pré existe justamente para isso."
-    ]
-   }
-  ],
-  "referencias": [
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.",
-   "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul (capítulos de DI futuro e swaps).",
-   "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).",
-   "B3. Especificações dos contratos futuros de DI1, DAP e Dólar Comercial e manual de margem (metodologia CORE)."
-  ],
-  "links": [
-   {
-    "visao": "di1",
-    "rotulo": "DI futuro"
-   },
-   {
-    "visao": "monetaria",
-    "rotulo": "Política monetária"
-   }
-  ],
+  "introducao": ["No swap, duas partes trocam a variação de dois indexadores sobre um valor de referência, o nocional, que não muda de mãos. O mais comum no Brasil é o DI contra pré: uma ponta paga o CDI acumulado e a outra uma taxa prefixada.", "Com um swap, uma empresa transforma uma dívida em CDI em custo fixo, e um fundo fica prefixado sem comprar prefixados. Antes do vencimento, o swap vale o valor presente da ponta recebida menos o da ponta paga.", "Entender swaps é entender como bancos, empresas e o próprio Banco Central redistribuem riscos de juros, inflação e câmbio na economia."],
+  "conceitos": [{"termo": "Nocional", "def": "Valor de referência sobre o qual as taxas são aplicadas. Não é trocado entre as partes."}, {"termo": "Ponta ativa e ponta passiva", "def": "Fluxo que se recebe e fluxo que se paga no swap."}, {"termo": "Swap DI × pré", "def": "Troca da variação do CDI por uma taxa prefixada."}, {"termo": "Swap cambial", "def": "Troca da variação do dólar mais cupom pela variação do CDI; o Banco Central usa swaps cambiais para oferecer proteção cambial ao mercado."}, {"termo": "Marcação a mercado do swap", "def": "Valor presente de cada ponta com as curvas de mercado do dia."}],
+  "formulas": [{"nome": "Resultado de um swap DI × pré no vencimento", "expr": "resultado (recebe pré) = N × [(1 + pré)^T − fator CDI]", "onde": "N nocional; fator CDI é o CDI acumulado no período.", "tipo": "identidade"}, {"nome": "Valor de um swap antes do vencimento", "expr": "V = VP(ponta ativa) − VP(ponta passiva)", "onde": "Cada ponta é descontada pela curva adequada.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Uma empresa tem nocional de R$ 1 milhão num swap em que recebe 12% prefixado e paga CDI, por um ano. O CDI acumulado no ano foi 11%.", "passos": ["Ponta prefixada: 1.000.000 × 1,12 = 1.120.000.", "Ponta CDI: 1.000.000 × 1,11 = 1.110.000.", "Resultado = 1.120.000 − 1.110.000 = R$ 10.000 a favor de quem recebe o pré."], "resultado": "Quem recebeu pré ganhou R$ 10.000, porque o CDI ficou abaixo da taxa travada."},
+  "grafico": {"tipo": "empirico", "titulo": "Selic e DI futuro de 1 ano", "series": ["selic", "di1a"], "como_ler": "O DI de 1 ano é a taxa prefixada que se trava hoje contra o CDI dos próximos 12 meses. Quando ele está acima da Selic, o mercado espera alta de juros (ou pede prêmio)."},
+  "aplicacao": ["Antes de fazer um swap, compare a taxa travada com a curva de DI: ela já embute as expectativas para a Selic.", "Swaps mudam a exposição de uma carteira sem comprar ou vender títulos; um fundo pode ficar prefixado sem ter prefixados.", "Na contabilidade, swaps de hedge precisam de documentação para não gerar volatilidade no resultado."],
+  "limitacoes": ["Swaps de balcão têm risco de contraparte, mitigado por garantias e registro na B3.", "Swaps com vencimentos e fluxos diferentes do item protegido deixam risco residual.", "A marcação a mercado de swaps longos é sensível à curva escolhida para descontar."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Nocional de R$ 1 milhão: recebe 12% prefixado e paga CDI por um ano; o CDI acumulou 11%. Qual o resultado de quem recebe o pré, em R$?", "resposta": 10000.0, "tolerancia": 1.0, "casas": 0, "unidade": "R$", "dica": "Compare 1.000.000 × 1,12 com 1.000.000 × 1,11.", "explicacao": "1.120.000 − 1.110.000 = R$ 10.000."}, {"tipo": "numero", "pergunta": "No mesmo swap, se o CDI acumulasse 13,5%, qual seria o resultado de quem recebe o pré, em R$?", "resposta": -15000.0, "tolerancia": 1.0, "casas": 0, "unidade": "R$", "dica": "Agora a ponta CDI é maior que a prefixada.", "explicacao": "1.120.000 − 1.135.000 = −R$ 15.000: quem recebe pré perde."}, {"tipo": "multipla", "pergunta": "Uma empresa tem dívida em CDI e teme alta de juros. Qual swap reduz esse risco?", "opcoes": ["Receber pré e pagar CDI", "Receber CDI e pagar pré", "Receber dólar e pagar CDI", "Nenhum swap ajuda"], "certa": 1, "explicacoes": ["Receber pré e pagar CDI aumentaria a exposição ao CDI.", "Certo: o CDI recebido paga a dívida e o custo final vira a taxa prefixada.", "Um swap cambial troca o risco de juros por risco de câmbio.", "O swap DI × pré existe justamente para isso."]}],
+  "referencias": ["Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.", "Mello, E. M., Varanda Neto, J. M. e outros. O Mercado de Renda Fixa no Brasil. Saint Paul (capítulos de DI futuro e swaps).", "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).", "B3. Especificações dos contratos futuros de DI1, DAP e Dólar Comercial e manual de margem (metodologia CORE).", "Tuckman, B. e Serrat, A. (2011). Fixed Income Securities: Tools for Today's Markets. 3a ed. Wiley.", "Banco Central do Brasil. Relatório de Inflação e notas sobre operações de swap cambial."],
+  "links": [{"visao": "di1", "rotulo": "DI futuro"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
   "laboratorios": [],
-  "termos": [
-   "swap",
-   "taxa a termo"
-  ],
-  "analise": {
-   "checklist": [
-    "Monte o fluxo de cada ponta e o valor presente com a curva do dia.",
-    "Compare a taxa do swap com a taxa a termo implícita no DI1 para o mesmo prazo.",
-    "Verifique garantias, limites de crédito e cláusulas de rescisão.",
-    "Simule o efeito de um choque na curva sobre o valor do swap e o caixa."
-   ],
-   "alertas": [
-    "Swaps com nocional maior que a dívida protegida.",
-    "Swaps alavancados ou com estruturas exóticas (como os de 2008 ligados ao câmbio).",
-    "Contraparte sem garantia num prazo longo."
-   ]
-  }
- },
- {
-  "id": "der-opcoes",
+  "termos": ["swap", "taxa a termo"],
+  "analise": {"checklist": ["Monte o fluxo de cada ponta e o valor presente com a curva do dia.", "Compare a taxa do swap com a taxa a termo implícita no DI1 para o mesmo prazo.", "Verifique garantias, limites de crédito e cláusulas de rescisão.", "Simule o efeito de um choque na curva sobre o valor do swap e o caixa."], "alertas": ["Swaps com nocional maior que a dívida protegida.", "Swaps alavancados ou com estruturas exóticas (como os de 2008 ligados ao câmbio).", "Contraparte sem garantia num prazo longo."]},
+  "completo": [
+   {"titulo": "A ideia central: trocar o risco, não o dinheiro", "paragrafos": ["Um swap é uma troca de indexadores. As partes combinam um nocional, por exemplo R$ 10 milhões, e duas regras de correção. No vencimento, ou em datas intermediárias, cada ponta é calculada e só a diferença é paga. O nocional serve apenas de base de cálculo. Por isso o swap muda o risco de quem o contrata sem exigir que ele compre ou venda nada.", "O swap mais negociado no Brasil é o DI contra pré, mas há muitos outros: DI contra IPCA, DI contra dólar, IPCA contra pré. Cada combinação serve a um tipo de necessidade. Uma empresa com receitas indexadas ao IPCA, como uma concessionária, pode querer dívidas em IPCA; se só consegue captar em CDI, um swap faz a ponte."]},
+   {"titulo": "Como funciona: pontas, resultado e equivalência com futuros", "paragrafos": ["Na ponta prefixada, o valor no vencimento é o nocional vezes um mais a taxa travada, elevado ao prazo. Na ponta CDI, é o nocional vezes o fator acumulado do CDI no período, só conhecido no fim. Quem recebe pré e paga CDI ganha se o CDI efetivo ficar abaixo da taxa travada, e perde se ficar acima. No exemplo da aula, travar 12% contra um CDI de 11% gera ganho de R$ 10 mil por milhão de nocional.", "Repare que essa é exatamente a mesma aposta de quem vende taxa no DI1 para o mesmo prazo. Um swap DI contra pré pode ser replicado por uma carteira de contratos futuros de DI, e por isso as taxas dos swaps e as do DI1 andam juntas. A diferença está nos detalhes: o swap é feito sob medida no balcão, com prazo e nocional exatos, mas tem risco de contraparte; o futuro é padronizado, tem ajuste diário e garantia da câmara."]},
+   {"titulo": "Avaliação antes do vencimento", "paragrafos": ["Um swap começa valendo zero, porque a taxa travada é justamente a que iguala o valor das duas pontas. Depois, com a mudança da curva, ele passa a ter valor para um lado. Para calculá-lo, projeta-se cada ponta com as curvas do dia e traz-se a valor presente: V = VP(ponta ativa) menos VP(ponta passiva).", "Em um swap DI contra pré, a ponta CDI já acumulada até hoje é conhecida, e o restante é projetado pela curva de DI. A ponta prefixada é conhecida no vencimento e só precisa ser descontada. Se os juros sobem depois da contratação, quem paga pré e recebe CDI ganha, porque o CDI projetado aumentou e a taxa paga continua a mesma. Esse ganho aparece na marcação a mercado muito antes do vencimento, e pode afetar o resultado contábil de quem não documentou o swap como hedge.", "O mesmo raciocínio vale para outros indexadores. Num swap DI contra IPCA, a ponta IPCA é projetada pela inflação implícita, que se obtém comparando a curva prefixada com a curva de juro real das NTN-B. Por isso, avaliar swaps exige curvas consistentes entre si, e uma diferença pequena na curva escolhida para descontar fluxos longos pode mudar bastante o valor. Para medir o risco, calcula-se quanto o valor do swap muda com um ponto-base de alta em cada trecho da curva, o mesmo DV01 usado nos futuros."]},
+   {"titulo": "O caso brasileiro: empresas, bancos e o swap cambial do Banco Central", "paragrafos": ["Os bancos brasileiros são os maiores usuários de swaps. Eles captam em CDI e emprestam a taxas prefixadas, como no crédito consignado e no financiamento de veículos. O descasamento entre as duas pontas é protegido com swaps e DI1. Empresas usam swaps para casar dívidas com receitas: uma exportadora pode trocar uma dívida em CDI por uma em dólar, porque sua receita é em dólar.", "O Banco Central também é um participante relevante. O chamado swap cambial tradicional é um contrato em que o Banco Central paga ao mercado a variação do dólar mais um cupom e recebe a variação do DI. Para o mercado, é como comprar dólar futuro, mas sem que o Banco Central gaste reservas internacionais. O instrumento foi usado em vários episódios de pressão cambial, como no programa de leilões iniciado em 2013, e é uma forma de oferecer proteção quando há muita demanda por hedge.", "Swaps também aparecem nos episódios de 2008, quando empresas brasileiras tinham derivativos cambiais alavancados que multiplicavam a perda com a alta do dólar. A lição é a mesma da aula de fundamentos: o swap de hedge tem nocional igual ou menor que a exposição e prazo compatível com ela."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico da aula compara a Selic com o DI de 1 ano. O DI de 1 ano é, na prática, a taxa prefixada que se trava hoje contra o CDI dos próximos doze meses, o mesmo que um swap DI contra pré de um ano. Quando ele está bem acima da Selic, o mercado espera alta de juros ou pede prêmio para travar; quando está abaixo, espera cortes. Na página de política monetária, compare essa leitura com o que o Copom tem sinalizado.", "Na página de DI futuro, as taxas por vencimento são o insumo para precificar swaps de qualquer prazo. A taxa de um swap de três anos é, aproximadamente, a taxa do DI1 de mesmo vencimento, com pequenas diferenças de liquidez e risco de crédito."]},
+   {"titulo": "Erros comuns e limites", "paragrafos": ["O primeiro erro é achar que um swap elimina risco. Ele troca um risco por outro. A empresa que troca CDI por pré deixa de sofrer com a alta de juros, mas passa a pagar mais do que pagaria se os juros caíssem. Essa é a natureza do hedge: abre-se mão do ganho em troca de previsibilidade.", "O segundo é esquecer a contraparte. Swaps de balcão são registrados na B3 e costumam ter garantias, mas a qualidade do contrato depende das cláusulas de margem, rescisão e limites de crédito. Em prazos longos, a exposição a uma contraparte pode crescer muito com a mudança da curva.", "O terceiro é a contabilidade. Sem documentação de hedge, a marcação a mercado do swap passa pelo resultado, enquanto a dívida protegida fica no custo. O resultado contábil oscila, mesmo que a posição econômica esteja protegida."]},
+   {"titulo": "Para ir além", "paragrafos": ["Hull dedica capítulos inteiros à avaliação de swaps de juros e de moedas. O Mercado de Renda Fixa no Brasil traz a convenção local de cálculo, com dias úteis e fator CDI.", "Tuckman e Serrat explicam como swaps se tornaram a curva de referência em vários mercados e como medir seu risco. Para o uso do swap cambial pelo Banco Central, os relatórios de inflação e as notas de política cambial publicadas pelo próprio BCB explicam a lógica dos leilões."]}
+  ]},
+ {"id": "der-opcoes",
   "nivel": "analista",
   "titulo": "Opções: resultado, paridade put-call e o modelo binomial",
   "objetivo": "Entender o que determina o preço de uma opção, a relação entre calls e puts e como calcular o preço com uma árvore binomial.",
-  "introducao": [
-   "O preço de uma opção tem duas partes. O valor intrínseco é o que ela valeria se fosse exercida agora (por exemplo, para uma call, o preço da ação menos o de exercício, se positivo). O valor no tempo é o que se paga pela chance de o ativo andar a favor até o vencimento.",
-   "Seis fatores mexem no preço: preço do ativo, preço de exercício, prazo, volatilidade, juros e dividendos. Mais volatilidade aumenta o valor tanto da call quanto da put, porque amplia o ganho possível sem aumentar a perda máxima.",
-   "A paridade put-call liga o preço de uma call e de uma put de mesmo exercício e vencimento. A árvore binomial mostra a ideia central da precificação: monta-se uma carteira sem risco com a ação e a opção, e essa carteira tem de render o juro livre de risco."
-  ],
-  "conceitos": [
-   {
-    "termo": "Valor intrínseco",
-    "def": "Ganho de exercer agora: max(S − K, 0) para a call e max(K − S, 0) para a put."
-   },
-   {
-    "termo": "Dentro, no e fora do dinheiro",
-    "def": "Opção com valor intrínseco positivo, com preço do ativo igual ao exercício, ou sem valor intrínseco."
-   },
-   {
-    "termo": "Opção europeia e americana",
-    "def": "A europeia só pode ser exercida no vencimento; a americana, a qualquer momento até ele."
-   },
-   {
-    "termo": "Volatilidade",
-    "def": "Variação esperada do preço do ativo; o fator mais importante e o único não observável diretamente."
-   },
-   {
-    "termo": "Probabilidade neutra ao risco",
-    "def": "Probabilidade usada na árvore para que o ativo renda o juro livre de risco; é uma ferramenta de cálculo, não uma previsão."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Paridade put-call (europeia, sem dividendos)",
-    "expr": "C − P = S − K / (1 + r)^T",
-    "onde": "Se não valer, há arbitragem com ação, call, put e título.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Probabilidade neutra ao risco",
-    "expr": "q = (1 + r − d) / (u − d)",
-    "onde": "u e d são os fatores de alta e de queda da ação em um período.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Preço binomial de um período",
-    "expr": "C = [q × C_u + (1 − q) × C_d] / (1 + r)",
-    "onde": "C_u e C_d são os resultados da opção na alta e na queda.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma ação vale R$ 100 e, em um período, pode subir para R$ 120 (u = 1,2) ou cair para R$ 80 (d = 0,8). O juro do período é 5%. Precificar uma call com exercício R$ 100.",
-   "passos": [
-    "q = (1,05 − 0,8) ÷ (1,2 − 0,8) = 0,25 ÷ 0,4 = 0,625.",
-    "Resultado da call: na alta, 120 − 100 = 20; na queda, 0.",
-    "C = (0,625 × 20 + 0,375 × 0) ÷ 1,05 = 12,5 ÷ 1,05 = R$ 11,90."
-   ],
-   "resultado": "A call vale R$ 11,90 no modelo binomial de um período."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "opcoes",
-   "titulo": "Mexa nos fatores e veja o preço da opção mudar",
-   "como_ler": "Aumente a volatilidade: call e put ficam mais caras. Aproxime o vencimento: o valor no tempo encolhe até sobrar só o valor intrínseco."
-  },
-  "aplicacao": [
-   "Compare o preço de mercado com o da paridade; desvios grandes costumam ser custos, dividendos ou falta de liquidez, não dinheiro grátis.",
-   "Opções são a forma de expressar visões sobre volatilidade, e não só sobre direção.",
-   "Proteções com puts têm custo recorrente: comprar seguro todo mês reduz o retorno no longo prazo."
-  ],
-  "limitacoes": [
-   "O modelo binomial de um período é didático; na prática usam-se muitas etapas.",
-   "Opções americanas e com dividendos exigem ajustes na paridade.",
-   "Liquidez de opções no Brasil se concentra em poucos ativos e vencimentos curtos."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Ação a R$ 100, exercício R$ 100, juro de 10% ao ano, vencimento em 1 ano. A call vale R$ 12. Pela paridade, quanto vale a put, em R$?",
-    "resposta": 2.909091,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Use P = C − S + K ÷ (1 + r).",
-    "explicacao": "12 − 100 + 90,91 = R$ 2,91."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Na árvore com S = 100, u = 1,2, d = 0,8 e juro de 5% no período, qual o preço da call com exercício 100, em R$?",
-    "resposta": 11.904762,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Calcule q = (1,05 − 0,8)/(0,4) e desconte o resultado esperado.",
-    "explicacao": "q = 0,625; C = 0,625 × 20 ÷ 1,05 = R$ 11,90."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "O que acontece com o preço de uma put quando a volatilidade do ativo aumenta?",
-    "opcoes": [
-     "Cai",
-     "Sobe",
-     "Não muda",
-     "Depende só do juro"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Com mais volatilidade, a chance de o ativo cair muito aumenta, o que valoriza a put.",
-     "Certo: a perda máxima continua sendo o prêmio, mas o ganho possível aumenta.",
-     "A volatilidade é um dos principais determinantes do preço.",
-     "O juro afeta o preço, mas a volatilidade também."
-    ]
-   }
-  ],
-  "referencias": [
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.",
-   "Cox, J., Ross, S. e Rubinstein, M. (1979). Option Pricing: A Simplified Approach. Journal of Financial Economics, 7(3).",
-   "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options)."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   },
-   {
-    "visao": "laboratorios",
-    "rotulo": "Laboratórios"
-   }
-  ],
-  "laboratorios": [
-   "opcoes"
-  ],
-  "termos": [
-   "opção de compra",
-   "opção de venda",
-   "volatilidade"
-  ],
-  "analise": {
-   "checklist": [
-    "Confira a paridade com os preços de mercado antes de montar estratégias.",
-    "Separe a visão de direção da visão de volatilidade.",
-    "Calcule a perda máxima da estrutura inteira.",
-    "Veja a liquidez e o spread de compra e venda de cada série."
-   ],
-   "alertas": [
-    "Estruturas com várias opções vendidas e perda ilimitada.",
-    "Compra recorrente de proteção sem avaliar o custo acumulado.",
-    "Opções pouco líquidas com preço teórico muito diferente do negociado."
-   ]
-  }
- },
- {
-  "id": "der-black-scholes",
+  "introducao": ["O preço de uma opção tem duas partes: o valor intrínseco, que é o ganho de exercer agora, e o valor no tempo, que é o preço da chance de o ativo andar a favor até o vencimento. Seis fatores o movem: preço do ativo, exercício, prazo, volatilidade, juros e dividendos.", "A paridade put-call amarra os preços de calls e puts de mesmo exercício e vencimento. A árvore binomial mostra a ideia que sustenta toda a teoria: com ação e opção monta-se uma carteira sem risco, que só pode render o juro livre de risco.", "Quem entende isso passa a ver a opção como um instrumento para negociar volatilidade, e não só direção."],
+  "conceitos": [{"termo": "Valor intrínseco", "def": "Ganho de exercer agora: max(S − K, 0) para a call e max(K − S, 0) para a put."}, {"termo": "Dentro, no e fora do dinheiro", "def": "Opção com valor intrínseco positivo, com preço do ativo igual ao exercício, ou sem valor intrínseco."}, {"termo": "Opção europeia e americana", "def": "A europeia só pode ser exercida no vencimento; a americana, a qualquer momento até ele."}, {"termo": "Volatilidade", "def": "Variação esperada do preço do ativo; o fator mais importante e o único não observável diretamente."}, {"termo": "Probabilidade neutra ao risco", "def": "Probabilidade usada na árvore para que o ativo renda o juro livre de risco; é uma ferramenta de cálculo, não uma previsão."}],
+  "formulas": [{"nome": "Paridade put-call (europeia, sem dividendos)", "expr": "C − P = S − K / (1 + r)^T", "onde": "Se não valer, há arbitragem com ação, call, put e título.", "tipo": "identidade"}, {"nome": "Probabilidade neutra ao risco", "expr": "q = (1 + r − d) / (u − d)", "onde": "u e d são os fatores de alta e de queda da ação em um período.", "tipo": "modelo"}, {"nome": "Preço binomial de um período", "expr": "C = [q × C_u + (1 − q) × C_d] / (1 + r)", "onde": "C_u e C_d são os resultados da opção na alta e na queda.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Uma ação vale R$ 100 e, em um período, pode subir para R$ 120 (u = 1,2) ou cair para R$ 80 (d = 0,8). O juro do período é 5%. Precificar uma call com exercício R$ 100.", "passos": ["q = (1,05 − 0,8) ÷ (1,2 − 0,8) = 0,25 ÷ 0,4 = 0,625.", "Resultado da call: na alta, 120 − 100 = 20; na queda, 0.", "C = (0,625 × 20 + 0,375 × 0) ÷ 1,05 = 12,5 ÷ 1,05 = R$ 11,90."], "resultado": "A call vale R$ 11,90 no modelo binomial de um período."},
+  "grafico": {"tipo": "lab", "lab": "opcoes", "titulo": "Mexa nos fatores e veja o preço da opção mudar", "como_ler": "Aumente a volatilidade: call e put ficam mais caras. Aproxime o vencimento: o valor no tempo encolhe até sobrar só o valor intrínseco."},
+  "aplicacao": ["Compare o preço de mercado com o da paridade; desvios grandes costumam ser custos, dividendos ou falta de liquidez, não dinheiro grátis.", "Opções são a forma de expressar visões sobre volatilidade, e não só sobre direção.", "Proteções com puts têm custo recorrente: comprar seguro todo mês reduz o retorno no longo prazo."],
+  "limitacoes": ["O modelo binomial de um período é didático; na prática usam-se muitas etapas.", "Opções americanas e com dividendos exigem ajustes na paridade.", "Liquidez de opções no Brasil se concentra em poucos ativos e vencimentos curtos."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Ação a R$ 100, exercício R$ 100, juro de 10% ao ano, vencimento em 1 ano. A call vale R$ 12. Pela paridade, quanto vale a put, em R$?", "resposta": 2.909091, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Use P = C − S + K ÷ (1 + r).", "explicacao": "12 − 100 + 90,91 = R$ 2,91."}, {"tipo": "numero", "pergunta": "Na árvore com S = 100, u = 1,2, d = 0,8 e juro de 5% no período, qual o preço da call com exercício 100, em R$?", "resposta": 11.904762, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Calcule q = (1,05 − 0,8)/(0,4) e desconte o resultado esperado.", "explicacao": "q = 0,625; C = 0,625 × 20 ÷ 1,05 = R$ 11,90."}, {"tipo": "multipla", "pergunta": "O que acontece com o preço de uma put quando a volatilidade do ativo aumenta?", "opcoes": ["Cai", "Sobe", "Não muda", "Depende só do juro"], "certa": 1, "explicacoes": ["Com mais volatilidade, a chance de o ativo cair muito aumenta, o que valoriza a put.", "Certo: a perda máxima continua sendo o prêmio, mas o ganho possível aumenta.", "A volatilidade é um dos principais determinantes do preço.", "O juro afeta o preço, mas a volatilidade também."]}],
+  "referencias": ["Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.", "Cox, J., Ross, S. e Rubinstein, M. (1979). Option Pricing: A Simplified Approach. Journal of Financial Economics, 7(3).", "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).", "Natenberg, S. (2015). Option Volatility and Pricing: Advanced Trading Strategies and Techniques. 2a ed. McGraw-Hill."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}, {"visao": "laboratorios", "rotulo": "Laboratórios"}],
+  "laboratorios": ["opcoes"],
+  "termos": ["opção de compra", "opção de venda", "volatilidade"],
+  "analise": {"checklist": ["Confira a paridade com os preços de mercado antes de montar estratégias.", "Separe a visão de direção da visão de volatilidade.", "Calcule a perda máxima da estrutura inteira.", "Veja a liquidez e o spread de compra e venda de cada série."], "alertas": ["Estruturas com várias opções vendidas e perda ilimitada.", "Compra recorrente de proteção sem avaliar o custo acumulado.", "Opções pouco líquidas com preço teórico muito diferente do negociado."]},
+  "completo": [
+   {"titulo": "Valor intrínseco e valor no tempo", "paragrafos": ["Uma call com exercício em R$ 100, sobre uma ação que vale R$ 110, tem valor intrínseco de R$ 10: se fosse exercida agora, renderia isso. Mas, faltando meses para o vencimento, ela costuma valer mais que R$ 10. A diferença é o valor no tempo. Ele existe porque a ação ainda pode subir muito, e o dono da call ganha com isso, enquanto, se a ação cair, a perda está limitada ao que ele pagou. Essa assimetria tem valor, e o mercado a cobra.", "O valor no tempo é maior quando a opção está perto do dinheiro, ou seja, quando o preço do ativo está perto do exercício. Opções muito fora do dinheiro valem pouco porque dificilmente serão exercidas; opções muito dentro do dinheiro se comportam quase como o próprio ativo. Conforme o vencimento se aproxima, o valor no tempo encolhe até zero. Esse desgaste é o teta, tema da próxima aula."]},
+   {"titulo": "Os seis fatores, um de cada vez", "paragrafos": ["Preço do ativo: sobe a call e cai a put. Preço de exercício: quanto maior, mais barata a call e mais cara a put. Prazo: em geral, mais tempo significa mais chance de movimento e, portanto, opções mais caras. Juros: elevam o valor da call e reduzem o da put, porque o exercício futuro é pago em dinheiro que, até lá, rende juros; num país de juros altos como o Brasil, esse efeito pesa mais. Dividendos: derrubam o preço da ação na data em que são pagos, o que prejudica a call e ajuda a put.", "O sexto fator, a volatilidade, é o mais importante e o único que não se observa diretamente. Mais volatilidade aumenta o preço tanto da call quanto da put. A intuição é que a opção ganha com os movimentos grandes a seu favor e não perde além do prêmio com os movimentos grandes contra. Por isso, quem compra opções está, no fundo, comprando volatilidade, e quem vende está vendendo. Essa é a ideia que transforma opções num mercado de risco, e não só de direção."]},
+   {"titulo": "Paridade put-call: a amarração entre calls e puts", "paragrafos": ["Considere duas carteiras. A primeira tem uma call e um título que paga o preço de exercício no vencimento. A segunda tem uma put e a própria ação. No vencimento, as duas valem exatamente o maior entre o preço da ação e o exercício. Se valem o mesmo no futuro em qualquer cenário, precisam valer o mesmo hoje. Daí sai a paridade: call menos put é igual à ação menos o valor presente do exercício.", "A consequência prática é que, conhecido o preço da call, o da put está determinado, e vice-versa. Se a paridade não valer nos preços de mercado, há arbitragem. Na vida real, os desvios costumam ser explicados por dividendos, custos de aluguel da ação, impostos, spreads e falta de liquidez, e não por dinheiro grátis. Também é a paridade que mostra que uma call coberta, ou seja, ação comprada mais call vendida, tem o mesmo perfil de resultado de uma put vendida. Saber isso evita a ilusão de que a estratégia de vender calls sobre ações que se tem é muito mais segura do que vender puts."]},
+   {"titulo": "A árvore binomial passo a passo", "paragrafos": ["Em 1979, Cox, Ross e Rubinstein mostraram uma forma simples de precificar opções. Suponha que, em um período, a ação possa subir para um valor ou cair para outro. Compra-se uma quantidade de ações e vende-se uma call de forma que a carteira valha o mesmo nos dois cenários. Essa quantidade é o delta. Se a carteira vale o mesmo em qualquer cenário, ela não tem risco e, portanto, só pode render o juro livre de risco. Basta resolver essa conta para achar o preço da call.", "O resultado pode ser escrito de forma elegante: o preço da opção é o valor esperado do seu resultado futuro, calculado com uma probabilidade especial, e descontado pelo juro livre de risco. Essa probabilidade, q, é a probabilidade neutra ao risco. Ela não é a chance real de a ação subir. É a probabilidade que faria a ação render exatamente o juro livre de risco. O detalhe surpreendente é que a probabilidade real e a preferência do investidor ao risco não aparecem no preço. Tudo o que importa já está no preço da ação.", "Com muitos períodos curtos, a árvore fica fina e os resultados convergem para os da fórmula de Black-Scholes. A árvore tem uma vantagem prática: lida bem com opções americanas, que podem ser exercidas antes do vencimento, porque em cada nó dá para comparar o valor de exercer agora com o de esperar."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["O mercado de opções na B3 é ativo, mas concentrado. A maior parte do volume está em poucas ações muito líquidas e em opções sobre o fundo de índice que replica o Ibovespa, com vencimentos curtos. Séries longas ou de ações menores costumam ter spreads largos e poucos negócios. Também há opções sobre dólar e sobre o índice de DI, usadas por tesourarias e gestores de multimercado.", "Uma particularidade local é o juro alto. Com Selic de dois dígitos, o efeito dos juros sobre o preço das opções, pequeno em países de juro baixo, ganha importância: a paridade put-call fica visivelmente afastada da intuição de que call e put no dinheiro valem quase o mesmo."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["No laboratório de opções, aumente a volatilidade e veja call e put ficarem mais caras ao mesmo tempo. Depois aproxime o vencimento e veja o valor no tempo desaparecer até sobrar só o valor intrínseco. Compare uma opção no dinheiro com uma muito fora do dinheiro: a primeira perde valor no tempo mais depressa perto do vencimento.", "Para quem investe, a lição é separar duas perguntas: para onde vai o ativo e quanto ele vai se mexer. Uma put comprada como proteção paga um prêmio recorrente; comprar seguro todo mês pode custar muito no acumulado de anos. Uma call vendida rende um prêmio, mas entrega o ganho acima do exercício. Fundos que usam opções têm perfil de risco diferente do de um fundo de ações puro, e a análise deve olhar o resultado da estrutura inteira em cenários extremos."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Os erros mais frequentes são três. Tratar a probabilidade neutra ao risco como previsão. Montar estruturas com várias opções vendidas sem calcular a perda máxima. E confiar em preços teóricos de séries pouco negociadas, que podem estar longe do preço pelo qual se consegue de fato negociar.", "Para aprofundar, Hull tem capítulos dedicados à paridade e às árvores, com muitos exercícios. O artigo original de Cox, Ross e Rubinstein é curto e legível para quem tem base de matemática. Sheldon Natenberg, em Option Volatility and Pricing, escreve do ponto de vista de quem opera opções e é ótimo para entender a volatilidade na prática. A próxima aula leva a mesma lógica ao tempo contínuo com Black-Scholes."]}
+  ]},
+ {"id": "der-black-scholes",
   "nivel": "avancado",
   "titulo": "Black-Scholes e as gregas: medindo e gerenciando o risco de opções",
   "objetivo": "Usar a fórmula de Black-Scholes e as gregas (delta, gama, vega, teta) para precificar e proteger posições em opções.",
-  "introducao": [
-   "O modelo de Black-Scholes supõe que o preço do ativo segue um passeio aleatório com volatilidade constante e que dá para negociar sem custos a todo instante. Com essas hipóteses, a carteira formada por opção e ação pode ser mantida sem risco, e o preço da opção sai de uma fórmula fechada.",
-   "As gregas medem a sensibilidade do preço da opção. Delta: quanto a opção muda para cada real do ativo. Gama: quanto o delta muda. Vega: efeito de 1 ponto de volatilidade. Teta: perda de valor com a passagem de um dia. Quem vende opções e faz hedge do delta precisa reajustar a proteção o tempo todo, e o gama diz com que intensidade.",
-   "Na prática, o mercado usa a fórmula ao contrário: observa o preço e calcula a volatilidade implícita. O fato de a volatilidade implícita variar com o preço de exercício (o sorriso de volatilidade) mostra que as hipóteses do modelo não valem exatamente."
-  ],
-  "conceitos": [
-   {
-    "termo": "Delta",
-    "def": "Variação do preço da opção por variação de 1 no ativo. Para uma call, entre 0 e 1."
-   },
-   {
-    "termo": "Gama",
-    "def": "Variação do delta por variação de 1 no ativo. Máximo perto do dinheiro e do vencimento."
-   },
-   {
-    "termo": "Vega",
-    "def": "Variação do preço da opção por 1 ponto percentual de volatilidade."
-   },
-   {
-    "termo": "Teta",
-    "def": "Variação do preço da opção com a passagem do tempo, em geral negativa para quem compra."
-   },
-   {
-    "termo": "Volatilidade implícita",
-    "def": "Volatilidade que, na fórmula, reproduz o preço de mercado."
-   },
-   {
-    "termo": "Hedge dinâmico (delta hedge)",
-    "def": "Manter uma posição no ativo igual a menos o delta da opção, ajustada ao longo do tempo."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Black-Scholes, call europeia",
-    "expr": "C = S·N(d1) − K·e^(−rT)·N(d2)",
-    "onde": "N é a distribuição normal acumulada; r é a taxa contínua.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "d1 e d2",
-    "expr": "d1 = [ln(S/K) + (r + σ²/2)T] / (σ√T); d2 = d1 − σ√T",
-    "onde": "σ volatilidade anual; T prazo em anos.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Put pela paridade",
-    "expr": "P = C − S + K·e^(−rT)",
-    "onde": "Paridade em capitalização contínua.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Delta da call",
-    "expr": "Δ = N(d1)",
-    "onde": "Quantidade de ações para proteger uma call vendida.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Ação a R$ 100, exercício R$ 100, juro contínuo de 10% ao ano, volatilidade de 20% e prazo de 1 ano.",
-   "passos": [
-    "d1 = [ln(1) + (0,10 + 0,02) × 1] ÷ 0,20 = 0,60; d2 = 0,60 − 0,20 = 0,40.",
-    "N(0,60) = 0,7257 e N(0,40) = 0,6554.",
-    "C = 100 × 0,7257 − 100 × e^(−0,10) × 0,6554 = 72,57 − 59,30 = 13,27.",
-    "Delta = 0,7257: para proteger 1 call vendida, compram-se cerca de 0,73 ação."
-   ],
-   "resultado": "Call de R$ 13,27 e delta de 0,73."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "opcoes",
-   "titulo": "Calcule preço e gregas com Black-Scholes",
-   "como_ler": "Veja o delta subir conforme a ação passa do preço de exercício e o gama atingir o máximo perto dele."
-  },
-  "aplicacao": [
-   "Gestores de opções controlam a carteira pelas gregas agregadas (delta, gama, vega), não por cada opção.",
-   "Comparar volatilidade implícita com a realizada ajuda a decidir se as opções estão caras ou baratas.",
-   "Vender opções é vender gama: ganha-se o teta nos dias calmos e perde-se nos movimentos bruscos."
-  ],
-  "limitacoes": [
-   "Volatilidade não é constante e os retornos têm caudas mais grossas que a normal.",
-   "Custos de transação tornam o hedge contínuo impossível; o hedge real deixa erro.",
-   "Black-Scholes não trata exercício antecipado de opções americanas sem ajustes."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "S = 100, K = 100, r = 10% contínuo, σ = 20%, T = 1. Qual o preço da call por Black-Scholes, em R$?",
-    "resposta": 13.269677,
-    "tolerancia": 0.02,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "d1 = 0,6 e d2 = 0,4; use N(0,6) = 0,7257 e N(0,4) = 0,6554.",
-    "explicacao": "C = 72,57 − 100 × 0,9048 × 0,6554 = R$ 13,27."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "No mesmo exemplo, qual o delta da call?",
-    "resposta": 0.725747,
-    "tolerancia": 0.005,
-    "casas": 3,
-    "unidade": "",
-    "dica": "O delta da call é N(d1).",
-    "explicacao": "A conta: N(0,6) = 0,726. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Quem vendeu uma call e faz hedge comprando delta ações perde dinheiro principalmente quando:",
-    "opcoes": [
-     "o mercado fica parado",
-     "o ativo dá saltos grandes",
-     "a volatilidade implícita cai",
-     "o tempo passa"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Com mercado parado, quem vendeu opção ganha o teta.",
-     "Certo: com gama negativo, o hedge fica sempre atrasado e saltos grandes geram perdas.",
-     "Queda da volatilidade implícita favorece quem vendeu opção.",
-     "A passagem do tempo favorece quem vendeu opção."
-    ]
-   }
-  ],
-  "referencias": [
-   "Black, F. e Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. Journal of Political Economy, 81(3).",
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.",
-   "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options)."
-  ],
-  "links": [
-   {
-    "visao": "laboratorios",
-    "rotulo": "Laboratórios"
-   },
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "opcoes"
-  ],
-  "termos": [
-   "volatilidade",
-   "Black-Scholes",
-   "delta"
-  ],
-  "analise": {
-   "checklist": [
-    "Calcule as gregas agregadas da carteira e os limites de cada uma.",
-    "Compare volatilidade implícita com a realizada recente e histórica.",
-    "Teste choques simultâneos de preço e volatilidade (não só um de cada vez).",
-    "Considere custos de rebalanceamento do hedge."
-   ],
-   "alertas": [
-    "Gama negativo grande perto de eventos (resultado, decisão de juros, eleição).",
-    "Uso de volatilidade constante em ativos com saltos.",
-    "Confiança no hedge delta em mercados sem liquidez."
-   ]
-  }
- },
- {
-  "id": "der-credito",
+  "introducao": ["O modelo de Black-Scholes supõe que o preço do ativo segue um passeio aleatório com volatilidade constante e que se pode negociar sem custo a todo instante. Assim, opção e ação formam uma carteira sem risco, e o preço da opção sai de uma fórmula fechada.", "As gregas medem a sensibilidade desse preço: delta ao ativo, gama à mudança do delta, vega à volatilidade e teta ao tempo. Elas são a linguagem com que se gerencia o risco de qualquer carteira de opções.", "Na prática, o mercado inverte a fórmula para extrair a volatilidade implícita, e o sorriso de volatilidade mostra onde o modelo falha."],
+  "conceitos": [{"termo": "Delta", "def": "Variação do preço da opção por variação de 1 no ativo. Para uma call, entre 0 e 1."}, {"termo": "Gama", "def": "Variação do delta por variação de 1 no ativo. Máximo perto do dinheiro e do vencimento."}, {"termo": "Vega", "def": "Variação do preço da opção por 1 ponto percentual de volatilidade."}, {"termo": "Teta", "def": "Variação do preço da opção com a passagem do tempo, em geral negativa para quem compra."}, {"termo": "Volatilidade implícita", "def": "Volatilidade que, na fórmula, reproduz o preço de mercado."}, {"termo": "Hedge dinâmico (delta hedge)", "def": "Manter uma posição no ativo igual a menos o delta da opção, ajustada ao longo do tempo."}],
+  "formulas": [{"nome": "Black-Scholes, call europeia", "expr": "C = S·N(d1) − K·e^(−rT)·N(d2)", "onde": "N é a distribuição normal acumulada; r é a taxa contínua.", "tipo": "modelo"}, {"nome": "d1 e d2", "expr": "d1 = [ln(S/K) + (r + σ²/2)T] / (σ√T); d2 = d1 − σ√T", "onde": "σ volatilidade anual; T prazo em anos.", "tipo": "modelo"}, {"nome": "Put pela paridade", "expr": "P = C − S + K·e^(−rT)", "onde": "Paridade em capitalização contínua.", "tipo": "identidade"}, {"nome": "Delta da call", "expr": "Δ = N(d1)", "onde": "Quantidade de ações para proteger uma call vendida.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Ação a R$ 100, exercício R$ 100, juro contínuo de 10% ao ano, volatilidade de 20% e prazo de 1 ano.", "passos": ["d1 = [ln(1) + (0,10 + 0,02) × 1] ÷ 0,20 = 0,60; d2 = 0,60 − 0,20 = 0,40.", "N(0,60) = 0,7257 e N(0,40) = 0,6554.", "C = 100 × 0,7257 − 100 × e^(−0,10) × 0,6554 = 72,57 − 59,30 = 13,27.", "Delta = 0,7257: para proteger 1 call vendida, compram-se cerca de 0,73 ação."], "resultado": "Call de R$ 13,27 e delta de 0,73."},
+  "grafico": {"tipo": "lab", "lab": "opcoes", "titulo": "Calcule preço e gregas com Black-Scholes", "como_ler": "Veja o delta subir conforme a ação passa do preço de exercício e o gama atingir o máximo perto dele."},
+  "aplicacao": ["Gestores de opções controlam a carteira pelas gregas agregadas (delta, gama, vega), não por cada opção.", "Comparar volatilidade implícita com a realizada ajuda a decidir se as opções estão caras ou baratas.", "Vender opções é vender gama: ganha-se o teta nos dias calmos e perde-se nos movimentos bruscos."],
+  "limitacoes": ["Volatilidade não é constante e os retornos têm caudas mais grossas que a normal.", "Custos de transação tornam o hedge contínuo impossível; o hedge real deixa erro.", "Black-Scholes não trata exercício antecipado de opções americanas sem ajustes."],
+  "exercicios": [{"tipo": "numero", "pergunta": "S = 100, K = 100, r = 10% contínuo, σ = 20%, T = 1. Qual o preço da call por Black-Scholes, em R$?", "resposta": 13.269677, "tolerancia": 0.02, "casas": 2, "unidade": "R$", "dica": "d1 = 0,6 e d2 = 0,4; use N(0,6) = 0,7257 e N(0,4) = 0,6554.", "explicacao": "C = 72,57 − 100 × 0,9048 × 0,6554 = R$ 13,27."}, {"tipo": "numero", "pergunta": "No mesmo exemplo, qual o delta da call?", "resposta": 0.725747, "tolerancia": 0.005, "casas": 3, "unidade": "", "dica": "O delta da call é N(d1).", "explicacao": "A conta: N(0,6) = 0,726. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Quem vendeu uma call e faz hedge comprando delta ações perde dinheiro principalmente quando:", "opcoes": ["o mercado fica parado", "o ativo dá saltos grandes", "a volatilidade implícita cai", "o tempo passa"], "certa": 1, "explicacoes": ["Com mercado parado, quem vendeu opção ganha o teta.", "Certo: com gama negativo, o hedge fica sempre atrasado e saltos grandes geram perdas.", "Queda da volatilidade implícita favorece quem vendeu opção.", "A passagem do tempo favorece quem vendeu opção."]}],
+  "referencias": ["Black, F. e Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. Journal of Political Economy, 81(3).", "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.", "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).", "Merton, R. C. (1973). Theory of Rational Option Pricing. Bell Journal of Economics and Management Science, 4(1).", "Taleb, N. N. (1997). Dynamic Hedging: Managing Vanilla and Exotic Options. Wiley.", "Ilmanen, A. (2011). Expected Returns: An Investor's Guide to Harvesting Market Rewards. Wiley.", "Natenberg, S. (2015). Option Volatility and Pricing: Advanced Trading Strategies and Techniques. 2a ed. McGraw-Hill."],
+  "links": [{"visao": "laboratorios", "rotulo": "Laboratórios"}, {"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["opcoes"],
+  "termos": ["volatilidade", "Black-Scholes", "delta"],
+  "analise": {"checklist": ["Calcule as gregas agregadas da carteira e os limites de cada uma.", "Compare volatilidade implícita com a realizada recente e histórica.", "Teste choques simultâneos de preço e volatilidade (não só um de cada vez).", "Considere custos de rebalanceamento do hedge."], "alertas": ["Gama negativo grande perto de eventos (resultado, decisão de juros, eleição).", "Uso de volatilidade constante em ativos com saltos.", "Confiança no hedge delta em mercados sem liquidez."]},
+  "completo": [
+   {"titulo": "De onde vem a fórmula", "paragrafos": ["Em 1973, Fischer Black e Myron Scholes publicaram a fórmula, e Robert Merton, no mesmo ano, formalizou o argumento de cobertura que a sustenta. Scholes e Merton receberam o Nobel de Economia em 1997; Black havia morrido em 1995. A ideia é a mesma da árvore binomial levada ao limite: se o ativo se move continuamente e a carteira pode ser reajustada a cada instante, uma posição em opção mais delta ações não tem risco e precisa render a taxa livre de risco. Isso gera uma equação diferencial cuja solução, para uma call europeia, é a fórmula da aula.", "As hipóteses são fortes: log-retornos com distribuição normal, volatilidade e juros constantes, ausência de custos e de saltos, possibilidade de vender a descoberto. Nenhuma delas vale exatamente. A força do modelo não está em ser verdadeiro, e sim em dar uma linguagem comum para preço e risco e um ponto de partida para modelos mais realistas."]},
+   {"titulo": "Lendo a fórmula em palavras", "paragrafos": ["A call vale S vezes N(d1) menos o valor presente do exercício vezes N(d2). Uma leitura útil: N(d2) é, no mundo neutro ao risco, a probabilidade de a opção terminar dentro do dinheiro, e o segundo termo é o custo esperado de pagar o exercício. O primeiro termo é o valor esperado da ação recebida, condicionado ao exercício. N(d1) também é o delta: quantas ações replicam a opção naquele instante.", "Os termos d1 e d2 medem quão dentro ou fora do dinheiro a opção está, em unidades de volatilidade. O logaritmo de S sobre K diz a distância entre preço e exercício; o termo com juros e volatilidade ajusta pela deriva até o vencimento; e o denominador, σ vezes a raiz do prazo, transforma tudo em desvios-padrão. É por isso que a raiz do tempo aparece em todo lugar: a incerteza de um passeio aleatório cresce com a raiz do prazo, e não com o prazo."]},
+   {"titulo": "As gregas como painel de controle", "paragrafos": ["O delta diz quanto a opção muda para um real de variação do ativo. Uma call no dinheiro tem delta perto de 0,5; muito dentro do dinheiro, perto de 1. Quem vende uma call e compra delta ações fica protegido contra movimentos pequenos. O gama diz quanto o delta muda quando o ativo se mexe. Ele é máximo para opções no dinheiro e perto do vencimento, exatamente onde o delta muda de 0 para 1 num intervalo estreito de preço.", "O vega mede o efeito de um ponto percentual de volatilidade no preço e é maior em opções longas e no dinheiro. O teta mede quanto a opção perde por dia com a passagem do tempo, tudo o mais constante. Há uma relação profunda entre gama e teta: quem compra opções tem gama positivo, ganha com movimentos grandes e paga por isso com teta negativo; quem vende tem o contrário. Em um dia calmo, o vendedor ganha o teta. Em um dia de salto, o comprador recupera semanas de teta de uma vez.", "Gestores de opções não olham opção por opção. Somam as gregas da carteira e controlam delta, gama e vega agregados, com limites para cada um. É como pilotar com instrumentos: o painel diz a que movimentos a carteira está exposta."]},
+   {"titulo": "Volatilidade implícita, realizada e o sorriso", "paragrafos": ["Como todos os insumos da fórmula são observáveis menos a volatilidade, o mercado faz a conta ao contrário. Observa o preço da opção e descobre qual volatilidade o reproduz. Essa é a volatilidade implícita, e é nela que as opções são de fato cotadas entre profissionais. Comparar a implícita com a volatilidade realizada depois ajuda a julgar se as opções estavam caras ou baratas. Historicamente, a implícita costuma ficar, em média, um pouco acima da realizada, o que remunera quem vende proteção; Antti Ilmanen, em Expected Returns, discute esse prêmio de venda de volatilidade como uma fonte de retorno com risco de cauda.", "Se o modelo fosse perfeito, todas as opções de um mesmo ativo e vencimento teriam a mesma volatilidade implícita. Não têm. Em ações e índices, puts com exercício baixo costumam ter implícita mais alta que calls com exercício alto, formando um desenho inclinado chamado de sorriso ou assimetria de volatilidade. Costuma-se associar a intensificação desse padrão ao crash de outubro de 1987, depois do qual o mercado passou a cobrar mais caro pela proteção contra quedas bruscas. O sorriso é a forma de o mercado corrigir as caudas finas da distribuição normal."]},
+   {"titulo": "Hedge dinâmico na vida real", "paragrafos": ["Quem vende uma opção e faz delta hedge precisa comprar ações quando o preço sobe e vender quando cai, sempre atrás do movimento. Com gama negativo, cada reajuste é feito a um preço pior. Em mercados calmos, o teta recebido paga esse custo. Em saltos, a proteção não acompanha e a perda pode ser grande. Por isso diz-se que vender opções é vender gama.", "Custos de transação impedem o reajuste contínuo, e o hedge real sempre deixa erro. Há também o risco de modelo: se a volatilidade efetiva for diferente da usada no preço, o resultado do hedge muda. A quebra do fundo LTCM em 1998, que tinha Merton e Scholes entre os sócios, costuma ser lembrada como alerta sobre o que acontece quando posições alavancadas dependem de que os mercados se comportem como nos modelos."]},
+   {"titulo": "Como ler os dados no site e aplicações", "paragrafos": ["No laboratório de opções, use o modo Black-Scholes e veja o delta subir conforme a ação passa do exercício, e o gama atingir o máximo perto dele. Encurte o prazo e veja o gama ficar mais alto e estreito: perto do vencimento, uma opção no dinheiro muda de comportamento com movimentos pequenos. Aumente a volatilidade e note o vega maior em prazos longos.", "Para investidores institucionais, as gregas servem para entender o risco de fundos que usam opções. Um fundo com estratégia de venda de opções terá retornos regulares e perdas concentradas; um com proteção comprada terá custo recorrente e ganhos em crises. Pedir ao gestor o perfil de gregas da carteira e o resultado em cenários de salto é mais informativo que olhar a volatilidade histórica do fundo."]},
+   {"titulo": "Debates, limites e leituras", "paragrafos": ["Os limites principais são conhecidos: volatilidade não é constante, retornos têm caudas mais grossas que a normal, e opções americanas e com dividendos exigem ajustes. Modelos posteriores incorporam volatilidade estocástica, saltos e superfícies de volatilidade calibradas ao mercado. Nassim Taleb, em Dynamic Hedging, escreveu do ponto de vista de quem opera e é crítico das hipóteses do modelo, mostrando como os riscos de um livro de opções vivem nas caudas.", "Para estudar, comece pelos capítulos de Black-Scholes e gregas de Hull, siga para Natenberg, que trata a volatilidade como um operador a vê, e use os artigos originais de Black e Scholes e de Merton como leitura de referência."]}
+  ]},
+ {"id": "der-credito",
   "nivel": "avancado",
   "titulo": "Derivativos de crédito: CDS e títulos ligados a crédito",
   "objetivo": "Entender como o CDS transfere risco de crédito, como seu prêmio se relaciona com a probabilidade de default e onde estão os riscos do instrumento.",
-  "introducao": [
-   "O credit default swap (CDS) funciona como um seguro. O comprador da proteção paga um prêmio anual sobre o nocional; se o emissor de referência sofrer um evento de crédito (calote, recuperação judicial e, para alguns contratos, reestruturação), o vendedor paga a perda: o nocional menos o valor recuperado.",
-   "O prêmio do CDS é uma medida de mercado do risco do emissor. Pela mesma lógica da perda esperada, ele se aproxima da probabilidade de default vezes a perda dado o default, mais prêmios. O CDS soberano do Brasil é muito acompanhado como medida de risco-país.",
-   "Derivativos de crédito permitem proteger uma carteira sem vender os títulos, ou assumir risco sem comprar os títulos. Em 2008, CDS vendidos sem garantia suficiente concentraram risco em poucas instituições, como a seguradora AIG, que precisou de socorro do governo americano."
-  ],
-  "conceitos": [
-   {
-    "termo": "Comprador de proteção",
-    "def": "Paga o prêmio e recebe a perda se houver evento de crédito."
-   },
-   {
-    "termo": "Vendedor de proteção",
-    "def": "Recebe o prêmio e assume o risco do emissor de referência."
-   },
-   {
-    "termo": "Evento de crédito",
-    "def": "Acontecimento definido no contrato (padrões da ISDA) que aciona o pagamento."
-   },
-   {
-    "termo": "Base CDS-bond",
-    "def": "Diferença entre o prêmio do CDS e o spread do título do mesmo emissor."
-   },
-   {
-    "termo": "Credit-linked note",
-    "def": "Título cujo pagamento depende de não ocorrer evento de crédito de uma referência; combina um título com um CDS vendido."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Prêmio do CDS (aproximação)",
-    "expr": "s ≈ PD × (1 − R)",
-    "onde": "PD anual e R taxa de recuperação; base do modelo de intensidade.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Pagamento no evento de crédito",
-    "expr": "pagamento = N × (1 − R)",
-    "onde": "N nocional; R recuperação definida em leilão.",
-    "tipo": "convencao"
-   },
-   {
-    "nome": "Custo anual da proteção",
-    "expr": "custo = N × s",
-    "onde": "Pago em parcelas trimestrais na convenção padrão.",
-    "tipo": "convencao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Um emissor tem PD de 2% ao ano e recuperação esperada de 40%. Um investidor compra proteção sobre R$ 10 milhões.",
-   "passos": [
-    "Prêmio justo aproximado = 0,02 × 0,60 = 1,2% ao ano, ou 120 pontos-base.",
-    "Custo anual da proteção = 10.000.000 × 1,2% = R$ 120 mil.",
-    "Se houver default com recuperação de 40%, o investidor recebe 10.000.000 × 0,60 = R$ 6 milhões."
-   ],
-   "resultado": "Proteção de R$ 10 milhões por cerca de R$ 120 mil ao ano, sem considerar prêmios."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Spread de crédito Baa nos EUA (sobre o Treasury de 10 anos)",
-   "series": [
-    "baa_spread"
-   ],
-   "como_ler": "O preço da proteção contra calote (CDS) e os spreads de crédito costumam andar juntos. Picos marcam momentos de estresse global."
-  },
-  "aplicacao": [
-   "Use CDS para medir em tempo real como o mercado vê o risco de um emissor, mesmo sem negociar.",
-   "Para proteger uma carteira de crédito concentrada, comprar CDS do emissor ou de um índice reduz o risco sem vender títulos ilíquidos.",
-   "Quem vende proteção precisa de garantias e de limites: a perda chega toda de uma vez."
-  ],
-  "limitacoes": [
-   "Mercado de CDS de empresas brasileiras é pequeno e pouco líquido.",
-   "O evento de crédito precisa ser reconhecido pelos comitês da ISDA; nem toda reestruturação aciona o pagamento.",
-   "O vendedor de proteção também pode quebrar justamente quando a proteção é necessária (risco de contraparte correlacionado)."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "PD de 2% ao ano e recuperação de 40%. Qual o prêmio aproximado do CDS, em pontos-base?",
-    "resposta": 120.0,
-    "tolerancia": 0.5,
-    "casas": 0,
-    "unidade": "pb",
-    "dica": "Multiplique PD por (1 − R) e converta para pontos-base.",
-    "explicacao": "0,02 × 0,60 = 1,2% = 120 pontos-base."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Proteção de R$ 10 milhões com prêmio de 200 pontos-base ao ano. Qual o custo anual, em R$ mil?",
-    "resposta": 200.0,
-    "tolerancia": 0.5,
-    "casas": 0,
-    "unidade": "R$ mil",
-    "dica": "Multiplique o nocional pelo prêmio em decimal.",
-    "explicacao": "10.000.000 × 0,02 = R$ 200 mil por ano."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Por que o caso da AIG em 2008 é um alerta sobre derivativos de crédito?",
-    "opcoes": [
-     "Porque CDS são ilegais",
-     "Porque a seguradora vendeu muita proteção sem capital e garantias suficientes",
-     "Porque o CDS não paga nunca",
-     "Porque o FGC cobria os CDS"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "CDS são contratos legais e regulados.",
-     "Certo: a concentração de proteção vendida sem colchão fez o risco de crédito virar risco sistêmico.",
-     "O CDS paga quando ocorre o evento de crédito definido no contrato.",
-     "O FGC é brasileiro e cobre depósitos, não derivativos."
-    ]
-   }
-  ],
-  "referencias": [
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.",
-   "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).",
-   "ISDA. Credit Derivatives Definitions (2014) e regras dos Determinations Committees.",
-   "Financial Crisis Inquiry Commission (2011). The Financial Crisis Inquiry Report, capítulos sobre AIG."
-  ],
-  "links": [
-   {
-    "visao": "global",
-    "rotulo": "Global macro"
-   },
-   {
-    "visao": "casos",
-    "rotulo": "Estudos de caso"
-   }
-  ],
+  "introducao": ["O credit default swap (CDS) funciona como um seguro contra calote. O comprador da proteção paga um prêmio anual sobre o nocional; se o emissor de referência sofrer um evento de crédito, o vendedor paga a perda, isto é, o nocional menos o valor recuperado.", "O prêmio do CDS é uma medida de mercado do risco do emissor e se aproxima da probabilidade de default vezes a perda dado o default, mais prêmios de risco e liquidez. O CDS soberano do Brasil é muito usado como termômetro de risco-país.", "Derivativos de crédito protegem ou criam exposição sem negociar os títulos, mas podem concentrar risco, como mostrou a crise de 2008."],
+  "conceitos": [{"termo": "Comprador de proteção", "def": "Paga o prêmio e recebe a perda se houver evento de crédito."}, {"termo": "Vendedor de proteção", "def": "Recebe o prêmio e assume o risco do emissor de referência."}, {"termo": "Evento de crédito", "def": "Acontecimento definido no contrato (padrões da ISDA) que aciona o pagamento."}, {"termo": "Base CDS-bond", "def": "Diferença entre o prêmio do CDS e o spread do título do mesmo emissor."}, {"termo": "Credit-linked note", "def": "Título cujo pagamento depende de não ocorrer evento de crédito de uma referência; combina um título com um CDS vendido."}],
+  "formulas": [{"nome": "Prêmio do CDS (aproximação)", "expr": "s ≈ PD × (1 − R)", "onde": "PD anual e R taxa de recuperação; base do modelo de intensidade.", "tipo": "modelo"}, {"nome": "Pagamento no evento de crédito", "expr": "pagamento = N × (1 − R)", "onde": "N nocional; R recuperação definida em leilão.", "tipo": "convencao"}, {"nome": "Custo anual da proteção", "expr": "custo = N × s", "onde": "Pago em parcelas trimestrais na convenção padrão.", "tipo": "convencao"}],
+  "exemplo": {"enunciado": "Um emissor tem PD de 2% ao ano e recuperação esperada de 40%. Um investidor compra proteção sobre R$ 10 milhões.", "passos": ["Prêmio justo aproximado = 0,02 × 0,60 = 1,2% ao ano, ou 120 pontos-base.", "Custo anual da proteção = 10.000.000 × 1,2% = R$ 120 mil.", "Se houver default com recuperação de 40%, o investidor recebe 10.000.000 × 0,60 = R$ 6 milhões."], "resultado": "Proteção de R$ 10 milhões por cerca de R$ 120 mil ao ano, sem considerar prêmios."},
+  "grafico": {"tipo": "empirico", "titulo": "Spread de crédito Baa nos EUA (sobre o Treasury de 10 anos)", "series": ["baa_spread"], "como_ler": "O preço da proteção contra calote (CDS) e os spreads de crédito costumam andar juntos. Picos marcam momentos de estresse global."},
+  "aplicacao": ["Use CDS para medir em tempo real como o mercado vê o risco de um emissor, mesmo sem negociar.", "Para proteger uma carteira de crédito concentrada, comprar CDS do emissor ou de um índice reduz o risco sem vender títulos ilíquidos.", "Quem vende proteção precisa de garantias e de limites: a perda chega toda de uma vez."],
+  "limitacoes": ["Mercado de CDS de empresas brasileiras é pequeno e pouco líquido.", "O evento de crédito precisa ser reconhecido pelos comitês da ISDA; nem toda reestruturação aciona o pagamento.", "O vendedor de proteção também pode quebrar justamente quando a proteção é necessária (risco de contraparte correlacionado)."],
+  "exercicios": [{"tipo": "numero", "pergunta": "PD de 2% ao ano e recuperação de 40%. Qual o prêmio aproximado do CDS, em pontos-base?", "resposta": 120.0, "tolerancia": 0.5, "casas": 0, "unidade": "pb", "dica": "Multiplique PD por (1 − R) e converta para pontos-base.", "explicacao": "0,02 × 0,60 = 1,2% = 120 pontos-base."}, {"tipo": "numero", "pergunta": "Proteção de R$ 10 milhões com prêmio de 200 pontos-base ao ano. Qual o custo anual, em R$ mil?", "resposta": 200.0, "tolerancia": 0.5, "casas": 0, "unidade": "R$ mil", "dica": "Multiplique o nocional pelo prêmio em decimal.", "explicacao": "10.000.000 × 0,02 = R$ 200 mil por ano."}, {"tipo": "multipla", "pergunta": "Por que o caso da AIG em 2008 é um alerta sobre derivativos de crédito?", "opcoes": ["Porque CDS são ilegais", "Porque a seguradora vendeu muita proteção sem capital e garantias suficientes", "Porque o CDS não paga nunca", "Porque o FGC cobria os CDS"], "certa": 1, "explicacoes": ["CDS são contratos legais e regulados.", "Certo: a concentração de proteção vendida sem colchão fez o risco de crédito virar risco sistêmico.", "O CDS paga quando ocorre o evento de crédito definido no contrato.", "O FGC é brasileiro e cobre depósitos, não derivativos."]}],
+  "referencias": ["Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman.", "CFA Institute. CFA Program Curriculum, Level II: Derivatives (pricing and valuation of forwards, futures, swaps and options).", "ISDA. Credit Derivatives Definitions (2014) e regras dos Determinations Committees.", "Financial Crisis Inquiry Commission (2011). The Financial Crisis Inquiry Report, capítulos sobre AIG.", "Merton, R. C. (1974). On the Pricing of Corporate Debt: The Risk Structure of Interest Rates. Journal of Finance, 29(2).", "Duffie, D. e Singleton, K. J. (2003). Credit Risk: Pricing, Measurement, and Management. Princeton University Press.", "Lewis, M. (2010). The Big Short: Inside the Doomsday Machine. W. W. Norton."],
+  "links": [{"visao": "global", "rotulo": "Global macro"}, {"visao": "casos", "rotulo": "Estudos de caso"}],
   "laboratorios": [],
-  "termos": [
-   "risco-país",
-   "perda esperada"
-  ],
-  "analise": {
-   "checklist": [
-    "Compare o CDS com o spread do título (base) e investigue grandes diferenças.",
-    "Verifique a definição de evento de crédito e a obrigação de referência.",
-    "Avalie a qualidade da contraparte e as garantias trocadas.",
-    "Para quem vende proteção: dimensione a perda no evento, não o prêmio."
-   ],
-   "alertas": [
-    "Venda de proteção concentrada num setor.",
-    "CDS como única fonte de informação de risco num mercado ilíquido.",
-    "Contraparte correlacionada com o emissor protegido."
-   ]
-  }
- }
+  "termos": ["risco-país", "perda esperada"],
+  "analise": {"checklist": ["Compare o CDS com o spread do título (base) e investigue grandes diferenças.", "Verifique a definição de evento de crédito e a obrigação de referência.", "Avalie a qualidade da contraparte e as garantias trocadas.", "Para quem vende proteção: dimensione a perda no evento, não o prêmio."], "alertas": ["Venda de proteção concentrada num setor.", "CDS como única fonte de informação de risco num mercado ilíquido.", "Contraparte correlacionada com o emissor protegido."]},
+  "completo": [
+   {"titulo": "A ideia central: separar o risco de crédito do título", "paragrafos": ["Quem compra uma debênture carrega dois riscos ao mesmo tempo: o de juros e o de crédito. Durante décadas, a única forma de se livrar do risco de crédito era vender o título. O CDS, que ganhou escala nos anos 1990, permitiu separar os dois. Um banco com muito empréstimo a uma empresa pode comprar proteção sem desfazer a relação com o cliente. Um investidor que quer exposição a um emissor pode vender proteção sem precisar achar o título no mercado.", "A estrutura é simples. O comprador de proteção paga periodicamente um prêmio, o spread do CDS, sobre o nocional. Se não houver evento de crédito até o vencimento, o vendedor fica com os prêmios. Se houver, o vendedor paga ao comprador o nocional vezes um menos a taxa de recuperação. Hoje, a liquidação costuma ser em dinheiro, com a recuperação definida em leilão dos títulos do emissor."]},
+   {"titulo": "O prêmio e a probabilidade de default", "paragrafos": ["A aproximação s ≈ PD × (1 − R), às vezes chamada de triângulo do crédito, sai de um raciocínio de equilíbrio. O vendedor recebe s por ano e espera pagar, por ano, a probabilidade de default vezes a perda se ela ocorrer. Se o mercado fosse neutro ao risco, as duas coisas se igualariam. No exemplo da aula, uma probabilidade de 2% ao ano e recuperação de 40% levam a um prêmio de cerca de 1,2% ao ano.", "A conta também pode ser lida ao contrário: dado o spread de mercado e uma hipótese de recuperação, extrai-se a probabilidade de default implícita. Essa probabilidade é neutra ao risco e costuma ser maior que a frequência histórica de calotes, porque o spread inclui prêmio pela incerteza e pela iliquidez, a mesma lógica da probabilidade neutra ao risco das opções.", "Há uma ponte teórica com a aula de opções. No modelo estrutural de Merton, de 1974, o acionista tem uma call sobre os ativos da empresa, com exercício igual à dívida, e o credor carrega o equivalente a uma put vendida. Quanto mais voláteis os ativos e maior a alavancagem, mais vale essa put e maior o spread. Essa visão explica por que spreads de crédito e volatilidade das ações costumam subir juntos."]},
+   {"titulo": "Evento de crédito, ISDA e o que pode dar errado no contrato", "paragrafos": ["O CDS paga quando ocorre um evento de crédito, definido no contrato padrão da ISDA: falência, falta de pagamento e, em certos contratos, reestruturação. Comitês de determinação, formados por participantes do mercado, decidem se um evento aconteceu. Essa camada jurídica importa. Uma reestruturação negociada pode reduzir o valor dos títulos sem acionar o CDS, e o comprador descobre que a proteção não cobria o que ele achava.", "O caso da Grécia em 2012 é um exemplo de como o tema é delicado: a troca de títulos com perda para credores privados acabou sendo reconhecida como evento de crédito depois que o país usou cláusulas que tornaram a adesão obrigatória. Antes disso, houve meses de debate sobre se os CDS pagariam ou não."]},
+   {"titulo": "2008, AIG e o risco de contraparte correlacionado", "paragrafos": ["Na crise de 2008, a seguradora americana AIG tinha vendido proteção de crédito em volume enorme, inclusive sobre títulos lastreados em hipotecas, sem reservar garantias compatíveis. Quando os preços desses ativos caíram e a nota de crédito da própria AIG foi rebaixada, ela precisou depositar garantias que não tinha. O governo americano socorreu a empresa para evitar perdas em cadeia nos bancos que haviam comprado proteção dela. O relatório da comissão americana que investigou a crise detalha o episódio.", "A lição é o chamado risco de contraparte correlacionado, ou wrong-way risk. A proteção vale pouco se o vendedor tende a quebrar justamente no cenário em que ela é necessária. Depois de 2008, os contratos foram padronizados, prêmios passaram a ser cotados com cupons fixos e pagamento inicial, e uma parte relevante dos CDS passou a ser liquidada em contrapartes centrais. A União Europeia também restringiu, em 2012, a compra de CDS soberano por quem não tem exposição ao país."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["O CDS de cinco anos do Brasil é um dos indicadores de risco-país mais acompanhados, ao lado do EMBI. Ele costuma subir em episódios de estresse fiscal e político, como na perda do grau de investimento em 2015, e em choques globais, como em março de 2020. Como é negociado no exterior e em dólar, mede o risco de o Tesouro não pagar sua dívida externa, não o risco de inflação ou de juros em reais.", "Já o mercado de CDS de empresas brasileiras é pequeno e pouco líquido; poucas grandes companhias com dívida no exterior têm contratos negociados com frequência. No mercado local, aparecem com mais frequência as credit-linked notes, títulos emitidos por bancos cujo pagamento depende de não haver evento de crédito em um emissor de referência, muitas vezes o próprio Brasil. Elas pagam mais que um título comum porque o investidor assume dois riscos de crédito: o do emissor de referência e o do banco emissor da nota."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["O gráfico desta aula mostra o spread Baa americano sobre o Treasury de dez anos. Não é um CDS, mas mede a mesma coisa: quanto o mercado cobra para carregar risco de crédito de empresas. Os picos marcam momentos de estresse global, como 2008 e 2020, quando spreads e prêmios de CDS se moveram juntos. Na página de macro global e nos estudos de caso do site, compare esses picos com o comportamento das bolsas e do dólar.", "Para quem analisa carteiras de crédito, o CDS é útil mesmo sem ser negociado: dá uma leitura diária do risco de um emissor, que pode ser comparada com o spread dos seus títulos. A diferença entre os dois, a base CDS-bond, revela pressões de liquidez ou de financiamento. Para quem vende proteção ou compra credit-linked notes, a pergunta central é qual é a perda no evento de crédito, porque ela chega de uma vez e não aos poucos."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Erros frequentes: tratar o prêmio do CDS como probabilidade real de calote, esquecer que a recuperação é incerta e varia muito entre emissores, ignorar a definição de evento de crédito do contrato e não avaliar quem é o vendedor da proteção. Também é comum subestimar a iliquidez: em crises, os spreads de compra e venda abrem e a proteção pode ficar muito cara justamente quando se quer comprá-la.", "Para estudar, Hull tem capítulos de derivativos de crédito. Duffie e Singleton cobrem os modelos de risco de crédito em profundidade. O artigo de Merton de 1974 é a origem dos modelos estruturais. E A Jogada do Século, de Michael Lewis, conta de forma acessível como alguns investidores usaram CDS para apostar contra hipotecas antes de 2008."]}
+  ]}
 ]

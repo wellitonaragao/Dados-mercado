@@ -149,7 +149,7 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 ### O que a etapa 14 entregou
 
-- **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura.
+- **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura. Cada aula tem `introducao` (o resumo à vista) e `completo` (seções `{titulo, paragrafos}` do conteúdo completo, desde 18/12/2026); o completo vai para `docs/academia_completo.json` e a página só o baixa quando a pessoa abre o bloco.
 - **Montagem** `scripts/academia.py` (`carregar`, `validar`, `para_site`, `aulas_por_termo`), chamado por `scripts/gerar_painel.py`, que gera `docs/academia.html` com o núcleo do Quant Lab embutido. Se o conteúdo falhar na validação, a página sai sem a Academia e a falha entra na lista da geração.
 - **Interface** em `scripts/painel_modelo.html` (funções `ac*` e `AC_LABS`), grupo "Macro Academy" no menu com as abas Academia, Laboratórios, Casos e Progresso. Uma aula abre por `academia.html?aula=<id>#academia`. Os gráficos baixam `docs/quantlab.json` só quando a aba abre.
 - **Testes** `testes/test_academia.py` (estrutura, ligações com o site, glossário e respostas numéricas) e as quatro abas e duas aulas no teste de fumaça.
