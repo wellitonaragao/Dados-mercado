@@ -1,875 +1,158 @@
 [
- {
-  "id": "mac-contas",
+ {"id": "mac-contas",
   "nivel": "essencial",
   "titulo": "Contas nacionais: PIB pelas três óticas, nominal e real",
   "objetivo": "Saber como o PIB é medido, a diferença entre PIB nominal e real e o que o deflator mostra.",
-  "introducao": [
-   "O PIB é o valor de tudo o que se produziu de bens e serviços finais num período. Pode ser medido pela produção (soma do valor adicionado dos setores), pela renda (salários, lucros, aluguéis, impostos) e pela despesa (consumo, investimento, gastos do governo e exportações líquidas). As três óticas chegam ao mesmo número.",
-   "O PIB nominal usa os preços de cada ano; o real usa preços de um ano-base e mede só a variação de quantidades. O deflator implícito é a razão entre os dois e mede a inflação de tudo o que foi produzido, não só da cesta do consumidor."
-  ],
-  "conceitos": [
-   {
-    "termo": "PIB",
-    "def": "Produto interno bruto: valor dos bens e serviços finais produzidos no país num período."
-   },
-   {
-    "termo": "Ótica da despesa",
-    "def": "Y = C + I + G + X − M."
-   },
-   {
-    "termo": "PIB real",
-    "def": "PIB a preços constantes; mede o volume produzido."
-   },
-   {
-    "termo": "Deflator do PIB",
-    "def": "PIB nominal dividido pelo real; índice de preços de toda a produção."
-   },
-   {
-    "termo": "Valor adicionado",
-    "def": "Valor da produção menos o consumo intermediário."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Identidade da despesa",
-    "expr": "Y = C + I + G + (X − M)",
-    "onde": "Contabilidade; não diz o que causa o quê.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Crescimento real",
-    "expr": "(1 + g_real) = (1 + g_nominal) / (1 + inflação do deflator)",
-    "onde": "Retira o efeito dos preços.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Consumo de 600, investimento de 200, governo de 200, exportações de 150 e importações de 150.",
-   "passos": [
-    "Y = 600 + 200 + 200 + 150 − 150.",
-    "Y = 1.000.",
-    "Se o PIB nominal crescer 10% e o deflator 6%, o real cresce 1,10 ÷ 1,06 − 1 = 3,77%."
-   ],
-   "resultado": "PIB de 1.000; crescimento real de 3,77% no exemplo."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "PIB do Brasil, crescimento acumulado em 4 trimestres",
-   "series": [
-    "pib_br"
-   ],
-   "como_ler": "A linha mostra o crescimento real dos últimos quatro trimestres contra os quatro anteriores. Quedas abaixo de zero marcam recessões (2015-2016, 2020)."
-  },
-  "aplicacao": [
-   "Investidores olham a composição do crescimento: consumo financiado por crédito é menos sustentável que investimento.",
-   "O deflator ajuda a entender a receita nominal das empresas e a arrecadação do governo.",
-   "Revisões do PIB são comuns; números iniciais mudam."
-  ],
-  "limitacoes": [
-   "O PIB não mede bem-estar, distribuição nem economia informal por completo.",
-   "Dados trimestrais são revisados por anos.",
-   "Crescimento nominal alto pode ser só inflação."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "C = 600, I = 200, G = 200, X = 150 e M = 150. Qual o PIB?",
-    "resposta": 1000.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Some C, I, G e exportações líquidas.",
-    "explicacao": "600 + 200 + 200 + 0 = 1.000."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "PIB nominal cresceu 10% e o deflator subiu 6%. Qual o crescimento real, em %?",
-    "resposta": 3.773585,
-    "tolerancia": 0.02,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Divida 1,10 por 1,06 e subtraia 1.",
-    "explicacao": "1,10 ÷ 1,06 − 1 = 3,77%."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Uma fábrica vende pneus para uma montadora. Os pneus entram no PIB:",
-    "opcoes": [
-     "Duas vezes: na venda à montadora e no carro",
-     "Uma vez, dentro do valor do carro (bem final)",
-     "Não entram",
-     "Só se forem exportados"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Contar duas vezes inflaria o PIB; por isso se usa valor adicionado ou bens finais.",
-     "Certo: pneus são consumo intermediário; o valor chega ao PIB pelo carro.",
-     "Entram, mas dentro do bem final.",
-     "Exportação não é condição para entrar no PIB."
-    ]
-   }
-  ],
-  "referencias": [
-   "Blanchard, O. Macroeconomia. Pearson.",
-   "Mankiw, N. G. Macroeconomia. LTC.",
-   "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).",
-   "IBGE. Sistema de Contas Nacionais: notas metodológicas."
-  ],
-  "links": [
-   {
-    "visao": "atividade",
-    "rotulo": "Atividade"
-   },
-   {
-    "visao": "economia",
-    "rotulo": "Economia real"
-   }
-  ],
+  "introducao": ["O PIB é a soma do valor de todos os bens e serviços finais produzidos no país num período. Ele pode ser calculado por três caminhos, produção, renda e despesa, que chegam ao mesmo número porque o que alguém gasta vira renda de outro.", "A diferença entre PIB nominal e real separa o que é aumento de preços do que é aumento de produção. O deflator mostra a inflação de tudo o que foi produzido. Saber ler essas contas evita conclusões erradas sobre crescimento, inflação, receita de empresas e arrecadação do governo."],
+  "conceitos": [{"termo": "PIB", "def": "Produto interno bruto: valor dos bens e serviços finais produzidos no país num período."}, {"termo": "Ótica da despesa", "def": "Y = C + I + G + X − M."}, {"termo": "PIB real", "def": "PIB a preços constantes; mede o volume produzido."}, {"termo": "Deflator do PIB", "def": "PIB nominal dividido pelo real; índice de preços de toda a produção."}, {"termo": "Valor adicionado", "def": "Valor da produção menos o consumo intermediário."}],
+  "formulas": [{"nome": "Identidade da despesa", "expr": "Y = C + I + G + (X − M)", "onde": "Contabilidade; não diz o que causa o quê.", "tipo": "identidade"}, {"nome": "Crescimento real", "expr": "(1 + g_real) = (1 + g_nominal) / (1 + inflação do deflator)", "onde": "Retira o efeito dos preços.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "Consumo de 600, investimento de 200, governo de 200, exportações de 150 e importações de 150.", "passos": ["Y = 600 + 200 + 200 + 150 − 150.", "Y = 1.000.", "Se o PIB nominal crescer 10% e o deflator 6%, o real cresce 1,10 ÷ 1,06 − 1 = 3,77%."], "resultado": "PIB de 1.000; crescimento real de 3,77% no exemplo."},
+  "grafico": {"tipo": "empirico", "titulo": "PIB do Brasil, crescimento acumulado em 4 trimestres", "series": ["pib_br"], "como_ler": "A linha mostra o crescimento real dos últimos quatro trimestres contra os quatro anteriores. Quedas abaixo de zero marcam recessões (2015-2016, 2020)."},
+  "aplicacao": ["Investidores olham a composição do crescimento: consumo financiado por crédito é menos sustentável que investimento.", "O deflator ajuda a entender a receita nominal das empresas e a arrecadação do governo.", "Revisões do PIB são comuns; números iniciais mudam."],
+  "limitacoes": ["O PIB não mede bem-estar, distribuição nem economia informal por completo.", "Dados trimestrais são revisados por anos.", "Crescimento nominal alto pode ser só inflação."],
+  "exercicios": [{"tipo": "numero", "pergunta": "C = 600, I = 200, G = 200, X = 150 e M = 150. Qual o PIB?", "resposta": 1000.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Some C, I, G e exportações líquidas.", "explicacao": "600 + 200 + 200 + 0 = 1.000."}, {"tipo": "numero", "pergunta": "PIB nominal cresceu 10% e o deflator subiu 6%. Qual o crescimento real, em %?", "resposta": 3.773585, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Divida 1,10 por 1,06 e subtraia 1.", "explicacao": "1,10 ÷ 1,06 − 1 = 3,77%."}, {"tipo": "multipla", "pergunta": "Uma fábrica vende pneus para uma montadora. Os pneus entram no PIB:", "opcoes": ["Duas vezes: na venda à montadora e no carro", "Uma vez, dentro do valor do carro (bem final)", "Não entram", "Só se forem exportados"], "certa": 1, "explicacoes": ["Contar duas vezes inflaria o PIB; por isso se usa valor adicionado ou bens finais.", "Certo: pneus são consumo intermediário; o valor chega ao PIB pelo carro.", "Entram, mas dentro do bem final.", "Exportação não é condição para entrar no PIB."]}],
+  "referencias": ["Blanchard, O. Macroeconomia. Pearson.", "Mankiw, N. G. Macroeconomia. LTC.", "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).", "IBGE. Sistema de Contas Nacionais: notas metodológicas.", "Lequiller, F. e Blades, D. (2014). Understanding National Accounts, 2ª edição. OECD Publishing.", "Stiglitz, J., Sen, A. e Fitoussi, J.-P. (2009). Report by the Commission on the Measurement of Economic Performance and Social Progress."],
+  "links": [{"visao": "atividade", "rotulo": "Atividade"}, {"visao": "economia", "rotulo": "Economia real"}],
   "laboratorios": [],
-  "termos": [
-   "PIB",
-   "deflator"
-  ],
-  "analise": {
-   "checklist": [
-    "Olhe crescimento pela ótica da despesa e da oferta.",
-    "Compare número inicial com revisões.",
-    "Separe efeito preço de efeito volume."
-   ],
-   "alertas": [
-    "Concluir pela variação nominal.",
-    "Ignorar revisões e o carregamento estatístico."
-   ]
-  }
- },
- {
-  "id": "mac-is-lm",
+  "termos": ["PIB", "deflator"],
+  "analise": {"checklist": ["Olhe crescimento pela ótica da despesa e da oferta.", "Compare número inicial com revisões.", "Separe efeito preço de efeito volume."], "alertas": ["Concluir pela variação nominal.", "Ignorar revisões e o carregamento estatístico."]},
+  "completo": [
+   {"titulo": "A ideia central: medir uma economia inteira", "paragrafos": ["Imagine que se queira saber quanto uma cidade produziu num ano. Somar o faturamento de todas as empresas daria um número inflado: o pão vendido pela padaria já inclui a farinha comprada do moinho, que inclui o trigo comprado do produtor. Se tudo fosse somado, o trigo seria contado três vezes. O PIB resolve isso contando só os bens e serviços finais, ou, o que dá no mesmo, o valor que cada etapa adiciona.", "Valor adicionado é o valor da produção menos o que foi comprado de outras empresas para produzir, o consumo intermediário. O moinho adiciona a diferença entre o preço da farinha e o do trigo; a padaria, a diferença entre o preço do pão e o da farinha. Somando o valor adicionado de todos os setores e os impostos sobre produtos, chega-se ao PIB pela ótica da produção.", "Interno significa produzido dentro do país, por residentes, qualquer que seja a nacionalidade do dono. Bruto significa que não se desconta o desgaste das máquinas e prédios. O PIB mede um fluxo, o que foi produzido no período, e não um estoque de riqueza acumulada."]},
+   {"titulo": "As três óticas e por que dão o mesmo resultado", "paragrafos": ["Pela ótica da renda, soma-se o que foi pago a quem participou da produção: salários e encargos, o excedente operacional das empresas, que inclui lucros, juros e aluguéis, a renda dos autônomos e os impostos sobre a produção, líquidos de subsídios. Cada real de valor adicionado acaba como renda de alguém.", "Pela ótica da despesa, soma-se quem comprou a produção final: consumo das famílias, consumo do governo, investimento, que é a formação bruta de capital fixo mais a variação de estoques, e exportações, menos importações. As importações são subtraídas porque o consumo e o investimento incluem bens feitos lá fora, que não são produção interna. Essa é a identidade Y = C + I + G + X − M.", "As três óticas fecham por construção: o que se produz é vendido a alguém, e o valor da venda é distribuído como renda. A variação de estoques garante isso quando algo é produzido e não vendido. Lembre que é uma identidade contábil e não diz o que causa o quê. Dizer que o PIB cresceu porque o consumo cresceu descreve a composição, mas não explica por que o consumo subiu."]},
+   {"titulo": "Nominal, real e o deflator", "paragrafos": ["O PIB nominal soma as quantidades produzidas a preços do próprio ano. Se os preços sobem 10% e a produção fica igual, o PIB nominal cresce 10% sem que ninguém esteja produzindo mais. Para medir o volume, o PIB real usa preços de um período de referência. No Brasil, o IBGE calcula o crescimento em volume encadeando variações medidas a preços do ano anterior.", "A relação entre os dois dá o deflator implícito do PIB, um índice de preços de tudo o que foi produzido no país. Ele difere do IPCA de duas formas. Primeiro, cobre também investimento, governo e exportações, e não só o consumo das famílias. Segundo, não inclui importados, já que eles não são produção interna. Por isso, quando os preços das commodities exportadas sobem, o deflator pode subir mais que o IPCA.", "A conta prática está na fórmula da aula: o crescimento real é o nominal descontado da inflação do deflator. Se o PIB nominal cresceu 10% e o deflator 6%, o volume cresceu em torno de 3,8%. Usar o IPCA no lugar do deflator pode dar um número bem diferente."]},
+   {"titulo": "O caso brasileiro: IBGE, revisões e recessões", "paragrafos": ["No Brasil, o IBGE produz o Sistema de Contas Nacionais, com resultados anuais detalhados, e as Contas Nacionais Trimestrais, divulgadas cerca de dois meses depois do fim de cada trimestre. A série atual tem como referência o ano de 2010 e segue o manual internacional das Nações Unidas, o SNA 2008. Mudanças de referência e de métodos já alteraram de forma visível o nível e o crescimento do PIB no passado.", "Os números trimestrais são revisados à medida que chegam informações mais completas, como pesquisas anuais e dados fiscais. Uma estimativa inicial pode mudar vários décimos. Há também o carregamento estatístico: se o PIB termina um ano num nível alto, o ano seguinte já começa com crescimento médio positivo, mesmo que a economia pare de crescer. Sem entender isso, é fácil interpretar mal as projeções anuais.", "O gráfico da aula mostra as recessões recentes. Em 2015 e 2016, o PIB caiu mais de 3% em cada ano, numa das recessões mais profundas da história registrada do país. Em 2020, a pandemia provocou queda forte no segundo trimestre, seguida de recuperação rápida. No Brasil, quem data os ciclos de recessão e expansão é o Comitê de Datação de Ciclos Econômicos da FGV, o Codace."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico mostra o crescimento real acumulado em quatro trimestres contra os quatro anteriores. Essa medida suaviza ruídos, mas reage com atraso às viradas. Para captar mudanças mais cedo, compare com a variação de um trimestre contra o anterior com ajuste sazonal e com o IBC-Br, prévia mensal do Banco Central, ambos na página Atividade.", "Olhe a composição. Pela ótica da despesa, veja se o crescimento vem de consumo das famílias, investimento, governo ou setor externo. Pela ótica da oferta, veja agropecuária, indústria e serviços. Um ano bom por causa de uma supersafra é diferente de um ano bom por causa de investimento em máquinas. A página Economia real reúne esses indicadores.", "Compare sempre o número divulgado com as revisões posteriores e com as expectativas do mercado. Uma surpresa de dois décimos pode ser revisada no trimestre seguinte; tendências de vários trimestres são mais confiáveis."]},
+   {"titulo": "O que isso significa para investimentos", "paragrafos": ["O PIB é o ponto de partida de quase toda análise macroeconômica. Ele ajuda a estimar o hiato do produto e, portanto, a pressão sobre a inflação e a política monetária. O PIB nominal é a referência para o tamanho da dívida pública, já que a razão dívida sobre PIB usa o valor nominal; inflação mais alta reduz essa razão no curto prazo, mesmo sem esforço fiscal.", "Para empresas, o que importa é o crescimento nominal: receitas sobem com volume e com preço. Setores ligados ao consumo dependem da renda das famílias; bens de capital e construção dependem do investimento. A composição do crescimento ajuda a separar ciclos sustentáveis de surtos financiados por crédito ou por transferências temporárias.", "Para carteiras de longo prazo, a leitura correta das contas nacionais evita duas armadilhas: reagir em excesso a um dado isolado e confundir crescimento nominal com real. Mercados costumam antecipar o ciclo; quando o PIB confirma uma recessão, boa parte dos preços já se ajustou."]},
+   {"titulo": "Limites e leituras", "paragrafos": ["O PIB mede produção, não bem-estar. Não capta trabalho doméstico não pago, desigualdade, degradação ambiental ou lazer. O relatório de Stiglitz, Sen e Fitoussi, de 2009, discutiu esses limites e propôs medidas complementares. A economia informal é estimada, mas com incerteza. E o PIB não diz se a renda gerada fica no país; para isso existe a renda nacional, que desconta a renda líquida enviada ao exterior.", "Para aprofundar, os capítulos iniciais de Blanchard e de Mankiw apresentam as contas nacionais de forma clara, e o manual de Vasconcellos traz a versão em português com exemplos brasileiros. Lequiller e Blades, em Understanding National Accounts, publicado pela OCDE, explicam os conceitos e as comparações entre países. As notas metodológicas do IBGE descrevem as fontes e os métodos usados no Brasil."]}
+  ]},
+ {"id": "mac-is-lm",
   "nivel": "analista",
   "titulo": "Demanda agregada: multiplicador, IS-LM e o efeito de juros e gastos",
   "objetivo": "Entender como gastos do governo e juros afetam a produção no curto prazo, com o modelo IS-LM.",
-  "introducao": [
-   "No curto prazo, a produção depende da demanda. Se o governo gasta mais, alguém recebe essa renda e gasta parte dela, gerando novas rendas: é o multiplicador. Quanto maior a parcela gasta de cada real a mais (a propensão marginal a consumir), maior o multiplicador.",
-   "A curva IS reúne combinações de juros e produção em que o mercado de bens está em equilíbrio: juros maiores reduzem investimento e produção. A curva LM (ou, hoje, a regra de juros do banco central) mostra a política monetária. A política fiscal desloca a IS; a monetária desloca a LM ou muda a taxa de juros escolhida."
-  ],
-  "conceitos": [
-   {
-    "termo": "Propensão marginal a consumir",
-    "def": "Parcela de cada real adicional de renda que vai para consumo."
-   },
-   {
-    "termo": "Multiplicador",
-    "def": "Variação do PIB por real de gasto autônomo."
-   },
-   {
-    "termo": "Curva IS",
-    "def": "Equilíbrio no mercado de bens: juros e produção que igualam oferta e demanda."
-   },
-   {
-    "termo": "Curva LM",
-    "def": "Equilíbrio no mercado monetário; hoje muitas vezes substituída por uma regra de juros."
-   },
-   {
-    "termo": "Efeito deslocamento (crowding out)",
-    "def": "Gasto público que eleva juros e reduz investimento privado."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Multiplicador simples",
-    "expr": "k = 1 / (1 − c)",
-    "onde": "c propensão marginal a consumir; sem impostos nem importações.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Multiplicador com impostos e importações",
-    "expr": "k = 1 / [1 − c(1 − t) + m]",
-    "onde": "t alíquota e m propensão a importar; reduzem o multiplicador.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Propensão marginal a consumir de 0,8. O governo gasta R$ 10 bilhões a mais.",
-   "passos": [
-    "k = 1 ÷ (1 − 0,8) = 5.",
-    "ΔY = 5 × 10 = R$ 50 bilhões no modelo simples.",
-    "Com impostos de 25% e propensão a importar de 0,2: k = 1 ÷ (1 − 0,6 + 0,2) = 1,67."
-   ],
-   "resultado": "Multiplicador de 5 no modelo simples e de 1,67 com vazamentos."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Selic e IBC-Br",
-   "series": [
-    "selic",
-    "ibcbr"
-   ],
-   "como_ler": "Juros mais altos esfriam a atividade com defasagem de vários trimestres; o IBC-Br é uma prévia mensal do PIB.",
-   "tr": {
-    "ibcbr": "var12"
-   }
-  },
-  "aplicacao": [
-   "Estímulos fiscais em economia com pouca ociosidade tendem a gerar mais inflação que produção.",
-   "Quando o banco central reage a gastos públicos subindo juros, o multiplicador efetivo cai.",
-   "A combinação de política fiscal expansionista e monetária contracionista costuma elevar juros longos e o câmbio."
-  ],
-  "limitacoes": [
-   "IS-LM é de curto prazo e ignora expectativas e oferta.",
-   "Multiplicadores reais estimados variam muito, em geral bem abaixo dos teóricos simples.",
-   "Em economias com dívida alta, gasto público pode elevar o prêmio de risco."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Propensão marginal a consumir de 0,8. Qual o multiplicador simples?",
-    "resposta": 5.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "",
-    "dica": "Use 1 ÷ (1 − c).",
-    "explicacao": "A conta: 1 ÷ 0,2 = 5. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "c = 0,8, alíquota de 25% e propensão a importar de 0,2. Qual o multiplicador?",
-    "resposta": 1.666667,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "",
-    "dica": "Use 1 ÷ [1 − c(1 − t) + m].",
-    "explicacao": "1 ÷ (1 − 0,6 + 0,2) = 1,67."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "No IS-LM, um aumento dos gastos públicos com política monetária inalterada (LM fixa) causa:",
-    "opcoes": [
-     "Queda de juros e produção",
-     "Alta de juros e produção",
-     "Alta de juros e queda de produção",
-     "Nada"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Gasto maior desloca a IS para a direita.",
-     "Certo: a IS se desloca para a direita; produção e juros sobem.",
-     "A produção sobe, embora menos do que sem o aumento de juros.",
-     "O choque fiscal muda o equilíbrio."
-    ]
-   }
-  ],
-  "referencias": [
-   "Blanchard, O. Macroeconomia. Pearson.",
-   "Mankiw, N. G. Macroeconomia. LTC.",
-   "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).",
-   "CFA Institute. CFA Program Curriculum, Level I: Economics (aggregate output, prices and economic growth; monetary and fiscal policy)."
-  ],
-  "links": [
-   {
-    "visao": "monetaria",
-    "rotulo": "Política monetária"
-   },
-   {
-    "visao": "fiscal",
-    "rotulo": "Fiscal"
-   }
-  ],
+  "introducao": ["No curto prazo, quando há capacidade ociosa, a produção depende da demanda. Um gasto novo vira renda de alguém, que gasta parte dela, e assim por diante: é o multiplicador. Impostos, importações e poupança vazam dessa cadeia e reduzem o efeito.", "O modelo IS-LM junta o mercado de bens e a política monetária para mostrar como gastos públicos e juros afetam a atividade. É uma simplificação, mas ajuda a entender por que estímulos fiscais rendem menos quando o banco central reage ou quando o risco fiscal sobe."],
+  "conceitos": [{"termo": "Propensão marginal a consumir", "def": "Parcela de cada real adicional de renda que vai para consumo."}, {"termo": "Multiplicador", "def": "Variação do PIB por real de gasto autônomo."}, {"termo": "Curva IS", "def": "Equilíbrio no mercado de bens: juros e produção que igualam oferta e demanda."}, {"termo": "Curva LM", "def": "Equilíbrio no mercado monetário; hoje muitas vezes substituída por uma regra de juros."}, {"termo": "Efeito deslocamento (crowding out)", "def": "Gasto público que eleva juros e reduz investimento privado."}],
+  "formulas": [{"nome": "Multiplicador simples", "expr": "k = 1 / (1 − c)", "onde": "c propensão marginal a consumir; sem impostos nem importações.", "tipo": "modelo"}, {"nome": "Multiplicador com impostos e importações", "expr": "k = 1 / [1 − c(1 − t) + m]", "onde": "t alíquota e m propensão a importar; reduzem o multiplicador.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Propensão marginal a consumir de 0,8. O governo gasta R$ 10 bilhões a mais.", "passos": ["k = 1 ÷ (1 − 0,8) = 5.", "ΔY = 5 × 10 = R$ 50 bilhões no modelo simples.", "Com impostos de 25% e propensão a importar de 0,2: k = 1 ÷ (1 − 0,6 + 0,2) = 1,67."], "resultado": "Multiplicador de 5 no modelo simples e de 1,67 com vazamentos."},
+  "grafico": {"tipo": "empirico", "titulo": "Selic e IBC-Br", "series": ["selic", "ibcbr"], "como_ler": "Juros mais altos esfriam a atividade com defasagem de vários trimestres; o IBC-Br é uma prévia mensal do PIB.", "tr": {"ibcbr": "var12"}},
+  "aplicacao": ["Estímulos fiscais em economia com pouca ociosidade tendem a gerar mais inflação que produção.", "Quando o banco central reage a gastos públicos subindo juros, o multiplicador efetivo cai.", "A combinação de política fiscal expansionista e monetária contracionista costuma elevar juros longos e o câmbio."],
+  "limitacoes": ["IS-LM é de curto prazo e ignora expectativas e oferta.", "Multiplicadores reais estimados variam muito, em geral bem abaixo dos teóricos simples.", "Em economias com dívida alta, gasto público pode elevar o prêmio de risco."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Propensão marginal a consumir de 0,8. Qual o multiplicador simples?", "resposta": 5.0, "tolerancia": 0.01, "casas": 1, "unidade": "", "dica": "Use 1 ÷ (1 − c).", "explicacao": "A conta: 1 ÷ 0,2 = 5. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "c = 0,8, alíquota de 25% e propensão a importar de 0,2. Qual o multiplicador?", "resposta": 1.666667, "tolerancia": 0.01, "casas": 2, "unidade": "", "dica": "Use 1 ÷ [1 − c(1 − t) + m].", "explicacao": "1 ÷ (1 − 0,6 + 0,2) = 1,67."}, {"tipo": "multipla", "pergunta": "No IS-LM, um aumento dos gastos públicos com política monetária inalterada (LM fixa) causa:", "opcoes": ["Queda de juros e produção", "Alta de juros e produção", "Alta de juros e queda de produção", "Nada"], "certa": 1, "explicacoes": ["Gasto maior desloca a IS para a direita.", "Certo: a IS se desloca para a direita; produção e juros sobem.", "A produção sobe, embora menos do que sem o aumento de juros.", "O choque fiscal muda o equilíbrio."]}],
+  "referencias": ["Blanchard, O. Macroeconomia. Pearson.", "Mankiw, N. G. Macroeconomia. LTC.", "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).", "CFA Institute. CFA Program Curriculum, Level I: Economics (aggregate output, prices and economic growth; monetary and fiscal policy).", "Keynes, J. M. (1936). The General Theory of Employment, Interest and Money. Macmillan.", "Hicks, J. (1937). Mr. Keynes and the 'Classics': A Suggested Interpretation. Econometrica, 5(2).", "Romer, D. (2000). Keynesian Macroeconomics without the LM Curve. Journal of Economic Perspectives, 14(2).", "Blanchard, O. e Leigh, D. (2013). Growth Forecast Errors and Fiscal Multipliers. American Economic Review, 103(3)."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "fiscal", "rotulo": "Fiscal"}],
   "laboratorios": [],
-  "termos": [
-   "multiplicador",
-   "IS-LM"
-  ],
-  "analise": {
-   "checklist": [
-    "Avalie a ociosidade antes de estimar efeitos de estímulo.",
-    "Considere a reação do banco central.",
-    "Considere a reação do prêmio de risco à dívida."
-   ],
-   "alertas": [
-    "Usar multiplicador teórico simples como previsão.",
-    "Ignorar defasagens da política monetária."
-   ]
-  }
- },
- {
-  "id": "mac-aberta",
+  "termos": ["multiplicador", "IS-LM"],
+  "analise": {"checklist": ["Avalie a ociosidade antes de estimar efeitos de estímulo.", "Considere a reação do banco central.", "Considere a reação do prêmio de risco à dívida."], "alertas": ["Usar multiplicador teórico simples como previsão.", "Ignorar defasagens da política monetária."]},
+  "completo": [
+   {"titulo": "A ideia central: demanda em ação", "paragrafos": ["Keynes, na Teoria Geral de 1936, chamou atenção para algo que a Grande Depressão tinha deixado evidente: a economia pode ficar presa com desemprego alto e fábricas paradas por falta de demanda, e não por falta de capacidade de produzir. Nessas condições, o que famílias, empresas e governo decidem gastar determina quanto se produz.", "O multiplicador é a parte mais intuitiva. Suponha que o governo contrate uma obra de R$ 10 milhões. Trabalhadores e fornecedores recebem esse dinheiro como renda e gastam uma parte, digamos 80%. Esses R$ 8 milhões viram renda de outras pessoas, que gastam 80% de novo, e assim por diante. Somando todas as rodadas, o efeito total sobre a renda é um múltiplo do gasto inicial: com propensão a consumir de 0,8, o multiplicador simples é 5.", "Esse número é teórico e alto demais para a vida real. Cada rodada tem vazamentos: parte da renda vai para impostos, parte para poupança e parte compra bens importados, que geram renda lá fora. A fórmula com impostos e importações mostra isso: com alíquota de 25% e propensão a importar de 0,2, o multiplicador cai para cerca de 1,67 no exemplo da aula."]},
+   {"titulo": "A curva IS", "paragrafos": ["Hicks, em 1937, transformou as ideias de Keynes num diagrama que ainda hoje organiza o raciocínio. A curva IS reúne as combinações de juros e produção em que o mercado de bens está em equilíbrio, isto é, em que a produção é igual à demanda. O nome vem das iniciais de investimento e poupança em inglês.", "Por que ela é negativamente inclinada? Juros mais altos encarecem o investimento das empresas e o crédito das famílias. A demanda cai e, pelo multiplicador, a produção cai mais. Logo, juros altos combinam com produção baixa, e juros baixos, com produção alta. Qualquer mudança no gasto autônomo, como mais gasto público, um corte de impostos ou um aumento de confiança, desloca a IS para a direita; o contrário a desloca para a esquerda.", "A inclinação diz muito. Se o investimento é pouco sensível a juros, a IS é íngreme e a política monetária tem menos força sobre a produção. Se é muito sensível, uma pequena mudança de juros move bastante a atividade."]},
+   {"titulo": "A LM e a versão moderna com regra de juros", "paragrafos": ["Na versão original, a curva LM descreve o equilíbrio no mercado de moeda. Com a oferta de moeda fixada pelo banco central, uma produção maior aumenta a demanda por moeda para transações e eleva os juros. O cruzamento das duas curvas dá o equilíbrio de curto prazo de juros e produção.", "Hoje, bancos centrais como o Banco Central do Brasil e o Fed não fixam a quantidade de moeda; fixam uma taxa de juros de curto prazo e deixam a quantidade se ajustar. Romer, em 2000, propôs trocar a LM por uma regra de política monetária, e livros-texto como o de Blanchard adotaram essa versão. Nela, a política monetária aparece como uma linha na taxa escolhida pelo banco central, ou como uma regra que sobe os juros quando a produção e a inflação sobem.", "Com isso, a história fica mais realista. Se o governo aumenta gastos e o banco central mantém a Selic, o efeito sobre a produção é o multiplicador inteiro. Se o banco central reage subindo juros para conter a inflação, parte do estímulo é anulada pela queda do investimento. É o efeito deslocamento, ou crowding out, e ele explica por que o multiplicador efetivo depende da reação da política monetária."]},
+   {"titulo": "Quanto vale o multiplicador na prática", "paragrafos": ["Estimativas empíricas variam muito. Dependem do tipo de gasto, do estado da economia e da reação do banco central. Investimento público tende a ter multiplicador maior que transferências; gastos em economia com muita ociosidade e juros presos perto de zero tendem a ter efeito maior que em economia aquecida. Blanchard e Leigh, em 2013, concluíram que, na crise europeia, os efeitos da austeridade sobre o crescimento tinham sido subestimados nas projeções.", "Em países com dívida alta, entra outro canal. Mais gasto pode elevar o prêmio de risco, subir os juros longos, depreciar o câmbio e piorar a confiança. Se esse efeito for forte, o multiplicador pode ficar perto de zero no curto prazo. A ideia oposta, de que cortes de gastos poderiam estimular a economia ao melhorar a confiança, ficou conhecida como austeridade expansionista e continua muito debatida.", "Um ponto prático: o efeito depende do horizonte. No primeiro ano, um estímulo pode aumentar a produção; nos anos seguintes, se tiver gerado inflação, juros mais altos e dívida maior, o saldo pode ser outro."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["O Brasil oferece vários episódios para pensar com IS-LM. Na crise de 2008 e 2009, o governo combinou redução de impostos sobre bens duráveis, expansão do crédito de bancos públicos e corte da Selic, numa economia em que a ociosidade se abriu rapidamente. A recuperação foi rápida. Nos anos seguintes, estímulos fiscais e de crédito público com a economia já perto do pleno emprego trouxeram menos crescimento e mais inflação, e contribuíram para a deterioração fiscal que antecedeu a recessão de 2015 e 2016.", "Em 2020, o auxílio emergencial e outras medidas sustentaram a renda das famílias durante a pandemia, enquanto a Selic caiu à mínima histórica de 2%. Foi um caso de política fiscal e monetária expansionistas ao mesmo tempo, numa economia com ociosidade enorme. Depois, a inflação alta levou o Banco Central a um ciclo forte de alta de juros, exemplo de como a reação monetária muda o efeito líquido dos estímulos.", "A lição recorrente é que o mesmo estímulo tem efeitos diferentes conforme o ponto do ciclo e a credibilidade fiscal. O que funciona numa recessão profunda com contas sob controle pode gerar só inflação e prêmio de risco numa economia aquecida e endividada."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico da aula põe a Selic ao lado da variação em 12 meses do IBC-Br. Procure a defasagem: altas de juros costumam esfriar a atividade com atraso de alguns trimestres, e cortes também demoram a aparecer. Comparar as duas séries mês a mês, sem considerar esse atraso, leva a conclusões erradas.", "Na página Política monetária, compare a Selic com o juro real e com as expectativas. Na página Fiscal, acompanhe o resultado primário e a dívida. A combinação mais delicada para ativos brasileiros costuma ser política fiscal expansionista com monetária contracionista: os juros longos sobem e o câmbio pode até se valorizar no curto prazo pelo diferencial de juros, mas o risco fiscal pode depois inverter esse efeito.", "Para estimar o efeito de um estímulo anunciado, faça três perguntas: quanto há de ociosidade, como o Banco Central deve reagir e como o mercado vai precificar a dívida."]},
+   {"titulo": "Para investimentos, limites e leituras", "paragrafos": ["Para investidores, o modelo ajuda a mapear reações. Estímulo fiscal com ociosidade e banco central acomodando tende a favorecer ações cíclicas e crédito. Estímulo com economia aquecida tende a pressionar inflação, juros e títulos prefixados longos. A reação do prêmio de risco à dívida é o que mais diferencia o Brasil de economias com dívida baixa.", "Os limites são claros: IS-LM é um modelo de curto prazo, sem expectativas explícitas e sem lado da oferta. Não explica a inflação; para isso, combina-se com a curva de Phillips, tema de outra aula desta trilha. Modelos novo-keynesianos incorporam expectativas e escolhas ao longo do tempo, mas a intuição de IS-LM continua presente neles.", "Para aprofundar, Blanchard e Mankiw apresentam o modelo com a regra de juros, e o manual de Vasconcellos traz a versão clássica com exemplos brasileiros. O artigo de Hicks de 1937 é a origem do diagrama, e o de Romer de 2000 explica a troca da LM pela regra de juros. Blanchard e Leigh discutem multiplicadores com dados da crise europeia."]}
+  ]},
+ {"id": "mac-aberta",
   "nivel": "analista",
   "titulo": "Economia aberta: câmbio, paridade de juros e o trilema",
   "objetivo": "Entender como câmbio, juros e fluxos de capital se relacionam numa economia aberta como a brasileira.",
-  "introducao": [
-   "Numa economia aberta, o câmbio liga os preços domésticos aos externos. Pela paridade coberta de juros, o diferencial de juros entre dois países define o prêmio do câmbio futuro. Pela paridade descoberta, o diferencial deveria prever a depreciação da moeda de juros altos, mas na prática essa relação costuma falhar no curto prazo, o que alimenta o carry trade.",
-   "O trilema diz que um país não pode ter ao mesmo tempo câmbio fixo, livre movimento de capitais e política monetária independente. O Brasil escolheu câmbio flutuante com capital aberto e metas de inflação."
-  ],
-  "conceitos": [
-   {
-    "termo": "Câmbio real",
-    "def": "Câmbio nominal ajustado pela diferença de inflação entre os países; mede competitividade."
-   },
-   {
-    "termo": "Paridade coberta",
-    "def": "Relação de arbitragem entre câmbio à vista, futuro e juros dos dois países."
-   },
-   {
-    "termo": "Paridade descoberta",
-    "def": "Hipótese de que a depreciação esperada iguala o diferencial de juros."
-   },
-   {
-    "termo": "Carry trade",
-    "def": "Tomar emprestado na moeda de juro baixo e aplicar na de juro alto."
-   },
-   {
-    "termo": "Trilema",
-    "def": "Escolha de dois entre câmbio fixo, capital livre e política monetária própria."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Paridade descoberta",
-    "expr": "E(Δs) ≈ (1 + i)/(1 + i*) − 1",
-    "onde": "s câmbio em moeda doméstica por estrangeira; i juro doméstico; i* externo.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Câmbio real",
-    "expr": "q = s × P* / P",
-    "onde": "Alta de q = moeda doméstica mais fraca em termos reais.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Juro no Brasil de 12% e nos EUA de 4% ao ano.",
-   "passos": [
-    "Pela paridade descoberta: (1,12 ÷ 1,04) − 1 = 7,69%.",
-    "O real deveria se depreciar cerca de 7,7% ao ano para igualar os retornos.",
-    "Se o real se depreciar menos que isso, o carry trade ganha."
-   ],
-   "resultado": "Depreciação esperada de 7,69% pela paridade descoberta."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Câmbio real efetivo e dólar PTAX",
-   "series": [
-    "cambio_real",
-    "ptax"
-   ],
-   "como_ler": "O câmbio real desconta a inflação e mostra se o real está forte ou fraco em termos de competitividade, além do nominal."
-  },
-  "aplicacao": [
-   "O diferencial de juros atrai capital e sustenta o real, mas choques de risco revertem o fluxo rápido.",
-   "Empresas com dívida em dólar e receita em reais sofrem nas depreciações; o analista de crédito precisa olhar o hedge.",
-   "Câmbio real muito apreciado costuma anteceder piora da balança comercial."
-  ],
-  "limitacoes": [
-   "A paridade descoberta falha no curto prazo.",
-   "Câmbio é influenciado por expectativas, risco e fluxos difíceis de modelar.",
-   "Índices de câmbio real dependem dos pesos e dos índices de preços usados."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Juro de 12% no Brasil e 4% nos EUA. Qual a depreciação esperada do real pela paridade descoberta, em %?",
-    "resposta": 7.692308,
-    "tolerancia": 0.02,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Divida 1,12 por 1,04 e subtraia 1.",
-    "explicacao": "1,12 ÷ 1,04 − 1 = 7,69%."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Câmbio nominal de 5,00, preço externo 100 e preço doméstico 125. Qual o câmbio real (q = s·P*/P)?",
-    "resposta": 4.0,
-    "tolerancia": 0.001,
-    "casas": 2,
-    "unidade": "",
-    "dica": "Multiplique 5 por 100 e divida por 125.",
-    "explicacao": "5 × 100 ÷ 125 = 4,00."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Pelo trilema, um país com câmbio fixo e capital livre:",
-    "opcoes": [
-     "Mantém política monetária independente",
-     "Perde a política monetária independente",
-     "Elimina o risco cambial",
-     "Não precisa de reservas"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "As três coisas juntas são incompatíveis.",
-     "Certo: os juros precisam seguir os do país âncora para defender o câmbio.",
-     "O risco de ataque especulativo continua.",
-     "Câmbio fixo exige reservas para defender a paridade."
-    ]
-   }
-  ],
-  "referencias": [
-   "Blanchard, O. Macroeconomia. Pearson.",
-   "Mankiw, N. G. Macroeconomia. LTC.",
-   "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).",
-   "CFA Institute. CFA Program Curriculum, Level II: Economics (currency exchange rates; economic growth)."
-  ],
-  "links": [
-   {
-    "visao": "exterior",
-    "rotulo": "Exterior"
-   },
-   {
-    "visao": "global",
-    "rotulo": "Global macro"
-   }
-  ],
+  "introducao": ["Numa economia aberta, o câmbio liga preços e juros domésticos aos do resto do mundo. A paridade coberta de juros, garantida por arbitragem, define o preço do dólar futuro; a paridade descoberta diria que moedas de juro alto se desvalorizam na mesma medida, mas costuma falhar no curto prazo.", "O trilema resume a escolha de cada país: não dá para ter ao mesmo tempo câmbio fixo, capital livre e política monetária própria. O Brasil escolheu flutuação cambial com metas de inflação, e entender essa escolha ajuda a ler o real, os juros e o risco de carregar posições em moeda."],
+  "conceitos": [{"termo": "Câmbio real", "def": "Câmbio nominal ajustado pela diferença de inflação entre os países; mede competitividade."}, {"termo": "Paridade coberta", "def": "Relação de arbitragem entre câmbio à vista, futuro e juros dos dois países."}, {"termo": "Paridade descoberta", "def": "Hipótese de que a depreciação esperada iguala o diferencial de juros."}, {"termo": "Carry trade", "def": "Tomar emprestado na moeda de juro baixo e aplicar na de juro alto."}, {"termo": "Trilema", "def": "Escolha de dois entre câmbio fixo, capital livre e política monetária própria."}],
+  "formulas": [{"nome": "Paridade descoberta", "expr": "E(Δs) ≈ (1 + i)/(1 + i*) − 1", "onde": "s câmbio em moeda doméstica por estrangeira; i juro doméstico; i* externo.", "tipo": "modelo"}, {"nome": "Câmbio real", "expr": "q = s × P* / P", "onde": "Alta de q = moeda doméstica mais fraca em termos reais.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Juro no Brasil de 12% e nos EUA de 4% ao ano.", "passos": ["Pela paridade descoberta: (1,12 ÷ 1,04) − 1 = 7,69%.", "O real deveria se depreciar cerca de 7,7% ao ano para igualar os retornos.", "Se o real se depreciar menos que isso, o carry trade ganha."], "resultado": "Depreciação esperada de 7,69% pela paridade descoberta."},
+  "grafico": {"tipo": "empirico", "titulo": "Câmbio real efetivo e dólar PTAX", "series": ["cambio_real", "ptax"], "como_ler": "O câmbio real desconta a inflação e mostra se o real está forte ou fraco em termos de competitividade, além do nominal."},
+  "aplicacao": ["O diferencial de juros atrai capital e sustenta o real, mas choques de risco revertem o fluxo rápido.", "Empresas com dívida em dólar e receita em reais sofrem nas depreciações; o analista de crédito precisa olhar o hedge.", "Câmbio real muito apreciado costuma anteceder piora da balança comercial."],
+  "limitacoes": ["A paridade descoberta falha no curto prazo.", "Câmbio é influenciado por expectativas, risco e fluxos difíceis de modelar.", "Índices de câmbio real dependem dos pesos e dos índices de preços usados."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Juro de 12% no Brasil e 4% nos EUA. Qual a depreciação esperada do real pela paridade descoberta, em %?", "resposta": 7.692308, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Divida 1,12 por 1,04 e subtraia 1.", "explicacao": "1,12 ÷ 1,04 − 1 = 7,69%."}, {"tipo": "numero", "pergunta": "Câmbio nominal de 5,00, preço externo 100 e preço doméstico 125. Qual o câmbio real (q = s·P*/P)?", "resposta": 4.0, "tolerancia": 0.001, "casas": 2, "unidade": "", "dica": "Multiplique 5 por 100 e divida por 125.", "explicacao": "5 × 100 ÷ 125 = 4,00."}, {"tipo": "multipla", "pergunta": "Pelo trilema, um país com câmbio fixo e capital livre:", "opcoes": ["Mantém política monetária independente", "Perde a política monetária independente", "Elimina o risco cambial", "Não precisa de reservas"], "certa": 1, "explicacoes": ["As três coisas juntas são incompatíveis.", "Certo: os juros precisam seguir os do país âncora para defender o câmbio.", "O risco de ataque especulativo continua.", "Câmbio fixo exige reservas para defender a paridade."]}],
+  "referencias": ["Blanchard, O. Macroeconomia. Pearson.", "Mankiw, N. G. Macroeconomia. LTC.", "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).", "CFA Institute. CFA Program Curriculum, Level II: Economics (currency exchange rates; economic growth).", "Mundell, R. (1963). Capital Mobility and Stabilization Policy under Fixed and Flexible Exchange Rates. Canadian Journal of Economics and Political Science, 29(4).", "Obstfeld, M., Shambaugh, J. e Taylor, A. (2005). The Trilemma in History: Tradeoffs among Exchange Rates, Monetary Policies, and Capital Mobility. Review of Economics and Statistics, 87(3).", "Du, W., Tepper, A. e Verdelhan, A. (2018). Deviations from Covered Interest Rate Parity. Journal of Finance, 73(3).", "Krugman, P., Obstfeld, M. e Melitz, M. International Economics: Theory and Policy. Pearson."],
+  "links": [{"visao": "exterior", "rotulo": "Exterior"}, {"visao": "global", "rotulo": "Global macro"}],
   "laboratorios": [],
-  "termos": [
-   "câmbio real efetivo",
-   "carry"
-  ],
-  "analise": {
-   "checklist": [
-    "Separe câmbio nominal e real.",
-    "Compare diferencial de juros com volatilidade do câmbio.",
-    "Olhe fluxo cambial e posição dos bancos."
-   ],
-   "alertas": [
-    "Carry trade concentrado com volatilidade baixa.",
-    "Dívida em dólar sem hedge."
-   ]
-  }
- },
- {
-  "id": "mac-phillips",
+  "termos": ["câmbio real efetivo", "carry"],
+  "analise": {"checklist": ["Separe câmbio nominal e real.", "Compare diferencial de juros com volatilidade do câmbio.", "Olhe fluxo cambial e posição dos bancos."], "alertas": ["Carry trade concentrado com volatilidade baixa.", "Dívida em dólar sem hedge."]},
+  "completo": [
+   {"titulo": "A ideia central: o câmbio como ponte", "paragrafos": ["Numa economia fechada, os juros respondem só às condições internas. Numa economia aberta, há uma alternativa sempre disponível: aplicar o dinheiro lá fora. Isso cria uma ponte entre juros, preços e câmbio de diferentes países. Quem decide entre um título brasileiro e um americano compara não só os juros, mas também o que pode acontecer com o dólar no período.", "Duas relações organizam esse raciocínio. A paridade coberta compara aplicar no Brasil com aplicar nos Estados Unidos travando hoje o câmbio de volta. A paridade descoberta compara as mesmas aplicações sem travar o câmbio, com base no que se espera dele. A diferença entre as duas é justamente o risco cambial.", "O modelo de Mundell e Fleming, do início dos anos 1960, estendeu o IS-LM para a economia aberta e mostrou que a eficácia das políticas depende do regime de câmbio e da mobilidade de capital. Com câmbio flutuante e capital livre, a política monetária ganha força pelo canal do câmbio, enquanto a fiscal perde parte do efeito, porque juros mais altos atraem capital, valorizam a moeda e reduzem as exportações líquidas."]},
+   {"titulo": "A paridade coberta e o cupom cambial", "paragrafos": ["Suponha que um investidor tenha reais e possa escolher entre aplicar no CDI ou converter em dólares, aplicar a juros em dólar e vender hoje o dólar a termo para a data do resgate. As duas operações não têm risco cambial. Se uma rendesse mais que a outra, haveria arbitragem: tomar emprestado na mais barata e aplicar na mais cara. Por isso, o dólar futuro precisa embutir o diferencial de juros e fica acima do dólar à vista na proporção da diferença entre o juro em reais e o juro em dólar.", "No Brasil, a taxa de juros em dólar relevante para essa conta é o cupom cambial, negociado na B3. Ele é o juro em dólar implícito na relação entre os contratos de DI e de dólar futuro, e costuma diferir do juro americano por causa do risco de conversibilidade e de condições locais de oferta de dólares. Em momentos de estresse, o cupom sobe, sinal de escassez de dólares no mercado local.", "Por décadas, a paridade coberta valeu quase perfeitamente entre moedas desenvolvidas. Depois de 2008, Du, Tepper e Verdelhan documentaram desvios persistentes, ligados a custos de balanço dos bancos e a regras de capital. A lição é que até relações de arbitragem dependem de alguém com balanço disponível para executá-las."]},
+   {"titulo": "A paridade descoberta e o carry trade", "paragrafos": ["A paridade descoberta afirma que o retorno esperado de aplicar em moeda de juro alto, sem proteção, seria igual ao de aplicar em moeda de juro baixo. No exemplo da aula, com juro de 12% no Brasil e 4% nos Estados Unidos, o real deveria se depreciar cerca de 7,7% ao ano. Se essa relação valesse, o dólar futuro seria uma boa previsão do dólar à vista.", "Os dados contam outra história. Em média, moedas de juro alto se desvalorizam menos do que o diferencial, e às vezes até se valorizam. Isso sustenta o carry trade: tomar emprestado em moeda de juro baixo e aplicar em moeda de juro alto. O ganho médio é real, mas vem com risco de perdas grandes e súbitas quando o apetite por risco desaparece e todos tentam sair ao mesmo tempo.", "O real foi uma moeda de carry clássica em boa parte das últimas décadas, por causa do diferencial alto. Isso ajuda a entender por que o real costuma se fortalecer em fases calmas e se desvalorizar rápido em crises globais. A aula de câmbio da trilha internacional detalha os estudos empíricos sobre o tema."]},
+   {"titulo": "O trilema e as escolhas do Brasil", "paragrafos": ["O trilema diz que um país pode ter apenas dois de três objetivos: câmbio fixo, livre movimento de capitais e política monetária autônoma. Com câmbio fixo e capital livre, os juros domésticos precisam acompanhar os do país de referência, como numa união monetária. Com câmbio fixo e política própria, é preciso controlar o capital. Com capital livre e política própria, o câmbio tem de flutuar. Obstfeld, Shambaugh e Taylor encontraram apoio para essa restrição em mais de um século de dados.", "O Brasil experimentou mais de uma combinação. O Plano Real, em 1994, usou o câmbio como âncora, com regime de bandas e juros altos para atrair capital. Depois das crises da Ásia, em 1997, e da Rússia, em 1998, a perda de reservas tornou o regime insustentável, e em janeiro de 1999 o país passou ao câmbio flutuante. Meses depois, adotou o regime de metas de inflação, que continua em vigor.", "A escolha brasileira, câmbio flutuante com capital majoritariamente livre e metas de inflação, dá ao Banco Central autonomia para mirar a inflação doméstica. O custo é aceitar volatilidade cambial e conviver com o repasse do câmbio para os preços. A aula sobre liquidez global mostra que, para alguns economistas, essa autonomia é menor do que o trilema sugere, por causa do ciclo financeiro global."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico da aula mostra o câmbio real efetivo e o dólar PTAX. A PTAX mostra o preço do dia; o câmbio real desconta a inflação dos parceiros e mostra a competitividade. Os dois podem divergir por anos: o dólar nominal pode estar em níveis recordes enquanto o câmbio real está perto da média, porque a inflação brasileira acumulada foi maior que a dos parceiros.", "Na página Exterior, compare o diferencial de juros entre Brasil e Estados Unidos com a volatilidade do real. Um diferencial alto com volatilidade baixa torna o carry atraente e costuma atrair fluxo; quando a volatilidade sobe, a relação entre risco e retorno piora e o fluxo pode reverter. Na página Global macro, observe se o movimento do real acompanha outras moedas emergentes ou é específico do Brasil.", "Ao acompanhar o mercado, observe também o cupom cambial e o fluxo cambial. Cupom subindo em dias de estresse indica demanda forte por dólar no mercado local, sinal de que a liquidez em moeda estrangeira está apertada."]},
+   {"titulo": "O que isso significa para investimentos", "paragrafos": ["Para o investidor brasileiro, entender as paridades é essencial para decidir sobre exposição cambial. Uma aplicação no exterior com hedge rende, aproximadamente, o juro brasileiro mais o excesso de retorno do ativo sobre o juro em dólar, porque a proteção incorpora o diferencial de juros pela paridade coberta. Sem hedge, o investidor abre mão desse diferencial e fica exposto ao câmbio. Com diferencial alto, essa escolha pesa muito no resultado.", "Para o analista de crédito, o descasamento de moedas é central. Empresas com dívida em dólar e receita em reais sofrem nas depreciações; as que têm receita em dólar, como exportadoras, têm proteção natural. O analista precisa olhar o hedge efetivo, e não só o tamanho da dívida.", "Para carteiras de longo prazo com passivo em reais, a exposição ao dólar pode funcionar como proteção em crises domésticas, mas é, na prática, uma posição contrária ao carry. Por isso a decisão sobre moeda precisa ser tomada de forma explícita e coerente com o passivo, e não como subproduto da escolha do ativo."]},
+   {"titulo": "Erros comuns e leituras", "paragrafos": ["Erros frequentes: confundir a paridade coberta, que é arbitragem e vale quase sempre, com a descoberta, que é uma hipótese sobre expectativas e falha com frequência; achar que o dólar futuro é uma previsão do dólar à vista; e esquecer que o câmbio real, e não o nominal, é o que importa para a competitividade. Outro erro é tratar o trilema como lei absoluta: na prática, muitos países ficam em posições intermediárias, com flutuação administrada e controles parciais.", "Para aprofundar, os capítulos de economia aberta de Blanchard e de Mankiw apresentam o modelo de Mundell e Fleming. Krugman, Obstfeld e Melitz tratam paridades e regimes cambiais em detalhe. O artigo de Obstfeld, Shambaugh e Taylor de 2005 testa o trilema com dados históricos, e o de Du, Tepper e Verdelhan documenta os desvios recentes da paridade coberta."]}
+  ]},
+ {"id": "mac-phillips",
   "nivel": "analista",
   "titulo": "Inflação e desemprego: curva de Phillips, expectativas e lei de Okun",
   "objetivo": "Entender a relação de curto prazo entre inflação e desemprego e o papel das expectativas.",
-  "introducao": [
-   "A curva de Phillips com expectativas diz que a inflação fica acima da esperada quando o desemprego está abaixo do seu nível natural (a economia está aquecida). No longo prazo, não há como manter desemprego baixo com inflação maior: as expectativas se ajustam.",
-   "A lei de Okun liga desemprego e crescimento: para o desemprego cair, o PIB precisa crescer acima do potencial. Juntas, as duas relações explicam por que bancos centrais olham o mercado de trabalho para decidir juros."
-  ],
-  "conceitos": [
-   {
-    "termo": "Taxa natural de desemprego (NAIRU)",
-    "def": "Desemprego compatível com inflação estável."
-   },
-   {
-    "termo": "Expectativa de inflação",
-    "def": "Inflação que empresas e trabalhadores esperam; entra em preços e salários."
-   },
-   {
-    "termo": "Hiato do produto",
-    "def": "Diferença entre o PIB observado e o potencial."
-   },
-   {
-    "termo": "Lei de Okun",
-    "def": "Relação empírica entre crescimento e variação do desemprego."
-   },
-   {
-    "termo": "Ancoragem",
-    "def": "Expectativas próximas da meta mesmo com choques."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Curva de Phillips com expectativas",
-    "expr": "π = πᵉ − α(u − uₙ)",
-    "onde": "α sensibilidade; u desemprego e uₙ taxa natural.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Lei de Okun",
-    "expr": "Δu ≈ −β(g − g*)",
-    "onde": "g crescimento e g* crescimento potencial; β em torno de 0,3 a 0,5 em muitos estudos.",
-    "tipo": "empirica"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Inflação esperada de 4%, α = 0,5, desemprego de 6% e taxa natural de 8%.",
-   "passos": [
-    "u − uₙ = 6 − 8 = −2.",
-    "π = 4 − 0,5 × (−2) = 4 + 1 = 5%.",
-    "O mercado de trabalho apertado empurra a inflação 1 ponto acima da esperada."
-   ],
-   "resultado": "Inflação de 5%."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Desemprego e inflação de serviços no Brasil",
-   "series": [
-    "desemprego",
-    "ipca_servicos12"
-   ],
-   "como_ler": "Serviços dependem muito de mão de obra. Desemprego baixo costuma vir com inflação de serviços mais alta, com defasagem."
-  },
-  "aplicacao": [
-   "Bancos centrais acompanham salários e serviços para medir pressões persistentes.",
-   "Expectativas desancoradas tornam a desinflação mais cara em desemprego.",
-   "Para o crédito, desemprego é o principal motor da inadimplência das famílias."
-  ],
-  "limitacoes": [
-   "A curva de Phillips ficou mais plana em muitos países, dificultando o uso.",
-   "A taxa natural não é observada e muda com o tempo.",
-   "Choques de oferta mudam a inflação sem relação com o desemprego."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "πᵉ = 4%, α = 0,5, u = 6% e uₙ = 8%. Qual a inflação, em %?",
-    "resposta": 5.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Use π = πᵉ − α(u − uₙ).",
-    "explicacao": "4 − 0,5 × (−2) = 5%."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Pela lei de Okun com β = 0,5, se o PIB cresce 4% e o potencial é 2%, quanto varia o desemprego, em pontos?",
-    "resposta": -1.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "p.p.",
-    "dica": "Multiplique −β pela diferença de crescimento.",
-    "explicacao": "−0,5 × (4 − 2) = −1 ponto."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "No longo prazo, com expectativas que se ajustam, tentar manter o desemprego abaixo do natural leva a:",
-    "opcoes": [
-     "Desemprego baixo para sempre com inflação estável",
-     "Inflação cada vez maior",
-     "Deflação",
-     "Nada"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "As expectativas se ajustam e o ganho de emprego some.",
-     "Certo: é a curva de Phillips vertical de longo prazo.",
-     "A pressão é de alta, não de baixa.",
-     "Há efeito sobre a inflação."
-    ]
-   }
-  ],
-  "referencias": [
-   "Blanchard, O. Macroeconomia. Pearson.",
-   "Mankiw, N. G. Macroeconomia. LTC.",
-   "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).",
-   "CFA Institute. CFA Program Curriculum, Level I: Economics (aggregate output, prices and economic growth; monetary and fiscal policy)."
-  ],
-  "links": [
-   {
-    "visao": "economia",
-    "rotulo": "Inflação e mercado de trabalho"
-   },
-   {
-    "visao": "monetaria",
-    "rotulo": "Política monetária"
-   }
-  ],
+  "introducao": ["A curva de Phillips com expectativas diz que a inflação sobe acima do esperado quando o desemprego fica abaixo do seu nível natural, isto é, quando a economia está aquecida. No longo prazo, não há como comprar desemprego baixo com inflação mais alta: as expectativas se ajustam.", "A lei de Okun liga o desemprego ao crescimento do PIB. Juntas, as duas relações explicam por que bancos centrais acompanham de perto salários, serviços e expectativas antes de decidir os juros, e por que expectativas bem ancoradas tornam a desinflação menos custosa."],
+  "conceitos": [{"termo": "Taxa natural de desemprego (NAIRU)", "def": "Desemprego compatível com inflação estável."}, {"termo": "Expectativa de inflação", "def": "Inflação que empresas e trabalhadores esperam; entra em preços e salários."}, {"termo": "Hiato do produto", "def": "Diferença entre o PIB observado e o potencial."}, {"termo": "Lei de Okun", "def": "Relação empírica entre crescimento e variação do desemprego."}, {"termo": "Ancoragem", "def": "Expectativas próximas da meta mesmo com choques."}],
+  "formulas": [{"nome": "Curva de Phillips com expectativas", "expr": "π = πᵉ − α(u − uₙ)", "onde": "α sensibilidade; u desemprego e uₙ taxa natural.", "tipo": "modelo"}, {"nome": "Lei de Okun", "expr": "Δu ≈ −β(g − g*)", "onde": "g crescimento e g* crescimento potencial; β em torno de 0,3 a 0,5 em muitos estudos.", "tipo": "empirica"}],
+  "exemplo": {"enunciado": "Inflação esperada de 4%, α = 0,5, desemprego de 6% e taxa natural de 8%.", "passos": ["u − uₙ = 6 − 8 = −2.", "π = 4 − 0,5 × (−2) = 4 + 1 = 5%.", "O mercado de trabalho apertado empurra a inflação 1 ponto acima da esperada."], "resultado": "Inflação de 5%."},
+  "grafico": {"tipo": "empirico", "titulo": "Desemprego e inflação de serviços no Brasil", "series": ["desemprego", "ipca_servicos12"], "como_ler": "Serviços dependem muito de mão de obra. Desemprego baixo costuma vir com inflação de serviços mais alta, com defasagem."},
+  "aplicacao": ["Bancos centrais acompanham salários e serviços para medir pressões persistentes.", "Expectativas desancoradas tornam a desinflação mais cara em desemprego.", "Para o crédito, desemprego é o principal motor da inadimplência das famílias."],
+  "limitacoes": ["A curva de Phillips ficou mais plana em muitos países, dificultando o uso.", "A taxa natural não é observada e muda com o tempo.", "Choques de oferta mudam a inflação sem relação com o desemprego."],
+  "exercicios": [{"tipo": "numero", "pergunta": "πᵉ = 4%, α = 0,5, u = 6% e uₙ = 8%. Qual a inflação, em %?", "resposta": 5.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Use π = πᵉ − α(u − uₙ).", "explicacao": "4 − 0,5 × (−2) = 5%."}, {"tipo": "numero", "pergunta": "Pela lei de Okun com β = 0,5, se o PIB cresce 4% e o potencial é 2%, quanto varia o desemprego, em pontos?", "resposta": -1.0, "tolerancia": 0.01, "casas": 1, "unidade": "p.p.", "dica": "Multiplique −β pela diferença de crescimento.", "explicacao": "−0,5 × (4 − 2) = −1 ponto."}, {"tipo": "multipla", "pergunta": "No longo prazo, com expectativas que se ajustam, tentar manter o desemprego abaixo do natural leva a:", "opcoes": ["Desemprego baixo para sempre com inflação estável", "Inflação cada vez maior", "Deflação", "Nada"], "certa": 1, "explicacoes": ["As expectativas se ajustam e o ganho de emprego some.", "Certo: é a curva de Phillips vertical de longo prazo.", "A pressão é de alta, não de baixa.", "Há efeito sobre a inflação."]}],
+  "referencias": ["Blanchard, O. Macroeconomia. Pearson.", "Mankiw, N. G. Macroeconomia. LTC.", "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).", "CFA Institute. CFA Program Curriculum, Level I: Economics (aggregate output, prices and economic growth; monetary and fiscal policy).", "Phillips, A. W. (1958). The Relation between Unemployment and the Rate of Change of Money Wage Rates in the United Kingdom, 1861-1957. Economica, 25(100).", "Friedman, M. (1968). The Role of Monetary Policy. American Economic Review, 58(1).", "Okun, A. (1962). Potential GNP: Its Measurement and Significance. Proceedings of the Business and Economic Statistics Section, American Statistical Association.", "Blanchard, O. (2016). The Phillips Curve: Back to the '60s? American Economic Review, 106(5)."],
+  "links": [{"visao": "economia", "rotulo": "Inflação e mercado de trabalho"}, {"visao": "monetaria", "rotulo": "Política monetária"}],
   "laboratorios": [],
-  "termos": [
-   "hiato do produto",
-   "NAIRU"
-  ],
-  "analise": {
-   "checklist": [
-    "Olhe salários, serviços e núcleos juntos.",
-    "Compare expectativas com a meta.",
-    "Separe choque de oferta de demanda."
-   ],
-   "alertas": [
-    "Usar NAIRU de um ponto como fato.",
-    "Ignorar choques de oferta."
-   ]
-  }
- },
- {
-  "id": "mac-crescimento",
+  "termos": ["hiato do produto", "NAIRU"],
+  "analise": {"checklist": ["Olhe salários, serviços e núcleos juntos.", "Compare expectativas com a meta.", "Separe choque de oferta de demanda."], "alertas": ["Usar NAIRU de um ponto como fato.", "Ignorar choques de oferta."]},
+  "completo": [
+   {"titulo": "Da curva original à versão com expectativas", "paragrafos": ["Em 1958, A. W. Phillips mostrou que, no Reino Unido, períodos de desemprego baixo costumavam vir com salários subindo mais rápido. Nos anos 1960, a relação passou a ser lida como um cardápio: um governo poderia escolher um pouco mais de inflação em troca de menos desemprego. Parecia uma troca estável.", "Milton Friedman, em 1968, e Edmund Phelps, na mesma época, argumentaram que essa troca não poderia durar. Trabalhadores e empresas negociam salários e preços com base na inflação que esperam. Se o governo tenta manter o desemprego abaixo do nível natural, a inflação surpreende para cima, as expectativas se ajustam e a curva se desloca. No longo prazo, sobra só mais inflação, com o desemprego de volta ao nível natural.", "Os anos 1970 confirmaram o alerta. Choques do petróleo e expectativas desancoradas produziram estagflação: inflação e desemprego altos ao mesmo tempo. Nos Estados Unidos, a desinflação veio no início dos anos 1980, sob Paul Volcker, com juros muito altos e uma recessão forte. O episódio mostrou o custo de recuperar a credibilidade depois de perdê-la."]},
+   {"titulo": "Como a curva funciona", "paragrafos": ["A versão da aula diz que a inflação é igual à inflação esperada menos um coeficiente vezes a distância entre o desemprego e a taxa natural. Em palavras: se o desemprego está abaixo da taxa natural, a inflação fica acima da esperada; se está acima, a inflação fica abaixo. O coeficiente mede a sensibilidade: quanto maior, mais a inflação reage a um mercado de trabalho apertado.", "A taxa natural, também chamada de NAIRU, é o desemprego compatível com inflação estável. Ela não é observada diretamente e muda com o tempo, conforme demografia, regras trabalhistas, qualificação e eficiência no encontro entre vagas e trabalhadores. Por isso, as estimativas da taxa natural têm intervalos de incerteza largos.", "As versões usadas por bancos centrais costumam trocar o desemprego pelo hiato do produto e acrescentar outros termos: inflação passada, para captar inércia, e variação do câmbio e de preços de commodities, para captar choques de oferta. O Banco Central do Brasil usa curvas desse tipo nos seus modelos e discute os resultados nos seus relatórios trimestrais."]},
+   {"titulo": "A lei de Okun", "paragrafos": ["Arthur Okun observou, em 1962, que o desemprego nos Estados Unidos caía quando o PIB crescia acima de uma certa taxa e subia quando crescia abaixo dela. A forma da aula diz que a variação do desemprego é proporcional à diferença entre o crescimento observado e o potencial, com coeficiente em torno de 0,3 a 0,5 em muitos estudos.", "A intuição é simples. Se a economia cresce exatamente no potencial, o emprego acompanha o aumento da força de trabalho e da produtividade, e o desemprego fica estável. Para o desemprego cair, a produção precisa crescer mais rápido que isso. Se o potencial estiver perto de 2% ao ano, como apontam muitas estimativas para o Brasil, crescer 3% por alguns anos tende a reduzir o desemprego, e crescer 1% tende a aumentá-lo.", "O coeficiente varia entre países e épocas. Mercados de trabalho mais flexíveis ajustam o emprego mais rápido; onde há mais informalidade ou ajuste por horas trabalhadas, a relação é mais fraca. A lei de Okun é uma regularidade empírica, não uma lei no sentido rigoroso."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["No Brasil, a inflação de serviços é a mais ligada ao mercado de trabalho, porque salários pesam muito nos custos de atividades como alimentação fora de casa, educação e serviços pessoais. Por isso o Banco Central acompanha de perto os núcleos de serviços, a massa salarial e os dados de emprego da PNAD Contínua, do IBGE, e do Caged, do Ministério do Trabalho.", "A PNAD Contínua começou em 2012. A taxa de desocupação subiu muito na recessão de 2015 e 2016 e chegou perto de 15% na pandemia. Nos anos seguintes, recuou para níveis baixos para a série, com inflação de serviços resistente, um padrão coerente com a curva de Phillips. Ao mesmo tempo, mudanças no mercado de trabalho, como a reforma trabalhista de 2017 e o crescimento das ocupações por conta própria, podem ter alterado a taxa natural, o que torna a leitura mais difícil.", "A inércia também tem história no Brasil. Até o Plano Real, a indexação generalizada de salários e contratos fazia a inflação passada se transmitir quase automaticamente para a futura. A desindexação e o regime de metas reduziram esse componente, mas ele ainda aparece em preços administrados e em contratos corrigidos por índices passados."]},
+   {"titulo": "Expectativas e ancoragem", "paragrafos": ["A variável que mais distingue a curva moderna é a expectativa. Se empresas e trabalhadores acreditam que a inflação voltará à meta, um choque temporário, como uma quebra de safra, não contamina salários e preços futuros. Se não acreditam, o choque se propaga. Expectativas ancoradas funcionam como um amortecedor.", "No Brasil, o Boletim Focus, pesquisa semanal do Banco Central com analistas, e a inflação implícita nos títulos públicos são as principais medidas. Expectativas para dois ou três anos à frente mostram se o mercado confia na meta, hoje de 3% em regime contínuo. Quando ficam acima da meta por muito tempo, o Banco Central precisa de juros mais altos por mais tempo para fazer a inflação convergir, o que aumenta o custo em atividade e emprego.", "Essa é a ligação com a aula sobre credibilidade e regra de Taylor: credibilidade barateia a desinflação, porque desloca a curva de Phillips para baixo sem exigir tanto desemprego."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["O gráfico da aula mostra a taxa de desemprego e a inflação de serviços em 12 meses. Procure a relação inversa com defasagem: períodos de desemprego em queda tendem a ser seguidos por inflação de serviços mais alta. Na página Inflação e mercado de trabalho, combine com salários reais e núcleos. Na página Política monetária, veja como as expectativas se comparam à meta.", "Para investimentos, o mercado de trabalho é um dos motores das decisões de juros e, portanto, dos preços de títulos prefixados, indexados e ações sensíveis a juros. Desemprego muito baixo com serviços acelerando costuma indicar juros altos por mais tempo. No crédito, o desemprego é o principal motor da inadimplência das famílias, com defasagem de alguns meses; carteiras de crédito ao consumo sentem isso diretamente.", "Uma ideia de Kahneman ajuda a entender a reação dos bancos centrais: as pessoas tendem a dar peso excessivo ao que é recente e fácil de lembrar. Inflação alta por alguns meses pode mudar expectativas de forma desproporcional, e por isso bancos centrais costumam reagir com firmeza a sinais de desancoragem, mesmo quando o choque inicial parece temporário."]},
+   {"titulo": "Limites, debates e leituras", "paragrafos": ["Em muitos países, a curva ficou mais plana nas décadas anteriores à pandemia: o desemprego caía e a inflação quase não reagia. Blanchard, em 2016, argumentou que a curva continuava existindo, mas com inclinação menor e expectativas mais ancoradas. Depois de 2021, a inflação alta em vários países reabriu o debate, com sinais de que a curva pode ser mais inclinada quando o mercado de trabalho está muito apertado.", "Os erros mais comuns são tratar a NAIRU como um número exato, ignorar choques de oferta que mudam a inflação sem relação com o desemprego e esquecer as defasagens. Para aprofundar, leia o artigo de Phillips de 1958, a conferência de Friedman de 1968, o texto de Okun de 1962 e a análise de Blanchard de 2016, além dos capítulos de Blanchard e Mankiw sobre inflação e desemprego."]}
+  ]},
+ {"id": "mac-crescimento",
   "nivel": "avancado",
   "titulo": "Crescimento de longo prazo: Solow e a contabilidade do crescimento",
   "objetivo": "Entender o que determina o crescimento no longo prazo e decompor o crescimento em capital, trabalho e produtividade.",
-  "introducao": [
-   "No modelo de Solow, acumular capital eleva a renda, mas com retornos decrescentes: cada máquina a mais rende menos. Por isso, no longo prazo, só o progresso técnico (produtividade total dos fatores) sustenta o crescimento da renda por pessoa.",
-   "A contabilidade do crescimento divide o crescimento do PIB em contribuições do capital, do trabalho e da produtividade. No Brasil, a produtividade cresceu pouco nas últimas décadas, o que limita o PIB potencial."
-  ],
-  "conceitos": [
-   {
-    "termo": "Produtividade total dos fatores (PTF)",
-    "def": "Parte do crescimento não explicada por capital e trabalho."
-   },
-   {
-    "termo": "Estado estacionário",
-    "def": "Situação em que o capital por trabalhador para de crescer sem progresso técnico."
-   },
-   {
-    "termo": "Retornos decrescentes",
-    "def": "Cada unidade adicional de capital rende menos."
-   },
-   {
-    "termo": "PIB potencial",
-    "def": "Produção compatível com uso normal dos fatores, sem pressão inflacionária."
-   },
-   {
-    "termo": "Convergência",
-    "def": "Tendência de países mais pobres crescerem mais rápido, sob condições semelhantes."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Função de produção Cobb-Douglas",
-    "expr": "Y = A·K^α·L^(1−α)",
-    "onde": "α participação do capital na renda.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Contabilidade do crescimento",
-    "expr": "g_Y = g_A + α·g_K + (1 − α)·g_L",
-    "onde": "Decompõe o crescimento do PIB.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Produtividade crescendo 1%, capital 3% e trabalho 1%, com α = 0,4.",
-   "passos": [
-    "Contribuição do capital = 0,4 × 3% = 1,2 ponto.",
-    "Contribuição do trabalho = 0,6 × 1% = 0,6 ponto.",
-    "g_Y = 1 + 1,2 + 0,6 = 2,8%."
-   ],
-   "resultado": "Crescimento do PIB de 2,8%."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "PIB do Brasil, crescimento em 4 trimestres",
-   "series": [
-    "pib_br"
-   ],
-   "como_ler": "A média de longo prazo do crescimento brasileiro, abaixo de muitos emergentes, reflete a baixa produtividade."
-  },
-  "aplicacao": [
-   "O PIB potencial define quanto a economia cresce sem gerar inflação; importa para juros neutros e dívida pública.",
-   "Reformas que elevam a produtividade aumentam o potencial e melhoram a dinâmica da dívida.",
-   "Setores com ganhos de produtividade sustentam margens e crédito melhor."
-  ],
-  "limitacoes": [
-   "A PTF é calculada como resíduo e inclui erros de medida.",
-   "Modelos simples não explicam instituições, educação e tecnologia em detalhe.",
-   "Potencial é estimado com muita incerteza."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "g_A = 1%, α = 0,4, g_K = 3% e g_L = 1%. Qual o crescimento do PIB, em %?",
-    "resposta": 2.8,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Some g_A + α·g_K + (1 − α)·g_L.",
-    "explicacao": "1 + 1,2 + 0,6 = 2,8%."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "PIB cresce 2%, capital 3% e trabalho 1%, com α = 0,4. Qual o crescimento da PTF, em %?",
-    "resposta": 0.2,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Subtraia as contribuições de capital e trabalho do crescimento do PIB.",
-    "explicacao": "2 − 1,2 − 0,6 = 0,2%."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "No modelo de Solow sem progresso técnico, o que acontece com a renda por trabalhador no longo prazo?",
-    "opcoes": [
-     "Cresce para sempre",
-     "Estabiliza no estado estacionário",
-     "Cai sempre",
-     "Oscila sem padrão"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Sem progresso técnico, os retornos decrescentes freiam o crescimento.",
-     "Certo: a economia converge ao estado estacionário.",
-     "O capital não se destrói sozinho.",
-     "O modelo tem trajetória definida."
-    ]
-   }
-  ],
-  "referencias": [
-   "Blanchard, O. Macroeconomia. Pearson.",
-   "Mankiw, N. G. Macroeconomia. LTC.",
-   "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).",
-   "CFA Institute. CFA Program Curriculum, Level II: Economics (currency exchange rates; economic growth).",
-   "Solow, R. (1956). A Contribution to the Theory of Economic Growth. Quarterly Journal of Economics, 70(1)."
-  ],
-  "links": [
-   {
-    "visao": "atividade",
-    "rotulo": "Atividade"
-   },
-   {
-    "visao": "fiscal",
-    "rotulo": "Fiscal"
-   }
-  ],
+  "introducao": ["No modelo de Solow, acumular capital eleva a renda, mas cada máquina a mais rende menos. Sem progresso técnico, a economia chega a um estado estacionário e a renda por trabalhador para de crescer. No longo prazo, só a produtividade sustenta o crescimento.", "A contabilidade do crescimento separa o PIB em contribuições de capital, trabalho e produtividade total dos fatores. No Brasil, a produtividade avançou pouco nas últimas décadas, o que limita o PIB potencial e pesa sobre o juro neutro e a sustentabilidade da dívida pública, temas centrais para quem investe no longo prazo."],
+  "conceitos": [{"termo": "Produtividade total dos fatores (PTF)", "def": "Parte do crescimento não explicada por capital e trabalho."}, {"termo": "Estado estacionário", "def": "Situação em que o capital por trabalhador para de crescer sem progresso técnico."}, {"termo": "Retornos decrescentes", "def": "Cada unidade adicional de capital rende menos."}, {"termo": "PIB potencial", "def": "Produção compatível com uso normal dos fatores, sem pressão inflacionária."}, {"termo": "Convergência", "def": "Tendência de países mais pobres crescerem mais rápido, sob condições semelhantes."}],
+  "formulas": [{"nome": "Função de produção Cobb-Douglas", "expr": "Y = A·K^α·L^(1−α)", "onde": "α participação do capital na renda.", "tipo": "modelo"}, {"nome": "Contabilidade do crescimento", "expr": "g_Y = g_A + α·g_K + (1 − α)·g_L", "onde": "Decompõe o crescimento do PIB.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Produtividade crescendo 1%, capital 3% e trabalho 1%, com α = 0,4.", "passos": ["Contribuição do capital = 0,4 × 3% = 1,2 ponto.", "Contribuição do trabalho = 0,6 × 1% = 0,6 ponto.", "g_Y = 1 + 1,2 + 0,6 = 2,8%."], "resultado": "Crescimento do PIB de 2,8%."},
+  "grafico": {"tipo": "empirico", "titulo": "PIB do Brasil, crescimento em 4 trimestres", "series": ["pib_br"], "como_ler": "A média de longo prazo do crescimento brasileiro, abaixo de muitos emergentes, reflete a baixa produtividade."},
+  "aplicacao": ["O PIB potencial define quanto a economia cresce sem gerar inflação; importa para juros neutros e dívida pública.", "Reformas que elevam a produtividade aumentam o potencial e melhoram a dinâmica da dívida.", "Setores com ganhos de produtividade sustentam margens e crédito melhor."],
+  "limitacoes": ["A PTF é calculada como resíduo e inclui erros de medida.", "Modelos simples não explicam instituições, educação e tecnologia em detalhe.", "Potencial é estimado com muita incerteza."],
+  "exercicios": [{"tipo": "numero", "pergunta": "g_A = 1%, α = 0,4, g_K = 3% e g_L = 1%. Qual o crescimento do PIB, em %?", "resposta": 2.8, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Some g_A + α·g_K + (1 − α)·g_L.", "explicacao": "1 + 1,2 + 0,6 = 2,8%."}, {"tipo": "numero", "pergunta": "PIB cresce 2%, capital 3% e trabalho 1%, com α = 0,4. Qual o crescimento da PTF, em %?", "resposta": 0.2, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Subtraia as contribuições de capital e trabalho do crescimento do PIB.", "explicacao": "2 − 1,2 − 0,6 = 0,2%."}, {"tipo": "multipla", "pergunta": "No modelo de Solow sem progresso técnico, o que acontece com a renda por trabalhador no longo prazo?", "opcoes": ["Cresce para sempre", "Estabiliza no estado estacionário", "Cai sempre", "Oscila sem padrão"], "certa": 1, "explicacoes": ["Sem progresso técnico, os retornos decrescentes freiam o crescimento.", "Certo: a economia converge ao estado estacionário.", "O capital não se destrói sozinho.", "O modelo tem trajetória definida."]}],
+  "referencias": ["Blanchard, O. Macroeconomia. Pearson.", "Mankiw, N. G. Macroeconomia. LTC.", "Vasconcellos, M. A. S. (org.). Manual de Macroeconomia: básico e intermediário. Atlas (equipe de professores da USP).", "CFA Institute. CFA Program Curriculum, Level II: Economics (currency exchange rates; economic growth).", "Solow, R. (1956). A Contribution to the Theory of Economic Growth. Quarterly Journal of Economics, 70(1).", "Solow, R. (1957). Technical Change and the Aggregate Production Function. Review of Economics and Statistics, 39(3).", "Mankiw, N. G., Romer, D. e Weil, D. (1992). A Contribution to the Empirics of Economic Growth. Quarterly Journal of Economics, 107(2).", "Romer, P. (1990). Endogenous Technological Change. Journal of Political Economy, 98(5).", "Acemoglu, D. e Robinson, J. (2012). Why Nations Fail: The Origins of Power, Prosperity, and Poverty. Crown."],
+  "links": [{"visao": "atividade", "rotulo": "Atividade"}, {"visao": "fiscal", "rotulo": "Fiscal"}],
   "laboratorios": [],
-  "termos": [
-   "produtividade",
-   "PIB potencial"
-  ],
-  "analise": {
-   "checklist": [
-    "Decomponha o crescimento histórico.",
-    "Compare potencial estimado por métodos diferentes.",
-    "Relacione crescimento potencial à sustentabilidade da dívida."
-   ],
-   "alertas": [
-    "Projetar crescimento acima do potencial por muitos anos.",
-    "Tratar a PTF como medida precisa."
-   ]
-  }
- },
- {
-  "id": "mac-politica-expectativas",
+  "termos": ["produtividade", "PIB potencial"],
+  "analise": {"checklist": ["Decomponha o crescimento histórico.", "Compare potencial estimado por métodos diferentes.", "Relacione crescimento potencial à sustentabilidade da dívida."], "alertas": ["Projetar crescimento acima do potencial por muitos anos.", "Tratar a PTF como medida precisa."]},
+  "completo": [
+   {"titulo": "A pergunta de Solow", "paragrafos": ["Por que alguns países ficaram ricos e outros não? Robert Solow, em 1956, propôs um modelo simples para pensar a questão. A produção depende de capital, trabalho e tecnologia, numa função com retornos constantes de escala e retornos decrescentes em cada fator. A intuição cabe numa frase: investir aumenta a renda, mas com ganhos cada vez menores.", "A função Cobb-Douglas da aula é a forma mais usada. O expoente do capital, alfa, corresponde à participação do capital na renda, em geral estimada entre 0,3 e 0,4 em muitos países. Com alfa menor que um, dobrar o capital sem mudar o resto aumenta a produção em menos do que o dobro. É isso que gera retornos decrescentes.", "Escrita por trabalhador, a dinâmica do capital é uma disputa entre duas forças. A poupança, uma fração da renda, acrescenta capital. A depreciação e o crescimento da população diluem o capital por trabalhador. Quando as duas forças se igualam, a economia atinge o estado estacionário."]},
+   {"titulo": "Estado estacionário e convergência", "paragrafos": ["No estado estacionário, sem progresso técnico, o capital e a renda por trabalhador ficam constantes. Uma taxa de poupança maior leva a um nível de renda mais alto, mas não a um crescimento permanente maior. Essa é a conclusão mais forte e menos intuitiva do modelo: poupar mais acelera o crescimento durante a transição, mas, alcançado o novo nível, o crescimento volta a depender da tecnologia.", "O modelo também prevê convergência condicional. Países com pouco capital por trabalhador têm retornos altos sobre o investimento e tendem a crescer mais rápido que os ricos, desde que tenham parâmetros semelhantes de poupança, população e tecnologia. Mankiw, Romer e Weil, em 1992, mostraram que um Solow ampliado com capital humano explica parte grande das diferenças de renda entre países.", "A convergência não é automática. Muitos países de renda média ficaram presos sem se aproximar dos ricos, o que motivou as teorias de crescimento endógeno, como a de Paul Romer em 1990, em que ideias e inovação respondem a incentivos e o progresso técnico deixa de ser um dado externo. Outra linha, associada a Acemoglu e Robinson, enfatiza instituições que protegem a propriedade e estimulam a inovação."]},
+   {"titulo": "A contabilidade do crescimento", "paragrafos": ["Solow, em 1957, mostrou como decompor o crescimento observado. Escrevendo a função de produção em taxas de variação, o crescimento do PIB é a soma do crescimento da produtividade total dos fatores, da contribuição do capital, ponderada por alfa, e da contribuição do trabalho, ponderada por um menos alfa. O exemplo da aula chega a 2,8% com produtividade crescendo 1%, capital 3% e trabalho 1%.", "A produtividade total dos fatores é calculada como resíduo: o que sobra do crescimento depois de descontar capital e trabalho. Por isso Moses Abramovitz a chamou de medida da nossa ignorância. Ela inclui progresso técnico, mas também melhor alocação de recursos, mudanças não medidas na qualidade do trabalho e erros de medição do capital.", "Refinamentos ajustam o trabalho por escolaridade e horas, e o capital por tipo e por grau de utilização, o que reduz o resíduo e o torna mais interpretável. A utilização importa muito: em recessões, a produtividade medida cai porque máquinas e trabalhadores ficam ociosos, e não porque a tecnologia piorou."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["O Brasil cresceu rápido entre os anos 1950 e o fim dos anos 1970, com industrialização, urbanização e investimento elevado. A partir dos anos 1980, a crise da dívida externa e a inflação alta interromperam esse processo, e o crescimento médio desde então ficou bem abaixo do período anterior. Estudos de contabilidade do crescimento, como os do Observatório da Produtividade do FGV IBRE, apontam que a produtividade total dos fatores teve contribuição pequena ao longo de várias décadas.", "Parte do crescimento das últimas décadas veio do aumento da força de trabalho, com o bônus demográfico e a entrada de mais pessoas no mercado. Esse motor está perdendo força com o envelhecimento da população. Se a produtividade não acelerar, o crescimento potencial tende a ficar baixo; muitas estimativas giram em torno de 2% ao ano.", "Entre os obstáculos apontados com frequência estão a baixa taxa de investimento, a infraestrutura deficiente, a complexidade tributária, a qualidade desigual da educação, a pouca abertura comercial e a má alocação de recursos entre empresas. A reforma tributária sobre o consumo, aprovada em 2023, foi defendida justamente pelo efeito esperado sobre a produtividade, que só poderá ser avaliado ao longo dos anos de transição."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico da aula mostra o crescimento do PIB em quatro trimestres. Para pensar em longo prazo, olhe médias de vários anos, e não um trimestre isolado. A média desde os anos 1980 está bem abaixo da de emergentes asiáticos e da do próprio Brasil no pós-guerra, o que reflete a produtividade baixa.", "Na página Atividade, compare o crescimento corrente com estimativas de potencial. Crescer 3% quando o potencial é perto de 2% tende a fechar o hiato e pressionar a inflação, como discutido na aula sobre curva de Phillips. Na página Fiscal, relacione o crescimento à dinâmica da dívida: a diferença entre o juro real da dívida e o crescimento real é um dos determinantes da trajetória da relação entre dívida e PIB.", "Desconfie de projeções que supõem crescimento acima do potencial por muitos anos sem explicar de onde viria o ganho de produtividade."]},
+   {"titulo": "Crescimento e investimentos", "paragrafos": ["O crescimento potencial está por trás de variáveis que movem todos os ativos. Ele influencia o juro neutro: economias com potencial maior tendem a ter retorno do capital mais alto e juro real de equilíbrio maior, embora a relação empírica seja complexa e dependa de poupança, demografia e prêmio de risco. Ele também pesa na sustentabilidade da dívida pública: crescer mais ajuda a estabilizar a dívida sem exigir superávits tão grandes.", "Para ações, o crescimento de longo prazo dos lucros agregados não pode superar indefinidamente o crescimento nominal da economia. Damodaran insiste que a taxa de crescimento na perpetuidade de um valuation não deve superar a da economia, regra que liga esta aula diretamente à trilha de valuation. Modelos que supõem crescimento perpétuo alto são, na prática, apostas de que a produtividade vai acelerar.", "Para fundos de pensão, com obrigações que se estendem por décadas, as premissas de crescimento e de juro real de longo prazo definem quanto retorno se pode esperar sem risco excessivo. Premissas otimistas demais levam a metas atuariais difíceis de cumprir."]},
+   {"titulo": "Limites e leituras", "paragrafos": ["O modelo de Solow é uma ferramenta de raciocínio, não uma descrição completa. Ele trata a tecnologia como dada, ignora instituições e supõe pleno emprego. A produtividade total dos fatores, por ser resíduo, mistura tecnologia, eficiência e erro. Estimativas de PIB potencial dependem do método, seja filtro estatístico, função de produção ou modelo com inflação, e costumam ser revisadas quando chegam dados novos.", "Para aprofundar, os artigos de Solow de 1956 e de 1957 são curtos e legíveis. Mankiw, Romer e Weil, de 1992, mostram o papel do capital humano, e Romer, de 1990, abre a teoria do crescimento endógeno. Why Nations Fail, de Acemoglu e Robinson, discute instituições. Os capítulos de crescimento de Blanchard, Mankiw e Vasconcellos sintetizam tudo de forma didática."]}
+  ]},
+ {"id": "mac-politica-expectativas",
   "nivel": "avancado",
   "titulo": "Política monetária com expectativas: regra de Taylor, credibilidade e dominância fiscal",
   "objetivo": "Entender como bancos centrais calibram juros, por que a credibilidade importa e quando a política fiscal limita a monetária.",
-  "introducao": [
-   "A regra de Taylor resume como um banco central reage: juros sobem quando a inflação está acima da meta e quando a economia está aquecida. O princípio de Taylor diz que o juro nominal deve subir mais que a inflação, para que o juro real aumente.",
-   "Com expectativas racionais, o anúncio crível de uma política muda o comportamento antes da ação. Bancos centrais com credibilidade desinflacionam com custo menor. A inconsistência temporal (a tentação de prometer e depois descumprir) explica a importância da autonomia formal.",
-   "Na dominância fiscal, a dívida pública é tão alta e o déficit tão persistente que subir juros piora a dívida, aumenta o prêmio de risco e deprecia o câmbio, podendo elevar a inflação em vez de reduzir."
-  ],
-  "conceitos": [
-   {
-    "termo": "Regra de Taylor",
-    "def": "Juro nominal = juro neutro + inflação + resposta ao desvio da inflação e ao hiato."
-   },
-   {
-    "termo": "Princípio de Taylor",
-    "def": "Resposta do juro à inflação maior que um para um."
-   },
-   {
-    "termo": "Credibilidade",
-    "def": "Confiança de que o banco central fará o necessário para cumprir a meta."
-   },
-   {
-    "termo": "Inconsistência temporal",
-    "def": "Incentivo a abandonar uma política anunciada depois que as expectativas se formaram."
-   },
-   {
-    "termo": "Dominância fiscal",
-    "def": "Situação em que a política fiscal limita a eficácia da monetária."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Regra de Taylor (1993)",
-    "expr": "i = r* + π + 0,5(π − π*) + 0,5·hiato",
-    "onde": "r* juro neutro real; π* meta; hiato em % do PIB potencial.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Juro real ex-ante",
-    "expr": "r = (1 + i)/(1 + πᵉ) − 1",
-    "onde": "Equação de Fisher com inflação esperada.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "r* = 5%, inflação de 5%, meta de 3% e hiato de −1%.",
-   "passos": [
-    "Desvio da inflação = 5 − 3 = 2 pontos.",
-    "i = 5 + 5 + 0,5 × 2 + 0,5 × (−1) = 5 + 5 + 1 − 0,5.",
-    "i = 10,5%."
-   ],
-   "resultado": "Pela regra, os juros deveriam estar em 10,5%."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "taylor",
-   "titulo": "Compare a Selic com a regra de Taylor",
-   "como_ler": "Mude o juro neutro e o peso do hiato e veja quanto a recomendação muda."
-  },
-  "aplicacao": [
-   "A regra é um ponto de referência, não uma receita: bancos centrais consideram riscos, expectativas e choques.",
-   "Expectativas de inflação acima da meta por muito tempo indicam perda de credibilidade.",
-   "Sinais de dominância fiscal (juros longos e câmbio piorando junto com alta da Selic) mudam a leitura de risco do país."
-  ],
-  "limitacoes": [
-   "O juro neutro e o hiato não são observáveis e têm grande incerteza.",
-   "Regras simples ignoram defasagens e o balanço de riscos.",
-   "Dominância fiscal é difícil de identificar em tempo real."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "r* = 5%, π = 5%, π* = 3% e hiato de −1%. Qual a taxa recomendada pela regra de Taylor, em %?",
-    "resposta": 10.5,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Some r*, π, metade do desvio e metade do hiato.",
-    "explicacao": "5 + 5 + 1 − 0,5 = 10,5%."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Selic de 14% e inflação esperada de 4%. Qual o juro real ex-ante, em %?",
-    "resposta": 9.615385,
-    "tolerancia": 0.02,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Divida 1,14 por 1,04 e subtraia 1.",
-    "explicacao": "1,14 ÷ 1,04 − 1 = 9,62%."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Sob dominância fiscal, uma alta de juros pode:",
-    "opcoes": [
-     "Reduzir sempre a inflação",
-     "Piorar a dívida e o câmbio, pressionando a inflação",
-     "Não ter efeito nenhum",
-     "Reduzir o déficit automaticamente"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Esse é o efeito esperado sem dominância fiscal.",
-     "Certo: juros maiores aumentam o custo da dívida e o prêmio de risco, depreciando o câmbio.",
-     "Há efeitos, só que na direção indesejada.",
-     "Juros maiores aumentam o déficit nominal."
-    ]
-   }
-  ],
-  "referencias": [
-   "Blanchard, O. Macroeconomia. Pearson.",
-   "Mankiw, N. G. Macroeconomia. LTC.",
-   "Taylor, J. (1993). Discretion versus Policy Rules in Practice. Carnegie-Rochester Conference Series on Public Policy, 39.",
-   "Blanchard, O. (2004). Fiscal Dominance and Inflation Targeting: Lessons from Brazil. NBER Working Paper 10389."
-  ],
-  "links": [
-   {
-    "visao": "monetaria",
-    "rotulo": "Política monetária"
-   },
-   {
-    "visao": "fiscal",
-    "rotulo": "Fiscal"
-   }
-  ],
-  "laboratorios": [
-   "taylor"
-  ],
-  "termos": [
-   "Regra de Taylor",
-   "dominância fiscal",
-   "juro neutro"
-  ],
-  "analise": {
-   "checklist": [
-    "Compare a Selic com várias versões da regra.",
-    "Olhe expectativas de 12 e 24 meses contra a meta.",
-    "Acompanhe prêmio de risco e câmbio nas altas de juros."
-   ],
-   "alertas": [
-    "Expectativas longas subindo com juros altos.",
-    "Câmbio depreciando apesar de juros altos."
-   ]
-  }
- }
+  "introducao": ["A regra de Taylor resume como um banco central costuma reagir: juros sobem quando a inflação passa da meta e quando a economia está aquecida. Para frear a inflação, o juro nominal deve subir mais que a própria inflação, elevando o juro real.", "Com expectativas, a credibilidade se torna decisiva: um banco central crível desinflaciona com menos custo. Mas, quando a dívida pública é alta e o fiscal perde confiança, subir juros pode piorar a dívida, depreciar o câmbio e alimentar a inflação. É a dominância fiscal, um risco que o Brasil já enfrentou."],
+  "conceitos": [{"termo": "Regra de Taylor", "def": "Juro nominal = juro neutro + inflação + resposta ao desvio da inflação e ao hiato."}, {"termo": "Princípio de Taylor", "def": "Resposta do juro à inflação maior que um para um."}, {"termo": "Credibilidade", "def": "Confiança de que o banco central fará o necessário para cumprir a meta."}, {"termo": "Inconsistência temporal", "def": "Incentivo a abandonar uma política anunciada depois que as expectativas se formaram."}, {"termo": "Dominância fiscal", "def": "Situação em que a política fiscal limita a eficácia da monetária."}],
+  "formulas": [{"nome": "Regra de Taylor (1993)", "expr": "i = r* + π + 0,5(π − π*) + 0,5·hiato", "onde": "r* juro neutro real; π* meta; hiato em % do PIB potencial.", "tipo": "modelo"}, {"nome": "Juro real ex-ante", "expr": "r = (1 + i)/(1 + πᵉ) − 1", "onde": "Equação de Fisher com inflação esperada.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "r* = 5%, inflação de 5%, meta de 3% e hiato de −1%.", "passos": ["Desvio da inflação = 5 − 3 = 2 pontos.", "i = 5 + 5 + 0,5 × 2 + 0,5 × (−1) = 5 + 5 + 1 − 0,5.", "i = 10,5%."], "resultado": "Pela regra, os juros deveriam estar em 10,5%."},
+  "grafico": {"tipo": "lab", "lab": "taylor", "titulo": "Compare a Selic com a regra de Taylor", "como_ler": "Mude o juro neutro e o peso do hiato e veja quanto a recomendação muda."},
+  "aplicacao": ["A regra é um ponto de referência, não uma receita: bancos centrais consideram riscos, expectativas e choques.", "Expectativas de inflação acima da meta por muito tempo indicam perda de credibilidade.", "Sinais de dominância fiscal (juros longos e câmbio piorando junto com alta da Selic) mudam a leitura de risco do país."],
+  "limitacoes": ["O juro neutro e o hiato não são observáveis e têm grande incerteza.", "Regras simples ignoram defasagens e o balanço de riscos.", "Dominância fiscal é difícil de identificar em tempo real."],
+  "exercicios": [{"tipo": "numero", "pergunta": "r* = 5%, π = 5%, π* = 3% e hiato de −1%. Qual a taxa recomendada pela regra de Taylor, em %?", "resposta": 10.5, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Some r*, π, metade do desvio e metade do hiato.", "explicacao": "5 + 5 + 1 − 0,5 = 10,5%."}, {"tipo": "numero", "pergunta": "Selic de 14% e inflação esperada de 4%. Qual o juro real ex-ante, em %?", "resposta": 9.615385, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Divida 1,14 por 1,04 e subtraia 1.", "explicacao": "1,14 ÷ 1,04 − 1 = 9,62%."}, {"tipo": "multipla", "pergunta": "Sob dominância fiscal, uma alta de juros pode:", "opcoes": ["Reduzir sempre a inflação", "Piorar a dívida e o câmbio, pressionando a inflação", "Não ter efeito nenhum", "Reduzir o déficit automaticamente"], "certa": 1, "explicacoes": ["Esse é o efeito esperado sem dominância fiscal.", "Certo: juros maiores aumentam o custo da dívida e o prêmio de risco, depreciando o câmbio.", "Há efeitos, só que na direção indesejada.", "Juros maiores aumentam o déficit nominal."]}],
+  "referencias": ["Blanchard, O. Macroeconomia. Pearson.", "Mankiw, N. G. Macroeconomia. LTC.", "Taylor, J. (1993). Discretion versus Policy Rules in Practice. Carnegie-Rochester Conference Series on Public Policy, 39.", "Blanchard, O. (2004). Fiscal Dominance and Inflation Targeting: Lessons from Brazil. NBER Working Paper 10389.", "Kydland, F. e Prescott, E. (1977). Rules Rather than Discretion: The Inconsistency of Optimal Plans. Journal of Political Economy, 85(3).", "Sargent, T. e Wallace, N. (1981). Some Unpleasant Monetarist Arithmetic. Federal Reserve Bank of Minneapolis Quarterly Review, 5(3).", "Clarida, R., Galí, J. e Gertler, M. (1999). The Science of Monetary Policy: A New Keynesian Perspective. Journal of Economic Literature, 37(4).", "Dalio, R. (2018). Principles for Navigating Big Debt Crises. Bridgewater."],
+  "links": [{"visao": "monetaria", "rotulo": "Política monetária"}, {"visao": "fiscal", "rotulo": "Fiscal"}],
+  "laboratorios": ["taylor"],
+  "termos": ["Regra de Taylor", "dominância fiscal", "juro neutro"],
+  "analise": {"checklist": ["Compare a Selic com várias versões da regra.", "Olhe expectativas de 12 e 24 meses contra a meta.", "Acompanhe prêmio de risco e câmbio nas altas de juros."], "alertas": ["Expectativas longas subindo com juros altos.", "Câmbio depreciando apesar de juros altos."]},
+  "completo": [
+   {"titulo": "A regra de Taylor em detalhe", "paragrafos": ["Em 1993, John Taylor mostrou que uma regra simples descrevia bem a política do Fed entre o fim dos anos 1980 e o início dos 1990. O juro nominal seria igual ao juro real neutro mais a inflação, mais metade do desvio da inflação em relação à meta e mais metade do hiato do produto. Os pesos de 0,5 eram uma calibração, não uma lei.", "A leitura em palavras é intuitiva. O ponto de partida é o juro neutro, aquele que nem estimula nem freia a economia, somado à inflação corrente para chegar ao equivalente nominal. Se a inflação está acima da meta, o juro sobe mais; se a economia está acima do potencial, também. No exemplo da aula, com juro neutro de 5%, inflação de 5%, meta de 3% e hiato de menos 1%, a regra indica 10,5%.", "O princípio de Taylor está escondido na fórmula. Como a inflação entra uma vez diretamente e mais meia vez pelo desvio, o juro nominal sobe 1,5 ponto para cada ponto de inflação, o que garante que o juro real suba quando a inflação sobe. Clarida, Galí e Gertler mostraram que, nos anos 1970, o Fed respondia menos que um para um, deixando o juro real cair justamente quando a inflação subia, o que pode ter contribuído para a instabilidade da época."]},
+   {"titulo": "Expectativas racionais e inconsistência temporal", "paragrafos": ["Com expectativas racionais, as pessoas usam toda a informação disponível, inclusive o que sabem sobre o comportamento do banco central. Isso muda a natureza do jogo. Um anúncio crível de política dura pode reduzir a inflação esperada antes mesmo de os juros subirem muito, porque empresas e trabalhadores ajustam preços e salários ao que acreditam que virá.", "Kydland e Prescott, em 1977, identificaram a armadilha da inconsistência temporal. Depois que as expectativas se formam, o governo tem a tentação de gerar um pouco de inflação surpresa para reduzir o desemprego no curto prazo. Como o público antecipa essa tentação, a inflação esperada fica alta desde o início, e o resultado é mais inflação sem ganho de emprego. Barro e Gordon formalizaram o argumento em 1983.", "Daí vêm as soluções institucionais: regras, metas explícitas, transparência e, sobretudo, autonomia do banco central com mandatos fixos para os dirigentes, que reduzem a tentação política de curto prazo. No Brasil, a Lei Complementar 179, de 2021, deu autonomia formal ao Banco Central, com mandatos da diretoria não coincidentes com o do Presidente da República."]},
+   {"titulo": "Credibilidade na prática", "paragrafos": ["Credibilidade não se decreta; acumula-se. Cada vez que o banco central cumpre o que anunciou, as expectativas ficam mais ancoradas e os choques seguintes custam menos. Quando a inflação fica acima da meta por vários anos seguidos, as expectativas de longo prazo tendem a se descolar, e o banco central precisa de juros reais mais altos por mais tempo.", "Uma forma de medir credibilidade é comparar as expectativas de dois, três e quatro anos à frente com a meta. Se ficam próximas mesmo depois de choques, a credibilidade é alta. Outra é olhar a inflação implícita nos títulos públicos de longo prazo, lembrando que ela inclui também um prêmio pelo risco de inflação.", "A comunicação também conta. Atas, comunicados e indicações sobre os próximos passos ajudam a moldar expectativas. Mas a comunicação só funciona se for coerente com as ações. Um banco central que sinaliza firmeza e depois recua perde poder de influenciar expectativas na vez seguinte."]},
+   {"titulo": "Dominância fiscal", "paragrafos": ["Sargent e Wallace, em 1981, mostraram uma aritmética desagradável: se a política fiscal define déficits sem se ajustar, em algum momento o banco central será forçado a financiar o governo, e a inflação virá de qualquer jeito. Leeper, em 1991, generalizou a ideia ao distinguir regimes em que a política monetária é ativa e a fiscal se ajusta, a chamada dominância monetária, de regimes em que a fiscal não se ajusta e a monetária precisa acomodar.", "Blanchard, em 2004, aplicou o raciocínio ao Brasil de 2002 e 2003. Com dívida alta, parte dela atrelada ao dólar e à Selic, e aversão a risco elevada, juros maiores aumentavam a probabilidade percebida de calote. Isso depreciava o câmbio, e o câmbio mais fraco elevava a inflação. Nessas condições, subir juros poderia piorar a inflação em vez de reduzi-la. Para Blanchard, o instrumento adequado nesse caso é a política fiscal, não os juros.", "A melhora fiscal dos anos seguintes e a redução da dívida atrelada ao câmbio diminuíram esse risco. Os sinais em tempo real, porém, são difíceis de distinguir de outros choques. A combinação típica é Selic subindo, juros longos subindo ainda mais, câmbio depreciando e expectativas longas de inflação piorando, tudo ao mesmo tempo. Quando isso acontece, a política monetária perde força, e a resposta precisa vir do lado fiscal."]},
+   {"titulo": "O caso brasileiro e o regime de metas", "paragrafos": ["O Brasil adotou o regime de metas de inflação em 1999, logo depois da flutuação cambial. O Conselho Monetário Nacional define a meta e o Banco Central usa a Selic para persegui-la. Desde 2025, a meta é contínua, de 3%, com tolerância de 1,5 ponto, e o descumprimento é caracterizado quando a inflação acumulada em 12 meses fica fora do intervalo por seis meses seguidos.", "A história do regime tem fases. Nos primeiros anos, choques como a crise de 2002 testaram a credibilidade. Na segunda metade dos anos 2000, a inflação ficou em geral perto da meta. Entre 2011 e 2016, ficou persistentemente acima do centro, superando 10% em 2015. A recuperação veio com juros altos, mudança na condução da política e a regra do teto de gastos, de 2016. A pandemia e o choque global de 2021 e 2022 trouxeram nova rodada de inflação alta e um ciclo forte de alta da Selic.", "O episódio de 2015 mostra também o papel dos preços administrados: a correção de tarifas de energia e de combustíveis contidas nos anos anteriores elevou a inflação de uma vez, num momento de credibilidade abalada. Separar choques de oferta de pressões de demanda é parte central do trabalho do Banco Central."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["O laboratório da aula permite comparar a Selic com a regra de Taylor mudando o juro neutro e o peso do hiato. Faça o teste: pequenas mudanças no juro neutro, que não é observável, deslocam a recomendação em um ponto ou mais. Isso mostra por que a regra é referência, não receita. Na página Política monetária, compare a Selic com as expectativas de 12 e 24 meses e com a meta; na página Fiscal, acompanhe dívida e resultado primário.", "Para investimentos, a credibilidade molda a curva de juros. Com credibilidade alta, altas de juros curtos tendem a reduzir a inflação implícita e podem até baixar os juros longos. Com credibilidade abalada ou risco fiscal, juros curtos e longos sobem juntos, e o prêmio de risco aparece nas NTN-B longas e no câmbio. Ray Dalio, ao estudar grandes crises de dívida, descreve as alavancas que países muito endividados acabam usando: austeridade, calotes e reestruturações, impressão de moeda e transferências de riqueza. A combinação escolhida define quem paga a conta.", "Para quem tem passivo indexado à inflação, esses regimes definem quanto juro real se pode travar e com que risco. Juro real alto pode ser oportunidade ou sinal de risco fiscal; a análise de credibilidade é o que separa as duas leituras."]},
+   {"titulo": "Limites e leituras", "paragrafos": ["O juro neutro e o hiato não são observados, e a incerteza sobre eles é grande. Regras simples ignoram defasagens, balanço de riscos e mudanças bruscas nas expectativas. A dominância fiscal é difícil de identificar em tempo real e não é binária: um país pode passar por graus crescentes de pressão fiscal sobre a política monetária antes de chegar a uma situação extrema.", "Para aprofundar, leia o artigo de Taylor de 1993, o de Kydland e Prescott de 1977 e o de Sargent e Wallace de 1981. Clarida, Galí e Gertler, em The Science of Monetary Policy, fazem uma síntese moderna. O artigo de Blanchard de 2004 é a referência para o caso brasileiro, e Principles for Navigating Big Debt Crises, de Dalio, mostra a mesma lógica do ponto de vista de um investidor."]}
+  ]}
 ]

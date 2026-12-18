@@ -1,703 +1,132 @@
 [
- {
-  "id": "fc-orcamento",
+ {"id": "fc-orcamento",
   "nivel": "essencial",
   "titulo": "Decisões de investimento: VPL, TIR e payback",
   "objetivo": "Avaliar projetos de investimento com valor presente líquido e taxa interna de retorno e saber quando cada regra falha.",
-  "introducao": [
-   "A pergunta de toda decisão de investimento é: o projeto vale mais do que custa? O valor presente líquido (VPL) soma os fluxos futuros descontados pelo custo de capital e subtrai o investimento. VPL positivo cria valor.",
-   "A taxa interna de retorno (TIR) é a taxa que zera o VPL. É intuitiva, mas pode enganar: projetos com fluxos que mudam de sinal várias vezes podem ter várias TIRs, e ao comparar projetos de tamanhos diferentes a maior TIR não é necessariamente o maior valor. O payback mede só o tempo de recuperação e ignora o que vem depois."
-  ],
-  "conceitos": [
-   {
-    "termo": "VPL",
-    "def": "Valor presente dos fluxos menos o investimento inicial."
-   },
-   {
-    "termo": "TIR",
-    "def": "Taxa de desconto que torna o VPL igual a zero."
-   },
-   {
-    "termo": "Payback",
-    "def": "Tempo para recuperar o investimento; ignora o valor do dinheiro no tempo na versão simples."
-   },
-   {
-    "termo": "Custo de oportunidade do capital",
-    "def": "Retorno de investimentos de risco parecido, usado como taxa de desconto."
-   },
-   {
-    "termo": "Projetos mutuamente excludentes",
-    "def": "Escolher um impede o outro; decidir pelo maior VPL."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "VPL",
-    "expr": "VPL = −I₀ + Σ FC_t / (1 + r)^t",
-    "onde": "r custo de capital do projeto.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "TIR",
-    "expr": "0 = −I₀ + Σ FC_t / (1 + TIR)^t",
-    "onde": "Resolvida por tentativa ou numericamente.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Projeto custa R$ 1.000 e paga R$ 600 em cada um dos próximos dois anos. Custo de capital de 10%.",
-   "passos": [
-    "VP do ano 1 = 600 ÷ 1,10 = 545,45.",
-    "VP do ano 2 = 600 ÷ 1,21 = 495,87.",
-    "VPL = 545,45 + 495,87 − 1.000 = R$ 41,32. A TIR é cerca de 13,07%, acima de 10%."
-   ],
-   "resultado": "VPL de R$ 41,32 e TIR de 13,07%: o projeto cria valor."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "vpl_tir",
-   "titulo": "Calcule VPL e TIR de um projeto",
-   "como_ler": "Mude a taxa e veja o VPL cruzar o zero exatamente na TIR."
-  },
-  "aplicacao": [
-   "Use o VPL como regra principal; a TIR ajuda a comunicar.",
-   "Desconte cada projeto pelo risco dele, não pelo custo médio da empresa, se o risco for diferente.",
-   "Inclua capital de giro, impostos e valor residual nos fluxos."
-  ],
-  "limitacoes": [
-   "Fluxos projetados são estimativas otimistas com frequência.",
-   "A TIR supõe reinvestimento à própria TIR.",
-   "Projetos com opções (esperar, expandir) podem ter valor além do VPL estático."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Projeto de R$ 1.000 que paga R$ 600 em cada um dos dois anos seguintes, com custo de capital de 10%. Qual o VPL, em R$?",
-    "resposta": 41.322314,
-    "tolerancia": 0.05,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Desconte cada fluxo e subtraia o investimento.",
-    "explicacao": "545,45 + 495,87 − 1.000 = R$ 41,32."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "No mesmo projeto, qual a TIR, em %?",
-    "resposta": 13.0662,
-    "tolerancia": 0.05,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Procure a taxa que zera o VPL (entre 13% e 14%).",
-    "explicacao": "A taxa que zera o VPL é cerca de 13,07% ao ano."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Dois projetos excludentes: A tem VPL de 100 e TIR de 30%; B tem VPL de 300 e TIR de 18%. Qual escolher?",
-    "opcoes": [
-     "A, pela TIR maior",
-     "B, pelo VPL maior",
-     "Os dois",
-     "Nenhum"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "A TIR maior não significa mais valor quando os tamanhos diferem.",
-     "Certo: o VPL mede o valor criado.",
-     "São excludentes.",
-     "Os dois criam valor; escolhe-se o de maior VPL."
-    ]
-   }
-  ],
-  "referencias": [
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
-   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "vpl_tir"
-  ],
-  "termos": [
-   "VPL",
-   "TIR",
-   "valor presente"
-  ],
-  "analise": {
-   "checklist": [
-    "Liste e justifique cada fluxo (incluindo capital de giro e impostos).",
-    "Use taxa compatível com o risco do projeto.",
-    "Faça sensibilidade e cenários.",
-    "Pergunte de onde vem a vantagem que gera VPL positivo."
-   ],
-   "alertas": [
-    "VPL positivo sem vantagem competitiva clara.",
-    "Valor residual responsável pela maior parte do VPL."
-   ]
-  }
- },
- {
-  "id": "fc-estrutura",
+  "introducao": ["Toda decisão de investimento responde à mesma pergunta: o projeto vale mais do que custa? O valor presente líquido (VPL) traz todos os fluxos futuros para hoje, descontados pelo retorno que se poderia obter em outro investimento de risco parecido, e subtrai o investimento. VPL positivo significa criar valor.", "A taxa interna de retorno (TIR) é a taxa que zera o VPL e é fácil de comunicar, mas engana em alguns casos. O payback mostra só o tempo de recuperação. Saber quando cada regra falha evita escolher o projeto errado."],
+  "conceitos": [{"termo": "VPL", "def": "Valor presente dos fluxos menos o investimento inicial."}, {"termo": "TIR", "def": "Taxa de desconto que torna o VPL igual a zero."}, {"termo": "Payback", "def": "Tempo para recuperar o investimento; ignora o valor do dinheiro no tempo na versão simples."}, {"termo": "Custo de oportunidade do capital", "def": "Retorno de investimentos de risco parecido, usado como taxa de desconto."}, {"termo": "Projetos mutuamente excludentes", "def": "Escolher um impede o outro; decidir pelo maior VPL."}],
+  "formulas": [{"nome": "VPL", "expr": "VPL = −I₀ + Σ FC_t / (1 + r)^t", "onde": "r custo de capital do projeto.", "tipo": "definicao"}, {"nome": "TIR", "expr": "0 = −I₀ + Σ FC_t / (1 + TIR)^t", "onde": "Resolvida por tentativa ou numericamente.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Projeto custa R$ 1.000 e paga R$ 600 em cada um dos próximos dois anos. Custo de capital de 10%.", "passos": ["VP do ano 1 = 600 ÷ 1,10 = 545,45.", "VP do ano 2 = 600 ÷ 1,21 = 495,87.", "VPL = 545,45 + 495,87 − 1.000 = R$ 41,32. A TIR é cerca de 13,07%, acima de 10%."], "resultado": "VPL de R$ 41,32 e TIR de 13,07%: o projeto cria valor."},
+  "grafico": {"tipo": "lab", "lab": "vpl_tir", "titulo": "Calcule VPL e TIR de um projeto", "como_ler": "Mude a taxa e veja o VPL cruzar o zero exatamente na TIR."},
+  "aplicacao": ["Use o VPL como regra principal; a TIR ajuda a comunicar.", "Desconte cada projeto pelo risco dele, não pelo custo médio da empresa, se o risco for diferente.", "Inclua capital de giro, impostos e valor residual nos fluxos."],
+  "limitacoes": ["Fluxos projetados são estimativas otimistas com frequência.", "A TIR supõe reinvestimento à própria TIR.", "Projetos com opções (esperar, expandir) podem ter valor além do VPL estático."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Projeto de R$ 1.000 que paga R$ 600 em cada um dos dois anos seguintes, com custo de capital de 10%. Qual o VPL, em R$?", "resposta": 41.322314, "tolerancia": 0.05, "casas": 2, "unidade": "R$", "dica": "Desconte cada fluxo e subtraia o investimento.", "explicacao": "545,45 + 495,87 − 1.000 = R$ 41,32."}, {"tipo": "numero", "pergunta": "No mesmo projeto, qual a TIR, em %?", "resposta": 13.0662, "tolerancia": 0.05, "casas": 2, "unidade": "%", "dica": "Procure a taxa que zera o VPL (entre 13% e 14%).", "explicacao": "A taxa que zera o VPL é cerca de 13,07% ao ano."}, {"tipo": "multipla", "pergunta": "Dois projetos excludentes: A tem VPL de 100 e TIR de 30%; B tem VPL de 300 e TIR de 18%. Qual escolher?", "opcoes": ["A, pela TIR maior", "B, pelo VPL maior", "Os dois", "Nenhum"], "certa": 1, "explicacoes": ["A TIR maior não significa mais valor quando os tamanhos diferem.", "Certo: o VPL mede o valor criado.", "São excludentes.", "Os dois criam valor; escolhe-se o de maior VPL."]}],
+  "referencias": ["Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).", "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman.", "Graham, J. R. e Harvey, C. R. (2001). The Theory and Practice of Corporate Finance: Evidence from the Field. Journal of Financial Economics, 60(2-3).", "Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["vpl_tir"],
+  "termos": ["VPL", "TIR", "valor presente"],
+  "analise": {"checklist": ["Liste e justifique cada fluxo (incluindo capital de giro e impostos).", "Use taxa compatível com o risco do projeto.", "Faça sensibilidade e cenários.", "Pergunte de onde vem a vantagem que gera VPL positivo."], "alertas": ["VPL positivo sem vantagem competitiva clara.", "Valor residual responsável pela maior parte do VPL."]},
+  "completo": [
+   {"titulo": "A ideia central: um real hoje vale mais que um real amanhã", "paragrafos": ["Se alguém lhe oferecesse R$ 1.000 hoje ou R$ 1.000 daqui a um ano, você escolheria hoje. Com o dinheiro na mão, dá para aplicá-lo e ter mais de R$ 1.000 no ano que vem. Esse é o valor do dinheiro no tempo, e é a base de toda a matemática de investimento. Para comparar valores em datas diferentes, é preciso trazê-los para a mesma data, e isso se faz descontando pelos juros.", "Um projeto é uma sequência de fluxos: um investimento agora e entradas de caixa nos anos seguintes. O VPL desconta cada entrada pela taxa que o investidor poderia obter em outra aplicação de risco parecido, soma tudo e subtrai o investimento. Se o resultado é positivo, o projeto entrega mais do que a melhor alternativa. Se é negativo, o dinheiro renderia mais em outro lugar.", "Essa taxa de desconto se chama custo de oportunidade do capital. Ela não é o juro que a empresa paga ao banco, e sim o retorno que se abre mão ao escolher este projeto. No Brasil, onde os títulos públicos pagaram juros altos em boa parte das últimas décadas, essa barra costuma ser elevada, e muitos projetos que seriam atraentes em países de juros baixos não se pagam aqui."]},
+   {"titulo": "Como funciona o cálculo, em palavras", "paragrafos": ["No exemplo da aula, o projeto custa R$ 1.000 e paga R$ 600 em cada um dos dois anos seguintes, com custo de capital de 10%. O primeiro fluxo, dividido por 1,10, vale R$ 545,45 hoje. O segundo é dividido por 1,10 duas vezes, ou 1,21, e vale R$ 495,87. Somados, dão R$ 1.041,32. Tirando o investimento, sobra um VPL de R$ 41,32. É como se o projeto entregasse hoje R$ 41,32 a mais do que custa.", "A TIR faz a pergunta ao contrário: qual taxa de desconto tornaria o VPL exatamente zero? No exemplo, é cerca de 13,07%. Como ela supera o custo de capital de 10%, o projeto passa. Para projetos convencionais, com um investimento inicial seguido de entradas, as duas regras concordam: VPL positivo equivale a TIR acima do custo de capital.", "O payback conta quanto tempo leva para recuperar o investimento. No exemplo, depois do primeiro ano faltam R$ 400, recuperados em dois terços do segundo ano: payback de cerca de um ano e oito meses. É intuitivo, mas ignora o que acontece depois desse prazo e, na versão simples, ignora o valor do dinheiro no tempo. O payback descontado corrige a segunda falha, mas não a primeira."]},
+   {"titulo": "Quando a TIR engana", "paragrafos": ["A TIR tem três armadilhas conhecidas. A primeira é a escala. Um projeto que investe R$ 100 e tem TIR de 50% pode criar menos valor do que um que investe R$ 10.000 com TIR de 20%. Entre projetos mutuamente excludentes, escolhe-se o de maior VPL, não o de maior TIR.", "A segunda é a de fluxos que mudam de sinal mais de uma vez, como numa mina que exige gastos de fechamento no fim. Nesses casos podem existir duas ou mais TIRs, ou nenhuma, e o número perde sentido. A terceira está ligada ao reinvestimento: ao ranquear projetos pela TIR, trata-se cada um como se seus fluxos intermediários rendessem a própria TIR, o que pode ser irreal para projetos com TIR muito alta. A TIR modificada, que reinveste os fluxos ao custo de capital, é uma forma de contornar o problema.", "Por isso os manuais, como o de Brealey, Myers e Allen, tratam o VPL como a regra principal e a TIR como uma forma útil de comunicar. Uma pesquisa de Graham e Harvey (2001) com diretores financeiros americanos mostrou que a maioria usa VPL e TIR com frequência, e que muitos ainda olham o payback, em geral como medida complementar de risco e liquidez."]},
+   {"titulo": "O caso brasileiro: juros, inflação e concessões", "paragrafos": ["No Brasil, dois cuidados aparecem em quase todo projeto. O primeiro é a coerência entre inflação e taxa. Se os fluxos estão em reais correntes, incluindo reajustes, a taxa de desconto deve ser nominal. Se estão em reais de hoje, a taxa deve ser real. Misturar fluxos nominais com taxa real infla o VPL; o contrário o reduz. Com inflação de 4% ou 5% ao ano, o erro acumulado em vinte anos é enorme.", "O segundo é a sensibilidade à taxa. Projetos longos, como os de infraestrutura, são muito sensíveis ao custo de capital, porque a maior parte do valor está nos fluxos distantes. Uma alta de dois pontos nos juros reais pode tornar negativo um projeto que parecia ótimo. Por isso o ciclo de juros, tema das trilhas de política monetária e de títulos públicos, afeta diretamente o investimento das empresas.", "Nos leilões de concessão de rodovias, energia e saneamento, a lógica do VPL é explícita. O poder concedente calcula uma tarifa ou um valor de outorga compatível com uma taxa de retorno considerada justa para o risco, e os participantes disputam quanto dessa margem estão dispostos a ceder. Agências reguladoras, como a ANEEL no setor elétrico, publicam metodologias de custo de capital usadas nas revisões tarifárias."]},
+   {"titulo": "Use o laboratório de VPL e TIR", "paragrafos": ["O laboratório de VPL e TIR da Academia mostra a curva do VPL para cada taxa de desconto. Comece com os valores padrão do exemplo e veja a curva cortar o zero perto de 13%. Depois aumente a duração do projeto para dez anos, mantendo o fluxo anual, e note como a curva fica mais inclinada: projetos longos são mais sensíveis à taxa. Por fim, coloque um crescimento anual no fluxo e veja o VPL subir rapidamente.", "Um exercício útil é reduzir o fluxo anual em 10% e aumentar a taxa em dois pontos ao mesmo tempo. Esse tipo de teste de sensibilidade mostra quanto de folga o projeto tem. Projetos que só ficam de pé no cenário otimista merecem desconfiança.", "O mesmo raciocínio vale para quem investe em títulos. Uma NTN-B ou uma debênture é um projeto com fluxos conhecidos, e a taxa que zera o VPL a partir do preço é a taxa de compra do título. A trilha de renda fixa usa exatamente esta matemática."]},
+   {"titulo": "Erros comuns: o problema raramente está na fórmula", "paragrafos": ["Os erros mais caros estão nos fluxos, não na conta. Os mais frequentes são: incluir custos já incorridos, que não mudam com a decisão; esquecer o capital de giro que o projeto prende e libera no fim; ignorar impostos; não considerar a perda de vendas de outros produtos da própria empresa; e descontar fluxos de um projeto arriscado pelo custo médio de uma empresa conservadora.", "Há também um erro de comportamento. Daniel Kahneman descreve, em Thinking, Fast and Slow, a falácia do planejamento: a tendência de prever prazos e custos com base no melhor cenário, ignorando a experiência de projetos parecidos. Grandes obras costumam atrasar e estourar orçamento. Uma defesa prática é comparar as projeções com o histórico de projetos semelhantes, a chamada visão de fora.", "Por fim, uma pergunta que os manuais recomendam: de onde vem o VPL positivo? Em mercados competitivos, retornos acima do custo de capital atraem concorrentes. Se o projeto não tem uma vantagem clara, como custo menor, tecnologia, localização ou contrato, o VPL positivo pode ser só otimismo nas premissas."]},
+   {"titulo": "Para ir além", "paragrafos": ["Brealey, Myers e Allen apresentam o VPL e suas alternativas com clareza e muitos exemplos. Damodaran discute como escolher a taxa e montar os fluxos na prática. O artigo de Graham e Harvey mostra como as empresas realmente decidem. As próximas aulas desta trilha mostram como a forma de financiamento afeta o custo de capital e por que projetos com flexibilidade podem valer mais do que o VPL estático indica.", "Para quem gosta de testar o raciocínio, um bom exercício é pegar um projeto conhecido, como uma concessão recém-leiloada, e listar quais premissas mais mexem no valor: tarifa, demanda, investimento ou taxa de desconto. Esse mapa de sensibilidade costuma dizer mais do que o próprio VPL."]}
+  ]},
+ {"id": "fc-estrutura",
   "nivel": "analista",
   "titulo": "Estrutura de capital: Modigliani-Miller, impostos, falência e pecking order",
   "objetivo": "Entender quando a dívida cria valor, quando destrói e como as empresas escolhem a forma de se financiar.",
-  "introducao": [
-   "Modigliani e Miller mostraram que, num mundo sem impostos, custos de falência ou assimetria de informação, a forma de financiamento não muda o valor da empresa: a dívida só redistribui o risco entre credores e acionistas, e o custo do capital próprio sobe com a alavancagem.",
-   "No mundo real, juros são dedutíveis do imposto, o que favorece a dívida; mas dívida demais traz custos de dificuldades financeiras (perda de clientes, fornecedores mais duros, investimento interrompido). A teoria do trade-off busca o equilíbrio. A teoria da hierarquia (pecking order) observa que empresas preferem lucro retido, depois dívida e só por último emitir ações, porque emitir ações sinaliza que a ação pode estar cara."
-  ],
-  "conceitos": [
-   {
-    "termo": "Modigliani-Miller (MM)",
-    "def": "Teoremas sobre a irrelevância da estrutura de capital sob hipóteses ideais."
-   },
-   {
-    "termo": "Benefício fiscal da dívida",
-    "def": "Valor presente da economia de imposto gerada pelos juros."
-   },
-   {
-    "termo": "Custos de dificuldades financeiras",
-    "def": "Perdas diretas e indiretas associadas ao risco de falência."
-   },
-   {
-    "termo": "Trade-off",
-    "def": "Escolha da dívida que equilibra benefício fiscal e custo de dificuldades financeiras."
-   },
-   {
-    "termo": "Pecking order",
-    "def": "Preferência por financiamento interno, depois dívida e por último ações."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "MM com impostos (dívida perpétua)",
-    "expr": "V_L = V_U + t × D",
-    "onde": "V_L valor alavancado; V_U sem dívida; t alíquota; D dívida.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "MM II (sem impostos)",
-    "expr": "r_E = r_A + (r_A − r_D) × D/E",
-    "onde": "O custo do capital próprio sobe com a alavancagem.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma empresa sem dívida vale R$ 1.000. Ela toma R$ 300 de dívida perpétua; alíquota de 34%.",
-   "passos": [
-    "Benefício fiscal = 0,34 × 300 = R$ 102.",
-    "Valor alavancado = 1.000 + 102 = R$ 1.102.",
-    "Na prática, parte desse ganho é consumida pelo custo esperado de dificuldades financeiras."
-   ],
-   "resultado": "Valor de R$ 1.102 pelo modelo MM com impostos."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "dcf",
-   "titulo": "Veja o efeito do WACC no valor",
-   "como_ler": "A estrutura de capital entra no WACC; mude-o e veja o valor reagir."
-  },
-  "aplicacao": [
-   "Empresas com caixa estável e ativos tangíveis suportam mais dívida.",
-   "Para o credor, o lado do trade-off que importa é o custo de dificuldades financeiras.",
-   "Emissões de ações costumam derrubar o preço: o mercado lê como sinal."
-  ],
-  "limitacoes": [
-   "As teorias explicam padrões, mas não dão um número ótimo exato.",
-   "Benefício fiscal depende de lucro tributável futuro.",
-   "Regras tributárias mudam."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Valor sem dívida de R$ 1.000, dívida perpétua de R$ 300 e alíquota de 34%. Qual o valor alavancado, em R$?",
-    "resposta": 1102.0,
-    "tolerancia": 0.5,
-    "casas": 0,
-    "unidade": "R$",
-    "dica": "Some t × D ao valor sem dívida.",
-    "explicacao": "1.000 + 0,34 × 300 = R$ 1.102."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Custo dos ativos de 12%, custo da dívida de 8% e D/E de 1. Pelo MM II, qual o custo do capital próprio, em %?",
-    "resposta": 16.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Use r_E = r_A + (r_A − r_D) × D/E.",
-    "explicacao": "12 + (12 − 8) × 1 = 16%."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Segundo a pecking order, uma empresa que precisa de recursos prefere primeiro:",
-    "opcoes": [
-     "Emitir ações",
-     "Lucros retidos",
-     "Dívida subordinada",
-     "Vender a empresa"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Emitir ações é a última opção.",
-     "Certo: recurso interno não exige revelar informação ao mercado.",
-     "Dívida vem depois do recurso interno.",
-     "Não faz parte da hierarquia."
-    ]
-   }
-  ],
-  "referencias": [
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
-   "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman.",
-   "Modigliani, F. e Miller, M. (1958). The Cost of Capital, Corporation Finance and the Theory of Investment. American Economic Review, 48(3)."
-  ],
-  "links": [
-   {
-    "visao": "creditoprivado",
-    "rotulo": "Crédito privado"
-   }
-  ],
-  "laboratorios": [
-   "dcf"
-  ],
-  "termos": [
-   "Modigliani-Miller",
-   "alavancagem",
-   "WACC"
-  ],
-  "analise": {
-   "checklist": [
-    "Compare alavancagem com pares e com a estabilidade do caixa.",
-    "Estime o custo de dificuldades financeiras do setor.",
-    "Verifique se há lucro tributável para usar o benefício fiscal."
-   ],
-   "alertas": [
-    "Alavancagem crescendo para pagar dividendos.",
-    "Emissão de ações logo após um pico de preço."
-   ]
-  }
- },
- {
-  "id": "fc-dividendos",
+  "introducao": ["Modigliani e Miller mostraram que, num mundo ideal sem impostos nem custos de falência, a forma de financiamento não muda o valor da empresa: a dívida só redistribui o risco entre credores e acionistas.", "No mundo real, os juros reduzem o imposto e favorecem a dívida, mas dívida demais traz custos de dificuldades financeiras. A teoria do trade-off busca o equilíbrio, e a pecking order explica por que as empresas preferem lucro retido e dívida a emitir ações. No Brasil, juros altos, juros sobre capital próprio e crédito subsidiado mudam essa conta."],
+  "conceitos": [{"termo": "Modigliani-Miller (MM)", "def": "Teoremas sobre a irrelevância da estrutura de capital sob hipóteses ideais."}, {"termo": "Benefício fiscal da dívida", "def": "Valor presente da economia de imposto gerada pelos juros."}, {"termo": "Custos de dificuldades financeiras", "def": "Perdas diretas e indiretas associadas ao risco de falência."}, {"termo": "Trade-off", "def": "Escolha da dívida que equilibra benefício fiscal e custo de dificuldades financeiras."}, {"termo": "Pecking order", "def": "Preferência por financiamento interno, depois dívida e por último ações."}],
+  "formulas": [{"nome": "MM com impostos (dívida perpétua)", "expr": "V_L = V_U + t × D", "onde": "V_L valor alavancado; V_U sem dívida; t alíquota; D dívida.", "tipo": "modelo"}, {"nome": "MM II (sem impostos)", "expr": "r_E = r_A + (r_A − r_D) × D/E", "onde": "O custo do capital próprio sobe com a alavancagem.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Uma empresa sem dívida vale R$ 1.000. Ela toma R$ 300 de dívida perpétua; alíquota de 34%.", "passos": ["Benefício fiscal = 0,34 × 300 = R$ 102.", "Valor alavancado = 1.000 + 102 = R$ 1.102.", "Na prática, parte desse ganho é consumida pelo custo esperado de dificuldades financeiras."], "resultado": "Valor de R$ 1.102 pelo modelo MM com impostos."},
+  "grafico": {"tipo": "lab", "lab": "dcf", "titulo": "Veja o efeito do WACC no valor", "como_ler": "A estrutura de capital entra no WACC; mude-o e veja o valor reagir."},
+  "aplicacao": ["Empresas com caixa estável e ativos tangíveis suportam mais dívida.", "Para o credor, o lado do trade-off que importa é o custo de dificuldades financeiras.", "Emissões de ações costumam derrubar o preço: o mercado lê como sinal."],
+  "limitacoes": ["As teorias explicam padrões, mas não dão um número ótimo exato.", "Benefício fiscal depende de lucro tributável futuro.", "Regras tributárias mudam."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Valor sem dívida de R$ 1.000, dívida perpétua de R$ 300 e alíquota de 34%. Qual o valor alavancado, em R$?", "resposta": 1102.0, "tolerancia": 0.5, "casas": 0, "unidade": "R$", "dica": "Some t × D ao valor sem dívida.", "explicacao": "1.000 + 0,34 × 300 = R$ 1.102."}, {"tipo": "numero", "pergunta": "Custo dos ativos de 12%, custo da dívida de 8% e D/E de 1. Pelo MM II, qual o custo do capital próprio, em %?", "resposta": 16.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Use r_E = r_A + (r_A − r_D) × D/E.", "explicacao": "12 + (12 − 8) × 1 = 16%."}, {"tipo": "multipla", "pergunta": "Segundo a pecking order, uma empresa que precisa de recursos prefere primeiro:", "opcoes": ["Emitir ações", "Lucros retidos", "Dívida subordinada", "Vender a empresa"], "certa": 1, "explicacoes": ["Emitir ações é a última opção.", "Certo: recurso interno não exige revelar informação ao mercado.", "Dívida vem depois do recurso interno.", "Não faz parte da hierarquia."]}],
+  "referencias": ["Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).", "Damodaran, A. Finanças Corporativas: teoria e prática (Applied Corporate Finance). Wiley/Bookman.", "Modigliani, F. e Miller, M. (1958). The Cost of Capital, Corporation Finance and the Theory of Investment. American Economic Review, 48(3).", "Modigliani, F. e Miller, M. (1963). Corporate Income Taxes and the Cost of Capital: A Correction. American Economic Review, 53(3).", "Myers, S. C. (1984). The Capital Structure Puzzle. Journal of Finance, 39(3).", "Jensen, M. e Meckling, W. (1976). Theory of the Firm: Managerial Behavior, Agency Costs and Ownership Structure. Journal of Financial Economics, 3(4).", "Dalio, R. (2018). Principles for Navigating Big Debt Crises. Bridgewater."],
+  "links": [{"visao": "creditoprivado", "rotulo": "Crédito privado"}],
+  "laboratorios": ["dcf"],
+  "termos": ["Modigliani-Miller", "alavancagem", "WACC"],
+  "analise": {"checklist": ["Compare alavancagem com pares e com a estabilidade do caixa.", "Estime o custo de dificuldades financeiras do setor.", "Verifique se há lucro tributável para usar o benefício fiscal."], "alertas": ["Alavancagem crescendo para pagar dividendos.", "Emissão de ações logo após um pico de preço."]},
+  "completo": [
+   {"titulo": "A ideia central: o tamanho da pizza e as fatias", "paragrafos": ["Uma empresa gera um fluxo de caixa com seus ativos. Esse fluxo é dividido entre credores, que recebem juros e principal, e acionistas, que ficam com o resto. A pergunta da estrutura de capital é se mudar a proporção entre dívida e ações muda o valor total. Merton Miller gostava de uma imagem: cortar a pizza em mais pedaços não aumenta a pizza.", "Em 1958, Franco Modigliani e Merton Miller formalizaram esse argumento. Sob hipóteses ideais, sem impostos, sem custos de falência, com informação igual para todos e com investidores podendo tomar emprestado nas mesmas condições que a empresa, o valor da firma depende só dos ativos. Se a dívida tornasse a empresa mais valiosa, os investidores poderiam replicar essa alavancagem por conta própria, e a arbitragem eliminaria a diferença.", "A segunda proposição explica o mecanismo. A dívida é mais barata que o capital próprio, mas ao usar mais dívida o acionista passa a carregar um risco maior, porque recebe por último. O custo do capital próprio sobe exatamente o suficiente para compensar a troca, e o custo médio fica igual. A importância do teorema não é dizer que a estrutura não importa, e sim mostrar onde procurar: ela só importa por causa das imperfeições."]},
+   {"titulo": "Primeira imperfeição: os impostos", "paragrafos": ["Na maioria dos países, inclusive no Brasil, os juros são dedutíveis do lucro tributável. Isso cria um subsídio à dívida: parte do custo dos juros é paga pelo governo, na forma de imposto menor. Em 1963, Modigliani e Miller corrigiram o modelo para incluir esse efeito. Com dívida perpétua, o valor da empresa alavancada passa a ser o valor sem dívida mais a alíquota vezes a dívida. No exemplo da aula, R$ 300 de dívida com alíquota de 34% acrescentam R$ 102 de valor.", "Levado ao pé da letra, o resultado sugeriria empresas financiadas quase só com dívida, o que não se observa. Miller argumentou em 1977 que, considerando também o imposto pago pelos investidores sobre juros e sobre ganhos com ações, a vantagem fiscal da dívida para a economia como um todo é menor. O benefício também só existe se a empresa tiver lucro tributável para abater os juros.", "O Brasil tem uma particularidade importante: os juros sobre capital próprio (JCP), criados pela Lei nº 9.249 de 1995, permitem deduzir uma remuneração calculada sobre o patrimônio líquido. Isso reduz a vantagem fiscal relativa da dívida, porque parte do capital próprio também gera dedução. As regras do JCP vêm sendo discutidas e alteradas, e é preciso conferir as vigentes antes de qualquer cálculo."]},
+   {"titulo": "Segunda imperfeição: o custo de quebrar", "paragrafos": ["Dívida traz obrigação fixa. Se o caixa cai, a empresa pode não conseguir pagar, e o processo de reestruturação tem custos diretos, como advogados, assessores e tempo de tribunal, e custos indiretos, muitas vezes maiores: clientes que deixam de comprar por medo de não ter assistência, fornecedores que cortam o prazo, funcionários bons que saem e investimentos rentáveis que deixam de ser feitos por falta de dinheiro.", "A teoria do trade-off diz que a empresa escolhe a dívida que equilibra o benefício fiscal e o valor esperado desses custos. O resultado é intuitivo: empresas com caixa estável e ativos tangíveis, que mantêm valor numa venda, como elétricas e concessões, suportam mais dívida. Empresas com caixa volátil e ativos intangíveis, como tecnologia e farmacêuticas, devem usar menos.", "A literatura de agência acrescentou outros efeitos. Jensen e Meckling (1976) mostraram que, perto da falência, acionistas têm incentivo a apostar em projetos arriscados com o dinheiro dos credores, porque ficam com o ganho e dividem a perda. Jensen (1986) argumentou, por outro lado, que a dívida disciplina gestores de empresas com muito caixa livre, porque os obriga a pagar juros em vez de gastar em projetos ruins."]},
+   {"titulo": "Terceira imperfeição: informação desigual e a pecking order", "paragrafos": ["Os gestores sabem mais sobre a empresa do que os investidores de fora. Myers e Majluf (1984) mostraram que isso cria um problema na emissão de ações: se os gestores só emitem quando acham a ação cara, o mercado aprende a ler a emissão como sinal negativo e derruba o preço. Para evitar esse custo, empresas preferem financiar-se com lucro retido, depois com dívida, que é menos sensível à informação, e só em último caso com ações.", "Essa hierarquia, que Myers chamou de pecking order em 1984, explica por que empresas muito lucrativas costumam ter pouca dívida, algo que o trade-off puro não explica bem: elas simplesmente não precisam de financiamento externo. Também explica a queda típica do preço da ação quando uma empresa anuncia uma oferta subsequente de ações.", "Nenhuma das teorias explica tudo. Pesquisas com diretores financeiros, como a de Graham e Harvey, mostram que flexibilidade financeira e preservação do rating aparecem entre as preocupações mais citadas na escolha da dívida. Na prática, as empresas parecem buscar uma faixa de alavancagem, e não um número exato."]},
+   {"titulo": "O caso brasileiro: juros altos, indexação e ciclos de crédito", "paragrafos": ["No Brasil, o custo da dívida é alto e boa parte dela é atrelada ao CDI. Isso faz a alavancagem das empresas sensível ao ciclo da Selic: quando o Banco Central sobe os juros, a despesa financeira sobe quase imediatamente, justamente quando a economia desacelera e o resultado cai. Esse efeito duplo aparece nos episódios de alta de recuperações judiciais depois de ciclos de aperto, e é o que o laboratório de teste de estresse de um emissor simula na trilha de crédito.", "Por décadas, as empresas tiveram acesso a crédito subsidiado do BNDES, com custo abaixo do mercado, o que distorcia a escolha entre fontes. Desde 2018, a TLP substituiu gradualmente a TJLP nos novos empréstimos do banco, aproximando o custo das condições de mercado. Ao mesmo tempo, o mercado de debêntures cresceu, com destaque para as debêntures incentivadas da Lei nº 12.431 de 2011, que dão isenção de imposto de renda ao investidor pessoa física em projetos de infraestrutura.", "Ray Dalio, em Principles for Navigating Big Debt Crises, mostra como ciclos de endividamento se repetem: crédito fácil eleva a alavancagem, a alta dos juros ou a queda da renda expõem quem se endividou demais, e a desalavancagem é dolorosa. Para a análise de empresas, a lição é olhar a alavancagem pensando no pior momento do ciclo, e não no atual."]},
+   {"titulo": "Como ler no site e o que muda nos investimentos", "paragrafos": ["O laboratório de fluxo de caixa descontado da Academia mostra como o custo médio ponderado do capital (WACC) mexe no valor. A estrutura de capital entra no WACC pelos pesos de dívida e ações e pelo benefício fiscal dos juros. Experimente reduzir o WACC em um ponto e veja o valor subir, e depois lembre que, pelo raciocínio de Modigliani e Miller, reduzir o WACC apenas trocando ações por dívida tem limite, porque o custo das duas fontes sobe com o risco.", "Para o credor, o lado do trade-off que importa é o custo de dificuldades financeiras. Alavancagem crescendo para pagar dividendos ou recomprar ações, dívida curta financiando ativos longos e dívida em dólar sem receita em dólar são sinais de alerta. A página de Crédito privado do site mostra como os spreads do mercado reagem a essas mudanças de perfil.", "Para o acionista, a alavancagem amplia o retorno nos anos bons e as perdas nos ruins, como mostra a aula de DuPont da trilha de contabilidade. Ações de empresas muito alavancadas se comportam, em parte, como opções sobre os ativos, sensíveis a juros e ao ciclo."]},
+   {"titulo": "Limites e para ir além", "paragrafos": ["As teorias explicam padrões, mas não dão um número ótimo. O benefício fiscal depende de lucro futuro e de regras que mudam, e os custos de falência são difíceis de medir. Além disso, a estrutura observada reflete o histórico: uma empresa que teve prejuízos acumula dívida não por escolha, mas por necessidade.", "Para aprofundar, o artigo original de Modigliani e Miller (1958) e a correção de 1963 são leituras clássicas. Myers (1984) resume o debate entre trade-off e pecking order em um texto acessível. Brealey, Myers e Allen e Damodaran trazem a aplicação prática. A próxima aula trata do outro lado da moeda: como a empresa devolve caixa aos acionistas."]}
+  ]},
+ {"id": "fc-dividendos",
   "nivel": "analista",
   "titulo": "Dividendos, JCP e recompras: como a empresa devolve caixa ao acionista",
   "objetivo": "Entender as formas de remunerar o acionista, o que elas sinalizam e os efeitos fiscais no Brasil.",
-  "introducao": [
-   "Empresas devolvem caixa por dividendos, juros sobre capital próprio (JCP) e recompras de ações. Num mundo sem impostos e custos, a forma seria irrelevante (outra contribuição de Miller e Modigliani). Na prática, impostos, sinalização e a disciplina sobre a gestão importam.",
-   "No Brasil, a lei exige um dividendo mínimo e o JCP é dedutível para a empresa e tributado na fonte para o acionista; as regras tributárias de dividendos e JCP têm mudado, e é preciso conferir as vigentes. Recompras reduzem o número de ações e aumentam o lucro por ação, e são boas quando a ação está barata."
-  ],
-  "conceitos": [
-   {
-    "termo": "Dividend yield",
-    "def": "Dividendos dos últimos 12 meses divididos pelo preço."
-   },
-   {
-    "termo": "Payout",
-    "def": "Parte do lucro distribuída aos acionistas."
-   },
-   {
-    "termo": "JCP",
-    "def": "Juros sobre capital próprio: remuneração dedutível para a empresa, tributada na fonte."
-   },
-   {
-    "termo": "Recompra",
-    "def": "Compra das próprias ações pela empresa."
-   },
-   {
-    "termo": "Sinalização",
-    "def": "Mudanças na política de dividendos transmitem informação sobre o futuro."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Dividend yield",
-    "expr": "DY = dividendos por ação / preço",
-    "onde": "Em % ao ano.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Crescimento sustentável",
-    "expr": "g = ROE × (1 − payout)",
-    "onde": "Lucro retido reinvestido ao ROE.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma ação de R$ 40 pagou R$ 2 de dividendos no ano; lucro por ação de R$ 5 e ROE de 15%.",
-   "passos": [
-    "DY = 2 ÷ 40 = 5%.",
-    "Payout = 2 ÷ 5 = 40%.",
-    "Crescimento sustentável = 15% × 0,60 = 9%."
-   ],
-   "resultado": "DY de 5%, payout de 40% e crescimento sustentável de 9%."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Ibovespa, variação em 12 meses",
-   "series": [
-    "ibov"
-   ],
-   "como_ler": "Parte relevante do retorno das ações brasileiras vem de dividendos; o índice já os reinveste.",
-   "tr": {
-    "ibov": "var12"
-   }
-  },
-  "aplicacao": [
-   "Dividend yield alto pode refletir preço caído por um problema, não generosidade.",
-   "Para o credor, dividendos altos com alavancagem crescente são sinal de alerta.",
-   "Recompras com a ação cara destroem valor."
-  ],
-  "limitacoes": [
-   "Tributação de dividendos e JCP pode mudar.",
-   "Payout alto limita o crescimento sem nova captação.",
-   "Dividendos extraordinários distorcem o yield."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Ação de R$ 40 que pagou R$ 2 em dividendos no ano. Qual o dividend yield, em %?",
-    "resposta": 5.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Divida os dividendos pelo preço.",
-    "explicacao": "A conta: 2 ÷ 40 = 5% ao ano."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "ROE de 15% e payout de 40%. Qual o crescimento sustentável, em %?",
-    "resposta": 9.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Use ROE × (1 − payout).",
-    "explicacao": "A conta: 15% × 0,6 = 9% ao ano."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Uma empresa com dívida crescente aumenta muito os dividendos. Para o credor isso é:",
-    "opcoes": [
-     "Bom sinal",
-     "Sinal de alerta",
-     "Indiferente",
-     "Sempre exigido por lei"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Caixa saindo para acionistas reduz o colchão dos credores.",
-     "Certo: transfere valor dos credores para os acionistas.",
-     "Afeta diretamente o risco de crédito.",
-     "A lei exige mínimo, não aumentos."
-    ]
-   }
-  ],
-  "referencias": [
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
-   "Lei nº 6.404/1976 (dividendo obrigatório) e Lei nº 9.249/1995 (juros sobre capital próprio)."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
+  "introducao": ["Empresas devolvem caixa aos acionistas por dividendos, juros sobre capital próprio (JCP) e recompras de ações. Num mundo sem impostos nem custos, a forma seria indiferente, como mostraram Miller e Modigliani. Na prática, impostos, sinalização e a disciplina sobre os gestores fazem diferença.", "No Brasil, a lei exige um dividendo mínimo, o JCP é dedutível para a empresa e as regras de tributação vêm mudando. Entender a política de distribuição ajuda a ler o dividend yield sem cair em armadilhas e a perceber quando a distribuição está sendo paga com dívida."],
+  "conceitos": [{"termo": "Dividend yield", "def": "Dividendos dos últimos 12 meses divididos pelo preço."}, {"termo": "Payout", "def": "Parte do lucro distribuída aos acionistas."}, {"termo": "JCP", "def": "Juros sobre capital próprio: remuneração dedutível para a empresa, tributada na fonte."}, {"termo": "Recompra", "def": "Compra das próprias ações pela empresa."}, {"termo": "Sinalização", "def": "Mudanças na política de dividendos transmitem informação sobre o futuro."}],
+  "formulas": [{"nome": "Dividend yield", "expr": "DY = dividendos por ação / preço", "onde": "Em % ao ano.", "tipo": "definicao"}, {"nome": "Crescimento sustentável", "expr": "g = ROE × (1 − payout)", "onde": "Lucro retido reinvestido ao ROE.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "Uma ação de R$ 40 pagou R$ 2 de dividendos no ano; lucro por ação de R$ 5 e ROE de 15%.", "passos": ["DY = 2 ÷ 40 = 5%.", "Payout = 2 ÷ 5 = 40%.", "Crescimento sustentável = 15% × 0,60 = 9%."], "resultado": "DY de 5%, payout de 40% e crescimento sustentável de 9%."},
+  "grafico": {"tipo": "empirico", "titulo": "Ibovespa, variação em 12 meses", "series": ["ibov"], "como_ler": "Parte relevante do retorno das ações brasileiras vem de dividendos; o índice já os reinveste.", "tr": {"ibov": "var12"}},
+  "aplicacao": ["Dividend yield alto pode refletir preço caído por um problema, não generosidade.", "Para o credor, dividendos altos com alavancagem crescente são sinal de alerta.", "Recompras com a ação cara destroem valor."],
+  "limitacoes": ["Tributação de dividendos e JCP pode mudar.", "Payout alto limita o crescimento sem nova captação.", "Dividendos extraordinários distorcem o yield."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Ação de R$ 40 que pagou R$ 2 em dividendos no ano. Qual o dividend yield, em %?", "resposta": 5.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Divida os dividendos pelo preço.", "explicacao": "A conta: 2 ÷ 40 = 5% ao ano."}, {"tipo": "numero", "pergunta": "ROE de 15% e payout de 40%. Qual o crescimento sustentável, em %?", "resposta": 9.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Use ROE × (1 − payout).", "explicacao": "A conta: 15% × 0,6 = 9% ao ano."}, {"tipo": "multipla", "pergunta": "Uma empresa com dívida crescente aumenta muito os dividendos. Para o credor isso é:", "opcoes": ["Bom sinal", "Sinal de alerta", "Indiferente", "Sempre exigido por lei"], "certa": 1, "explicacoes": ["Caixa saindo para acionistas reduz o colchão dos credores.", "Certo: transfere valor dos credores para os acionistas.", "Afeta diretamente o risco de crédito.", "A lei exige mínimo, não aumentos."]}],
+  "referencias": ["Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).", "Lei nº 6.404/1976 (dividendo obrigatório) e Lei nº 9.249/1995 (juros sobre capital próprio).", "Miller, M. e Modigliani, F. (1961). Dividend Policy, Growth, and the Valuation of Shares. Journal of Business, 34(4).", "Lintner, J. (1956). Distribution of Incomes of Corporations Among Dividends, Retained Earnings, and Taxes. American Economic Review, 46(2).", "Fama, E. e French, K. (2001). Disappearing Dividends: Changing Firm Characteristics or Lower Propensity to Pay? Journal of Financial Economics, 60(1).", "Marks, H. (2011). The Most Important Thing: Uncommon Sense for the Thoughtful Investor. Columbia University Press."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
   "laboratorios": [],
-  "termos": [
-   "dividend yield",
-   "payout",
-   "JCP"
-  ],
-  "analise": {
-   "checklist": [
-    "Compare dividendos com o fluxo de caixa livre.",
-    "Veja se a dívida está financiando a distribuição.",
-    "Confira a tributação vigente."
-   ],
-   "alertas": [
-    "Dividendos maiores que o FCL por vários anos.",
-    "Recompras com dinheiro emprestado e ação cara."
-   ]
-  }
- },
- {
-  "id": "fc-fusoes",
+  "termos": ["dividend yield", "payout", "JCP"],
+  "analise": {"checklist": ["Compare dividendos com o fluxo de caixa livre.", "Veja se a dívida está financiando a distribuição.", "Confira a tributação vigente."], "alertas": ["Dividendos maiores que o FCL por vários anos.", "Recompras com dinheiro emprestado e ação cara."]},
+  "completo": [
+   {"titulo": "A ideia central: devolver caixa não cria valor por si só", "paragrafos": ["Quando uma empresa paga R$ 2 de dividendo por ação, o caixa dela cai R$ 2 por ação, e o preço da ação tende a cair na mesma medida na data em que passa a ser negociada sem o direito ao dividendo. O acionista troca R$ 2 em ação por R$ 2 em dinheiro. Sua riqueza não muda. Esse é o núcleo do argumento de Miller e Modigliani, de 1961: com mercados perfeitos, a política de dividendos é irrelevante, porque o que cria valor são os investimentos da empresa, e não a forma de distribuir o resultado.", "O argumento tem uma consequência prática. Um acionista que quer renda pode vender um pedaço das ações, criando o próprio dividendo. Um acionista que não quer renda pode reinvestir o dividendo recebido. Se não há custos nem impostos, cada um ajusta a carteira ao seu gosto, e a empresa não precisa se preocupar com isso.", "Como em Modigliani-Miller sobre a dívida, a irrelevância é um ponto de partida. A política de distribuição passa a importar quando há impostos diferentes para dividendos e ganhos de capital, custos para emitir ações, informação desigual entre gestores e investidores e conflitos de interesse sobre o uso do caixa."]},
+   {"titulo": "Por que, na prática, a forma importa", "paragrafos": ["O primeiro fator é a sinalização. John Lintner entrevistou gestores americanos nos anos 1950 e concluiu, em artigo de 1956, que as empresas suavizam os dividendos: definem um payout de longo prazo e ajustam o dividendo devagar, só quando acreditam que o lucro mais alto é permanente. Por isso um aumento de dividendo costuma ser lido como sinal de confiança, e um corte, como má notícia, muitas vezes com forte queda do preço.", "O segundo é a disciplina. Michael Jensen argumentou em 1986 que empresas com muito caixa livre e poucas oportunidades boas tendem a gastá-lo em projetos e aquisições ruins. Distribuir esse caixa protege os acionistas do excesso de confiança dos gestores. Isso ajuda a explicar por que mercados recebem bem políticas de distribuição claras em empresas maduras.", "O terceiro são os impostos e as preferências dos investidores. Se dividendos pagam mais imposto que ganhos de capital, recompras ficam mais atraentes, como nos Estados Unidos, onde as recompras ganharam muito espaço a partir dos anos 1980. Investidores também se agrupam por preferência: fundos de pensão e aposentados que precisam de fluxo regular tendem a valorizar empresas pagadoras, enquanto outros preferem empresas que reinvestem."]},
+   {"titulo": "As regras brasileiras: dividendo mínimo, JCP e tributação", "paragrafos": ["A Lei das S.A., de 1976, criou o dividendo obrigatório. A empresa deve fixar no estatuto a parcela do lucro a distribuir; se o estatuto for omisso, o mínimo é metade do lucro líquido ajustado, e quando o estatuto é alterado para incluir a regra, o piso é de 25% do lucro ajustado. Na prática, 25% virou a referência mais comum. Empresas podem reter o dividendo obrigatório em situações excepcionais, com justificativa.", "A Lei nº 9.249, de 1995, fez duas mudanças marcantes. Isentou de imposto de renda os dividendos recebidos pelo acionista e criou os juros sobre capital próprio. O JCP é uma remuneração calculada sobre o patrimônio líquido, limitada por uma taxa de referência, que a empresa deduz como despesa e sobre a qual há retenção de imposto na fonte para o acionista. Por isso muitas empresas brasileiras combinam dividendos e JCP.", "Essas regras têm sido revistas. A reforma do imposto de renda da pessoa física aprovada em 2025 passou a prever, a partir de 2026, retenção sobre dividendos acima de determinado valor mensal e um imposto mínimo para rendas altas, e o tratamento do JCP também foi discutido no Congresso. Antes de qualquer cálculo, confira as regras vigentes. Para investidores isentos, como os fundos de pensão no regime próprio de tributação da previdência complementar, os efeitos podem ser diferentes dos de uma pessoa física."]},
+   {"titulo": "Recompras: quando criam e quando destroem valor", "paragrafos": ["Na recompra, a empresa compra as próprias ações no mercado. O número de ações em circulação cai, e o lucro por ação sobe. Mas o lucro por ação maior não significa, por si só, criação de valor: a empresa gastou caixa para obtê-lo. O efeito real depende do preço. Se a empresa compra abaixo do valor intrínseco, os acionistas que ficam ganham à custa dos que vendem. Se compra acima, perdem.", "Howard Marks repete que a relação entre preço e valor é o que determina o resultado de um investimento, e isso vale para a empresa que compra as próprias ações. Recompras feitas em anos de euforia, com a ação cara e muitas vezes com dinheiro emprestado, destroem valor. Recompras feitas em momentos de pessimismo, com caixa sobrando, podem ser o melhor investimento disponível.", "Recompras também reduzem o patrimônio líquido e aumentam o ROE, sem melhora operacional, como mostra a aula de DuPont da trilha de contabilidade. No Brasil, as recompras seguem regras da CVM sobre limites, prazos e divulgação, e as ações recompradas podem ser mantidas em tesouraria ou canceladas."]},
+   {"titulo": "Como ler o dividend yield e o gráfico do site", "paragrafos": ["O dividend yield divide os dividendos dos últimos doze meses pelo preço. No exemplo da aula, R$ 2 sobre R$ 40 dão 5%. O payout divide o dividendo pelo lucro: R$ 2 sobre R$ 5 dão 40%. E o crescimento sustentável, que é o ROE vezes a parte retida, dá 15% vezes 60%, ou 9%. Os três números juntos contam uma história coerente: a empresa distribui uma parte e reinveste o resto a um retorno conhecido.", "Um yield alto pode ser uma armadilha. Como o preço está no denominador, uma ação que caiu por causa de um problema sério mostra yield alto justamente quando o dividendo futuro está em risco. Dividendos extraordinários, pagos uma vez com venda de ativos ou lucro de pico de ciclo, também inflam o yield passado. Empresas de commodities costumam ter yields muito altos no pico de preços, que não se repetem.", "O gráfico desta aula mostra a variação em doze meses do Ibovespa. Como o índice é de retorno total, os dividendos já estão reinvestidos nele, e parte relevante do retorno das ações brasileiras vem de proventos. Para fundos de pensão com passivo a pagar, esse fluxo regular é uma parte importante do retorno esperado da renda variável, tema da trilha de análise de ações."]},
+   {"titulo": "O que observar em investimentos e em crédito", "paragrafos": ["Para o acionista, a pergunta principal é se os dividendos são sustentáveis. Compare o dividendo com o fluxo de caixa livre, e não só com o lucro. Se a empresa distribui mais do que gera por vários anos, a diferença vem de dívida ou de venda de ativos, e a política vai mudar em algum momento.", "Para o credor, distribuições altas com alavancagem crescente são um alerta clássico. Escrituras de debêntures costumam limitar dividendos acima do mínimo legal quando a alavancagem passa de certo nível, e vale ler essas cláusulas. A aula de estrutura de capital mostra por que o conflito entre acionistas e credores se acentua perto de dificuldades financeiras.", "Fama e French documentaram, em 2001, que a proporção de empresas americanas pagadoras de dividendos caiu muito a partir do fim dos anos 1970, em parte pela entrada de empresas jovens e em crescimento. O padrão de distribuição muda com o perfil das empresas listadas e com os impostos, e é bom lembrar disso ao comparar mercados e épocas."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Os erros mais comuns são escolher ações só pelo yield passado, tratar recompra como sempre positiva, ignorar a tributação aplicável ao seu caso e esquecer que payout alto limita o crescimento sem novas captações. Outro erro é olhar o dividendo de um ano isolado: a média de vários anos e a relação com o caixa livre dizem mais.", "Para aprofundar, os artigos de Lintner (1956) e de Miller e Modigliani (1961) são as bases da teoria. Brealey, Myers e Allen e o currículo do CFA Institute trazem a aplicação prática. A Lei nº 6.404 e a Lei nº 9.249 são as fontes das regras brasileiras, que devem ser conferidas na versão atualizada."]}
+  ]},
+ {"id": "fc-fusoes",
   "nivel": "avancado",
   "titulo": "Fusões e aquisições: sinergias, prêmio e quem ganha",
   "objetivo": "Avaliar se uma aquisição cria valor e para quem.",
-  "introducao": [
-   "Uma aquisição cria valor quando a empresa combinada vale mais que as duas separadas: é a sinergia (redução de custos, ganhos de receita, benefícios fiscais). Mas o comprador paga um prêmio sobre o preço de mercado do alvo, e muitas vezes a sinergia inteira vai para os acionistas do alvo.",
-   "Estudos mostram que, em média, os acionistas do alvo ganham e os do comprador ganham pouco ou perdem. Excesso de confiança da gestão, integração difícil e pagamento em ações supervalorizadas explicam boa parte. Para credores, aquisições alavancadas mudam o risco do emissor da noite para o dia."
-  ],
-  "conceitos": [
-   {
-    "termo": "Sinergia",
-    "def": "Valor da combinação acima da soma dos valores separados."
-   },
-   {
-    "termo": "Prêmio de aquisição",
-    "def": "Diferença entre o preço pago e o valor de mercado do alvo antes do anúncio."
-   },
-   {
-    "termo": "Ganho do adquirente",
-    "def": "Sinergia menos prêmio pago."
-   },
-   {
-    "termo": "Aquisição alavancada (LBO)",
-    "def": "Compra financiada majoritariamente com dívida."
-   },
-   {
-    "termo": "Cláusula de mudança de controle",
-    "def": "Garante a credores o direito de vender o título ou receber antecipadamente em caso de troca de controle."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Sinergia",
-    "expr": "S = V_AB − (V_A + V_B)",
-    "onde": "Valor criado pela combinação.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Ganho do adquirente",
-    "expr": "ganho = S − prêmio",
-    "onde": "Se o prêmio supera a sinergia, o comprador perde.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "A vale R$ 900, B vale R$ 500 e a combinada valeria R$ 1.500. A paga R$ 560 por B.",
-   "passos": [
-    "Sinergia = 1.500 − 1.400 = R$ 100.",
-    "Prêmio = 560 − 500 = R$ 60.",
-    "Ganho do adquirente = 100 − 60 = R$ 40."
-   ],
-   "resultado": "A sinergia de R$ 100 é dividida: R$ 60 para os acionistas de B e R$ 40 para os de A."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "dcf",
-   "titulo": "Avalie as sinergias com fluxo de caixa descontado",
-   "como_ler": "Modele as sinergias como fluxo adicional e veja quanto do valor depende delas."
-  },
-  "aplicacao": [
-   "Desconte as sinergias com ceticismo e pelo tempo que levam para aparecer.",
-   "Compare o prêmio com as sinergias realistas.",
-   "Credores devem ler as cláusulas de mudança de controle e o novo nível de alavancagem."
-  ],
-  "limitacoes": [
-   "Sinergias são estimadas por quem quer fazer o negócio.",
-   "Integração tem custos e riscos de execução.",
-   "Estudos de eventos medem a reação de curto prazo."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "A vale R$ 900, B vale R$ 500, combinada R$ 1.500 e A paga R$ 560 por B. Qual o ganho do adquirente, em R$?",
-    "resposta": 40.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "R$",
-    "dica": "Calcule sinergia menos prêmio.",
-    "explicacao": "A conta: (1.500 − 1.400) − (560 − 500) = R$ 40."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Sinergia de R$ 100 e prêmio de R$ 130. Qual o ganho do adquirente, em R$?",
-    "resposta": -30.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "R$",
-    "dica": "Subtraia o prêmio da sinergia.",
-    "explicacao": "A conta: 100 − 130 = −R$ 30; o comprador perde valor."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Em média, quem mais ganha em aquisições, segundo os estudos?",
-    "opcoes": [
-     "Acionistas do comprador",
-     "Acionistas do alvo",
-     "Credores do alvo sempre",
-     "Ninguém"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Os compradores ganham pouco ou perdem, em média.",
-     "Certo: o prêmio transfere a maior parte do valor para o alvo.",
-     "Credores podem ganhar ou perder conforme a alavancagem.",
-     "Há ganhos, mas mal distribuídos."
-    ]
-   }
-  ],
-  "referencias": [
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).",
-   "Andrade, G., Mitchell, M. e Stafford, E. (2001). New Evidence and Perspectives on Mergers. Journal of Economic Perspectives, 15(2)."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "dcf"
-  ],
-  "termos": [
-   "sinergia"
-  ],
-  "analise": {
-   "checklist": [
-    "Separe valor do alvo, sinergias e prêmio.",
-    "Teste sinergias menores e mais lentas.",
-    "Avalie o financiamento e a alavancagem resultante."
-   ],
-   "alertas": [
-    "Prêmio maior que as sinergias realistas.",
-    "Compras sucessivas para sustentar crescimento."
-   ]
-  }
- },
- {
-  "id": "fc-opcoes-reais",
+  "introducao": ["Uma aquisição cria valor quando a empresa combinada vale mais do que as duas separadas: essa diferença é a sinergia. Mas o comprador paga um prêmio sobre o preço de mercado do alvo, e muitas vezes boa parte da sinergia vai para os acionistas vendidos.", "A evidência acadêmica mostra que, em média, os acionistas do alvo ganham e os do comprador ganham pouco ou perdem. Excesso de confiança, integração difícil e o meio de pagamento explicam parte disso. Para credores, aquisições alavancadas podem mudar o risco do emissor de um dia para o outro."],
+  "conceitos": [{"termo": "Sinergia", "def": "Valor da combinação acima da soma dos valores separados."}, {"termo": "Prêmio de aquisição", "def": "Diferença entre o preço pago e o valor de mercado do alvo antes do anúncio."}, {"termo": "Ganho do adquirente", "def": "Sinergia menos prêmio pago."}, {"termo": "Aquisição alavancada (LBO)", "def": "Compra financiada majoritariamente com dívida."}, {"termo": "Cláusula de mudança de controle", "def": "Garante a credores o direito de vender o título ou receber antecipadamente em caso de troca de controle."}],
+  "formulas": [{"nome": "Sinergia", "expr": "S = V_AB − (V_A + V_B)", "onde": "Valor criado pela combinação.", "tipo": "definicao"}, {"nome": "Ganho do adquirente", "expr": "ganho = S − prêmio", "onde": "Se o prêmio supera a sinergia, o comprador perde.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "A vale R$ 900, B vale R$ 500 e a combinada valeria R$ 1.500. A paga R$ 560 por B.", "passos": ["Sinergia = 1.500 − 1.400 = R$ 100.", "Prêmio = 560 − 500 = R$ 60.", "Ganho do adquirente = 100 − 60 = R$ 40."], "resultado": "A sinergia de R$ 100 é dividida: R$ 60 para os acionistas de B e R$ 40 para os de A."},
+  "grafico": {"tipo": "lab", "lab": "dcf", "titulo": "Avalie as sinergias com fluxo de caixa descontado", "como_ler": "Modele as sinergias como fluxo adicional e veja quanto do valor depende delas."},
+  "aplicacao": ["Desconte as sinergias com ceticismo e pelo tempo que levam para aparecer.", "Compare o prêmio com as sinergias realistas.", "Credores devem ler as cláusulas de mudança de controle e o novo nível de alavancagem."],
+  "limitacoes": ["Sinergias são estimadas por quem quer fazer o negócio.", "Integração tem custos e riscos de execução.", "Estudos de eventos medem a reação de curto prazo."],
+  "exercicios": [{"tipo": "numero", "pergunta": "A vale R$ 900, B vale R$ 500, combinada R$ 1.500 e A paga R$ 560 por B. Qual o ganho do adquirente, em R$?", "resposta": 40.0, "tolerancia": 0.01, "casas": 0, "unidade": "R$", "dica": "Calcule sinergia menos prêmio.", "explicacao": "A conta: (1.500 − 1.400) − (560 − 500) = R$ 40."}, {"tipo": "numero", "pergunta": "Sinergia de R$ 100 e prêmio de R$ 130. Qual o ganho do adquirente, em R$?", "resposta": -30.0, "tolerancia": 0.01, "casas": 0, "unidade": "R$", "dica": "Subtraia o prêmio da sinergia.", "explicacao": "A conta: 100 − 130 = −R$ 30; o comprador perde valor."}, {"tipo": "multipla", "pergunta": "Em média, quem mais ganha em aquisições, segundo os estudos?", "opcoes": ["Acionistas do comprador", "Acionistas do alvo", "Credores do alvo sempre", "Ninguém"], "certa": 1, "explicacoes": ["Os compradores ganham pouco ou perdem, em média.", "Certo: o prêmio transfere a maior parte do valor para o alvo.", "Credores podem ganhar ou perder conforme a alavancagem.", "Há ganhos, mas mal distribuídos."]}],
+  "referencias": ["Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "CFA Institute. CFA Program Curriculum, Level I e II: Corporate Issuers (capital investments, capital structure, dividends and share repurchases, mergers and acquisitions).", "Andrade, G., Mitchell, M. e Stafford, E. (2001). New Evidence and Perspectives on Mergers. Journal of Economic Perspectives, 15(2).", "Roll, R. (1986). The Hubris Hypothesis of Corporate Takeovers. Journal of Business, 59(2).", "Kaplan, S. e Schoar, A. (2005). Private Equity Performance: Returns, Persistence, and Capital Flows. Journal of Finance, 60(4).", "Bruner, R. F. (2004). Applied Mergers and Acquisitions. Wiley.", "Jensen, M. (1986). Agency Costs of Free Cash Flow, Corporate Finance, and Takeovers. American Economic Review, 76(2)."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["dcf"],
+  "termos": ["sinergia"],
+  "analise": {"checklist": ["Separe valor do alvo, sinergias e prêmio.", "Teste sinergias menores e mais lentas.", "Avalie o financiamento e a alavancagem resultante."], "alertas": ["Prêmio maior que as sinergias realistas.", "Compras sucessivas para sustentar crescimento."]},
+  "completo": [
+   {"titulo": "A ideia central: sinergia, prêmio e a divisão do bolo", "paragrafos": ["A conta básica de uma fusão tem três números. O valor das duas empresas separadas, o valor da empresa combinada e o preço pago. A sinergia é a diferença entre o valor combinado e a soma dos valores separados. O prêmio é a diferença entre o preço pago e o valor de mercado do alvo antes do anúncio. O ganho do comprador é a sinergia menos o prêmio.", "No exemplo da aula, a combinação gera R$ 100 de sinergia, e o comprador paga R$ 60 de prêmio. Os acionistas do alvo ficam com R$ 60 e os do comprador, com R$ 40. Se o prêmio tivesse sido de R$ 120, o comprador teria transferido aos vendedores mais do que todo o valor criado, e seus acionistas perderiam R$ 20, mesmo com uma fusão que faz sentido econômico.", "Por isso a pergunta certa sobre uma aquisição não é se as empresas combinam bem, e sim se o preço deixa algum valor para quem compra. É a mesma lógica que Howard Marks aplica a qualquer investimento: um bom ativo pode ser um mau investimento se o preço for alto demais."]},
+   {"titulo": "De onde vêm as sinergias e por que costumam decepcionar", "paragrafos": ["Sinergias de custo vêm de eliminar estruturas duplicadas, ganhar escala em compras, fechar unidades sobrepostas e compartilhar tecnologia. São as mais previsíveis, porque dependem principalmente da execução da própria empresa. Sinergias de receita vêm de vender os produtos de uma na base de clientes da outra, ou de ganhar poder de preço. São mais incertas, porque dependem do comportamento de clientes e concorrentes. Há também sinergias financeiras e fiscais, como o uso de prejuízos fiscais acumulados do alvo, sujeitas às regras tributárias.", "Na prática, as sinergias anunciadas costumam ser estimadas por quem quer fazer o negócio, levam mais tempo para aparecer do que o previsto e exigem custos de integração, como indenizações, migração de sistemas e perda de pessoas-chave. Choques de cultura entre as empresas são uma causa frequente de fracasso. Por isso a recomendação é descontar as sinergias pelo risco e pelo tempo, e testar cenários com sinergias menores e mais lentas.", "Há ainda o problema do leilão. Quando vários compradores disputam um alvo, quem vence costuma ser quem mais superestimou o valor, a chamada maldição do vencedor. Richard Roll propôs em 1986 a hipótese da arrogância (hubris): gestores confiantes demais na própria capacidade de avaliação pagam acima do valor, mesmo sem sinergia real."]},
+   {"titulo": "O que dizem os estudos", "paragrafos": ["A forma mais usada para medir se uma fusão criou valor é o estudo de evento: observa-se o retorno anormal das ações do comprador e do alvo nos dias em torno do anúncio. A revisão de Andrade, Mitchell e Stafford (2001), com dados americanos de várias décadas, mostrou um padrão robusto: os acionistas do alvo têm ganhos expressivos, os do comprador têm retorno próximo de zero ou ligeiramente negativo, e o valor combinado, em média, sobe um pouco.", "O meio de pagamento importa. Aquisições pagas com ações do comprador costumam ter reação pior do que as pagas em dinheiro. A leitura, ligada à ideia de Myers e Majluf sobre informação assimétrica, é que pagar com ações pode sinalizar que o comprador acha as próprias ações caras. Pagar com ações também divide com os vendedores o risco de as sinergias não aparecerem, o que pode ser sensato quando há muita incerteza.", "Os estudos de evento medem a reação de curto prazo, que embute as expectativas do mercado. Medir o resultado de longo prazo é mais difícil, porque muitos outros fatores interferem. Mesmo assim, a mensagem geral é de cautela: fusões em média transferem valor para os vendedores, e as que criam valor para o comprador tendem a ser as de prêmio contido e lógica operacional clara."]},
+   {"titulo": "Por que as empresas compram mesmo assim, e as ondas de fusões", "paragrafos": ["Se o comprador em média ganha pouco, por que as aquisições continuam? Parte da resposta está nos incentivos. Gestores podem ganhar com o tamanho da empresa, e Jensen (1986) argumentou que empresas com muito caixa livre e poucas oportunidades internas tendem a gastá-lo em aquisições. Outra parte é estratégica: entrar num mercado novo, comprar tecnologia ou evitar que um concorrente o faça.", "As fusões também vêm em ondas. Elas se concentram em períodos de ações valorizadas, crédito fácil e otimismo, como no fim dos anos 1990 e antes da crise de 2008. Nesses momentos os preços pagos sobem, e os resultados posteriores tendem a ser piores. É o padrão de ciclo que Marks descreve: o comportamento do mercado oscila entre euforia e pessimismo, e as decisões tomadas no auge costumam ser as mais caras.", "As aquisições alavancadas (LBOs), em que o comprador financia boa parte do preço com dívida garantida pelo próprio alvo, são o modelo clássico dos fundos de private equity. No Brasil, esses fundos são estruturados principalmente como Fundos de Investimento em Participações (FIPs). Kaplan e Schoar (2005) mostraram que o retorno médio dos fundos de private equity, depois das taxas, ficou próximo ao do índice de ações americano, mas com grande dispersão e persistência: gestores que foram bem em um fundo tenderam a ir bem no seguinte."]},
+   {"titulo": "O caso brasileiro: CADE, tag along e contabilidade da aquisição", "paragrafos": ["No Brasil, fusões que passam de certos limites de faturamento precisam de aprovação prévia do Conselho Administrativo de Defesa Econômica (CADE), conforme a Lei nº 12.529 de 2011. O CADE pode aprovar, aprovar com restrições, como a venda de lojas ou marcas, ou vetar. O prazo e as condições da aprovação entram no cálculo do valor e do risco do negócio.", "Para os acionistas minoritários, a Lei das S.A. garante o tag along: na alienação de controle de companhia aberta, o comprador deve oferecer aos minoritários com ações ordinárias pelo menos 80% do preço pago ao controlador. O regulamento do Novo Mercado da B3 eleva esse direito para 100%. As ofertas públicas de aquisição seguem regras da CVM.", "Na contabilidade, a aquisição segue o CPC 15 (combinação de negócios). O comprador registra os ativos e passivos do alvo a valor justo, e a diferença entre o preço e esse valor vira ágio por expectativa de rentabilidade futura (goodwill). O ágio não é amortizado, mas precisa passar por teste anual de redução ao valor recuperável. Grandes baixas de ágio anos depois de uma compra são, muitas vezes, o reconhecimento contábil de que se pagou demais."]},
+   {"titulo": "Como avaliar no laboratório e o que muda para investidores", "paragrafos": ["O laboratório de fluxo de caixa descontado da Academia ajuda a separar as peças. Avalie primeiro o alvo sozinho. Depois some as sinergias como um fluxo adicional, que começa pequeno e cresce ao longo de alguns anos, e veja quanto do valor total depende delas e da perpetuidade. Por fim, compare com o preço pago. Se o negócio só fecha com as sinergias inteiras e na velocidade prometida, a margem de segurança é pequena.", "Para o acionista do comprador, a pergunta é se o prêmio é menor do que as sinergias realistas, descontadas por risco e tempo. Compras sucessivas para sustentar crescimento, com ágio crescente no balanço e caixa operacional fraco, são um padrão de alerta. A página de Bolsa do site ajuda a acompanhar a reação dos preços aos anúncios.", "Para o credor, uma aquisição pode mudar o emissor da noite para o dia: mais dívida, outro setor, outra gestão. Por isso escrituras de debêntures e bonds costumam ter cláusulas de mudança de controle, que permitem ao credor exigir o pagamento antecipado ou a recompra do título, e limites de alavancagem que restringem compras financiadas com dívida."]},
+   {"titulo": "Limites e para ir além", "paragrafos": ["Toda avaliação de fusão depende de estimativas feitas por partes interessadas, e o histórico mostra viés otimista. Estudos de evento medem expectativas, não resultados. E cada negócio tem particularidades, como regulação, sindicatos e cultura, que nenhum modelo captura bem.", "Para aprofundar, Andrade, Mitchell e Stafford (2001) é uma revisão acessível da evidência. Roll (1986) apresenta a hipótese da arrogância. Robert Bruner, em Applied Mergers and Acquisitions, cobre a prática em detalhe. A próxima aula trata de opções reais, ferramenta útil para avaliar a flexibilidade que muitas aquisições compram."]}
+  ]},
+ {"id": "fc-opcoes-reais",
   "nivel": "avancado",
   "titulo": "Opções reais: o valor de esperar, expandir e abandonar",
   "objetivo": "Entender por que projetos com flexibilidade valem mais que o VPL tradicional e como estimar esse valor.",
-  "introducao": [
-   "O VPL tradicional supõe que a empresa decide hoje e não muda mais. Na prática, gestores podem esperar informação, expandir se der certo ou abandonar se der errado. Essas flexibilidades são opções e têm valor, sobretudo quando a incerteza é alta.",
-   "Uma árvore de decisão simples mostra a ideia: se esperar um ano revela se o mercado é bom, a empresa investe só no cenário bom. O valor de esperar pode tornar atraente um projeto de VPL negativo hoje."
-  ],
-  "conceitos": [
-   {
-    "termo": "Opção real",
-    "def": "Direito, sem obrigação, de tomar uma decisão de investimento no futuro."
-   },
-   {
-    "termo": "Opção de esperar",
-    "def": "Adiar o investimento para obter informação."
-   },
-   {
-    "termo": "Opção de expandir",
-    "def": "Ampliar o projeto se as condições forem boas."
-   },
-   {
-    "termo": "Opção de abandonar",
-    "def": "Encerrar e recuperar parte do investimento se for ruim."
-   },
-   {
-    "termo": "Árvore de decisão",
-    "def": "Representação de decisões e cenários com probabilidades."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Valor com flexibilidade",
-    "expr": "VPL expandido = VPL estático + valor das opções",
-    "onde": "Incerteza maior aumenta o valor das opções.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Valor de esperar (um período)",
-    "expr": "V = Σ p_s × max(VPL_s, 0) / (1 + r)",
-    "onde": "Investe-se só nos cenários com VPL positivo.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Investir hoje tem VPL de −50. Se esperar um ano, há 50% de chance de VPL de 200 e 50% de −100 (nesse caso não se investe). Taxa de 10%.",
-   "passos": [
-    "Esperando, investe-se só no cenário bom: 0,5 × 200 + 0,5 × 0 = 100.",
-    "Valor hoje = 100 ÷ 1,10 = 90,91.",
-    "Esperar vale 90,91, contra −50 de investir agora."
-   ],
-   "resultado": "A opção de esperar torna o projeto valioso: R$ 90,91."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "opcoes",
-   "titulo": "Use o simulador de opções como analogia",
-   "como_ler": "A volatilidade do projeto faz o papel da volatilidade do ativo: mais incerteza, mais valor da flexibilidade."
-  },
-  "aplicacao": [
-   "Em setores incertos (exploração, tecnologia), o VPL tradicional subestima projetos com etapas.",
-   "Investimentos em etapas preservam a opção de abandonar.",
-   "Desconfie de quem usa 'opções reais' para justificar qualquer projeto ruim."
-  ],
-  "limitacoes": [
-   "Probabilidades e cenários são estimativas.",
-   "Modelos de opções financeiras supõem mercados que nem sempre existem para ativos reais.",
-   "A flexibilidade pode ser limitada por concorrentes que investem primeiro."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "VPL hoje de −50; esperando um ano, 50% de VPL 200 e 50% de −100 (não investe). Taxa de 10%. Qual o valor de esperar, em R$?",
-    "resposta": 90.909091,
-    "tolerancia": 0.05,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Considere só o cenário bom e desconte.",
-    "explicacao": "0,5 × 200 ÷ 1,10 = R$ 90,91."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "No mesmo exemplo, se a chance do cenário bom fosse 30%, qual seria o valor de esperar, em R$?",
-    "resposta": 54.545455,
-    "tolerancia": 0.05,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Multiplique 200 por 0,3 e desconte.",
-    "explicacao": "0,3 × 200 ÷ 1,10 = R$ 54,55."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Quando a incerteza de um projeto aumenta, o valor da opção de esperar:",
-    "opcoes": [
-     "Diminui",
-     "Aumenta",
-     "Não muda",
-     "Vira zero"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Mais incerteza aumenta o ganho de decidir depois.",
-     "Certo: como nas opções financeiras, mais volatilidade, mais valor.",
-     "A incerteza é central no valor da opção.",
-     "Só vira zero se não houver incerteza."
-    ]
-   }
-  ],
-  "referencias": [
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "Dixit, A. e Pindyck, R. (1994). Investment under Uncertainty. Princeton University Press.",
-   "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman (capítulo de opções reais)."
-  ],
-  "links": [
-   {
-    "visao": "laboratorios",
-    "rotulo": "Laboratórios"
-   }
-  ],
-  "laboratorios": [
-   "opcoes"
-  ],
-  "termos": [
-   "opção real"
-  ],
-  "analise": {
-   "checklist": [
-    "Identifique as decisões futuras possíveis.",
-    "Monte a árvore com probabilidades e fluxos.",
-    "Compare com o VPL estático."
-   ],
-   "alertas": [
-    "Opções usadas para justificar VPL muito negativo.",
-    "Ignorar concorrentes que eliminam a opção de esperar."
-   ]
-  }
- }
+  "introducao": ["O VPL tradicional supõe que a empresa decide hoje e não muda mais. Na prática, gestores podem esperar por informação, expandir se o projeto der certo ou abandoná-lo se der errado. Essas flexibilidades funcionam como opções e têm valor.", "Quanto maior a incerteza, mais vale a flexibilidade, ao contrário do que a intuição sugere. Por isso um projeto com VPL negativo hoje pode valer a pena se puder ser adiado ou feito em etapas. A ferramenta é poderosa, mas também é usada para justificar projetos ruins."],
+  "conceitos": [{"termo": "Opção real", "def": "Direito, sem obrigação, de tomar uma decisão de investimento no futuro."}, {"termo": "Opção de esperar", "def": "Adiar o investimento para obter informação."}, {"termo": "Opção de expandir", "def": "Ampliar o projeto se as condições forem boas."}, {"termo": "Opção de abandonar", "def": "Encerrar e recuperar parte do investimento se for ruim."}, {"termo": "Árvore de decisão", "def": "Representação de decisões e cenários com probabilidades."}],
+  "formulas": [{"nome": "Valor com flexibilidade", "expr": "VPL expandido = VPL estático + valor das opções", "onde": "Incerteza maior aumenta o valor das opções.", "tipo": "modelo"}, {"nome": "Valor de esperar (um período)", "expr": "V = Σ p_s × max(VPL_s, 0) / (1 + r)", "onde": "Investe-se só nos cenários com VPL positivo.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Investir hoje tem VPL de −50. Se esperar um ano, há 50% de chance de VPL de 200 e 50% de −100 (nesse caso não se investe). Taxa de 10%.", "passos": ["Esperando, investe-se só no cenário bom: 0,5 × 200 + 0,5 × 0 = 100.", "Valor hoje = 100 ÷ 1,10 = 90,91.", "Esperar vale 90,91, contra −50 de investir agora."], "resultado": "A opção de esperar torna o projeto valioso: R$ 90,91."},
+  "grafico": {"tipo": "lab", "lab": "opcoes", "titulo": "Use o simulador de opções como analogia", "como_ler": "A volatilidade do projeto faz o papel da volatilidade do ativo: mais incerteza, mais valor da flexibilidade."},
+  "aplicacao": ["Em setores incertos (exploração, tecnologia), o VPL tradicional subestima projetos com etapas.", "Investimentos em etapas preservam a opção de abandonar.", "Desconfie de quem usa 'opções reais' para justificar qualquer projeto ruim."],
+  "limitacoes": ["Probabilidades e cenários são estimativas.", "Modelos de opções financeiras supõem mercados que nem sempre existem para ativos reais.", "A flexibilidade pode ser limitada por concorrentes que investem primeiro."],
+  "exercicios": [{"tipo": "numero", "pergunta": "VPL hoje de −50; esperando um ano, 50% de VPL 200 e 50% de −100 (não investe). Taxa de 10%. Qual o valor de esperar, em R$?", "resposta": 90.909091, "tolerancia": 0.05, "casas": 2, "unidade": "R$", "dica": "Considere só o cenário bom e desconte.", "explicacao": "0,5 × 200 ÷ 1,10 = R$ 90,91."}, {"tipo": "numero", "pergunta": "No mesmo exemplo, se a chance do cenário bom fosse 30%, qual seria o valor de esperar, em R$?", "resposta": 54.545455, "tolerancia": 0.05, "casas": 2, "unidade": "R$", "dica": "Multiplique 200 por 0,3 e desconte.", "explicacao": "0,3 × 200 ÷ 1,10 = R$ 54,55."}, {"tipo": "multipla", "pergunta": "Quando a incerteza de um projeto aumenta, o valor da opção de esperar:", "opcoes": ["Diminui", "Aumenta", "Não muda", "Vira zero"], "certa": 1, "explicacoes": ["Mais incerteza aumenta o ganho de decidir depois.", "Certo: como nas opções financeiras, mais volatilidade, mais valor.", "A incerteza é central no valor da opção.", "Só vira zero se não houver incerteza."]}],
+  "referencias": ["Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "Dixit, A. e Pindyck, R. (1994). Investment under Uncertainty. Princeton University Press.", "Hull, J. C. Opções, Futuros e Outros Derivativos. Bookman (capítulo de opções reais).", "Myers, S. C. (1977). Determinants of Corporate Borrowing. Journal of Financial Economics, 5(2).", "McDonald, R. e Siegel, D. (1986). The Value of Waiting to Invest. Quarterly Journal of Economics, 101(4).", "Trigeorgis, L. (1996). Real Options: Managerial Flexibility and Strategy in Resource Allocation. MIT Press.", "Taleb, N. N. (2012). Antifragile: Things That Gain from Disorder. Random House."],
+  "links": [{"visao": "laboratorios", "rotulo": "Laboratórios"}],
+  "laboratorios": ["opcoes"],
+  "termos": ["opção real"],
+  "analise": {"checklist": ["Identifique as decisões futuras possíveis.", "Monte a árvore com probabilidades e fluxos.", "Compare com o VPL estático."], "alertas": ["Opções usadas para justificar VPL muito negativo.", "Ignorar concorrentes que eliminam a opção de esperar."]},
+  "completo": [
+   {"titulo": "A ideia central: o direito de decidir depois", "paragrafos": ["Uma opção financeira dá o direito, sem a obrigação, de comprar ou vender um ativo a um preço combinado. Stewart Myers, em 1977, chamou atenção para o fato de que muitas decisões das empresas têm a mesma estrutura: um terreno que pode ser construído quando o mercado melhorar, uma fábrica que pode ser ampliada, uma licença de exploração que pode ser devolvida. Ele cunhou o termo opções reais para essas oportunidades sobre ativos reais.", "O VPL estático trata o projeto como um pacote fechado: investir agora e receber os fluxos esperados, aconteça o que acontecer. Mas, se a gestão pode reagir à informação nova, os cenários ruins podem ser evitados ou cortados, e os bons, ampliados. Isso torna a distribuição de resultados assimétrica, e a assimetria tem valor. O VPL expandido soma ao VPL estático o valor dessas opções.", "Nassim Taleb, em Antifragile, usa a palavra opcionalidade para descrever exatamente essa assimetria: posições em que se ganha muito com a surpresa favorável e se perde pouco com a desfavorável. A ideia ajuda a pensar não só em projetos, mas em estratégias inteiras de investimento e de negócio."]},
+   {"titulo": "O exemplo passo a passo e o valor de esperar", "paragrafos": ["No exemplo da aula, investir hoje tem VPL de menos 50. Se a empresa esperar um ano, descobre se o mercado é bom ou ruim. No cenário bom, com metade de chance, investe e obtém VPL de 200. No ruim, também com metade de chance, simplesmente não investe, e o resultado é zero, e não menos 100. O valor esperado daqui a um ano é 100, que, descontado a 10%, vale 90,91 hoje.", "O ganho vem de cortar o cenário ruim. Sem a possibilidade de esperar, a empresa ficaria com a média dos dois cenários, que inclui a perda. Com ela, fica com a média do cenário bom e de zero. É a mesma lógica de uma opção de compra: paga-se pelo direito de participar só da parte favorável.", "Dois fatores aumentam o valor de esperar. O primeiro é a incerteza: quanto mais distantes os cenários bom e ruim, mais vale poder escolher depois. O segundo é a irreversibilidade: se o investimento pode ser desfeito sem perda, esperar vale pouco. Por outro lado, esperar tem custos: os fluxos que se deixam de receber no período e o risco de um concorrente ocupar o mercado antes. McDonald e Siegel (1986) e Dixit e Pindyck (1994) formalizaram esse equilíbrio e mostraram que, sob incerteza e irreversibilidade, a regra ótima é investir só quando o VPL supera zero com folga."]},
+   {"titulo": "A ponte com Black-Scholes e com as árvores binomiais", "paragrafos": ["A analogia com opções financeiras é direta. O valor presente dos fluxos do projeto faz o papel do preço do ativo. O investimento necessário faz o papel do preço de exercício. O prazo durante o qual a decisão pode ser adiada é o vencimento. A volatilidade do valor do projeto corresponde à volatilidade da ação, e os fluxos perdidos durante a espera fazem o papel dos dividendos. Com essas peças, o modelo de Black-Scholes ou uma árvore binomial dão uma estimativa do valor da opção.", "A árvore binomial costuma ser mais útil na prática, porque acomoda várias decisões em sequência: investir em uma fase piloto, decidir sobre a expansão, abandonar no meio. Em cada nó, a gestão escolhe o melhor caminho, e o valor é calculado de trás para frente. É a mesma lógica do exemplo, repetida por vários períodos.", "Há uma diferença importante em relação às opções financeiras. O modelo de Black-Scholes supõe que o ativo é negociado e que se pode montar uma carteira que replica a opção. Projetos reais em geral não são negociados, e a volatilidade do valor do projeto não é observável. Por isso os números saem de estimativas, e a precisão aparente das fórmulas pode enganar. Brennan e Schwartz (1985) mostraram uma aplicação em recursos naturais, em que o preço da commodity, que é negociado, serve de base para a avaliação."]},
+   {"titulo": "Os tipos de opção e onde aparecem no Brasil", "paragrafos": ["A opção de esperar aparece em terrenos, licenças e concessões com prazo para iniciar obras. Incorporadoras mantêm bancos de terrenos justamente porque podem escolher o momento de lançar cada projeto, e o valor desses terrenos depende do ciclo imobiliário e dos juros. A opção de expandir aparece em plantas industriais projetadas para receber novas linhas e em redes que podem crescer por etapas.", "A opção de abandonar aparece quando o ativo tem valor de revenda ou uso alternativo. Na exploração de petróleo e mineração, a estrutura em fases é clássica: a empresa paga pela área, faz sísmica e perfura poços exploratórios, e só investe na produção se as descobertas justificarem. Nos leilões de blocos de petróleo no Brasil, a fase de exploração tem prazos e compromissos mínimos, e as áreas sem descoberta comercial são devolvidas. Cada fase compra informação para decidir sobre a seguinte.", "Há também opções de troca, como usinas que podem usar mais de um combustível, e opções de crescimento, em que um projeto pouco rentável abre a porta para outros. Aquisições de empresas pequenas de tecnologia são muitas vezes justificadas assim, como compra de uma plataforma para crescer depois."]},
+   {"titulo": "A relação com o ciclo econômico e com a incerteza", "paragrafos": ["A teoria das opções reais tem uma implicação macroeconômica: quando a incerteza aumenta, o valor de esperar sobe, e as empresas adiam investimentos irreversíveis. Nicholas Bloom (2009) mostrou, com dados americanos, que choques de incerteza levam a quedas rápidas de investimento e contratações, seguidas de recuperação quando a incerteza diminui.", "No Brasil, a FGV publica um indicador de incerteza da economia, e períodos de incerteza política e fiscal elevada costumam coincidir com investimento fraco. A leitura das opções reais ajuda a entender por que reduzir a incerteza sobre regras e sobre a trajetória fiscal pode destravar investimentos, mesmo sem mudar os juros. As trilhas de política fiscal e de fundamentos econômicos tratam desses canais.", "Para quem analisa empresas, isso também explica por que projetos longos e irreversíveis são frequentemente postergados em fases de juros altos e incerteza, e por que as empresas preferem investimentos modulares nesses períodos."]},
+   {"titulo": "Como usar o simulador e o que muda nos investimentos", "paragrafos": ["O simulador de opções da Academia, com Black-Scholes e gregas, serve de analogia. Coloque como preço do ativo o valor presente dos fluxos do projeto e como preço de exercício o investimento. Com valores iguais, a opção está no dinheiro, e o VPL estático é zero. Agora aumente a volatilidade e veja o valor da opção subir; aumente o prazo e veja o mesmo. Esse é o valor da flexibilidade que o VPL estático ignora.", "Para quem investe em ações ou em fundos de private equity, a lente das opções reais ajuda a entender por que empresas com projetos em fases, como mineradoras em exploração ou empresas de tecnologia com novos produtos, podem valer mais do que o fluxo de caixa dos negócios atuais sugere. Ajuda também a desconfiar quando essa parcela do valor fica grande demais e sem base em decisões concretas.", "Para o credor, opções reais pertencem ao acionista. Flexibilidade valiosa para o acionista, como a opção de abandonar, pode ser ruim para o credor se o abandono deixar a dívida sem ativo para pagá-la. Covenants e garantias existem em parte para limitar esse conflito."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["O erro mais comum é usar opções reais como desculpa para aprovar qualquer projeto com VPL muito negativo. Se a opção não está ligada a uma decisão concreta, com data, gatilho e custo definidos, ela provavelmente não existe. Outro erro é ignorar a concorrência: a opção de esperar perde valor quando um rival pode investir primeiro e ocupar o mercado. E as probabilidades e volatilidades usadas são estimativas, muitas vezes frágeis.", "Para aprofundar, Dixit e Pindyck (1994) é a referência teórica. Lenos Trigeorgis, em Real Options, liga a teoria à estratégia das empresas. Brealey, Myers e Allen e o capítulo de opções reais de Hull trazem exemplos práticos. A trilha de derivativos da Academia aprofunda os modelos de opções usados aqui."]}
+  ]}
 ]

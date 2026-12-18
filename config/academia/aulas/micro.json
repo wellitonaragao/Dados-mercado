@@ -1,711 +1,132 @@
 [
- {
-  "id": "mic-oferta-demanda",
+ {"id": "mic-oferta-demanda",
   "nivel": "essencial",
   "titulo": "Oferta, demanda, equilíbrio e elasticidade",
   "objetivo": "Entender como preços se formam e medir quanto a quantidade reage ao preço.",
-  "introducao": [
-   "A demanda mostra quanto os consumidores querem comprar a cada preço; em geral, quanto mais caro, menos se compra. A oferta mostra quanto os produtores querem vender a cada preço; quanto mais caro, mais se produz. O preço de equilíbrio é aquele em que as duas quantidades se igualam.",
-   "Choques deslocam as curvas: uma quebra de safra desloca a oferta para a esquerda e sobe o preço; um aumento de renda desloca a demanda para a direita. A elasticidade mede a intensidade da reação: bens com poucos substitutos, como combustível no curto prazo, têm demanda pouco elástica, e por isso choques de oferta fazem o preço disparar."
-  ],
-  "conceitos": [
-   {
-    "termo": "Curva de demanda",
-    "def": "Relação entre preço e quantidade demandada, com o resto constante."
-   },
-   {
-    "termo": "Curva de oferta",
-    "def": "Relação entre preço e quantidade ofertada, com o resto constante."
-   },
-   {
-    "termo": "Equilíbrio",
-    "def": "Preço e quantidade em que demanda e oferta se igualam."
-   },
-   {
-    "termo": "Elasticidade-preço da demanda",
-    "def": "Variação percentual da quantidade dividida pela variação percentual do preço."
-   },
-   {
-    "termo": "Excedente do consumidor",
-    "def": "Diferença entre o que os consumidores estariam dispostos a pagar e o que pagam."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Elasticidade-preço",
-    "expr": "ε = (ΔQ/Q) / (ΔP/P)",
-    "onde": "|ε| > 1: demanda elástica; |ε| < 1: inelástica.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Equilíbrio linear",
-    "expr": "Qd = a − bP; Qs = c + dP ⇒ P* = (a − c)/(b + d)",
-    "onde": "Iguala as quantidades e resolve para o preço.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Demanda Qd = 100 − 2P e oferta Qs = 20 + 2P.",
-   "passos": [
-    "Igualando: 100 − 2P = 20 + 2P.",
-    "80 = 4P, então P = 20.",
-    "Q = 100 − 2 × 20 = 60."
-   ],
-   "resultado": "Preço de equilíbrio 20 e quantidade 60."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "oferta_demanda",
-   "titulo": "Desloque a oferta e a demanda",
-   "como_ler": "Reduza a oferta e veja o preço subir mais quando a demanda é pouco elástica."
-  },
-  "aplicacao": [
-   "Choques de oferta em bens de demanda inelástica (alimentos, energia) aparecem rápido na inflação.",
-   "Empresas com produtos de demanda inelástica conseguem repassar custos; isso protege margens e, portanto, o crédito.",
-   "Commodities reagem a estoques e expectativas: preços sobem antes de a escassez aparecer."
-  ],
-  "limitacoes": [
-   "As curvas mudam com o tempo: a demanda é mais elástica no longo prazo do que no curto.",
-   "O modelo supõe concorrência e informação completa.",
-   "Elasticidades estimadas variam muito entre estudos e períodos."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Demanda Qd = 100 − 2P e oferta Qs = 20 + 2P. Qual o preço de equilíbrio?",
-    "resposta": 20.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Iguale as duas e resolva para P.",
-    "explicacao": "100 − 2P = 20 + 2P; P = 20."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "O preço sobe 10% e a quantidade demandada cai 20%. Qual a elasticidade-preço, em módulo?",
-    "resposta": 2.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "",
-    "dica": "Divida a variação da quantidade pela do preço.",
-    "explicacao": "−20% ÷ 10% = −2; em módulo, 2 (demanda elástica)."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Uma geada reduz a oferta de café. Se a demanda por café é inelástica, o que acontece?",
-    "opcoes": [
-     "Preço cai e receita dos produtores cai",
-     "Preço sobe bastante e a quantidade cai pouco",
-     "Nada muda",
-     "Quantidade cai muito e preço quase não muda"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Com menos oferta o preço sobe, não cai.",
-     "Certo: consumidores reduzem pouco a compra, então o ajuste se dá pelo preço.",
-     "Um choque de oferta muda o equilíbrio.",
-     "Isso aconteceria com demanda muito elástica."
-    ]
-   }
-  ],
-  "referencias": [
-   "Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.",
-   "Mankiw, N. G. Introdução à Economia. Cengage.",
-   "CFA Institute. CFA Program Curriculum, Level I: Economics (topics in demand and supply analysis; the firm and market structures)."
-  ],
-  "links": [
-   {
-    "visao": "economia",
-    "rotulo": "Inflação e atividade"
-   },
-   {
-    "visao": "global",
-    "rotulo": "Commodities"
-   }
-  ],
-  "laboratorios": [
-   "oferta_demanda"
-  ],
-  "termos": [
-   "elasticidade",
-   "equilíbrio de mercado"
-  ],
-  "analise": {
-   "checklist": [
-    "Identifique se o choque é de oferta ou de demanda olhando preço e quantidade juntos.",
-    "Estime a elasticidade com dados do próprio mercado.",
-    "Pense no tempo de ajuste: curto prazo versus longo prazo."
-   ],
-   "alertas": [
-    "Concluir causalidade só pelo preço.",
-    "Usar elasticidades de outro país ou época sem ajuste."
-   ]
-  }
- },
- {
-  "id": "mic-consumidor",
+  "introducao": ["A demanda mostra quanto as pessoas querem comprar a cada preço; a oferta, quanto os produtores querem vender. O preço de equilíbrio é aquele em que as duas quantidades se igualam, e ele muda quando algo desloca uma das curvas.", "A elasticidade mede a força da reação. Quando há poucos substitutos, como alimentos básicos e combustíveis no curto prazo, a quantidade quase não muda e o preço dispara. Esse raciocínio simples explica choques de inflação, margens de empresas e oscilações de commodities."],
+  "conceitos": [{"termo": "Curva de demanda", "def": "Relação entre preço e quantidade demandada, com o resto constante."}, {"termo": "Curva de oferta", "def": "Relação entre preço e quantidade ofertada, com o resto constante."}, {"termo": "Equilíbrio", "def": "Preço e quantidade em que demanda e oferta se igualam."}, {"termo": "Elasticidade-preço da demanda", "def": "Variação percentual da quantidade dividida pela variação percentual do preço."}, {"termo": "Excedente do consumidor", "def": "Diferença entre o que os consumidores estariam dispostos a pagar e o que pagam."}],
+  "formulas": [{"nome": "Elasticidade-preço", "expr": "ε = (ΔQ/Q) / (ΔP/P)", "onde": "|ε| > 1: demanda elástica; |ε| < 1: inelástica.", "tipo": "definicao"}, {"nome": "Equilíbrio linear", "expr": "Qd = a − bP; Qs = c + dP ⇒ P* = (a − c)/(b + d)", "onde": "Iguala as quantidades e resolve para o preço.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Demanda Qd = 100 − 2P e oferta Qs = 20 + 2P.", "passos": ["Igualando: 100 − 2P = 20 + 2P.", "80 = 4P, então P = 20.", "Q = 100 − 2 × 20 = 60."], "resultado": "Preço de equilíbrio 20 e quantidade 60."},
+  "grafico": {"tipo": "lab", "lab": "oferta_demanda", "titulo": "Desloque a oferta e a demanda", "como_ler": "Reduza a oferta e veja o preço subir mais quando a demanda é pouco elástica."},
+  "aplicacao": ["Choques de oferta em bens de demanda inelástica (alimentos, energia) aparecem rápido na inflação.", "Empresas com produtos de demanda inelástica conseguem repassar custos; isso protege margens e, portanto, o crédito.", "Commodities reagem a estoques e expectativas: preços sobem antes de a escassez aparecer."],
+  "limitacoes": ["As curvas mudam com o tempo: a demanda é mais elástica no longo prazo do que no curto.", "O modelo supõe concorrência e informação completa.", "Elasticidades estimadas variam muito entre estudos e períodos."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Demanda Qd = 100 − 2P e oferta Qs = 20 + 2P. Qual o preço de equilíbrio?", "resposta": 20.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Iguale as duas e resolva para P.", "explicacao": "100 − 2P = 20 + 2P; P = 20."}, {"tipo": "numero", "pergunta": "O preço sobe 10% e a quantidade demandada cai 20%. Qual a elasticidade-preço, em módulo?", "resposta": 2.0, "tolerancia": 0.01, "casas": 1, "unidade": "", "dica": "Divida a variação da quantidade pela do preço.", "explicacao": "−20% ÷ 10% = −2; em módulo, 2 (demanda elástica)."}, {"tipo": "multipla", "pergunta": "Uma geada reduz a oferta de café. Se a demanda por café é inelástica, o que acontece?", "opcoes": ["Preço cai e receita dos produtores cai", "Preço sobe bastante e a quantidade cai pouco", "Nada muda", "Quantidade cai muito e preço quase não muda"], "certa": 1, "explicacoes": ["Com menos oferta o preço sobe, não cai.", "Certo: consumidores reduzem pouco a compra, então o ajuste se dá pelo preço.", "Um choque de oferta muda o equilíbrio.", "Isso aconteceria com demanda muito elástica."]}],
+  "referencias": ["Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.", "Mankiw, N. G. Introdução à Economia. Cengage.", "CFA Institute. CFA Program Curriculum, Level I: Economics (topics in demand and supply analysis; the firm and market structures).", "Pindyck, R. e Rubinfeld, D. Microeconomia. Pearson.", "Marshall, A. (1890). Principles of Economics. Macmillan."],
+  "links": [{"visao": "economia", "rotulo": "Inflação e atividade"}, {"visao": "global", "rotulo": "Commodities"}],
+  "laboratorios": ["oferta_demanda"],
+  "termos": ["elasticidade", "equilíbrio de mercado"],
+  "analise": {"checklist": ["Identifique se o choque é de oferta ou de demanda olhando preço e quantidade juntos.", "Estime a elasticidade com dados do próprio mercado.", "Pense no tempo de ajuste: curto prazo versus longo prazo."], "alertas": ["Concluir causalidade só pelo preço.", "Usar elasticidades de outro país ou época sem ajuste."]},
+  "completo": [
+   {"titulo": "A ideia central: o preço como ponto de encontro", "paragrafos": ["Imagine uma feira. Se o tomate está caro, muita gente leva menos ou troca por outro legume. Se está barato, as pessoas levam mais. Essa relação entre preço e quantidade que os compradores querem é a curva de demanda. Do outro lado, os produtores trazem mais tomates quando o preço compensa e menos quando não compensa. Essa é a curva de oferta.", "O preço que fecha a feira sem sobra nem falta é o preço de equilíbrio. Se o preço estiver acima dele, sobra tomate e os vendedores baixam o preço para não perder a mercadoria. Se estiver abaixo, falta tomate, aparecem filas e o preço sobe. O mercado funciona como um mecanismo que procura esse ponto sem que ninguém precise coordenar.", "Alfred Marshall, no fim do século 19, comparou oferta e demanda às duas lâminas de uma tesoura: perguntar qual delas corta o papel não faz sentido, porque o preço depende das duas ao mesmo tempo."]},
+   {"titulo": "Andar sobre a curva ou deslocar a curva", "paragrafos": ["A distinção mais importante deste tema é entre movimento ao longo da curva e deslocamento da curva. Quando o preço muda e as pessoas compram mais ou menos, há um movimento ao longo da curva de demanda. Quando muda outra coisa, como renda, gostos, preços de bens relacionados ou expectativas, a curva inteira se desloca: a cada preço, as pessoas passam a querer mais ou menos.", "O mesmo vale para a oferta. Uma quebra de safra por seca, um aumento do custo de fertilizantes ou uma greve de caminhoneiros desloca a oferta para a esquerda: a cada preço, há menos produto. Uma nova tecnologia ou uma safra recorde desloca para a direita. O exemplo da aula mostra a conta: com demanda Qd = 100 − 2P e oferta Qs = 20 + 2P, o preço de equilíbrio é 20 e a quantidade, 60.", "Para identificar o choque, olhe preço e quantidade juntos. Preço subindo com quantidade caindo sugere choque de oferta. Preço e quantidade subindo juntos sugerem choque de demanda. Olhar só o preço não basta."]},
+   {"titulo": "Elasticidade: a intensidade da reação", "paragrafos": ["A elasticidade-preço da demanda é a variação percentual da quantidade dividida pela variação percentual do preço. Se o preço sobe 10% e a quantidade cai 20%, a elasticidade é menos 2: a demanda é elástica, muito sensível ao preço. Se a quantidade cai só 2%, a elasticidade é menos 0,2: a demanda é inelástica.", "O que torna uma demanda inelástica? Poucos substitutos, peso pequeno no orçamento ou necessidade imediata. Combustível no curto prazo é um bom exemplo: quem depende do carro para trabalhar não muda de rotina de um dia para outro. Sal, remédios de uso contínuo e energia elétrica também têm demanda pouco elástica. Já produtos com muitas marcas parecidas têm demanda mais elástica para cada marca, porque o consumidor troca com facilidade.", "O tempo muda tudo. No longo prazo, as pessoas trocam de carro, mudam de casa, procuram alternativas. Por isso a demanda é mais elástica no longo prazo do que no curto, e choques de preço de energia costumam provocar disparadas iniciais que depois se moderam."]},
+   {"titulo": "Por que isso importa para a inflação brasileira", "paragrafos": ["Quando o choque é de oferta e a demanda é inelástica, o preço precisa subir muito para que a quantidade demandada caia até a nova oferta. É por isso que secas, geadas e problemas logísticos aparecem rápido nos preços de alimentos. No IPCA, alimentos e energia costumam estar entre os itens mais voláteis por esse motivo.", "O Brasil tem exemplos claros. Fenômenos climáticos como o El Niño afetam safras e preços de alimentos. A crise hídrica de 2021 reduziu a geração hidrelétrica, encareceu a energia e levou à criação de uma bandeira tarifária de escassez hídrica. Mudanças no preço internacional do petróleo e no câmbio chegam aos combustíveis, e, como a demanda reage pouco no curto prazo, o preço ao consumidor absorve quase todo o choque.", "Tentativas de impedir o preço de subir costumam ter efeitos colaterais. Quando o Plano Cruzado congelou preços em 1986, muitos produtos sumiram das prateleiras e surgiu a cobrança de ágio: o preço tabelado ficou abaixo do equilíbrio, e a quantidade ofertada caiu. É a lição de oferta e demanda na sua forma mais direta."]},
+   {"titulo": "Como usar o laboratório e os dados do site", "paragrafos": ["O laboratório da aula permite deslocar as curvas de oferta e demanda. Faça três testes. Primeiro, reduza a oferta com a demanda bem inclinada, isto é, inelástica, e veja o preço subir muito. Segundo, repita com a demanda mais plana, elástica, e veja o preço subir pouco e a quantidade cair mais. Terceiro, aumente a demanda e observe preço e quantidade subirem juntos.", "Depois, leve a intuição para os dados. Na página Inflação e atividade, observe como alimentos e energia respondem a choques climáticos e ao câmbio. Na página Commodities, veja como notícias de safra ou de produção de petróleo mexem nos preços antes de a escassez se materializar, porque o mercado reage a expectativas sobre a oferta futura.", "Um bom exercício é perguntar, diante de cada movimento de preço, qual curva se deslocou e por quê."]},
+   {"titulo": "O que isso significa para investimentos", "paragrafos": ["Empresas que vendem produtos de demanda inelástica conseguem repassar aumentos de custo aos clientes sem perder muitas vendas. Isso protege margens e geração de caixa, o que importa para quem compra suas ações ou empresta a elas. Empresas em mercados de demanda elástica, com muitos concorrentes, sofrem mais quando os custos sobem.", "Nas commodities, o raciocínio é central. Preços reagem a estoques e a expectativas de oferta e demanda. Quando os estoques estão baixos em relação ao consumo, pequenos choques geram grandes movimentos de preço. Esse é o tipo de leitura que aparece na relação entre estoque e uso, muito usada em mercados agrícolas.", "Para a política monetária, a distinção entre choque de oferta e de demanda define a reação. Um choque de oferta passageiro pode ser acomodado se as expectativas estiverem ancoradas; uma pressão de demanda costuma exigir juros mais altos. Essa leitura afeta os títulos públicos e todo o mercado de juros."]},
+   {"titulo": "Erros comuns e leituras", "paragrafos": ["O erro mais comum é concluir causalidade só pelo preço, sem olhar a quantidade. Outro é usar elasticidades de outro país ou de outra época sem ajuste. Um terceiro é esquecer que o modelo supõe concorrência e informação completa; em mercados concentrados, como se verá na aula sobre monopólio, o preço também depende de estratégia.", "Para aprofundar, os primeiros capítulos de Introdução à Economia, de Mankiw, explicam oferta, demanda e elasticidade com muitos exemplos. Microeconomia, de Pindyck e Rubinfeld, traz aplicações a mercados reais, inclusive commodities e controles de preços. Varian apresenta a mesma teoria com mais formalização. E Principles of Economics, de Marshall, é a origem clássica da análise."]}
+  ]},
+ {"id": "mic-consumidor",
   "nivel": "analista",
   "titulo": "Escolha do consumidor: restrição orçamentária, preferências e efeitos renda e substituição",
   "objetivo": "Entender como renda e preços relativos determinam as escolhas e separar os efeitos de uma mudança de preço.",
-  "introducao": [
-   "O consumidor escolhe a melhor cesta que cabe no orçamento. A restrição orçamentária mostra as combinações possíveis com a renda e os preços; as preferências dizem quais combinações ele prefere. A escolha ótima fica onde a taxa a que ele aceita trocar um bem pelo outro iguala a relação de preços.",
-   "Quando um preço sobe, há dois efeitos. O efeito substituição: o bem fica relativamente mais caro, e o consumidor troca por outros. O efeito renda: o poder de compra cai. Para bens normais os dois vão na mesma direção; para bens inferiores, o efeito renda vai na direção contrária."
-  ],
-  "conceitos": [
-   {
-    "termo": "Restrição orçamentária",
-    "def": "Conjunto de cestas cujo custo não passa da renda: p1·x1 + p2·x2 ≤ m."
-   },
-   {
-    "termo": "Taxa marginal de substituição",
-    "def": "Quanto de um bem o consumidor aceita trocar por uma unidade do outro, mantendo o bem-estar."
-   },
-   {
-    "termo": "Efeito substituição",
-    "def": "Mudança na demanda causada pela mudança de preços relativos, mantido o poder de compra."
-   },
-   {
-    "termo": "Efeito renda",
-    "def": "Mudança na demanda causada pela mudança do poder de compra."
-   },
-   {
-    "termo": "Bem normal e inferior",
-    "def": "Normal: demanda sobe com a renda. Inferior: demanda cai com a renda."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Restrição orçamentária",
-    "expr": "p1·x1 + p2·x2 = m",
-    "onde": "m renda; inclinação −p1/p2.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Condição de ótimo",
-    "expr": "TMS = p1 / p2",
-    "onde": "No ótimo interior, a troca subjetiva iguala a troca de mercado.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Equação de Slutsky",
-    "expr": "Δx = Δx (substituição) + Δx (renda)",
-    "onde": "Decompõe o efeito total de uma mudança de preço.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Renda de R$ 100, preço do bem 1 de R$ 5 e do bem 2 de R$ 10.",
-   "passos": [
-    "Gastando tudo no bem 1: 100 ÷ 5 = 20 unidades.",
-    "Gastando tudo no bem 2: 100 ÷ 10 = 10 unidades.",
-    "A inclinação da reta é −5 ÷ 10 = −0,5: cada unidade do bem 1 custa meia unidade do bem 2."
-   ],
-   "resultado": "O consumidor pode comprar até 20 unidades do bem 1 ou 10 do bem 2."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "oferta_demanda",
-   "titulo": "Da escolha individual à curva de demanda",
-   "como_ler": "A curva de demanda do mercado soma as escolhas dos consumidores a cada preço."
-  },
-  "aplicacao": [
-   "Juros altos funcionam como um aumento do preço do consumo presente: há substituição para o futuro (poupar) e efeito renda para quem é credor.",
-   "Renda real (massa salarial) explica boa parte do consumo e do risco de crédito das famílias.",
-   "Mudanças de preços relativos, como alta da energia, redistribuem o orçamento e afetam setores diferentes."
-  ],
-  "limitacoes": [
-   "O modelo supõe preferências estáveis e racionais.",
-   "Restrições de crédito e hábitos limitam ajustes rápidos.",
-   "Na prática, os dois efeitos não são observados separadamente."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Renda de R$ 100 e preço do bem 1 de R$ 5. Quantas unidades do bem 1 cabem no orçamento, no máximo?",
-    "resposta": 20.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Divida a renda pelo preço.",
-    "explicacao": "A conta: 100 ÷ 5 = 20. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Com p1 = 5 e p2 = 10, qual o valor absoluto da inclinação da reta orçamentária?",
-    "resposta": 0.5,
-    "tolerancia": 0.001,
-    "casas": 2,
-    "unidade": "",
-    "dica": "Divida p1 por p2.",
-    "explicacao": "A conta: 5 ÷ 10 = 0,5. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "O preço de um bem inferior cai. O que o efeito renda faz com a quantidade demandada?",
-    "opcoes": [
-     "Aumenta",
-     "Diminui",
-     "Não muda",
-     "Depende do efeito substituição"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "O efeito substituição aumenta a demanda; o efeito renda de um bem inferior age ao contrário.",
-     "Certo: o consumidor fica mais rico em termos reais e compra menos do bem inferior.",
-     "O efeito renda existe sempre que o poder de compra muda.",
-     "Os efeitos têm sinais próprios; a pergunta é só sobre o renda."
-    ]
-   }
-  ],
-  "referencias": [
-   "Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.",
-   "Mankiw, N. G. Introdução à Economia. Cengage."
-  ],
-  "links": [
-   {
-    "visao": "economia",
-    "rotulo": "Renda e consumo"
-   }
-  ],
-  "laboratorios": [
-   "oferta_demanda"
-  ],
-  "termos": [
-   "efeito renda",
-   "efeito substituição"
-  ],
-  "analise": {
-   "checklist": [
-    "Separe choques de preço relativo de choques de renda.",
-    "Olhe a renda real disponível e o crédito juntos.",
-    "Considere diferenças entre faixas de renda."
-   ],
-   "alertas": [
-    "Concluir que demanda caiu por preferência quando foi renda.",
-    "Ignorar restrições de crédito."
-   ]
-  }
- },
- {
-  "id": "mic-firma-mercados",
+  "introducao": ["O consumidor escolhe a melhor cesta de bens que cabe no seu orçamento. A restrição orçamentária mostra o que é possível com a renda e os preços; as preferências dizem o que ele prefere. No ótimo, a troca que ele aceita entre dois bens iguala a troca que o mercado oferece.", "Quando um preço muda, há dois efeitos: o de substituição, porque o bem ficou relativamente mais caro, e o de renda, porque o poder de compra mudou. Separar os dois ajuda a entender consumo, inflação, crédito às famílias e até a reação da poupança aos juros."],
+  "conceitos": [{"termo": "Restrição orçamentária", "def": "Conjunto de cestas cujo custo não passa da renda: p1·x1 + p2·x2 ≤ m."}, {"termo": "Taxa marginal de substituição", "def": "Quanto de um bem o consumidor aceita trocar por uma unidade do outro, mantendo o bem-estar."}, {"termo": "Efeito substituição", "def": "Mudança na demanda causada pela mudança de preços relativos, mantido o poder de compra."}, {"termo": "Efeito renda", "def": "Mudança na demanda causada pela mudança do poder de compra."}, {"termo": "Bem normal e inferior", "def": "Normal: demanda sobe com a renda. Inferior: demanda cai com a renda."}],
+  "formulas": [{"nome": "Restrição orçamentária", "expr": "p1·x1 + p2·x2 = m", "onde": "m renda; inclinação −p1/p2.", "tipo": "identidade"}, {"nome": "Condição de ótimo", "expr": "TMS = p1 / p2", "onde": "No ótimo interior, a troca subjetiva iguala a troca de mercado.", "tipo": "modelo"}, {"nome": "Equação de Slutsky", "expr": "Δx = Δx (substituição) + Δx (renda)", "onde": "Decompõe o efeito total de uma mudança de preço.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "Renda de R$ 100, preço do bem 1 de R$ 5 e do bem 2 de R$ 10.", "passos": ["Gastando tudo no bem 1: 100 ÷ 5 = 20 unidades.", "Gastando tudo no bem 2: 100 ÷ 10 = 10 unidades.", "A inclinação da reta é −5 ÷ 10 = −0,5: cada unidade do bem 1 custa meia unidade do bem 2."], "resultado": "O consumidor pode comprar até 20 unidades do bem 1 ou 10 do bem 2."},
+  "grafico": {"tipo": "lab", "lab": "oferta_demanda", "titulo": "Da escolha individual à curva de demanda", "como_ler": "A curva de demanda do mercado soma as escolhas dos consumidores a cada preço."},
+  "aplicacao": ["Juros altos funcionam como um aumento do preço do consumo presente: há substituição para o futuro (poupar) e efeito renda para quem é credor.", "Renda real (massa salarial) explica boa parte do consumo e do risco de crédito das famílias.", "Mudanças de preços relativos, como alta da energia, redistribuem o orçamento e afetam setores diferentes."],
+  "limitacoes": ["O modelo supõe preferências estáveis e racionais.", "Restrições de crédito e hábitos limitam ajustes rápidos.", "Na prática, os dois efeitos não são observados separadamente."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Renda de R$ 100 e preço do bem 1 de R$ 5. Quantas unidades do bem 1 cabem no orçamento, no máximo?", "resposta": 20.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Divida a renda pelo preço.", "explicacao": "A conta: 100 ÷ 5 = 20. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "Com p1 = 5 e p2 = 10, qual o valor absoluto da inclinação da reta orçamentária?", "resposta": 0.5, "tolerancia": 0.001, "casas": 2, "unidade": "", "dica": "Divida p1 por p2.", "explicacao": "A conta: 5 ÷ 10 = 0,5. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "O preço de um bem inferior cai. O que o efeito renda faz com a quantidade demandada?", "opcoes": ["Aumenta", "Diminui", "Não muda", "Depende do efeito substituição"], "certa": 1, "explicacoes": ["O efeito substituição aumenta a demanda; o efeito renda de um bem inferior age ao contrário.", "Certo: o consumidor fica mais rico em termos reais e compra menos do bem inferior.", "O efeito renda existe sempre que o poder de compra muda.", "Os efeitos têm sinais próprios; a pergunta é só sobre o renda."]}],
+  "referencias": ["Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.", "Mankiw, N. G. Introdução à Economia. Cengage.", "Deaton, A. e Muellbauer, J. (1980). Economics and Consumer Behavior. Cambridge University Press.", "Friedman, M. (1957). A Theory of the Consumption Function. Princeton University Press.", "Kahneman, D. e Tversky, A. (1979). Prospect Theory: An Analysis of Decision under Risk. Econometrica, 47(2).", "Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux."],
+  "links": [{"visao": "economia", "rotulo": "Renda e consumo"}],
+  "laboratorios": ["oferta_demanda"],
+  "termos": ["efeito renda", "efeito substituição"],
+  "analise": {"checklist": ["Separe choques de preço relativo de choques de renda.", "Olhe a renda real disponível e o crédito juntos.", "Considere diferenças entre faixas de renda."], "alertas": ["Concluir que demanda caiu por preferência quando foi renda.", "Ignorar restrições de crédito."]},
+  "completo": [
+   {"titulo": "O problema de escolher", "paragrafos": ["Toda família faz escolhas com recursos limitados. A teoria do consumidor organiza essas escolhas em duas peças: o que é possível comprar e o que se prefere. A primeira é objetiva e depende da renda e dos preços. A segunda é subjetiva e depende dos gostos. A escolha observada é o encontro das duas.", "A restrição orçamentária, com dois bens, é uma reta: a renda é igual ao preço do bem 1 vezes a sua quantidade mais o preço do bem 2 vezes a sua quantidade. A inclinação da reta é a razão entre os preços, com sinal negativo. Ela diz de quanto do bem 2 é preciso abrir mão para ter uma unidade a mais do bem 1. No exemplo da aula, com renda de R$ 100 e preços de R$ 5 e R$ 10, cada unidade do bem 1 custa meia unidade do bem 2.", "Mudanças na renda deslocam a reta paralelamente, sem mudar a inclinação. Mudanças em um preço giram a reta em torno de um dos eixos. Essa geometria simples já separa os dois tipos de choque que importam na vida real: choques de renda e choques de preço relativo."]},
+   {"titulo": "Preferências e a taxa marginal de substituição", "paragrafos": ["As preferências são representadas por curvas de indiferença: combinações de bens que deixam o consumidor igualmente satisfeito. Em geral, elas são convexas: quem tem muito de um bem e pouco de outro aceita abrir mão de bastante do primeiro para ganhar um pouco do segundo. A inclinação da curva é a taxa marginal de substituição.", "No ótimo, quando o consumidor compra um pouco de cada bem, a taxa marginal de substituição é igual à razão de preços. A intuição é de troca: se o consumidor valorizasse uma unidade a mais do bem 1 mais do que o mercado cobra por ela em termos do bem 2, ele faria a troca e ficaria melhor. Ele só para quando a troca subjetiva e a de mercado coincidem.", "A teoria não exige que as pessoas façam contas. Exige apenas que as escolhas sejam consistentes. A ideia de preferência revelada, desenvolvida por Paul Samuelson, permite inferir preferências a partir das escolhas observadas, sem perguntar a ninguém do que gosta."]},
+   {"titulo": "Efeito substituição e efeito renda", "paragrafos": ["Quando o preço de um bem sobe, duas coisas acontecem. O bem fica mais caro em relação aos outros, e o consumidor tende a trocá-lo por substitutos: é o efeito substituição, que sempre reduz a quantidade do bem que encareceu. Além disso, o poder de compra cai, porque a mesma renda compra menos: é o efeito renda.", "A equação de Slutsky separa os dois. Imagine compensar o consumidor com renda suficiente para que ele ainda possa comprar a cesta antiga aos novos preços. A mudança de escolha nessa situação é o efeito substituição. O que falta para chegar à escolha final é o efeito renda. Na prática, os dois não são observados separadamente, mas a decomposição organiza o raciocínio.", "Para bens normais, cuja demanda cresce com a renda, os dois efeitos vão na mesma direção e a quantidade cai. Para bens inferiores, cuja demanda cai quando a renda sobe, o efeito renda vai no sentido contrário. No caso extremo de um bem de Giffen, o efeito renda superaria o de substituição e a demanda subiria com o preço; evidências convincentes desse caso são raras."]},
+   {"titulo": "Juros, poupança e consumo ao longo do tempo", "paragrafos": ["A mesma lógica vale para escolhas entre hoje e amanhã. Juros mais altos encarecem o consumo presente em relação ao futuro: cada real não gasto hoje vira mais reais amanhã. O efeito substituição empurra para poupar mais. Já o efeito renda depende da posição da família: para quem é credor líquido, juros mais altos aumentam a renda e podem estimular o consumo; para quem é devedor, reduzem a renda disponível.", "Isso explica por que o efeito dos juros sobre a poupança agregada é ambíguo na teoria e difícil de medir na prática. No Brasil, onde muitas famílias têm dívidas com juros altos e prazos curtos, o canal do crédito costuma ser forte: quando a Selic sobe, o crédito novo encarece, as parcelas pesam mais e o consumo de bens duráveis tende a cair.", "A teoria do ciclo de vida, associada a Modigliani, e a da renda permanente, de Friedman, levam esse raciocínio adiante: as famílias tentam suavizar o consumo ao longo da vida, poupando nos anos de renda alta e gastando na aposentadoria. Restrições de crédito impedem essa suavização para muitas delas, o que torna o consumo mais sensível à renda corrente."]},
+   {"titulo": "O caso brasileiro: renda, preços relativos e índices de inflação", "paragrafos": ["No Brasil, a renda real das famílias, formada por salários e transferências, explica boa parte do consumo. Aumentos reais do salário mínimo, programas de transferência e o crédito consignado tiveram papel importante na expansão do consumo nas décadas recentes. Quando a inflação acelera, a renda real cai e o efeito renda aparece nas vendas do varejo.", "Os pesos do IPCA vêm da Pesquisa de Orçamentos Familiares do IBGE, que mostra como as famílias distribuem seus gastos. Como o índice usa pesos fixos por um período, ele não capta de imediato a substituição: se a carne fica muito cara e as famílias passam a comprar frango, o índice continua pesando a carne como antes. Esse viés de substituição tende a fazer índices de pesos fixos superestimarem um pouco o aumento do custo de vida.", "Choques de preço relativo também redistribuem o orçamento. Altas de energia e alimentos pesam mais para famílias de renda baixa, que gastam proporção maior com esses itens. Por isso, a mesma inflação média pode ter efeitos muito diferentes entre faixas de renda."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["O laboratório da aula mostra como a curva de demanda de mercado soma as escolhas individuais a cada preço. Na página Renda e consumo, observe massa salarial real, crédito às famílias e vendas no varejo juntos: queda de vendas com renda caindo é diferente de queda com renda estável e crédito mais caro.", "Para investimentos, a teoria ajuda a ler o setor de consumo. Varejistas de bens duráveis dependem mais de crédito e juros; supermercados dependem mais de renda e de preços de alimentos. Mudanças de preços relativos, como alta de combustíveis, retiram renda de outros gastos e afetam setores de forma desigual.", "No crédito às famílias, a renda real e o comprometimento da renda com dívidas são os indicadores centrais. Um aumento do endividamento sustentado por renda crescente é diferente de um sustentado por prazos mais longos e juros altos."]},
+   {"titulo": "Limites, debates e leituras", "paragrafos": ["O modelo supõe preferências estáveis e escolhas consistentes. A economia comportamental mostrou desvios sistemáticos. Kahneman e Tversky, com a teoria da perspectiva, documentaram que perdas pesam mais que ganhos equivalentes e que a forma de apresentar uma escolha altera a decisão. Hábitos, inércia e atenção limitada também fazem o consumo reagir mais devagar do que o modelo sugere.", "Esses desvios não invalidam a teoria; mostram onde ela precisa de ajustes. Para aprofundar, Varian apresenta a escolha do consumidor e a equação de Slutsky com rigor acessível. Deaton e Muellbauer, em Economics and Consumer Behavior, tratam da medição empírica da demanda. A Theory of the Consumption Function, de Friedman, apresenta a renda permanente, e Thinking, Fast and Slow, de Kahneman, explica os vieses com exemplos do cotidiano."]}
+  ]},
+ {"id": "mic-firma-mercados",
   "nivel": "analista",
   "titulo": "Custos, concorrência perfeita e monopólio",
   "objetivo": "Entender como empresas decidem quanto produzir e como a estrutura de mercado define preço e margem.",
-  "introducao": [
-   "A empresa maximiza o lucro produzindo até onde a receita de uma unidade a mais (receita marginal) iguala o custo dessa unidade (custo marginal). Em concorrência perfeita, ninguém influencia o preço, então a receita marginal é o próprio preço e, no longo prazo, o lucro econômico vai a zero.",
-   "O monopolista enfrenta a demanda inteira: para vender mais, precisa baixar o preço de todas as unidades. Por isso produz menos e cobra mais do que em concorrência. A diferença entre preço e custo marginal (o markup) mede o poder de mercado."
-  ],
-  "conceitos": [
-   {
-    "termo": "Custo marginal",
-    "def": "Custo de produzir uma unidade a mais."
-   },
-   {
-    "termo": "Receita marginal",
-    "def": "Receita adicional de vender uma unidade a mais."
-   },
-   {
-    "termo": "Concorrência perfeita",
-    "def": "Muitas empresas pequenas, produto homogêneo, livre entrada; preço igual ao custo marginal."
-   },
-   {
-    "termo": "Monopólio",
-    "def": "Um único vendedor; escolhe a quantidade onde receita marginal iguala custo marginal."
-   },
-   {
-    "termo": "Markup",
-    "def": "Margem do preço sobre o custo marginal; reflete poder de mercado."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Maximização de lucro",
-    "expr": "RMg = CMg",
-    "onde": "Vale para qualquer estrutura de mercado.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Receita marginal com demanda linear",
-    "expr": "P = a − bQ ⇒ RMg = a − 2bQ",
-    "onde": "A receita marginal cai duas vezes mais rápido que o preço.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Índice de Lerner",
-    "expr": "L = (P − CMg) / P = 1/|ε|",
-    "onde": "Poder de mercado é maior quando a demanda é menos elástica.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Um monopolista enfrenta demanda P = 100 − Q e tem custo marginal constante de 20.",
-   "passos": [
-    "RMg = 100 − 2Q.",
-    "100 − 2Q = 20 ⇒ Q = 40.",
-    "P = 100 − 40 = 60. Em concorrência, P = CMg = 20 e Q = 80."
-   ],
-   "resultado": "Monopólio: Q = 40 e P = 60; concorrência: Q = 80 e P = 20."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "oferta_demanda",
-   "titulo": "Preço e quantidade no mercado",
-   "como_ler": "O equilíbrio competitivo é o cruzamento das curvas; o monopólio fica à esquerda, com preço maior."
-  },
-  "aplicacao": [
-   "Setores concentrados sustentam margens maiores e mais estáveis, o que reduz o risco de crédito.",
-   "Empresas em mercados competitivos com custo marginal alto sofrem mais em recessões.",
-   "Mudanças regulatórias que aumentam a concorrência comprimem margens."
-  ],
-  "limitacoes": [
-   "Mercados reais ficam entre os extremos.",
-   "Custos marginais não são observados diretamente.",
-   "Poder de mercado pode vir de regulação, escala ou marca, com dinâmicas diferentes."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Demanda P = 100 − Q e custo marginal de 20. Qual a quantidade do monopolista?",
-    "resposta": 40.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Iguale 100 − 2Q a 20.",
-    "explicacao": "A conta: Q = 40. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "No mesmo exemplo, qual o preço do monopolista?",
-    "resposta": 60.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Substitua Q na demanda.",
-    "explicacao": "A conta: P = 100 − 40 = 60. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Em concorrência perfeita de longo prazo, o lucro econômico das empresas tende a:",
-    "opcoes": [
-     "Crescer sempre",
-     "Zero",
-     "Ficar negativo para sempre",
-     "Igualar o do monopólio"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Lucros atraem entrantes, que derrubam o preço.",
-     "Certo: a livre entrada leva o preço ao custo médio mínimo.",
-     "Prejuízo persistente faz empresas saírem.",
-     "Sem poder de mercado, não há lucro de monopólio."
-    ]
-   }
-  ],
-  "referencias": [
-   "Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.",
-   "Mankiw, N. G. Introdução à Economia. Cengage.",
-   "CFA Institute. CFA Program Curriculum, Level I: Economics (topics in demand and supply analysis; the firm and market structures)."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "oferta_demanda"
-  ],
-  "termos": [
-   "custo marginal",
-   "markup"
-  ],
-  "analise": {
-   "checklist": [
-    "Meça concentração do setor (participação dos maiores).",
-    "Compare margens ao longo do ciclo.",
-    "Avalie barreiras de entrada e regulação."
-   ],
-   "alertas": [
-    "Margem alta sem barreira de entrada.",
-    "Setor com capacidade ociosa grande."
-   ]
-  }
- },
- {
-  "id": "mic-jogos-oligopolio",
+  "introducao": ["Uma empresa maximiza o lucro produzindo até o ponto em que a receita de uma unidade a mais iguala o custo dessa unidade. Em concorrência perfeita, ninguém controla o preço e, no longo prazo, o lucro econômico tende a zero.", "O monopolista, ao contrário, enfrenta a demanda inteira: produz menos e cobra mais. A distância entre preço e custo marginal, o markup, mede o poder de mercado. Entender estruturas de mercado ajuda a avaliar margens, sua resistência ao ciclo e o risco de crédito das empresas."],
+  "conceitos": [{"termo": "Custo marginal", "def": "Custo de produzir uma unidade a mais."}, {"termo": "Receita marginal", "def": "Receita adicional de vender uma unidade a mais."}, {"termo": "Concorrência perfeita", "def": "Muitas empresas pequenas, produto homogêneo, livre entrada; preço igual ao custo marginal."}, {"termo": "Monopólio", "def": "Um único vendedor; escolhe a quantidade onde receita marginal iguala custo marginal."}, {"termo": "Markup", "def": "Margem do preço sobre o custo marginal; reflete poder de mercado."}],
+  "formulas": [{"nome": "Maximização de lucro", "expr": "RMg = CMg", "onde": "Vale para qualquer estrutura de mercado.", "tipo": "modelo"}, {"nome": "Receita marginal com demanda linear", "expr": "P = a − bQ ⇒ RMg = a − 2bQ", "onde": "A receita marginal cai duas vezes mais rápido que o preço.", "tipo": "identidade"}, {"nome": "Índice de Lerner", "expr": "L = (P − CMg) / P = 1/|ε|", "onde": "Poder de mercado é maior quando a demanda é menos elástica.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Um monopolista enfrenta demanda P = 100 − Q e tem custo marginal constante de 20.", "passos": ["RMg = 100 − 2Q.", "100 − 2Q = 20 ⇒ Q = 40.", "P = 100 − 40 = 60. Em concorrência, P = CMg = 20 e Q = 80."], "resultado": "Monopólio: Q = 40 e P = 60; concorrência: Q = 80 e P = 20."},
+  "grafico": {"tipo": "lab", "lab": "oferta_demanda", "titulo": "Preço e quantidade no mercado", "como_ler": "O equilíbrio competitivo é o cruzamento das curvas; o monopólio fica à esquerda, com preço maior."},
+  "aplicacao": ["Setores concentrados sustentam margens maiores e mais estáveis, o que reduz o risco de crédito.", "Empresas em mercados competitivos com custo marginal alto sofrem mais em recessões.", "Mudanças regulatórias que aumentam a concorrência comprimem margens."],
+  "limitacoes": ["Mercados reais ficam entre os extremos.", "Custos marginais não são observados diretamente.", "Poder de mercado pode vir de regulação, escala ou marca, com dinâmicas diferentes."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Demanda P = 100 − Q e custo marginal de 20. Qual a quantidade do monopolista?", "resposta": 40.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Iguale 100 − 2Q a 20.", "explicacao": "A conta: Q = 40. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "No mesmo exemplo, qual o preço do monopolista?", "resposta": 60.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Substitua Q na demanda.", "explicacao": "A conta: P = 100 − 40 = 60. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Em concorrência perfeita de longo prazo, o lucro econômico das empresas tende a:", "opcoes": ["Crescer sempre", "Zero", "Ficar negativo para sempre", "Igualar o do monopólio"], "certa": 1, "explicacoes": ["Lucros atraem entrantes, que derrubam o preço.", "Certo: a livre entrada leva o preço ao custo médio mínimo.", "Prejuízo persistente faz empresas saírem.", "Sem poder de mercado, não há lucro de monopólio."]}],
+  "referencias": ["Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.", "Mankiw, N. G. Introdução à Economia. Cengage.", "CFA Institute. CFA Program Curriculum, Level I: Economics (topics in demand and supply analysis; the firm and market structures).", "Tirole, J. (1988). The Theory of Industrial Organization. MIT Press.", "Greenwald, B. e Kahn, J. (2005). Competition Demystified: A Radically Simplified Approach to Business Strategy. Portfolio.", "Porter, M. (1980). Competitive Strategy: Techniques for Analyzing Industries and Competitors. Free Press.", "Coase, R. (1937). The Nature of the Firm. Economica, 4(16)."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["oferta_demanda"],
+  "termos": ["custo marginal", "markup"],
+  "analise": {"checklist": ["Meça concentração do setor (participação dos maiores).", "Compare margens ao longo do ciclo.", "Avalie barreiras de entrada e regulação."], "alertas": ["Margem alta sem barreira de entrada.", "Setor com capacidade ociosa grande."]},
+  "completo": [
+   {"titulo": "Custos: fixos, variáveis e marginais", "paragrafos": ["Toda análise de empresa começa pelos custos. Custos fixos não mudam com a quantidade produzida no curto prazo: aluguel, equipe administrativa, juros de dívidas. Custos variáveis acompanham a produção: matéria-prima, energia, comissões. O custo médio é o custo total dividido pela quantidade; o custo marginal é quanto custa produzir uma unidade a mais.", "Em muitas atividades, o custo marginal cai no começo, com ganhos de organização, e sobe depois, quando a fábrica se aproxima da capacidade e é preciso pagar horas extras ou usar máquinas menos eficientes. O custo médio fica com formato de U, e o custo marginal corta o custo médio no seu ponto mínimo.", "A estrutura de custos determina a alavancagem operacional. Uma empresa com custos fixos altos, como uma companhia aérea, ganha muito quando as vendas sobem e perde muito quando caem. Uma com custos majoritariamente variáveis tem resultado mais estável. Para quem analisa crédito, essa diferença é tão importante quanto o tamanho da dívida."]},
+   {"titulo": "A regra de ouro: receita marginal igual a custo marginal", "paragrafos": ["Qualquer empresa que queira maximizar lucro segue a mesma regra: produzir enquanto a receita de uma unidade a mais superar o custo dessa unidade, e parar quando as duas se igualarem. Se a próxima unidade traz mais receita do que custa, vale produzi-la; se traz menos, não vale. A regra serve para qualquer estrutura de mercado; o que muda é o formato da receita marginal.", "Há também uma regra de saída. No curto prazo, a empresa continua operando enquanto o preço cobrir o custo variável médio, mesmo com prejuízo, porque os custos fixos serão pagos de qualquer jeito. No longo prazo, se o preço não cobrir o custo médio total, ela sai do mercado. Isso explica por que setores em crise demoram a reduzir capacidade.", "Um ponto conceitual: lucro econômico é diferente de lucro contábil. O econômico desconta o custo de oportunidade do capital, isto é, o retorno que os sócios teriam em outra aplicação de risco semelhante. Lucro econômico zero significa que o capital está sendo remunerado exatamente pelo seu custo, e não que a empresa não dá resultado."]},
+   {"titulo": "Concorrência perfeita", "paragrafos": ["Na concorrência perfeita há muitas empresas pequenas, produto homogêneo, informação completa e livre entrada e saída. Nenhuma empresa influencia o preço; cada uma vende quanto quiser ao preço de mercado. Por isso, a receita marginal é o próprio preço, e a regra vira: produzir até o custo marginal igualar o preço.", "A livre entrada faz o resto. Se as empresas do setor têm lucro econômico, novas entram, a oferta aumenta e o preço cai até esse lucro desaparecer. Se têm prejuízo, algumas saem, a oferta diminui e o preço sobe. No longo prazo, o preço tende ao mínimo do custo médio. É por isso que margens extraordinárias em setores sem barreiras tendem a durar pouco.", "Poucos mercados são perfeitamente competitivos, mas alguns se aproximam: produtores agrícolas de commodities, por exemplo, são tomadores de preço. Para eles, a rentabilidade depende do preço internacional e da eficiência em custos, e não de estratégia de preço."]},
+   {"titulo": "Monopólio e poder de mercado", "paragrafos": ["O monopolista é o único vendedor e enfrenta a curva de demanda inteira. Para vender uma unidade a mais, precisa baixar o preço de todas as unidades. Por isso, a receita marginal fica abaixo do preço; com demanda linear, cai duas vezes mais rápido. No exemplo da aula, com demanda P = 100 − Q e custo marginal de 20, o monopolista produz 40 e cobra 60, enquanto a concorrência produziria 80 ao preço de 20.", "A diferença entre preço e custo marginal, dividida pelo preço, é o índice de Lerner. Ele é igual ao inverso da elasticidade da demanda: quanto menos elástica a demanda que a empresa enfrenta, maior o poder de mercado. A perda para a sociedade é a produção que deixa de acontecer, a chamada perda de peso morto.", "O poder de mercado pode vir de várias fontes: patentes, escala que torna inviável a entrada de concorrentes, efeitos de rede, licenças e regulação, marcas fortes ou controle de um insumo essencial. Na prática, a maioria dos mercados fica entre os extremos, com concorrência monopolística ou oligopólio, tema da próxima aula."]},
+   {"titulo": "O caso brasileiro: concentração, regulação e defesa da concorrência", "paragrafos": ["No Brasil, vários setores têm poucos participantes relevantes, como bancos, telecomunicações, aviação e distribuição de combustíveis. Em infraestrutura, como energia, saneamento e rodovias, há monopólios naturais, em que uma única rede é mais eficiente que várias. Nesses casos, preços e tarifas são regulados por agências, que tentam garantir remuneração adequada ao capital sem permitir lucros de monopólio.", "A defesa da concorrência cabe ao CADE, sob a Lei 12.529, de 2011, que analisa fusões e aquisições antes de serem concluídas e investiga condutas como cartéis. Fusões em setores concentrados podem ser aprovadas, aprovadas com restrições, como a venda de ativos, ou vetadas.", "Mudanças regulatórias que aumentam a concorrência podem comprimir margens de empresas estabelecidas. O Pix, lançado pelo Banco Central em 2020, é um exemplo de inovação regulatória que mudou a disputa no mercado de pagamentos. Para o investidor, a regulação é parte central do risco de setores concentrados."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["O laboratório da aula mostra o equilíbrio competitivo no cruzamento das curvas e o monopólio à esquerda, com preço maior e quantidade menor. Use-o para visualizar a perda de peso morto. Na página Bolsa, compare setores com margens historicamente altas e estáveis com setores de margens voláteis; a estrutura de mercado costuma explicar boa parte da diferença.", "Para ações, margens altas sustentadas por barreiras reais de entrada tendem a durar; margens altas sem barreiras atraem concorrentes e tendem a cair. Greenwald e Kahn, em Competition Demystified, argumentam que barreiras de entrada são o elemento central de uma vantagem competitiva duradoura. Damodaran lembra que retornos acima do custo de capital só criam valor enquanto a vantagem existe, e que eles tendem a convergir para a média com o tempo.", "Para crédito, setores concentrados com demanda estável tendem a ter fluxos de caixa mais previsíveis. Setores competitivos, com custos fixos altos e capacidade ociosa, são os que mais sofrem em recessões."]},
+   {"titulo": "Limites e leituras", "paragrafos": ["Custos marginais não são observados diretamente; analistas usam aproximações a partir das demonstrações financeiras. Concentração alta não prova poder de mercado se a entrada for fácil ou se houver concorrência potencial forte. E o poder de mercado que vem da regulação pode desaparecer com uma mudança de regra.", "Para aprofundar, Varian, Mankiw e Pindyck e Rubinfeld apresentam custos e estruturas de mercado com exemplos. The Theory of Industrial Organization, de Tirole, é a referência técnica. Competition Demystified, de Greenwald e Kahn, e Competitive Strategy, de Porter, levam o tema para a análise de empresas. E The Nature of the Firm, de Coase, publicado em 1937, explica por que as empresas existem."]}
+  ]},
+ {"id": "mic-jogos-oligopolio",
   "nivel": "avancado",
   "titulo": "Oligopólio e teoria dos jogos",
   "objetivo": "Entender a interação estratégica entre poucas empresas e por que cartéis são instáveis.",
-  "introducao": [
-   "Em oligopólios, o lucro de cada empresa depende do que as outras fazem. A teoria dos jogos estuda essas decisões. No equilíbrio de Nash, cada jogador faz o melhor possível dado o que os outros fazem, e ninguém quer mudar sozinho.",
-   "O dilema dos prisioneiros explica por que cartéis são frágeis: todos ganhariam cooperando (produzindo pouco e cobrando caro), mas cada um tem incentivo a trapacear e produzir mais. A OPEP vive esse dilema. No modelo de Cournot, empresas escolhem quantidades, e o resultado fica entre o monopólio e a concorrência."
-  ],
-  "conceitos": [
-   {
-    "termo": "Equilíbrio de Nash",
-    "def": "Combinação de estratégias em que nenhum jogador ganha mudando sozinho."
-   },
-   {
-    "termo": "Dilema dos prisioneiros",
-    "def": "Jogo em que a cooperação seria melhor para todos, mas a estratégia dominante é não cooperar."
-   },
-   {
-    "termo": "Modelo de Cournot",
-    "def": "Oligopólio em que as empresas escolhem quantidades simultaneamente."
-   },
-   {
-    "termo": "Cartel",
-    "def": "Acordo para restringir produção e elevar preços."
-   },
-   {
-    "termo": "Jogo repetido",
-    "def": "Interação ao longo do tempo; a ameaça de punição pode sustentar a cooperação."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Cournot simétrico (duopólio)",
-    "expr": "q_i = (a − c) / (3b), com P = a − bQ",
-    "onde": "c custo marginal comum; Q = q1 + q2.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Preço de Cournot com n empresas",
-    "expr": "P = (a + n·c) / (n + 1)",
-    "onde": "Com n crescendo, o preço se aproxima do custo marginal.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Duas empresas, demanda P = 100 − Q e custo marginal 10.",
-   "passos": [
-    "Cada uma produz q = (100 − 10) ÷ 3 = 30.",
-    "Q = 60 e P = 100 − 60 = 40.",
-    "Para comparar: um monopolista produziria 45 ao preço de 55; em concorrência, seriam 90 ao preço de 10."
-   ],
-   "resultado": "Cournot: 30 por empresa e preço 40."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Petróleo Brent",
-   "series": [
-    "brent"
-   ],
-   "como_ler": "As decisões de produção da OPEP+ aparecem no preço; acordos de corte sobem o preço e quebras de disciplina derrubam."
-  },
-  "aplicacao": [
-   "Em setores concentrados, anúncios de capacidade de um competidor mudam preços e margens de todos.",
-   "A estabilidade de cartéis como a OPEP+ é um risco central para o preço do petróleo e para a inflação.",
-   "Fusões em oligopólios podem aumentar o poder de mercado e a margem; reguladores avaliam isso."
-  ],
-  "limitacoes": [
-   "Modelos simples supõem racionalidade completa e informação comum.",
-   "Resultados mudam muito com hipóteses (preço versus quantidade, simultâneo versus sequencial).",
-   "Cooperação tácita é difícil de observar nos dados."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Duopólio de Cournot com P = 100 − Q e custo marginal 10. Quanto produz cada empresa?",
-    "resposta": 30.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Use q = (a − c)/(3b).",
-    "explicacao": "(100 − 10) ÷ 3 = 30."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "No mesmo duopólio, qual o preço de equilíbrio?",
-    "resposta": 40.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "",
-    "dica": "Some as quantidades e use a demanda.",
-    "explicacao": "A conta: P = 100 − 60 = 40. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Por que cartéis tendem a ser instáveis?",
-    "opcoes": [
-     "Porque os consumidores não deixam",
-     "Porque cada membro ganha trapaceando se os outros cumprirem o acordo",
-     "Porque o preço cai sozinho",
-     "Porque a demanda é sempre elástica"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Consumidores não controlam o cartel.",
-     "Certo: é o dilema dos prisioneiros; a punição futura é o que segura a cooperação.",
-     "O preço só cai se a produção sobe.",
-     "A elasticidade afeta o ganho do cartel, mas não explica a instabilidade."
-    ]
-   }
-  ],
-  "referencias": [
-   "Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.",
-   "CFA Institute. CFA Program Curriculum, Level I: Economics (topics in demand and supply analysis; the firm and market structures).",
-   "Osborne, M. An Introduction to Game Theory. Oxford University Press."
-  ],
-  "links": [
-   {
-    "visao": "global",
-    "rotulo": "Commodities e global macro"
-   }
-  ],
+  "introducao": ["Em oligopólios, o lucro de cada empresa depende do que as rivais fazem. A teoria dos jogos estuda essas decisões interdependentes, e o equilíbrio de Nash descreve situações em que ninguém ganha mudando sozinho de estratégia.", "O dilema dos prisioneiros explica por que cartéis são frágeis: todos ganhariam restringindo a produção, mas cada um tem incentivo a trapacear. Os modelos de Cournot e Bertrand e a lógica dos jogos repetidos ajudam a entender preços em setores concentrados e o comportamento da OPEP+, com reflexos diretos no petróleo e na inflação."],
+  "conceitos": [{"termo": "Equilíbrio de Nash", "def": "Combinação de estratégias em que nenhum jogador ganha mudando sozinho."}, {"termo": "Dilema dos prisioneiros", "def": "Jogo em que a cooperação seria melhor para todos, mas a estratégia dominante é não cooperar."}, {"termo": "Modelo de Cournot", "def": "Oligopólio em que as empresas escolhem quantidades simultaneamente."}, {"termo": "Cartel", "def": "Acordo para restringir produção e elevar preços."}, {"termo": "Jogo repetido", "def": "Interação ao longo do tempo; a ameaça de punição pode sustentar a cooperação."}],
+  "formulas": [{"nome": "Cournot simétrico (duopólio)", "expr": "q_i = (a − c) / (3b), com P = a − bQ", "onde": "c custo marginal comum; Q = q1 + q2.", "tipo": "modelo"}, {"nome": "Preço de Cournot com n empresas", "expr": "P = (a + n·c) / (n + 1)", "onde": "Com n crescendo, o preço se aproxima do custo marginal.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Duas empresas, demanda P = 100 − Q e custo marginal 10.", "passos": ["Cada uma produz q = (100 − 10) ÷ 3 = 30.", "Q = 60 e P = 100 − 60 = 40.", "Para comparar: um monopolista produziria 45 ao preço de 55; em concorrência, seriam 90 ao preço de 10."], "resultado": "Cournot: 30 por empresa e preço 40."},
+  "grafico": {"tipo": "empirico", "titulo": "Petróleo Brent", "series": ["brent"], "como_ler": "As decisões de produção da OPEP+ aparecem no preço; acordos de corte sobem o preço e quebras de disciplina derrubam."},
+  "aplicacao": ["Em setores concentrados, anúncios de capacidade de um competidor mudam preços e margens de todos.", "A estabilidade de cartéis como a OPEP+ é um risco central para o preço do petróleo e para a inflação.", "Fusões em oligopólios podem aumentar o poder de mercado e a margem; reguladores avaliam isso."],
+  "limitacoes": ["Modelos simples supõem racionalidade completa e informação comum.", "Resultados mudam muito com hipóteses (preço versus quantidade, simultâneo versus sequencial).", "Cooperação tácita é difícil de observar nos dados."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Duopólio de Cournot com P = 100 − Q e custo marginal 10. Quanto produz cada empresa?", "resposta": 30.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Use q = (a − c)/(3b).", "explicacao": "(100 − 10) ÷ 3 = 30."}, {"tipo": "numero", "pergunta": "No mesmo duopólio, qual o preço de equilíbrio?", "resposta": 40.0, "tolerancia": 0.01, "casas": 0, "unidade": "", "dica": "Some as quantidades e use a demanda.", "explicacao": "A conta: P = 100 − 60 = 40. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Por que cartéis tendem a ser instáveis?", "opcoes": ["Porque os consumidores não deixam", "Porque cada membro ganha trapaceando se os outros cumprirem o acordo", "Porque o preço cai sozinho", "Porque a demanda é sempre elástica"], "certa": 1, "explicacoes": ["Consumidores não controlam o cartel.", "Certo: é o dilema dos prisioneiros; a punição futura é o que segura a cooperação.", "O preço só cai se a produção sobe.", "A elasticidade afeta o ganho do cartel, mas não explica a instabilidade."]}],
+  "referencias": ["Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.", "CFA Institute. CFA Program Curriculum, Level I: Economics (topics in demand and supply analysis; the firm and market structures).", "Osborne, M. An Introduction to Game Theory. Oxford University Press.", "Nash, J. (1951). Non-Cooperative Games. Annals of Mathematics, 54(2).", "Axelrod, R. (1984). The Evolution of Cooperation. Basic Books.", "Schelling, T. (1960). The Strategy of Conflict. Harvard University Press.", "Dixit, A. e Nalebuff, B. (1991). Thinking Strategically: The Competitive Edge in Business, Politics, and Everyday Life. W. W. Norton."],
+  "links": [{"visao": "global", "rotulo": "Commodities e global macro"}],
   "laboratorios": [],
-  "termos": [
-   "equilíbrio de Nash",
-   "oligopólio"
-  ],
-  "analise": {
-   "checklist": [
-    "Mapeie os jogadores e seus incentivos.",
-    "Veja se a interação é repetida e se há punição crível.",
-    "Observe capacidade ociosa: quem pode aumentar a produção rápido."
-   ],
-   "alertas": [
-    "Membros com custos muito diferentes (incentivo a trapacear).",
-    "Novos entrantes fora do acordo."
-   ]
-  }
- },
- {
-  "id": "mic-informacao",
+  "termos": ["equilíbrio de Nash", "oligopólio"],
+  "analise": {"checklist": ["Mapeie os jogadores e seus incentivos.", "Veja se a interação é repetida e se há punição crível.", "Observe capacidade ociosa: quem pode aumentar a produção rápido."], "alertas": ["Membros com custos muito diferentes (incentivo a trapacear).", "Novos entrantes fora do acordo."]},
+  "completo": [
+   {"titulo": "Interdependência estratégica", "paragrafos": ["Em concorrência perfeita, cada empresa ignora as outras; no monopólio, não há outras. O oligopólio é o caso intermediário e o mais comum em setores relevantes: poucas empresas, cada uma grande o suficiente para que suas decisões afetem as demais. O lucro de uma depende do preço ou da quantidade das rivais, e todas sabem disso.", "A teoria dos jogos, formalizada por von Neumann e Morgenstern em 1944 e desenvolvida por John Nash no início dos anos 1950, dá a linguagem para esse problema. Um jogo tem jogadores, estratégias disponíveis e ganhos para cada combinação de estratégias. A pergunta é: o que cada jogador racional fará, sabendo que os outros também são racionais?", "O equilíbrio de Nash é a resposta mais usada. É uma combinação de estratégias em que cada jogador faz o melhor possível dado o que os outros fazem, de modo que ninguém tem incentivo a mudar sozinho. O equilíbrio não precisa ser bom para o grupo; precisa apenas ser estável diante de desvios individuais."]},
+   {"titulo": "O dilema dos prisioneiros e os cartéis", "paragrafos": ["No dilema dos prisioneiros, dois jogadores ganhariam mais cooperando, mas cada um ganha ainda mais trapaceando enquanto o outro coopera. Como trapacear é a melhor resposta qualquer que seja a escolha do outro, é uma estratégia dominante, e o equilíbrio é ambos trapacearem, com resultado pior para os dois.", "Um cartel vive exatamente esse dilema. Se todas as empresas restringirem a produção, o preço sobe e todas lucram mais, como um monopolista coletivo. Mas, com o preço alto, cada membro ganha ainda mais produzindo um pouco acima da sua cota. Se todos pensarem assim, a produção sobe, o preço cai e o acordo se desfaz. Por isso cartéis precisam de mecanismos de monitoramento e punição.", "Membros com custos muito diferentes, com capacidade ociosa grande ou com necessidade urgente de receita têm mais incentivo a trapacear. Produtores fora do acordo reduzem o poder do cartel. Esses são os pontos de fragilidade a observar."]},
+   {"titulo": "Cournot, Bertrand e a importância das hipóteses", "paragrafos": ["No modelo de Cournot, de 1838, as empresas escolhem quantidades ao mesmo tempo, e o preço resulta da demanda. Cada uma escolhe a quantidade que maximiza o lucro, dada a quantidade das outras. No duopólio simétrico da aula, com demanda P = 100 − Q e custo marginal de 10, cada empresa produz 30, o total é 60 e o preço é 40, entre o monopólio, com 45 unidades ao preço de 55, e a concorrência, com 90 unidades ao preço de 10.", "Com mais empresas, o preço de Cournot cai e se aproxima do custo marginal. A fórmula da aula mostra isso: com n empresas, o preço é o intercepto da demanda somado a n vezes o custo, tudo dividido por n mais um. O resultado liga concentração e margens de forma intuitiva.", "Bertrand, em 1883, mostrou que, se as empresas competem em preços com produtos idênticos e sem limite de capacidade, basta haver duas para o preço cair ao custo marginal: quem cobrar um centavo a menos leva todo o mercado. O contraste entre Cournot e Bertrand ilustra que os resultados dependem muito das hipóteses sobre a variável de competição, a capacidade e a ordem das jogadas. Em setores com capacidade rígida, como mineração e petróleo, a competição em quantidades costuma ser uma aproximação melhor."]},
+   {"titulo": "Jogos repetidos e cooperação tácita", "paragrafos": ["Na vida real, empresas interagem por anos. Num jogo repetido, a trapaça de hoje pode ser punida amanhã com uma guerra de preços. Se o futuro pesa o suficiente, a ameaça crível de punição sustenta a cooperação, mesmo sem acordo explícito. Esse resultado geral é conhecido como teorema popular.", "Axelrod, em The Evolution of Cooperation, mostrou com torneios de computador que estratégias simples de reciprocidade, como cooperar no início e depois repetir o que o outro fez, se saíam bem. Schelling, em The Strategy of Conflict, destacou o papel de compromissos críveis e de pontos focais, soluções que todos reconhecem sem precisar combinar.", "Para o analista, isso tem duas consequências. Primeiro, setores concentrados podem ter preços altos sem cartel formal, por cooperação tácita, que é difícil de provar. Segundo, essa cooperação é frágil diante de choques: uma queda forte de demanda, a entrada de um rival ou uma mudança de estratégia de um participante podem desencadear guerras de preço."]},
+   {"titulo": "A OPEP+ como caso de estudo", "paragrafos": ["A OPEP foi criada em 1960 e, desde o fim de 2016, coordena cortes com outros produtores, como a Rússia, no grupo chamado OPEP+. É o exemplo mais visível de cartel no mundo e um laboratório para a teoria. Os membros têm custos, reservas e necessidades fiscais diferentes, o que gera tensão permanente em torno das cotas.", "A história mostra a fragilidade. Em meados dos anos 1980, a Arábia Saudita deixou de compensar sozinha o excesso de produção dos parceiros e aumentou a oferta, e o preço do petróleo desabou. Em março de 2020, um desacordo entre Arábia Saudita e Rússia levou a uma guerra de preços justamente quando a pandemia derrubava a demanda. Em abril, o grupo fechou um acordo de corte de grande escala, e no mesmo mês o contrato futuro do WTI chegou a ser negociado a preço negativo, por falta de espaço de armazenagem.", "Outro fator é a entrada de produtores fora do acordo. O crescimento da produção de petróleo de xisto nos Estados Unidos, na década de 2010, limitou a capacidade da OPEP+ de sustentar preços altos por muito tempo, porque preços elevados estimulam essa oferta concorrente."]},
+   {"titulo": "Como ler os dados no site e o que significa para investimentos", "paragrafos": ["O gráfico da aula mostra o preço do Brent. Relacione os movimentos às decisões de corte e aos momentos de quebra de disciplina. Na página Commodities e global macro, combine com estoques, produção americana e expectativas de demanda. Lembre que o anúncio de cotas importa menos que o cumprimento efetivo.", "Para investimentos, a estabilidade da OPEP+ é um risco central para o preço do petróleo e, por consequência, para a inflação de combustíveis no Brasil, para o caixa das petroleiras e para receitas públicas ligadas a royalties e dividendos. Em setores domésticos concentrados, anúncios de capacidade de um competidor podem mudar as margens de todos; a teoria ajuda a antecipar reações.", "Fusões em oligopólios merecem atenção dupla. Podem aumentar poder de mercado e margens, mas dependem da aprovação do CADE, que pode impor restrições. A análise estratégica precisa incluir esse jogador regulatório."]},
+   {"titulo": "Limites e leituras", "paragrafos": ["Os modelos supõem racionalidade completa e conhecimento comum dos ganhos, hipóteses fortes. Pequenas mudanças de premissas trocam o resultado, e a cooperação tácita raramente aparece de forma clara nos dados. Por isso, a teoria dos jogos serve mais para organizar perguntas do que para dar números precisos: quem são os jogadores, quais seus incentivos, quem pode desviar e qual é a punição crível.", "Para aprofundar, An Introduction to Game Theory, de Osborne, é o texto-base indicado na aula. Thinking Strategically, de Dixit e Nalebuff, traz a intuição com muitos exemplos de negócios. The Strategy of Conflict, de Schelling, e The Evolution of Cooperation, de Axelrod, são clássicos sobre compromisso e cooperação. O artigo de Nash de 1951 apresenta o conceito de equilíbrio, e Tirole formaliza os modelos de oligopólio."]}
+  ]},
+ {"id": "mic-informacao",
   "nivel": "avancado",
   "titulo": "Informação assimétrica: seleção adversa, risco moral e racionamento de crédito",
   "objetivo": "Entender por que o mercado de crédito funciona diferente dos outros e como contratos tentam lidar com a informação desigual.",
-  "introducao": [
-   "Quem toma emprestado sabe mais sobre o próprio risco do que quem empresta. Akerlof mostrou, com o mercado de carros usados, que a informação assimétrica pode expulsar os bons vendedores: se o comprador paga a média, os donos de carros bons saem do mercado.",
-   "No crédito, subir os juros pode piorar a carteira: afasta os bons pagadores (seleção adversa) e incentiva os que ficam a correr mais risco (risco moral). Stiglitz e Weiss mostraram que, por isso, bancos racionam crédito em vez de simplesmente cobrar mais. Garantias, covenants, subordinação e retenção de risco pelo originador existem para reduzir esses problemas."
-  ],
-  "conceitos": [
-   {
-    "termo": "Seleção adversa",
-    "def": "Problema antes do contrato: os piores riscos têm mais interesse em fechar negócio."
-   },
-   {
-    "termo": "Risco moral",
-    "def": "Problema depois do contrato: quem está protegido passa a correr mais risco."
-   },
-   {
-    "termo": "Sinalização",
-    "def": "Ação custosa que revela informação, como reter parte do risco ou dar garantias."
-   },
-   {
-    "termo": "Racionamento de crédito",
-    "def": "Situação em que, mesmo pagando mais, alguns tomadores não conseguem crédito."
-   },
-   {
-    "termo": "Alinhamento de interesses (skin in the game)",
-    "def": "Exigir que quem origina o risco fique com parte dele."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Preço com assimetria (exemplo)",
-    "expr": "preço pago = p × valor bom + (1 − p) × valor ruim",
-    "onde": "Se o comprador não distingue qualidades, paga a média e os bons saem.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Metade dos carros usados vale R$ 100 mil e metade vale R$ 40 mil. O comprador não sabe distinguir.",
-   "passos": [
-    "O comprador oferece a média: 0,5 × 100 + 0,5 × 40 = R$ 70 mil.",
-    "Donos de carros bons, que valem 100, não aceitam 70 e saem do mercado.",
-    "Sobram só carros ruins; o preço cai para 40."
-   ],
-   "resultado": "O mercado de bons carros desaparece: é a seleção adversa."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Spread de crédito Baa nos EUA e estresse financeiro",
-   "series": [
-    "baa_spread",
-    "stlfsi"
-   ],
-   "como_ler": "Em crises, a incerteza sobre quem é bom pagador aumenta e os spreads disparam para todos, inclusive os bons."
-  },
-  "aplicacao": [
-   "Retenção de cotas subordinadas pelo cedente de um FIDC é um mecanismo contra seleção adversa.",
-   "Covenants limitam o risco moral do devedor depois da emissão.",
-   "Crescimento muito rápido de uma carteira de crédito com juros altos é sinal de seleção adversa."
-  ],
-  "limitacoes": [
-   "Modelos simplificam a informação disponível.",
-   "Mecanismos de mitigação têm custos e podem falhar (como em 2008).",
-   "É difícil medir diretamente a assimetria."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Metade dos carros vale R$ 100 mil e metade R$ 40 mil. Quanto um comprador sem informação oferece, em R$ mil?",
-    "resposta": 70.0,
-    "tolerancia": 0.01,
-    "casas": 0,
-    "unidade": "R$ mil",
-    "dica": "Calcule a média ponderada.",
-    "explicacao": "0,5 × 100 + 0,5 × 40 = 70."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Um banco tem 80% de bons pagadores (perda 0) e 20% de maus (perda de 50% do empréstimo). Qual a perda média, em % do empréstimo?",
-    "resposta": 10.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Multiplique a perda dos maus pela proporção.",
-    "explicacao": "A conta: 0,2 × 50% = 10%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Por que exigir que o cedente de um FIDC fique com cotas subordinadas ajuda o investidor sênior?",
-    "opcoes": [
-     "Porque aumenta a taxa do sênior",
-     "Porque o cedente passa a perder primeiro se ceder créditos ruins",
-     "Porque elimina toda a inadimplência",
-     "Porque o FGC passa a cobrir"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "A retenção não muda a taxa do sênior diretamente.",
-     "Certo: com a primeira perda, o cedente tem incentivo a ceder créditos bons.",
-     "A inadimplência continua existindo.",
-     "FIDC não tem cobertura do FGC."
-    ]
-   }
-  ],
-  "referencias": [
-   "Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.",
-   "Akerlof, G. (1970). The Market for 'Lemons': Quality Uncertainty and the Market Mechanism. Quarterly Journal of Economics, 84(3).",
-   "Stiglitz, J. e Weiss, A. (1981). Credit Rationing in Markets with Imperfect Information. American Economic Review, 71(3)."
-  ],
-  "links": [
-   {
-    "visao": "creditoprivado",
-    "rotulo": "Crédito privado"
-   },
-   {
-    "visao": "credito",
-    "rotulo": "Crédito no Brasil"
-   }
-  ],
+  "introducao": ["Quem toma emprestado sabe mais sobre o próprio risco do que quem empresta. Essa informação desigual cria dois problemas: seleção adversa, antes do contrato, e risco moral, depois dele.", "Akerlof mostrou que a assimetria pode expulsar os bons participantes de um mercado. Stiglitz e Weiss mostraram que, no crédito, subir os juros pode piorar a carteira, e por isso bancos racionam crédito. Garantias, covenants, subordinação e retenção de risco existem para lidar com isso, e entendê-los é essencial para analisar crédito privado."],
+  "conceitos": [{"termo": "Seleção adversa", "def": "Problema antes do contrato: os piores riscos têm mais interesse em fechar negócio."}, {"termo": "Risco moral", "def": "Problema depois do contrato: quem está protegido passa a correr mais risco."}, {"termo": "Sinalização", "def": "Ação custosa que revela informação, como reter parte do risco ou dar garantias."}, {"termo": "Racionamento de crédito", "def": "Situação em que, mesmo pagando mais, alguns tomadores não conseguem crédito."}, {"termo": "Alinhamento de interesses (skin in the game)", "def": "Exigir que quem origina o risco fique com parte dele."}],
+  "formulas": [{"nome": "Preço com assimetria (exemplo)", "expr": "preço pago = p × valor bom + (1 − p) × valor ruim", "onde": "Se o comprador não distingue qualidades, paga a média e os bons saem.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Metade dos carros usados vale R$ 100 mil e metade vale R$ 40 mil. O comprador não sabe distinguir.", "passos": ["O comprador oferece a média: 0,5 × 100 + 0,5 × 40 = R$ 70 mil.", "Donos de carros bons, que valem 100, não aceitam 70 e saem do mercado.", "Sobram só carros ruins; o preço cai para 40."], "resultado": "O mercado de bons carros desaparece: é a seleção adversa."},
+  "grafico": {"tipo": "empirico", "titulo": "Spread de crédito Baa nos EUA e estresse financeiro", "series": ["baa_spread", "stlfsi"], "como_ler": "Em crises, a incerteza sobre quem é bom pagador aumenta e os spreads disparam para todos, inclusive os bons."},
+  "aplicacao": ["Retenção de cotas subordinadas pelo cedente de um FIDC é um mecanismo contra seleção adversa.", "Covenants limitam o risco moral do devedor depois da emissão.", "Crescimento muito rápido de uma carteira de crédito com juros altos é sinal de seleção adversa."],
+  "limitacoes": ["Modelos simplificam a informação disponível.", "Mecanismos de mitigação têm custos e podem falhar (como em 2008).", "É difícil medir diretamente a assimetria."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Metade dos carros vale R$ 100 mil e metade R$ 40 mil. Quanto um comprador sem informação oferece, em R$ mil?", "resposta": 70.0, "tolerancia": 0.01, "casas": 0, "unidade": "R$ mil", "dica": "Calcule a média ponderada.", "explicacao": "0,5 × 100 + 0,5 × 40 = 70."}, {"tipo": "numero", "pergunta": "Um banco tem 80% de bons pagadores (perda 0) e 20% de maus (perda de 50% do empréstimo). Qual a perda média, em % do empréstimo?", "resposta": 10.0, "tolerancia": 0.01, "casas": 1, "unidade": "%", "dica": "Multiplique a perda dos maus pela proporção.", "explicacao": "A conta: 0,2 × 50% = 10%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Por que exigir que o cedente de um FIDC fique com cotas subordinadas ajuda o investidor sênior?", "opcoes": ["Porque aumenta a taxa do sênior", "Porque o cedente passa a perder primeiro se ceder créditos ruins", "Porque elimina toda a inadimplência", "Porque o FGC passa a cobrir"], "certa": 1, "explicacoes": ["A retenção não muda a taxa do sênior diretamente.", "Certo: com a primeira perda, o cedente tem incentivo a ceder créditos bons.", "A inadimplência continua existindo.", "FIDC não tem cobertura do FGC."]}],
+  "referencias": ["Varian, H. R. Microeconomia: uma abordagem moderna. Elsevier.", "Akerlof, G. (1970). The Market for 'Lemons': Quality Uncertainty and the Market Mechanism. Quarterly Journal of Economics, 84(3).", "Stiglitz, J. e Weiss, A. (1981). Credit Rationing in Markets with Imperfect Information. American Economic Review, 71(3).", "Spence, M. (1973). Job Market Signaling. Quarterly Journal of Economics, 87(3).", "Diamond, D. (1984). Financial Intermediation and Delegated Monitoring. Review of Economic Studies, 51(3).", "Mishkin, F. The Economics of Money, Banking and Financial Markets. Pearson.", "Marks, H. (2018). Mastering the Market Cycle: Getting the Odds on Your Side. Houghton Mifflin Harcourt."],
+  "links": [{"visao": "creditoprivado", "rotulo": "Crédito privado"}, {"visao": "credito", "rotulo": "Crédito no Brasil"}],
   "laboratorios": [],
-  "termos": [
-   "seleção adversa",
-   "risco moral"
-  ],
-  "analise": {
-   "checklist": [
-    "Pergunte quem sabe mais sobre o risco e como o contrato lida com isso.",
-    "Verifique retenção de risco e incentivos do originador.",
-    "Desconfie de crescimento rápido em segmentos de risco com taxas altas."
-   ],
-   "alertas": [
-    "Originador sem risco retido.",
-    "Taxas cada vez maiores para manter o volume."
-   ]
-  }
- }
+  "termos": ["seleção adversa", "risco moral"],
+  "analise": {"checklist": ["Pergunte quem sabe mais sobre o risco e como o contrato lida com isso.", "Verifique retenção de risco e incentivos do originador.", "Desconfie de crescimento rápido em segmentos de risco com taxas altas."], "alertas": ["Originador sem risco retido.", "Taxas cada vez maiores para manter o volume."]},
+  "completo": [
+   {"titulo": "A ideia central: quem sabe mais", "paragrafos": ["Boa parte da teoria econômica básica supõe que compradores e vendedores conhecem o que estão negociando. Em muitos mercados, isso não acontece. O vendedor de um carro usado sabe se ele tem defeitos escondidos; o comprador não. O tomador de um empréstimo conhece seus projetos e sua disposição de pagar melhor que o banco. Essa diferença é a informação assimétrica.", "Os problemas aparecem em dois momentos. Antes do contrato, os participantes de pior qualidade têm mais interesse em fechar negócio: é a seleção adversa. Depois do contrato, quem está protegido pode mudar de comportamento e correr mais riscos: é o risco moral. O primeiro é um problema de informação escondida; o segundo, de ação escondida.", "Akerlof, Spence e Stiglitz receberam o Nobel de Economia de 2001 por trabalhos nessa área. As ideias deles ajudam a explicar por que mercados de crédito e de seguros têm a forma que têm, com cadastros, garantias, franquias, carências e contratos cheios de cláusulas."]},
+   {"titulo": "O mercado de limões", "paragrafos": ["Akerlof, em 1970, usou o mercado de carros usados, os limões na gíria americana para carros ruins. Suponha que metade dos carros valha R$ 100 mil e metade R$ 40 mil, e que o comprador não consiga distinguir. Ele oferece a média, R$ 70 mil. Os donos dos carros bons não aceitam e saem do mercado. Sobram só os ruins, e o preço cai para R$ 40 mil. O mercado de carros bons desaparece.", "O raciocínio é geral. Sempre que o preço reflete a qualidade média e quem sabe mais pode decidir participar ou não, os melhores tendem a sair. No seguro saúde, se o preço é a média, os mais saudáveis tendem a desistir e os que ficam são os de maior risco, o que eleva o custo, afasta mais pessoas saudáveis e pode inviabilizar o produto. Rothschild e Stiglitz, em 1976, mostraram como contratos diferentes podem separar os tipos de risco.", "Os mercados reagem criando formas de revelar informação. Spence, em 1973, mostrou o papel da sinalização: uma ação custosa, como obter um diploma, revela algo sobre quem a faz, porque é mais barata para os mais capazes. Garantias, histórico de pagamento, auditorias e certificações cumprem funções semelhantes no crédito."]},
+   {"titulo": "Crédito: por que juros mais altos podem piorar a carteira", "paragrafos": ["Stiglitz e Weiss, em 1981, aplicaram essas ideias ao crédito. Um banco que sobe os juros espera ganhar mais. Mas, com juros mais altos, os tomadores mais prudentes, com projetos de retorno moderado e seguro, desistem de pedir crédito. Os que continuam são os dispostos a pagar caro porque têm projetos mais arriscados. É seleção adversa.", "Ao mesmo tempo, quem já tomou o empréstimo a juros altos tem incentivo a escolher projetos mais arriscados, porque, se der certo, fica com o ganho; se der errado, parte da perda fica com o banco. É risco moral. A combinação faz com que, a partir de certo ponto, juros maiores reduzam o retorno esperado do banco.", "Por isso, em vez de subir os juros até equilibrar oferta e demanda, bancos racionam crédito: escolhem a taxa que maximiza o retorno esperado e recusam parte dos pedidos, mesmo de quem aceitaria pagar mais. Diamond, em 1984, acrescentou que os bancos existem em parte para monitorar devedores em nome de muitos depositantes, economizando o custo de cada um fazer isso sozinho."]},
+   {"titulo": "Os remédios: contratos e instituições", "paragrafos": ["Garantias reduzem a perda do credor e também a seleção adversa, porque quem sabe que tem um projeto ruim hesita em arriscar um bem próprio. Covenants, cláusulas que limitam endividamento, distribuição de dividendos ou venda de ativos, reduzem o risco moral depois da emissão. Prazos curtos e amortizações permitem ao credor reavaliar o tomador com frequência.", "Em operações estruturadas, a subordinação e a retenção de risco alinham interesses. Quando o originador de uma carteira fica com as cotas subordinadas de um FIDC, ele absorve as primeiras perdas e tem incentivo a selecionar bem os créditos. A crise de 2008 nos Estados Unidos mostrou o que acontece quando esse alinhamento falta: no modelo de originar para distribuir, quem concedia hipotecas vendia o risco adiante e tinha pouco incentivo a avaliar bem os tomadores. A regulação posterior passou a exigir que securitizadores retivessem parte do risco.", "No Brasil, instituições também reduzem a assimetria. O cadastro positivo, criado em 2011 e tornado automático em 2019, permite que bons pagadores sejam reconhecidos. O crédito consignado, com desconto em folha, reduz o risco de não pagamento e por isso costuma ter juros menores que o crédito pessoal comum. A alienação fiduciária de veículos e imóveis facilita a retomada da garantia. Cada mecanismo ataca a informação desigual por um lado diferente."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico da aula mostra o spread de crédito de empresas classificadas como Baa nos Estados Unidos e o índice de estresse financeiro. Em crises, a incerteza sobre quem é bom pagador aumenta, e os spreads sobem para todos, inclusive para os bons. É a seleção adversa em escala agregada: quando o credor não consegue distinguir, cobra de todos como se fossem piores.", "Na página Crédito privado, observe spreads de debêntures e o ritmo de emissões. Na página Crédito no Brasil, veja concessões, taxas e inadimplência por modalidade. Compare o crescimento das carteiras com as taxas cobradas: carteiras crescendo muito rápido em segmentos de risco com juros cada vez mais altos são um sinal clássico de seleção adversa.", "Lembre que a inadimplência é um indicador defasado: ela aparece meses depois que o crédito ruim foi concedido. O momento de maior risco costuma ser aquele em que os números de inadimplência ainda estão bons."]},
+   {"titulo": "O que isso significa para investimentos", "paragrafos": ["Para quem investe em crédito, a pergunta central é: quem sabe mais sobre esse risco, e como o contrato lida com isso? Numa debênture, é preciso olhar covenants, garantias e a qualidade da informação divulgada. Num FIDC, quem origina os créditos, quanto risco retém, quais são os critérios de elegibilidade e quem fiscaliza a carteira.", "Howard Marks descreve o ciclo de crédito como o mais volátil e consequente dos ciclos. Em fases de crédito fácil, spreads apertados e covenants frouxos convivem com piora da qualidade média dos emissores, porque a disputa por ativos reduz a exigência de proteção contratual. A teoria da informação assimétrica explica parte dessa dinâmica: quando o dinheiro sobra, a seleção fica menos rigorosa.", "Para fundos de pensão, que alocam em crédito privado em busca de retorno acima dos títulos públicos, a lição prática é desconfiar de taxas altas demais para o risco aparente e de crescimento muito rápido de um segmento. Retorno alto pode ser compensação justa ou sinal de que se está do lado errado da assimetria."]},
+   {"titulo": "Limites e leituras", "paragrafos": ["Os modelos simplificam a informação disponível e o comportamento das partes. Os mecanismos de mitigação têm custos e podem falhar, como em 2008, quando avaliações de risco e retenções aparentes esconderam exposições concentradas. A assimetria raramente é medida diretamente; aparece nos resultados, muitas vezes tarde demais.", "Para aprofundar, leia o artigo de Akerlof de 1970, o de Stiglitz e Weiss de 1981 e o de Spence de 1973. Diamond, em 1984, explica o papel do banco como monitor delegado. The Economics of Money, Banking and Financial Markets, de Mishkin, aplica esses conceitos ao sistema financeiro, e Mastering the Market Cycle, de Marks, mostra como o ciclo de crédito afeta a qualidade das concessões."]}
+  ]}
 ]

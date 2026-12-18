@@ -772,6 +772,7 @@ td .vg-pct{margin-right:24px}
 .ql-estudo p{margin:2px 0;font-size:14px;line-height:1.45}.ql-estudo button{align-self:flex-start;margin-top:auto}
 .ql-ref{font-size:13.5px;line-height:1.5;padding-left:24px}.ql-tut p{margin:8px 0;line-height:1.5}html[data-tema=escuro] .ql-estudo{border-color:var(--linha-forte)}
 /* Macro Academy (etapa 14) */
+.ac-completo-bloco{margin:12px 0 16px}.ac-completo{max-width:72ch}.ac-completo h4{margin:20px 0 6px;font-size:16px;color:var(--texto)}.ac-completo h4:first-child{margin-top:4px}.ac-completo-fim{font-size:13px;color:var(--texto-2);margin-top:16px}
 .ac-texto{line-height:1.6}.ac-objetivo{background:var(--azul-100);border-radius:var(--raio-2);padding:12px 12px;margin:8px 0 12px}
 .ac-trilha-nav{font-size:14px;margin:0 0 8px}.ac-link{font-weight:600}
 .ac-trilhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
@@ -9176,6 +9177,28 @@ function acOuvir(s, a) {
 }
 
 // ---------------------------------------------------------------- aula
+// Conteúdo completo da aula: texto longo em academia_completo.json, buscado só quando a pessoa abre o bloco (18/12/2026).
+let AC_COMPLETO = null;
+function acCompleto(s, a) {
+  if (!a.completo_min) return;
+  const corpo = el("div", {class: "ac-completo"});
+  const d = recolhe(`Ler o conteúdo completo · cerca de ${a.completo_min} min`, corpo);
+  d.classList.add("ac-completo-bloco");
+  const desenhar = (C) => {
+    corpo.replaceChildren();
+    const secs = C && C[a.id];
+    if (!secs) { corpo.appendChild(el("p", {class: "ac-texto", text: "Não foi possível carregar o conteúdo completo agora. Tente abrir de novo em instantes."})); AC_COMPLETO = null; return; }
+    secs.forEach((x) => { corpo.appendChild(el("h4", {text: x.titulo})); acTexto(corpo, x.paragrafos); });
+    corpo.appendChild(el("p", {class: "ac-texto ac-completo-fim", text: "Material educativo. Não é recomendação de investimento."}));
+  };
+  d.addEventListener("toggle", () => {
+    if (!d.open || corpo.dataset.ok) return;
+    corpo.replaceChildren(el("p", {class: "ac-texto", text: "Carregando o conteúdo completo..."}));
+    if (!AC_COMPLETO) AC_COMPLETO = fetch("academia_completo.json").then((r) => r.ok ? r.json() : null).catch(() => null);
+    AC_COMPLETO.then((C) => { desenhar(C); if (C && C[a.id]) corpo.dataset.ok = "1"; });
+  });
+  s.appendChild(d);
+}
 function acDesenharAula(a) {
   const t = acTrilha(a.trilha), lista = acAulas().filter((x) => x.trilha === a.trilha), pos = lista.indexOf(a);
   const s = secao(a.titulo, `${t.nome} · nível ${AC_NIVEIS[a.nivel] || a.nivel}`);
@@ -9183,7 +9206,9 @@ function acDesenharAula(a) {
   s.appendChild(el("nav", {class: "ac-trilha-nav", "aria-label": "Navegação da trilha"}, acLink("Todas as trilhas", "academia"), " · ", acLink(t.nome, "academia", {trilha: t.id})));
   s.appendChild(el("div", {class: "ac-objetivo"}, el("b", {text: "Objetivo: "}), a.objetivo));
   acOuvir(s, a);
+  if (a.completo_min) s.appendChild(el("h3", {text: "Resumo"}));
   acTexto(s, a.introducao);
+  acCompleto(s, a);
   if ((a.conceitos || []).length) {
     s.appendChild(el("h3", {text: "Conceitos"}));
     s.appendChild(el("dl", {class: "ac-conceitos"}, a.conceitos.flatMap((c) => [el("dt", {text: c.termo}), el("dd", {class: "ac-texto", text: c.def})])));
