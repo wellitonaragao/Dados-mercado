@@ -151,7 +151,9 @@ nav.abas a{display:inline-flex;align-items:center;gap:8px;min-height:44px;box-si
 .pagina{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
 .corpo{display:block}
 .corpo.com-indice{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
-aside.indice{position:sticky;top:var(--topo-fixo,64px);max-height:calc(100vh - var(--topo-fixo,64px) - 16px);overflow-y:auto;font-size:13.5px;padding:4px 0}
+aside.indice{position:sticky;top:var(--topo-fixo,64px);max-height:calc(100vh - var(--topo-fixo,64px) - 16px);overflow:hidden;display:flex;flex-direction:column;font-size:13.5px;padding:4px 0}
+/* só a lista de seções rola; Glossário e Apresentar ficam sempre à vista embaixo dela (antes saíam da área visível em páginas com muitas seções) */
+aside.indice .ind-lista{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}aside.indice .tit,aside.indice .ferr-pag{flex:none}
 aside.indice .tit{font-size:12px;color:var(--cinza-600);font-weight:600;margin:0 0 8px 12px}
 aside.indice a{display:block;color:var(--cinza-600);text-decoration:none;padding:4px 12px;border-left:2px solid var(--cinza-200);line-height:1.3}
 aside.indice a:hover{color:var(--azul-900);border-left-color:var(--azul-600)}
@@ -258,6 +260,22 @@ table.cal td,table.cal th{text-align:left}
 .pick.on{font-weight:600}
 .pick.on input{accent-color:var(--sobre-marca)}
 .pick input{margin:0}
+.pm-imp{margin-top:8px}.pm-mov{margin:4px 0 12px;font-size:15px}
+.pm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pm-card{border:1px solid var(--linha);border-radius:var(--raio-2);padding:12px 14px;background:var(--superficie)}
+.pm-card h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--cinza-600)}.pm-card h4 svg{width:16px;height:16px;flex:none}
+.pm-card p{margin:0;font-size:14px;line-height:1.5;color:var(--texto)}.pm-cond{margin:12px 0 0;font-size:13.5px;color:var(--cinza-600);line-height:1.5}
+.ms-linha{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:8px}.ms-linha .picks{margin-top:0;flex:1;min-width:200px}
+.multisel{position:relative}
+.multisel>summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font-size:13px;font-weight:600;cursor:pointer;list-style:none;user-select:none;white-space:nowrap}
+.multisel>summary::-webkit-details-marker{display:none}.multisel>summary svg{width:16px;height:16px;flex:none}
+.multisel>summary:hover{border-color:var(--marca-2)}.multisel>summary:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
+.multisel[open]>summary .ms-seta{transform:rotate(180deg)}
+.ms-lista{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:min(560px,calc(100vw - 48px));max-height:320px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px;padding:8px;background:var(--superficie);border:1px solid var(--linha-forte);border-radius:var(--raio-2);box-shadow:0 4px 12px rgba(16,24,40,.08)}
+.ms-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--raio-1,3px);font-size:13px;color:var(--texto);cursor:pointer}
+.ms-item:hover{background:var(--fundo-2)}.ms-item.on{font-weight:600}.ms-item input{margin:0;accent-color:var(--marca)}
+button.pick{font:inherit;font-size:13px;line-height:1.2;min-height:28px}button.pick .x{font-size:15px;line-height:1;opacity:.85}
+button.pick:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
 .vazio{color:var(--cinza-600);font-size:14px;padding:40px 0;text-align:center}
 .tabela-wrap{overflow-x:auto;margin-top:12px}
 table.compacta>tbody>tr:nth-child(n+7){display:none}
@@ -605,6 +623,8 @@ table.calor td.rot small{font-size:12px}
   .pick{min-height:44px;padding:0 12px;font-size:14px}
   .picks{gap:8px}
   .pick input{width:16px;height:16px}
+  .multisel>summary{min-height:44px;font-size:14px}.ms-item{min-height:40px;font-size:14px}
+  .ms-lista{position:static;width:auto;margin-top:4px;box-shadow:none}.multisel{flex:1 1 100%}
   input[type=date],input[type=number]{min-height:44px;padding:0 12px}
   .explica summary{min-height:44px}
   details:not(.evento):not(.explica)>summary{padding:12px 0}
@@ -1003,6 +1023,9 @@ html[data-tema=escuro] .grafico .mira-rot rect{fill:var(--banda-borda)}
 .atalhos .grupo button.opcao[aria-pressed=true]{background:var(--marca);color:var(--sobre-marca);border-color:var(--marca)}
 .atalhos .grupo button.opcao[aria-pressed=true]::before{content:none}
 .atalhos .grupo button.opcao:focus-visible{outline:2px solid var(--marca-2);outline-offset:-2px}
+/* painel de política monetária: cada movimento é um botão próprio (rótulos longos não cabem numa barra segmentada) */
+.atalhos.pm-escolha .grupo{border:0;background:none;gap:8px;overflow:visible}
+.atalhos.pm-escolha .grupo button.opcao,.atalhos.pm-escolha .grupo button.opcao:first-child{border:1px solid var(--linha-forte);border-radius:var(--raio-2);text-align:left}
 html[data-tema=escuro] .atalhos .grupo button.opcao[aria-pressed=true]{background:var(--banda-borda);color:var(--banda-texto)}
 @media (max-width:600px){.atalhos .grupo button.opcao{padding:4px 8px}}
 /* acabamento apontado pelo verificador de design */
@@ -1152,7 +1175,7 @@ select{max-width:100%;text-overflow:ellipsis}
           <optgroup label="Cenário">
           <option value="brasil">Brasil – juros e inflação</option>
           <option value="monetaria">Política monetária – Copom, Focus e transmissão</option>
-          <option value="bancoscentrais">Comunicação dos bancos centrais – Copom e Fed</option>
+          <option value="bancoscentrais">Comunicação dos bancos centrais – Fed e método do índice de tom</option>
           <option value="indicadores">Indicadores próprios – condições financeiras, fiscal, surpresas e regimes</option>
           <option value="atividade">Brasil – atividade e setor externo</option>
           <option value="economia">Economia real – inflação, atividade e trabalho</option>
@@ -1632,6 +1655,7 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica) {
   inAte.onchange = () => { if (inAte.value) { est.ate = inAte.value; aoMudar(); } };
   s.appendChild(ctrl);
   return {
+    ctrl, bOt,
     aplicar() {
       if (est.otimo) { const ini = inicioComum(); if (ini) est.de = ini; }
       else if (est.preset && PRESETS[est.preset]) est.de = PRESETS[est.preset]();
@@ -1643,31 +1667,35 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica) {
   };
 }
 
-// Seleção de vértices com caixas de marcar.
+// Seleção de vértices: atalhos, uma lista suspensa com caixas de marcar e, ao lado, só os escolhidos com a cor de cada linha
+// (pedido de 18/12/2026: antes todos os itens ficavam à vista como botões, o que deixava a tela bagunçada).
 function seletorVertices(s, itens, estado, atalhos, aoMudar) {
   const at = el("div", {class: "atalhos"}, el("span", {text: "Atalhos:"}));
   const botoesAt = atalhos.map(([nome, fn]) => { const b = el("button", {class: "opcao", text: nome}); b.onclick = () => { estado.sel = fn(); desenhar(); aoMudar(); }; at.appendChild(b); return [b, fn]; });
-  const box = el("div", {class: "picks"});
-  s.append(at, box);
+  const resumo = el("span", {class: "ms-resumo"}), lista = el("div", {class: "ms-lista", role: "group", "aria-label": "Itens do gráfico"});
+  const det = el("details", {class: "multisel"}, el("summary", {}, el("i", {"data-lucide": "list-checks"}), resumo, el("i", {"data-lucide": "chevron-down", class: "ms-seta"})), lista);
+  det.addEventListener("keydown", (e) => { if (e.key === "Escape" && det.open) { det.open = false; det.querySelector("summary").focus(); } });
+  const caixas = itens.map((i) => { const cb = el("input", {type: "checkbox"});
+    cb.onchange = () => { cb.checked ? estado.sel.add(i.id) : estado.sel.delete(i.id); desenhar(); aoMudar(); };
+    lista.appendChild(el("label", {class: "ms-item"}, cb, el("span", {text: i.rotulo}))); return [i, cb]; });
+  const box = el("div", {class: "picks", "aria-live": "polite"});
+  s.append(at, el("div", {class: "ms-linha"}, det, box));
   function desenhar() {
-    box.replaceChildren();
     botoesAt.forEach(([b, fn]) => { const alvo = fn(); b.setAttribute("aria-pressed", alvo.size === estado.sel.size && [...alvo].every((x) => estado.sel.has(x)) ? "true" : "false"); });
     const ordem = itens.filter((i) => estado.sel.has(i.id)).map((i) => i.id);
-    itens.forEach((i) => {
-      const on = estado.sel.has(i.id);
-      const cb = el("input", {type: "checkbox"}); cb.checked = on;
-      cb.onchange = () => { cb.checked ? estado.sel.add(i.id) : estado.sel.delete(i.id); desenhar(); aoMudar(); };
-      const lab = el("label", {class: "pick" + (on ? " on" : "")}, cb);
-      if (on) {
-        const st = estilo(ordem.indexOf(i.id));
-        if (st.tracejada) { lab.style.border = `2px dashed ${st.cor}`; lab.style.color = st.cor; lab.style.background = "#fff"; }
-        else { lab.style.background = st.cor; lab.style.borderColor = st.cor; lab.style.color = textoSobre(st.cor); }
-      }
-      lab.append(i.rotulo); box.appendChild(lab);
-    });
+    resumo.textContent = `Escolher (${ordem.length} de ${itens.length})`;
+    caixas.forEach(([i, cb]) => { cb.checked = estado.sel.has(i.id); cb.parentElement.classList.toggle("on", cb.checked); });
+    box.replaceChildren(...(ordem.length ? itens.filter((i) => estado.sel.has(i.id)).map((i) => {
+      const st = estilo(ordem.indexOf(i.id)), b = el("button", {type: "button", class: "pick on", title: "Tirar do gráfico", "aria-label": `Tirar ${i.rotulo} do gráfico`}, el("span", {text: i.rotulo}), el("span", {class: "x", "aria-hidden": "true", text: "×"}));
+      if (st.tracejada) { b.style.border = `2px dashed ${st.cor}`; b.style.color = st.cor; b.style.background = "var(--superficie)"; }
+      else { b.style.background = st.cor; b.style.borderColor = st.cor; b.style.color = textoSobre(st.cor); }
+      b.onclick = () => { estado.sel.delete(i.id); desenhar(); aoMudar(); };
+      return b; }) : [el("span", {class: "nota", style: "margin:0", text: "Nada marcado: escolha na lista ou use um atalho."})]));
   }
   desenhar();
 }
+// fecha as listas suspensas de seleção ao tocar fora delas
+document.addEventListener("pointerdown", (e) => document.querySelectorAll("details.multisel[open]").forEach((x) => { if (!x.contains(e.target)) x.open = false; }), {passive: true});
 
 // ============================================================ bases
 const B = {
@@ -2475,6 +2503,14 @@ function explica(s, comoLer, porQue) {
 function recolhe(rotulo, ...filhos) {
   return el("details", {class: "recolhe"}, el("summary", {}, el("i", {"data-lucide": "chevron-down", "aria-hidden": "true"}), rotulo), ...filhos);
 }
+// Seção inteira recolhida (18/12/2026: fontes, referências e registros de versão abrem fechados).
+// O título e o subtítulo ficam à vista, para o índice da página e a busca; o resto abre ao clicar.
+function recolherSecao(s, rotulo) {
+  const filhos = [...s.children].filter((c) => !(c.tagName === "H2" || c.classList.contains("sub")));
+  if (!filhos.length) return null;
+  const det = recolhe(rotulo, ...filhos);
+  s.appendChild(det); return det;
+}
 
 // Caixa "Leitura da data": frase montada com os números da data escolhida (muda sozinha a cada dia).
 function leitura(s, texto) { if (texto) s.appendChild(el("div", {class: "leitura"}, el("b", {text: "Leitura da data: "}), texto)); }
@@ -2492,18 +2528,29 @@ function blocoSeries(s, est, opcoes, d, cfg) {
   const bar = barraPeriodo(s, est, [primeiro], d, () => redes(),
     () => { const ini = atual().filter((x) => !x.referencia).map((x) => x.rows.length ? x.rows[0].data : null).filter(Boolean); return ini.length ? ini.sort().pop() : null; },
     cfg.dicaOtimo || "Começa na data em que todas as séries do gráfico têm dados");
-  const g = el("div", {class: "grafico"}), leg = el("div");
-  s.append(g, leg);
+  // base 100 no início do período (18/12/2026): liga e desliga ao lado de "Período ótimo"; a série de referência usa o mesmo fator
+  if (cfg.base100) {
+    const b100 = el("button", {class: "alternar", text: "Base 100 no início", title: "Mostra a série com valor 100 no primeiro mês do período escolhido"});
+    const pintar = () => b100.setAttribute("aria-pressed", est.b100 ? "true" : "false");
+    b100.onclick = () => { est.b100 = !est.b100; pintar(); redes(); };
+    pintar(); bar.bOt.after(b100);
+  }
+  const g = el("div", {class: "grafico"}), leg = el("div"), lp = el("div");
+  s.append(g, leg, lp);
   redes = () => {
     bar.aplicar();
     const ser = atual();
     let iCor = 0;
+    const emBase = !!(cfg.base100 && est.b100);
+    const principal = ser.find((x) => !x.referencia), rowsP = principal ? principal.rows.filter((r) => r.data >= est.de && r.data <= est.ate) : [];
+    const b0P = rowsP.length ? rowsP[0].v : null;
     const series = ser.map((x) => {
       let rows = x.rows.filter((r) => r.data >= est.de && r.data <= est.ate);
       if (x.acum && rows.length) { const b0 = rows[0].v; rows = rows.map((r) => ({...r, v: (r.v / b0 - 1) * 100})); }  // retorno acumulado desde o início do período
+      if (emBase && rows.length) { const b0 = x.referencia ? b0P : rows[0].v; if (b0) rows = rows.map((r) => ({...r, v: r.v / b0 * 100})); }
       if (rows.length > 700) { const sem = d3.group(rows, (o) => +d3.utcMonday.floor(pData(o.data))); rows = Array.from(sem.values()).map((z) => z[z.length - 1]); }
       const cor = x.cor || COR[iCor++ % COR.length];
-      return {nome: x.nome, cor, tipo: x.tipo, tracejada: !!x.tracejada, pontilhada: !!x.pontilhada, largura: x.largura || 2, pontos: x.pontos, soPontos: x.soPontos, pts: rows.map((r) => ({x: pData(r.data), y: r.v}))};
+      return {nome: emBase && x.nome100 ? x.nome100 : x.nome, cor, tipo: x.tipo, tracejada: !!x.tracejada, pontilhada: !!x.pontilhada, largura: x.largura || 2, pontos: x.pontos, soPontos: x.soPontos, pts: rows.map((r) => ({x: pData(r.data), y: r.v}))};
     });
     const banda = cfg.banda ? cfg.banda().filter((b) => b.data >= est.de && b.data <= est.ate).map((b) => ({x: pData(b.data), lo: b.lo, hi: b.hi})) : null;
     const anos = est.ate.slice(0, 4) - est.de.slice(0, 4);
@@ -2513,6 +2560,8 @@ function blocoSeries(s, est, opcoes, d, cfg) {
       aria: cfg.aria || "", vazio: cfg.vazio || "Sem dados no período escolhido.", tituloTip: cfg.mensal ? fdMes : fdcMacro});
     leg.replaceChildren();
     if (series.length > 1 || banda) legenda(leg, [...series.filter((z) => z.pts.length).map((z) => [z.nome, z]), ...(banda && banda.length ? [[cfg.rotBanda || "Intervalo", {faixa: true}]] : [])]);
+    lp.replaceChildren();
+    if (cfg.leituraPeriodo && rowsP.length > 1) { const t = cfg.leituraPeriodo(rowsP, emBase); if (t) leitura(lp, t); }
   };
   redes();
   return {redesenhar: () => redes()};
@@ -2579,6 +2628,35 @@ function colunasMini(g, rows, cfg) {
   svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.data)).attr("width", x.bandwidth())
     .attr("y", (r) => y(Math.max(0, r.v))).attr("height", (r) => Math.max(1, Math.abs(y(r.v) - y(0)))).attr("rx", 1.5)
     .attr("fill", (r) => r.v >= 0 ? COR[0] : COR[5]).append("title").text((r) => `${mesAno(r.data)}: ${cfg.fTip(r.v)}`);
+}
+
+// Sazonalidade do IPCA (18/12/2026, no lugar da tabela): colunas com a média de cada mês nos 10 anos anteriores
+// e, por cima, o ano anterior e o ano corrente como linhas com pontos. Passar o mouse num mês mostra os três valores.
+function graficoSazonal(g, SZ, cfg) {
+  g.replaceChildren();
+  const rows = SZ.linhas, W = Math.max(300, g.clientWidth || 640), H = cfg.H || 280, m = {t: 14, r: 12, b: 28, l: 44};
+  const cats = rows.map((r) => MES[r[0] - 1].slice(0, 3));
+  const x = d3.scaleBand(cats, [m.l, W - m.r]).padding(0.22);
+  const vals = rows.flatMap((r) => [r[1], r[2], r[3]]).filter((v) => v != null);
+  const y = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [H - m.b, m.t]).nice();
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickSize(0)).call((a) => a.select(".domain").remove());
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => L.format(",.1~f")(v)).tickSizeOuter(0));
+  svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
+  svg.append("g").selectAll("rect").data(rows.filter((r) => r[1] != null)).join("rect").attr("x", (r) => x(MES[r[0] - 1].slice(0, 3))).attr("width", x.bandwidth())
+    .attr("y", (r) => y(Math.max(0, r[1]))).attr("height", (r) => Math.max(1, Math.abs(y(r[1]) - y(0)))).attr("rx", 1.5).attr("fill", cfg.corMedia).attr("opacity", 0.55);
+  const cx = (r) => x(MES[r[0] - 1].slice(0, 3)) + x.bandwidth() / 2;
+  [[2, cfg.corAnt, true], [3, cfg.corAno, false]].forEach(([k, cor, trac]) => {
+    const pts = rows.filter((r) => r[k] != null);
+    svg.append("path").datum(pts).attr("fill", "none").attr("stroke", cor).attr("stroke-width", 2).attr("stroke-dasharray", trac ? "5 4" : null)
+      .attr("d", d3.line().x(cx).y((r) => y(r[k])));
+    svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", cx).attr("cy", (r) => y(r[k])).attr("r", trac ? 3.5 : 4.5)
+      .attr("fill", trac ? "var(--superficie, #fff)" : cor).attr("stroke", cor).attr("stroke-width", 2);
+  });
+  // faixa invisível por mês, só para a dica com os três valores
+  svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(MES[r[0] - 1].slice(0, 3)) - x.step() * x.paddingInner() / 2).attr("width", x.step())
+    .attr("y", m.t).attr("height", H - m.t - m.b).attr("fill", "transparent")
+    .append("title").text((r) => `${MES[r[0] - 1][0].toUpperCase() + MES[r[0] - 1].slice(1)}: média de 10 anos ${cfg.fmt(r[1])}; ${SZ.ano - 1}: ${cfg.fmt(r[2])}; ${SZ.ano}: ${cfg.fmt(r[3])}`);
 }
 
 // Barras empilhadas no tempo (contribuições para o crescimento), com o total marcado por um traço.
@@ -2852,9 +2930,13 @@ function cambioReal(d) {
   const med = d3.mean(r, (o) => o.v), u = r[r.length - 1], a = r.find((o) => o.data === mesMais(u.data, -12));
   leitura(s, `Em ${mesAno(u.data)}, o índice estava em ${f1(u.v)}, ${f1(Math.abs(u.v / med - 1) * 100)}% ${u.v >= med ? "acima" : "abaixo"} da média desde 2000 (${f1(med)}): real ${u.v >= med ? "mais fraco" : "mais forte"} que o normal.` +
     (a ? ` Em 12 meses, o real ${u.v > a.v ? "enfraqueceu" : "se fortaleceu"} ${f1(Math.abs(u.v / a.v - 1) * 100)}% em termos reais.` : ""));
-  blocoSeries(s, ESTADO.macro.reer || (ESTADO.macro.reer = {}), [["reer", "Câmbio real efetivo", () => [{nome: "Índice (jun/1994 = 100)", cor: COR[0], rows: r},
+  blocoSeries(s, ESTADO.macro.reer || (ESTADO.macro.reer = {}), [["reer", "Câmbio real efetivo", () => [{nome: "Índice (jun/1994 = 100)", nome100: "Índice (início do período = 100)", cor: COR[0], rows: r},
     {nome: "Média desde 2000", cor: CINZA, tracejada: true, referencia: true, rows: r.map((o) => ({data: o.data, v: med}))}]]],
-    d, {preset: "Tudo", mensal: true, fy: (v) => f1(v), fTip: (v) => f1(v), H: 280, aria: "Câmbio real efetivo"});
+    d, {preset: "Tudo", mensal: true, fy: (v) => f1(v), fTip: (v) => f1(v), H: 280, aria: "Câmbio real efetivo", base100: true,
+      leituraPeriodo: (rp, emBase) => { const i = rp[0], f = rp[rp.length - 1], vr = (f.v / i.v - 1) * 100;
+        const dir = Math.abs(vr) < 0.05 ? "ficou praticamente igual" : vr > 0 ? `ficou ${f1(Math.abs(vr))}% mais fraco` : `ficou ${f1(Math.abs(vr))}% mais forte`;
+        return emBase ? `Com ${mesAno(i.data)} = 100, o índice chegou a ${f1(f.v / i.v * 100)} em ${mesAno(f.data)}: no período, o real ${dir} em termos reais.`
+          : `De ${mesAno(i.data)} a ${mesAno(f.data)}, o índice foi de ${f1(i.v)} para ${f1(f.v)}: no período, o real ${dir} em termos reais.`; }});
 }
 
 function visaoMacro(d, parte = null) {
@@ -4215,22 +4297,16 @@ function copomOpcoes(sP, d, barras = true) {
   { const CP = tabObj(MC.copom_prob);
     const datasCP = Array.from(new Set(CP.map((r) => r.data))).sort();
     const dCP = datasCP.filter((x) => x <= d).pop();
-    sP.appendChild(el("h3", {class: "resumo-tit", text: "Copom: probabilidades nas opções da B3, reunião a reunião"}));
+    // a tabela "reunião a reunião" saiu em 18/12/2026: as barras logo acima já mostram as mesmas chances; fica o histórico
+    sP.appendChild(el("h3", {class: "resumo-tit", text: barras ? "Copom: probabilidades nas opções da B3" : "Copom: como as apostas mudaram ao longo do tempo"}));
     sP.appendChild(el("p", {class: "sub", text: "Opções digitais de Copom da B3: cada uma paga se a Selic mudar exatamente aquele valor na reunião. O preço de cada opção (de 0 a 100) é lido como a probabilidade daquela decisão; usamos o último preço negociado nos últimos 10 pregões e ajustamos para somar 100%."}));
     if (dCP) {
       const linhasP = CP.filter((r) => r.data === dCP);
       const reunioesP = Array.from(new Set(linhasP.map((r) => r.reuniao_mes))).sort().slice(0, 4);
-      const cols = [-50, -25, 0, 25, 50];
       const nomeReun = (m) => `${MES[+m.slice(5, 7) - 1]}/${m.slice(2, 4)}`;
       const esp = (g) => d3.sum(g, (r) => r.prob * r.variacao_bps) / 100;
       { const r0 = linhasP.filter((r) => r.reuniao_mes === reunioesP[0]); const top = d3.greatest(r0, (r) => r.prob);
-        if (top) leitura(sP, `Para a reunião de ${nomeReun(reunioesP[0])}, as opções dão ${f1(top.prob)}% de chance de ${top.variacao_bps === 0 ? "manutenção da Selic" : (top.variacao_bps > 0 ? "alta" : "corte") + " de " + Math.abs(top.variacao_bps) + " bps"}; variação esperada de ${L.format("+.1f")(esp(r0))} bps.`); }
-      tabela(sP, ["Reunião", "≤ −50", "−25", "Manutenção", "+25", "≥ +50", "Variação esperada (bps)"], reunioesP.map((m) => {
-        const g = linhasP.filter((r) => r.reuniao_mes === m);
-        const p = (f) => d3.sum(g.filter(f), (r) => r.prob);
-        return [nomeReun(m), ...[[(r) => r.variacao_bps <= -50], [(r) => r.variacao_bps === -25], [(r) => r.variacao_bps === 0], [(r) => r.variacao_bps === 25], [(r) => r.variacao_bps >= 50]]
-          .map(([f]) => { const v = p(f); return v ? f1(v) + "%" : "–"; }), L.format("+.1f")(esp(g))];
-      }));
+        if (top && barras) leitura(sP, `Para a reunião de ${nomeReun(reunioesP[0])}, as opções dão ${f1(top.prob)}% de chance de ${top.variacao_bps === 0 ? "manutenção da Selic" : (top.variacao_bps > 0 ? "alta" : "corte") + " de " + Math.abs(top.variacao_bps) + " bps"}; variação esperada de ${L.format("+.1f")(esp(r0))} bps.`); }
       if (barras) barrasProb(sP, reunioesP.map((m) => { const g = linhasP.filter((r) => r.reuniao_mes === m); const pr = {}; g.forEach((r) => { if (r.prob > 0.05) pr[r.variacao_bps] = r.prob; }); return [dCP, m, esp(g), null, pr]; }), "Probabilidade de cada decisão");
       blocoSeries(sP, ESTADO.macro.copomProb || (ESTADO.macro.copomProb = {}), reunioesP.map((m) => [m, `Reunião de ${nomeReun(m)}`, () => {
         const porData = d3.group(CP.filter((r) => r.reuniao_mes === m), (r) => r.data);
@@ -5098,7 +5174,7 @@ function visaoCenario() {
     barrasProb(a, (JP.copom || []).slice(0, 4), "Copom (Selic)");
     barrasProb(b, (JP.fed || []).slice(0, 5), "Fed (Fed Funds)");
     explica(sj, "cada barra é uma reunião e cada pedaço da barra é uma decisão possível, do tamanho da chance que o mercado atribui a ela (verde = corte, cinza = manutenção, vermelho = alta). À direita, a variação esperada: a média das decisões pesada pelas chances, em pontos-base (25 bps = 0,25 ponto). No Copom, a chance vem do preço das opções digitais da B3, que pagam R$ 1 se a decisão acontecer: uma opção a R$ 0,70 equivale a 70% de chance. No Fed, vem dos contratos futuros de Fed Funds, como no FedWatch da CME.",
-      "a Selic e os Fed Funds definem quanto rende o caixa e mexem no preço de prefixados, NTN-B, bolsa e dólar. Quando a chance de uma decisão muda muito em poucos dias, o mercado está reagindo a uma notícia (inflação, fala do banco central, fiscal). Opções pouco negociadas podem ter preço velho: a tabela abaixo mostra a data do último preço ao passar o mouse.");
+      "a Selic e os Fed Funds definem quanto rende o caixa e mexem no preço de prefixados, NTN-B, bolsa e dólar. Quando a chance de uma decisão muda muito em poucos dias, o mercado está reagindo a uma notícia (inflação, fala do banco central, fiscal). Opções pouco negociadas podem ter preço velho: o histórico abaixo mostra como a aposta mudou dia a dia.");
     if (MC.copom_prob) copomOpcoes(sj, HOJE_PAG, false);
   }
   desenharEventos(R);
@@ -5557,6 +5633,7 @@ function visaoPolitica(partes) {
       [el("a", {href: "https://legis.senado.leg.br/dadosabertos/", target: "_blank", rel: "noopener", text: "Dados Abertos do Senado"}), "matérias, votações, agenda, relatorias e discursos (fonte dos números desta aba)"],
     ]);
     s.appendChild(el("p", {class: "nota", text: AP.sintese ? "Presidência, ministérios e Judiciário entram nos resumos da aba Em evidência, revistos à mão; ainda não há coleta automática do Diário Oficial." : "Ainda não entram: atos e agenda da Presidência e dos ministérios (Diário Oficial e Planalto). Ficam para uma próxima etapa."}));
+    recolherSecao(s, "Ver os veículos e as fontes oficiais");
   }
 }
 // Os 5 primeiros da lista; se mais de 5 empatam no extremo, diz quantos em vez de escolher nomes ao acaso.
@@ -6710,13 +6787,23 @@ function visaoPoliticaMonetaria(d) {
   if (HC.length) {
     const s9 = secao("Calendário e histórico de decisões do Copom", `Próximas reuniões (${CP.calendario_fonte || "calendário oficial"}) e decisões desde 2000. A taxa das reuniões anteriores a 2015 vem da meta da Selic em vigor no dia seguinte (SGS 432), porque a lista de comunicados do Banco Central não traz a taxa nesses anos.`);
     if ((CP.futuras || []).length) s9.appendChild(el("p", {}, el("b", {text: "Próximas reuniões: "}), CP.futuras.map((x) => fd(x)).join(" · ")));
+    // seletor de período (pedido de 18/12/2026) e sem a tabela das 12 últimas decisões, que repetia o gráfico (a dica mostra cada decisão)
+    const est9 = ESTADO.copomHist || (ESTADO.copomHist = {preset: "Tudo"}), fim9 = d3.max([d, HC[HC.length - 1].data]);
+    let des9 = () => {};
+    const bar9 = barraPeriodo(s9, est9, HC.map((r) => r.data), fim9, () => des9(), () => HC[0].data, "Começa na primeira decisão da série (2000)");
     const g9 = areaGrafico(s9);
-    const pts = HC.map((r) => ({x: pData(r.data), y: r.selic}));
-    linhas(g9, {fx: d3.utcFormat("%Y"), fy: f1, aria: "Decisões do Copom", H: 260, ticks: ticksAnos(HC[0].data, HC[HC.length - 1].data), tituloTip: (xv) => { const r = HC.find((o) => +pData(o.data) === xv); return r ? `${r.reuniao}ª reunião, ${fd(r.data)}` : fData(new Date(xv)); },
-      fTip: (v) => f2(v) + "%", extraTip: (xv) => { const r = HC.find((o) => +pData(o.data) === xv); return r ? [["Decisão", r.var_bps == null ? "–" : r.var_bps === 0 ? "manutenção" : pmBps(r.var_bps)]] : []; },
-      series: [{nome: "Selic após a reunião", cor: COR[0], pontos: true, pts}]});
-    tabela(s9, ["Reunião", "Data", "Decisão", "Selic"], HC.slice(-12).reverse().map((r) => [String(r.reuniao) + "ª", fd(r.data), r.var_bps == null ? "–" : r.var_bps === 0 ? "manutenção" : (r.var_bps > 0 ? "alta de " : "corte de ") + Math.abs(r.var_bps) + " bps", pmPct(r.selic)]));
-    explica(s9, "cada ponto é uma reunião. Degraus para cima são altas, para baixo, cortes. A tabela mostra as 12 últimas decisões.",
+    des9 = () => {
+      bar9.aplicar();
+      const rows = HC.filter((r) => r.data >= est9.de && r.data <= est9.ate), anos = est9.ate.slice(0, 4) - est9.de.slice(0, 4);
+      linhas(g9, {fx: anos >= 2 ? d3.utcFormat("%Y") : d3.utcFormat("%m/%y"), fy: f1, aria: "Decisões do Copom", H: 260, ticks: anos >= 2 ? ticksAnos(est9.de, est9.ate) : undefined, nx: (W) => Math.min(rows.length, W < 600 ? 5 : 8),
+        vazio: "Nenhuma reunião no período escolhido.",
+        tituloTip: (xv) => { const r = HC.find((o) => +pData(o.data) === xv); return r ? `${r.reuniao}ª reunião, ${fd(r.data)}` : fData(new Date(xv)); },
+        fTip: (v) => f2(v) + "%", extraTip: (xv) => { const r = HC.find((o) => +pData(o.data) === xv); return r ? [["Decisão", r.var_bps == null ? "–" : r.var_bps === 0 ? "manutenção" : pmBps(r.var_bps)]] : []; },
+        series: [{nome: "Selic após a reunião", cor: COR[0], pontos: true, pts: rows.map((r) => ({x: pData(r.data), y: r.selic}))}]});
+    };
+    des9();
+    { const u = HC[HC.length - 1]; leitura(s9, `Última decisão: ${u.reuniao}ª reunião, em ${fd(u.data)}: ${u.var_bps == null ? "sem registro da mudança" : u.var_bps === 0 ? "manutenção" : (u.var_bps > 0 ? "alta de " : "corte de ") + Math.abs(u.var_bps) + " bps"}, com a Selic em ${pmPct(u.selic)}.`); }
+    explica(s9, "cada ponto é uma reunião. Degraus para cima são altas, para baixo, cortes. Passe o mouse sobre um ponto para ver a decisão; use o período para ver só os últimos anos.",
       "a data das reuniões organiza o calendário de risco da renda fixa: a curva de juros precifica cada reunião separadamente (veja a Selic implícita).");
 
     const s10 = secao("Ciclos de alta e de corte da Selic", "Um ciclo começa na primeira decisão de mudar a Selic numa direção e termina na última decisão na mesma direção. Manutenções no meio não encerram o ciclo; só uma decisão na direção oposta encerra.");
@@ -6753,7 +6840,9 @@ function visaoPoliticaMonetaria(d) {
       const inf12 = el("div"), cx12 = el("div", {class: "pm-diff"}); s12.append(inf12, cx12);
       const des12 = () => { const c = CM.find((o) => String(o.reuniao) === est.com);
         inf12.replaceChildren(el("div", {class: "leitura"}, el("b", {text: c.titulo + ": "}), c.comparacao ? `semelhança de ${fPMi(c.comparacao.semelhanca * 100)}% com o comunicado da ${c.anterior}ª reunião. Índice de tom: ${c.tom.pontuacao != null ? fPMs(c.tom.pontuacao) : "–"}.` : "sem o comunicado anterior para comparar."));
-        if (c.comparacao) pmDiff(cx12, c.comparacao); else cx12.replaceChildren(el("p", {text: c.texto})); };
+        if (c.comparacao) pmDiff(cx12, c.comparacao); else cx12.replaceChildren(el("p", {text: c.texto}));
+        const rU = (((D && D.rs) || {}).bc || {}).copom; const uU = rU && rU.ultimo;
+        if (uU && uU.resumo && String(uU.reuniao) === est.com) { const t = el("div"); rsResumoCat(t, uU.resumo); if (t.firstChild) inf12.append(el("p", {class: "nota", text: "Frases que mudaram, por tema:"}), ...t.childNodes); } };
       des12();
       explica(s12, "o Copom repete muito do texto de uma reunião para outra; por isso as mudanças, mesmo de uma palavra, são lidas com atenção. Frases que somem podem indicar fim de uma orientação; frases novas, um sinal para as próximas decisões.",
         "o forward guidance (orientação futura) do Copom está nessas frases. Mudanças de redação já moveram a curva de juros em vários pontos-base no dia seguinte.");
@@ -6767,7 +6856,9 @@ function visaoPoliticaMonetaria(d) {
       const inf13 = el("div"), cx13 = el("div", {class: "pm-diff"}); s13.append(inf13, cx13);
       const des13 = () => { const c = AT.find((o) => String(o.reuniao) === est.ata);
         inf13.replaceChildren(el("div", {class: "leitura"}, el("b", {text: c.titulo + ": "}), c.comparacao ? `semelhança de ${fPMi(c.comparacao.semelhanca * 100)}% com a ata da ${c.anterior}ª reunião; índice de tom ${c.tom.pontuacao != null ? fPMs(c.tom.pontuacao) : "–"}. ` : "", c.url_pdf ? el("a", {href: c.url_pdf, target: "_blank", rel: "noopener", text: "Abrir o PDF oficial"}) : null));
-        if (c.comparacao) pmDiff(cx13, c.comparacao); else cx13.replaceChildren(el("p", {text: "Sem ata anterior guardada para comparar."})); };
+        if (c.comparacao) pmDiff(cx13, c.comparacao); else cx13.replaceChildren(el("p", {text: "Sem ata anterior guardada para comparar."}));
+        const rA = (((D && D.rs) || {}).bc || {}).copom; const aA = rA && rA.ata;
+        if (aA && aA.resumo && String(aA.reuniao) === est.ata) { const t = el("div"); rsResumoCat(t, aA.resumo); if (t.firstChild) inf13.append(el("p", {class: "nota", text: "Frases que mudaram, por tema:"}), ...t.childNodes); } };
       des13();
       explica(s13, "procure parágrafos novos sobre o balanço de riscos, o horizonte relevante e as condições para os próximos passos. O tom da ata pode confirmar ou suavizar o do comunicado.",
         "a ata é onde o Copom explica o raciocínio. Ela costuma definir as apostas para a reunião seguinte.");
@@ -6886,10 +6977,20 @@ function visaoPoliticaMonetaria(d) {
   const IM = PM.impactos || {};
   if ((IM.linhas || []).length) {
     const s18 = secao("Política monetária e os investimentos", "Efeitos esperados de cada movimento da política monetária sobre as classes de ativos, com as condições em que costumam valer e os limites da leitura. Relações qualitativas, apoiadas na literatura e na experiência de mercado; não são previsão nem recomendação.");
-    const cab = ["Movimento", "Renda fixa", "Ações", "Crédito privado", "Câmbio", "Condições e limites"];
-    tabela(s18, cab, IM.linhas.map((r) => [r.indicador, r.renda_fixa, r.renda_variavel, r.credito, r.cambio, r.condicoes]));
-    if (IM._sobre) s18.appendChild(el("p", {class: "nota", text: IM._sobre}));
-    explica(s18, "leia cada linha como \"se acontecer isto, o efeito mais comum é aquilo\", desde que as condições da última coluna valham. Os efeitos podem se inverter se o movimento vier junto com piora fiscal ou choque externo.",
+    // painel interativo (pedido de 18/12/2026): escolhe o movimento e vê o efeito em cada classe em cartões, sem a tabela larga com rolagem lateral
+    const estI = ESTADO.pmImp || (ESTADO.pmImp = {i: "0"});
+    if (!IM.linhas[+estI.i]) estI.i = "0";
+    if (IM._sobre) s18.appendChild(el("p", {class: "nota pm-aviso", text: IM._sobre}));
+    const caixaI = el("div", {class: "pm-imp", "aria-live": "polite"});
+    const CLASSES = [["renda_fixa", "Renda fixa", "landmark"], ["renda_variavel", "Ações", "line-chart"], ["credito", "Crédito privado", "building-2"], ["cambio", "Câmbio", "repeat"]];
+    const desI = () => { const r = IM.linhas[+estI.i];
+      caixaI.replaceChildren(el("p", {class: "pm-mov"}, el("span", {class: "q", text: "Se acontecer: "}), el("b", {text: r.indicador})),
+        el("div", {class: "pm-cards"}, ...CLASSES.map(([k, t, ic]) => el("div", {class: "pm-card"}, el("h4", {}, el("i", {"data-lucide": ic}), t), el("p", {text: r[k] || "–"})))),
+        r.condicoes ? el("p", {class: "pm-cond"}, el("b", {text: "Condições e limites: "}), r.condicoes) : null);
+      icones(); };
+    s18.appendChild(el("div", {class: "atalhos pm-escolha"}, el("span", {text: "Movimento:"}), grupoOpcoes(IM.linhas.map((r, k) => [String(k), r.indicador]), estI.i, (v) => { estI.i = v; desI(); })));
+    s18.appendChild(caixaI); desI();
+    explica(s18, "escolha um movimento e leia cada cartão como \"se acontecer isto, o efeito mais comum nesta classe é aquilo\", desde que as condições e limites abaixo dos cartões valham. Os efeitos podem se inverter se o movimento vier junto com piora fiscal ou choque externo.",
       "é a ponte entre o monitor desta aba e a carteira: Selic, expectativas e tom do Copom ajudam a decidir entre pós-fixado, prefixado, IPCA+, bolsa e crédito.");
   }
 
@@ -6897,7 +6998,7 @@ function visaoPoliticaMonetaria(d) {
   if ((PM.entenda || []).length) {
     const sEd = secao("Entenda a política monetária", "Dez conceitos para ler esta aba. Abra cada um para ver a explicação e um exemplo.");
     PM.entenda.forEach((t) => sEd.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "book-open"}), t.titulo), el("p", {text: t.texto}), t.exemplo ? el("p", {}, el("b", {text: "Exemplo: "}), t.exemplo) : null)));
-    if ((PM.referencias || []).length) sEd.appendChild(el("div", {}, el("p", {}, el("b", {text: "Referências"})), el("ul", {}, ...PM.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))));
+    if ((PM.referencias || []).length) sEd.appendChild(recolhe("Ver as referências", el("ul", {}, ...PM.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))));
   }
   icones();
 }
@@ -7105,6 +7206,7 @@ function visaoPoliticaFiscal(d) {
     const s = secao("Catálogo das fontes fiscais", "Todas as fontes usadas nas abas fiscais, com o que trazem e a situação no projeto. Fontes avaliadas e não integradas ficam listadas com o motivo.");
     tabela(s, ["Fonte", "O que traz", "Situação", "Endereço"], CF.fontes.map((f) => [f.nome, f.conteudo + (f.motivo ? `. ${f.motivo}` : ""), f.status, el("a", {href: f.url, target: "_blank", rel: "noopener", text: f.url.replace(/^https:\/\//, "").slice(0, 48)})]));
     if ((CF.referencias || []).length) s.appendChild(el("div", {}, el("p", {}, el("b", {text: "Referências"})), el("ul", {}, ...CF.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))));
+    recolherSecao(s, "Ver as fontes e referências");
   }
   icones();
 }
@@ -7218,8 +7320,14 @@ function visaoEconomia(d) {
   if (IN.sazonalidade) {
     const SZ = IN.sazonalidade;
     const s = secao("Sazonalidade do IPCA: o que é normal para cada mês", `Média do IPCA de cada mês nos 10 anos anteriores, comparada com ${SZ.ano - 1} e ${SZ.ano} (SGS 433), em %.`);
-    tabela(s, ["Mês", "Média de 10 anos", String(SZ.ano - 1), String(SZ.ano)], SZ.linhas.map((r) => [MES[r[0] - 1], erN(r[1], 2), erN(r[2], 2), erN(r[3], 2)]));
-    explica(s, "um mês só se compara com o mesmo mês de outros anos: 0,5% em janeiro pode ser pouco, e em agosto pode ser muito.", "evita ler como aceleração uma alta que é só típica da época do ano.");
+    const fz = (v) => v == null ? "sem dado" : erN(v, 2) + "%";
+    const ul = SZ.linhas.filter((r) => r[3] != null).pop();
+    if (ul && ul[1] != null) { const dif = ul[3] - ul[1];
+      leitura(s, `Em ${mesAno(`${SZ.ano}-${String(ul[0]).padStart(2, "0")}-01`)}, o IPCA foi de ${fz(ul[3])}, contra média de ${fz(ul[1])} para o mês nos 10 anos anteriores: ${Math.abs(dif) < 0.05 ? "dentro do normal para a época" : dif > 0 ? `${erN(dif, 2)} p.p. acima do normal para a época` : `${erN(-dif, 2)} p.p. abaixo do normal para a época`}.`); }
+    const gz = areaGrafico(s);
+    graficoSazonal(gz, SZ, {corMedia: CINZA, corAnt: COR[1], corAno: COR[0], fmt: fz, H: 280, aria: `IPCA de cada mês: média de 10 anos em colunas, ${SZ.ano - 1} e ${SZ.ano} em linhas`});
+    legenda(s, [["Média de 10 anos", {cor: CINZA, tipo: "colunas"}], [String(SZ.ano - 1), {cor: COR[1], tracejada: true}], [String(SZ.ano), {cor: COR[0]}]]);
+    explica(s, "cada coluna é o IPCA típico daquele mês; as linhas mostram o ano anterior e o ano atual. Ponto acima da coluna = inflação acima do normal para a época; abaixo, abaixo do normal. Um mês só se compara com o mesmo mês de outros anos: 0,5% em janeiro pode ser pouco, e em agosto pode ser muito.", "evita ler como aceleração uma alta que é só típica da época do ano.");
   }
 
   // ---------------------------------------------------------- 3. atividade
@@ -7406,12 +7514,11 @@ function visaoGlobal(d) {
 
   // ---------------------------------------------------------- 1. Fed e juros curtos
   if (EU.curtos) {
-    const s = secao("Fed: decisões do FOMC, Fed funds e SOFR", "Banda da meta dos Fed funds, taxa efetiva (DFF) e SOFR, em % ao ano, diárias (FRED: DFEDTARL, DFEDTARU, DFF e SOFR, do Fed de Nova York). A tabela lista as últimas mudanças da meta.");
+    const s = secao("Fed: decisões do FOMC, Fed funds e SOFR", "Banda da meta dos Fed funds, taxa efetiva (DFF) e SOFR, em % ao ano, diárias (FRED: DFEDTARL, DFEDTARU, DFF e SOFR, do Fed de Nova York). Cada degrau da banda é uma decisão do FOMC.");
     erGrafico(s, est, "curtos", [{nome: "Teto da meta", cor: CINZA, tracejada: true, pts: erSer(EU.curtos, "hi")}, {nome: "Piso da meta", cor: CINZA, tracejada: true, pts: erSer(EU.curtos, "lo")},
       {nome: "Fed funds efetiva", cor: COR[0], largura: 2, pts: erSer(EU.curtos, "dff")}, {nome: "SOFR", cor: COR[2], pts: erSer(EU.curtos, "sofr")}],
       {aria: "Meta do Fed, Fed funds efetiva e SOFR", fTip: (v) => f2(v) + "%"}, "3");
-    const dec = (EU.fed_decisoes || []).slice(-12).reverse();
-    if (dec.length) tabela(s, ["Data", "Meta depois da decisão", "Mudança"], dec.map((r) => [fd(r[0]), r[1] === r[2] ? erPct(r[1]) : `${erN(r[1], 2)} a ${erPct(r[2])}`, gmSinal(r[3], 0, " bps")]));
+    // a tabela das últimas mudanças da meta saiu em 18/12/2026: repetia os degraus da banda no gráfico; a leitura abaixo traz a meta atual e a data
     const sd = erUlt(erSer(EU.sofr_menos_dff, "bps"));
     if (fe) leitura(s, `A meta do Fed está em ${fe[1] === fe[2] ? erPct(fe[1]) : `${erN(fe[1], 2)} a ${erPct(fe[2])}`} desde ${fd(fe[0])}. ${sd ? `Em ${fd(sd.d)}, a SOFR estava ${erN(Math.abs(sd.y), 0)} pontos-base ${sd.y >= 0 ? "acima" : "abaixo"} da Fed funds efetiva${Math.abs(sd.y) >= 10 ? ", diferença grande, que costuma indicar aperto de liquidez no mercado de compromissadas." : ", diferença pequena, sem sinal de aperto de liquidez."}` : ""}`);
     if (EU.sofr_menos_dff) {
@@ -8393,6 +8500,7 @@ function visaoIndicadores(d) {
     if ((CF.formulas || []).length) { s.appendChild(el("p", {}, el("b", {text: "Fórmulas"}))); s.appendChild(el("ul", {}, ...CF.formulas.map((f) => el("li", {}, el("code", {text: f}))))); }
     if ((CF.limitacoes || []).length) { s.appendChild(el("p", {}, el("b", {text: "Limitações"}))); s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t})))); }
     if ((CF.referencias || []).length) { s.appendChild(el("p", {}, el("b", {text: "Referências"}))); s.appendChild(el("ul", {}, ...CF.referencias.map((r) => { const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r); return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null); }))); }
+    recolherSecao(s, "Ver versões, validação, fórmulas e referências");
   }
   icones();
 }
@@ -9015,6 +9123,7 @@ function visaoQuantLab() {
   // ---- séries e referências
   const ss = secao("Séries disponíveis no Quant Lab", "Fonte, natureza do dado e se a fonte permite baixar os dados.");
   const caixaS = el("div"); ss.appendChild(caixaS); ss.appendChild(el("p", {class: "nota", text: QLC.nota_dados || ""}));
+  recolherSecao(ss, "Ver as séries e as fontes");
   const sr = secao("Referências do Quant Lab", "Livros e artigos em que se baseiam os métodos e os avisos.");
   sr.appendChild(recolhe("Ver as referências", el("ul", {class: "ql-ref"}, (QLC.referencias || []).map((r) => el("li", {text: r})))));
   explica(sr, "Os testes de raiz unitária usam as tabelas de MacKinnon como implementadas no statsmodels; as contas do laboratório são conferidas automaticamente contra NumPy, SciPy e statsmodels a cada mudança no código.", "Mostrar de onde vem cada método permite conferir as fórmulas e entender as hipóteses por trás dos números.");
@@ -9990,30 +10099,12 @@ function rsTom(s, serie, mm, rotulo) {
 function visaoBancosCentrais() {
   const BC = RS.bc || {};
   if (!BC.copom && !BC.fed) { secao("Comunicação dos bancos centrais", "").appendChild(el("p", {class: "nota", text: "O monitor não foi montado nesta geração do site."})); return; }
-  const s0 = secao("Comunicação dos bancos centrais", "Monitor do Copom e do Fed: guarda comunicados e atas oficiais, compara cada documento com o anterior frase a frase e classifica as mudanças por tema (inflação, atividade e emprego, sinalização de política, balanço de riscos).");
+  // 18/12/2026: o Copom (tom, comunicados, atas, resumo por tema) fica só em Política monetária; aqui ficam o Fed e o método do índice
+  const s0 = secao("Comunicação dos bancos centrais", "Monitor do Fed (FOMC): guarda comunicados e atas oficiais, compara cada documento com o anterior frase a frase e classifica as mudanças por tema (inflação, atividade e emprego, sinalização de política, balanço de riscos). O mesmo monitor para o Copom fica em Política monetária.");
+  s0.appendChild(el("div", {class: "rs-links"}, el("a", {href: "brasil.html#monetaria", text: "Copom: tom, comunicados, atas e reação do mercado em Política monetária"})));
   s0.appendChild(el("p", {class: "q-aviso nota", role: "note"}, el("b", {text: "Índice experimental. "}), BC.sobre || ""));
   s0.appendChild(el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "list"}), "Palavras que definem cada tema"),
     el("ul", {class: "rs-lista"}, Object.entries(((RS.bc || {}).categorias_palavras) || {}).map(([k, v]) => el("li", {}, el("b", {text: k + ": "}), v.join(", "))))));
-  const C = BC.copom || {};
-  const s1 = secao("Copom: tom do comunicado e o que mudou", "Tom: (palavras de aperto − palavras de afrouxamento) ÷ total, de −1 a +1, em cada comunicado; a linha clara é a média dos 3 últimos. Mudanças: trechos do último comunicado que saíram, entraram ou foram alterados em relação ao anterior, com o tema de cada um. Fonte: Banco Central do Brasil.");
-  rsTom(s1, C.tom || [], C.media_movel || [], "dos comunicados do Copom");
-  const u = C.ultimo;
-  if (u) {
-    s1.appendChild(el("div", {class: "leitura"}, rsSelo("fato"), " ", el("b", {text: `${u.titulo}: `}), `índice de tom ${u.tom && u.tom.pontuacao != null ? fPMs(u.tom.pontuacao) : "–"}` +
-      (u.resumo ? `, semelhança de ${fPMi(u.resumo.semelhanca * 100)}% com o comunicado da ${u.anterior}ª reunião.` : ".")));
-    rsResumoCat(s1, u.resumo); rsMudancas(s1, u.resumo);
-  }
-  s1.appendChild(el("div", {class: "rs-links"}, el("a", {href: "brasil.html#monetaria", text: "Monitor completo do Copom (todos os comunicados, atas e reação do mercado)"})));
-  explica(s1, "suba o olho para o tema com mais frases alteradas: é onde o Copom mexeu no recado. Sublinhado é texto novo; riscado, texto que saiu.",
-    "o mercado lê mudanças de redação como sinal das próximas decisões. Classificar por tema mostra se a mudança foi no diagnóstico de inflação, de atividade ou na orientação futura.");
-  if (C.ata) {
-    const s2 = secao("Copom: última ata", "Comparação da última ata com a anterior por tema e índice de tom da ata.");
-    s2.appendChild(el("div", {class: "leitura"}, rsSelo("fato"), " ", el("b", {text: C.ata.titulo + ": "}), `índice de tom ${C.ata.tom && C.ata.tom.pontuacao != null ? fPMs(C.ata.tom.pontuacao) : "–"}` +
-      (C.ata.resumo ? `; ${C.ata.resumo.n_mudancas} trechos mudaram em relação à ata anterior.` : "."), " ", C.ata.url ? el("a", {href: C.ata.url, target: "_blank", rel: "noopener", text: "PDF oficial"}) : null));
-    rsResumoCat(s2, C.ata.resumo);
-    explica(s2, "a ata detalha o comunicado. Muitas frases alteradas em \"balanço de riscos\" ou \"sinalização de política\" costumam anteceder mudança de ritmo.",
-      "é na ata que o Copom explica as condições para os próximos passos.");
-  }
   const F = BC.fed || {};
   const s3 = secao("Fed (FOMC): tom do comunicado e o que mudou", "Comunicados das reuniões do FOMC desde 2019, coletados do site oficial do Federal Reserve. Mesmo método do Copom, com uma lista de palavras em inglês (hawkish = aperto; dovish = afrouxamento).");
   const FC = F.comunicados || [];
@@ -10300,6 +10391,7 @@ function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-h
 // Os seis menus do topo. Cada visão do site aparece uma vez (um teste confere que nenhuma ficou de fora).
 const MENU_TOPO = [
   {id: "visao", t: "Visão geral", ic: "layout-dashboard", grupos: [{itens: [["cenario", "Resumo"], ["monitor", "Monitor de mercado e mapa de calor"]]}]},
+  {id: "estrategia", t: "Estratégia", ic: "target", grupos: [{itens: [["posicionamento", "Posicionamento"], ["politica", "Política"]]}]},
   {id: "mercados", t: "Mercados", ic: "line-chart", grupos: [
     {t: "Juros e títulos", itens: [["di1", "Juros futuros – DI1"], ["ntnb", "Juro real – NTN-B e DAP"], ["ettj", "Curva de juros ANBIMA"], ["curva", "Curva e ferramentas de renda fixa"], ["credito", "Curvas de crédito ANBIMA"], ["indices", "Índices ANBIMA – IMA e IDA"]]},
     {t: "Bolsa", itens: [["bolsa", "Fluxo, Ibovespa e fundos"]]},
@@ -10309,7 +10401,6 @@ const MENU_TOPO = [
     {t: "Atividade", itens: [["atividade", "Atividade e setor externo"], ["economia", "Economia real"]]},
     {t: "Fiscal", itens: [["fiscal", "O Brasil está no bom caminho?"], ["divida", "Dívida, leilões e expectativas"]]},
     {t: "Exterior", itens: [["exterior", "Mercados e economia global"], ["global", "Global Macro – EUA"], ["liquidez", "Liquidez global"]]}]},
-  {id: "estrategia", t: "Estratégia", ic: "target", grupos: [{itens: [["posicionamento", "Posicionamento"], ["politica", "Política"]]}]},
   {id: "research", t: "Research", ic: "graduation-cap", grupos: [
     {t: "Academia", itens: [["academia", "Trilhas e aulas"], ["laboratorios", "Laboratórios"], ["casos", "Estudos de caso"], ["conceitos", "Entenda o momento"], ["assistente", "Assistente de pesquisa"], ["progresso", "Seu progresso"]]},
     {t: "Estudos e publicações", itens: [["quantlab", "Quant Lab – estudos estatísticos e de risco"]]}]},
@@ -10422,6 +10513,9 @@ function montarAbas() {
   [...selBase.querySelectorAll("optgroup")].forEach((g) => { g.style.display = [...g.children].some((o) => ARQUIVO[o.value] === arquivoAtual) ? "" : "none"; });
 }
 let observador = null;
+// mantém o link da seção atual à vista dentro da lista lateral, sem mexer na rolagem da página
+function seguirAtual(a) { const l = a && a.parentElement; if (!l || l.scrollHeight <= l.clientHeight) return;
+  const t = a.offsetTop - l.offsetTop; if (t < l.scrollTop) l.scrollTop = t - 8; else if (t + a.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = t + a.offsetHeight - l.clientHeight + 8; }
 function montarIndice() {
   const ind = document.getElementById("indice"), corpo = document.getElementById("corpo");
   const secs = [...conteudo.querySelectorAll(":scope section.bloco, :scope .regioes > section.bloco")].filter((x) => x.querySelector("h2"));
@@ -10435,9 +10529,10 @@ function montarIndice() {
     // o Lenis também ouve cliques em links "#": paramos aqui para valer só esta rolagem, que desconta as abas presas
     if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(secs[i].getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); } else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
   const ferr = document.getElementById("ferr-pag");
-  ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), ...links); posicionarFerramentas(); if (ferr && !ferr.isConnected) document.body.appendChild(ferr);
+  // a lista rola sozinha (data-lenis-prevent deixa a roda do mouse rolar a lista, e não a página); Glossário e Apresentar ficam fora dela
+  ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), el("nav", {class: "ind-lista", "aria-label": "Seções desta página", "data-lenis-prevent": ""}, ...links)); posicionarFerramentas(); if (ferr && !ferr.isConnected) document.body.appendChild(ferr);
   INDICE = {secs, textos: links.map((a) => a.textContent)};
-  observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); } }), {rootMargin: `-${topoFixo() + 6}px 0px -70% 0px`});
+  observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); seguirAtual(links[k]); } }), {rootMargin: `-${topoFixo() + 6}px 0px -70% 0px`});
   secs.forEach((x) => observador.observe(x));
 }
 // ============================================================ busca no site
@@ -10626,11 +10721,11 @@ const vazioCel = (v) => v == null || v === "" || /^[–—-]$/.test(v);
 // a ordenação continua valendo, porque o corte é feito no CSS sobre a ordem que estiver na tela
 const LINHAS_COMPACTA = 6;
 function tabelasCompactas() {
-  document.querySelectorAll("#conteudo .tabela-wrap > table:not(.calor):not(.cal):not([data-compacta])").forEach((t) => {
+  // desde 18/12/2026 vale para todas, inclusive calendários (as linhas de dia contam) e mapas de calor
+  document.querySelectorAll("#conteudo .tabela-wrap > table:not([data-compacta])").forEach((t) => {
     t.dataset.compacta = "0";
     const corpo = t.tBodies[0], wrap = t.parentElement;
     if (!corpo || t.tBodies.length !== 1 || corpo.rows.length <= LINHAS_COMPACTA) return;
-    if ([...corpo.rows].some((r) => r.classList.contains("dia"))) return;
     t.dataset.compacta = "1"; t.classList.add("compacta");
     const n = corpo.rows.length - LINHAS_COMPACTA;
     if (wrap.nextElementSibling && wrap.nextElementSibling.classList.contains("ver-mais")) wrap.nextElementSibling.remove();

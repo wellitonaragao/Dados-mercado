@@ -2,6 +2,20 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 18/12/2026: tabelas, seletores, menu e gráficos (lista de melhorias do dia)
+
+- Saem as tabelas que repetiam um gráfico: probabilidades do Copom nas opções da B3, últimas decisões do Copom e decisões do FOMC.
+- Toda tabela com mais de 6 linhas abre com 6 e o botão "Ver mais", inclusive o calendário da semana e os mapas de calor.
+- Menu principal: Estratégia passa a ser a segunda aba, depois de Visão geral.
+- Índice lateral: a lista de seções rola por dentro e acompanha a seção atual, e os botões Apresentar e Glossário ficam sempre à vista no fim do índice.
+- Vértices e séries com muitos itens (DI1, DAP, NTN-B, IMA/IDA, países, medidas de inflação) passam a ser escolhidos numa lista de múltipla escolha; os atalhos continuam e só os escolhidos aparecem ao lado, com a cor de cada linha.
+- Histórico de decisões do Copom ganha a barra de período (De/até, atalhos e período ótimo).
+- "Política monetária e os investimentos" vira um painel: escolhe-se o movimento e o efeito aparece em cartões por classe de ativo, com as condições e o aviso de que são relações típicas.
+- O monitor do Copom fica só em Política monetária, que passa a mostrar também o resumo por tema do último comunicado e da última ata; Comunicação dos bancos centrais fica com o Fed e o método do índice de tom.
+- Câmbio real efetivo: botão "Base 100 no início" ao lado de Período ótimo e leitura do período escolhido nos dois modos.
+- Sazonalidade do IPCA vira gráfico (média de 10 anos em colunas, ano anterior e ano atual em linhas) com leitura do último mês; a tabela sai.
+- Fontes, referências e registros de versão abrem recolhidos: indicadores próprios, catálogo das fontes fiscais, referências da política monetária, fontes da aba Política e séries do Quant Lab (as demais já estavam recolhidas).
+
 ## 18/12/2026: trilhas da Academia com resumo e conteúdo completo
 
 - As 114 aulas das 19 trilhas ganharam um resumo novo à vista e um bloco recolhido "Ler o conteúdo completo" (de 5 a 8 seções, entre cerca de 1.000 e 1.600 palavras por aula), com explicação em texto corrido, exemplos com o Brasil, como ler o dado no site, limitações e novas referências bibliográficas no fim de cada aula. Níveis, exercícios, fórmulas, gráficos e o controle de aulas lidas não mudam.
