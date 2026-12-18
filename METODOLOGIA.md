@@ -145,6 +145,7 @@ O campo `situacao_manual` fixa a situação à mão.
   - atividade acima do esperado = verde;
   - inflação, desemprego ou pedidos de seguro-desemprego acima do esperado = vermelho.
   - Ficam de fora leilões, discursos, balanças, estoques e juros.
+  - Sem surpresa quando consenso e resultado vêm em unidades diferentes ou quando o consenso parece ser de outra base (o feed junta na mesma linha a variação no mês e a em 12 meses): em percentual, consenso longe do anterior e do resultado, mais que o dobro da distância entre os dois, e em outra escala (para inflação, um mais que 2,5 vezes o outro; para atividade, a diferença precisa ser bem maior). Nesses casos a célula fica com traço em vez de um número sem sentido.
 - **Índice de surpresas** (página Exterior):
   - por região (EUA, Zona do Euro, China, Brasil) e por tipo (atividade, inflação);
   - média dos últimos 30 dias de +1 (acima do consenso) ou −1 (abaixo), de −100 a +100;
@@ -566,7 +567,7 @@ Cálculos em `scripts/indicadores_proprios.py` (só numpy e pandas), parâmetros
 
 **Sensibilidade aos pesos.** 1.000 conjuntos de pesos sorteados de uma Dirichlet(1, …, 1) (semente fixa); a faixa mostra os percentis 10 e 90 dos índices resultantes em cada data, e o texto informa quantos sorteios dão o mesmo sinal no último mês completo.
 
-**Componentes principais.** Variante do ICF-BR: primeiro componente principal da matriz de correlação dos meses completos até cada data (mínimo de 60 meses), com o sinal escolhido para que a soma das cargas seja positiva e as cargas normalizadas para somar 1. As cargas no fim de cada ano ficam registradas.
+**Componentes principais.** Variante do ICF-BR (versão 1.1, de 18/12/2026): primeiro componente principal da matriz de correlação dos meses completos até cada data (mínimo de 60 meses). O sinal segue o primeiro componente da lista (juro real ex-ante: subir = condições mais apertadas); se a carga dele for quase zero, segue o sinal do mês anterior. As cargas são divididas pela soma dos seus valores absolutos, de modo que a escala não explode quando cargas positivas e negativas se cancelam. Na versão 1.0 o sinal vinha da soma das cargas e a divisão era pela soma simples: com uma soma perto de zero, o índice chegou a cerca de −120 no início de 2023. As cargas no fim de cada ano ficam registradas.
 
 **Validação fora da amostra.** Em cada mês t, regressão por mínimos quadrados estimada só com os pares cujo alvo já estava divulgado em t (alvo de t − h − defasagem de divulgação ou antes), prevendo o alvo de t + h. Referência: constante mais a última variação conhecida do próprio alvo; modelo: referência mais o índice. Saídas: RMSE dos dois, razão modelo ÷ referência (abaixo de 1 = o índice ajudou) e estatística t do teste de Clark e West (2007) com erro-padrão de Newey-West; exige 24 previsões. Alvos: ICF-BR, crescimento do IBC-Br (média de 3 meses sobre um ano antes) 6 meses à frente, defasagem de 2 meses; estresse fiscal, variação da dívida bruta do governo geral (SGS 13762) em 12 meses, defasagem de 2 meses; pressão inflacionária, variação do IPCA em 12 meses nos 6 meses seguintes, defasagem de 1 mês, também contra o passeio aleatório (variação zero).
 

@@ -38,11 +38,32 @@ UA = {"User-Agent": "Mozilla/5.0 (dados-de-mercado; coleta diaria de dados publi
 
 
 # ------------------------------------------------------------------ texto (testado em testes/test_research.py)
+# UTF-8 lido como Latin-1 (o Fed não manda o charset no cabeçalho e o requests assumia ISO-8859-1): "â\x80\x93" no lugar de "–"
+_MOJIBAKE = re.compile(r"[\xc2-\xf4][\x80-\xbf]+")
+# restos da página que não fazem parte do documento: data de divulgação, botão "Share" e fim de comentários HTML
+_RESTOS = re.compile(r"For (?:immediate )?release at \d{1,2}:\d{2} [ap]\.m\. E[DS]T(?:\s+Share\b)?|\s*-->|<!--")
+
+
+def reparar(t: str) -> str:
+    """Desfaz a troca de codificação (UTF-8 lido como Latin-1), tira os restos de HTML do topo do comunicado e troca os
+    espaços especiais por espaço comum. Serve para os textos novos e para os já guardados (aplicado na leitura)."""
+    def _um(m):
+        try:
+            return m.group(0).encode("latin-1").decode("utf-8")
+        except UnicodeError:
+            return m.group(0)
+    t = _MOJIBAKE.sub(_um, t or "")
+    t = t.replace("\xa0", " ").replace("\u202f", " ").replace("\u2009", " ")
+    linhas = [re.sub(r"[ \t]+", " ", _RESTOS.sub(" ", x)).strip() for x in t.split("\n")]
+    return "\n".join(x for x in linhas if x)
+
+
 def _limpar(t: str) -> str:
+    t = re.sub(r"<!--.*?-->", " ", t, flags=re.S)
     t = re.sub(r"<br\s*/?>", " ", t, flags=re.I)
     t = re.sub(r"<[^>]+>", " ", t)
     t = html.unescape(t).replace("\xa0", " ")
-    return re.sub(r"\s+", " ", t).strip()
+    return reparar(re.sub(r"\s+", " ", t).strip())
 
 
 def extrair(pagina: str, tipo: str) -> dict:
@@ -50,7 +71,7 @@ def extrair(pagina: str, tipo: str) -> dict:
     Para no rodapé de imprensa (comunicado) ou nas votações por notação e no traço de assinatura (ata)."""
     m = re.search(r'<div[^>]*id="article"[^>]*>(.*)', pagina, flags=re.S | re.I)
     corpo = m.group(1) if m else pagina
-    corpo = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", corpo, flags=re.S | re.I)
+    corpo = re.sub(r"<(script|style)[^>]*>.*?</\1>|<!--.*?-->", " ", corpo, flags=re.S | re.I)
     tit = re.search(r"<h3[^>]*class=\"title\"[^>]*>(.*?)</h3>", pagina, flags=re.S | re.I) or re.search(r"<title>(.*?)</title>", pagina, flags=re.S | re.I)
     titulo = _limpar(tit.group(1)) if tit else ""
     fim = FIM_COM if tipo == "comunicado" else FIM_ATA
@@ -134,7 +155,7 @@ def coletar(hoje: date | None = None, get=None, pausa: float = 0.5, limite: int 
                     if r.status_code == 404:
                         return None
                     r.raise_for_status()
-                    return r.text
+                    return r.content.decode("utf-8", errors="replace")  # o Fed publica em UTF-8 sem declarar no cabeçalho
                 except Exception:  # noqa: BLE001
                     if k == 2:
                         raise

@@ -204,3 +204,12 @@ def test_series_do_monitor_existem_nos_dados():
             continue
         s, _ = f.serie(o)
         assert len(s) > 0, f"{i['id']}: série vazia"
+
+
+def test_calendario_sem_surpresa_quando_consenso_esta_em_outra_base():
+    import calendario_painel as cp
+    d = pd.DataFrame({"evento": ["CPI", "Retail Sales", "Durable Goods Orders", "CPI"],
+                      "anterior": ["0.5%", "6.90%", "-2.0%", "3.5%"], "consenso": ["3.7%", "0.0%", "0.3%", "3.6%"],
+                      "resultado": ["-0.3%", "6.20%", "-2.2%", "3.6%"]})
+    d["a"], d["c"], d["r"] = d.anterior.map(cp.numero), d.consenso.map(cp.numero), d.resultado.map(cp.numero)
+    assert cp.bases_diferentes(d).tolist() == [True, True, False, False]

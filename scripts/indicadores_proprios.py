@@ -108,21 +108,33 @@ def sensibilidade(Z: pd.DataFrame, minimo: int, n: int = 1000, semente: int = 10
 
 
 def pca_expandido(Z: pd.DataFrame, minimo: int = 60) -> tuple[pd.Series, list, dict]:
-    """1º componente principal reestimado a cada mês só com os meses completos até ali. O sinal é alinhado para que a
-    soma das cargas seja positiva (mesma direção do índice de pesos iguais) e as cargas são normalizadas para somar 1,
-    o que deixa o índice na mesma escala de z. Devolve a série, as cargas no fim de cada ano e o resumo atual."""
+    """1º componente principal reestimado a cada mês só com os meses completos até ali.
+    Versão 1.1 (18/12/2026): as cargas são divididas pela soma dos seus valores absolutos (antes, pela soma simples, que
+    chega perto de zero quando há cargas com sinais opostos e fazia o índice explodir, como os −120 de 2023). Assim o
+    índice é uma média ponderada dos z, na mesma escala deles. O sinal do autovetor é arbitrário; antes ele era escolhido
+    pela soma das cargas, que também fica perto de zero quando o 1º componente opõe juros a câmbio e bolsa, e trocava de
+    lado de um mês para o outro. Agora a carga do primeiro componente da tabela fica positiva. Devolve a série, as cargas
+    no fim de cada ano e o resumo atual."""
     C = Z.dropna()
     out = pd.Series(np.nan, index=Z.index)
     hist = []
     resumo = {}
+    anterior = None
     for i in range(minimo, len(C) + 1):
         X = C.iloc[:i].to_numpy(float)
         R = np.corrcoef(X, rowvar=False)
         val, vec = np.linalg.eigh(R)
         v = vec[:, -1]
-        if v.sum() < 0:
+        # sinal: a carga do primeiro componente (juro real no ICF-BR: sobe = aperta) fica positiva; se ela for quase
+        # zero, segue o sinal do mês anterior (ou, na primeira estimativa, deixa a soma das cargas positiva)
+        if abs(v[0]) >= 0.05:
+            v = v if v[0] > 0 else -v
+        elif anterior is not None:
+            v = v if v @ anterior >= 0 else -v
+        elif v.sum() < 0:
             v = -v
-        w = v / v.sum() if abs(v.sum()) > 1e-9 else v
+        anterior = v
+        w = v / np.abs(v).sum()
         mes = C.index[i - 1]
         out.loc[mes] = float(C.iloc[i - 1].to_numpy(float) @ w)
         if mes.month == 12 or i == len(C):
@@ -389,7 +401,7 @@ def icf() -> dict:
     Z = pd.DataFrame({k: v for k, v in zip(out["z"]["colunas"][1:], np.array([l[1:] for l in out["z"]["linhas"]], float).T)},
                      index=pd.PeriodIndex([l[0][:7] for l in out["z"]["linhas"]], freq="M"))
     pca, hist, resumo = pca_expandido(Z)
-    out["pca"] = {"indice": sd_mes(pca), "historico_cargas": hist, "atual": resumo, "colunas": list(Z.columns),
+    out["pca"] = {"versao": c.get("versao_pca", c["versao"]), "indice": sd_mes(pca), "historico_cargas": hist, "atual": resumo, "colunas": list(Z.columns),
                   "correlacao_com_pesos_iguais": _r(pd.concat([pca, idx], axis=1, sort=True).dropna().corr().iloc[0, 1], 2)}
     # validação fora da amostra: o ICF ajuda a prever o crescimento do IBC-Br 6 meses à frente?
     ib = sgs_mes(24364)
@@ -712,7 +724,7 @@ def registrar(res: dict, caminho: Path = PUBLICADOS, hoje: str | None = None, ul
                          ("aversao", res.get("aversao")), ("pressao", res.get("pressao"))):
         if not bloco or not (bloco.get("indice") or {}).get("d"):
             continue
-        versao = (res.get(chave) or res.get("icf") or {}).get("versao", "")
+        versao = bloco.get("versao") or (res.get(chave) or res.get("icf") or {}).get("versao", "")
         s = bloco["indice"]
         for d, v in list(zip(s["d"], s["v"]))[-ultimos:]:
             linhas.append({"data_calculo": hoje, "indicador": chave, "versao": versao, "referencia": d, "valor": v})
