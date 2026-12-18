@@ -23,7 +23,7 @@ ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
 RE_FORA = re.compile(r"auction|speaks|speech|testimony|minutes|balance|account|inventor|reserves|budget|redbook|"
                      r"bill|bond|note|treasury|holiday|statement|press conference|outlook report|meeting|"
                      r"net long|cftc|crude|gasoline|distillate|natural gas|rig count|loans|deposits|m2|m3|money supply", re.I)
-RE_INFLACAO = re.compile(r"\bcpi\b|ppi|pce|inflation|price|deflator|hicp|ipca|igp|earnings|wage|labor cost|labour cost", re.I)
+RE_INFLACAO = re.compile(r"\bcpi\b|\brpi\b|ppi|pce|inflation|price|deflator|hicp|ipca|igp|earnings|wage|labor cost|labour cost", re.I)
 RE_DESEMPREGO = re.compile(r"unemploy|jobless|claims|claimant", re.I)
 RE_JUROS = re.compile(r"interest rate|rate decision|selic|deposit facility|refinancing rate|loan prime|prime rate", re.I)
 # Divulgações que entram no calendário resumido da página
@@ -69,6 +69,29 @@ def tipo(evento: str) -> str | None:
     return "atividade"
 
 
+def bases_diferentes(d: pd.DataFrame) -> pd.Series:
+    """Marca linhas em que o consenso parece estar em outra base que o resultado.
+
+    O feed junta numa linha só a variação no mês e a em 12 meses: às vezes o consenso é de uma e o anterior e o
+    resultado são da outra (ex.: inflação do Reino Unido, consenso 3,7% em 12 meses contra 0,5% e −0,3% no mês).
+    Anterior e resultado vêm sempre da mesma base, então a linha é marcada quando, em percentual, o consenso fica
+    longe dos dois (mais que o dobro da distância entre eles) e em outra escala (para inflação, um mais que 2,5 vezes o
+    outro; para atividade, que oscila muito no mês, a diferença precisa ser bem maior).
+    Nessas linhas a surpresa fica vazia em vez de virar um número sem sentido.
+    """
+    pct = d.consenso.map(unidade).eq("%") & d.resultado.map(unidade).eq("%") & d.anterior.map(unidade).eq("%")
+    a, c, r = d.a, d.c, d.r
+    passo = (r - a).abs().clip(lower=0.5)
+    longe = ((c - a).abs() > 2 * passo) & ((c - r).abs() > 2 * passo)
+    m_ar = pd.concat([a.abs(), r.abs()], axis=1).max(axis=1)
+    # inflação: no mês costuma ficar perto de zero e em 12 meses em alguns pontos, então a troca é fácil de ver;
+    # atividade oscila muito no mês de verdade, então ali só a diferença de escala bem grande conta
+    infl = d.evento.map(lambda e: tipo(str(e)) == "inflacao")
+    k, folga = infl.map({True: 2.5, False: 3.0}), infl.map({True: 0.3, False: 3.0})
+    escala = (c.abs() > k * m_ar + folga) | (m_ar > k * c.abs() + folga)
+    return (pct & longe & escala).fillna(False)
+
+
 def ler() -> pd.DataFrame:
     if not ARQ_CAL.exists():
         return pd.DataFrame()
@@ -79,7 +102,8 @@ def ler() -> pd.DataFrame:
     d["tipo"] = d.evento.map(lambda e: tipo(str(e)))
     # a fonte às vezes manda consenso e resultado em unidades diferentes (ex.: 3.65M contra −6,2%): sem surpresa nesses casos
     mesma = d.consenso.map(unidade) == d.resultado.map(unidade)
-    d["surpresa"] = (d.r - d.c).where(mesma)
+    d["a"] = d.anterior.map(numero)
+    d["surpresa"] = (d.r - d.c).where(mesma & ~bases_diferentes(d))
     # leitura: inflação acima = ruim; desemprego acima = ruim; atividade acima = bom
     sinal = d.surpresa.apply(lambda v: 0 if pd.isna(v) or v == 0 else (1 if v > 0 else -1))
     d["avaliacao"] = [("bom" if s > 0 else "ruim") if t == "atividade" else ("ruim" if s > 0 else "bom") if t in ("inflacao", "desemprego") else ""

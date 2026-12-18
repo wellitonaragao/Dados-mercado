@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 18/12/2026: correções da revisão visual
+
+- Apresentar e Glossário não somem mais na Visão geral (aba Monitor) nem ao trocar de aba dentro de Brasil: ao refazer o índice lateral, os botões saíam da página e não voltavam.
+- O mapa de calor do mercado (Monitor) abre com 6 linhas e o botão "Ver mais". Tabelas só recolhem quando sobram pelo menos 2 linhas escondidas (antes, uma tabela de 7 linhas recolhia para esconder 1).
+- Comunicados e atas do Fed: a leitura corrige caracteres quebrados (texto UTF-8 lido como Latin-1) e tira restos de HTML (horário de divulgação, "Share", "-->"). O arquivo `dados/macro/fomc_textos.json` não muda; a coleta passa a decodificar a página em UTF-8 e a tirar comentários de HTML.
+- Setas das tabelas ordenáveis passam a ser só visuais (não aparecem mais como texto solto ao lado de seções recolhidas para leitores de tela e na leitura da página).
+- ICF-BR, variante por componentes principais, versão 1.1: sinal ancorado no juro real ex-ante e cargas divididas pela soma dos valores absolutos. A versão 1.0 dividia por uma soma que ficou perto de zero e levou a série a cerca de −120 no início de 2023. A legenda passa a explicar a faixa azul-clara (onde ficam 80% dos índices com pesos sorteados).
+- Academia: a nota de fonte dos gráficos não repete mais "(fonte não oficial)" quando a fonte já diz isso, nem termina em ponto duplo ("Desde 2015..").
+- Calendário econômico: sem surpresa quando o consenso parece estar em outra base que o resultado (variação no mês contra variação em 12 meses), o que gerava números como −4,0 p.p. na inflação do Reino Unido. O RPI britânico passa a contar como inflação.
+
 ## 18/12/2026: tabelas, seletores, menu e gráficos (lista de melhorias do dia)
 
 - Saem as tabelas que repetiam um gráfico: probabilidades do Copom nas opções da B3, últimas decisões do Copom e decisões do FOMC.

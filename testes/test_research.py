@@ -34,6 +34,13 @@ def test_extrair_comunicado_para_no_rodape():
     assert "media inquiries" not in x["texto"] and "depois do fim" not in x["texto"]
 
 
+def test_reparar_corrige_codificacao_e_tira_restos_de_html():
+    quebrado = "For release at 2:00 p.m. EDT Share\nInflation \u00e2\u0080\u0093 still elevated.\n --> --> -->\nThe Committee\u00e2\u0080\u0099s goals."
+    t = fomc_textos.reparar(quebrado)
+    assert t == "Inflation \u2013 still elevated.\nThe Committee\u2019s goals."
+    assert fomc_textos.reparar("Texto j\u00e1 certo \u2013 sem mudan\u00e7a.") == "Texto j\u00e1 certo \u2013 sem mudan\u00e7a."
+
+
 def test_extrair_ata_para_na_votacao_por_notacao():
     pag = '<div id="article"><p>Developments in Financial Markets</p><p>Attendance</p><p>Participants discussed inflation.</p><p>Notation Vote</p><p>Fim</p></div>'
     x = fomc_textos.extrair(pag, "ata")

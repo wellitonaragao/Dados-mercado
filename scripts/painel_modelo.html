@@ -279,8 +279,9 @@ button.pick:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
 .vazio{color:var(--cinza-600);font-size:14px;padding:40px 0;text-align:center}
 .tabela-wrap{overflow-x:auto;margin-top:12px}
 table.compacta>tbody>tr:nth-child(n+7){display:none}
+.vg-mapa.compacta>.vg-mapa-l:not(.cab):nth-child(n+8){display:none}
 .ver-mais{margin-top:8px}
-section.cheio table.compacta>tbody>tr:nth-child(n+7){display:table-row}section.cheio .ver-mais{display:none}
+section.cheio table.compacta>tbody>tr:nth-child(n+7){display:table-row}section.cheio .vg-mapa.compacta>.vg-mapa-l{display:grid}section.cheio .ver-mais{display:none}
 table{border-collapse:collapse;width:auto;font-size:13px;font-variant-numeric:tabular-nums}
 th{background:transparent;color:var(--texto-2);border-bottom:1px solid var(--linha-forte);font-weight:500;font-size:12.5px;padding:8px 12px;text-align:right;white-space:nowrap}
 td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--linha);white-space:nowrap}
@@ -486,9 +487,11 @@ button.ordena{display:flex;align-items:center;gap:4px;width:100%;min-height:44px
 button.ordena:hover{background:var(--superficie-2)}
 button.ordena:focus-visible{outline:2px solid var(--azul-600);outline-offset:-2px}
 button.ordena .seta{display:inline-block;width:10px;text-align:center;color:var(--cinza-600)}
-th.ordenavel:not([aria-sort]) .seta::after{content:"↕";opacity:.45}
-th[aria-sort=ascending] .seta::after{content:"↑"}
-th[aria-sort=descending] .seta::after{content:"↓"}
+/* a seta é só desenho: o texto alternativo vazio ("/ ''") tira o símbolo da leitura de tela e do texto da página
+   (antes, seções recolhidas com tabela mostravam "↕ ↕ ↕" soltos para quem lia a página sem ver o visual) */
+th.ordenavel:not([aria-sort]) .seta::after{content:"↕";content:"↕"/"";opacity:.45}
+th[aria-sort=ascending] .seta::after{content:"↑";content:"↑"/""}
+th[aria-sort=descending] .seta::after{content:"↓";content:"↓"/""}
 /* o que mudou desde a última visita, no Resumo */
 .desde-visita{margin-top:12px;padding:12px 12px;border:1px solid var(--cinza-200);border-left:3px solid var(--azul-900);border-radius:var(--raio-2);background:var(--cinza-50)}
 .desde-visita .dv-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -693,7 +696,7 @@ html.apresentacao .pagina{max-width:1400px}
 .ed-secoes{padding-left:24px;line-height:1.5}.ed-secoes li{margin:8px 0}.ed-secoes a{font-weight:600}
 .ed-ficha{margin:8px 0 4px;min-height:44px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
 @media print{.entenda-pag{display:none!important}}
-@media print{table.compacta>tbody>tr{display:table-row!important}.ver-mais{display:none!important}}
+@media print{table.compacta>tbody>tr{display:table-row!important}.vg-mapa.compacta>.vg-mapa-l{display:grid!important}.ver-mais{display:none!important}}
 html.apresentacao .entenda-pag{display:none!important}
 /* Glossário e Apresentar: abaixo de "Nesta página" (computador) ou dentro da lista de seções (celular e tablet) */
 .ferr-pag{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px;padding:12px 0 0 12px;border-top:1px solid var(--cinza-200)}
@@ -8380,7 +8383,7 @@ function visaoIndicadores(d) {
 
   // ---------------------------------------------------------- 1. ICF-BR
   if (IC.indice) {
-    const s = secao("Índice de condições financeiras do Brasil (ICF-BR)", `Mensal, desde ${ipMes(IC.desde)}. ${(CF.indicadores || {}).icf ? CF.indicadores.icf.leitura : ""} Faixa azul: 80% dos ${IC.sorteios || 1000} índices com pesos sorteados. Cálculo do site, versão ${IC.versao}.`);
+    const s = secao("Índice de condições financeiras do Brasil (ICF-BR)", `Mensal, desde ${ipMes(IC.desde)}. ${(CF.indicadores || {}).icf ? CF.indicadores.icf.leitura : ""} Faixa azul-clara atrás das linhas: onde ficam 80% dos ${IC.sorteios || 1000} índices com pesos sorteados. Cálculo do site, versão ${IC.versao}${IC.pca && IC.pca.versao && IC.pca.versao !== IC.versao ? ` (variante por componentes principais: versão ${IC.pca.versao})` : ""}.`);
     const series = [{nome: "ICF-BR (pesos iguais)", cor: COR[0], largura: 2, pts: ipSer(IC.indice)}];
     if (IC.pca && IC.pca.indice && IC.pca.indice.d.length) series.push({nome: "Variante por componentes principais", cor: COR[2], largura: 1.5, tracejada: true, pts: ipSer(IC.pca.indice)});
     ipGrafico(s, est, "icfP", series, {aria: "Índice de condições financeiras do Brasil", fTip: (v) => gmSinal(v, 2), zero: "sempre"}, "10", ipFaixa(IC));
@@ -9198,7 +9201,12 @@ function acTransformar(x, tr) {
   return {...x, valores: vals};
 }
 function acFonteNota(ids) {
-  const itens = ids.map((id) => qlS(id)).filter(Boolean).map((s) => `${s.nome}: ${s.fonte}${s.oficial ? "" : " (fonte não oficial)"}, ${s.unidade}${s.nota ? ". " + s.nota : ""}`);
+  // a fonte pode já dizer "fonte não oficial" e a nota pode terminar em ponto: o texto final não repete nenhum dos dois
+  const semPonto = (t) => String(t || "").trim().replace(/[.\s]+$/, "");
+  const itens = ids.map((id) => qlS(id)).filter(Boolean).map((s) => {
+    const fonte = s.fonte + (s.oficial || /não oficial/i.test(s.fonte) ? "" : " (fonte não oficial)");
+    return `${s.nome}: ${fonte}, ${s.unidade}${s.nota ? ". " + semPonto(s.nota) : ""}`;
+  });
   return itens.length ? "Fonte: " + itens.join(" · ") : "";
 }
 function acGraficoSeries(box, g) {
@@ -10136,7 +10144,7 @@ function visaoBancosCentrais() {
     "Comunicados mudam de tamanho e de estilo com o tempo; trocas de presidente do banco central costumam mudar o vocabulário sem mudar a política.",
     "O índice serve para notar mudanças de linguagem entre documentos seguidos. Ele não prevê a decisão e não substitui a leitura do texto oficial.",
     "A classificação por tema usa palavras-chave e pode pôr a mesma frase em mais de um tema, ou em \"outros\" quando nenhuma palavra aparece.",
-    "Textos do Fed: só os do site oficial federalreserve.gov, guardados sem alteração em dados/macro/fomc_textos.json; nada é preenchido quando a coleta falha.",
+    "Textos do Fed: só os do site oficial federalreserve.gov, guardados em dados/macro/fomc_textos.json; na leitura, o site corrige a codificação dos caracteres e tira restos de HTML (data de divulgação, botão de compartilhar), sem mudar o texto do comunicado; nada é preenchido quando a coleta falha.",
   ].map((t) => el("li", {text: t}))));
   rsLinks(s5, [["Política monetária no Brasil", "brasil.html#monetaria"]], ["m-expectativas", "m-bc"], null);
 }
@@ -10418,8 +10426,11 @@ function marcarMais(b) {
   if (b.id === "abas") { const ss = document.querySelectorAll("nav.abas .nav-seta"); if (ss.length === 2) { ss[0].classList.toggle("on", b.scrollLeft > 4); ss[1].classList.toggle("on", dir); } }
 }
 // Glossário e Apresentar: abaixo de "Nesta página" no computador; no topo quando a página não tem índice; dentro da lista de seções no celular
+// guarda o elemento: quando o índice é refeito, ele sai da página por um instante e getElementById deixa de achá-lo
+// (era por isso que os botões sumiam ao trocar de aba dentro da página, como no Monitor e em Brasil)
+let FERR_PAG = null;
 function posicionarFerramentas() {
-  const f = document.getElementById("ferr-pag"), ind = document.getElementById("indice"), corpo = document.getElementById("corpo"), dlg = document.getElementById("secoes-dlg"); if (!f) return;
+  const f = FERR_PAG || (FERR_PAG = document.getElementById("ferr-pag")), ind = document.getElementById("indice"), corpo = document.getElementById("corpo"), dlg = document.getElementById("secoes-dlg"); if (!f) return;
   const largo = innerWidth > 1100;
   f.classList.remove("no-topo");
   if (largo && corpo.classList.contains("com-indice")) { if (f.parentElement !== ind) ind.appendChild(f); }
@@ -10521,6 +10532,7 @@ function montarIndice() {
   const secs = [...conteudo.querySelectorAll(":scope section.bloco, :scope .regioes > section.bloco")].filter((x) => x.querySelector("h2"));
   if (observador) observador.disconnect();
   ajustarTopo();
+  FERR_PAG = FERR_PAG || document.getElementById("ferr-pag");
   if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); INDICE = {secs: [], textos: []}; posicionarFerramentas(); return; }
   corpo.classList.add("com-indice");
   const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
@@ -10528,7 +10540,7 @@ function montarIndice() {
   links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // o Lenis também ouve cliques em links "#": paramos aqui para valer só esta rolagem, que desconta as abas presas
     if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(secs[i].getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); } else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
-  const ferr = document.getElementById("ferr-pag");
+  const ferr = FERR_PAG || (FERR_PAG = document.getElementById("ferr-pag"));
   // a lista rola sozinha (data-lenis-prevent deixa a roda do mouse rolar a lista, e não a página); Glossário e Apresentar ficam fora dela
   ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), el("nav", {class: "ind-lista", "aria-label": "Seções desta página", "data-lenis-prevent": ""}, ...links)); posicionarFerramentas(); if (ferr && !ferr.isConnected) document.body.appendChild(ferr);
   INDICE = {secs, textos: links.map((a) => a.textContent)};
@@ -10720,26 +10732,38 @@ const vazioCel = (v) => v == null || v === "" || /^[–—-]$/.test(v);
 // tabelas longas (pedido de 16/12/2026): abrem com as 6 primeiras linhas e um botão "Ver mais" logo abaixo;
 // a ordenação continua valendo, porque o corte é feito no CSS sobre a ordem que estiver na tela
 const LINHAS_COMPACTA = 6;
+// recolher para esconder uma linha só não ajuda: só recolhe quando sobram pelo menos 2 linhas escondidas (8 linhas ou mais)
+const MIN_ESCONDIDAS = 2;
+function botaoVerMais(caixa, alvo, n) {
+  if (caixa.nextElementSibling && caixa.nextElementSibling.classList.contains("ver-mais")) caixa.nextElementSibling.remove();
+  const b = el("button", {type: "button", class: "opcao ver-mais"});
+  const pinta = () => { const aberta = !alvo.classList.contains("compacta");
+    b.textContent = aberta ? "Ver menos" : `Ver mais (${n} ${n === 1 ? "linha" : "linhas"})`; b.setAttribute("aria-expanded", aberta ? "true" : "false"); };
+  b.onclick = () => {
+    const fechando = !alvo.classList.contains("compacta"); alvo.classList.toggle("compacta"); pinta();
+    if (!fechando) return;
+    const r = caixa.getBoundingClientRect(); if (r.top >= topoFixo()) return;  // ao recolher, volta para o começo da tabela se ele saiu da tela
+    const top = Math.round(r.top + scrollY - topoFixo() - 12);
+    if (LENIS) LENIS.scrollTo(top, {immediate: true}); else scrollTo({top});
+  };
+  pinta(); caixa.after(b);
+}
 function tabelasCompactas() {
   // desde 18/12/2026 vale para todas, inclusive calendários (as linhas de dia contam) e mapas de calor
   document.querySelectorAll("#conteudo .tabela-wrap > table:not([data-compacta])").forEach((t) => {
     t.dataset.compacta = "0";
     const corpo = t.tBodies[0], wrap = t.parentElement;
-    if (!corpo || t.tBodies.length !== 1 || corpo.rows.length <= LINHAS_COMPACTA) return;
+    if (!corpo || t.tBodies.length !== 1 || corpo.rows.length < LINHAS_COMPACTA + MIN_ESCONDIDAS) return;
     t.dataset.compacta = "1"; t.classList.add("compacta");
-    const n = corpo.rows.length - LINHAS_COMPACTA;
-    if (wrap.nextElementSibling && wrap.nextElementSibling.classList.contains("ver-mais")) wrap.nextElementSibling.remove();
-    const b = el("button", {type: "button", class: "opcao ver-mais"});
-    const pinta = () => { const aberta = !t.classList.contains("compacta");
-      b.textContent = aberta ? "Ver menos" : `Ver mais (${n} ${n === 1 ? "linha" : "linhas"})`; b.setAttribute("aria-expanded", aberta ? "true" : "false"); };
-    b.onclick = () => {
-      const fechando = !t.classList.contains("compacta"); t.classList.toggle("compacta"); pinta();
-      if (!fechando) return;
-      const r = wrap.getBoundingClientRect(); if (r.top >= topoFixo()) return;  // ao recolher, volta para o começo da tabela se ele saiu da tela
-      const top = Math.round(r.top + scrollY - topoFixo() - 12);
-      if (LENIS) LENIS.scrollTo(top, {immediate: true}); else scrollTo({top});
-    };
-    pinta(); wrap.after(b);
+    botaoVerMais(wrap, t, corpo.rows.length - LINHAS_COMPACTA);
+  });
+  // mapa de calor do Monitor: é uma grade (não uma tabela), com a linha de títulos como primeiro item
+  document.querySelectorAll("#conteudo .vg-mapa:not([data-compacta])").forEach((g) => {
+    g.dataset.compacta = "0";
+    const n = g.querySelectorAll(":scope > .vg-mapa-l:not(.cab)").length;
+    if (n < LINHAS_COMPACTA + MIN_ESCONDIDAS) return;
+    g.dataset.compacta = "1"; g.classList.add("compacta");
+    botaoVerMais(g, g, n - LINHAS_COMPACTA);
   });
 }
 function tabelasOrdenaveis() {

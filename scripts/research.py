@@ -608,6 +608,11 @@ def bancos_centrais(pm: dict | None = None, pasta: Path = DADOS, conf: dict | No
     fed = {"fonte": None, "comunicados": [], "atas": []}
     if (pasta / "macro" / "fomc_textos.json").exists():
         d = json.loads((pasta / "macro" / "fomc_textos.json").read_text(encoding="utf-8"))
+        # textos guardados antes de 18/12/2026 vieram com a codificação trocada e restos de HTML: limpa na leitura, sem mexer no arquivo
+        from fomc_textos import reparar
+        for chave in ("comunicados", "atas"):
+            for x in (d.get(chave) or {}).values():
+                x["texto"], x["titulo"] = reparar(x.get("texto", "")), reparar(x.get("titulo") or "")
         lex = bc["lexico_fed"]
         fed["fonte"], fed["atualizado"] = d.get("fonte"), d.get("atualizado")
         cs = sorted(d.get("comunicados", {}).items())
