@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 18/12/2026 – contraste de cores em tabelas e barras
+
+- Varredura de contraste em 25 páginas, no claro e no noturno.
+- Barras de probabilidade (Copom e Fed): a cor do número segue o fundo (`textoSobre`), em vez de branco fixo sobre verde e vermelho claros.
+- "Comparação entre economias": texto escuro no claro em todas as células; no noturno, azul mais fechado para o número claro ficar legível.
+- Monitor e mapa de calor: intensidade máxima da cor caiu de 0,9 para 0,6 (e a legenda acompanha), para o número não sumir nas células mais fortes.
+
 ## 18/12/2026: correções da revisão visual
 
 - Apresentar e Glossário não somem mais na Visão geral (aba Monitor) nem ao trocar de aba dentro de Brasil: ao refazer o índice lateral, os botões saíam da página e não voltavam.

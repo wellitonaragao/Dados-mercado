@@ -64,7 +64,7 @@
   --banda-borda:#2A4B68;
   --banda-hover:#123553;
   /* cores do palco da Selic e de componentes escuros, antes soltas no código */
-  --banda-palco:#082033;--banda-texto-3:#DDEDFF;--banda-verde:#69B186;--banda-azul:#98BFE7;--banda-azul-claro:#BED9F6;--banda-barra:#15446A;--banda-cinza:#93A9BF;--banda-borda-2:#276EAA;--banda-hover-2:#0E3352;--veu:rgba(11,23,36,.45);--banda-palco-escuro:#06111C;--mascara:#000;--veu-2:rgba(0,26,46,.35);--escala-queda:rgba(201,107,23,.9);--escala-queda-suave:rgba(201,107,23,.06);--escala-alta-suave:rgba(39,110,170,.06);--escala-alta:rgba(39,110,170,.9);--banda-texto-4:#C9D7E4;--banda-destaque-suave:rgba(64,201,162,.14);--banda-cinza-2:#9FB3C6;--banda-focus:#9DC3E6;--banda-proj:rgba(255,255,255,.12);
+  --banda-palco:#082033;--banda-texto-3:#DDEDFF;--banda-verde:#69B186;--banda-azul:#98BFE7;--banda-azul-claro:#BED9F6;--banda-barra:#15446A;--banda-cinza:#93A9BF;--banda-borda-2:#276EAA;--banda-hover-2:#0E3352;--veu:rgba(11,23,36,.45);--banda-palco-escuro:#06111C;--mascara:#000;--veu-2:rgba(0,26,46,.35);--escala-queda:rgba(201,107,23,.6);--escala-queda-suave:rgba(201,107,23,.06);--escala-alta-suave:rgba(39,110,170,.06);--escala-alta:rgba(39,110,170,.6);--banda-texto-4:#C9D7E4;--banda-destaque-suave:rgba(64,201,162,.14);--banda-cinza-2:#9FB3C6;--banda-focus:#9DC3E6;--banda-proj:rgba(255,255,255,.12);
   /* acabamento */
   --sombra-cartao:0 1px 2px rgba(16,32,48,.04),0 1px 3px rgba(16,32,48,.03);
   --sombra-flutua:0 10px 28px rgba(8,37,61,.14);
@@ -4356,7 +4356,7 @@ function barrasProb(s, linhas, titulo) {
     const pr = Object.entries(l[4]).map(([b, p]) => [+b, +p]).filter(([, p]) => p > 0).sort((a, b) => a[0] - b[0]);
     const tot = d3.sum(pr, (x) => x[1]) || 100;
     const barra = el("div", {class: "bp-barra", role: "img", "aria-label": `${nomeReuniao(l[1])}: ` + pr.map(([b, p]) => `${NOME_DEC(b)} ${f1(p)}%`).join(", ")});
-    pr.forEach(([b, p]) => { const w = p / tot * 100; barra.appendChild(el("span", {style: `width:${w}%;background:${COR_DEC(b)};color:${b === 0 ? "#242F3A" : "#fff"}`, title: `${NOME_DEC(b)}: ${f1(p)}%`, text: w >= 12 ? `${f1(p).replace(/,0$/, "")}%` : ""})); });
+    pr.forEach(([b, p]) => { const w = p / tot * 100; barra.appendChild(el("span", {style: `width:${w}%;background:${COR_DEC(b)};color:${textoSobre(COR_DEC(b))}`, title: `${NOME_DEC(b)}: ${f1(p)}%`, text: w >= 12 ? `${f1(p).replace(/,0$/, "")}%` : ""})); });
     const esp = l[2] == null ? "" : `${L.format("+.0f")(l[2])} bps`;
     box.appendChild(el("div", {class: "bp-linha"}, el("span", {class: "bp-nome", text: nomeReuniao(l[1])}), barra, el("span", {class: "bp-esp", text: esp})));
   });
@@ -5037,7 +5037,7 @@ function vgSalvar(p) { try { localStorage.setItem("visao_geral", JSON.stringify(
 function vgVisivel(i, p) { return i.padrao ? !(p.ocultos || []).includes(i.id) : p.extras.includes(i.id); }
 function vgCor(z) {  // azul = alta, laranja = queda; intensidade pelo tamanho do movimento em relação ao normal da série
   if (z == null || isNaN(z)) return "";
-  const a = Math.min(Math.abs(z) / 3, 1) * 0.85 + 0.06;
+  const a = Math.min(Math.abs(z) / 3, 1) * 0.54 + 0.06;  // teto de 0,6: o número fica legível no claro e no noturno
   return z > 0 ? `rgba(39,110,170,${a.toFixed(2)})` : `rgba(201,107,23,${a.toFixed(2)})`;
 }
 function vgFichaBtn(id, nome) {
@@ -7570,8 +7570,8 @@ function gmCalor(s, CP) {
       const td = el("td", {text: v == null ? "" : fmt(c, v)});
       if (v != null) {
         const a = 0.12 + 0.6 * pos[c.id](v);
-        td.style.background = ESCURO() ? `rgba(96,165,250,${a})` : `rgba(29,99,181,${a})`;
-        td.style.color = ESCURO() ? "#F2F6FA" : (a > 0.45 ? "#fff" : "#0B1724");
+        td.style.background = ESCURO() ? `rgba(96,165,250,${(a * 0.7).toFixed(3)})` : `rgba(29,99,181,${a})`;
+        td.style.color = ESCURO() ? "#F2F6FA" : "#0B1724";  // texto escuro no claro: contraste ≥ 5 até a célula mais escura
         td.title = `${l.nome} · ${c.nome} (${c.unidade}, ${c.fonte}): ${fmt(c, v)} em ${mesAno(cel[0])}`;
       } else td.title = `${l.nome} · ${c.nome}: sem dado nesta fonte`;
       tr.appendChild(td);
