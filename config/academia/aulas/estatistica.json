@@ -1,730 +1,132 @@
 [
- {
-  "id": "est-descritiva",
+ {"id": "est-descritiva",
   "nivel": "essencial",
   "titulo": "Estatística descritiva: média, mediana, dispersão e forma",
   "objetivo": "Resumir um conjunto de dados com medidas de centro, de dispersão e de forma, e saber quando cada uma engana.",
-  "introducao": [
-   "Média e mediana resumem o centro dos dados. A média usa todos os valores e é puxada por extremos; a mediana é o valor do meio e resiste a eles. Em rendas e retornos com valores extremos, a diferença entre as duas já diz muito.",
-   "A dispersão mede o quanto os dados se espalham: amplitude, variância, desvio-padrão, quantis. Em finanças, o desvio-padrão dos retornos é a volatilidade. A forma da distribuição (assimetria e curtose) diz se as surpresas tendem a ser para cima ou para baixo e se os extremos são frequentes."
-  ],
-  "conceitos": [
-   {
-    "termo": "Média",
-    "def": "Soma dos valores dividida pela quantidade."
-   },
-   {
-    "termo": "Mediana",
-    "def": "Valor central dos dados ordenados."
-   },
-   {
-    "termo": "Desvio-padrão",
-    "def": "Raiz da variância; mede a dispersão em torno da média, na mesma unidade dos dados."
-   },
-   {
-    "termo": "Quantis e percentis",
-    "def": "Valores que dividem os dados ordenados em partes; o percentil 5 deixa 5% abaixo."
-   },
-   {
-    "termo": "Assimetria e curtose",
-    "def": "Assimetria: cauda mais longa de um lado. Curtose: quão grossas são as caudas."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Média",
-    "expr": "x̄ = Σxᵢ / n",
-    "onde": "Centro de massa dos dados.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Desvio-padrão amostral",
-    "expr": "s = √[Σ(xᵢ − x̄)² / (n − 1)]",
-    "onde": "Divide por n − 1 para corrigir o viés da amostra.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Coeficiente de variação",
-    "expr": "CV = s / x̄",
-    "onde": "Dispersão relativa à média.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Dados: 2, 4, 4, 6, 9.",
-   "passos": [
-    "Média = (2 + 4 + 4 + 6 + 9) ÷ 5 = 25 ÷ 5 = 5.",
-    "Mediana: o valor do meio dos dados ordenados é 4.",
-    "Desvio-padrão amostral: desvios ao quadrado 9, 1, 1, 1, 16 somam 28; 28 ÷ 4 = 7; √7 = 2,65."
-   ],
-   "resultado": "Média 5, mediana 4 e desvio-padrão de 2,65: o valor 9 puxa a média para cima."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Retorno do Ibovespa em 12 meses",
-   "series": [
-    "ibov"
-   ],
-   "como_ler": "Veja como os retornos variam: há anos de alta forte e quedas bruscas. A média de longo prazo esconde essa dispersão.",
-   "tr": {
-    "ibov": "var12"
-   }
-  },
-  "aplicacao": [
-   "Relate média e mediana quando houver valores extremos.",
-   "Volatilidade sozinha não mostra o risco de cauda; olhe percentis e maiores quedas.",
-   "Compare dispersões com o coeficiente de variação quando as escalas diferem."
-  ],
-  "limitacoes": [
-   "Médias de retornos aritméticas superestimam o crescimento composto.",
-   "Poucos dados geram medidas instáveis.",
-   "Estatísticas resumem; não substituem olhar os dados."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Dados 2, 4, 4, 6, 9. Qual a média?",
-    "resposta": 5.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "",
-    "dica": "Some e divida por 5.",
-    "explicacao": "A conta: 25 ÷ 5 = 5. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Nos mesmos dados, qual o desvio-padrão amostral?",
-    "resposta": 2.645751,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "",
-    "dica": "Some os desvios ao quadrado (28), divida por n − 1 e tire a raiz.",
-    "explicacao": "√(28 ÷ 4) = √7 = 2,65."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Numa distribuição de renda com poucos valores muito altos, qual medida representa melhor o 'típico'?",
-    "opcoes": [
-     "Média",
-     "Mediana",
-     "Máximo",
-     "Amplitude"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "A média é puxada pelos valores muito altos.",
-     "Certo: a mediana não é afetada por extremos.",
-     "O máximo é um extremo, não o típico.",
-     "A amplitude mede dispersão, não centro."
-    ]
-   }
-  ],
-  "referencias": [
-   "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.",
-   "Larson, R. e Farber, B. Estatística Aplicada. Pearson.",
-   "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.",
-   "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods."
-  ],
-  "links": [
-   {
-    "visao": "quantlab",
-    "rotulo": "Quant Lab"
-   },
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "distribuicao_normal"
-  ],
-  "termos": [
-   "desvio-padrão",
-   "percentil"
-  ],
-  "analise": {
-   "checklist": [
-    "Faça um histograma antes de resumir.",
-    "Compare média, mediana e percentis.",
-    "Verifique valores extremos e erros de dados."
-   ],
-   "alertas": [
-    "Média de poucos dados com um extremo.",
-    "Comparar volatilidades de períodos diferentes sem ajuste."
-   ]
-  }
- },
- {
-  "id": "est-probabilidade",
+  "introducao": ["Estatística descritiva é a arte de resumir muitos números em poucos, sem perder o que importa. Média e mediana dizem onde fica o centro dos dados. Desvio-padrão e percentis dizem quanto eles se espalham. Assimetria e curtose dizem se as surpresas costumam vir para um lado e se os extremos são frequentes.", "Em finanças, essas medidas viram vocabulário diário: volatilidade é desvio-padrão, risco de cauda é um percentil baixo, retorno típico pode ser a mediana. Saber quando cada medida engana é tão importante quanto saber calculá-la, porque um único número quase nunca conta a história inteira."],
+  "conceitos": [{"termo": "Média", "def": "Soma dos valores dividida pela quantidade."}, {"termo": "Mediana", "def": "Valor central dos dados ordenados."}, {"termo": "Desvio-padrão", "def": "Raiz da variância; mede a dispersão em torno da média, na mesma unidade dos dados."}, {"termo": "Quantis e percentis", "def": "Valores que dividem os dados ordenados em partes; o percentil 5 deixa 5% abaixo."}, {"termo": "Assimetria e curtose", "def": "Assimetria: cauda mais longa de um lado. Curtose: quão grossas são as caudas."}],
+  "formulas": [{"nome": "Média", "expr": "x̄ = Σxᵢ / n", "onde": "Centro de massa dos dados.", "tipo": "definicao"}, {"nome": "Desvio-padrão amostral", "expr": "s = √[Σ(xᵢ − x̄)² / (n − 1)]", "onde": "Divide por n − 1 para corrigir o viés da amostra.", "tipo": "definicao"}, {"nome": "Coeficiente de variação", "expr": "CV = s / x̄", "onde": "Dispersão relativa à média.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Dados: 2, 4, 4, 6, 9.", "passos": ["Média = (2 + 4 + 4 + 6 + 9) ÷ 5 = 25 ÷ 5 = 5.", "Mediana: o valor do meio dos dados ordenados é 4.", "Desvio-padrão amostral: desvios ao quadrado 9, 1, 1, 1, 16 somam 28; 28 ÷ 4 = 7; √7 = 2,65."], "resultado": "Média 5, mediana 4 e desvio-padrão de 2,65: o valor 9 puxa a média para cima."},
+  "grafico": {"tipo": "empirico", "titulo": "Retorno do Ibovespa em 12 meses", "series": ["ibov"], "como_ler": "Veja como os retornos variam: há anos de alta forte e quedas bruscas. A média de longo prazo esconde essa dispersão.", "tr": {"ibov": "var12"}},
+  "aplicacao": ["Relate média e mediana quando houver valores extremos.", "Volatilidade sozinha não mostra o risco de cauda; olhe percentis e maiores quedas.", "Compare dispersões com o coeficiente de variação quando as escalas diferem."],
+  "limitacoes": ["Médias de retornos aritméticas superestimam o crescimento composto.", "Poucos dados geram medidas instáveis.", "Estatísticas resumem; não substituem olhar os dados."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Dados 2, 4, 4, 6, 9. Qual a média?", "resposta": 5.0, "tolerancia": 0.01, "casas": 1, "unidade": "", "dica": "Some e divida por 5.", "explicacao": "A conta: 25 ÷ 5 = 5. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "Nos mesmos dados, qual o desvio-padrão amostral?", "resposta": 2.645751, "tolerancia": 0.01, "casas": 2, "unidade": "", "dica": "Some os desvios ao quadrado (28), divida por n − 1 e tire a raiz.", "explicacao": "√(28 ÷ 4) = √7 = 2,65."}, {"tipo": "multipla", "pergunta": "Numa distribuição de renda com poucos valores muito altos, qual medida representa melhor o 'típico'?", "opcoes": ["Média", "Mediana", "Máximo", "Amplitude"], "certa": 1, "explicacoes": ["A média é puxada pelos valores muito altos.", "Certo: a mediana não é afetada por extremos.", "O máximo é um extremo, não o típico.", "A amplitude mede dispersão, não centro."]}],
+  "referencias": ["Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.", "Larson, R. e Farber, B. Estatística Aplicada. Pearson.", "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.", "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods.", "Anscombe, F. J. (1973). Graphs in Statistical Analysis. The American Statistician, 27(1).", "Bessembinder, H. (2018). Do Stocks Outperform Treasury Bills? Journal of Financial Economics, 129(3).", "Taleb, N. N. (2007). The Black Swan: The Impact of the Highly Improbable. Random House.", "Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}, {"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["distribuicao_normal"],
+  "termos": ["desvio-padrão", "percentil"],
+  "analise": {"checklist": ["Faça um histograma antes de resumir.", "Compare média, mediana e percentis.", "Verifique valores extremos e erros de dados."], "alertas": ["Média de poucos dados com um extremo.", "Comparar volatilidades de períodos diferentes sem ajuste."]},
+  "completo": [
+   {"titulo": "Por que resumir dados e o que se perde", "paragrafos": ["Imagine receber os retornos diários do Ibovespa dos últimos vinte anos. São milhares de números, e ninguém consegue olhar para essa lista e tirar uma conclusão. A estatística descritiva existe para comprimir essa informação em poucas medidas que respondam perguntas simples: qual é o valor típico, quanto os valores variam e se há algo estranho na distribuição.", "Toda compressão tem custo. Ao trocar milhares de números por três ou quatro, jogamos fora detalhes, e às vezes o detalhe descartado é justamente o mais importante. O estatístico Francis Anscombe mostrou isso em 1973 com quatro pequenos conjuntos de dados que têm praticamente a mesma média, a mesma variância e a mesma correlação. Desenhados num gráfico, porém, contam histórias completamente diferentes: um é uma nuvem razoável, outro é uma curva, outro é uma reta perfeita com um único ponto fora, e o último depende inteiramente de uma observação distante.", "A lição vale para toda esta trilha: primeiro olhe os dados, depois resuma. A ordem recomendada é sempre a mesma. Faça um gráfico, de preferência um histograma ou uma série no tempo. Procure erros de digitação, datas faltando e valores impossíveis. Só então calcule as medidas. Elas servem para comunicar e comparar, não para substituir o olhar."]},
+   {"titulo": "O centro dos dados: média, mediana e moda", "paragrafos": ["A média aritmética soma tudo e divide pela quantidade. Uma boa imagem é a de uma gangorra: a média é o ponto em que os dados ficariam equilibrados se cada valor fosse um peso colocado sobre uma régua. Essa imagem explica sua principal fraqueza. Um único peso muito longe do centro desloca o ponto de equilíbrio. No exemplo da aula, com os dados 2, 4, 4, 6 e 9, a média é 5, mas quatro dos cinco valores estão em 6 ou abaixo; o 9 puxa o equilíbrio para a direita.", "A mediana é o valor do meio depois de ordenar os dados: metade fica abaixo, metade acima. Ela não se importa com a distância dos extremos, só com a ordem, e por isso é chamada de medida robusta. Se o 9 virasse 900, a média dispararia, e a mediana continuaria 4. A moda, o valor mais frequente, é útil para dados por categoria e pouco usada com números contínuos.", "Quando média e mediana divergem muito, isso já é informação. A distribuição de renda é o exemplo clássico: como poucas pessoas têm rendas muito altas, a renda média fica bem acima da mediana, e a mediana descreve melhor o que vive uma pessoa típica. Em investimentos acontece algo parecido. Um estudo de Hendrik Bessembinder, publicado em 2018, mostrou que, nas ações americanas, a maior parte da riqueza criada no longo prazo veio de uma fração pequena das empresas. A média dos retornos é puxada por poucos vencedores enormes, enquanto a ação típica rende bem menos."]},
+   {"titulo": "A dispersão: da amplitude ao desvio-padrão", "paragrafos": ["Duas carteiras podem ter a mesma média e comportamentos muito diferentes. Por isso precisamos medir o espalhamento. A medida mais simples é a amplitude, a diferença entre o maior e o menor valor. É fácil de entender, mas depende de apenas dois pontos, justamente os mais extremos e os mais sujeitos a erro.", "A variância resolve isso usando todos os dados. Para cada valor, calculamos a distância até a média e elevamos ao quadrado, para que distâncias negativas e positivas não se cancelem e para punir mais os desvios grandes. Depois tiramos uma espécie de média desses quadrados. O desvio-padrão é a raiz quadrada da variância, o que o devolve à mesma unidade dos dados: se os retornos estão em pontos percentuais, o desvio-padrão também está. Na amostra, dividimos por n menos 1, e não por n. A razão intuitiva é que, ao usar a própria média da amostra, os dados parecem um pouco mais próximos do centro do que realmente são; dividir por um número menor corrige essa leve subestimação.", "Os quantis oferecem outra visão, muitas vezes mais útil. O percentil 5 é o valor abaixo do qual ficam 5% dos dados; a mediana é o percentil 50. A distância entre o percentil 25 e o 75, chamada intervalo interquartil, mede a dispersão da metade central e, como a mediana, resiste a extremos. Para comparar dispersões de grandezas com escalas diferentes, o coeficiente de variação divide o desvio-padrão pela média. Ele só faz sentido quando a média é positiva e longe de zero; com retornos médios próximos de zero, o coeficiente explode e perde significado."]},
+   {"titulo": "A forma: assimetria, curtose e caudas", "paragrafos": ["Média e desvio-padrão descrevem bem uma distribuição simétrica em forma de sino. Mas muitas distribuições econômicas não têm essa forma. A assimetria mede se uma das caudas é mais longa. Assimetria positiva significa poucos valores muito altos, como na renda ou no resultado de quem compra uma opção. Assimetria negativa significa poucos valores muito baixos: é o perfil de estratégias que ganham pouco quase sempre e perdem muito de vez em quando, como vender seguros ou vender opções.", "A curtose mede o peso das caudas em relação ao centro. Curtose alta indica que os extremos aparecem com mais frequência do que numa distribuição normal. Retornos diários de ações costumam ter curtose bem acima da normal: a maioria dos dias é calma, mas de tempos em tempos ocorre um movimento enorme. No Brasil, dias como os de março de 2020, quando o Ibovespa chegou a cair mais de 10% numa única sessão, mostram como esses extremos fazem parte da vida dos mercados.", "A forma importa porque o desvio-padrão trata da mesma maneira as surpresas para cima e para baixo. Duas estratégias com a mesma volatilidade podem ter riscos muito diferentes se uma delas tiver assimetria negativa e caudas grossas. A aula de distribuições aprofunda esse ponto; aqui basta guardar que média e desvio não bastam para descrever risco."]},
+   {"titulo": "Retornos: média aritmética, média geométrica e volatilidade", "paragrafos": ["Em investimentos há uma armadilha específica com a média. Suponha, de forma hipotética, um ativo que sobe 50% num ano e cai 50% no seguinte. A média aritmética dos dois retornos é zero, mas quem investiu 100 reais termina com 75. O que importa para a riqueza é a média geométrica, a taxa constante que levaria do valor inicial ao final. Ela é sempre menor ou igual à aritmética, e a diferença cresce com a volatilidade. Uma aproximação útil diz que a média geométrica fica perto da aritmética menos metade da variância.", "Esse efeito é chamado de arrasto da volatilidade. Ele explica por que reduzir oscilações, mantendo o mesmo retorno médio, aumenta o crescimento composto, e por que comparar fundos pela média aritmética de retornos anuais pode iludir. Quem planeja o longo prazo, como um fundo de pensão que precisa cumprir uma meta atuarial ao longo de décadas, deve olhar para o retorno composto.", "Também é preciso cuidado ao comparar volatilidades. Volatilidades diária, mensal e anual têm escalas diferentes. A convenção é anualizar multiplicando pela raiz do número de períodos no ano, por exemplo a raiz de 252 para dados de dias úteis. Essa regra supõe retornos independentes ao longo do tempo, o que é só uma aproximação. E uma volatilidade calculada num período calmo pode dizer pouco sobre um período agitado."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico desta aula mostra o retorno do Ibovespa em janelas de 12 meses. Observe como a série alterna anos de alta forte e de queda forte. Se você calcular apenas a média dessa série, terá um número que raramente aconteceu de fato: a maior parte dos anos ficou bem acima ou bem abaixo dela. Esse é o sentido prático da dispersão.", "Repare também num detalhe técnico. Retornos de 12 meses recalculados a cada mês compartilham onze dos doze meses com a observação anterior. Por isso a série parece suave, e as observações vizinhas não são independentes. Medidas como o desvio-padrão calculadas sobre essa série precisam ser lidas com cautela, porque há muito menos informação independente do que o número de pontos sugere.", "No Quant Lab, o laboratório de distribuição normal permite mudar média e desvio e ver como mudam as probabilidades de ficar abaixo de um limite. Na aba Bolsa, compare o comportamento do índice em períodos diferentes e pergunte se a dispersão é a mesma em todos eles. Em geral não é, e isso antecipa a ideia, retomada em outras aulas, de que a volatilidade muda com o tempo."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Os erros mais frequentes são simples. Relatar só a média quando há extremos. Comparar volatilidades de janelas diferentes sem anualizar. Calcular estatísticas com poucos dados e tratá-las como definitivas. Tomar o desvio-padrão como medida completa de risco, esquecendo a maior queda e os percentis da cauda. E, o mais comum de todos, calcular antes de olhar o gráfico.", "Há também um lado comportamental. Daniel Kahneman descreve, em Rápido e Devagar, como a mente prefere histórias coerentes e simples e tende a ignorar a incerteza que fica de fora delas. Um único número resumo alimenta essa tendência, porque transmite uma precisão que os dados não têm. Nassim Taleb, em A Lógica do Cisne Negro, vai além e argumenta que, em domínios com caudas muito grossas, um único evento raro pode dominar o resultado, e médias calculadas com o passado enganam.", "Para ir além, Estatística Básica, de Bussab e Morettin, cobre toda a parte técnica com cuidado. O livro de Charles Wheelan é uma introdução leve e cheia de casos. O artigo de Anscombe, de 1973, é curto e vale a leitura pelo exemplo dos quatro conjuntos. E o estudo de Bessembinder mostra, com dados, por que média e mediana podem contar histórias muito diferentes em investimentos."]}
+  ]},
+ {"id": "est-probabilidade",
   "nivel": "essencial",
   "titulo": "Probabilidade, probabilidade condicional e o teorema de Bayes",
   "objetivo": "Calcular probabilidades combinadas e atualizar crenças com novas informações, usando Bayes.",
-  "introducao": [
-   "Probabilidade mede a chance de um evento entre 0 e 1. A probabilidade condicional é a chance de A dado que B aconteceu. Muitos erros de raciocínio vêm de confundir P(A dado B) com P(B dado A).",
-   "O teorema de Bayes ensina a atualizar uma crença com evidência. Se um sinal de alerta acerta 80% dos defaults mas também dispara em 10% das empresas saudáveis, a chance de default dado o alerta depende muito de quão raro o default é."
-  ],
-  "conceitos": [
-   {
-    "termo": "Probabilidade condicional",
-    "def": "P(A|B) = P(A e B) / P(B)."
-   },
-   {
-    "termo": "Independência",
-    "def": "Eventos em que saber um não muda a probabilidade do outro."
-   },
-   {
-    "termo": "Teorema de Bayes",
-    "def": "Regra para atualizar a probabilidade de uma hipótese dada uma evidência."
-   },
-   {
-    "termo": "Probabilidade a priori e a posteriori",
-    "def": "Antes e depois de ver a evidência."
-   },
-   {
-    "termo": "Falso positivo",
-    "def": "Sinal que acusa um evento que não ocorre."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Regra do produto",
-    "expr": "P(A e B) = P(A|B)·P(B)",
-    "onde": "Vale sempre.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Teorema de Bayes",
-    "expr": "P(A|B) = P(B|A)·P(A) / P(B)",
-    "onde": "P(B) = P(B|A)P(A) + P(B|não A)P(não A).",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "5% das empresas de um setor dão default. Um modelo dá alerta em 80% das que dão default e em 10% das que não dão.",
-   "passos": [
-    "P(alerta e default) = 0,80 × 0,05 = 0,04.",
-    "P(alerta e não default) = 0,10 × 0,95 = 0,095.",
-    "P(default | alerta) = 0,04 ÷ (0,04 + 0,095) = 29,6%."
-   ],
-   "resultado": "Mesmo com alerta, a chance de default é de cerca de 30%: a maioria dos alertas é falso positivo."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "distribuicao_normal",
-   "titulo": "Probabilidades na distribuição normal",
-   "como_ler": "Mude a média e o desvio e veja a probabilidade de ficar abaixo de um limite."
-  },
-  "aplicacao": [
-   "Ao usar modelos de alerta de crédito, considere a taxa-base de defaults antes de reagir a cada sinal.",
-   "Eventos que parecem independentes (defaults de empresas diferentes) ficam correlacionados em crises.",
-   "Atualize cenários com novas informações em vez de manter a primeira opinião."
-  ],
-  "limitacoes": [
-   "Probabilidades estimadas com dados de um período podem não valer em outro.",
-   "Bayes exige uma probabilidade a priori, muitas vezes subjetiva.",
-   "Independência é uma hipótese forte em finanças."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Default de 5%; alerta em 80% dos defaults e 10% dos não defaults. Qual P(default | alerta), em %?",
-    "resposta": 29.62963,
-    "tolerancia": 0.1,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Use Bayes: 0,04 ÷ (0,04 + 0,095).",
-    "explicacao": "0,04 ÷ 0,135 = 29,6%."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Dez títulos independentes, cada um com 5% de chance de default no ano. Qual a chance de nenhum dar default, em %?",
-    "resposta": 59.873694,
-    "tolerancia": 0.05,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Eleve 0,95 à décima.",
-    "explicacao": "A conta: 0,95^10 = 59,9%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Um teste acerta 99% dos casos de uma doença rara (1 em 10 mil) e tem 1% de falso positivo. Um positivo significa que:",
-    "opcoes": [
-     "A chance de ter a doença é 99%",
-     "A chance ainda é baixa, porque a doença é rara",
-     "A pessoa certamente tem a doença",
-     "Não há informação"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Isso confunde P(positivo|doença) com P(doença|positivo).",
-     "Certo: com taxa-base tão baixa, a maioria dos positivos é falsa.",
-     "Testes têm falsos positivos.",
-     "O positivo aumenta a chance, mas pouco."
-    ]
-   }
-  ],
-  "referencias": [
-   "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.",
-   "Larson, R. e Farber, B. Estatística Aplicada. Pearson.",
-   "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.",
-   "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods."
-  ],
-  "links": [
-   {
-    "visao": "quantlab",
-    "rotulo": "Quant Lab"
-   }
-  ],
-  "laboratorios": [
-   "distribuicao_normal"
-  ],
-  "termos": [
-   "probabilidade condicional",
-   "teorema de Bayes"
-  ],
-  "analise": {
-   "checklist": [
-    "Sempre pergunte a taxa-base.",
-    "Escreva a tabela de verdadeiros e falsos positivos.",
-    "Questione hipóteses de independência."
-   ],
-   "alertas": [
-    "Confundir P(A|B) com P(B|A).",
-    "Tratar defaults como independentes numa crise."
-   ]
-  }
- },
- {
-  "id": "est-distribuicoes",
+  "introducao": ["Probabilidade é a linguagem da incerteza: um número entre 0 e 1 que mede a chance de um evento. A probabilidade condicional pergunta qual a chance de A sabendo que B aconteceu, e é aí que mora a maior parte dos erros de raciocínio, porque P(A dado B) quase nunca é igual a P(B dado A).", "O teorema de Bayes mostra como atualizar uma crença diante de evidência nova. A lição central é que a força de um sinal depende de quão comum é o evento: alertas para eventos raros produzem muitos falsos positivos, mesmo quando o alerta parece preciso."],
+  "conceitos": [{"termo": "Probabilidade condicional", "def": "P(A|B) = P(A e B) / P(B)."}, {"termo": "Independência", "def": "Eventos em que saber um não muda a probabilidade do outro."}, {"termo": "Teorema de Bayes", "def": "Regra para atualizar a probabilidade de uma hipótese dada uma evidência."}, {"termo": "Probabilidade a priori e a posteriori", "def": "Antes e depois de ver a evidência."}, {"termo": "Falso positivo", "def": "Sinal que acusa um evento que não ocorre."}],
+  "formulas": [{"nome": "Regra do produto", "expr": "P(A e B) = P(A|B)·P(B)", "onde": "Vale sempre.", "tipo": "identidade"}, {"nome": "Teorema de Bayes", "expr": "P(A|B) = P(B|A)·P(A) / P(B)", "onde": "P(B) = P(B|A)P(A) + P(B|não A)P(não A).", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "5% das empresas de um setor dão default. Um modelo dá alerta em 80% das que dão default e em 10% das que não dão.", "passos": ["P(alerta e default) = 0,80 × 0,05 = 0,04.", "P(alerta e não default) = 0,10 × 0,95 = 0,095.", "P(default | alerta) = 0,04 ÷ (0,04 + 0,095) = 29,6%."], "resultado": "Mesmo com alerta, a chance de default é de cerca de 30%: a maioria dos alertas é falso positivo."},
+  "grafico": {"tipo": "lab", "lab": "distribuicao_normal", "titulo": "Probabilidades na distribuição normal", "como_ler": "Mude a média e o desvio e veja a probabilidade de ficar abaixo de um limite."},
+  "aplicacao": ["Ao usar modelos de alerta de crédito, considere a taxa-base de defaults antes de reagir a cada sinal.", "Eventos que parecem independentes (defaults de empresas diferentes) ficam correlacionados em crises.", "Atualize cenários com novas informações em vez de manter a primeira opinião."],
+  "limitacoes": ["Probabilidades estimadas com dados de um período podem não valer em outro.", "Bayes exige uma probabilidade a priori, muitas vezes subjetiva.", "Independência é uma hipótese forte em finanças."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Default de 5%; alerta em 80% dos defaults e 10% dos não defaults. Qual P(default | alerta), em %?", "resposta": 29.62963, "tolerancia": 0.1, "casas": 1, "unidade": "%", "dica": "Use Bayes: 0,04 ÷ (0,04 + 0,095).", "explicacao": "0,04 ÷ 0,135 = 29,6%."}, {"tipo": "numero", "pergunta": "Dez títulos independentes, cada um com 5% de chance de default no ano. Qual a chance de nenhum dar default, em %?", "resposta": 59.873694, "tolerancia": 0.05, "casas": 1, "unidade": "%", "dica": "Eleve 0,95 à décima.", "explicacao": "A conta: 0,95^10 = 59,9%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Um teste acerta 99% dos casos de uma doença rara (1 em 10 mil) e tem 1% de falso positivo. Um positivo significa que:", "opcoes": ["A chance de ter a doença é 99%", "A chance ainda é baixa, porque a doença é rara", "A pessoa certamente tem a doença", "Não há informação"], "certa": 1, "explicacoes": ["Isso confunde P(positivo|doença) com P(doença|positivo).", "Certo: com taxa-base tão baixa, a maioria dos positivos é falsa.", "Testes têm falsos positivos.", "O positivo aumenta a chance, mas pouco."]}],
+  "referencias": ["Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.", "Larson, R. e Farber, B. Estatística Aplicada. Pearson.", "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.", "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods.", "Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux.", "Tversky, A. e Kahneman, D. (1974). Judgment under Uncertainty: Heuristics and Biases. Science, 185(4157)."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": ["distribuicao_normal"],
+  "termos": ["probabilidade condicional", "teorema de Bayes"],
+  "analise": {"checklist": ["Sempre pergunte a taxa-base.", "Escreva a tabela de verdadeiros e falsos positivos.", "Questione hipóteses de independência."], "alertas": ["Confundir P(A|B) com P(B|A).", "Tratar defaults como independentes numa crise."]},
+  "completo": [
+   {"titulo": "O que é probabilidade e de onde vêm os números", "paragrafos": ["Probabilidade é um número entre 0 e 1 que mede a chance de um evento. Zero é impossível, um é certo. Há três maneiras de chegar a esse número. A primeira é a clássica, em que os resultados são igualmente prováveis por construção, como num dado honesto, em que cada face tem chance de um sexto. A segunda é a frequentista, em que a probabilidade é a frequência observada no longo prazo: se, num exemplo hipotético, cerca de 2 em cada 100 empresas de certo perfil deixam de pagar suas dívidas a cada ano, usamos 2% como estimativa. A terceira é a subjetiva, um grau de crença de quem decide, como a probabilidade que um analista atribui a um cenário de recessão.", "Em economia e finanças usamos as três, muitas vezes ao mesmo tempo. A taxa de default de uma classe de rating é frequentista. A probabilidade de um cenário num comitê de investimentos é subjetiva. E o preço de uma opção embute uma probabilidade implícita, extraída do mercado. Saber de onde veio o número ajuda a saber quanto confiar nele."]},
+   {"titulo": "Regras básicas: soma, produto e independência", "paragrafos": ["Duas regras sustentam quase tudo. A regra da soma diz que a chance de A ou B é a soma das chances menos a chance de ambos, para não contar duas vezes o que é comum aos dois. Se os eventos não podem ocorrer juntos, basta somar. A regra do produto diz que a chance de A e B é a chance de B vezes a chance de A dado B. Essa fórmula vale sempre, sem nenhuma hipótese adicional.", "Eventos são independentes quando saber que um aconteceu não muda a chance do outro. Nesse caso especial, a chance de ambos é o simples produto das chances. É essa hipótese que permite calcular, como num dos exercícios da aula, a chance de nenhum de dez títulos dar default: com 5% de chance para cada um e independência, multiplicamos 0,95 por ele mesmo dez vezes e chegamos a cerca de 60%. Ou seja, numa carteira assim, a chance de pelo menos um default no ano é de aproximadamente 40%, bem mais do que a intuição sugere quando olha para os 5% de cada título.", "A independência, porém, é uma hipótese, não um fato. Ela vale para lançamentos de moeda e falha com frequência em economia, como veremos adiante nesta aula."]},
+   {"titulo": "Probabilidade condicional e a confusão mais comum", "paragrafos": ["A probabilidade condicional, P(A dado B), restringe o universo aos casos em que B aconteceu e pergunta em que fração deles A também aconteceu. A fórmula é a chance de ambos dividida pela chance de B. Parece simples, mas inverter a condição é um dos erros mais comuns do raciocínio humano.", "Um exemplo cotidiano ajuda. A maioria dos jogadores profissionais de basquete é alta, então a chance de alguém ser alto dado que é jogador é grande. Mas a chance de alguém ser jogador profissional dado que é alto é minúscula, porque há milhões de pessoas altas e poucos jogadores. As duas probabilidades medem coisas diferentes. Em finanças, a confusão aparece assim: suponha que quase todas as recessões de um país tenham sido precedidas por curva de juros invertida. Daí não se segue que uma curva invertida quase sempre leve a recessão. A primeira frase fala da chance de inversão dado recessão; a segunda, da chance de recessão dado inversão. Para saber a segunda, é preciso contar também as vezes em que a curva inverteu e a recessão não veio.", "Esse erro tem nomes diferentes em áreas diferentes: falácia do promotor no direito, negligência da taxa-base na psicologia. Daniel Kahneman e Amos Tversky documentaram, a partir dos anos 1970, como pessoas instruídas, inclusive profissionais, ignoram a frequência de fundo de um evento quando recebem uma descrição vívida ou um sinal específico."]},
+   {"titulo": "Bayes passo a passo, com contagens", "paragrafos": ["O teorema de Bayes é uma consequência direta da regra do produto escrita de dois jeitos. Ele diz que a probabilidade da hipótese dada a evidência é igual à probabilidade da evidência dada a hipótese, vezes a probabilidade a priori da hipótese, dividida pela probabilidade total da evidência. Em palavras: começamos com uma crença, a priori; olhamos quanto a evidência é mais provável se a hipótese for verdadeira do que se for falsa; e chegamos a uma crença atualizada, a posteriori.", "O jeito mais seguro de aplicar Bayes é trocar porcentagens por contagens. Pegue o exemplo da aula e imagine 1.000 empresas. Com 5% de default, 50 vão quebrar e 950 não. O modelo alerta em 80% das que quebram: são 40 alertas verdadeiros. E alerta em 10% das saudáveis: são 95 alarmes falsos. No total há 135 alertas, dos quais só 40 são de empresas que de fato quebram. A chance de default dado o alerta é 40 dividido por 135, cerca de 30%.", "Repare no que mudou. Antes do alerta, a chance era de 5%; depois, de cerca de 30%. O alerta é informativo, porque multiplicou a chance por seis. Mas a maioria dos alertas ainda é falsa, porque há muito mais empresas saudáveis do que doentes. Se o default fosse mais comum, digamos 20%, o mesmo modelo daria uma probabilidade a posteriori de cerca de dois terços. A taxa-base manda.", "Bayes também ensina a mudar de opinião aos poucos. Cada evidência nova move a crença na proporção de sua força, e a posteriori de hoje vira a priori de amanhã. Isso é o oposto tanto de ignorar a informação nova quanto de abandonar tudo diante de um único dado."]},
+   {"titulo": "Aplicações em crédito, macroeconomia e cenários", "paragrafos": ["Em crédito, modelos de alerta, ratings e listas de observação são testes imperfeitos. Antes de reagir a um sinal, pergunte qual a taxa-base de default daquele universo e quantos falsos alarmes o sinal costuma gerar. Um rebaixamento de rating, por exemplo, é um sinal; seu valor depende de quantas empresas rebaixadas de fato deixaram de pagar no passado.", "Em macroeconomia, a lógica é a mesma para indicadores antecedentes de recessão, como a inclinação da curva de juros ou índices de confiança. Um indicador que acertou as últimas recessões pode ter também disparado várias vezes sem recessão. Seu valor está na relação entre acertos e falsos alarmes, e não só nos acertos que ficaram na memória.", "Em decisões de investimento, Bayes é um antídoto contra a ancoragem. Comitês costumam trabalhar com cenários com probabilidades, como base, otimista e pessimista. A disciplina bayesiana é revisar essas probabilidades quando chegam dados novos, em vez de defender o cenário inicial. Os preços de mercado também carregam probabilidades: as opções de Copom negociadas na B3, por exemplo, permitem extrair a chance que o mercado atribui a cada decisão de juros, e acompanhar como ela se move a cada dado divulgado."]},
+   {"titulo": "A independência que desaparece nas crises", "paragrafos": ["Supor independência simplifica as contas, mas pode ser perigoso. Defaults de empresas diferentes parecem independentes em tempos normais, porque cada uma tem seus próprios problemas. Numa recessão, porém, o mesmo choque atinge muitas ao mesmo tempo: a demanda cai, o crédito seca, o câmbio se desvaloriza. A chance de vários defaults juntos fica muito maior do que o produto das chances individuais sugere.", "Esse foi um dos ingredientes da crise financeira de 2008. Títulos lastreados em hipotecas americanas foram avaliados com hipóteses de dependência fraca entre os devedores. Quando os preços dos imóveis caíram em praticamente todo o país ao mesmo tempo, os atrasos vieram juntos, e títulos tratados como quase sem risco tiveram perdas grandes.", "Na prática, ao calcular a chance de perdas conjuntas numa carteira, trate a independência como um cenário otimista, e não como o cenário base. Teste o que acontece se as correlações subirem, como costuma ocorrer nas crises."]},
+   {"titulo": "Vieses, limites e para ir além", "paragrafos": ["Bayes exige uma probabilidade a priori, que muitas vezes é subjetiva. Isso não é defeito, é honestidade: torna explícito o que, de outro modo, ficaria escondido no julgamento. Mesmo assim, prioris mal escolhidas levam a conclusões ruins, e frequências estimadas num período podem não valer em outro. A taxa de default de uma década de crescimento não serve para uma recessão.", "Kahneman, em Rápido e Devagar, mostra como a intuição, que ele chama de sistema 1, ignora taxas-base e salta para conclusões a partir de histórias vivas. A defesa que ele recomenda é a visão de fora: antes de mergulhar nas particularidades de um caso, perguntar o que aconteceu com casos parecidos. Isso é Bayes aplicado ao dia a dia, e vale para avaliar um gestor, uma tese de investimento ou uma projeção otimista.", "Para aprofundar, o capítulo de probabilidade de Bussab e Morettin traz a base formal. O artigo de Tversky e Kahneman publicado na revista Science em 1974 resume as principais heurísticas e vieses. E o currículo de métodos quantitativos do CFA mostra aplicações diretas em finanças, como árvores de probabilidade e valor esperado de cenários."]}
+  ]},
+ {"id": "est-distribuicoes",
   "nivel": "analista",
   "titulo": "Distribuições: normal, binomial, t e as caudas grossas dos mercados",
   "objetivo": "Usar as principais distribuições para calcular probabilidades e reconhecer quando elas subestimam o risco.",
-  "introducao": [
-   "A distribuição normal é simétrica e descrita por média e desvio-padrão; cerca de 68% dos valores ficam a um desvio da média e 95% a dois. O z-score mede quantos desvios um valor está da média.",
-   "A binomial conta sucessos em ensaios independentes, como o número de defaults numa carteira. A t de Student parece a normal com caudas mais grossas e é usada com amostras pequenas. Retornos de mercado têm caudas mais grossas que a normal: quedas de muitos desvios acontecem bem mais do que a normal prevê."
-  ],
-  "conceitos": [
-   {
-    "termo": "Distribuição normal",
-    "def": "Distribuição em forma de sino, definida por média e desvio-padrão."
-   },
-   {
-    "termo": "Z-score",
-    "def": "z = (x − média) / desvio; distância em desvios-padrão."
-   },
-   {
-    "termo": "Binomial",
-    "def": "Número de sucessos em n ensaios independentes com probabilidade p."
-   },
-   {
-    "termo": "t de Student",
-    "def": "Distribuição com caudas mais grossas que a normal; converge para ela com amostras grandes."
-   },
-   {
-    "termo": "Caudas grossas",
-    "def": "Extremos mais frequentes do que a normal prevê."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Z-score",
-    "expr": "z = (x − μ) / σ",
-    "onde": "Padroniza um valor.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Binomial",
-    "expr": "P(k) = C(n, k)·p^k·(1 − p)^(n − k)",
-    "onde": "Probabilidade de exatamente k sucessos.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Retorno anual médio de 10% e desvio de 20%. Qual a chance de um ano abaixo de −30%?",
-   "passos": [
-    "z = (−30 − 10) ÷ 20 = −2.",
-    "Pela normal, P(Z < −2) ≈ 2,3%.",
-    "Com caudas grossas, a chance real costuma ser maior."
-   ],
-   "resultado": "Cerca de 2,3% pela normal: um ano assim a cada 44, em média."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "distribuicao_normal",
-   "titulo": "Calcule probabilidades na normal",
-   "como_ler": "Ajuste média, desvio e limite; compare com a frequência de quedas fortes nos dados reais."
-  },
-  "aplicacao": [
-   "Use a binomial para entender a chance de vários defaults numa carteira pequena.",
-   "Não use a normal para risco de cauda; prefira simulação histórica ou distribuições de caudas grossas.",
-   "Padronize indicadores com z-score para comparar séries de escalas diferentes."
-  ],
-  "limitacoes": [
-   "A binomial supõe independência, que falha nas crises.",
-   "Parâmetros estimados de períodos calmos subestimam o risco.",
-   "Normal é uma aproximação, não uma lei."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Média de 10% e desvio de 20%. Qual o z-score de um retorno de −30%?",
-    "resposta": -2.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "",
-    "dica": "Subtraia a média e divida pelo desvio.",
-    "explicacao": "(−30 − 10) ÷ 20 = −2."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Pela normal, qual a probabilidade de z < −2, em %?",
-    "resposta": 2.275013,
-    "tolerancia": 0.05,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Use a tabela normal.",
-    "explicacao": "A conta: Cerca de 2,3%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Por que usar só a normal para medir o risco de queda forte de ações é perigoso?",
-    "opcoes": [
-     "Porque a normal é assimétrica",
-     "Porque retornos têm caudas mais grossas, com extremos mais frequentes",
-     "Porque a normal não tem média",
-     "Porque ações não oscilam"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "A normal é simétrica.",
-     "Certo: a normal subestima a frequência de quedas extremas.",
-     "A normal tem média e desvio.",
-     "Ações oscilam bastante."
-    ]
-   }
-  ],
-  "referencias": [
-   "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.",
-   "Larson, R. e Farber, B. Estatística Aplicada. Pearson.",
-   "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods."
-  ],
-  "links": [
-   {
-    "visao": "quantlab",
-    "rotulo": "Quant Lab"
-   }
-  ],
-  "laboratorios": [
-   "distribuicao_normal"
-  ],
-  "termos": [
-   "z-score",
-   "distribuição normal"
-  ],
-  "analise": {
-   "checklist": [
-    "Teste a normalidade (assimetria, curtose).",
-    "Compare frequência histórica de extremos com a da normal.",
-    "Simule perdas de carteira com dependência entre ativos."
-   ],
-   "alertas": [
-    "VaR paramétrico normal em ativos com saltos.",
-    "Supor independência entre defaults."
-   ]
-  }
- },
- {
-  "id": "est-inferencia",
+  "introducao": ["Uma distribuição descreve todos os valores possíveis de uma variável e a chance de cada um. A normal, definida por média e desvio-padrão, é a referência: cerca de 68% dos valores ficam a um desvio da média e 95% a dois. A binomial conta sucessos em ensaios independentes, e a t de Student serve para amostras pequenas.", "O ponto central para o analista é que retornos de mercado têm caudas mais grossas que a normal. Quedas de vários desvios acontecem com frequência muito maior do que o modelo prevê, e medidas de risco baseadas só na normal tendem a subestimar perdas extremas."],
+  "conceitos": [{"termo": "Distribuição normal", "def": "Distribuição em forma de sino, definida por média e desvio-padrão."}, {"termo": "Z-score", "def": "z = (x − média) / desvio; distância em desvios-padrão."}, {"termo": "Binomial", "def": "Número de sucessos em n ensaios independentes com probabilidade p."}, {"termo": "t de Student", "def": "Distribuição com caudas mais grossas que a normal; converge para ela com amostras grandes."}, {"termo": "Caudas grossas", "def": "Extremos mais frequentes do que a normal prevê."}],
+  "formulas": [{"nome": "Z-score", "expr": "z = (x − μ) / σ", "onde": "Padroniza um valor.", "tipo": "definicao"}, {"nome": "Binomial", "expr": "P(k) = C(n, k)·p^k·(1 − p)^(n − k)", "onde": "Probabilidade de exatamente k sucessos.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Retorno anual médio de 10% e desvio de 20%. Qual a chance de um ano abaixo de −30%?", "passos": ["z = (−30 − 10) ÷ 20 = −2.", "Pela normal, P(Z < −2) ≈ 2,3%.", "Com caudas grossas, a chance real costuma ser maior."], "resultado": "Cerca de 2,3% pela normal: um ano assim a cada 44, em média."},
+  "grafico": {"tipo": "lab", "lab": "distribuicao_normal", "titulo": "Calcule probabilidades na normal", "como_ler": "Ajuste média, desvio e limite; compare com a frequência de quedas fortes nos dados reais."},
+  "aplicacao": ["Use a binomial para entender a chance de vários defaults numa carteira pequena.", "Não use a normal para risco de cauda; prefira simulação histórica ou distribuições de caudas grossas.", "Padronize indicadores com z-score para comparar séries de escalas diferentes."],
+  "limitacoes": ["A binomial supõe independência, que falha nas crises.", "Parâmetros estimados de períodos calmos subestimam o risco.", "Normal é uma aproximação, não uma lei."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Média de 10% e desvio de 20%. Qual o z-score de um retorno de −30%?", "resposta": -2.0, "tolerancia": 0.01, "casas": 1, "unidade": "", "dica": "Subtraia a média e divida pelo desvio.", "explicacao": "(−30 − 10) ÷ 20 = −2."}, {"tipo": "numero", "pergunta": "Pela normal, qual a probabilidade de z < −2, em %?", "resposta": 2.275013, "tolerancia": 0.05, "casas": 1, "unidade": "%", "dica": "Use a tabela normal.", "explicacao": "A conta: Cerca de 2,3%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Por que usar só a normal para medir o risco de queda forte de ações é perigoso?", "opcoes": ["Porque a normal é assimétrica", "Porque retornos têm caudas mais grossas, com extremos mais frequentes", "Porque a normal não tem média", "Porque ações não oscilam"], "certa": 1, "explicacoes": ["A normal é simétrica.", "Certo: a normal subestima a frequência de quedas extremas.", "A normal tem média e desvio.", "Ações oscilam bastante."]}],
+  "referencias": ["Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.", "Larson, R. e Farber, B. Estatística Aplicada. Pearson.", "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods.", "Mandelbrot, B. (1963). The Variation of Certain Speculative Prices. Journal of Business, 36(4).", "Mandelbrot, B. e Hudson, R. (2004). The (Mis)behavior of Markets. Basic Books.", "Hull, J. Risk Management and Financial Institutions. Wiley.", "Taleb, N. N. (2007). The Black Swan: The Impact of the Highly Improbable. Random House."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": ["distribuicao_normal"],
+  "termos": ["z-score", "distribuição normal"],
+  "analise": {"checklist": ["Teste a normalidade (assimetria, curtose).", "Compare frequência histórica de extremos com a da normal.", "Simule perdas de carteira com dependência entre ativos."], "alertas": ["VaR paramétrico normal em ativos com saltos.", "Supor independência entre defaults."]},
+  "completo": [
+   {"titulo": "O que é uma distribuição e por que modelar", "paragrafos": ["Uma distribuição de probabilidade é uma regra que diz quais valores uma variável pode assumir e com que chance. Para variáveis discretas, como o número de defaults numa carteira, ela lista a probabilidade de cada valor. Para variáveis contínuas, como um retorno, ela é uma curva de densidade, e a probabilidade de ficar entre dois valores é a área sob a curva nesse intervalo.", "Usamos distribuições teóricas porque elas resumem muita informação em poucos parâmetros e permitem calcular probabilidades de eventos que ainda não aconteceram. O preço dessa conveniência é a hipótese: se a distribuição escolhida não descreve bem os dados, todas as probabilidades calculadas herdam o erro. Por isso o trabalho do analista tem duas partes, igualmente importantes. Saber calcular com a distribuição e saber reconhecer quando ela não serve."]},
+   {"titulo": "A normal e o z-score", "paragrafos": ["A distribuição normal tem forma de sino, é simétrica em torno da média e fica totalmente definida por dois números, a média e o desvio-padrão. Sua popularidade tem uma razão profunda: o teorema central do limite, tratado na aula de inferência, diz que somas e médias de muitos efeitos pequenos e independentes tendem a se distribuir de forma aproximadamente normal, qualquer que seja a forma de cada efeito.", "Para usar a normal, padronizamos o valor de interesse com o z-score: subtraímos a média e dividimos pelo desvio. O z diz a quantos desvios-padrão o valor está do centro, e uma única tabela serve para qualquer normal. Vale guardar três referências: cerca de 68% dos valores ficam entre z de menos 1 e mais 1, cerca de 95% entre menos 2 e mais 2 (mais exatamente 1,96) e cerca de 99,7% entre menos 3 e mais 3.", "No exemplo da aula, com retorno médio hipotético de 10% ao ano e desvio de 20%, um ano abaixo de menos 30% corresponde a z igual a menos 2. A normal dá cerca de 2,3% de chance, um ano assim a cada 44, em média. O z-score também é útil fora da probabilidade. Padronizar indicadores de escalas diferentes, como inflação, desemprego e spreads, permite compará-los e combiná-los, e é isso que fazem muitos índices de condições financeiras."]},
+   {"titulo": "Binomial: contando defaults numa carteira", "paragrafos": ["A binomial responde a uma pergunta frequente em crédito: numa carteira com n emissores, cada um com probabilidade p de default, qual a chance de exatamente k defaults? A fórmula combina duas partes. O termo combinatório conta de quantas maneiras é possível escolher quais k emissores quebram. O resto é a probabilidade de uma dessas maneiras específicas, p elevado a k vezes 1 menos p elevado a n menos k.", "A média da binomial é n vezes p, e a variância é n vezes p vezes 1 menos p. Numa carteira hipotética de 20 emissores com 2% de chance de default cada, o número esperado de defaults é 0,4, e a chance de nenhum default é 0,98 elevado a 20, cerca de 67%. A diversificação aparece aqui de forma clara: com mais emissores, a fração da carteira perdida fica mais previsível.", "A hipótese que sustenta tudo isso é a independência, que a aula de probabilidade mostrou ser frágil nas crises. Quando os defaults são correlacionados, a distribuição real do número de perdas fica mais espalhada: aumenta a chance de nenhum default e também a de muitos defaults ao mesmo tempo. Os modelos de risco de crédito usados na regulação bancária de Basileia incorporam essa correlação por meio de um fator comum, que representa o estado da economia."]},
+   {"titulo": "A t de Student e a incerteza das amostras pequenas", "paragrafos": ["A distribuição t foi publicada em 1908 por William Gosset, que trabalhava na cervejaria Guinness e assinou o artigo com o pseudônimo Student. Ele precisava tirar conclusões com amostras pequenas e percebeu que, quando o desvio-padrão também é estimado com os próprios dados, a incerteza é maior do que a normal sugere.", "A t parece a normal, mas tem caudas mais grossas, controladas por um parâmetro chamado graus de liberdade. Com poucos graus de liberdade, valores extremos são bem mais prováveis; à medida que eles aumentam, a t converge para a normal. Por volta de 30 graus de liberdade a diferença já é pequena para a maioria dos usos, e acima de 100 é praticamente desprezível.", "Além do uso em testes, a t com poucos graus de liberdade é uma alternativa simples para modelar retornos com caudas grossas. Ela mantém a simetria da normal, mas dá mais peso aos extremos. Não resolve tudo, porque retornos de ações também costumam ter assimetria negativa, mas já corrige parte importante do problema."]},
+   {"titulo": "Caudas grossas nos mercados: evidência e causas", "paragrafos": ["Desde os trabalhos de Benoit Mandelbrot nos anos 1960 sobre os preços do algodão, sabe-se que variações de preços especulativos têm caudas mais grossas que a normal. A evidência se repete em ações, moedas e juros, em quase todos os países. Em dados diários, a curtose costuma ficar muito acima da curtose da normal.", "Um exemplo extremo ajuda a dimensionar. Em 19 de outubro de 1987, o índice Dow Jones caiu cerca de 22% num único dia. Com a volatilidade diária típica da época, esse movimento seria um evento de mais de 20 desvios-padrão, algo que a normal trataria como praticamente impossível. No Brasil, o Ibovespa teve queda diária próxima de 9% em maio de 2017 e quedas acima de 10% em março de 2020. Sob uma normal com a volatilidade usual, dias assim deveriam ser raríssimos; na prática, aparecem algumas vezes por década.", "Há explicações econômicas para isso. A volatilidade não é constante: alterna períodos calmos e agitados, e a mistura de regimes gera caudas grossas mesmo que cada regime, isoladamente, fosse normal. Há saltos causados por notícias inesperadas. E há mecanismos de retroalimentação, como chamadas de margem e vendas forçadas, que amplificam as quedas. Por isso as caudas costumam ser mais pesadas do lado das perdas."]},
+   {"titulo": "Do modelo ao risco: VaR, CVaR e simulação", "paragrafos": ["A escolha da distribuição tem consequências diretas na medição de risco. O valor em risco, ou VaR, é um percentil da distribuição de perdas: o VaR de 95% em um dia é a perda que só é superada em 5% dos dias. Calculado com a normal, ele é simplesmente a média menos cerca de 1,65 desvio. Em ativos com caudas grossas, esse número subestima o risco, e o erro aumenta quanto mais extremo o nível de confiança.", "O VaR também não diz quanto se perde quando o limite é ultrapassado. Por isso cresceu o uso do CVaR, ou perda esperada na cauda, que é a média das perdas além do VaR e capta melhor a gravidade dos piores cenários. Para quem administra recursos de longo prazo, como fundos de pensão, essas medidas de curto prazo são úteis como controle, mas não respondem sozinhas à pergunta central, que é a chance de não cumprir os compromissos ao longo de muitos anos.", "As alternativas práticas são a simulação histórica, que usa a distribuição observada em vez de uma teórica; a simulação de Monte Carlo com distribuições de caudas grossas e dependência entre ativos; e os testes de estresse, que perguntam o que acontece num cenário extremo específico, como uma alta abrupta de juros combinada com queda da bolsa. Nenhuma delas é perfeita, e usar mais de uma costuma ser a postura mais prudente."]},
+   {"titulo": "Como usar no site, erros comuns e leituras", "paragrafos": ["No Quant Lab, o laboratório de distribuição normal permite ajustar média, desvio e limite e ver a probabilidade resultante. Um bom exercício é calcular a chance de uma queda que você já viu acontecer no Ibovespa e comparar com a frequência com que ela de fato ocorreu. A diferença entre o que o modelo diz e o que a história mostra é uma medida direta do tamanho das caudas.", "Os erros mais comuns são estimar o desvio-padrão num período calmo e aplicá-lo a qualquer período, tratar a normal como lei em vez de aproximação, supor independência entre defaults e esquecer que correlações sobem nas crises. Taleb, em A Lógica do Cisne Negro, leva a crítica ao limite: em certos domínios, eventos raros dominam o resultado e não podem ser estimados com confiança a partir do passado.", "Para ir além, o livro de Mandelbrot e Hudson, The (Mis)behavior of Markets, conta a história das caudas grossas de forma acessível. John Hull, em Risk Management and Financial Institutions, mostra como VaR, CVaR e testes de estresse são calculados na prática. E Bussab e Morettin trazem a base formal das distribuições discretas e contínuas."]}
+  ]},
+ {"id": "est-inferencia",
   "nivel": "analista",
   "titulo": "Inferência: amostragem, intervalo de confiança e teste de hipótese",
   "objetivo": "Tirar conclusões sobre uma população a partir de uma amostra e medir a incerteza dessas conclusões.",
-  "introducao": [
-   "Quase nunca observamos a população inteira; usamos uma amostra. O teorema central do limite diz que a média de amostras grandes tem distribuição aproximadamente normal, com erro-padrão igual ao desvio dividido pela raiz do tamanho da amostra.",
-   "O intervalo de confiança dá uma faixa plausível para o parâmetro. O teste de hipótese pergunta se os dados são compatíveis com uma hipótese nula. O valor-p é a chance de ver dados tão extremos se a nula fosse verdadeira; não é a chance de a nula ser verdadeira."
-  ],
-  "conceitos": [
-   {
-    "termo": "Erro-padrão",
-    "def": "Desvio-padrão de uma estimativa, como a média amostral."
-   },
-   {
-    "termo": "Intervalo de confiança",
-    "def": "Faixa construída para conter o parâmetro em uma fração das amostras (por exemplo, 95%)."
-   },
-   {
-    "termo": "Hipótese nula",
-    "def": "Afirmação de referência testada, em geral 'não há efeito'."
-   },
-   {
-    "termo": "Valor-p",
-    "def": "Probabilidade de um resultado tão extremo quanto o observado se a hipótese nula for verdadeira."
-   },
-   {
-    "termo": "Erros tipo I e II",
-    "def": "Rejeitar a nula verdadeira (falso positivo) e não rejeitar a nula falsa (falso negativo)."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Erro-padrão da média",
-    "expr": "EP = s / √n",
-    "onde": "Cai com a raiz do tamanho da amostra.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Intervalo de 95% (amostra grande)",
-    "expr": "x̄ ± 1,96 × EP",
-    "onde": "Aproximação normal.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Estatística t",
-    "expr": "t = (x̄ − μ₀) / EP",
-    "onde": "Compara a estimativa com o valor da hipótese nula.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Retorno médio de 8% ao ano em 100 observações, com desvio de 20%.",
-   "passos": [
-    "EP = 20 ÷ √100 = 2.",
-    "IC 95% = 8 ± 1,96 × 2 = 8 ± 3,92.",
-    "Faixa de 4,08% a 11,92%. Como não inclui zero, o retorno médio é estatisticamente positivo."
-   ],
-   "resultado": "IC de 95% entre 4,08% e 11,92%."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "distribuicao_normal",
-   "titulo": "Amostra, erro-padrão e intervalo",
-   "como_ler": "Aumente o tamanho da amostra e veja o intervalo encolher com a raiz de n."
-  },
-  "aplicacao": [
-   "Mostre sempre a incerteza junto com a estimativa.",
-   "Retornos médios de ações têm erro-padrão grande: anos de dados ainda deixam muita dúvida.",
-   "Diferença estatisticamente significante não é o mesmo que diferença importante."
-  ],
-  "limitacoes": [
-   "Amostras não aleatórias produzem conclusões enviesadas.",
-   "O valor-p não mede tamanho de efeito nem probabilidade da hipótese.",
-   "Dados financeiros autocorrelacionados exigem erros-padrão ajustados."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Média de 8%, desvio de 20% e n = 100. Qual o limite superior do IC de 95%, em %?",
-    "resposta": 11.92,
-    "tolerancia": 0.02,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Calcule EP = 20/√100 e some 1,96 × EP.",
-    "explicacao": "A conta: 8 + 3,92 = 11,92%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Média de 8%, EP de 2 e hipótese nula de média zero. Qual a estatística t?",
-    "resposta": 4.0,
-    "tolerancia": 0.01,
-    "casas": 1,
-    "unidade": "",
-    "dica": "Divida a diferença pelo erro-padrão.",
-    "explicacao": "A conta: (8 − 0) ÷ 2 = 4. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Um valor-p de 0,03 significa que:",
-    "opcoes": [
-     "Há 3% de chance de a hipótese nula ser verdadeira",
-     "Se a nula fosse verdadeira, dados tão extremos apareceriam 3% das vezes",
-     "O efeito é grande",
-     "A hipótese alternativa é 97% provável"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Interpretação errada comum: o valor-p não é probabilidade da nula.",
-     "Certo: é a probabilidade dos dados (ou mais extremos) sob a nula.",
-     "O valor-p não mede tamanho de efeito.",
-     "O valor-p não dá probabilidade da alternativa."
-    ]
-   }
-  ],
-  "referencias": [
-   "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.",
-   "Larson, R. e Farber, B. Estatística Aplicada. Pearson.",
-   "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.",
-   "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods."
-  ],
-  "links": [
-   {
-    "visao": "quantlab",
-    "rotulo": "Quant Lab"
-   }
-  ],
-  "laboratorios": [
-   "distribuicao_normal"
-  ],
-  "termos": [
-   "intervalo de confiança",
-   "valor-p"
-  ],
-  "analise": {
-   "checklist": [
-    "Informe o intervalo, não só o valor-p.",
-    "Verifique se a amostra representa a população.",
-    "Ajuste erros-padrão para autocorrelação e heterocedasticidade."
-   ],
-   "alertas": [
-    "'Significante' tratado como 'importante'.",
-    "Amostras escolhidas depois de ver o resultado."
-   ]
-  }
- },
- {
-  "id": "est-armadilhas",
+  "introducao": ["Inferência é tirar conclusões sobre o todo a partir de uma parte. Como quase nunca observamos a população inteira, usamos uma amostra e medimos a incerteza. O erro-padrão diz quanto uma estimativa varia de amostra para amostra, e cai com a raiz do tamanho da amostra.", "Intervalos de confiança dão uma faixa plausível para o parâmetro, e testes de hipótese perguntam se os dados são compatíveis com uma afirmação de referência. Em finanças, a lição prática é de humildade: retornos médios são estimados com muita imprecisão, e significância estatística não é o mesmo que importância econômica."],
+  "conceitos": [{"termo": "Erro-padrão", "def": "Desvio-padrão de uma estimativa, como a média amostral."}, {"termo": "Intervalo de confiança", "def": "Faixa construída para conter o parâmetro em uma fração das amostras (por exemplo, 95%)."}, {"termo": "Hipótese nula", "def": "Afirmação de referência testada, em geral 'não há efeito'."}, {"termo": "Valor-p", "def": "Probabilidade de um resultado tão extremo quanto o observado se a hipótese nula for verdadeira."}, {"termo": "Erros tipo I e II", "def": "Rejeitar a nula verdadeira (falso positivo) e não rejeitar a nula falsa (falso negativo)."}],
+  "formulas": [{"nome": "Erro-padrão da média", "expr": "EP = s / √n", "onde": "Cai com a raiz do tamanho da amostra.", "tipo": "definicao"}, {"nome": "Intervalo de 95% (amostra grande)", "expr": "x̄ ± 1,96 × EP", "onde": "Aproximação normal.", "tipo": "modelo"}, {"nome": "Estatística t", "expr": "t = (x̄ − μ₀) / EP", "onde": "Compara a estimativa com o valor da hipótese nula.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Retorno médio de 8% ao ano em 100 observações, com desvio de 20%.", "passos": ["EP = 20 ÷ √100 = 2.", "IC 95% = 8 ± 1,96 × 2 = 8 ± 3,92.", "Faixa de 4,08% a 11,92%. Como não inclui zero, o retorno médio é estatisticamente positivo."], "resultado": "IC de 95% entre 4,08% e 11,92%."},
+  "grafico": {"tipo": "lab", "lab": "distribuicao_normal", "titulo": "Amostra, erro-padrão e intervalo", "como_ler": "Aumente o tamanho da amostra e veja o intervalo encolher com a raiz de n."},
+  "aplicacao": ["Mostre sempre a incerteza junto com a estimativa.", "Retornos médios de ações têm erro-padrão grande: anos de dados ainda deixam muita dúvida.", "Diferença estatisticamente significante não é o mesmo que diferença importante."],
+  "limitacoes": ["Amostras não aleatórias produzem conclusões enviesadas.", "O valor-p não mede tamanho de efeito nem probabilidade da hipótese.", "Dados financeiros autocorrelacionados exigem erros-padrão ajustados."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Média de 8%, desvio de 20% e n = 100. Qual o limite superior do IC de 95%, em %?", "resposta": 11.92, "tolerancia": 0.02, "casas": 2, "unidade": "%", "dica": "Calcule EP = 20/√100 e some 1,96 × EP.", "explicacao": "A conta: 8 + 3,92 = 11,92%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "Média de 8%, EP de 2 e hipótese nula de média zero. Qual a estatística t?", "resposta": 4.0, "tolerancia": 0.01, "casas": 1, "unidade": "", "dica": "Divida a diferença pelo erro-padrão.", "explicacao": "A conta: (8 − 0) ÷ 2 = 4. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Um valor-p de 0,03 significa que:", "opcoes": ["Há 3% de chance de a hipótese nula ser verdadeira", "Se a nula fosse verdadeira, dados tão extremos apareceriam 3% das vezes", "O efeito é grande", "A hipótese alternativa é 97% provável"], "certa": 1, "explicacoes": ["Interpretação errada comum: o valor-p não é probabilidade da nula.", "Certo: é a probabilidade dos dados (ou mais extremos) sob a nula.", "O valor-p não mede tamanho de efeito.", "O valor-p não dá probabilidade da alternativa."]}],
+  "referencias": ["Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.", "Larson, R. e Farber, B. Estatística Aplicada. Pearson.", "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.", "CFA Institute. CFA Program Curriculum, Level I: Quantitative Methods.", "Wasserstein, R. e Lazar, N. (2016). The ASA's Statement on p-Values: Context, Process, and Purpose. The American Statistician, 70(2).", "Ilmanen, A. (2011). Expected Returns: An Investor's Guide to Harvesting Market Rewards. Wiley."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}],
+  "laboratorios": ["distribuicao_normal"],
+  "termos": ["intervalo de confiança", "valor-p"],
+  "analise": {"checklist": ["Informe o intervalo, não só o valor-p.", "Verifique se a amostra representa a população.", "Ajuste erros-padrão para autocorrelação e heterocedasticidade."], "alertas": ["'Significante' tratado como 'importante'.", "Amostras escolhidas depois de ver o resultado."]},
+  "completo": [
+   {"titulo": "População, amostra e por que a estimativa varia", "paragrafos": ["Quando o IBGE quer saber a taxa de desemprego, não entrevista todos os brasileiros. A PNAD Contínua visita uma amostra de domicílios e, a partir dela, estima o desemprego do país. Quando um analista quer saber o retorno esperado de uma classe de ativos, usa os retornos de um período passado como amostra de um processo que continua no futuro. Nos dois casos a pergunta é a mesma: quanto podemos confiar numa conclusão tirada de uma parte?", "A população é o conjunto que nos interessa, e o parâmetro é uma característica dela, como a média verdadeira. A amostra é o que observamos, e a estatística calculada com ela, como a média amostral, é uma estimativa do parâmetro. Se tirássemos outra amostra, a estimativa seria diferente. Essa variação de amostra para amostra é o centro de toda a inferência."]},
+   {"titulo": "Erro-padrão e teorema central do limite", "paragrafos": ["Imagine repetir a amostragem muitas vezes e anotar a média de cada amostra. O conjunto dessas médias forma a distribuição amostral da média. Ela tem duas propriedades fundamentais. Seu centro é a média verdadeira, ou seja, a média amostral não é viesada. E sua dispersão, chamada erro-padrão, é o desvio-padrão dos dados dividido pela raiz do tamanho da amostra.", "A raiz quadrada tem uma consequência prática importante: para reduzir o erro-padrão pela metade, é preciso quadruplicar a amostra. Precisão estatística é cara. O teorema central do limite completa o quadro: para amostras razoavelmente grandes, a distribuição amostral da média é aproximadamente normal, mesmo que os dados originais não sejam. É isso que permite usar a tabela normal para construir intervalos e testes.", "O teorema tem condições. As observações precisam ser aproximadamente independentes e ter variância finita. Com dados de caudas muito grossas ou fortemente dependentes no tempo, a convergência para a normal fica lenta, e as aproximações perdem qualidade justamente nas situações em que mais importam."]},
+   {"titulo": "Intervalo de confiança: o que diz e o que não diz", "paragrafos": ["Um intervalo de confiança de 95% é construído como a estimativa mais ou menos 1,96 erro-padrão. No exemplo da aula, com média de 8%, desvio de 20% e 100 observações, o erro-padrão é 2 e o intervalo vai de cerca de 4,1% a 11,9%.", "A interpretação correta é sutil. O parâmetro é fixo; quem varia é o intervalo. Se repetíssemos o procedimento em muitas amostras, cerca de 95% dos intervalos construídos conteriam a média verdadeira. Dizer que há 95% de chance de a média verdadeira estar neste intervalo específico é uma simplificação comum, aceitável numa conversa, mas que mistura a visão frequentista com a bayesiana vista na aula de probabilidade.", "O intervalo é mais informativo que um simples sim ou não. Ele mostra, ao mesmo tempo, a estimativa, a incerteza e a faixa de valores compatíveis com os dados. Um intervalo de 4% a 12% para o retorno médio diz que os dados não distinguem uma classe de ativos modesta de uma excelente. Essa é uma informação valiosa, muitas vezes escondida quando se relata apenas o número central."]},
+   {"titulo": "Teste de hipótese, valor-p e os dois tipos de erro", "paragrafos": ["O teste de hipótese começa com uma hipótese nula, em geral a de ausência de efeito, por exemplo retorno médio igual a zero. Calculamos a quantos erros-padrão a estimativa está do valor da nula: essa é a estatística t. No exemplo, 8 dividido por 2 dá 4. Se a nula fosse verdadeira, valores de t tão longe de zero seriam muito raros, e por isso rejeitamos a nula.", "O valor-p formaliza essa raridade: é a probabilidade de observar um resultado tão extremo quanto o obtido, supondo a nula verdadeira. Ele não é a probabilidade de a nula ser verdadeira, nem mede o tamanho do efeito. Em 2016, a Associação Americana de Estatística publicou uma declaração justamente para combater essas leituras erradas e lembrar que um valor-p isolado não deve sustentar decisões.", "Há dois erros possíveis. O erro tipo I é rejeitar uma nula verdadeira, um falso positivo, cuja probabilidade é o nível de significância escolhido, em geral 5%. O erro tipo II é não rejeitar uma nula falsa, um falso negativo. O poder do teste é a chance de detectar um efeito que existe e depende do tamanho do efeito, da variabilidade dos dados e do tamanho da amostra. Testes com pouco poder deixam passar efeitos reais e, quando encontram algo, tendem a exagerar seu tamanho."]},
+   {"titulo": "O problema dos retornos médios em finanças", "paragrafos": ["Finanças oferecem um exemplo marcante dos limites da inferência. Ações costumam ter volatilidade anual na casa de 20% a 30%. Suponha, de forma hipotética, um mercado com desvio de 25% ao ano e 20 anos de dados. O erro-padrão do retorno médio anual seria 25 dividido pela raiz de 20, cerca de 5,6 pontos percentuais, e o intervalo de 95% teria largura de mais de 20 pontos. Vinte anos de dados não bastam para saber, com precisão, se o prêmio de risco é de 2% ou de 8% ao ano.", "Daí uma lição que Antti Ilmanen desenvolve em Expected Returns: estimar retornos esperados apenas pela média histórica é frágil. É mais robusto combinar a história com informações do presente, como rendimento de dividendos, taxas de juros reais e spreads, que têm menos ruído. O mesmo raciocínio vale para avaliar gestores: poucos anos de desempenho dizem pouco sobre habilidade, porque o ruído domina o sinal.", "Curiosamente, a volatilidade é estimada com muito mais precisão que a média. Com dados diários, mesmo um ano fornece uma boa noção da volatilidade daquele período. Por isso modelos de risco confiam mais em estimativas de volatilidade e correlação do que em estimativas de retorno médio."]},
+   {"titulo": "Quando os dados quebram as hipóteses", "paragrafos": ["Intervalos e testes padrão supõem observações independentes e com variância constante. Dados financeiros e econômicos costumam violar as duas hipóteses. Retornos apresentam agrupamento de volatilidade, e séries macroeconômicas como inflação e juros são muito persistentes. Com autocorrelação positiva, cada observação traz menos informação nova do que parece, e o erro-padrão ingênuo fica pequeno demais.", "O mesmo acontece com janelas sobrepostas, como retornos de 12 meses calculados todo mês: há muitas observações, mas poucas independentes. A correção usual são erros-padrão robustos, como os de Newey e West, vistos na trilha de econometria. Outra fonte de problema é a amostra não aleatória. Se ela foi escolhida depois de ver os dados, ou só inclui quem sobreviveu, nenhuma fórmula corrige o viés. A aula de armadilhas estatísticas trata disso em detalhe."]},
+   {"titulo": "Como usar no site e para ir além", "paragrafos": ["No Quant Lab, o laboratório de distribuição normal permite aumentar o tamanho da amostra e ver o intervalo encolher com a raiz de n. Experimente quadruplicar a amostra e confirme que a largura cai pela metade. Depois faça o caminho inverso: com a volatilidade típica de ações, quantos anos seriam necessários para obter um intervalo estreito para o retorno médio? A resposta costuma surpreender.", "Ao ler estudos e relatórios, procure sempre três coisas: o tamanho do efeito, o intervalo de confiança e o tamanho da amostra. Desconfie de conclusões fortes apoiadas apenas em significância, de amostras pequenas e de resultados que dependem de um período específico.", "Para aprofundar, Bussab e Morettin cobrem intervalos e testes com rigor. A declaração da Associação Americana de Estatística sobre valores-p, de 2016, é curta e esclarecedora. E Expected Returns, de Ilmanen, mostra como a incerteza estatística deve moldar as expectativas de retorno de longo prazo."]}
+  ]},
+ {"id": "est-armadilhas",
   "nivel": "avancado",
   "titulo": "Armadilhas estatísticas: viés, múltiplos testes e correlação sem causa",
   "objetivo": "Reconhecer os erros mais comuns em análises com dados e proteger-se deles.",
-  "introducao": [
-   "Os erros mais perigosos não são de conta, e sim de desenho. Viés de seleção (a amostra não representa a população), viés de sobrevivência (só olhar quem sobreviveu, como fundos que não fecharam), viés de antecipação (usar informação que não existia na data) e mineração de dados (testar tantas ideias que alguma 'funciona' por acaso).",
-   "Correlação não é causalidade: duas séries podem andar juntas por uma terceira causa ou por tendência comum. O paradoxo de Simpson mostra que uma relação pode inverter de sinal quando os dados são agrupados."
-  ],
-  "conceitos": [
-   {
-    "termo": "Viés de sobrevivência",
-    "def": "Distorção por considerar só os casos que sobreviveram."
-   },
-   {
-    "termo": "Múltiplos testes",
-    "def": "Fazer muitos testes aumenta a chance de falsos positivos."
-   },
-   {
-    "termo": "Correlação espúria",
-    "def": "Associação sem relação causal, muitas vezes por tendência comum."
-   },
-   {
-    "termo": "Variável de confusão",
-    "def": "Terceira variável que afeta as duas observadas."
-   },
-   {
-    "termo": "Paradoxo de Simpson",
-    "def": "Relação que muda de sinal ao agregar grupos."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Chance de pelo menos um falso positivo",
-    "expr": "P = 1 − (1 − α)^k",
-    "onde": "k testes independentes com nível α.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Correção de Bonferroni",
-    "expr": "α_ajustado = α / k",
-    "onde": "Forma simples e conservadora de controlar múltiplos testes.",
-    "tipo": "convencao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Um analista testa 20 estratégias sem valor real, cada uma ao nível de 5%.",
-   "passos": [
-    "Número esperado de falsos positivos = 20 × 0,05 = 1.",
-    "P(pelo menos um 'sucesso') = 1 − 0,95^20 = 64,2%.",
-    "Com Bonferroni, cada teste deveria usar 5% ÷ 20 = 0,25%."
-   ],
-   "resultado": "Há 64% de chance de 'descobrir' uma estratégia que não funciona."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Ibovespa e S&P 500 em 12 meses",
-   "series": [
-    "ibov",
-    "sp500"
-   ],
-   "como_ler": "Duas séries que andam juntas podem responder a um fator comum (liquidez global), não uma à outra.",
-   "tr": {
-    "ibov": "var12",
-    "sp500": "var12"
-   }
-  },
-  "aplicacao": [
-   "Registre as hipóteses antes de testar e conte todos os testes feitos.",
-   "Use dados fora da amostra para validar.",
-   "Pergunte qual mecanismo econômico explicaria a relação."
-  ],
-  "limitacoes": [
-   "Correções para múltiplos testes reduzem o poder de detectar efeitos reais.",
-   "Nem sempre se sabe quantos testes foram feitos antes (o problema do 'jardim dos caminhos que se bifurcam').",
-   "Causalidade exige desenho de pesquisa, não só mais dados."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "20 testes independentes ao nível de 5%. Qual a chance de pelo menos um falso positivo, em %?",
-    "resposta": 64.151408,
-    "tolerancia": 0.1,
-    "casas": 1,
-    "unidade": "%",
-    "dica": "Use 1 − 0,95^20.",
-    "explicacao": "A conta: 1 − 0,358 = 64,2%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Com Bonferroni para 20 testes e α = 5%, qual o nível por teste, em %?",
-    "resposta": 0.25,
-    "tolerancia": 0.001,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Divida 5% por 20.",
-    "explicacao": "A conta: 5 ÷ 20 = 0,25%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Um estudo mostra que fundos ativos que existem hoje bateram o índice nos últimos 10 anos. O problema principal é:",
-    "opcoes": [
-     "Amostra grande demais",
-     "Viés de sobrevivência",
-     "Erro de conta",
-     "Correlação negativa"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "O tamanho não é o problema.",
-     "Certo: fundos ruins que fecharam ficaram de fora, inflando o resultado.",
-     "A conta pode estar certa; o desenho é que está errado.",
-     "Não se trata de correlação."
-    ]
-   }
-  ],
-  "referencias": [
-   "Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.",
-   "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.",
-   "Harvey, C., Liu, Y. e Zhu, H. (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies, 29(1).",
-   "Ioannidis, J. (2005). Why Most Published Research Findings Are False. PLoS Medicine, 2(8)."
-  ],
-  "links": [
-   {
-    "visao": "quantlab",
-    "rotulo": "Quant Lab"
-   }
-  ],
+  "introducao": ["Os erros mais perigosos em análise de dados raramente são de conta. São de desenho: amostras que não representam a população, olhar só para quem sobreviveu, usar informação que ainda não existia na data e testar tantas ideias que alguma parece funcionar por acaso.", "Correlação não prova causa. Séries podem andar juntas por um fator comum, por tendência ou por pura coincidência, e relações podem até inverter de sinal quando os dados são agregados. Reconhecer essas armadilhas é a melhor defesa contra backtests bonitos e conclusões frágeis."],
+  "conceitos": [{"termo": "Viés de sobrevivência", "def": "Distorção por considerar só os casos que sobreviveram."}, {"termo": "Múltiplos testes", "def": "Fazer muitos testes aumenta a chance de falsos positivos."}, {"termo": "Correlação espúria", "def": "Associação sem relação causal, muitas vezes por tendência comum."}, {"termo": "Variável de confusão", "def": "Terceira variável que afeta as duas observadas."}, {"termo": "Paradoxo de Simpson", "def": "Relação que muda de sinal ao agregar grupos."}],
+  "formulas": [{"nome": "Chance de pelo menos um falso positivo", "expr": "P = 1 − (1 − α)^k", "onde": "k testes independentes com nível α.", "tipo": "identidade"}, {"nome": "Correção de Bonferroni", "expr": "α_ajustado = α / k", "onde": "Forma simples e conservadora de controlar múltiplos testes.", "tipo": "convencao"}],
+  "exemplo": {"enunciado": "Um analista testa 20 estratégias sem valor real, cada uma ao nível de 5%.", "passos": ["Número esperado de falsos positivos = 20 × 0,05 = 1.", "P(pelo menos um 'sucesso') = 1 − 0,95^20 = 64,2%.", "Com Bonferroni, cada teste deveria usar 5% ÷ 20 = 0,25%."], "resultado": "Há 64% de chance de 'descobrir' uma estratégia que não funciona."},
+  "grafico": {"tipo": "empirico", "titulo": "Ibovespa e S&P 500 em 12 meses", "series": ["ibov", "sp500"], "como_ler": "Duas séries que andam juntas podem responder a um fator comum (liquidez global), não uma à outra.", "tr": {"ibov": "var12", "sp500": "var12"}},
+  "aplicacao": ["Registre as hipóteses antes de testar e conte todos os testes feitos.", "Use dados fora da amostra para validar.", "Pergunte qual mecanismo econômico explicaria a relação."],
+  "limitacoes": ["Correções para múltiplos testes reduzem o poder de detectar efeitos reais.", "Nem sempre se sabe quantos testes foram feitos antes (o problema do 'jardim dos caminhos que se bifurcam').", "Causalidade exige desenho de pesquisa, não só mais dados."],
+  "exercicios": [{"tipo": "numero", "pergunta": "20 testes independentes ao nível de 5%. Qual a chance de pelo menos um falso positivo, em %?", "resposta": 64.151408, "tolerancia": 0.1, "casas": 1, "unidade": "%", "dica": "Use 1 − 0,95^20.", "explicacao": "A conta: 1 − 0,358 = 64,2%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "Com Bonferroni para 20 testes e α = 5%, qual o nível por teste, em %?", "resposta": 0.25, "tolerancia": 0.001, "casas": 2, "unidade": "%", "dica": "Divida 5% por 20.", "explicacao": "A conta: 5 ÷ 20 = 0,25%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Um estudo mostra que fundos ativos que existem hoje bateram o índice nos últimos 10 anos. O problema principal é:", "opcoes": ["Amostra grande demais", "Viés de sobrevivência", "Erro de conta", "Correlação negativa"], "certa": 1, "explicacoes": ["O tamanho não é o problema.", "Certo: fundos ruins que fecharam ficaram de fora, inflando o resultado.", "A conta pode estar certa; o desenho é que está errado.", "Não se trata de correlação."]}],
+  "referencias": ["Wheelan, C. Estatística: o que é, para que serve, como funciona. Zahar.", "Bussab, W. O. e Morettin, P. A. Estatística Básica. Saraiva.", "Harvey, C., Liu, Y. e Zhu, H. (2016). … and the Cross-Section of Expected Returns. Review of Financial Studies, 29(1).", "Ioannidis, J. (2005). Why Most Published Research Findings Are False. PLoS Medicine, 2(8).", "Bickel, P., Hammel, E. e O'Connell, J. (1975). Sex Bias in Graduate Admissions: Data from Berkeley. Science, 187(4175).", "Gelman, A. e Loken, E. (2014). The Statistical Crisis in Science. American Scientist, 102(6).", "López de Prado, M. (2018). Advances in Financial Machine Learning. Wiley.", "Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux."],
+  "links": [{"visao": "quantlab", "rotulo": "Quant Lab"}],
   "laboratorios": [],
-  "termos": [
-   "viés de sobrevivência",
-   "sobreajuste (overfitting)",
-   "correlação"
-  ],
-  "analise": {
-   "checklist": [
-    "Conte os testes feitos.",
-    "Valide fora da amostra.",
-    "Procure variáveis de confusão e o mecanismo causal.",
-    "Confira se os dados estavam disponíveis na data."
-   ],
-   "alertas": [
-    "Backtest bonito sem validação.",
-    "Explicação criada depois do resultado.",
-    "Amostra que exclui fracassos."
-   ]
-  }
- }
+  "termos": ["viés de sobrevivência", "sobreajuste (overfitting)", "correlação"],
+  "analise": {"checklist": ["Conte os testes feitos.", "Valide fora da amostra.", "Procure variáveis de confusão e o mecanismo causal.", "Confira se os dados estavam disponíveis na data."], "alertas": ["Backtest bonito sem validação.", "Explicação criada depois do resultado.", "Amostra que exclui fracassos."]},
+  "completo": [
+   {"titulo": "Erros de desenho e erros de conta", "paragrafos": ["Uma conta errada costuma ser descoberta: alguém refaz e encontra o problema. Um erro de desenho é mais traiçoeiro, porque as contas podem estar todas certas e a conclusão, ainda assim, falsa. O problema está em quais dados entraram, em como foram escolhidos e em quantas tentativas foram feitas até se chegar ao resultado. Esta aula reúne essas armadilhas, que aparecem em pesquisa acadêmica, em relatórios de mercado e em apresentações de gestores.", "A pergunta que organiza tudo é simples: se não houvesse nenhum efeito real, este procedimento ainda poderia ter produzido o resultado que estou vendo? Se a resposta for sim, a evidência é fraca, por mais bonito que seja o gráfico."]},
+   {"titulo": "Viés de seleção e viés de sobrevivência", "paragrafos": ["O viés de seleção ocorre quando a amostra não representa a população sobre a qual se quer concluir. Uma pesquisa de satisfação respondida só por quem quis responder, um estudo sobre aberturas de capital feito apenas em anos de mercado aquecido, uma análise de inadimplência feita só com empresas que conseguiram empréstimo: em todos os casos, a forma de selecionar os dados molda o resultado.", "O viés de sobrevivência é um caso especial e muito comum em investimentos. Bases de dados de fundos frequentemente mostram apenas os fundos que ainda existem. Fundos com desempenho ruim tendem a fechar ou a ser incorporados, e saem da amostra. A média dos sobreviventes fica, por construção, melhor que a média de todos os fundos que existiram. O exercício da aula sobre fundos ativos que bateram o índice ilustra exatamente esse problema.", "O mesmo acontece com índices de ações, que trocam empresas que encolheram por outras que cresceram, e com estudos de estratégias que só consideram as empresas listadas hoje. A defesa é usar bases que incluam os que deixaram de existir, com a composição vigente em cada data."]},
+   {"titulo": "Viés de antecipação e o problema do tempo real", "paragrafos": ["O viés de antecipação é usar, numa data, uma informação que ainda não estava disponível. Os exemplos são mais comuns do que parecem. Balanços de um trimestre são divulgados semanas depois do fim do período, e um backtest que usa o lucro do trimestre no último dia do trimestre está olhando o futuro. Dados macroeconômicos como o PIB são revisados várias vezes depois da primeira divulgação, e uma regra de investimento testada com o PIB revisado usa números que ninguém conhecia em tempo real.", "A solução é trabalhar com os dados como eram conhecidos em cada data, as chamadas safras ou vintages. Vários bancos centrais e institutos de estatística mantêm bases com as versões sucessivas das séries. Sempre que um resultado depende de dados revisáveis, vale perguntar se ele sobrevive à versão disponível em tempo real."]},
+   {"titulo": "Múltiplos testes, mineração de dados e sobreajuste", "paragrafos": ["Ao nível de 5%, um teste sem efeito real dá falso positivo uma vez em cada vinte. Com vinte testes independentes, a chance de pelo menos um sucesso falso é de cerca de 64%, como mostra o exemplo da aula. Com cem testes, passa de 99%. Quem testa muitas estratégias, indicadores ou combinações de parâmetros e relata só a melhor está, quase com certeza, relatando ruído.", "O problema se agrava porque nem sempre se sabe quantos testes foram feitos. Os estatísticos Andrew Gelman e Eric Loken chamaram isso de jardim dos caminhos que se bifurcam: mesmo sem má-fé, cada pequena escolha de período, de variável ou de filtro, feita depois de olhar os dados, funciona como um teste implícito. Em finanças, Campbell Harvey, Yan Liu e Heqing Zhu mostraram que centenas de fatores foram propostos para explicar retornos de ações e argumentaram que, diante de tanta busca, um novo fator deveria exigir estatística t acima de cerca de 3, e não de 2.", "O sobreajuste é a consequência prática: um modelo com muitos parâmetros se ajusta ao ruído da amostra e falha fora dela. A correção de Bonferroni, que divide o nível de significância pelo número de testes, é simples e conservadora; há métodos menos severos, como o controle da taxa de falsas descobertas. Mas a defesa mais forte é validar fora da amostra, em dados que não foram usados para escolher o modelo, e desconfiar de resultados que somem com pequenas mudanças de parâmetro."]},
+   {"titulo": "Correlação, confusão e causalidade", "paragrafos": ["Duas séries podem andar juntas por três razões além da causalidade direta. Pode haver causalidade reversa, quando é y que afeta x. Pode haver uma variável de confusão que afeta as duas. E pode ser coincidência, especialmente quando as séries têm tendência. O gráfico da aula, com Ibovespa e S&P 500 em 12 meses, mostra duas séries correlacionadas; boa parte dessa relação costuma vir de fatores comuns, como liquidez global, apetite por risco e o dólar, e não de um mercado causando o outro.", "Séries com tendência são um caso clássico de correlação espúria. Quaisquer duas variáveis que crescem com o tempo terão correlação alta em níveis, mesmo sem nenhuma relação entre elas. A trilha de econometria mostra como testar e tratar isso; aqui, a regra prática é calcular correlações de variações, e não de níveis.", "Estabelecer causalidade exige desenho de pesquisa: um experimento, um experimento natural, uma variável que mexe em x sem mexer diretamente em y. Mais dados não resolvem; apenas tornam mais preciso um número que pode estar medindo a coisa errada. Uma boa pergunta para qualquer relação encontrada é qual mecanismo econômico a explicaria e que outra evidência esse mecanismo implicaria."]},
+   {"titulo": "O paradoxo de Simpson", "paragrafos": ["O paradoxo de Simpson é a forma mais surpreendente de confusão: uma relação observada dentro de cada grupo pode inverter de sinal quando os grupos são somados. O caso mais conhecido é o das admissões na pós-graduação da Universidade da Califórnia em Berkeley, em 1973. No agregado, a taxa de aprovação dos homens era maior que a das mulheres. Analisando departamento por departamento, a diferença desaparecia ou até se invertia. A explicação, apresentada por Bickel, Hammel e O'Connell, era que as mulheres se candidatavam mais a departamentos muito concorridos, com taxas de aprovação baixas para todos.", "Em finanças, o mesmo mecanismo aparece ao comparar desempenho. Um gestor pode superar o concorrente em renda fixa e em ações e, ainda assim, ter retorno total menor, se tinha mais peso na classe que foi pior no período. É por isso que as análises de atribuição separam o efeito da alocação entre classes do efeito da seleção dentro de cada classe. A lição geral é perguntar sempre se os grupos comparados têm a mesma composição."]},
+   {"titulo": "Uma rotina de defesa e leituras", "paragrafos": ["Uma rotina simples protege contra a maioria dessas armadilhas. Escreva a hipótese e o mecanismo antes de olhar os dados. Conte e registre todos os testes feitos, inclusive os que não deram certo. Use dados disponíveis em cada data e inclua quem saiu da amostra. Separe um período para validação e não o toque até o fim. Prefira efeitos grandes, estáveis e com explicação econômica a efeitos pequenos e frágeis.", "Há também uma dimensão comportamental. Kahneman descreve a tendência de construir histórias coerentes a partir de dados ruidosos, e Taleb chama isso de falácia narrativa. Uma explicação convincente criada depois do resultado não é evidência. A pergunta útil é: se essa história estivesse errada, o que eu observaria de diferente, e de fato observei?", "Para ir além, o artigo de Ioannidis, de 2005, mostra por que tantos resultados publicados não se confirmam. O trabalho de Harvey, Liu e Zhu aplica o argumento aos fatores de risco em ações. Marcos López de Prado, em Advances in Financial Machine Learning, discute em detalhe o sobreajuste de backtests. E o estudo de Bickel, Hammel e O'Connell sobre Berkeley é a referência clássica do paradoxo de Simpson."]}
+  ]}
 ]

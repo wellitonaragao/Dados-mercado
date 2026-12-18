@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 18/12/2026: trilhas da Academia com resumo e conteúdo completo
+
+- As 114 aulas das 19 trilhas ganharam um resumo novo à vista e um bloco recolhido "Ler o conteúdo completo" (de 5 a 8 seções, entre cerca de 1.000 e 1.600 palavras por aula), com explicação em texto corrido, exemplos com o Brasil, como ler o dado no site, limitações e novas referências bibliográficas no fim de cada aula. Níveis, exercícios, fórmulas, gráficos e o controle de aulas lidas não mudam.
+- O texto completo fica em `config/academia/aulas/*.json` (campo `completo`, lista de `{titulo, paragrafos}`). `academia.para_site` tira esse campo da página e põe só o tempo de leitura (`completo_min`); `gerar_painel.py` grava `docs/academia_completo.json`, que a página busca só quando a pessoa abre o bloco, para a Academia não ficar mais pesada.
+- `academia.validar` confere a estrutura do campo; novos testes exigem conteúdo completo em toda aula, e o teste de fumaça confere que o bloco aparece na aula.
+
 ## 18/12/2026: agentes auxiliares em modelo leve para o Claude Code
 
 - `.claude/agents/`: `Explore` (haiku, busca e leitura; substitui o padrão), `conferente-dados` (haiku, checagens de CSV e JSON, catálogo, vintage e logs), `testador` (sonnet, pytest e geração do site) e `redator-docs` (haiku, changelog e textos de documentação). Só leem ou escrevem documentação.

@@ -151,3 +151,21 @@ def test_tir_do_exemplo():
     from scipy.optimize import brentq
     tir = brentq(lambda r: 600 / (1 + r) + 600 / (1 + r) ** 2 - 1000, 0, 1) * 100
     assert abs(tir - 13.0662) < 0.001
+
+
+def test_toda_aula_tem_conteudo_completo():
+    """Pedido de 18/12/2026: cada aula tem resumo à vista e um conteúdo completo para quem quer se aprofundar."""
+    for a in AC["aulas"]:
+        comp = a.get("completo") or []
+        assert len(comp) >= 5, a["id"]
+        assert academia.palavras_completo(a) >= 900, a["id"]
+        texto = json.dumps(comp, ensure_ascii=False)
+        for proibido in ("Fachesf", "Claude", "inteligência artificial"):
+            assert proibido.lower() not in texto.lower(), (a["id"], proibido)
+
+
+def test_conteudo_completo_fica_fora_da_pagina():
+    site = academia.para_site(AC)
+    assert all("completo" not in a for a in site["aulas"])
+    assert all(a.get("completo_min", 0) >= 4 for a in site["aulas"])
+    assert set(academia.completo_site(AC)) == {a["id"] for a in AC["aulas"]}
