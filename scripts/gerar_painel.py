@@ -451,6 +451,9 @@ def academia_segura() -> dict:
         pr = academia.validar(ac)
         if pr:
             FALHAS.append(f"academia: {len(pr)} problemas de estrutura (ex.: {pr[0]})")
+        SAIDA.parent.mkdir(exist_ok=True)  # conteúdo completo das aulas, lido sob demanda pela página (18/12/2026)
+        (SAIDA.parent / "academia_completo.json").write_text(
+            json.dumps(academia.completo_site(ac), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         return academia.para_site(ac)
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"academia: {e}")

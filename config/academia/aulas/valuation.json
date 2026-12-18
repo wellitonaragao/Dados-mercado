@@ -1,912 +1,158 @@
 [
- {
-  "id": "val-fundamentos",
+ {"id": "val-fundamentos",
   "nivel": "essencial",
   "titulo": "Valor e preço: as ideias que sustentam todo valuation",
   "objetivo": "Entender que um ativo vale o valor presente do caixa que vai gerar e conhecer as três famílias de avaliação.",
-  "introducao": [
-   "Preço é o que se paga; valor é o que se recebe. O valor de qualquer ativo financeiro (ação, título, imóvel, empresa) vem do caixa que ele vai gerar no futuro, ajustado pelo tempo e pelo risco. Quanto mais incerto o caixa, maior a taxa de desconto e menor o valor hoje.",
-   "Há três famílias de avaliação. O fluxo de caixa descontado (FCD) estima o valor intrínseco a partir dos fundamentos. A avaliação relativa compara múltiplos (preço sobre lucro, valor da firma sobre EBITDA) com empresas parecidas. A avaliação por opções trata alguns ativos como direitos, como uma reserva de petróleo ainda não explorada.",
-   "Valuation não é uma conta exata: é uma forma organizada de explicitar hipóteses sobre crescimento, margens, investimento e risco. O número final importa menos do que saber quais hipóteses o sustentam e o que acontece se elas estiverem erradas."
-  ],
-  "conceitos": [
-   {
-    "termo": "Valor intrínseco",
-    "def": "Valor estimado a partir dos fluxos de caixa e do risco do ativo, independentemente do preço de mercado."
-   },
-   {
-    "termo": "Taxa de desconto",
-    "def": "Retorno mínimo exigido pelo risco do fluxo; converte caixa futuro em valor presente."
-   },
-   {
-    "termo": "Perpetuidade",
-    "def": "Fluxo que dura para sempre; com crescimento constante g e taxa r, vale fluxo do próximo ano ÷ (r − g)."
-   },
-   {
-    "termo": "Modelo de Gordon",
-    "def": "Valor da ação como perpetuidade crescente de dividendos: P = D1 ÷ (r − g)."
-   },
-   {
-    "termo": "Margem de segurança",
-    "def": "Diferença entre o valor estimado e o preço; protege contra erros de estimativa."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Valor presente de um fluxo",
-    "expr": "VP = Σ FC_t / (1 + r)^t",
-    "onde": "Base de qualquer avaliação por fluxo de caixa.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Perpetuidade crescente (Gordon)",
-    "expr": "P = D1 / (r − g), com r > g",
-    "onde": "D1 dividendo do próximo ano; g crescimento perpétuo.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma empresa madura vai pagar dividendo de R$ 5 no próximo ano, que deve crescer 4% ao ano para sempre. O acionista exige 12% ao ano.",
-   "passos": [
-    "P = 5 ÷ (0,12 − 0,04).",
-    "P = 5 ÷ 0,08 = R$ 62,50.",
-    "Se o crescimento fosse 6%, o valor iria a 5 ÷ 0,06 = R$ 83,33: pequenas mudanças em g mudam muito o valor."
-   ],
-   "resultado": "Valor de R$ 62,50 por ação, muito sensível ao crescimento assumido."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "dcf",
-   "titulo": "Monte uma avaliação simples por fluxo de caixa descontado",
-   "como_ler": "Mude o crescimento e a taxa de desconto e veja quanto do valor vem da perpetuidade."
-  },
-  "aplicacao": [
-   "Antes de avaliar, escreva a história da empresa: como ela ganha dinheiro, por quanto tempo e com que vantagem. Os números precisam contar essa história.",
-   "Compare sempre o valor intrínseco com o que o preço atual implica (o crescimento que o mercado está supondo).",
-   "Use mais de um método: se o FCD e os múltiplos divergem muito, alguma hipótese está esquisita."
-  ],
-  "limitacoes": [
-   "Valuation é sensível a hipóteses de longo prazo, as mais difíceis de estimar.",
-   "O modelo de Gordon só vale para empresas maduras, com crescimento estável abaixo da taxa de desconto.",
-   "O mercado pode ficar longe do valor estimado por muito tempo."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Dividendo de R$ 5 no próximo ano, crescimento perpétuo de 4% e retorno exigido de 12%. Qual o valor da ação pelo modelo de Gordon, em R$?",
-    "resposta": 62.5,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Divida o dividendo por (r − g).",
-    "explicacao": "5 ÷ 0,08 = R$ 62,50."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Uma perpetuidade sem crescimento paga R$ 5 por ano e a taxa exigida é 10%. Quanto vale, em R$?",
-    "resposta": 50.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Divida o fluxo pela taxa.",
-    "explicacao": "A conta: 5 ÷ 0,10 = R$ 50. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "O que acontece com o valor de uma ação quando a taxa de desconto sobe, mantido o resto?",
-    "opcoes": [
-     "Sobe",
-     "Cai",
-     "Não muda",
-     "Depende do preço de mercado"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Taxa maior reduz o valor presente dos fluxos.",
-     "Certo: o mesmo caixa futuro vale menos hoje quando se exige mais retorno.",
-     "A taxa entra no denominador de toda avaliação.",
-     "O valor intrínseco não depende do preço de mercado."
-    ]
-   }
-  ],
-  "referencias": [
-   "Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.",
-   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "Graham, B. e Dodd, D. Security Analysis. McGraw-Hill."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   },
-   {
-    "visao": "ntnb",
-    "rotulo": "NTN-B (juro real)"
-   }
-  ],
-  "laboratorios": [
-   "dcf"
-  ],
-  "termos": [
-   "valor presente",
-   "perpetuidade"
-  ],
-  "analise": {
-   "checklist": [
-    "Escreva a tese em três frases antes de abrir a planilha.",
-    "Liste as cinco hipóteses que mais mexem no valor.",
-    "Faça a avaliação reversa: que crescimento o preço atual implica?",
-    "Compare FCD com múltiplos de pares."
-   ],
-   "alertas": [
-    "Crescimento na perpetuidade maior que o crescimento nominal da economia.",
-    "Taxa de desconto escolhida para chegar ao preço desejado.",
-    "Valor quase todo vindo da perpetuidade sem justificativa."
-   ]
-  }
- },
- {
-  "id": "val-fcd",
+  "introducao": ["Preço é o que se paga; valor é o que se recebe. O valor de qualquer ativo financeiro vem do caixa que ele vai gerar no futuro, ajustado pelo tempo e pelo risco: quanto mais incerto o caixa, maior a taxa de desconto e menor o valor hoje.", "Há três famílias de avaliação: fluxo de caixa descontado, que estima o valor intrínseco; avaliação relativa, que compara múltiplos de empresas parecidas; e avaliação por opções, para ativos que são direitos.", "Valuation não é uma conta exata. É uma forma organizada de explicitar hipóteses e testar o que acontece se elas estiverem erradas."],
+  "conceitos": [{"termo": "Valor intrínseco", "def": "Valor estimado a partir dos fluxos de caixa e do risco do ativo, independentemente do preço de mercado."}, {"termo": "Taxa de desconto", "def": "Retorno mínimo exigido pelo risco do fluxo; converte caixa futuro em valor presente."}, {"termo": "Perpetuidade", "def": "Fluxo que dura para sempre; com crescimento constante g e taxa r, vale fluxo do próximo ano ÷ (r − g)."}, {"termo": "Modelo de Gordon", "def": "Valor da ação como perpetuidade crescente de dividendos: P = D1 ÷ (r − g)."}, {"termo": "Margem de segurança", "def": "Diferença entre o valor estimado e o preço; protege contra erros de estimativa."}],
+  "formulas": [{"nome": "Valor presente de um fluxo", "expr": "VP = Σ FC_t / (1 + r)^t", "onde": "Base de qualquer avaliação por fluxo de caixa.", "tipo": "identidade"}, {"nome": "Perpetuidade crescente (Gordon)", "expr": "P = D1 / (r − g), com r > g", "onde": "D1 dividendo do próximo ano; g crescimento perpétuo.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Uma empresa madura vai pagar dividendo de R$ 5 no próximo ano, que deve crescer 4% ao ano para sempre. O acionista exige 12% ao ano.", "passos": ["P = 5 ÷ (0,12 − 0,04).", "P = 5 ÷ 0,08 = R$ 62,50.", "Se o crescimento fosse 6%, o valor iria a 5 ÷ 0,06 = R$ 83,33: pequenas mudanças em g mudam muito o valor."], "resultado": "Valor de R$ 62,50 por ação, muito sensível ao crescimento assumido."},
+  "grafico": {"tipo": "lab", "lab": "dcf", "titulo": "Monte uma avaliação simples por fluxo de caixa descontado", "como_ler": "Mude o crescimento e a taxa de desconto e veja quanto do valor vem da perpetuidade."},
+  "aplicacao": ["Antes de avaliar, escreva a história da empresa: como ela ganha dinheiro, por quanto tempo e com que vantagem. Os números precisam contar essa história.", "Compare sempre o valor intrínseco com o que o preço atual implica (o crescimento que o mercado está supondo).", "Use mais de um método: se o FCD e os múltiplos divergem muito, alguma hipótese está esquisita."],
+  "limitacoes": ["Valuation é sensível a hipóteses de longo prazo, as mais difíceis de estimar.", "O modelo de Gordon só vale para empresas maduras, com crescimento estável abaixo da taxa de desconto.", "O mercado pode ficar longe do valor estimado por muito tempo."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Dividendo de R$ 5 no próximo ano, crescimento perpétuo de 4% e retorno exigido de 12%. Qual o valor da ação pelo modelo de Gordon, em R$?", "resposta": 62.5, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Divida o dividendo por (r − g).", "explicacao": "5 ÷ 0,08 = R$ 62,50."}, {"tipo": "numero", "pergunta": "Uma perpetuidade sem crescimento paga R$ 5 por ano e a taxa exigida é 10%. Quanto vale, em R$?", "resposta": 50.0, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Divida o fluxo pela taxa.", "explicacao": "A conta: 5 ÷ 0,10 = R$ 50. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "O que acontece com o valor de uma ação quando a taxa de desconto sobe, mantido o resto?", "opcoes": ["Sobe", "Cai", "Não muda", "Depende do preço de mercado"], "certa": 1, "explicacoes": ["Taxa maior reduz o valor presente dos fluxos.", "Certo: o mesmo caixa futuro vale menos hoje quando se exige mais retorno.", "A taxa entra no denominador de toda avaliação.", "O valor intrínseco não depende do preço de mercado."]}],
+  "referencias": ["Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.", "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.", "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "Graham, B. e Dodd, D. Security Analysis. McGraw-Hill.", "Williams, J. B. (1938). The Theory of Investment Value. Harvard University Press.", "Graham, B. (1949). The Intelligent Investor. Harper & Brothers.", "Marks, H. (2011). The Most Important Thing: Uncommon Sense for the Thoughtful Investor. Columbia University Press."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}, {"visao": "ntnb", "rotulo": "NTN-B (juro real)"}],
+  "laboratorios": ["dcf"],
+  "termos": ["valor presente", "perpetuidade"],
+  "analise": {"checklist": ["Escreva a tese em três frases antes de abrir a planilha.", "Liste as cinco hipóteses que mais mexem no valor.", "Faça a avaliação reversa: que crescimento o preço atual implica?", "Compare FCD com múltiplos de pares."], "alertas": ["Crescimento na perpetuidade maior que o crescimento nominal da economia.", "Taxa de desconto escolhida para chegar ao preço desejado.", "Valor quase todo vindo da perpetuidade sem justificativa."]},
+  "completo": [
+   {"titulo": "A ideia central: um ativo vale o caixa que vai gerar", "paragrafos": ["Imagine duas máquinas de fazer dinheiro. Uma entrega R$ 100 por ano com toda a certeza; a outra entrega, em média, R$ 100 por ano, mas às vezes R$ 300 e às vezes nada. Quase todo mundo pagaria mais pela primeira. Essa intuição resume o valuation: o valor de um ativo é o valor presente do caixa que ele vai gerar, e o desconto é maior quanto mais distante e mais incerto for esse caixa.", "A ideia não é nova. John Burr Williams a formalizou em 1938, ao dizer que o valor de uma ação é o valor presente dos dividendos futuros. Benjamin Graham e David Dodd, alguns anos antes, já haviam separado o preço de mercado do valor intrínseco e criado a noção de margem de segurança: comprar só quando o preço está bem abaixo do valor estimado, para ter espaço para erros. Tudo o que vem depois, de fluxo de caixa descontado a múltiplos, é uma variação dessas duas ideias.", "Preço e valor podem ficar distantes por muito tempo. O preço é formado pelo encontro de compradores e vendedores, com suas emoções, restrições e horizontes. O valor é uma estimativa feita a partir de fundamentos. Investir com disciplina é, em boa parte, aprender a conviver com essa distância."]},
+   {"titulo": "Como funciona o desconto, em palavras", "paragrafos": ["Um real hoje vale mais que um real daqui a um ano porque pode ser aplicado e render juros. Trazer um valor futuro a valor presente é fazer a conta ao contrário: perguntar quanto seria preciso aplicar hoje, à taxa exigida, para ter aquele valor no futuro. A fórmula do valor presente apenas soma isso para todos os fluxos.", "A taxa de desconto tem duas partes. A primeira é o juro livre de risco, o que se ganha sem correr risco de crédito, que no Brasil costuma ser medido pelos títulos do Tesouro. A segunda é o prêmio de risco, o retorno adicional que se exige para aceitar a incerteza do caixa. Por isso juros mais altos derrubam o valor de todos os ativos, mesmo que o caixa esperado não mude: o denominador cresce.", "Quando o caixa cresce a uma taxa constante para sempre, a soma infinita vira uma fórmula curta, o modelo de Gordon: o valor é o próximo fluxo dividido pela diferença entre a taxa exigida e o crescimento. No exemplo da aula, um dividendo de R$ 5, crescendo 4% ao ano, com retorno exigido de 12%, vale R$ 62,50. Com crescimento de 6%, o valor sobe para R$ 83,33. Uma mudança pequena na hipótese muda muito o resultado, e esse é o primeiro aviso de humildade de todo valuation."]},
+   {"titulo": "As três famílias de avaliação", "paragrafos": ["O fluxo de caixa descontado projeta receitas, custos, investimentos e impostos, calcula o caixa livre de cada ano e o desconta. É o método mais completo e o que obriga o analista a pensar em cada hipótese. As aulas de FCD, custo de capital e valor terminal detalham cada etapa.", "A avaliação relativa estima o valor a partir do preço de empresas parecidas, usando múltiplos como preço sobre lucro ou valor da firma sobre EBITDA. É rápida e reflete o humor atual do mercado, mas herda os erros dele: se o setor inteiro estiver caro, o resultado também estará.", "A avaliação por opções trata alguns ativos como direitos. Uma reserva de petróleo ainda não explorada, uma patente ou uma área de expansão têm valor porque a empresa pode decidir investir no futuro se as condições forem boas. O FCD tradicional tende a subestimar esse tipo de flexibilidade, e a teoria de opções vista na trilha de derivativos ajuda a medi-la."]},
+   {"titulo": "O caso brasileiro", "paragrafos": ["Avaliar empresas no Brasil tem particularidades. Os juros reais historicamente altos elevam a taxa de desconto e tendem a manter os múltiplos da bolsa brasileira abaixo dos de mercados desenvolvidos. A inflação obriga a decidir se a projeção será feita em termos nominais ou reais, e a manter a coerência entre fluxo e taxa. O câmbio pesa muito em exportadoras e em empresas com dívida em dólar.", "Também há mudanças de regime que alteram o valor de setores inteiros: mudanças em regras de concessões de energia, em preços de combustíveis ou em tributação de proventos já moveram o preço de empresas de forma brusca. Por isso, no Brasil, a análise de risco regulatório e político faz parte do valuation, e não é um detalhe à parte."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O laboratório de fluxo de caixa descontado permite montar uma avaliação simples. Mude o crescimento e a taxa de desconto e observe quanto do valor vem da perpetuidade. Em quase todas as combinações, a maior parte do valor está nos fluxos distantes, os mais difíceis de prever.", "Na página de NTN-B, acompanhe o juro real de longo prazo. Ele é a base da taxa de desconto em reais: quando sobe, o valor presente dos fluxos distantes cai, e as ações de empresas com crescimento longo costumam sofrer mais. Na página de bolsa, compare essa leitura com a trajetória do Ibovespa."]},
+   {"titulo": "O que isso significa para investimentos", "paragrafos": ["Antes de qualquer número, escreva a história da empresa: como ela ganha dinheiro, por quanto tempo e com que vantagem sobre os concorrentes. Os números precisam contar essa história de forma coerente. Depois, compare o valor estimado com o que o preço atual implica. Muitas vezes a pergunta mais útil não é quanto a empresa vale, e sim que crescimento o mercado está supondo, como mostra a aula de avaliação reversa.", "A mesma lógica vale para a carteira inteira. Howard Marks, em The Most Important Thing, insiste que um bom ativo pode ser um mau investimento se o preço for alto demais, e um ativo medíocre pode ser um bom investimento se o preço for baixo o suficiente. O que define o retorno futuro é a relação entre preço e valor, não a qualidade do ativo isolada."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Os erros mais comuns são tratar o resultado como número exato, usar o modelo de Gordon para empresas que ainda crescem muito, misturar fluxos nominais com taxas reais e esquecer que o crescimento exige investimento. Outro erro sutil é o viés de quem avalia: o analista que já gosta da empresa tende a escolher hipóteses que confirmam isso.", "Para estudar, Damodaran é a referência mais completa e tem material gratuito no site da NYU Stern. Brealey, Myers e Allen explicam valor presente e custo de capital com rigor de livro-texto. Para o contexto brasileiro e a modelagem em planilha, o livro de Serra e Wickert é prático. E O Investidor Inteligente, de Graham, continua a melhor introdução à margem de segurança."]}
+  ]},
+ {"id": "val-fcd",
   "nivel": "analista",
   "titulo": "Fluxo de caixa descontado: FCFF, FCFE e da empresa ao valor da ação",
   "objetivo": "Saber calcular o fluxo de caixa livre da firma e do acionista e ir do valor da empresa ao preço justo por ação.",
-  "introducao": [
-   "O fluxo de caixa livre para a firma (FCFF) é o caixa que sobra da operação, depois de impostos e investimentos, para todos os financiadores, credores e acionistas. Ele é descontado pelo custo médio ponderado de capital (WACC) e resulta no valor da firma (enterprise value).",
-   "O fluxo de caixa livre para o acionista (FCFE) é o que sobra depois também de pagar juros e amortizações e de captar nova dívida. É descontado pelo custo do capital próprio e resulta direto no valor das ações. Os dois caminhos devem chegar a valores parecidos se as hipóteses forem coerentes.",
-   "Do valor da firma ao valor da ação: subtrai-se a dívida líquida (e outros direitos de terceiros, como participações de minoritários) e divide-se pelo número de ações."
-  ],
-  "conceitos": [
-   {
-    "termo": "FCFF",
-    "def": "Fluxo de caixa livre para a firma: EBIT × (1 − alíquota) + depreciação − investimentos − aumento da necessidade de capital de giro."
-   },
-   {
-    "termo": "FCFE",
-    "def": "Fluxo de caixa livre para o acionista: FCFF − juros × (1 − alíquota) + nova dívida líquida."
-   },
-   {
-    "termo": "Valor da firma (EV)",
-    "def": "Valor de toda a operação, para credores e acionistas."
-   },
-   {
-    "termo": "Necessidade de capital de giro (NCG)",
-    "def": "Recursos presos em estoques e recebíveis menos o financiamento de fornecedores; quando cresce, consome caixa."
-   },
-   {
-    "termo": "Período explícito",
-    "def": "Anos projetados um a um antes da perpetuidade, em geral 5 a 10."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "FCFF",
-    "expr": "FCFF = EBIT·(1 − t) + D&A − Capex − ΔNCG",
-    "onde": "t alíquota de impostos; D&A depreciação e amortização.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Valor da firma",
-    "expr": "EV = Σ FCFF_t/(1 + WACC)^t + VT/(1 + WACC)^n",
-    "onde": "VT valor terminal no ano n.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Valor por ação",
-    "expr": "valor por ação = (EV − dívida líquida − minoritários) / número de ações",
-    "onde": "Ponte do valor da operação ao valor do acionista.",
-    "tipo": "identidade"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma empresa tem EBIT de R$ 1.000, alíquota de 34%, depreciação de R$ 200, investimentos de R$ 300 e aumento de capital de giro de R$ 50.",
-   "passos": [
-    "EBIT após impostos = 1.000 × 0,66 = 660.",
-    "FCFF = 660 + 200 − 300 − 50 = R$ 510.",
-    "Se o valor da firma for R$ 10.000 e a dívida líquida R$ 3.000, o valor do acionista é R$ 7.000; com 100 ações, R$ 70 por ação."
-   ],
-   "resultado": "FCFF de R$ 510 e valor de R$ 70 por ação no exemplo."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "dcf",
-   "titulo": "Projete o FCFF e veja o valor da firma",
-   "como_ler": "Observe como o valor da firma reage ao crescimento da fase explícita e ao WACC."
-  },
-  "aplicacao": [
-   "Projete receitas a partir de volume e preço, margens a partir da estrutura de custos e investimentos a partir da capacidade necessária. Cada linha precisa de uma razão.",
-   "Confira a coerência: crescimento alto exige investimento alto. Projeção com muito crescimento e pouco investimento costuma estar errada.",
-   "Use o mesmo cenário macro (inflação, juros, câmbio) em todas as linhas: misturar real e nominal é um erro clássico."
-  ],
-  "limitacoes": [
-   "O FCD depende de projeções longas, frágeis em empresas jovens ou cíclicas.",
-   "Bancos e seguradoras exigem outros modelos (dividendos ou lucro residual), porque a dívida é matéria-prima.",
-   "Pequenas mudanças no WACC e na perpetuidade mudam muito o resultado."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "EBIT de R$ 1.000, alíquota de 34%, depreciação de R$ 200, investimentos de R$ 300 e aumento de capital de giro de R$ 50. Qual o FCFF, em R$?",
-    "resposta": 510.0,
-    "tolerancia": 0.5,
-    "casas": 0,
-    "unidade": "R$",
-    "dica": "Calcule EBIT × (1 − t), some a depreciação e subtraia investimentos e capital de giro.",
-    "explicacao": "660 + 200 − 300 − 50 = R$ 510."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Valor da firma de R$ 10.000, dívida líquida de R$ 3.000 e 100 ações. Qual o valor por ação, em R$?",
-    "resposta": 70.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Subtraia a dívida líquida e divida pelo número de ações.",
-    "explicacao": "(10.000 − 3.000) ÷ 100 = R$ 70."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Qual taxa deve descontar o FCFF?",
-    "opcoes": [
-     "O custo do capital próprio",
-     "O WACC",
-     "A taxa Selic",
-     "O custo da dívida"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "O custo do capital próprio desconta o FCFE.",
-     "Certo: o FCFF pertence a credores e acionistas, então se usa o custo médio ponderado.",
-     "A Selic é taxa livre de risco de curto prazo, sem prêmio de risco da empresa.",
-     "O custo da dívida considera só os credores."
-    ]
-   }
-  ],
-  "referencias": [
-   "Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.",
-   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
-   "CFA Institute. CFA Program Curriculum, Level II: Equity Valuation (free cash flow, residual income, market multiples).",
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "dcf"
-  ],
-  "termos": [
-   "FCFF",
-   "WACC",
-   "EBITDA"
-  ],
-  "analise": {
-   "checklist": [
-    "Reconcilie FCFF projetado com o FCO e o capex históricos.",
-    "Confira se o ROIC implícito nas projeções faz sentido diante da concorrência.",
-    "Separe ativos não operacionais (caixa excedente, participações) e some depois.",
-    "Rode FCFF e FCFE e compare."
-   ],
-   "alertas": [
-    "Margens projetadas acima do recorde histórico sem explicação.",
-    "Capital de giro que não cresce com a receita.",
-    "Capex abaixo da depreciação por muitos anos numa empresa que cresce."
-   ]
-  }
- },
- {
-  "id": "val-custo-capital",
+  "introducao": ["O fluxo de caixa livre para a firma (FCFF) é o caixa que sobra da operação, depois de impostos e investimentos, para credores e acionistas. Descontado pelo WACC, dá o valor da firma.", "O fluxo de caixa livre para o acionista (FCFE) é o que sobra depois também de pagar e captar dívida. Descontado pelo custo do capital próprio, dá direto o valor das ações. Com hipóteses coerentes, os dois caminhos chegam perto.", "Do valor da firma ao preço justo da ação, subtraem-se a dívida líquida e outros direitos de terceiros e divide-se pelo número de ações."],
+  "conceitos": [{"termo": "FCFF", "def": "Fluxo de caixa livre para a firma: EBIT × (1 − alíquota) + depreciação − investimentos − aumento da necessidade de capital de giro."}, {"termo": "FCFE", "def": "Fluxo de caixa livre para o acionista: FCFF − juros × (1 − alíquota) + nova dívida líquida."}, {"termo": "Valor da firma (EV)", "def": "Valor de toda a operação, para credores e acionistas."}, {"termo": "Necessidade de capital de giro (NCG)", "def": "Recursos presos em estoques e recebíveis menos o financiamento de fornecedores; quando cresce, consome caixa."}, {"termo": "Período explícito", "def": "Anos projetados um a um antes da perpetuidade, em geral 5 a 10."}],
+  "formulas": [{"nome": "FCFF", "expr": "FCFF = EBIT·(1 − t) + D&A − Capex − ΔNCG", "onde": "t alíquota de impostos; D&A depreciação e amortização.", "tipo": "identidade"}, {"nome": "Valor da firma", "expr": "EV = Σ FCFF_t/(1 + WACC)^t + VT/(1 + WACC)^n", "onde": "VT valor terminal no ano n.", "tipo": "modelo"}, {"nome": "Valor por ação", "expr": "valor por ação = (EV − dívida líquida − minoritários) / número de ações", "onde": "Ponte do valor da operação ao valor do acionista.", "tipo": "identidade"}],
+  "exemplo": {"enunciado": "Uma empresa tem EBIT de R$ 1.000, alíquota de 34%, depreciação de R$ 200, investimentos de R$ 300 e aumento de capital de giro de R$ 50.", "passos": ["EBIT após impostos = 1.000 × 0,66 = 660.", "FCFF = 660 + 200 − 300 − 50 = R$ 510.", "Se o valor da firma for R$ 10.000 e a dívida líquida R$ 3.000, o valor do acionista é R$ 7.000; com 100 ações, R$ 70 por ação."], "resultado": "FCFF de R$ 510 e valor de R$ 70 por ação no exemplo."},
+  "grafico": {"tipo": "lab", "lab": "dcf", "titulo": "Projete o FCFF e veja o valor da firma", "como_ler": "Observe como o valor da firma reage ao crescimento da fase explícita e ao WACC."},
+  "aplicacao": ["Projete receitas a partir de volume e preço, margens a partir da estrutura de custos e investimentos a partir da capacidade necessária. Cada linha precisa de uma razão.", "Confira a coerência: crescimento alto exige investimento alto. Projeção com muito crescimento e pouco investimento costuma estar errada.", "Use o mesmo cenário macro (inflação, juros, câmbio) em todas as linhas: misturar real e nominal é um erro clássico."],
+  "limitacoes": ["O FCD depende de projeções longas, frágeis em empresas jovens ou cíclicas.", "Bancos e seguradoras exigem outros modelos (dividendos ou lucro residual), porque a dívida é matéria-prima.", "Pequenas mudanças no WACC e na perpetuidade mudam muito o resultado."],
+  "exercicios": [{"tipo": "numero", "pergunta": "EBIT de R$ 1.000, alíquota de 34%, depreciação de R$ 200, investimentos de R$ 300 e aumento de capital de giro de R$ 50. Qual o FCFF, em R$?", "resposta": 510.0, "tolerancia": 0.5, "casas": 0, "unidade": "R$", "dica": "Calcule EBIT × (1 − t), some a depreciação e subtraia investimentos e capital de giro.", "explicacao": "660 + 200 − 300 − 50 = R$ 510."}, {"tipo": "numero", "pergunta": "Valor da firma de R$ 10.000, dívida líquida de R$ 3.000 e 100 ações. Qual o valor por ação, em R$?", "resposta": 70.0, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Subtraia a dívida líquida e divida pelo número de ações.", "explicacao": "(10.000 − 3.000) ÷ 100 = R$ 70."}, {"tipo": "multipla", "pergunta": "Qual taxa deve descontar o FCFF?", "opcoes": ["O custo do capital próprio", "O WACC", "A taxa Selic", "O custo da dívida"], "certa": 1, "explicacoes": ["O custo do capital próprio desconta o FCFE.", "Certo: o FCFF pertence a credores e acionistas, então se usa o custo médio ponderado.", "A Selic é taxa livre de risco de curto prazo, sem prêmio de risco da empresa.", "O custo da dívida considera só os credores."]}],
+  "referencias": ["Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.", "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.", "CFA Institute. CFA Program Curriculum, Level II: Equity Valuation (free cash flow, residual income, market multiples).", "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "Koller, T., Goedhart, M. e Wessels, D. (2020). Valuation: Measuring and Managing the Value of Companies. 7a ed. Wiley."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["dcf"],
+  "termos": ["FCFF", "WACC", "EBITDA"],
+  "analise": {"checklist": ["Reconcilie FCFF projetado com o FCO e o capex históricos.", "Confira se o ROIC implícito nas projeções faz sentido diante da concorrência.", "Separe ativos não operacionais (caixa excedente, participações) e some depois.", "Rode FCFF e FCFE e compare."], "alertas": ["Margens projetadas acima do recorde histórico sem explicação.", "Capital de giro que não cresce com a receita.", "Capex abaixo da depreciação por muitos anos numa empresa que cresce."]},
+  "completo": [
+   {"titulo": "A ideia central: seguir o dinheiro, não o lucro", "paragrafos": ["Lucro contábil não é caixa. Uma empresa pode ter lucro alto e precisar de dinheiro todo ano, porque investe em máquinas, financia clientes ou acumula estoques. Outra pode ter lucro modesto e gerar muito caixa, porque já investiu o que precisava. O FCD olha para o caixa que efetivamente sobra para quem financiou a empresa, porque é isso que pode ser distribuído ou reinvestido.", "Há dois caminhos. No primeiro, calcula-se o caixa disponível para todos os financiadores, credores e acionistas, e desconta-se pelo custo médio ponderado de capital. No segundo, calcula-se só o que sobra para o acionista, depois de juros, amortizações e novas captações, e desconta-se pelo custo do capital próprio. O primeiro é mais usado em empresas não financeiras porque separa a decisão operacional da forma de financiamento."]},
+   {"titulo": "Montando o FCFF linha a linha", "paragrafos": ["Parte-se do EBIT, o lucro operacional antes de juros e impostos, e aplica-se a alíquota de imposto como se a empresa não tivesse dívida. O resultado é o NOPAT, o lucro operacional depois de impostos. O benefício fiscal dos juros não entra aqui porque será capturado no WACC. No Brasil, a alíquota combinada de imposto de renda e contribuição social costuma ser de 34%, a usada no exemplo.", "Somam-se as despesas que não saem do caixa, sobretudo depreciação e amortização, e subtraem-se os investimentos em ativos fixos, o capex, e o aumento da necessidade de capital de giro. O capital de giro é o dinheiro preso em estoques e em vendas a prazo, menos o financiamento de fornecedores. Uma empresa que cresce rápido costuma precisar de mais capital de giro, e isso consome caixa. No exemplo da aula, um EBIT de R$ 1.000 vira um FCFF de R$ 510.", "O FCFE parte do FCFF, desconta os juros depois do benefício fiscal, as amortizações e soma as novas dívidas captadas. Ele é mais volátil, porque depende das decisões de financiamento de cada ano, e é o caminho natural para bancos e seguradoras, nos quais a dívida faz parte da operação."]},
+   {"titulo": "Do valor da firma ao valor por ação", "paragrafos": ["Somando o valor presente dos fluxos do período explícito e o do valor terminal, chega-se ao valor da firma, o enterprise value. Ele pertence a todos os financiadores. Para chegar ao valor das ações, subtrai-se a dívida líquida, isto é, dívidas menos caixa, e outros direitos de terceiros, como participações de minoritários em controladas, passivos de arrendamento quando tratados como dívida e provisões relevantes. Somam-se ativos não operacionais, como participações em outras empresas que não estão no fluxo. Divide-se pelo número de ações, considerando eventuais diluições.", "Esse passo parece simples, mas concentra muitos erros. Esquecer passivos que se comportam como dívida, contar o mesmo ativo no fluxo e fora dele ou usar a dívida de uma data e o fluxo de outra pode mudar o valor por ação mais do que uma revisão inteira das projeções.", "Uma boa prática é fazer uma ponte explícita, item por item, do valor da firma ao valor do acionista, com a data de cada número. Ela torna visível quanto do preço justo depende de cada ajuste e facilita a revisão por outra pessoa."]},
+   {"titulo": "Projeções com uma história coerente", "paragrafos": ["As projeções precisam de razões. Receitas vêm de volume e preço, e cada um tem um motor: crescimento do mercado, ganho de participação, reajuste de preços. Margens vêm da estrutura de custos e da escala. Investimentos vêm da capacidade necessária para entregar o volume projetado. Se o modelo projeta forte crescimento com pouco investimento, quase sempre há algo errado: crescer exige reinvestir, como a aula de valor terminal mostra com a relação entre crescimento e retorno sobre capital.", "Também é preciso coerência macro. Inflação, juros e câmbio devem ser os mesmos em todas as linhas e na taxa de desconto. Misturar receita nominal com taxa real, ou projetar crescimento real alto com inflação baixa num lado e taxa nominal alta no outro, é um erro clássico. Uma boa prática é usar o cenário de referência do site como ponto de partida e explicitar onde a empresa difere dele."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["No laboratório de fluxo de caixa descontado, projete o FCFF e observe como o valor da firma reage ao crescimento da fase explícita e ao WACC. Note que aumentar o crescimento sem aumentar o investimento é fácil no simulador e difícil na vida real. Na página de bolsa, compare a variação dos índices com as revisões de lucro e com os juros: grandes movimentos de preço costumam vir mais de mudanças na taxa de desconto e nas expectativas do que de mudanças no caixa do ano.", "Um exercício útil é refazer no simulador o exemplo da aula com números hipotéticos diferentes. Aumente o capex de R$ 300 para R$ 400 e veja o FCFF cair para R$ 410, uma redução de cerca de 20%, sem que o lucro mude. Depois aumente o crescimento e note que, se o investimento não acompanhar, o modelo passa a prometer algo que a empresa não consegue entregar. Por fim, compare o valor obtido com o caminho do FCFE: se a diferença for grande, revise as hipóteses de dívida, porque os dois caminhos devem convergir quando a estrutura de capital é estável."]},
+   {"titulo": "Erros comuns, debates e limites", "paragrafos": ["O FCD depende de projeções longas, frágeis em empresas jovens, cíclicas ou em transformação. Em cíclicas, usar um ano de pico ou de vale como base distorce tudo; é melhor normalizar margens ao longo do ciclo. Em empresas jovens, a maior parte do valor está no futuro distante, e a avaliação vira mais uma discussão de cenários que de números.", "Há também debates técnicos. O tratamento de arrendamentos mudou com a norma contábil IFRS 16, em vigor desde 2019, que levou boa parte dos aluguéis para o balanço como dívida e aumentou o EBITDA reportado; o analista precisa ser consistente entre fluxo e dívida. Remuneração em ações, juros sobre capital próprio e benefícios fiscais temporários também exigem decisão explícita. O FCD não elimina o julgamento; apenas o torna visível."]},
+   {"titulo": "Para ir além", "paragrafos": ["Damodaran dedica capítulos inteiros a cada componente do FCFF e do FCFE e mantém planilhas gratuitas. Koller, Goedhart e Wessels, no manual da McKinsey, mostram como reorganizar as demonstrações contábeis para separar operação e financiamento, o passo mais negligenciado.", "O currículo do CFA Institute traz exercícios de conversão entre lucro, FCFF e FCFE. Para o Brasil, Serra e Wickert ajudam a montar o modelo em planilha com a contabilidade local."]}
+  ]},
+ {"id": "val-custo-capital",
   "nivel": "analista",
   "titulo": "Custo de capital: CAPM, beta, risco-país e WACC",
   "objetivo": "Estimar o custo do capital próprio e o custo médio ponderado de capital de uma empresa brasileira.",
-  "introducao": [
-   "O custo do capital próprio é o retorno que o acionista exige. O CAPM o divide em duas partes: a taxa livre de risco mais o beta vezes o prêmio de risco do mercado. O beta mede quanto a ação oscila com o mercado: acima de 1, oscila mais.",
-   "Para empresas brasileiras, é comum partir de dados americanos (Treasury e prêmio de mercado dos EUA) e somar o risco-país, ou trabalhar direto em reais, usando a NTN-B como taxa livre de risco real. O importante é ser coerente: fluxos em reais nominais com taxa em reais nominais; fluxos reais com taxa real.",
-   "O WACC pondera o custo da dívida (depois do benefício fiscal dos juros) e o do capital próprio pela estrutura de capital de longo prazo, a valor de mercado."
-  ],
-  "conceitos": [
-   {
-    "termo": "Taxa livre de risco",
-    "def": "Retorno de um título sem risco de calote no horizonte e na moeda dos fluxos."
-   },
-   {
-    "termo": "Beta",
-    "def": "Sensibilidade do retorno da ação ao retorno do mercado; mede o risco que não se diversifica."
-   },
-   {
-    "termo": "Prêmio de risco de mercado",
-    "def": "Retorno adicional exigido para investir em ações em vez da taxa livre de risco."
-   },
-   {
-    "termo": "Risco-país",
-    "def": "Prêmio adicional por investir num país emergente, muitas vezes medido pelo spread do EMBI ou do CDS."
-   },
-   {
-    "termo": "WACC",
-    "def": "Custo médio ponderado do capital: média do custo do capital próprio e da dívida, pela estrutura de capital."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "CAPM",
-    "expr": "Ke = rf + β × PRM",
-    "onde": "rf taxa livre de risco; PRM prêmio de risco de mercado.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "CAPM com risco-país",
-    "expr": "Ke = rf + β × PRM + PRP",
-    "onde": "PRP prêmio de risco-país; há versões que ponderam o PRP pela exposição da empresa ao país.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "WACC",
-    "expr": "WACC = E/(D+E) × Ke + D/(D+E) × Kd × (1 − t)",
-    "onde": "E capital próprio e D dívida a valor de mercado; t alíquota de impostos.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Beta alavancado (Hamada)",
-    "expr": "β_alav = β_desalav × [1 + (1 − t) × D/E]",
-    "onde": "Ajusta o beta à estrutura de capital da empresa avaliada.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Taxa livre de risco de 5% (em dólar), beta de 1,2, prêmio de mercado de 6% e risco-país de 3%. Estrutura: 60% capital próprio e 40% dívida, custo da dívida de 10% e alíquota de 34%.",
-   "passos": [
-    "Ke = 5% + 1,2 × 6% + 3% = 15,2%.",
-    "Kd depois de impostos = 10% × 0,66 = 6,6%.",
-    "WACC = 0,6 × 15,2% + 0,4 × 6,6% = 9,12% + 2,64% = 11,76%."
-   ],
-   "resultado": "Custo do capital próprio de 15,2% e WACC de 11,76%."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Juro real de 10 anos (NTN-B) e Treasury real (TIPS)",
-   "series": [
-    "ntnb10",
-    "tips10"
-   ],
-   "como_ler": "A NTN-B de longo prazo é a base da taxa livre de risco real no Brasil. A diferença para o TIPS americano é uma leitura de risco-país em termos reais."
-  },
-  "aplicacao": [
-   "Use betas setoriais desalavancados e realavanque com a estrutura de capital da empresa: betas de uma só ação são muito ruidosos.",
-   "Defina a taxa livre de risco pela moeda dos fluxos e pelo prazo do investimento.",
-   "Teste o valor com prêmios de risco diferentes; não existe um prêmio 'certo'."
-  ],
-  "limitacoes": [
-   "O CAPM é um modelo; a evidência empírica mostra que o beta sozinho explica mal os retornos.",
-   "Somar risco-país a todas as empresas ignora que exportadoras têm menos exposição ao país.",
-   "Estrutura de capital alvo pode ser diferente da atual."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Taxa livre de risco de 5%, beta de 1,2, prêmio de mercado de 6% e risco-país de 3%. Qual o custo do capital próprio, em %?",
-    "resposta": 15.2,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Some rf, beta × prêmio e risco-país.",
-    "explicacao": "5 + 7,2 + 3 = 15,2%."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Capital próprio 60% com custo de 15%; dívida 40% com custo de 10%; alíquota de 34%. Qual o WACC, em %?",
-    "resposta": 11.64,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Pondere os custos e aplique (1 − t) à dívida.",
-    "explicacao": "0,6 × 15 + 0,4 × 10 × 0,66 = 9 + 2,64 = 11,64%."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Por que o custo da dívida entra no WACC multiplicado por (1 − t)?",
-    "opcoes": [
-     "Porque a dívida não tem risco",
-     "Porque os juros reduzem o imposto a pagar",
-     "Porque é uma convenção sem motivo",
-     "Porque a dívida é paga antes"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "A dívida tem risco, ainda que menor que o das ações.",
-     "Certo: juros são dedutíveis, então o custo efetivo da dívida é menor.",
-     "O ajuste tem motivo econômico claro: o benefício fiscal.",
-     "A prioridade de pagamento afeta o custo da dívida, mas não explica o (1 − t)."
-    ]
-   }
-  ],
-  "referencias": [
-   "Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.",
-   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
-   "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.",
-   "Damodaran Online (NYU Stern): bases públicas de prêmio de risco de mercado, risco-país, betas e múltiplos por setor."
-  ],
-  "links": [
-   {
-    "visao": "ntnb",
-    "rotulo": "NTN-B (juro real)"
-   },
-   {
-    "visao": "global",
-    "rotulo": "Juros globais"
-   }
-  ],
+  "introducao": ["O custo do capital próprio é o retorno que o acionista exige. O CAPM o divide em taxa livre de risco mais beta vezes o prêmio de risco do mercado; o beta mede quanto a ação oscila com o mercado.", "Para empresas brasileiras, ou se parte de dados americanos e se soma o risco-país, ou se trabalha direto em reais, com a NTN-B como base real. O essencial é a coerência entre a moeda dos fluxos e a da taxa.", "O WACC pondera o custo da dívida, depois do benefício fiscal, e o do capital próprio pela estrutura de capital de longo prazo, a valor de mercado."],
+  "conceitos": [{"termo": "Taxa livre de risco", "def": "Retorno de um título sem risco de calote no horizonte e na moeda dos fluxos."}, {"termo": "Beta", "def": "Sensibilidade do retorno da ação ao retorno do mercado; mede o risco que não se diversifica."}, {"termo": "Prêmio de risco de mercado", "def": "Retorno adicional exigido para investir em ações em vez da taxa livre de risco."}, {"termo": "Risco-país", "def": "Prêmio adicional por investir num país emergente, muitas vezes medido pelo spread do EMBI ou do CDS."}, {"termo": "WACC", "def": "Custo médio ponderado do capital: média do custo do capital próprio e da dívida, pela estrutura de capital."}],
+  "formulas": [{"nome": "CAPM", "expr": "Ke = rf + β × PRM", "onde": "rf taxa livre de risco; PRM prêmio de risco de mercado.", "tipo": "modelo"}, {"nome": "CAPM com risco-país", "expr": "Ke = rf + β × PRM + PRP", "onde": "PRP prêmio de risco-país; há versões que ponderam o PRP pela exposição da empresa ao país.", "tipo": "modelo"}, {"nome": "WACC", "expr": "WACC = E/(D+E) × Ke + D/(D+E) × Kd × (1 − t)", "onde": "E capital próprio e D dívida a valor de mercado; t alíquota de impostos.", "tipo": "definicao"}, {"nome": "Beta alavancado (Hamada)", "expr": "β_alav = β_desalav × [1 + (1 − t) × D/E]", "onde": "Ajusta o beta à estrutura de capital da empresa avaliada.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "Taxa livre de risco de 5% (em dólar), beta de 1,2, prêmio de mercado de 6% e risco-país de 3%. Estrutura: 60% capital próprio e 40% dívida, custo da dívida de 10% e alíquota de 34%.", "passos": ["Ke = 5% + 1,2 × 6% + 3% = 15,2%.", "Kd depois de impostos = 10% × 0,66 = 6,6%.", "WACC = 0,6 × 15,2% + 0,4 × 6,6% = 9,12% + 2,64% = 11,76%."], "resultado": "Custo do capital próprio de 15,2% e WACC de 11,76%."},
+  "grafico": {"tipo": "empirico", "titulo": "Juro real de 10 anos (NTN-B) e Treasury real (TIPS)", "series": ["ntnb10", "tips10"], "como_ler": "A NTN-B de longo prazo é a base da taxa livre de risco real no Brasil. A diferença para o TIPS americano é uma leitura de risco-país em termos reais."},
+  "aplicacao": ["Use betas setoriais desalavancados e realavanque com a estrutura de capital da empresa: betas de uma só ação são muito ruidosos.", "Defina a taxa livre de risco pela moeda dos fluxos e pelo prazo do investimento.", "Teste o valor com prêmios de risco diferentes; não existe um prêmio 'certo'."],
+  "limitacoes": ["O CAPM é um modelo; a evidência empírica mostra que o beta sozinho explica mal os retornos.", "Somar risco-país a todas as empresas ignora que exportadoras têm menos exposição ao país.", "Estrutura de capital alvo pode ser diferente da atual."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Taxa livre de risco de 5%, beta de 1,2, prêmio de mercado de 6% e risco-país de 3%. Qual o custo do capital próprio, em %?", "resposta": 15.2, "tolerancia": 0.01, "casas": 2, "unidade": "%", "dica": "Some rf, beta × prêmio e risco-país.", "explicacao": "5 + 7,2 + 3 = 15,2%."}, {"tipo": "numero", "pergunta": "Capital próprio 60% com custo de 15%; dívida 40% com custo de 10%; alíquota de 34%. Qual o WACC, em %?", "resposta": 11.64, "tolerancia": 0.01, "casas": 2, "unidade": "%", "dica": "Pondere os custos e aplique (1 − t) à dívida.", "explicacao": "0,6 × 15 + 0,4 × 10 × 0,66 = 9 + 2,64 = 11,64%."}, {"tipo": "multipla", "pergunta": "Por que o custo da dívida entra no WACC multiplicado por (1 − t)?", "opcoes": ["Porque a dívida não tem risco", "Porque os juros reduzem o imposto a pagar", "Porque é uma convenção sem motivo", "Porque a dívida é paga antes"], "certa": 1, "explicacoes": ["A dívida tem risco, ainda que menor que o das ações.", "Certo: juros são dedutíveis, então o custo efetivo da dívida é menor.", "O ajuste tem motivo econômico claro: o benefício fiscal.", "A prioridade de pagamento afeta o custo da dívida, mas não explica o (1 − t)."]}],
+  "referencias": ["Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.", "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.", "Brealey, R., Myers, S. e Allen, F. Princípios de Finanças Corporativas. McGraw-Hill.", "Damodaran Online (NYU Stern): bases públicas de prêmio de risco de mercado, risco-país, betas e múltiplos por setor.", "Sharpe, W. F. (1964). Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk. Journal of Finance, 19(3).", "Fama, E. F. e French, K. R. (1992). The Cross-Section of Expected Stock Returns. Journal of Finance, 47(2).", "Modigliani, F. e Miller, M. H. (1958). The Cost of Capital, Corporation Finance and the Theory of Investment. American Economic Review, 48(3).", "Ilmanen, A. (2011). Expected Returns: An Investor's Guide to Harvesting Market Rewards. Wiley."],
+  "links": [{"visao": "ntnb", "rotulo": "NTN-B (juro real)"}, {"visao": "global", "rotulo": "Juros globais"}],
   "laboratorios": [],
-  "termos": [
-   "beta",
-   "risco-país",
-   "WACC"
-  ],
-  "analise": {
-   "checklist": [
-    "Escolha a moeda e o tipo (real ou nominal) dos fluxos e alinhe a taxa.",
-    "Use beta setorial desalavancado e realavanque.",
-    "Justifique o prêmio de mercado e o de risco-país com fontes.",
-    "Teste o valor para WACC ±1 ponto."
-   ],
-   "alertas": [
-    "Taxa nominal em reais aplicada a fluxos reais.",
-    "Beta de regressão com poucos dados.",
-    "Risco-país contado duas vezes (na taxa livre e no prêmio)."
-   ]
-  }
- },
- {
-  "id": "val-perpetuidade",
+  "termos": ["beta", "risco-país", "WACC"],
+  "analise": {"checklist": ["Escolha a moeda e o tipo (real ou nominal) dos fluxos e alinhe a taxa.", "Use beta setorial desalavancado e realavanque.", "Justifique o prêmio de mercado e o de risco-país com fontes.", "Teste o valor para WACC ±1 ponto."], "alertas": ["Taxa nominal em reais aplicada a fluxos reais.", "Beta de regressão com poucos dados.", "Risco-país contado duas vezes (na taxa livre e no prêmio)."]},
+  "completo": [
+   {"titulo": "A ideia central: custo de oportunidade", "paragrafos": ["Custo de capital não é o que a empresa paga contabilmente; é o retorno que os financiadores poderiam obter em alternativas de risco parecido. Para o credor, ele é relativamente fácil de observar na taxa dos títulos e empréstimos. Para o acionista, não há taxa escrita em contrato, e é preciso estimá-la. Esse é o ponto mais discutido de todo valuation, porque uma diferença de um ponto percentual na taxa pode mudar o valor em dois dígitos percentuais.", "O raciocínio vale para qualquer investimento, inclusive o de um fundo de pensão. Se uma classe de ativo não promete, de forma plausível, retorno acima do custo de oportunidade ajustado ao risco, não há razão para tê-la. Por isso entender custo de capital ajuda a ler tanto uma empresa quanto uma carteira."]},
+   {"titulo": "O CAPM e o beta", "paragrafos": ["O CAPM, desenvolvido por William Sharpe e outros nos anos 1960, parte de uma ideia: investidores diversificados não deveriam ser pagos por riscos que podem eliminar diversificando. Só o risco que permanece em uma carteira bem diversificada, o risco de mercado, merece prêmio. O beta mede quanto de risco de mercado uma ação carrega. Beta 1 significa que ela oscila, em média, como o mercado; 1,5 significa oscilações 50% maiores.", "Estimar beta por regressão dos retornos de uma ação contra o índice é fácil e ruidoso. O resultado muda com o período, a frequência dos dados e o índice usado. Por isso a prática recomendada é partir de betas médios do setor, que refletem o risco do negócio, desalavancá-los e realavancá-los com a estrutura de capital da empresa. A fórmula de Hamada faz isso: mais dívida aumenta o beta do acionista, porque o lucro dele fica mais sensível ao ciclo.", "O prêmio de risco de mercado é a outra peça difícil. Pode ser estimado pelo histórico, que depende muito do período, ou de forma implícita, a partir dos preços atuais e das expectativas de lucro, como Damodaran calcula e publica. Não existe um prêmio certo, e testar o valor com prêmios diferentes é parte do trabalho."]},
+   {"titulo": "Risco-país e a escolha da moeda", "paragrafos": ["Há duas formas comuns de lidar com o Brasil. Na primeira, monta-se a taxa em dólar: Treasury americano como livre de risco, prêmio de mercado dos Estados Unidos e um prêmio de risco-país, estimado pelo spread dos títulos soberanos ou pelo CDS, às vezes ajustado pela volatilidade relativa das ações. Depois, converte-se a taxa para reais pelo diferencial de inflação esperado. Na segunda, trabalha-se direto em reais, com a NTN-B longa como taxa livre de risco real e um prêmio de risco de ações local.", "As duas são aceitáveis se forem coerentes. O erro clássico é misturar: projetar fluxos em reais nominais e descontá-los por uma taxa em dólar, ou somar a inflação brasileira duas vezes. Outro debate é se todas as empresas devem receber o mesmo risco-país. Uma exportadora com receita em dólar e ativos fora do país está menos exposta ao Brasil que uma varejista doméstica, e Damodaran propõe medir essa exposição de forma separada em vez de somar o mesmo prêmio a todos."]},
+   {"titulo": "Custo da dívida e WACC", "paragrafos": ["O custo da dívida é a taxa que a empresa pagaria hoje para captar no longo prazo, não a média histórica dos contratos. Como os juros são dedutíveis do imposto, o custo efetivo é a taxa vezes um menos a alíquota. No Brasil, os juros sobre capital próprio criam também um benefício fiscal ligado ao patrimônio, que alguns analistas tratam no fluxo de caixa.", "O WACC pondera os dois custos pelos pesos de dívida e capital próprio a valor de mercado, de preferência na estrutura que a empresa deve manter no longo prazo. No exemplo da aula, um custo do capital próprio de 15,2% e um custo da dívida líquido de impostos de 6,6%, com pesos de 60% e 40%, resultam em WACC de 11,76%. Mais dívida reduz o WACC pelo benefício fiscal até certo ponto; a partir daí, o risco de falência eleva o custo de ambos. Essa é a discussão aberta por Modigliani e Miller em 1958 e refinada desde então."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico desta aula mostra o juro real de dez anos da NTN-B e o do TIPS americano. A NTN-B longa é a base da taxa livre de risco real no Brasil; a diferença para o TIPS é uma leitura de risco-país em termos reais. Quando essa diferença se abre, o custo de capital das empresas brasileiras sobe, e os múltiplos da bolsa costumam se comprimir. Na página de juros globais, acompanhe o Treasury, que é a base da taxa em dólar.", "Uma comparação simples ajuda a ler o mercado como um todo. O inverso do preço sobre lucro do índice, o chamado rendimento do lucro, pode ser comparado com o juro real da NTN-B longa. A diferença é uma medida grosseira do prêmio que as ações oferecem sobre a renda fixa. Quando ela fica estreita, as ações pagam pouco a mais por um risco bem maior; quando fica larga, o mercado está exigindo prêmio alto. É uma leitura aproximada, que ignora crescimento e ciclo, mas útil como termômetro."]},
+   {"titulo": "Erros comuns e debates", "paragrafos": ["A evidência empírica mostra que o beta sozinho explica mal as diferenças de retorno entre ações. Eugene Fama e Kenneth French, em 1992, documentaram que tamanho e a relação entre valor patrimonial e preço explicavam mais. Isso não torna o CAPM inútil, mas lembra que ele é uma simplificação. Muitos analistas preferem tratá-lo como ponto de partida e testar a sensibilidade do valor a outras taxas.", "Outros erros comuns: usar o beta de uma única ação sem ajuste, usar a estrutura de capital atual quando a empresa está desalavancando, escolher a taxa livre de risco de prazo curto para fluxos longos e somar prêmios ad hoc para empresas de que não se gosta. Como lembra Daniel Kahneman, ajustes discricionários tendem a carregar o viés de quem os faz."]},
+   {"titulo": "Para ir além", "paragrafos": ["Damodaran mantém bases públicas de prêmios de risco, risco-país e betas por setor, atualizadas anualmente, e explica a metodologia em detalhe. Brealey, Myers e Allen cobrem CAPM, estrutura de capital e WACC com clareza.", "Para a discussão de retornos esperados por classe de ativo, Antti Ilmanen, em Expected Returns, mostra como decompor o retorno em renda corrente, crescimento e mudança de avaliação, uma visão útil para pôr em perspectiva qualquer prêmio de risco."]}
+  ]},
+ {"id": "val-perpetuidade",
   "nivel": "avancado",
   "titulo": "Valor terminal, crescimento e retorno sobre capital",
   "objetivo": "Entender por que o valor terminal domina a avaliação e como amarrar o crescimento ao investimento e ao retorno sobre o capital.",
-  "introducao": [
-   "Na maioria das avaliações por fluxo de caixa, mais da metade do valor vem do valor terminal, o valor de todos os fluxos depois do período projetado. Por isso, as hipóteses da perpetuidade merecem mais cuidado que qualquer outra.",
-   "Crescimento não é de graça: para crescer, a empresa precisa reinvestir. O crescimento sustentável é a taxa de reinvestimento vezes o retorno sobre o capital investido (ROIC). Crescer só cria valor quando o ROIC é maior que o custo de capital.",
-   "No longo prazo, a concorrência tende a aproximar o ROIC do custo de capital. Uma perpetuidade com ROIC muito acima do WACC para sempre supõe uma vantagem competitiva eterna, o que poucas empresas têm."
-  ],
-  "conceitos": [
-   {
-    "termo": "Valor terminal",
-    "def": "Valor, no fim do período explícito, de todos os fluxos seguintes."
-   },
-   {
-    "termo": "ROIC",
-    "def": "Retorno sobre o capital investido: lucro operacional após impostos dividido pelo capital investido."
-   },
-   {
-    "termo": "Taxa de reinvestimento",
-    "def": "Parte do lucro operacional após impostos que volta para a empresa em investimentos e capital de giro."
-   },
-   {
-    "termo": "Crescimento estável",
-    "def": "Crescimento perpétuo que não pode superar o crescimento nominal da economia."
-   },
-   {
-    "termo": "Criação de valor",
-    "def": "Ocorre quando o ROIC supera o custo de capital; abaixo disso, crescer destrói valor."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Valor terminal por perpetuidade",
-    "expr": "VT_n = FCFF_(n+1) / (WACC − g)",
-    "onde": "g crescimento estável, menor que o WACC.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Crescimento sustentável",
-    "expr": "g = taxa de reinvestimento × ROIC",
-    "onde": "Liga crescimento ao investimento necessário.",
-    "tipo": "identidade"
-   },
-   {
-    "nome": "Valor terminal com ROIC",
-    "expr": "VT_n = NOPAT_(n+1) × (1 − g/ROIC) / (WACC − g)",
-    "onde": "Versão que desconta o reinvestimento exigido pelo crescimento.",
-    "tipo": "modelo"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "No último ano projetado o FCFF é R$ 100; o crescimento perpétuo é 4% e o WACC 11%.",
-   "passos": [
-    "FCFF do ano seguinte = 100 × 1,04 = 104.",
-    "VT = 104 ÷ (0,11 − 0,04) = 104 ÷ 0,07 = R$ 1.485,71.",
-    "Com WACC de 10%, o VT iria para 104 ÷ 0,06 = R$ 1.733,33, quase 17% a mais."
-   ],
-   "resultado": "Valor terminal de R$ 1.485,71, muito sensível ao WACC e a g."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "dcf",
-   "titulo": "Veja a parcela do valor que vem da perpetuidade",
-   "como_ler": "Aumente o crescimento perpétuo perto do WACC e veja o valor terminal explodir: é o sinal de hipótese irrealista."
-  },
-  "aplicacao": [
-   "Escolha g olhando para o crescimento nominal de longo prazo da economia e para a moeda dos fluxos.",
-   "Confira se o reinvestimento implícito na perpetuidade é coerente com g e com o ROIC.",
-   "Mostre sempre a tabela de sensibilidade de WACC × g."
-  ],
-  "limitacoes": [
-   "Perpetuidades supõem estabilidade que o futuro pode não ter.",
-   "O método de múltiplo de saída (EV/EBITDA no último ano) importa o preço de mercado de hoje para o futuro.",
-   "ROIC contábil pode ser distorcido por ativos intangíveis não registrados."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "FCFF do último ano projetado de R$ 100, crescimento perpétuo de 4% e WACC de 11%. Qual o valor terminal, em R$?",
-    "resposta": 1485.714286,
-    "tolerancia": 0.5,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Cresça o FCFF um ano e divida por (WACC − g).",
-    "explicacao": "104 ÷ 0,07 = R$ 1.485,71."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Uma empresa reinveste 30% do lucro operacional com ROIC de 12%. Qual o crescimento sustentável, em %?",
-    "resposta": 3.6,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Multiplique a taxa de reinvestimento pelo ROIC.",
-    "explicacao": "A conta: 0,30 × 12% = 3,6%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Uma empresa tem ROIC de 8% e WACC de 11%. O que acontece com o valor se ela acelerar o crescimento?",
-    "opcoes": [
-     "Cria valor",
-     "Destrói valor",
-     "Não muda nada",
-     "Depende só do dividendo"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "Crescer cria valor só quando o ROIC supera o custo de capital.",
-     "Certo: cada real reinvestido rende 8% e custa 11%.",
-     "O crescimento mexe no valor, para cima ou para baixo.",
-     "O dividendo é consequência; o que decide é ROIC contra custo de capital."
-    ]
-   }
-  ],
-  "referencias": [
-   "Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.",
-   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
-   "Koller, T., Goedhart, M. e Wessels, D. (McKinsey). Valuation: Measuring and Managing the Value of Companies. Wiley.",
-   "CFA Institute. CFA Program Curriculum, Level II: Equity Valuation (free cash flow, residual income, market multiples)."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "dcf"
-  ],
-  "termos": [
-   "perpetuidade",
-   "ROIC"
-  ],
-  "analise": {
-   "checklist": [
-    "Calcule que parte do valor vem do valor terminal.",
-    "Confira g < crescimento nominal da economia.",
-    "Amarre g ao reinvestimento e ao ROIC da perpetuidade.",
-    "Mostre tabela de sensibilidade WACC × g."
-   ],
-   "alertas": [
-    "g a menos de 2 pontos do WACC.",
-    "ROIC perpétuo muito acima do WACC sem moat claro.",
-    "Múltiplo de saída tirado de um mercado aquecido."
-   ]
-  }
- },
- {
-  "id": "val-multiplos",
+  "introducao": ["Na maioria das avaliações por fluxo de caixa, mais da metade do valor vem do valor terminal, que resume todos os fluxos depois do período projetado. Por isso as hipóteses da perpetuidade merecem mais cuidado que qualquer outra.", "Crescimento não é de graça: o crescimento sustentável é a taxa de reinvestimento vezes o retorno sobre o capital investido (ROIC). Crescer só cria valor quando o ROIC supera o custo de capital.", "No longo prazo, a concorrência tende a aproximar o ROIC do custo de capital. Uma perpetuidade com retorno muito acima do WACC para sempre supõe uma vantagem competitiva eterna."],
+  "conceitos": [{"termo": "Valor terminal", "def": "Valor, no fim do período explícito, de todos os fluxos seguintes."}, {"termo": "ROIC", "def": "Retorno sobre o capital investido: lucro operacional após impostos dividido pelo capital investido."}, {"termo": "Taxa de reinvestimento", "def": "Parte do lucro operacional após impostos que volta para a empresa em investimentos e capital de giro."}, {"termo": "Crescimento estável", "def": "Crescimento perpétuo que não pode superar o crescimento nominal da economia."}, {"termo": "Criação de valor", "def": "Ocorre quando o ROIC supera o custo de capital; abaixo disso, crescer destrói valor."}],
+  "formulas": [{"nome": "Valor terminal por perpetuidade", "expr": "VT_n = FCFF_(n+1) / (WACC − g)", "onde": "g crescimento estável, menor que o WACC.", "tipo": "modelo"}, {"nome": "Crescimento sustentável", "expr": "g = taxa de reinvestimento × ROIC", "onde": "Liga crescimento ao investimento necessário.", "tipo": "identidade"}, {"nome": "Valor terminal com ROIC", "expr": "VT_n = NOPAT_(n+1) × (1 − g/ROIC) / (WACC − g)", "onde": "Versão que desconta o reinvestimento exigido pelo crescimento.", "tipo": "modelo"}],
+  "exemplo": {"enunciado": "No último ano projetado o FCFF é R$ 100; o crescimento perpétuo é 4% e o WACC 11%.", "passos": ["FCFF do ano seguinte = 100 × 1,04 = 104.", "VT = 104 ÷ (0,11 − 0,04) = 104 ÷ 0,07 = R$ 1.485,71.", "Com WACC de 10%, o VT iria para 104 ÷ 0,06 = R$ 1.733,33, quase 17% a mais."], "resultado": "Valor terminal de R$ 1.485,71, muito sensível ao WACC e a g."},
+  "grafico": {"tipo": "lab", "lab": "dcf", "titulo": "Veja a parcela do valor que vem da perpetuidade", "como_ler": "Aumente o crescimento perpétuo perto do WACC e veja o valor terminal explodir: é o sinal de hipótese irrealista."},
+  "aplicacao": ["Escolha g olhando para o crescimento nominal de longo prazo da economia e para a moeda dos fluxos.", "Confira se o reinvestimento implícito na perpetuidade é coerente com g e com o ROIC.", "Mostre sempre a tabela de sensibilidade de WACC × g."],
+  "limitacoes": ["Perpetuidades supõem estabilidade que o futuro pode não ter.", "O método de múltiplo de saída (EV/EBITDA no último ano) importa o preço de mercado de hoje para o futuro.", "ROIC contábil pode ser distorcido por ativos intangíveis não registrados."],
+  "exercicios": [{"tipo": "numero", "pergunta": "FCFF do último ano projetado de R$ 100, crescimento perpétuo de 4% e WACC de 11%. Qual o valor terminal, em R$?", "resposta": 1485.714286, "tolerancia": 0.5, "casas": 2, "unidade": "R$", "dica": "Cresça o FCFF um ano e divida por (WACC − g).", "explicacao": "104 ÷ 0,07 = R$ 1.485,71."}, {"tipo": "numero", "pergunta": "Uma empresa reinveste 30% do lucro operacional com ROIC de 12%. Qual o crescimento sustentável, em %?", "resposta": 3.6, "tolerancia": 0.01, "casas": 2, "unidade": "%", "dica": "Multiplique a taxa de reinvestimento pelo ROIC.", "explicacao": "A conta: 0,30 × 12% = 3,6%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "multipla", "pergunta": "Uma empresa tem ROIC de 8% e WACC de 11%. O que acontece com o valor se ela acelerar o crescimento?", "opcoes": ["Cria valor", "Destrói valor", "Não muda nada", "Depende só do dividendo"], "certa": 1, "explicacoes": ["Crescer cria valor só quando o ROIC supera o custo de capital.", "Certo: cada real reinvestido rende 8% e custa 11%.", "O crescimento mexe no valor, para cima ou para baixo.", "O dividendo é consequência; o que decide é ROIC contra custo de capital."]}],
+  "referencias": ["Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.", "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.", "Koller, T., Goedhart, M. e Wessels, D. (McKinsey). Valuation: Measuring and Managing the Value of Companies. Wiley.", "CFA Institute. CFA Program Curriculum, Level II: Equity Valuation (free cash flow, residual income, market multiples).", "Porter, M. E. (1985). Competitive Advantage: Creating and Sustaining Superior Performance. Free Press."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["dcf"],
+  "termos": ["perpetuidade", "ROIC"],
+  "analise": {"checklist": ["Calcule que parte do valor vem do valor terminal.", "Confira g < crescimento nominal da economia.", "Amarre g ao reinvestimento e ao ROIC da perpetuidade.", "Mostre tabela de sensibilidade WACC × g."], "alertas": ["g a menos de 2 pontos do WACC.", "ROIC perpétuo muito acima do WACC sem moat claro.", "Múltiplo de saída tirado de um mercado aquecido."]},
+  "completo": [
+   {"titulo": "Por que o valor terminal domina", "paragrafos": ["Um modelo típico projeta cinco ou dez anos em detalhe e resume o resto num único número, o valor terminal. Como uma empresa saudável continua existindo muito depois do horizonte projetado, esse número costuma responder por boa parte do valor presente, frequentemente mais da metade e às vezes bem mais em empresas de crescimento. A consequência é desconfortável: a parte mais importante da avaliação é justamente a que se apoia nas hipóteses mais distantes.", "Isso não é um defeito do método, e sim um reflexo da realidade. Quem compra uma ação compra um direito sobre o caixa de décadas. O problema aparece quando o analista gasta semanas refinando o capex do ano três e escolhe o crescimento perpétuo em segundos. A disciplina desta aula é inverter essa atenção."]},
+   {"titulo": "A fórmula da perpetuidade e seus perigos", "paragrafos": ["A forma mais comum é o modelo de Gordon aplicado ao fluxo da firma: o valor terminal é o fluxo do ano seguinte ao último projetado, dividido pela diferença entre WACC e crescimento. No exemplo da aula, um FCFF de R$ 100, crescendo 4%, com WACC de 11%, gera valor terminal de R$ 1.485,71. Com WACC de 10%, o valor sobe quase 17%.", "A sensibilidade explode quando o crescimento se aproxima do WACC, porque o denominador tende a zero. Um crescimento perpétuo maior que o crescimento nominal de longo prazo da economia implicaria que a empresa um dia ficaria maior que a própria economia, o que não faz sentido. Por isso a regra prática é limitar g ao crescimento nominal de longo prazo na moeda dos fluxos. Em reais, isso significa algo próximo da meta de inflação, hoje de 3%, mais um crescimento real modesto; em dólar, algo menor. Em termos reais, um g perto de zero ou levemente positivo costuma ser o mais defensável."]},
+   {"titulo": "Crescimento, reinvestimento e ROIC", "paragrafos": ["Para crescer, a empresa precisa investir. Se cada real investido rende o ROIC, e a empresa reinveste uma fração do lucro operacional, o crescimento do lucro é aproximadamente essa fração vezes o ROIC. A fórmula g = taxa de reinvestimento × ROIC amarra três hipóteses que muitos modelos tratam como independentes.", "Dessa relação sai a fórmula do valor terminal com ROIC, popularizada pelo manual de valuation da McKinsey: o valor é o NOPAT do ano seguinte vezes um menos g sobre ROIC, dividido por WACC menos g. Um exemplo hipotético mostra a força da ideia. Com NOPAT de R$ 100, WACC de 10% e crescimento de 4%, se o ROIC for 20%, a empresa reinveste 20% do lucro e o valor terminal é cerca de R$ 1.333. Se o ROIC for igual ao WACC, 10%, ela reinveste 40% e o valor cai para R$ 1.000, exatamente o que valeria sem crescer. Se o ROIC for 5%, precisa reinvestir 80% e o valor despenca para cerca de R$ 333.", "A lição é central para qualquer analista: crescimento com retorno abaixo do custo de capital destrói valor. Uma empresa que compra concorrentes caros ou expande para mercados ruins pode aumentar receita e lucro e, ainda assim, valer menos."]},
+   {"titulo": "Vantagem competitiva e convergência", "paragrafos": ["Retornos altos atraem concorrentes. Com o tempo, novos entrantes, substitutos e clientes mais fortes tendem a comprimir margens, e o ROIC se aproxima do custo de capital. Estudos de longo prazo sobre retorno sobre capital costumam mostrar essa convergência, mais rápida em setores competitivos e mais lenta em empresas com marcas fortes, redes ou escala difícil de copiar. A aula de análise setorial, com as cinco forças de Porter, ajuda a julgar quanto tempo a vantagem pode durar.", "Por isso uma boa prática é incluir uma fase de transição entre o período explícito e a perpetuidade, em que o crescimento desacelera e o ROIC converge para um nível mais próximo do WACC. Uma perpetuidade com ROIC de 30% para sempre deveria vir acompanhada de uma explicação convincente de por que ninguém vai conseguir competir com a empresa."]},
+   {"titulo": "O caso brasileiro e o múltiplo de saída", "paragrafos": ["No Brasil, a escolha de g tem uma armadilha extra: a inflação. Projetar fluxos em reais nominais e usar um crescimento perpétuo real, ou o contrário, é um erro frequente que pode mudar o valor em dezenas de por cento. Outro ponto é que o WACC em reais costuma ser alto, o que, por um lado, reduz o peso relativo do valor terminal e, por outro, torna o valor muito sensível a mudanças no juro real de longo prazo.", "Uma alternativa comum é calcular o valor terminal por um múltiplo de saída, como EV sobre EBITDA aplicado ao último ano projetado. O método é prático, mas importa o humor do mercado de hoje para daqui a dez anos e esconde as hipóteses de crescimento e retorno. Uma verificação útil é calcular o crescimento perpétuo implícito no múltiplo escolhido. Se ele for irrealista, o múltiplo também é."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["No laboratório de fluxo de caixa descontado, observe a parcela do valor que vem da perpetuidade. Aumente o crescimento perpétuo até perto do WACC e veja o valor terminal explodir: esse é o sinal de hipótese irrealista. Depois monte uma tabela mental de sensibilidade, variando WACC e g em meio ponto para cada lado, e note a amplitude dos resultados. Na página de bolsa, lembre que os movimentos de juro real longo, visíveis na página de NTN-B, mexem justamente no denominador dessa fórmula.", "Faça também o teste inverso: escolha um valor terminal e pergunte que combinação de crescimento e retorno sobre capital ele exige. Se para justificá-lo for preciso supor um ROIC muito acima do histórico do setor por tempo indefinido, a hipótese merece ser revista antes de qualquer outra."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Os erros mais comuns são: g maior que o crescimento da economia, reinvestimento incoerente com g e com o ROIC, último ano projetado com margens ou investimentos atípicos levados à perpetuidade, e ausência de tabela de sensibilidade. Também é comum esquecer que o ROIC contábil pode ser distorcido por intangíveis não registrados, como marcas e tecnologia desenvolvida internamente, o que faz empresas de serviços e tecnologia parecerem mais rentáveis do que são.", "Para aprofundar, o manual de Koller, Goedhart e Wessels tem os capítulos mais claros sobre valor terminal e a fórmula dos direcionadores de valor. Damodaran discute crescimento estável e a transição entre fases. Michael Porter, em Vantagem Competitiva, ajuda a pensar quanto tempo um ROIC acima do custo de capital pode durar."]}
+  ]},
+ {"id": "val-multiplos",
   "nivel": "analista",
   "titulo": "Avaliação relativa: P/L, EV/EBITDA, P/VPA e os múltiplos justificados",
   "objetivo": "Usar múltiplos de forma correta, escolhendo pares comparáveis e entendendo o que cada múltiplo embute.",
-  "introducao": [
-   "Na avaliação relativa, o valor de uma empresa é estimado pelo preço de empresas parecidas, padronizado por uma medida comum: lucro, EBITDA, patrimônio ou receita. É rápida e reflete o humor do mercado, mas não diz se o setor inteiro está caro ou barato.",
-   "Cada múltiplo tem seus fundamentos. O P/L depende do crescimento, do risco e do quanto se distribui. O EV/EBITDA compara empresas com estruturas de capital diferentes. O P/VPA faz sentido para bancos, cujo patrimônio é próximo do valor de mercado dos ativos, e deve ser lido com o ROE.",
-   "O múltiplo justificado sai do próprio modelo de fluxo de caixa: por exemplo, pelo modelo de Gordon, P/L = payout × (1 + g) ÷ (r − g). Isso permite saber se um P/L alto é explicado por crescimento ou é só otimismo."
-  ],
-  "conceitos": [
-   {
-    "termo": "P/L",
-    "def": "Preço da ação dividido pelo lucro por ação."
-   },
-   {
-    "termo": "EV/EBITDA",
-    "def": "Valor da firma dividido pelo EBITDA; neutro à estrutura de capital."
-   },
-   {
-    "termo": "P/VPA",
-    "def": "Preço dividido pelo valor patrimonial por ação; ligado ao ROE."
-   },
-   {
-    "termo": "Comparáveis",
-    "def": "Empresas do mesmo setor, porte, crescimento e risco."
-   },
-   {
-    "termo": "Múltiplo justificado",
-    "def": "Múltiplo derivado de fundamentos (crescimento, risco, payout, ROE) em vez de pares de mercado."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "P/L justificado",
-    "expr": "P/L = payout × (1 + g) / (r − g)",
-    "onde": "Do modelo de Gordon; com o lucro do ano corrente.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "P/VPA justificado",
-    "expr": "P/VPA = (ROE − g) / (r − g)",
-    "onde": "Mostra que um banco com ROE acima do custo de capital vale mais que o patrimônio.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "EV/EBITDA",
-    "expr": "EV/EBITDA = (valor de mercado + dívida líquida) / EBITDA",
-    "onde": "Somar minoritários e subtrair participações quando relevantes.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma empresa paga 50% do lucro como dividendo, cresce 5% ao ano e o acionista exige 12%.",
-   "passos": [
-    "P/L justificado = 0,5 × 1,05 ÷ (0,12 − 0,05).",
-    "= 0,525 ÷ 0,07 = 7,5 vezes.",
-    "Se a ação negocia a 12 vezes, o mercado supõe crescimento maior ou risco menor do que essas hipóteses."
-   ],
-   "resultado": "P/L justificado de 7,5 vezes."
-  },
-  "grafico": {
-   "tipo": "empirico",
-   "titulo": "Ibovespa e S&P 500, variação em 12 meses",
-   "series": [
-    "ibov",
-    "sp500"
-   ],
-   "como_ler": "Os índices sobem e caem com os lucros e com os múltiplos. Em fases de juros altos, os múltiplos tendem a se comprimir.",
-   "tr": {
-    "ibov": "var12",
-    "sp500": "var12"
-   }
-  },
-  "aplicacao": [
-   "Escolha pares por fundamentos (crescimento, risco, margem), e não só pelo setor.",
-   "Use mediana dos pares para reduzir o efeito de casos extremos.",
-   "Compare o múltiplo atual com o histórico da própria empresa, ajustando pelas taxas de juros da época."
-  ],
-  "limitacoes": [
-   "Múltiplos herdam erros do mercado: se o setor está caro, o resultado também estará.",
-   "Lucros não recorrentes distorcem o P/L; use lucro ajustado com cuidado.",
-   "EV/EBITDA ignora diferenças de investimento e de impostos entre empresas."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Payout de 50%, crescimento de 5% e retorno exigido de 12%. Qual o P/L justificado, em vezes?",
-    "resposta": 7.5,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "vezes",
-    "dica": "Use payout × (1 + g) ÷ (r − g).",
-    "explicacao": "0,5 × 1,05 ÷ 0,07 = 7,5 vezes."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Valor de mercado de R$ 9.000, dívida líquida de R$ 3.000 e EBITDA de R$ 2.000. Qual o EV/EBITDA, em vezes?",
-    "resposta": 6.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "vezes",
-    "dica": "Some valor de mercado e dívida líquida e divida pelo EBITDA.",
-    "explicacao": "12.000 ÷ 2.000 = 6 vezes."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Para comparar empresas com níveis de dívida muito diferentes, qual múltiplo é mais adequado?",
-    "opcoes": [
-     "P/L",
-     "EV/EBITDA",
-     "Dividend yield",
-     "P/VPA"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "O P/L é afetado pela despesa de juros e pela alavancagem.",
-     "Certo: o EV inclui a dívida e o EBITDA vem antes dos juros, neutralizando a estrutura de capital.",
-     "O dividend yield depende da política de dividendos.",
-     "O P/VPA é mais útil para bancos."
-    ]
-   }
-  ],
-  "referencias": [
-   "Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.",
-   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
-   "CFA Institute. CFA Program Curriculum, Level II: Equity Valuation (free cash flow, residual income, market multiples).",
-   "Fisher, P. Ações Comuns, Lucros Extraordinários (Common Stocks and Uncommon Profits)."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
+  "introducao": ["Na avaliação relativa, o valor de uma empresa é estimado pelo preço de empresas parecidas, padronizado por lucro, EBITDA, patrimônio ou receita. É rápida e reflete o mercado, mas não diz se o setor inteiro está caro ou barato.", "Cada múltiplo tem fundamentos. O P/L depende de crescimento, risco e distribuição; o EV/EBITDA compara empresas com estruturas de capital diferentes; o P/VPA deve ser lido com o ROE.", "O múltiplo justificado, tirado do próprio modelo de fluxo de caixa, mostra se um múltiplo alto é explicado por crescimento ou é só otimismo."],
+  "conceitos": [{"termo": "P/L", "def": "Preço da ação dividido pelo lucro por ação."}, {"termo": "EV/EBITDA", "def": "Valor da firma dividido pelo EBITDA; neutro à estrutura de capital."}, {"termo": "P/VPA", "def": "Preço dividido pelo valor patrimonial por ação; ligado ao ROE."}, {"termo": "Comparáveis", "def": "Empresas do mesmo setor, porte, crescimento e risco."}, {"termo": "Múltiplo justificado", "def": "Múltiplo derivado de fundamentos (crescimento, risco, payout, ROE) em vez de pares de mercado."}],
+  "formulas": [{"nome": "P/L justificado", "expr": "P/L = payout × (1 + g) / (r − g)", "onde": "Do modelo de Gordon; com o lucro do ano corrente.", "tipo": "modelo"}, {"nome": "P/VPA justificado", "expr": "P/VPA = (ROE − g) / (r − g)", "onde": "Mostra que um banco com ROE acima do custo de capital vale mais que o patrimônio.", "tipo": "modelo"}, {"nome": "EV/EBITDA", "expr": "EV/EBITDA = (valor de mercado + dívida líquida) / EBITDA", "onde": "Somar minoritários e subtrair participações quando relevantes.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Uma empresa paga 50% do lucro como dividendo, cresce 5% ao ano e o acionista exige 12%.", "passos": ["P/L justificado = 0,5 × 1,05 ÷ (0,12 − 0,05).", "= 0,525 ÷ 0,07 = 7,5 vezes.", "Se a ação negocia a 12 vezes, o mercado supõe crescimento maior ou risco menor do que essas hipóteses."], "resultado": "P/L justificado de 7,5 vezes."},
+  "grafico": {"tipo": "empirico", "titulo": "Ibovespa e S&P 500, variação em 12 meses", "series": ["ibov", "sp500"], "como_ler": "Os índices sobem e caem com os lucros e com os múltiplos. Em fases de juros altos, os múltiplos tendem a se comprimir.", "tr": {"ibov": "var12", "sp500": "var12"}},
+  "aplicacao": ["Escolha pares por fundamentos (crescimento, risco, margem), e não só pelo setor.", "Use mediana dos pares para reduzir o efeito de casos extremos.", "Compare o múltiplo atual com o histórico da própria empresa, ajustando pelas taxas de juros da época."],
+  "limitacoes": ["Múltiplos herdam erros do mercado: se o setor está caro, o resultado também estará.", "Lucros não recorrentes distorcem o P/L; use lucro ajustado com cuidado.", "EV/EBITDA ignora diferenças de investimento e de impostos entre empresas."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Payout de 50%, crescimento de 5% e retorno exigido de 12%. Qual o P/L justificado, em vezes?", "resposta": 7.5, "tolerancia": 0.01, "casas": 2, "unidade": "vezes", "dica": "Use payout × (1 + g) ÷ (r − g).", "explicacao": "0,5 × 1,05 ÷ 0,07 = 7,5 vezes."}, {"tipo": "numero", "pergunta": "Valor de mercado de R$ 9.000, dívida líquida de R$ 3.000 e EBITDA de R$ 2.000. Qual o EV/EBITDA, em vezes?", "resposta": 6.0, "tolerancia": 0.01, "casas": 2, "unidade": "vezes", "dica": "Some valor de mercado e dívida líquida e divida pelo EBITDA.", "explicacao": "12.000 ÷ 2.000 = 6 vezes."}, {"tipo": "multipla", "pergunta": "Para comparar empresas com níveis de dívida muito diferentes, qual múltiplo é mais adequado?", "opcoes": ["P/L", "EV/EBITDA", "Dividend yield", "P/VPA"], "certa": 1, "explicacoes": ["O P/L é afetado pela despesa de juros e pela alavancagem.", "Certo: o EV inclui a dívida e o EBITDA vem antes dos juros, neutralizando a estrutura de capital.", "O dividend yield depende da política de dividendos.", "O P/VPA é mais útil para bancos."]}],
+  "referencias": ["Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.", "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.", "CFA Institute. CFA Program Curriculum, Level II: Equity Valuation (free cash flow, residual income, market multiples).", "Fisher, P. Ações Comuns, Lucros Extraordinários (Common Stocks and Uncommon Profits).", "Shiller, R. J. (2000). Irrational Exuberance. Princeton University Press.", "Marks, H. (2011). The Most Important Thing: Uncommon Sense for the Thoughtful Investor. Columbia University Press."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
   "laboratorios": [],
-  "termos": [
-   "P/L",
-   "EV/EBITDA"
-  ],
-  "analise": {
-   "checklist": [
-    "Justifique cada par comparável.",
-    "Calcule múltiplos com o mesmo período e o mesmo critério de ajuste.",
-    "Compare o múltiplo de mercado com o justificado.",
-    "Relacione o múltiplo ao ciclo de juros."
-   ],
-   "alertas": [
-    "Pares escolhidos para chegar a um valor desejado.",
-    "Lucro 'ajustado' que exclui despesas recorrentes.",
-    "Múltiplo baixo por um bom motivo (setor em declínio, governança ruim)."
-   ]
-  }
- },
- {
-  "id": "val-como-analisar",
+  "termos": ["P/L", "EV/EBITDA"],
+  "analise": {"checklist": ["Justifique cada par comparável.", "Calcule múltiplos com o mesmo período e o mesmo critério de ajuste.", "Compare o múltiplo de mercado com o justificado.", "Relacione o múltiplo ao ciclo de juros."], "alertas": ["Pares escolhidos para chegar a um valor desejado.", "Lucro 'ajustado' que exclui despesas recorrentes.", "Múltiplo baixo por um bom motivo (setor em declínio, governança ruim)."]},
+  "completo": [
+   {"titulo": "A ideia central: comparar preços padronizados", "paragrafos": ["Ninguém avalia um apartamento projetando aluguéis por cinquenta anos. Olha-se o preço por metro quadrado de imóveis parecidos na mesma região. Múltiplos fazem o mesmo com empresas: dividem o preço por uma medida comum para comparar. A vantagem é a rapidez e a ancoragem no que o mercado está pagando hoje. A desvantagem é que, se todos os imóveis do bairro estiverem caros, a comparação não avisa.", "Por isso a avaliação relativa responde a uma pergunta diferente da do fluxo de caixa. O FCD pergunta quanto o ativo vale pelos seus fundamentos. Os múltiplos perguntam se ele está caro ou barato em relação aos parecidos. As duas perguntas são úteis, e as respostas podem divergir."]},
+   {"titulo": "Os principais múltiplos e o que cada um embute", "paragrafos": ["O P/L divide o preço da ação pelo lucro por ação. É o mais popular e o mais traiçoeiro: o lucro contábil inclui itens não recorrentes, depende da alavancagem e pode estar no pico ou no vale do ciclo. O EV/EBITDA divide o valor da firma, ações mais dívida líquida, pelo lucro operacional antes de depreciação. Ele é útil para comparar empresas com estruturas de capital diferentes, mas ignora que algumas precisam investir muito mais que outras para manter o EBITDA. Uma variante mais exigente é dividir o EV pelo EBITDA menos o capex de manutenção.", "O P/VPA divide o preço pelo patrimônio contábil por ação. Faz sentido em bancos e seguradoras, cujos ativos são majoritariamente financeiros e marcados perto do valor de mercado, e deve sempre ser lido junto com o ROE. Múltiplos de receita, como EV sobre vendas, aparecem em empresas sem lucro, mas escondem a questão central de saber se um dia haverá margem. O dividend yield, por sua vez, é o inverso de um múltiplo de preço sobre dividendo e liga a análise à renda corrente que o investidor recebe."]},
+   {"titulo": "Múltiplos justificados: a ponte com o fluxo de caixa", "paragrafos": ["Todo múltiplo é um FCD comprimido. Dividindo os dois lados do modelo de Gordon pelo lucro, chega-se ao P/L justificado: payout vezes um mais g, sobre r menos g. No exemplo da aula, com payout de 50%, crescimento de 5% e retorno exigido de 12%, o P/L justificado é 7,5 vezes. Se a ação negocia a 12 vezes, o mercado está supondo crescimento maior, risco menor ou payout maior do que essas hipóteses.", "O mesmo vale para o P/VPA. Como o lucro é o ROE vezes o patrimônio, o P/VPA justificado é ROE menos g, sobre r menos g. Daí sai uma regra muito útil: um banco que rende exatamente o custo do capital deveria valer o patrimônio, P/VPA igual a 1; acima disso só se o ROE superar o custo do capital, como mostra também a aula de lucro residual. Essa leitura transforma múltiplos de números soltos em afirmações sobre fundamentos."]},
+   {"titulo": "Escolhendo comparáveis", "paragrafos": ["Pertencer ao mesmo setor não basta. Duas varejistas podem ter crescimento, margem e risco muito diferentes. A escolha dos pares deve olhar para os fundamentos que o múltiplo embute: crescimento, risco, retorno sobre capital e distribuição. Quando há poucos pares realmente parecidos, uma alternativa é regredir o múltiplo contra esses fundamentos para o conjunto do setor e ver onde a empresa deveria estar.", "Use a mediana em vez da média, para que um ou dois casos extremos não dominem. Confira também a consistência: preço de hoje com lucro dos últimos doze meses ou do próximo ano, sempre com a mesma definição para todos os pares, e EV com a mesma definição de dívida.", "Um exemplo hipotético mostra por que olhar só o múltiplo engana. A empresa A negocia a 10 vezes o lucro e a B a 20 vezes. A parece mais barata. Mas se A tem ROE próximo do custo de capital e lucro estagnado, e B tem ROE bem acima do custo e crescimento sustentável, os múltiplos justificados podem ser parecidos com os de mercado, e nenhuma das duas está necessariamente fora do lugar. Uma relação muito usada, o P/L dividido pelo crescimento esperado, tenta capturar isso, mas trata crescimento como se fosse de graça e ignora o retorno sobre o capital necessário para obtê-lo. A comparação correta é sempre de múltiplo contra os fundamentos que o explicam."]},
+   {"titulo": "O caso brasileiro e o ciclo", "paragrafos": ["Na bolsa brasileira, o peso de bancos e de empresas de commodities torna os múltiplos do índice muito sensíveis ao ciclo de juros e de preços internacionais. Empresas de commodities parecem baratas pelo P/L justamente no pico do ciclo, quando os lucros estão no máximo e tendem a cair; e parecem caras no vale. Comprar pelo P/L baixo no pico é uma armadilha conhecida. Para cíclicas, é melhor olhar lucros normalizados ao longo do ciclo.", "Juros também pesam. Com juro real alto, a taxa de desconto sobe e os múltiplos justificados caem. Por isso comparar o P/L atual do Ibovespa com a média histórica sem considerar o juro real da época pode enganar. Uma prática útil é comparar o rendimento do lucro, o inverso do P/L, com o juro real da NTN-B longa. Robert Shiller popularizou uma versão de longo prazo desse raciocínio para o mercado americano, usando a média de dez anos de lucros reais para suavizar o ciclo."]},
+   {"titulo": "Como ler os dados no site", "paragrafos": ["O gráfico desta aula mostra a variação em doze meses do Ibovespa e do S&P 500. Os índices sobem e caem com os lucros e com os múltiplos.", "Em fases de juros altos, os múltiplos tendem a se comprimir, e a bolsa pode cair mesmo com lucros estáveis; em fases de queda de juros, os múltiplos costumam se expandir antes de os lucros melhorarem. Na página de bolsa, compare esses movimentos com a trajetória dos juros e do câmbio."]},
+   {"titulo": "Erros comuns e para ir além", "paragrafos": ["Erros frequentes: comparar múltiplos de empresas com contabilidades diferentes, usar lucro com itens não recorrentes, comparar EV/EBITDA antes e depois da norma IFRS 16, que desde 2019 elevou o EBITDA de empresas com muitos aluguéis, e esquecer que um múltiplo baixo pode refletir um negócio em declínio, a chamada armadilha de valor. Como lembra Howard Marks, o que importa é se o preço reflete bem as perspectivas, e não se o número parece alto ou baixo.", "Para estudar, Damodaran tem capítulos dedicados a cada múltiplo, com os justificados derivados passo a passo. O currículo do CFA traz exercícios de comparáveis. E Irrational Exuberance, de Robert Shiller, discute por que múltiplos do mercado como um todo podem ficar longe dos fundamentos por anos."]}
+  ]},
+ {"id": "val-como-analisar",
   "nivel": "avancado",
   "titulo": "Como analisar uma avaliação de verdade: avaliação reversa, cenários e armadilhas",
   "objetivo": "Ler criticamente uma avaliação (própria ou de terceiros) e identificar as hipóteses que sustentam ou derrubam a tese.",
-  "introducao": [
-   "Toda avaliação carrega viés: o analista costuma chegar perto do valor que queria. A defesa é transparência: explicitar hipóteses, comparar com a realidade histórica e testar o que o preço atual implica.",
-   "A avaliação reversa parte do preço de mercado e descobre qual crescimento, margem ou retorno o mercado está supondo. Se o preço exige crescer 20% ao ano por dez anos, a pergunta deixa de ser 'quanto vale' e passa a ser 'isso é plausível?'.",
-   "Cenários com probabilidades (base, otimista, pessimista) são melhores que um número único. Eles mostram a assimetria: quanto se ganha se der certo e quanto se perde se der errado."
-  ],
-  "conceitos": [
-   {
-    "termo": "Avaliação reversa",
-    "def": "Uso do preço atual para extrair as hipóteses implícitas."
-   },
-   {
-    "termo": "Cenários",
-    "def": "Conjuntos coerentes de hipóteses, cada um com probabilidade."
-   },
-   {
-    "termo": "Assimetria",
-    "def": "Relação entre ganho no cenário bom e perda no cenário ruim."
-   },
-   {
-    "termo": "Viés de ancoragem",
-    "def": "Tendência de ficar perto de um número inicial, como o preço atual ou o valor de um relatório anterior."
-   },
-   {
-    "termo": "Narrativa e números",
-    "def": "Uma boa avaliação conecta a história qualitativa da empresa aos números do modelo."
-   }
-  ],
-  "formulas": [
-   {
-    "nome": "Crescimento implícito (Gordon)",
-    "expr": "g = r − D1 / P",
-    "onde": "Crescimento que justifica o preço atual dado o dividendo e o retorno exigido.",
-    "tipo": "modelo"
-   },
-   {
-    "nome": "Valor esperado por cenários",
-    "expr": "V = Σ p_i × V_i",
-    "onde": "p_i probabilidade e V_i valor do cenário i.",
-    "tipo": "definicao"
-   },
-   {
-    "nome": "Peso do valor terminal",
-    "expr": "peso = VP(VT) / EV",
-    "onde": "Acima de 70% a 80% pede atenção redobrada às hipóteses de longo prazo.",
-    "tipo": "definicao"
-   }
-  ],
-  "exemplo": {
-   "enunciado": "Uma ação custa R$ 50, deve pagar R$ 3 de dividendo no próximo ano e o retorno exigido é 11%.",
-   "passos": [
-    "g implícito = 0,11 − 3 ÷ 50 = 0,11 − 0,06 = 5%.",
-    "O mercado está supondo crescimento perpétuo dos dividendos de 5% ao ano.",
-    "Se o crescimento nominal de longo prazo da economia for perto disso, o preço é coerente; se a empresa não conseguir crescer, a ação está cara."
-   ],
-   "resultado": "O preço implica crescimento perpétuo de 5% ao ano."
-  },
-  "grafico": {
-   "tipo": "lab",
-   "lab": "dcf",
-   "titulo": "Use o simulador para fazer uma avaliação reversa",
-   "como_ler": "Ajuste o crescimento até o valor por ação igualar o preço de mercado: esse é o crescimento que o mercado está supondo."
-  },
-  "aplicacao": [
-   "Antes de concluir, liste três motivos pelos quais sua avaliação pode estar errada.",
-   "Compare as margens e o crescimento projetados com o histórico e com o melhor do setor.",
-   "Documente a data, as hipóteses e as fontes, para revisar a tese no futuro sem viés de memória."
-  ],
-  "limitacoes": [
-   "Probabilidades de cenários são subjetivas.",
-   "Avaliações reversas também dependem da taxa de desconto escolhida.",
-   "Eventos raros (fraude, regulação, ruptura tecnológica) raramente aparecem nos cenários."
-  ],
-  "exercicios": [
-   {
-    "tipo": "numero",
-    "pergunta": "Ação a R$ 50, dividendo de R$ 3 no próximo ano e retorno exigido de 11%. Qual o crescimento perpétuo implícito, em %?",
-    "resposta": 5.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "%",
-    "dica": "Use g = r − D1 ÷ P.",
-    "explicacao": "A conta: 11% − 6% = 5%. O exemplo numérico da aula mostra o raciocínio."
-   },
-   {
-    "tipo": "numero",
-    "pergunta": "Cenários: 50% de chance de valer R$ 80, 30% de R$ 60 e 20% de R$ 30. Qual o valor esperado, em R$?",
-    "resposta": 64.0,
-    "tolerancia": 0.01,
-    "casas": 2,
-    "unidade": "R$",
-    "dica": "Multiplique cada valor pela probabilidade e some.",
-    "explicacao": "40 + 18 + 6 = R$ 64."
-   },
-   {
-    "tipo": "multipla",
-    "pergunta": "Qual sinal mais indica uma avaliação frágil?",
-    "opcoes": [
-     "Valor terminal responde por 40% do valor",
-     "Crescimento perpétuo de 9% em reais com WACC de 11%",
-     "Uso de dois métodos que chegam a valores próximos",
-     "Tabela de sensibilidade apresentada"
-    ],
-    "certa": 1,
-    "explicacoes": [
-     "40% do valor no terminal é comum e razoável.",
-     "Certo: g a 2 pontos do WACC e acima do crescimento nominal plausível infla o valor terminal.",
-     "Métodos convergentes reforçam a avaliação.",
-     "Mostrar a sensibilidade é sinal de transparência."
-    ]
-   }
-  ],
-  "referencias": [
-   "Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.",
-   "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.",
-   "Damodaran, A. Narrative and Numbers: The Value of Stories in Business. Columbia Business School Publishing.",
-   "Mauboussin, M. e Rappaport, A. Expectations Investing. Columbia Business School Publishing."
-  ],
-  "links": [
-   {
-    "visao": "bolsa",
-    "rotulo": "Bolsa"
-   }
-  ],
-  "laboratorios": [
-   "dcf"
-  ],
-  "termos": [
-   "perpetuidade",
-   "análise de sensibilidade"
-  ],
-  "analise": {
-   "checklist": [
-    "Faça a avaliação reversa antes da sua.",
-    "Monte três cenários coerentes e atribua probabilidades.",
-    "Compare cada hipótese com o histórico da empresa e do setor.",
-    "Escreva o que faria você mudar de ideia."
-   ],
-   "alertas": [
-    "Todas as hipóteses melhores que o histórico ao mesmo tempo.",
-    "Cenário pessimista que ainda mostra ganho.",
-    "Conclusão escrita antes do modelo."
-   ]
-  }
- }
+  "introducao": ["Toda avaliação carrega viés: o analista costuma chegar perto do valor que queria. A defesa é transparência: explicitar hipóteses, compará-las com a realidade histórica e testar o que o preço atual implica.", "A avaliação reversa parte do preço de mercado e descobre qual crescimento, margem ou retorno o mercado está supondo. A pergunta deixa de ser quanto vale e passa a ser se aquilo é plausível.", "Cenários com probabilidades mostram a assimetria entre o que se ganha se der certo e o que se perde se der errado, e são mais honestos que um número único."],
+  "conceitos": [{"termo": "Avaliação reversa", "def": "Uso do preço atual para extrair as hipóteses implícitas."}, {"termo": "Cenários", "def": "Conjuntos coerentes de hipóteses, cada um com probabilidade."}, {"termo": "Assimetria", "def": "Relação entre ganho no cenário bom e perda no cenário ruim."}, {"termo": "Viés de ancoragem", "def": "Tendência de ficar perto de um número inicial, como o preço atual ou o valor de um relatório anterior."}, {"termo": "Narrativa e números", "def": "Uma boa avaliação conecta a história qualitativa da empresa aos números do modelo."}],
+  "formulas": [{"nome": "Crescimento implícito (Gordon)", "expr": "g = r − D1 / P", "onde": "Crescimento que justifica o preço atual dado o dividendo e o retorno exigido.", "tipo": "modelo"}, {"nome": "Valor esperado por cenários", "expr": "V = Σ p_i × V_i", "onde": "p_i probabilidade e V_i valor do cenário i.", "tipo": "definicao"}, {"nome": "Peso do valor terminal", "expr": "peso = VP(VT) / EV", "onde": "Acima de 70% a 80% pede atenção redobrada às hipóteses de longo prazo.", "tipo": "definicao"}],
+  "exemplo": {"enunciado": "Uma ação custa R$ 50, deve pagar R$ 3 de dividendo no próximo ano e o retorno exigido é 11%.", "passos": ["g implícito = 0,11 − 3 ÷ 50 = 0,11 − 0,06 = 5%.", "O mercado está supondo crescimento perpétuo dos dividendos de 5% ao ano.", "Se o crescimento nominal de longo prazo da economia for perto disso, o preço é coerente; se a empresa não conseguir crescer, a ação está cara."], "resultado": "O preço implica crescimento perpétuo de 5% ao ano."},
+  "grafico": {"tipo": "lab", "lab": "dcf", "titulo": "Use o simulador para fazer uma avaliação reversa", "como_ler": "Ajuste o crescimento até o valor por ação igualar o preço de mercado: esse é o crescimento que o mercado está supondo."},
+  "aplicacao": ["Antes de concluir, liste três motivos pelos quais sua avaliação pode estar errada.", "Compare as margens e o crescimento projetados com o histórico e com o melhor do setor.", "Documente a data, as hipóteses e as fontes, para revisar a tese no futuro sem viés de memória."],
+  "limitacoes": ["Probabilidades de cenários são subjetivas.", "Avaliações reversas também dependem da taxa de desconto escolhida.", "Eventos raros (fraude, regulação, ruptura tecnológica) raramente aparecem nos cenários."],
+  "exercicios": [{"tipo": "numero", "pergunta": "Ação a R$ 50, dividendo de R$ 3 no próximo ano e retorno exigido de 11%. Qual o crescimento perpétuo implícito, em %?", "resposta": 5.0, "tolerancia": 0.01, "casas": 2, "unidade": "%", "dica": "Use g = r − D1 ÷ P.", "explicacao": "A conta: 11% − 6% = 5%. O exemplo numérico da aula mostra o raciocínio."}, {"tipo": "numero", "pergunta": "Cenários: 50% de chance de valer R$ 80, 30% de R$ 60 e 20% de R$ 30. Qual o valor esperado, em R$?", "resposta": 64.0, "tolerancia": 0.01, "casas": 2, "unidade": "R$", "dica": "Multiplique cada valor pela probabilidade e some.", "explicacao": "40 + 18 + 6 = R$ 64."}, {"tipo": "multipla", "pergunta": "Qual sinal mais indica uma avaliação frágil?", "opcoes": ["Valor terminal responde por 40% do valor", "Crescimento perpétuo de 9% em reais com WACC de 11%", "Uso de dois métodos que chegam a valores próximos", "Tabela de sensibilidade apresentada"], "certa": 1, "explicacoes": ["40% do valor no terminal é comum e razoável.", "Certo: g a 2 pontos do WACC e acima do crescimento nominal plausível infla o valor terminal.", "Métodos convergentes reforçam a avaliação.", "Mostrar a sensibilidade é sinal de transparência."]}],
+  "referencias": ["Damodaran, A. Avaliação de Investimentos: ferramentas e técnicas para a determinação do valor de qualquer ativo (Investment Valuation). Qualitymark/Wiley.", "Serra, R. G. e Wickert, M. Valuation: Guia Fundamental e Modelagem em Excel. Atlas.", "Damodaran, A. Narrative and Numbers: The Value of Stories in Business. Columbia Business School Publishing.", "Mauboussin, M. e Rappaport, A. Expectations Investing. Columbia Business School Publishing.", "Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux.", "Marks, H. (2011). The Most Important Thing: Uncommon Sense for the Thoughtful Investor. Columbia University Press.", "Taleb, N. N. (2007). The Black Swan: The Impact of the Highly Improbable. Random House."],
+  "links": [{"visao": "bolsa", "rotulo": "Bolsa"}],
+  "laboratorios": ["dcf"],
+  "termos": ["perpetuidade", "análise de sensibilidade"],
+  "analise": {"checklist": ["Faça a avaliação reversa antes da sua.", "Monte três cenários coerentes e atribua probabilidades.", "Compare cada hipótese com o histórico da empresa e do setor.", "Escreva o que faria você mudar de ideia."], "alertas": ["Todas as hipóteses melhores que o histórico ao mesmo tempo.", "Cenário pessimista que ainda mostra ganho.", "Conclusão escrita antes do modelo."]},
+  "completo": [
+   {"titulo": "A ideia central: avaliar a avaliação", "paragrafos": ["Um modelo de fluxo de caixa bem formatado transmite uma sensação de precisão que ele não tem. Por trás de um preço-alvo com centavos há dezenas de hipóteses, e algumas poucas explicam quase todo o resultado. Analisar uma avaliação de verdade é identificar essas hipóteses, compará-las com o que é plausível e perguntar o que acontece se estiverem erradas.", "Damodaran resume a ideia dizendo que toda avaliação conta uma história e que os números precisam ser coerentes com ela. Se a história é de uma empresa madura num setor competitivo, margens crescentes por dez anos não combinam. Se é de uma empresa com vantagem duradoura, retornos que convergem rápido para o custo de capital também não. Boa parte dos erros está nessa incoerência entre narrativa e planilha."]},
+   {"titulo": "Os vieses de quem avalia", "paragrafos": ["Daniel Kahneman, em Rápido e Devagar, mostra como julgamentos são afetados por atalhos mentais. Três são especialmente perigosos em valuation. A ancoragem: o preço atual ou o alvo de outro analista contamina a estimativa. O viés de confirmação: depois de gostar da empresa, o analista procura dados que confirmem a tese e descarta os que a contrariam. O excesso de confiança: intervalos de incerteza estreitos demais.", "Kahneman também sugere uma defesa útil, a visão de fora. Em vez de olhar só para os detalhes do caso, pergunta-se com que frequência empresas parecidas conseguiram o que o modelo supõe. Quantas empresas do setor cresceram 20% ao ano por dez anos seguidos? Se a resposta for quase nenhuma, a projeção precisa de uma justificativa muito forte. Outra prática, o pré-mortem, imagina que a tese fracassou daqui a três anos e pede para listar os motivos."]},
+   {"titulo": "Avaliação reversa: o que o preço está dizendo", "paragrafos": ["Em vez de calcular o valor e compará-lo com o preço, a avaliação reversa parte do preço e descobre as hipóteses que o justificam. No caso mais simples, pelo modelo de Gordon, o crescimento implícito é a taxa exigida menos o rendimento do dividendo. No exemplo da aula, uma ação de R$ 50, com dividendo esperado de R$ 3 e retorno exigido de 11%, implica crescimento perpétuo de 5% ao ano.", "Em modelos completos, ajusta-se no simulador o crescimento ou a margem até o valor por ação igualar o preço. O resultado é uma afirmação concreta sobre o futuro, que pode ser comparada com o histórico da empresa e do setor. Mauboussin e Rappaport, em Expectations Investing, defendem essa abordagem justamente porque ela substitui a pergunta difícil, quanto vale, por uma mais tratável: as expectativas embutidas no preço são altas ou baixas demais?", "Vale lembrar que a avaliação reversa também depende da taxa de desconto escolhida. No mesmo exemplo, com retorno exigido de 12%, o crescimento implícito sobe para 6%. Por isso ela deve vir acompanhada de uma faixa de taxas."]},
+   {"titulo": "Cenários, probabilidades e assimetria", "paragrafos": ["Um número único esconde a forma da distribuição. Três ou quatro cenários, cada um com uma história e uma probabilidade, mostram muito mais. O valor esperado é a média ponderada, mas a informação mais valiosa costuma estar na assimetria: quanto se ganha no cenário bom em comparação com quanto se perde no ruim. Duas ações com o mesmo valor esperado podem ter perfis muito diferentes.", "As probabilidades são subjetivas, e isso não é motivo para dispensá-las. Escrevê-las obriga a explicitar o que se acredita e permite revisar depois. Howard Marks chama de pensamento de segundo nível a disciplina de ir além da conclusão óbvia: não basta achar que a empresa vai bem; é preciso saber se o mercado já espera isso e o que aconteceria se não for assim.", "Um exemplo hipotético ajuda. Uma ação custa R$ 40. No cenário bom, com 30% de probabilidade, vale R$ 60; no base, com 50%, vale R$ 42; no ruim, com 20%, vale R$ 20. O valor esperado é R$ 43, só 7,5% acima do preço. Olhando apenas o cenário base, a ação parece justa; olhando apenas o bom, parece barata. O que a conta revela é uma assimetria modesta, com uma perda de metade do valor em um em cada cinco casos, e isso deveria pesar no tamanho da posição."]},
+   {"titulo": "Checagens com a realidade", "paragrafos": ["Algumas verificações simples pegam a maioria dos exageros. Compare margens projetadas com o histórico da empresa e com as melhores do setor. Confira se o crescimento implica uma participação de mercado plausível no último ano projetado. Verifique se o reinvestimento é compatível com o crescimento e o ROIC, como na aula de valor terminal. Calcule o peso do valor terminal no total: se passar muito de três quartos, a avaliação depende quase toda do que acontece depois do horizonte projetado.", "Também vale olhar para o macro. As hipóteses de inflação, juros e câmbio do modelo devem ser compatíveis com o cenário de referência, e a sensibilidade do valor a esses fatores deve estar clara.", "Por fim, apresente uma tabela de sensibilidade com as duas ou três hipóteses que mais movem o valor, em geral WACC, crescimento perpétuo e margem de longo prazo. Se o preço atual estiver dentro da faixa razoável da tabela, a tese de que a ação está muito barata ou muito cara é fraca. Se estiver fora, vale entender que hipótese o mercado está usando e por quê."]},
+   {"titulo": "O caso brasileiro e o que significa para investimentos", "paragrafos": ["No Brasil, eventos fora do modelo pesam: mudanças regulatórias, intervenção em preços de empresas controladas pelo governo, alterações tributárias e problemas contábeis. O caso Americanas, em 2023, quando a empresa revelou inconsistências contábeis bilionárias, lembrou que nenhuma planilha protege contra números errados na origem. Nassim Taleb insiste que os eventos que mais importam são justamente os que não aparecem nos cenários; a resposta prática é dimensionar posições pensando no que acontece se o improvável ocorrer.", "Para quem investe, uma boa avaliação vira um documento vivo: data, hipóteses, fontes, o que faria mudar de ideia. Revisá-lo periodicamente, sem reescrever a história, é o que separa um processo de uma opinião. No laboratório de fluxo de caixa descontado do site, faça a avaliação reversa de uma empresa conhecida e compare o crescimento implícito com o histórico dela."]},
+   {"titulo": "Para ir além", "paragrafos": ["Narrative and Numbers, de Damodaran, é a melhor leitura sobre a ligação entre história e números. Expectations Investing, de Mauboussin e Rappaport, detalha a avaliação reversa.", "Rápido e Devagar, de Kahneman, e The Most Important Thing, de Marks, tratam dos erros de julgamento e do pensamento de segundo nível. A aula seguinte, na trilha de ações, aplica tudo isso à montagem de uma tese de investimento."]}
+  ]}
 ]
