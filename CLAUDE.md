@@ -64,3 +64,20 @@ Valem para toda mudança de layout, CSS, gráfico ou texto de interface, em qual
 - Não mudar o formato de `config/analise.json` e `config/analise_politica.json`, gravados todo dia por rotinas automáticas.
 - Nunca escrever no site o nome de entidades ou dizer que o texto foi feito por IA (ver `.ux-profile.md`).
 - Em caso de conflito com `.ux-profile.md`, valem estas diretrizes; o perfil continua valendo para acessibilidade, tom do texto e ícones.
+
+## Modelos: leve para o simples, forte para o importante
+
+Pedido de 18/12/2026: tarefas simples vão para agentes auxiliares em modelo mais leve (`.claude/agents/`); o modelo da sessão fica para o trabalho que exige julgamento.
+
+| Agente | Modelo | Quando delegar |
+|---|---|---|
+| `Explore` | haiku | achar arquivo, série, função, classe CSS ou chave de config; ler trechos; "onde fica" e "como está hoje" |
+| `conferente-dados` | haiku | conferir CSV e JSON (datas, lacunas, repetidas, última atualização), `catalogo_series.py`, `vintage.py`, ler log de GitHub Actions |
+| `testador` | sonnet | rodar `pytest testes` e `gerar_painel.py` e resumir as falhas |
+| `redator-docs` | haiku | entrada do `CHANGELOG.md` e ajustes de texto em `documentacao/`, a partir de um resumo já decidido |
+
+Fica no modelo principal: análise macro e textos de cenário, metodologia e cálculos novos, coletores e fontes novas, decisões de visual e de UX, diagnóstico de falha que o `testador` não explicou, e qualquer mudança em `scripts/`, `config/`, `dados/` ou `.github/`.
+
+- Delegar quando a tarefa é mecânica e o resultado é fácil de conferir; na dúvida, manter no modelo principal.
+- Agentes auxiliares só leem ou escrevem texto de documentação; correção de código ou dados é sempre da sessão principal.
+- O agente `Explore` deste repositório substitui o padrão, que rodaria no modelo da sessão.
