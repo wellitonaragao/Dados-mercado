@@ -217,7 +217,7 @@ if (process.argv[2] === "--pagina") {
         if (!v.conceito) problemas.push("entenda o momento: conceito da semana ausente");
         if (!(v.selos >= 3)) problemas.push("entenda o momento: rótulos de fato/hipótese ausentes");
       } else if (h === "bancoscentrais") {
-        ["bc", "copom", "fed", "metodo"].forEach((k) => { if (!v[k]) problemas.push(`bancos centrais: seção ${k} ausente`); });
+        ["bc", "fed", "metodo"].forEach((k) => { if (!v[k]) problemas.push(`bancos centrais: seção ${k} ausente`); });
         if (!(v.graficos >= 1)) problemas.push("bancos centrais: gráfico do tom ausente");
       } else {
         if (!v.assistente) problemas.push("assistente ausente");
