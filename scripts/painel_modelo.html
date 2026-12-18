@@ -1475,9 +1475,25 @@ function linhas(g, cfg) {
   // marcos de eventos e variação no período: só em séries históricas (eixo de datas que termina até hoje)
   const dom = x.domain().map(Number);
   const historico = cfg.tipoX !== "linear" && xs.some((v) => v instanceof Date) && dom[1] <= Date.now() + 40 * 864e5;
-  const marcosAqui = historico && cfg.marcos !== false && dom[1] - dom[0] > 60 * 864e5 ? MARCOS.filter(([dt]) => +dt >= dom[0] && +dt <= dom[1]) : [];
+  const marcosAqui = historico && cfg.marcos !== false && dom[1] - dom[0] > 60 * 864e5 ? marcosDe(cfg.regiaoMarcos || (VISOES_MUNDO.has(base) ? "mundo" : "br")).filter(([dt]) => +dt >= dom[0] && +dt <= dom[1]) : [];
   const verMarcos = MARCOS_ON && marcosAqui.length > 0;
-  if (verMarcos) m.t = 26;
+  // rótulos dos marcos em até 3 faixas (pedido de 18/12/2026): um rótulo que encostaria no anterior desce para a faixa de baixo, em vez de sumir
+  const rotMarcos = [];
+  if (verMarcos) {
+    // cada faixa guarda os trechos já ocupados; o rótulo tenta à direita da linha e, se não couber, à esquerda
+    const faixas = [];
+    const livre = (f, a, b) => (faixas[f] || []).every(([c, d]) => b + 10 <= c || a >= d + 10);
+    marcosAqui.forEach(([dt, nome]) => {
+      const px = x(dt), w = nome.length * 6.4;
+      const lados = [false, true].map((dir) => ({dir, a: dir ? px - 4 - w : px + 4})).filter((o) => o.a >= 0 && o.a + w <= W - 2);
+      for (let f = 0; f < 3; f++) {
+        const o = lados.find((l) => livre(f, l.a, l.a + w));
+        if (o) { (faixas[f] ||= []).push([o.a, o.a + w]); rotMarcos.push({px, nome, dir: o.dir, f}); return; }
+      }
+    });
+    const fins = faixas;
+    m.t = 12 + 14 * Math.max(1, fins.length);
+  }
   g._dados = {series, rotX: cfg.rotX || (cfg.tipoX === "linear" ? "Eixo" : "Data"), marcos: marcosAqui.length > 0};
   const y = d3.scaleLinear(cfg.yDom || d3.extent(ys.filter((v) => v != null)), [H - m.b, m.t]).nice();
   const nx = cfg.nx ? cfg.nx(W) : (W < 600 ? 5 : 10);
@@ -1495,13 +1511,11 @@ function linhas(g, cfg) {
     svg.append("path").attr("fill", "#DDEDFF").attr("d", d3.area((p) => x(p.x), (p) => y(p.lo), (p) => y(p.hi)).defined((p) => p.lo != null && p.hi != null)(b));
   }
   if (verMarcos) {
-    const gm = svg.append("g").attr("aria-hidden", "true"); let fim = -Infinity;
-    marcosAqui.forEach(([dt, nome]) => {
-      const px = x(dt);
-      gm.append("line").attr("x1", px).attr("x2", px).attr("y1", m.t - 6).attr("y2", H - m.b).attr("stroke", "#AEBDCB").attr("stroke-dasharray", "2 4");
-      const w = nome.length * 6.4, dir = px + 4 + w > W - m.r, x0 = dir ? px - 4 - w : px + 4;
-      if (x0 >= fim + 10 && x0 >= 0) { gm.append("text").attr("x", dir ? px - 4 : px + 4).attr("y", 14).attr("text-anchor", dir ? "end" : "start").attr("font-size", 12).attr("fill", "#586D81").text(nome); fim = x0 + w; }
-    });
+    const gm = svg.append("g").attr("aria-hidden", "true").attr("class", "marcos");
+    marcosAqui.forEach(([dt]) => { const px = x(dt);
+      gm.append("line").attr("x1", px).attr("x2", px).attr("y1", m.t - 6).attr("y2", H - m.b).style("stroke", "var(--cinza-300, #AEBDCB)").attr("stroke-dasharray", "2 4"); });
+    rotMarcos.forEach(({px, nome, dir, f}) => gm.append("text").attr("x", dir ? px - 4 : px + 4).attr("y", 14 + 14 * f).attr("text-anchor", dir ? "end" : "start")
+      .attr("font-size", 12).style("fill", "var(--texto-2)").text(nome));
   }
   const linha = d3.line((p) => x(p.x), (p) => y(p.y)).defined((p) => p.y != null);
   // colunas (agrupadas lado a lado quando há mais de uma série de colunas) e áreas vêm antes das linhas
@@ -1602,6 +1616,8 @@ function linhas(g, cfg) {
         tip.appendChild(el("div", {class: "tr"}, a, v));
       });
       (cfg.extraTip ? cfg.extraTip(xv) : []).forEach(([a, b]) => tip.appendChild(el("div", {class: "tr"}, el("span", {text: a}), el("span", {text: b}))));
+      // marco de evento perto da mira: o nome aparece no quadro (útil quando o rótulo não coube no alto)
+      if (verMarcos) { const ev = marcosAqui.filter(([dt]) => Math.abs(x(dt) - x(new Date(xv))) <= 6).map(([, n]) => n); if (ev.length) tip.appendChild(el("div", {class: "ev", text: ev.join(" · ")})); }
       if (comVar != null) tip.appendChild(el("div", {class: "nota-tip", text: `Entre parênteses: variação desde ${fData(new Date(comVar))}`}));
       if (verMarcos) { const tol = Math.max(3 * 864e5, passoX * 0.6), evt = marcosAqui.find(([dt]) => Math.abs(+dt - xv) <= tol);
         if (evt) tip.appendChild(el("div", {class: "tr ev"}, el("span", {text: evt[1]}), el("span", {text: fData(evt[0])}))); }
@@ -3183,7 +3199,8 @@ function visaoMacro(d, parte = null) {
     const todos = [...mesesCal, ...mesesProj];
     const lin = (rot, cod, ind) => { const m = new Map(serieSG(cod).map((o) => [o.data, o.v]));
       const pj = new Map(proj.filter((r) => r.indicador === ind).map((r) => [r.mes, r.mediana]));
-      return {rot, proj: new Set(todos.filter((x) => !m.has(x) && pj.has(x))), v: Object.fromEntries(todos.map((x) => [x, m.has(x) ? m.get(x) : (pj.has(x) ? pj.get(x) : null)]))}; };
+      const nu = (rot.match(/^Núcleo (\w+)$/) || [])[1];
+      return {rot, sub: nu ? NUCLEO_NOME[nu] : null, proj: new Set(todos.filter((x) => !m.has(x) && pj.has(x))), v: Object.fromEntries(todos.map((x) => [x, m.has(x) ? m.get(x) : (pj.has(x) ? pj.get(x) : null)]))}; };
     mapaCalor(s3b, [lin("IPCA", "433", "IPCA"), lin("IPCA – serviços", "10844"), lin("IPCA – livres", "11428"), lin("IPCA – monitorados", "4449"), lin("IPCA – industriais", "27863"), lin("IPCA – alimentação no domicílio", "27864"),
       lin("IPCA – bens não duráveis", "10841"), lin("IPCA – bens semiduráveis", "10842"), lin("IPCA – bens duráveis", "10843"), lin("IPCA – não comercializáveis", "4448"),
       lin("IPCA-15", "7478"), lin("INPC", "188"), lin("IGP-M", "189", "IGP-M"), lin("Núcleo EX0", "11427"), lin("Núcleo EX3", "27839"),
@@ -3768,6 +3785,7 @@ function visaoMetaAtuarial(d) {
     const anos = est.ate.slice(0, 4) - est.de.slice(0, 4);
     linhas(g, {fx: anos >= 2 ? d3.utcFormat("%Y") : fMesAnoT, ticks: ticksAnos(est.de, est.ate), nx: (W) => Math.min(per.length + 1, W < 600 ? 5 : 8), fy: (v) => L.format("+.1f")(v) + "%",
       fTip: (v) => fPct(v) + "%", zero: true, H: 340, series, aria: "Meta atuarial e benchmarks acumulados", vazio: "Marque ao menos uma série.",
+      marcos: false,  // retorno acumulado contra a meta: eventos não ajudam a ler (pedido de 18/12/2026)
       tituloTip: (xv) => fMesAnoT(new Date(xv))});
     leg.replaceChildren(); if (series.length) legenda(leg, series.map((z) => [z.nome, z]));
     // quadro: janelas que terminam no último mês do período
@@ -7345,7 +7363,7 @@ function visaoEconomia(d) {
   if (IN.nucleos) {
     const s = secao("Os sete núcleos do Banco Central", "Cada núcleo acumulado em 12 meses, em % (SGS 4466 MS, 11426 MA, 11427 EX0, 16121 EX1, 16122 DP, 27838 EX2, 27839 EX3), e o IPCA cheio.");
     const nomes = ["MS", "MA", "EX0", "EX1", "DP", "EX2", "EX3"];
-    erGrafico(s, est, "nuc", [{nome: "IPCA", cor: CINZA, tracejada: true, largura: 2, pts: erSer(IN.nucleos, "ipca")}, ...nomes.map((n, i) => ({nome: n, cor: COR[i % COR.length], pts: erSer(IN.nucleos, n)}))],
+    erGrafico(s, est, "nuc", [{nome: "IPCA", cor: CINZA, tracejada: true, largura: 2, pts: erSer(IN.nucleos, "ipca")}, ...nomes.map((n, i) => ({nome: `${n} (${NUCLEO_NOME[n]})`, cor: COR[i % COR.length], pts: erSer(IN.nucleos, n)}))],
       {aria: "Núcleos de inflação em 12 meses", fTip: (v) => f2(v) + "%"}, "5");
     const ul = IN.nucleos.linhas[IN.nucleos.linhas.length - 1], vals = nomes.map((n) => ul[IN.nucleos.colunas.indexOf(n)]).filter((v) => v != null);
     if (vals.length) leitura(s, `Em ${mesAno(ul[0])}, os núcleos iam de ${erPct(d3.min(vals))} a ${erPct(d3.max(vals))} em 12 meses. Quanto mais próximos entre si, mais clara é a tendência.`);
@@ -8148,13 +8166,25 @@ function visaoCreditoPrivado(d) {
   if (SC.data) {
     const s = secao("Spreads no mercado secundário de debêntures", `Taxas indicativas da ANBIMA em ${fd(SC.data)} para ${SC.n_total} debêntures. Debêntures em IPCA: spread = taxa da debênture − taxa da NTN-B que a própria ANBIMA indica como referência, em pontos-base (bps; 100 bps = 1 p.p.). Debêntures DI+: a sobretaxa ao DI. Cada ponto é um papel; a linha escura liga as medianas por faixa de duration. Cálculo do site.`);
     est.ix = est.ix || "IPCA";
-    const g = el("div", {class: "grafico"});
-    const des = () => cpDispersao(g, ((SC.pontos || {})[est.ix] || []), est.ix === "IPCA"
-      ? {aria: "Spread das debêntures em IPCA contra a duration", cor: COR[0], fy: (v) => erN(v, 0), fTip: (v) => `${erN(v, 0)} bps sobre a NTN-B`, mediana: (SC.mediana_faixa || {}).IPCA}
-      : {aria: "Sobretaxa das debêntures DI+ contra a duration", cor: COR[2], fy: (v) => erN(v, 1), fTip: (v) => `DI + ${erN(v, 2)}%`, mediana: (SC.mediana_faixa || {})["DI+"]});
+    // sem os estressados (pedido de 18/12/2026): spread acima da cerca de Tukey do indexador (3º quartil + 1,5 × distância entre quartis)
+    const temEst = !!(SC.estresse && SC.tabela_sem_estresse);
+    est.pap = temEst ? (est.pap || "todos") : "todos";
+    const g = el("div", {class: "grafico"}), notaEst = el("p", {class: "nota"}), boxTab = el("div");
+    const des = () => {
+      const sem = est.pap === "sem", mf = (sem ? SC.mediana_faixa_sem_estresse : SC.mediana_faixa) || {};
+      const pts = ((SC.pontos || {})[est.ix] || []).filter((p) => !(sem && p[4]));
+      cpDispersao(g, pts, est.ix === "IPCA"
+        ? {aria: "Spread das debêntures em IPCA contra a duration", cor: COR[0], fy: (v) => erN(v, 0), fTip: (v) => `${erN(v, 0)} bps sobre a NTN-B`, mediana: mf.IPCA}
+        : {aria: "Sobretaxa das debêntures DI+ contra a duration", cor: COR[2], fy: (v) => erN(v, 1), fTip: (v) => `DI + ${erN(v, 2)}%`, mediana: mf["DI+"]});
+      const c = temEst ? SC.estresse[est.ix] : null;
+      notaEst.textContent = !c ? "" : `Estressados: ${c.n} papéis com ${est.ix === "IPCA" ? `spread acima de ${erN(c.limite, 0)} bps` : `sobretaxa acima de ${erN(c.limite, 2)}%`}, o limite estatístico de valor atípico do próprio grupo (3º quartil + 1,5 vez a distância entre o 1º e o 3º quartis). ${sem ? "Fora do gráfico e da tabela." : "Incluídos no gráfico e na tabela."}`;
+      boxTab.replaceChildren();
+      tabela(boxTab, ["Grupo", "Unidade", "Papéis", "Percentil 25", "Mediana", "Percentil 75"], ((sem ? SC.tabela_sem_estresse : SC.tabela) || []).map((r) => [r.grupo, r.unidade, String(r.n), erN(r.p25, r.unidade.startsWith("bps") ? 0 : 2), erN(r.mediana, r.unidade.startsWith("bps") ? 0 : 2), erN(r.p75, r.unidade.startsWith("bps") ? 0 : 2)]));
+      tabelasOrdenaveis();
+    };
     selectEm(s, "Indexador", [["IPCA", "IPCA + taxa (spread sobre a NTN-B)"], ["DI+", "DI + sobretaxa"]], est.ix, (k) => { est.ix = k; des(); });
-    s.appendChild(g); des();
-    tabela(s, ["Grupo", "Unidade", "Papéis", "Percentil 25", "Mediana", "Percentil 75"], (SC.tabela || []).map((r) => [r.grupo, r.unidade, String(r.n), erN(r.p25, r.unidade.startsWith("bps") ? 0 : 2), erN(r.mediana, r.unidade.startsWith("bps") ? 0 : 2), erN(r.p75, r.unidade.startsWith("bps") ? 0 : 2)]));
+    if (temEst) selectEm(s, "Papéis", [["todos", "Todos"], ["sem", "Sem os estressados"]], est.pap, (k) => { est.pap = k; des(); });
+    s.append(g, notaEst, boxTab); des();
     const px = SC.por_indexador || {};
     leitura(s, `Das ${SC.n_total} debêntures da ANBIMA em ${fd(SC.data)}, ${px.IPCA || 0} são em IPCA, ${px["DI+"] || 0} em DI + sobretaxa, ${px.Prefixado || 0} prefixadas e ${px["% do DI"] || 0} em % do DI. A mediana do spread das debêntures em IPCA estava em ${erN(ip.mediana, 0)} bps, com metade dos papéis entre ${erN(ip.p25, 0)} e ${erN(ip.p75, 0)} bps. A distância entre o percentil 25 e o 75 mostra o quanto o mercado separa emissores bons dos arriscados.`);
     cpNota(s, "spread_ipca"); cpNota(s, "spread_di");
@@ -8218,18 +8248,12 @@ function visaoCreditoPrivado(d) {
     tabela(s, ["Indexador", "R$ bilhões", "% do IDA"], Object.entries(PI).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, erN(v, 1), erPct(v / ES.valor_total_bi * 100, 1)]));
     if ((ES.muro || {}).linhas) {
       s.appendChild(el("p", {class: "sub", text: "Muro de vencimentos: valor a mercado que vence em cada ano, por indexador, R$ bilhões"}));
-      const M = ES.muro, cols = M.colunas.slice(1), g = el("div", {class: "grafico"});
-      legenda(s, cols.map((c, i) => [c, {cor: COR[i % COR.length]}])); s.appendChild(g);
-      const W = Math.max(300, g.clientWidth), H = 300, m = {t: 10, r: 16, b: 28, l: 48};
-      const dados = M.linhas.map((r) => Object.fromEntries([["ano", r[0]], ...cols.map((c, i) => [c, r[i + 1] || 0])]));
-      const pil = d3.stack().keys(cols)(dados), x = d3.scaleBand(dados.map((r) => r.ano), [m.l, W - m.r]).padding(0.15);
-      const y = d3.scaleLinear([0, d3.max(pil[pil.length - 1], (p) => p[1]) || 1], [H - m.b, m.t]).nice();
-      const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", "Vencimentos das debêntures do IDA por ano e indexador");
-      svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(x.domain().filter((a, i) => W > 600 || i % 3 === 0)).tickSizeOuter(0));
-      svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
-      pil.forEach((camada, i) => svg.append("g").attr("fill", COR[i % COR.length]).selectAll("rect").data(camada).join("rect")
-        .attr("x", (p) => x(p.data.ano)).attr("width", x.bandwidth()).attr("y", (p) => y(p[1])).attr("height", (p) => Math.max(0, y(p[0]) - y(p[1])))
-        .append("title").text((p) => `${p.data.ano} – ${camada.key}: R$ ${erN(p[1] - p[0], 2)} bi`));
+      // barras empilhadas do componente comum (pedido de 18/12/2026): o quadro do mouse mostra o total do ano e cada indexador com cor e valor
+      const M = ES.muro, cols = M.colunas.slice(1), comps = cols.map((c, i) => ({nome: c, cor: COR[i % COR.length]}));
+      legenda(s, comps.map((c) => [c.nome, {cor: c.cor, tipo: "colunas"}]));
+      barrasEmpilhadas(areaGrafico(s), {rows: M.linhas.map((r) => ({x: String(r[0]), vals: cols.map((c, i) => r[i + 1] || 0), total: d3.sum(cols, (c, i) => r[i + 1] || 0)})),
+        comps, semTraco: true, H: 300, fx: (a) => a, fy: (v) => erN(v, 0), fTip: (v) => `R$ ${erN(v, 2)} bi`, fTit: (a) => `Vencem em ${a}`, nomeTotal: "Total",
+        aria: "Vencimentos das debêntures do IDA por ano e indexador"});
     }
     if ((ES.top_emissores || []).length) {
       s.appendChild(el("p", {class: "sub", text: "Maiores emissores do IDA (grupo econômico como a ANBIMA informa)"}));
@@ -10764,10 +10788,40 @@ window.addEventListener("hashchange", () => { const b = ALIAS[location.hash.repl
 })();
 // ============================================================ marcos de eventos nos gráficos de série histórica
 // Datas que mudaram o rumo dos mercados; aparecem como linhas finas nos gráficos com eixo de datas (dá para esconder no menu da seção).
-const MARCOS = [["2008-09-15", "Quebra do Lehman"], ["2013-05-22", "Taper tantrum"], ["2015-09-09", "Perda do grau de investimento"], ["2016-08-31", "Impeachment"],
-  ["2016-10-19", "Copom começa a cortar"], ["2017-05-18", "Joesley Day"], ["2018-10-28", "Eleição"], ["2020-03-11", "Pandemia"], ["2021-03-17", "Copom começa a subir"],
-  ["2022-02-24", "Guerra na Ucrânia"], ["2022-03-16", "Fed começa a subir"], ["2022-10-30", "Eleição"], ["2023-08-02", "Copom começa a cortar"],
-  ["2024-09-18", "Fed corta e Copom sobe"], ["2025-04-02", "Tarifas dos EUA"], ["2026-10-04", "Eleição (1º turno)"]].map(([d, n]) => [pData(d), n]);
+// O que é cada núcleo do IPCA (Banco Central, Relatório de Inflação de jun/2018, boxe "Novas medidas de núcleo"); pedido de 18/12/2026
+const NUCLEO_NOME = {MS: "médias aparadas com suavização", MA: "médias aparadas", DP: "dupla ponderação", EX0: "sem alimentação no domicílio e monitorados",
+  EX1: "sem alimentos voláteis e combustíveis", EX2: "serviços, industriais e alimentos selecionados", EX3: "serviços e industriais selecionados"};
+// Cada marco diz em que gráficos aparece (pedido de 18/12/2026): [data, nome nos gráficos do Brasil, nome nos gráficos do exterior];
+// null = não aparece naquela região. Eventos globais que mexem com o Brasil aparecem nos dois.
+const MARCOS_TODOS = [
+  ["2008-09-15", "Quebra do Lehman", "Quebra do Lehman"],
+  ["2012-07-26", null, "BCE: \"o que for preciso\""],
+  ["2013-05-22", "Taper tantrum", "Taper tantrum"],
+  ["2015-09-09", "Perda do grau de investimento", null],
+  ["2015-12-16", null, "Fed volta a subir"],
+  ["2016-06-23", null, "Brexit"],
+  ["2016-08-31", "Impeachment", null],
+  ["2016-10-19", "Copom começa a cortar", null],
+  ["2016-11-08", null, "Eleição nos EUA"],
+  ["2017-05-18", "Joesley Day", null],
+  ["2018-10-28", "Eleição 2018", null],
+  ["2019-07-31", null, "Fed começa a cortar"],
+  ["2020-03-11", "Pandemia", "Pandemia"],
+  ["2020-11-03", null, "Eleição nos EUA"],
+  ["2021-03-17", "Copom começa a subir", null],
+  ["2022-02-24", "Guerra na Ucrânia", "Guerra na Ucrânia"],
+  ["2022-03-16", null, "Fed começa a subir"],
+  ["2022-10-30", "Eleição 2022", null],
+  ["2023-03-10", null, "Quebra do SVB"],
+  ["2023-08-02", "Copom começa a cortar", null],
+  ["2024-09-18", "Copom volta a subir", "Fed começa a cortar"],
+  ["2024-11-05", null, "Eleição nos EUA"],
+  ["2025-04-02", "Tarifas dos EUA", "Tarifas dos EUA"],
+  ["2026-10-04", "Eleição 2026", null],
+].map(([d, br, mundo]) => ({d: pData(d), br, mundo}));
+// páginas sobre o resto do mundo: exterior e bancos centrais; o resto do site é Brasil (um gráfico pode forçar com cfg.regiaoMarcos)
+const VISOES_MUNDO = new Set(["exterior", "global", "liquidez", "bancoscentrais"]);
+function marcosDe(regiao) { return MARCOS_TODOS.filter((o) => o[regiao]).map((o) => [o.d, o[regiao]]); }
 let MARCOS_ON = true;
 try { MARCOS_ON = localStorage.getItem("marcos") !== "nao"; } catch (e) { /* sem armazenamento */ }
 // esconde as dicas abertas por toque quando a pessoa toca fora do gráfico

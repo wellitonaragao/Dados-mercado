@@ -128,24 +128,44 @@ def secundario(an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
     out = {"data": ult, "n_total": int(len(d)), "por_indexador": d.indexador.value_counts().to_dict(),
            "sem_taxa": int(d.taxa_indicativa.isna().sum())}
     out["ipca_sem_ref"] = int(((d.indexador == "IPCA") & d.taxa_ntnb.isna()).sum())
-    tab = []
-    for ix, unid in (("IPCA", "bps sobre a NTN-B"), ("DI+", "p.p. sobre o DI")):
-        q = _quantis(d[d.indexador == ix].spread)
-        tab.append({"grupo": f"{ix}: todas", "unidade": unid, **q})
-        for _, _, nome in FAIXAS:
-            q = _quantis(d[(d.indexador == ix) & (d.faixa == nome)].spread)
-            if q["n"]:
-                tab.append({"grupo": f"{ix}: {nome}", "unidade": unid, **q})
-    out["tabela"] = tab
+    # papéis estressados (pedido de 18/12/2026): spread acima da cerca superior de Tukey do próprio indexador
+    # (3º quartil + 1,5 × distância entre quartis). Critério estatístico, sem limite escolhido à mão.
+    d["estressado"] = False
+    corte = {}
+    for ix in ("IPCA", "DI+"):
+        sp = d.loc[d.indexador == ix, "spread"].dropna()
+        if len(sp) >= 8:
+            q1, q3 = sp.quantile(.25), sp.quantile(.75)
+            lim = q3 + 1.5 * (q3 - q1)
+            d.loc[(d.indexador == ix) & (d.spread > lim), "estressado"] = True
+            corte[ix] = {"limite": _r(lim, 2), "n": int(((d.indexador == ix) & (d.spread > lim)).sum())}
+    out["estresse"] = corte
+
+    def tabela(x: pd.DataFrame) -> list:
+        tab = []
+        for ix, unid in (("IPCA", "bps sobre a NTN-B"), ("DI+", "p.p. sobre o DI")):
+            q = _quantis(x[x.indexador == ix].spread)
+            tab.append({"grupo": f"{ix}: todas", "unidade": unid, **q})
+            for _, _, nome in FAIXAS:
+                q = _quantis(x[(x.indexador == ix) & (x.faixa == nome)].spread)
+                if q["n"]:
+                    tab.append({"grupo": f"{ix}: {nome}", "unidade": unid, **q})
+        return tab
+
+    def mediana_faixa(x: pd.DataFrame) -> dict:
+        # curva mediana por faixa de duration (para a linha sobre a dispersão)
+        return {ix: [[(a + min(b, 12)) / 2, _r(x[(x.indexador == ix) & (x.faixa == n)].spread.median())]
+                     for a, b, n in FAIXAS if x[(x.indexador == ix) & (x.faixa == n)].spread.notna().any()]
+                for ix in ("IPCA", "DI+")}
+
+    sem = d[~d.estressado]
+    out["tabela"], out["tabela_sem_estresse"] = tabela(d), tabela(sem)
     pts = {}
     for ix in ("IPCA", "DI+"):
         z = d[(d.indexador == ix) & d.spread.notna() & d.dur_anos.notna()]
-        pts[ix] = [[_r(a, 2), _r(b, 2 if ix == "DI+" else 0), c, e] for a, b, c, e in zip(z.dur_anos, z.spread, z.codigo, z.emissor)]
+        pts[ix] = [[_r(a, 2), _r(b, 2 if ix == "DI+" else 0), c, e, int(f)] for a, b, c, e, f in zip(z.dur_anos, z.spread, z.codigo, z.emissor, z.estressado)]
     out["pontos"] = pts
-    # curva mediana por faixa de duration (para a linha sobre a dispersão)
-    out["mediana_faixa"] = {ix: [[(a + min(b, 12)) / 2, _r(d[(d.indexador == ix) & (d.faixa == n)].spread.median())]
-                                 for a, b, n in FAIXAS if d[(d.indexador == ix) & (d.faixa == n)].spread.notna().any()]
-                            for ix in ("IPCA", "DI+")}
+    out["mediana_faixa"], out["mediana_faixa_sem_estresse"] = mediana_faixa(d), mediana_faixa(sem)
     desc = d[d.pct_pu_par < LIMITE_PU_PAR].sort_values("pct_pu_par")
     out["desconto"] = {"limite": LIMITE_PU_PAR, "n": int(len(desc)), "n_emissores": int(desc.emissor.nunique()),
                        "linhas": [[r.codigo, r.emissor, r.indexador, r.remuneracao, _r(r.taxa_indicativa, 2), _r(r.spread, 2),
