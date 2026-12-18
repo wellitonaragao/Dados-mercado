@@ -39,6 +39,15 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 - `.claude/agents/`: `Explore` (haiku, busca e leitura; substitui o padrão), `conferente-dados` (haiku, checagens de CSV e JSON, catálogo, vintage e logs), `testador` (sonnet, pytest e geração do site) e `redator-docs` (haiku, changelog e textos de documentação). Só leem ou escrevem documentação.
 - `CLAUDE.md`: nova seção dizendo quando delegar a cada agente e o que fica no modelo principal. Site, dados e workflows não mudam.
 
+## 18/12/2026: eventos por região, núcleos com nome, spreads sem estressados e muro de vencimentos
+
+- Marcos de eventos nos gráficos: cada evento diz se aparece nos gráficos do Brasil, do exterior ou nos dois (`MARCOS_TODOS`). Exterior e bancos centrais deixam de mostrar eventos só do Brasil (Joesley Day, Copom, eleições, impeachment, grau de investimento) e ganham os seus (BCE "o que for preciso", Fed volta a subir, Brexit, eleições nos EUA, Fed começa a cortar, quebra do SVB). Eventos só dos EUA saem dos gráficos do Brasil; os globais (Lehman, pandemia, guerra na Ucrânia, tarifas) ficam nos dois.
+- Rótulos dos eventos em até 3 faixas, à direita ou à esquerda da linha, para não sumirem; eleições com o ano; o nome do evento também aparece no quadro do mouse. O gráfico de metas acumuladas não mostra eventos.
+- Núcleos do IPCA com o nome ao lado do código (MS, MA, DP, EX0 a EX3), conforme o boxe do Banco Central de jun/2018.
+- Relógio de investimento: nota explicando que o último ponto é o mês mais recente com IBC-Br publicado.
+- Spreads de debêntures: opção "Sem os estressados" (spread acima da cerca de Tukey do indexador: 3º quartil + 1,5 × distância entre quartis), com gráfico, mediana e tabela recalculados.
+- Muro de vencimentos do IDA no componente de barras empilhadas: o quadro do mouse mostra o total do ano e cada indexador.
+
 ## 18/12/2026: teste de datas aceita a vigência das taxas do BCE
 
 - `zona_euro_bce.csv` traz a taxa de depósito do BCE na data em que passa a valer (decisão de 17/12, vigência em 23/12). O teste de integridade barrava datas mais de 3 dias à frente e deixava o workflow "Testes" vermelho desde a coleta de 17/12; esse arquivo agora tem folga de 10 dias. Site e dados não mudam.

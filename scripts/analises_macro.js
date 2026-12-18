@@ -288,6 +288,9 @@
     const rank = Object.entries(linha.ativos).filter(([k, v]) => v && k !== "CDI").sort((p, q) => q[1].sobre_cdi - p[1].sobre_cdi);
     leitura(s, `Em ${mesAno(a.mes + "-01")}, o regime é ${a.reg}: o crescimento do IBC-Br ${a.dc >= 0 ? "acelera" : "desacelera"} (${fSin2(a.dc)} p.p. em 3 meses, a ${pct(a.cres)} em 12 meses) e a inflação dos núcleos ${a.di >= 0 ? "acelera" : "desacelera"} (${fSin2(a.di)} p.p., a ${pct(a.infl)})${Math.min(Math.abs(a.dc), Math.abs(a.di)) < 0.1 ? "; o ponto está quase na fronteira entre dois regimes, então a classificação pode mudar com o próximo dado" : ""}. Nesse regime, desde ${R.inicio.slice(0, 4)}, ${rank.length ? `o melhor foi ${rank[0][0]} (${fSin(rank[0][1].sobre_cdi)} p.p. ao ano sobre o CDI) e o pior, ${rank[rank.length - 1][0]} (${fSin(rank[rank.length - 1][1].sobre_cdi)} p.p.)` : "não há meses suficientes"}.`);
     const g = el("div", {class: "grafico"}); s.appendChild(g); relogio(g, R);
+    // por que o último ponto fica uns dois meses atrás (pergunta de 18/12/2026): o IBC-Br sai cerca de 45 dias depois do mês
+    { const [ya, ma] = a.mes.split("-").map(Number), prox = new Date(Date.UTC(ya, ma, 1)), sai = new Date(Date.UTC(ya, ma + 2, 1));
+      s.appendChild(el("p", {class: "nota", text: `O último ponto é ${mesAno(a.mes + "-01")}, o mês mais recente com IBC-Br e núcleos publicados. O IBC-Br de ${mesAno(prox.toISOString().slice(0, 10))} sai em meados de ${mesAno(sai.toISOString().slice(0, 10))}; os núcleos do IPCA saem antes, por volta do dia 10 do mês seguinte.`})); }
     if (!est("regimes").modo) est("regimes").modo = "sobre_cdi";
     const caixa = el("div");
     const tab = () => {
