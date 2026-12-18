@@ -18,6 +18,10 @@ JSONS = sorted((RAIZ / "config").rglob("*.json")) + sorted((RAIZ / "dados").glob
 # Arquivos em que datas futuras são esperadas (agenda de divulgações).
 COM_DATAS_FUTURAS = {"dados/macro/calendario.csv"}
 
+# Taxas do BCE são datadas pelo dia em que passam a valer, até uma semana depois da
+# reunião (ex.: decisão de 17/12/2026, vigência em 23/12/2026). Folga de 10 dias só aqui.
+FOLGA_DIAS = {"dados/macro/zona_euro_bce.csv": 10}
+
 # Repetições conhecidas, registradas no diagnóstico (etapa 00) para tratamento na
 # etapa 15. Não se apaga dado histórico sem conferir na fonte. O teste falha se
 # aparecer repetição nova ou se o número conhecido crescer.
@@ -51,7 +55,7 @@ def test_datas_validas_e_sem_futuro(caminho):
     datas = pd.to_datetime(df["data"], errors="coerce", format="mixed")
     invalidas = datas.isna() & df["data"].notna()
     assert not invalidas.any(), f"datas inválidas: {df.loc[invalidas, 'data'].head().tolist()}"
-    limite = pd.Timestamp(dt.date.today() + dt.timedelta(days=3))
+    limite = pd.Timestamp(dt.date.today() + dt.timedelta(days=FOLGA_DIAS.get(_rel(caminho), 3)))
     futuras = datas > limite
     assert not futuras.any(), f"datas no futuro na coluna data: {df.loc[futuras, 'data'].head().tolist()}"
 

@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 18/12/2026: teste de datas aceita a vigência das taxas do BCE
+
+- `zona_euro_bce.csv` traz a taxa de depósito do BCE na data em que passa a valer (decisão de 17/12, vigência em 23/12). O teste de integridade barrava datas mais de 3 dias à frente e deixava o workflow "Testes" vermelho desde a coleta de 17/12; esse arquivo agora tem folga de 10 dias. Site e dados não mudam.
+
 ## 17/12/2026: comparar com qualquer data nas curvas de juros e traço no quadro do mouse
 
 - "Comparar com" (data anterior, 1 semana, 1 mês, 3 meses, 1 ano antes ou qualquer data publicada) também nas curvas de DI1 (comparação entre pregões e quanto cada vencimento andou), na curva de NTN-B e na comparação entre datas da curva ANBIMA. A comparação fixa que já existia (1, 5 e 20 pregões; dia anterior e 5 dias) continua como primeira opção. O seletor virou um componente único (`compararCom`), usado também no spread de crédito.
