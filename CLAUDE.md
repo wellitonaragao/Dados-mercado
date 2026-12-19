@@ -105,3 +105,11 @@ Antes de escrever, parar no primeiro degrau que resolve por inteiro:
 - Atalho com limite conhecido leva o comentário `atalho: <limite>, <quando melhorar>`.
 - Nunca cortar: validação de dados de fontes externas, tratamento de erro que evita perder dados, a regra de ausências (ponto ausente fica ausente), segurança, acessibilidade e qualquer coisa que o dono do repositório pediu.
 - Ao terminar, além do relatório que o `AGENTS.md` pede, dizer em uma ou duas linhas o que ficou de fora ou não foi conferido.
+
+## Saída de comandos (RTK)
+
+Pedido de 19/12/2026: nas sessões do Claude Code na nuvem, `.claude/hooks/instalar-rtk.sh` (chamado no início da sessão por `.claude/settings.json`) liga o RTK (`rtk-ai/rtk` no GitHub), que resume a saída de comandos como `git status`, `pytest`, `ls` e `find`. Comandos com `>` ou `|` não são resumidos.
+
+- Tratar a saída resumida como completa. Se vier vazia quando devia ter conteúdo, quebrada ou contrária ao código de saída, rodar de novo com `rtk proxy <comando>`, que mostra a saída inteira.
+- Se o início da sessão mostrar "AVISO RTK", investigar a causa (download, assinatura, versão nova, permissão; detalhe em `~/.cache/rtk/instalar.log`) e corrigir o script, porque a economia vale a pena.
+- Nunca desligar a conferência da assinatura nem baixar o RTK de outro lugar que não a página oficial de versões (`github.com/rtk-ai/rtk/releases`). Troca de versão só com a assinatura nova tirada do `checksums.txt` da mesma versão e conferida no arquivo baixado.
