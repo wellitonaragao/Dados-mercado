@@ -100,8 +100,8 @@ Antes de escrever, parar no primeiro degrau que resolve por inteiro:
 - Preguiça na solução, nunca na entrega: ajustar todos os chamadores, testes, fichas do catálogo e documentação que a mudança afeta.
 - Correção de erro: procurar todos os chamadores da função antes de mexer e corrigir a causa uma vez, no código compartilhado.
 - Sem abstração, camada, opção, configuração ou código "para depois" que ninguém pediu. Apagar código vale mais que acrescentar (dados e histórico nunca se apagam, ver `AGENTS.md`). Manter a estrutura, os nomes e as convenções que o repositório já tem.
-- Lógica nova não trivial (condição, laço, leitura de arquivo, cálculo financeiro) sai com um teste pequeno; mudança trivial não precisa.
+- Lógica nova não trivial (condição, laço, leitura de arquivo, cálculo financeiro) sai com um teste pequeno; mudança trivial não precisa (cálculo sempre leva teste, como pede o `AGENTS.md`).
 - Entre duas soluções do mesmo tamanho, ficar com a que trata bem os casos de borda (série vazia, dado ausente, NaN).
 - Atalho com limite conhecido leva o comentário `atalho: <limite>, <quando melhorar>`.
-- Nunca cortar: validação de dados de fontes externas, tratamento de erro que evita perder dados, a regra de ausências (ponto ausente fica ausente), segurança, acessibilidade e qualquer coisa que o Welliton pediu.
+- Nunca cortar: validação de dados de fontes externas, tratamento de erro que evita perder dados, a regra de ausências (ponto ausente fica ausente), segurança, acessibilidade e qualquer coisa que o dono do repositório pediu.
 - Ao terminar, além do relatório que o `AGENTS.md` pede, dizer em uma ou duas linhas o que ficou de fora ou não foi conferido.
