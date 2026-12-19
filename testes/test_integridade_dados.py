@@ -5,11 +5,15 @@ ou arquivos que não abrem, para que o problema apareça antes de chegar ao site
 """
 import datetime as dt
 import json
+import sys
 
 import pandas as pd
 import pytest
 
 from conftest import RAIZ
+
+sys.path.insert(0, str(RAIZ / "scripts"))
+from catalogo_series import _data as _data_catalogo  # noqa: E402
 
 CSVS = sorted(
     p for pasta in ("dados", "data") for p in (RAIZ / pasta).rglob("*.csv")
@@ -48,16 +52,20 @@ def test_csv_abre_e_tem_linhas(caminho):
 @pytest.mark.parametrize("caminho", CSVS, ids=_rel)
 def test_datas_validas_e_sem_futuro(caminho):
     df = pd.read_csv(caminho, low_memory=False)
-    if "data" not in df.columns or df.empty:
-        pytest.skip("sem coluna data")
+    col = next((c for c in ("data", "mes", "trimestre") if c in df.columns), None)  # mês e trimestre desde 19/12/2026
+    if col is None or df.empty:
+        pytest.skip("sem coluna data, mes ou trimestre")
     if _rel(caminho) in COM_DATAS_FUTURAS:
         pytest.skip("agenda: datas futuras são esperadas")
-    datas = pd.to_datetime(df["data"], errors="coerce", format="mixed")
-    invalidas = datas.isna() & df["data"].notna()
-    assert not invalidas.any(), f"datas inválidas: {df.loc[invalidas, 'data'].head().tolist()}"
+    if col == "data":
+        datas = pd.to_datetime(df[col], errors="coerce", format="mixed")
+    else:
+        datas = _data_catalogo(df[col], col)  # AAAA-MM ou AAAATT (IBGE), como no catálogo
+    invalidas = datas.isna() & df[col].notna()
+    assert not invalidas.any(), f"datas inválidas: {df.loc[invalidas, col].head().tolist()}"
     limite = pd.Timestamp(dt.date.today() + dt.timedelta(days=FOLGA_DIAS.get(_rel(caminho), 3)))
     futuras = datas > limite
-    assert not futuras.any(), f"datas no futuro na coluna data: {df.loc[futuras, 'data'].head().tolist()}"
+    assert not futuras.any(), f"datas no futuro na coluna {col}: {df.loc[futuras, col].head().tolist()}"
 
 
 @pytest.mark.parametrize("caminho", CSVS, ids=_rel)

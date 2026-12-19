@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 19/12/2026: revisão de código
+
+- Coleta do índice 80/20 (`scripts/coletar.py`): o FRED passou a recusar a coleta (HTTP 403) desde a noite de 18/12. Se o FRED falhar, o SOFR vem da API do Fed de Nova York, que publica a taxa (mesmo número; a coluna `fonte` registra "NY Fed SOFR"), e o Fed Funds fica como está, porque o índice só o usa antes de 03/04/2018. Antes, uma falha do FRED parava a coleta inteira do índice.
+- `scripts/gerar_painel.py`: falha ao montar a página Política e o resumo da política entra na lista de falhas da rodada (antes só ia para o log e a coleta saía "ok").
+- Testes novos: `test_indice_8020.py` (contas à mão de rebalanceamento e hedge), `test_juros_prob.py` (divisão entre múltiplos de 25 pontos e resumo do Copom) e `test_coletar_exterior.py` (leitura da API do Fed de Nova York, sem internet). O teste de datas passa a conferir também os arquivos com coluna `mes` ou `trimestre` (17 arquivos a mais).
+- Catálogo (`config/catalogo/series.json`): `defasagem_dias` no Focus (11 dias: sai às segundas) e nas duas séries trimestrais do BIS (300 dias: o BIS publica cada trimestre com cerca de 5 meses de atraso); elas apareciam como atrasadas sem estar.
+- `requirements*.txt`: pandas abaixo da versão 4, que vai mudar leituras usadas aqui. `scripts/credito_privado.py`: preenchimento compatível com o pandas novo.
+
 ## 19/12/2026: RTK nas sessões do Claude Code na nuvem
 
 - `.claude/hooks/instalar-rtk.sh`: no início de cada sessão na nuvem, baixa o RTK 0.49.0 da página oficial de versões, confere o SHA-256 e instala; o RTK passa a resumir a saída de comandos como `git status` e `pytest`. Se falhar, a sessão segue sem ele e mostra "AVISO RTK" com o motivo.
