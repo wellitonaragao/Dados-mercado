@@ -43,7 +43,7 @@ Hedge para R$ de qualquer série em US$ (`hedge_brl()`): r = (1 + r_US$) × (1 +
 
 Tudo em `data/`, um CSV por série com data, valor, fonte e data da coleta. A coleta só acrescenta: se uma fonte mudar um valor já salvo, a diferença vai para `data/revisoes.csv` e o valor salvo fica como estava. Coleta diária às 11h30 de Brasília (workflow `coleta-exterior.yml`), depois de o SOFR do dia anterior sair.
 
-Fontes: Yahoo Finance (ETFs, fonte não oficial), BCB (PTAX, CDI), FRED (SOFR, Fed Funds), B3 (TaxaSwap).
+Fontes: Yahoo Finance (ETFs, fonte não oficial), BCB (PTAX, CDI), FRED (SOFR, Fed Funds), B3 (TaxaSwap). Se o FRED recusar a coleta, o SOFR vem do Fed de Nova York, que o publica (mesmo número; a coluna `fonte` diz de onde veio), e o Fed Funds fica como está, porque o índice só o usa antes de 03/04/2018.
 
 ## Termômetros de recessão
 

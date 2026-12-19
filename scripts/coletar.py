@@ -163,6 +163,20 @@ def fred(codigo: str, desde: str) -> pd.Series:
     return df.dropna().set_index("data").valor
 
 
+def sofr_nyfed(desde: str) -> pd.Series:
+    """SOFR direto de quem o publica (Fed de Nova York; API aberta, sem chave), em % a.a. É o mesmo número do FRED,
+    que só republica: usado quando o FRED recusa a coleta (403 desde 18/12/2026)."""
+    def baixar():
+        r = requests.get("https://markets.newyorkfed.org/api/rates/secured/sofr/search.json",
+                         params={"startDate": desde, "endDate": HOJE.isoformat()}, timeout=60)
+        r.raise_for_status()
+        return r.json()["refRates"]
+    linhas = [(x["effectiveDate"], float(x["percentRate"])) for x in tentar(baixar) if x.get("type", "SOFR") == "SOFR"]
+    if not linhas:
+        raise RuntimeError("Fed de Nova York não devolveu o SOFR")
+    return pd.Series(dict(linhas)).sort_index()
+
+
 # ------------------------------------------------------------------ armazenamento (só acréscimo)
 def ler(nome: str) -> pd.DataFrame:
     c = DADOS / f"{nome}.csv"
@@ -222,14 +236,21 @@ def main() -> int:
         return INICIO if df.empty else (pd.Timestamp(df.data.max()) - pd.Timedelta(days=folga)).strftime("%Y-%m-%d")
 
     print(f"Coleta {COLETA}")
-    dados = {}
+    dados, fonte_usada = {}, {}
     try:
         ini_y = min(desde("etf_acwi_fechamento"), desde("etf_agg_fechamento"))
         dados.update(yahoo(ini_y))
         dados["ptax_venda"] = sgs(1, desde("ptax_venda"))
         dados["cdi_diario"] = sgs(12, desde("cdi_diario"))
-        dados["sofr"] = fred("SOFR", desde("sofr"))
-        dados["fed_funds"] = fred("DFF", desde("fed_funds"))
+        try:
+            dados["sofr"] = fred("SOFR", desde("sofr"))
+        except Exception as e:  # noqa: BLE001 – FRED fora: o SOFR vem da fonte original, com a fonte gravada na linha
+            print(f"  aviso: FRED sem o SOFR ({e}); usando o Fed de Nova York")
+            dados["sofr"], fonte_usada["sofr"] = sofr_nyfed(desde("sofr")), "NY Fed SOFR (API de taxas de referência)"
+        try:
+            dados["fed_funds"] = fred("DFF", desde("fed_funds"))
+        except Exception as e:  # noqa: BLE001 – o índice só usa o Fed Funds antes de 03/04/2018 (já gravado)
+            print(f"  aviso: FRED sem o Fed Funds ({e}); série fica como está até o FRED voltar")
         ini_b3 = min(desde("cupom_limpo_30d", folga=7), desde("pre_30d", folga=7))
         dados["cupom_limpo_30d"], dados["pre_30d"] = b3_hedge(max(ini_b3, "2015-01-02"))
     except Exception as e:
@@ -239,8 +260,10 @@ def main() -> int:
 
     revisoes, erros, gravar = [], [], {}
     for nome, (fonte, tol) in SERIES.items():
+        if nome not in dados:  # fonte fora hoje e série que o índice não usa mais (Fed Funds): fica como está
+            continue
         antigo = ler(nome)
-        novo = novas_linhas(nome, dados[nome], fonte, tol, revisoes)
+        novo = novas_linhas(nome, dados[nome], fonte_usada.get(nome, fonte), tol, revisoes)
         erros += validar(nome, novo, antigo, a.aceitar_saltos)
         gravar[nome] = (antigo, novo)
 

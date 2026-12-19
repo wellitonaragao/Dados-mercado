@@ -178,7 +178,7 @@ def ofertas_cvm(conteudo: bytes | None = None) -> pd.DataFrame:
         "data": data, "tipo": a.Tipo_Ativo.str.strip().str.upper().map(TIPOS_ANTIGOS),
         "emissor": a.Nome_Emissor.str.strip(), "cnpj": a.CNPJ_Emissor.astype(str).str.replace(r"\D", "", regex=True),
         "rito": a.Rito_Oferta, "publico": "", "incentivado": "", "sustentavel": "",
-        "valor": pd.to_numeric(a.Valor_Total, errors="coerce"), "situacao": a.Modalidade_Registro.fillna(""),
+        "valor": pd.to_numeric(a.Valor_Total, errors="coerce"), "situacao": a.Modalidade_Registro.astype(object).fillna(""),
         # a base antiga tem uma linha por série; séries do mesmo tamanho repetiriam a linha sem esta coluna
         "serie": a.get("Serie", pd.Series("", index=a.index)).fillna("").astype(str).str.strip().str.replace(r"\.0$", "", regex=True),
         "emissao": a.get("Emissao", pd.Series("", index=a.index)).fillna("").astype(str).str.strip().str.replace(r"\.0$", "", regex=True),
