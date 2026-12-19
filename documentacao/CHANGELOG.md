@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 19/12/2026: RTK nas sessões do Claude Code na nuvem
+
+- `.claude/hooks/instalar-rtk.sh`: no início de cada sessão na nuvem, baixa o RTK 0.49.0 da página oficial de versões, confere o SHA-256 e instala; o RTK passa a resumir a saída de comandos como `git status` e `pytest`. Se falhar, a sessão segue sem ele e mostra "AVISO RTK" com o motivo.
+- `.claude/settings.json`: ganhou os ganchos de início de sessão e de comandos do terminal; as permissões que já existiam ficaram iguais. `CLAUDE.md`: seção "Saída de comandos (RTK)". Site, dados e workflows não mudam.
+
 ## 19/12/2026: regras de código mínimo (Ponytail) para agentes
 
 - `CLAUDE.md`: nova seção "Código mínimo", adaptada do Ponytail (licença MIT): antes de escrever código, usar o que já existe, a biblioteca padrão ou uma dependência já listada, e só então o mínimo que funciona; nunca cortar validação, tratamento de erro, regra de ausências, segurança, acessibilidade, testes, documentação nem a entrada neste registro. Site, dados e workflows não mudam.
