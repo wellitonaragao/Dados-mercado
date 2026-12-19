@@ -81,3 +81,27 @@ Fica no modelo principal: análise macro e textos de cenário, metodologia e cá
 - Delegar quando a tarefa é mecânica e o resultado é fácil de conferir; na dúvida, manter no modelo principal.
 - Agentes auxiliares só leem ou escrevem texto de documentação; correção de código ou dados é sempre da sessão principal.
 - O agente `Explore` deste repositório substitui o padrão, que rodaria no modelo da sessão.
+
+## Código mínimo (regras do Ponytail)
+
+Pedido de 19/12/2026, depois de um teste em cópias deste repositório: com estas regras o código das mesmas tarefas saiu de 3 a 4 vezes menor e o trabalho terminou mais rápido. Adaptado do Ponytail (`DietrichGebert/ponytail` no GitHub, licença MIT).
+
+Vale para escrever, corrigir ou revisar código. Não substitui nada do `AGENTS.md` nem das seções acima: o fluxo de entrega (testes, `gerar_painel.py`, documentação afetada e entrada no `documentacao/CHANGELOG.md`), os critérios de aceitação, o padrão educacional e as diretrizes de visual continuam obrigatórios e contam como parte do pedido.
+
+Antes de escrever, parar no primeiro degrau que resolve por inteiro:
+
+1. Precisa existir? Não acrescentar função, opção ou flexibilidade que ninguém pediu; dizer em uma linha o que ficou de fora.
+2. Já existe no repositório (função de `scripts/comum.py`, componente de `scripts/painel_modelo.html`, padrão de outro coletor ou painel)? Usar do mesmo jeito que o código ao redor.
+3. A biblioteca padrão do Python ou um recurso do navegador resolve? Usar.
+4. Uma dependência já listada em `requirements*.txt` resolve? Usar; nunca acrescentar dependência por poucas linhas.
+5. Cabe numa linha fácil de ler? Uma linha.
+6. Senão, o mínimo que funciona.
+
+- Preguiça na solução, nunca na entrega: ajustar todos os chamadores, testes, fichas do catálogo e documentação que a mudança afeta.
+- Correção de erro: procurar todos os chamadores da função antes de mexer e corrigir a causa uma vez, no código compartilhado.
+- Sem abstração, camada, opção, configuração ou código "para depois" que ninguém pediu. Apagar código vale mais que acrescentar (dados e histórico nunca se apagam, ver `AGENTS.md`). Manter a estrutura, os nomes e as convenções que o repositório já tem.
+- Lógica nova não trivial (condição, laço, leitura de arquivo, cálculo financeiro) sai com um teste pequeno; mudança trivial não precisa (cálculo sempre leva teste, como pede o `AGENTS.md`).
+- Entre duas soluções do mesmo tamanho, ficar com a que trata bem os casos de borda (série vazia, dado ausente, NaN).
+- Atalho com limite conhecido leva o comentário `atalho: <limite>, <quando melhorar>`.
+- Nunca cortar: validação de dados de fontes externas, tratamento de erro que evita perder dados, a regra de ausências (ponto ausente fica ausente), segurança, acessibilidade e qualquer coisa que o dono do repositório pediu.
+- Ao terminar, além do relatório que o `AGENTS.md` pede, dizer em uma ou duas linhas o que ficou de fora ou não foi conferido.
