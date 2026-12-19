@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 19/12/2026: regras de código mínimo (Ponytail) para agentes
+
+- `CLAUDE.md`: nova seção "Código mínimo", adaptada do Ponytail (licença MIT): antes de escrever código, usar o que já existe, a biblioteca padrão ou uma dependência já instalada, e só então o mínimo que funciona; nunca cortar validação, tratamento de erro, regra de ausências, segurança, acessibilidade, testes, documentação nem a entrada neste registro. Site, dados e workflows não mudam.
+
 ## 18/12/2026 – contraste de cores em tabelas e barras
 
 - Varredura de contraste em 25 páginas, no claro e no noturno.
