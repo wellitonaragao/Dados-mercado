@@ -252,7 +252,7 @@ def politica_seguro() -> dict:
         import politica_painel
         return politica_painel.montar()
     except Exception as e:  # noqa: BLE001
-        print(f"Política não montada: {e}")
+        FALHAS.append(f"página Política: {e}")  # a página sai sem os dados, mas a rodada avisa (antes só ia para o log)
         return {}
 
 
@@ -292,7 +292,7 @@ def politica_recente(pol: dict, ap: dict) -> dict:
                 "sintese": sint, "resumo_mercado": (ap or {}).get("resumo_mercado") or [], "agenda": (ap or {}).get("agenda") or [],
                 "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8]}
     except Exception as e:  # noqa: BLE001
-        print(f"Resumo da política não montado: {e}")
+        FALHAS.append(f"resumo da política: {e}")
         return {}
 
 def bolsa_seguro() -> dict:
