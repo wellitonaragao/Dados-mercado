@@ -2,10 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
-## 20/12/2026: skill "conselho de visões" (opcional)
+## 20/12/2026: skill "conselho de visões" (sempre ligada)
 
-- `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, passivo e risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Só carrega quando alguém pede por nome.
-- `CLAUDE.md`: seção "Conselho de visões (opcional)". Site, dados e workflows não mudam.
+- `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, passivo e risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Entra sozinha sempre que se forma ou revisa uma visão para o relatório macro (a pedido do usuário, ligada desde já).
+- `CLAUDE.md`: seção "Conselho de visões (sempre ligado)". Site, dados e workflows não mudam.
 
 ## 19/12/2026: revisão de código
 

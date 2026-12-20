@@ -1,6 +1,6 @@
 ---
 name: conselho-de-visoes
-description: 'Opcional. Use só quando o usuário pedir o conselho pelo nome ("passe pelo conselho", "conselho de visões", "/conselho-de-visoes"). Põe à prova uma visão de alocação ou uma decisão com troca real (ex.: prefixados Neutro ou Positivo) ouvindo cinco conselheiros independentes, com revisão cruzada anônima e síntese de um presidente. Não use para perguntas de fato, resumos ou textos.'
+description: 'Sempre ligado (pedido do usuário de 20/12/2026): use sem esperar pedido sempre que se formar ou revisar uma visão de alocação para o relatório macro (ex.: prefixados Neutro ou Positivo, exterior Cauteloso), ou uma decisão de alocação com troca real. Também quando o usuário pedir pelo nome ("passe pelo conselho", "/conselho-de-visoes"). Ouve cinco conselheiros independentes, com revisão cruzada anônima e síntese de um presidente. Não use para perguntas de fato, resumos ou textos.'
 ---
 
 # Conselho de visões
