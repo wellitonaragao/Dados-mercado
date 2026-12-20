@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 20/12/2026: Números do dia mostra a idade de cada dado
+
+- `scripts/painel_modelo.html`, bloco Números do dia da Visão geral: cada linha ganhou, à direita da data, uma régua dos últimos 10 dias (o ponto marca o dia do dado, a linha vai até hoje, faixas claras nos fins de semana). Fica tracejada e em âmbar quando o dado está atrasado ou parado, ou quando uma série diária ficou mais de 1 dia útil para trás (o cálculo ignora feriados). Dado com mais de 10 dias vira uma seta para a esquerda. A régua tem dica com a idade em dias.
+- O texto "atrasado" passa a usar a cor de alerta (contraste 5,3:1 no claro e 10,2:1 no noturno), não só o ponto. Uma legenda curta no pé do bloco explica a régua.
+- Ideia da régua tirada do teste da skill Anti-Algorithm e cor de alerta no estilo da skill Impeccable (pedido de 20/12/2026). A regra de cores não muda: alta e queda só têm cor no Ibovespa. Classes e ids existentes ficaram iguais.
+
 ## 20/12/2026: skill de design Impeccable (sempre ligada)
 
 - `.claude/skills/impeccable/`: cópia da skill Impeccable 4.13.16 (licença Apache 2.0, com `LICENSE` e `NOTICE.md`), que entra sozinha em todo trabalho de design no site (a pedido do usuário, ligada desde já). No teste do bloco Números do dia, foi a que melhor seguiu as regras de cor do site.
