@@ -1,6 +1,6 @@
 # Nota deste repositório
 
-Cópia da skill Impeccable 4.13.16 (pbakaus/impeccable, pasta plugin/skills/impeccable, commit ba1ff6f), licença Apache 2.0 (arquivo LICENSE ao lado). Única alteração: a linha `description` do SKILL.md, para a skill só carregar quando alguém pedir por nome.
+Cópia da skill Impeccable 4.13.16 (pbakaus/impeccable, pasta plugin/skills/impeccable, commit ba1ff6f), licença Apache 2.0 (arquivo LICENSE ao lado). Única alteração: a linha `description` do SKILL.md, para a skill entrar sozinha em todo trabalho de design deste site (pedido do usuário de 20/12/2026).
 
 # Third-Party Notices
 

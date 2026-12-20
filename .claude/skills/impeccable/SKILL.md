@@ -1,6 +1,6 @@
 ---
 name: impeccable
-description: "Opt-in. Use only when the user asks for Impeccable by name (for example \"use a Impeccable\" or \"/impeccable\"). Then: design, redesign, critique, audit, polish or animate a frontend. Do not load it on your own for ordinary site work; the rules in CLAUDE.md and .ux-profile.md win over this skill."
+description: "Always on for this site (user request, 20/12/2026): use it for any design work on the site, whether design, redesign, critique, audit, polish or animate a page or component, without waiting to be asked by name. The rules in CLAUDE.md, AGENTS.md and .ux-profile.md win over this skill."
 version: 4.13.16
 user-invocable: true
 argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · init|document|extract|live|generate] [target]"

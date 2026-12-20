@@ -65,9 +65,9 @@ Valem para toda mudança de layout, CSS, gráfico ou texto de interface, em qual
 - Nunca escrever no site o nome de entidades ou dizer que o texto foi feito por IA (ver `.ux-profile.md`).
 - Em caso de conflito com `.ux-profile.md`, valem estas diretrizes; o perfil continua valendo para acessibilidade, tom do texto e ícones.
 
-## Skill de design opcional (Impeccable)
+## Skill de design sempre ligada (Impeccable)
 
-Pedido de 20/12/2026, depois de um teste no bloco Números do dia: a skill Impeccable (`pbakaus/impeccable`, licença Apache 2.0) fica em `.claude/skills/impeccable/` e só entra quando alguém pedir por nome ("use a Impeccable" ou `/impeccable`).
+Pedido de 20/12/2026, depois de um teste no bloco Números do dia: a skill Impeccable (`pbakaus/impeccable`, licença Apache 2.0) fica em `.claude/skills/impeccable/` e entra sempre que houver trabalho de design no site (criar, refazer, revisar ou polir uma página ou componente), sem precisar ser pedida pelo nome; a pedido do usuário em 20/12/2026, ela fica ligada desde já.
 
 - As seções acima, o `AGENTS.md` e o `.ux-profile.md` valem acima dela: paleta, fontes, cantos, cores com significado (alta de juros ou inflação não é verde) e os nomes de classes e ids.
 - Para este site, o modo da skill é Operate (painel de consulta): precisão e contenção, não ousadia visual.
