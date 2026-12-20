@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 20/12/2026: skill de design Impeccable (sempre ligada)
+
+- `.claude/skills/impeccable/`: cópia da skill Impeccable 4.13.16 (licença Apache 2.0, com `LICENSE` e `NOTICE.md`), que entra sozinha em todo trabalho de design no site (a pedido do usuário, ligada desde já). No teste do bloco Números do dia, foi a que melhor seguiu as regras de cor do site.
+- `CLAUDE.md`: seção "Skill de design sempre ligada (Impeccable)", com as regras do site valendo acima da skill. Site, dados e workflows não mudam.
+
 ## 20/12/2026: skill "conselho de visões" (sempre ligada)
 
 - `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, passivo e risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Entra sozinha sempre que se forma ou revisa uma visão para o relatório macro (a pedido do usuário, ligada desde já).
