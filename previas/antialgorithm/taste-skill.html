@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: Números do dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* paleta (nomes da especificação) */
+  --primary:#08253D;
+  --primary-secondary:#103B60;
+  --accent:#087E83;
+  --accent-light:#40C9A2;
+  --background:#F5F7FA;
+  --surface:#FFFFFF;
+  --text-primary:#172B3A;
+  --text-secondary:#526579;
+  --border:#E2E8F0;
+  --positive:#087A55;
+  --negative:#C83745;
+  --warning:#A86608;
+  /* papéis usados pelo site */
+  --fundo:#F5F7FA;
+  --fundo-2:#EEF2F6;
+  --superficie:#FFFFFF;
+  --superficie-2:#F1F4F8;
+  --linha:#E2E8F0;
+  --linha-forte:#CBD5E1;
+  --texto:#172B3A;
+  --texto-2:#526579;
+  --texto-3:#5E6F80;
+  --marca:#103B60;
+  --marca-2:#087E83;
+  --marca-suave:#E7EEF5;
+  --sobre-marca:#FFFFFF;
+  --pos:#087A55;
+  --pos-suave:#EDF7F2;
+  --neg:#C83745;
+  --neg-suave:#FDF2F3;
+  --alerta:#9A5E07;
+  --alerta-suave:#FDF6EC;
+  --info:#087E83;
+  --info-suave:#F2F9F9;
+  --violeta:#5B3FA8;
+  --violeta-suave:#EFEAF8;
+  /* cabeçalho azul-marinho */
+  --banda-fundo:#08253D;
+  --banda-linha:#1A3A56;
+  --banda-texto:#FFFFFF;
+  --banda-texto-2:#B5C6D6;
+  --banda-destaque:#40C9A2;
+  --banda-borda:#2A4B68;
+  --banda-hover:#123553;
+  --banda-palco:#082033;--banda-texto-3:#DDEDFF;--banda-verde:#69B186;--banda-azul:#98BFE7;--banda-azul-claro:#BED9F6;--banda-barra:#15446A;--banda-cinza:#93A9BF;--banda-borda-2:#276EAA;--banda-hover-2:#0E3352;--veu:rgba(11,23,36,.45);--banda-palco-escuro:#06111C;--mascara:#000;--veu-2:rgba(0,26,46,.35);--escala-queda:rgba(201,107,23,.6);--escala-queda-suave:rgba(201,107,23,.06);--escala-alta-suave:rgba(39,110,170,.06);--escala-alta:rgba(39,110,170,.6);--banda-texto-4:#C9D7E4;--banda-destaque-suave:rgba(64,201,162,.14);--banda-cinza-2:#9FB3C6;--banda-focus:#9DC3E6;--banda-proj:rgba(255,255,255,.12);
+  /* acabamento */
+  --sombra-cartao:0 1px 2px rgba(16,32,48,.04),0 1px 3px rgba(16,32,48,.03);
+  --sombra-flutua:0 10px 28px rgba(8,37,61,.14);
+  --raio-1:4px;--raio-2:6px;--raio-pilula:4px;--raio-cartao:10px;
+  --e-1:4px;--e-2:8px;--e-3:12px;--e-4:16px;--e-6:24px;--e-8:32px;--e-12:48px;
+  --transicao:160ms cubic-bezier(.2,0,0,1);
+  --fonte:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fonte-titulo:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --fonte-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* nomes antigos, mantidos como apelidos */
+  --azul-900:var(--marca);--azul-100:var(--marca-suave);--azul-600:var(--marca-2);
+  --verde-700:var(--pos);--petroleo-700:var(--info);
+  --cinza-50:var(--superficie-2);--cinza-100:var(--linha);--cinza-200:var(--linha-forte);--cinza-300:var(--linha-forte);--cinza-400:var(--texto-3);--cinza-600:var(--texto-2);--cinza-900:var(--texto);
+  color-scheme:light;
+}
+
+/* Modo escuro: mesmos papéis, outros valores. Todos os pares de texto passam 4,5:1 na superfície. */
+html.escuro{
+  --fundo:#0A141E;
+  --fundo-2:#0D1925;
+  --superficie:#0F1C29;
+  --superficie-2:#152536;
+  --linha:#1F3245;
+  --linha-forte:#2E4560;
+  --texto:#E6EDF3;
+  --texto-2:#B1C0CE;
+  --texto-3:#97A9BA;
+  --marca:#9DC3E6;
+  --marca-2:#56C4C9;
+  --marca-suave:#132A3E;
+  --sobre-marca:#08253D;
+  --pos:#55C892;
+  --pos-suave:#0F2A20;
+  --neg:#F2909A;
+  --neg-suave:#2E161A;
+  --alerta:#E6AF5C;
+  --alerta-suave:#2A2010;
+  --info:#56C4C9;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;background:var(--fundo);color:var(--texto);
+  font-family:var(--fonte);font-size:1rem;line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.so-leitor{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- moldura da prévia (não faz parte do bloco) ---------- */
+.previa{max-width:1280px;margin:0 auto;padding:var(--e-6) var(--e-4) var(--e-12)}
+.previa__topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3);margin-bottom:var(--e-4)}
+.previa__titulo{margin:0;font-size:.875rem;font-weight:500;color:var(--texto-2)}
+.previa__nota{margin:var(--e-4) 0 0;font-size:.8125rem;color:var(--texto-3);max-width:70ch}
+.botao{
+  min-height:44px;padding:0 var(--e-4);border:1px solid var(--texto-3);border-radius:var(--raio-1);
+  background:var(--superficie);color:var(--texto);font:500 .875rem/1 var(--fonte);cursor:pointer;
+  transition:background-color var(--transicao),border-color var(--transicao);
+}
+.botao:hover{background:var(--superficie-2);border-color:var(--texto-2)}
+.botao:focus-visible,.num:focus-visible{outline:2px solid var(--marca-2);outline-offset:2px}
+
+/* ---------- bloco: Números do dia ---------- */
+.numeros-dia{
+  background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-2);
+  padding:var(--e-6) var(--e-6) var(--e-4);
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.numeros-dia__cabeca{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--e-1) var(--e-6)}
+.numeros-dia__titulo{margin:0;font-family:var(--fonte-titulo);font-weight:600;font-size:1.5rem;line-height:1.2;letter-spacing:-.01em;color:var(--texto)}
+.numeros-dia__hora{margin:0;font-size:.8125rem;color:var(--texto-3)}
+.numeros-dia__leitura{margin:var(--e-2) 0 0;max-width:78ch;font-size:.9375rem;color:var(--texto-2)}
+
+.grupo__cabeca{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--e-3);padding-bottom:var(--e-2);border-bottom:1px solid var(--linha-forte)}
+.grupo__nome{margin:0;font-size:.9375rem;font-weight:600;color:var(--texto)}
+.grupo__sub{font-size:.8125rem;color:var(--texto-3)}
+
+/* Agora: a faixa que muda durante o pregão, em destaque */
+.agora{margin-top:var(--e-6)}
+.agora__lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.agora__item{display:flex}
+.agora__item + .agora__item{border-left:1px solid var(--linha)}
+.agora .num{
+  flex:1;display:grid;grid-template-rows:auto auto auto;align-content:start;gap:2px;
+  padding:var(--e-4);
+}
+.agora__item:first-child .num{padding-left:0}
+.agora .num__nome{display:flex;justify-content:space-between;align-items:center;gap:var(--e-2);min-height:20px}
+.agora .num__valor{font-size:clamp(1.625rem,2.6vw,2rem);font-weight:600;line-height:1.15;letter-spacing:-.02em;margin-top:var(--e-1)}
+.agora .num__valor small{font-size:.55em;font-weight:500;letter-spacing:0;color:var(--texto-2)}
+.agora .num__var{font-size:.875rem}
+.agora .spark{width:64px;height:20px}
+
+/* Brasil e Mundo: tabelas de leitura lado a lado */
+.fechamento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e-8) var(--e-12);margin-top:var(--e-8)}
+.tabela__colunas{
+  display:grid;grid-template-columns:minmax(0,1fr) 88px 6.5rem 6.75rem;gap:var(--e-4);
+  padding:var(--e-2) var(--e-2) var(--e-1);font-size:.75rem;color:var(--texto-3);
+}
+.tabela__colunas span:nth-child(n+2){text-align:right}
+.tabela__lista{list-style:none;margin:0;padding:0}
+.tabela__lista li + li{border-top:1px solid var(--linha)}
+.tabela .num{
+  display:grid;grid-template-columns:minmax(0,1fr) 88px 6.5rem 6.75rem;
+  grid-template-areas:"nome spark valor var";align-items:center;gap:var(--e-4);
+  min-height:60px;padding:var(--e-2);
+}
+.tabela .num__rotulo{grid-area:nome;min-width:0}
+.tabela .num__nome{display:block}
+.tabela .spark{grid-area:spark;width:88px;height:28px;justify-self:end}
+.tabela .num__valor{grid-area:valor;text-align:right;font-size:1.125rem;font-weight:600;white-space:nowrap}
+.tabela .num__valor small{font-size:.8em;font-weight:500;color:var(--texto-2)}
+.tabela .num__var{grid-area:var;text-align:right;font-size:.875rem}
+
+/* número clicável (abre o histórico) */
+.num{
+  color:inherit;text-decoration:none;border-radius:var(--raio-1);
+  transition:background-color var(--transicao);
+}
+.num:hover{background:var(--superficie-2)}
+.num:hover .num__nome{text-decoration:underline;text-decoration-color:var(--linha-forte);text-underline-offset:3px}
+.num__nome{font-size:.9375rem;font-weight:500;color:var(--texto)}
+.num__codigo{font-weight:400;color:var(--texto-3)}
+.num__data{display:block;font-size:.8125rem;color:var(--texto-3);margin-top:1px}
+.num__data--alerta{color:var(--alerta);font-weight:500}
+.num__valor{color:var(--texto);white-space:nowrap}
+.num__var{white-space:nowrap;color:var(--texto-2);font-weight:500}
+.num__var .seta{display:inline-block;font-size:.7em;vertical-align:.12em;margin-right:3px}
+.num__var .quando{font-weight:400;color:var(--texto-3)}
+
+/*
+  Cor da variação: decide o sentido para quem lê, não a direção do número.
+  data-leitura="boa"   -> verde   (ex.: bolsa em alta)
+  data-leitura="ruim"  -> vermelho (ex.: inflação em alta)
+  data-leitura="neutra" (padrão) -> tinta comum. Juros, câmbio e commodities ficam neutros.
+  A cor nunca vem sozinha: sempre há seta, sinal e número.
+*/
+.num__var[data-leitura="boa"]{color:var(--pos)}
+.num__var[data-leitura="ruim"]{color:var(--neg)}
+
+.spark{display:block;overflow:visible}
+.spark polyline{fill:none;stroke:var(--texto-3);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.spark circle{fill:var(--texto)}
+.spark--parada polyline{stroke-dasharray:2 3}
+
+/* ---------- larguras ---------- */
+@media (max-width:1023px){
+  .fechamento{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:719px){
+  .numeros-dia{padding:var(--e-4) var(--e-4) var(--e-2)}
+  .numeros-dia__titulo{font-size:1.3125rem}
+  .agora__lista{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .agora__item + .agora__item{border-left:0}
+  .agora__item:nth-child(even){border-left:1px solid var(--linha)}
+  .agora__item:nth-child(n+3){border-top:1px solid var(--linha)}
+  .agora .num{padding:var(--e-3) var(--e-3) var(--e-3) var(--e-3)}
+  .agora__item:nth-child(odd) .num{padding-left:0}
+  .agora .num__valor{font-size:1.625rem}
+  .agora .num__var{font-size:.8125rem;white-space:normal}
+  .agora .spark{display:none}
+  .fechamento{margin-top:var(--e-6);gap:var(--e-6)}
+  .tabela__colunas{grid-template-columns:minmax(0,1fr) auto;padding-left:0;padding-right:0}
+  .tabela__colunas span:nth-child(2){display:none}
+  .tabela__colunas span:nth-child(3){display:none}
+  .tabela .num{
+    grid-template-columns:minmax(0,1fr) 56px auto;
+    grid-template-areas:"nome spark valor" "nome spark var";
+    gap:0 var(--e-3);min-height:64px;padding:var(--e-2) 0;
+  }
+  .tabela .spark{width:56px;height:24px}
+  .tabela .num__valor{align-self:end}
+  .tabela .num__var{align-self:start;font-size:.8125rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="previa">
+  <div class="previa__topo">
+    <h1 class="previa__titulo">Prévia: Números do dia</h1>
+    <button class="botao" id="alternar-escuro" type="button" aria-pressed="false">Alternar modo escuro</button>
+  </div>
+
+  <!-- ================= BLOCO ================= -->
+  <section class="numeros-dia" aria-labelledby="numeros-dia-titulo">
+    <header>
+      <div class="numeros-dia__cabeca">
+        <h2 class="numeros-dia__titulo" id="numeros-dia-titulo">Números do dia</h2>
+        <p class="numeros-dia__hora">Agora: B3 às 07:20 (até 15 min de atraso); demais: fechamento</p>
+      </div>
+      <!-- Opcional: se a página já mostra o contexto do dia em outro lugar, retire este parágrafo. -->
+      <p class="numeros-dia__leitura">Selic estável; o Focus vê 10,50% em 2029 e a curva cobra 14,02%. Brent +50% em 12 meses com a guerra no Oriente Médio. O BC cortou a projeção do PIB 2027 para 0,7%.</p>
+    </header>
+
+    <!-- Grupo Agora: pregão de hoje -->
+    <section class="agora" aria-labelledby="g-agora">
+      <div class="grupo__cabeca">
+        <h3 class="grupo__nome" id="g-agora">Agora</h3>
+        <span class="grupo__sub">Pregão de hoje, até 15 min de atraso</span>
+      </div>
+      <ul class="agora__lista">
+        <li class="agora__item">
+          <a class="num" href="#historico-ibovespa">
+            <span class="num__nome">Ibovespa
+              <!-- placeholder: forma ilustrativa; dados reais entram pelo gerador -->
+              <svg class="spark" viewBox="0 0 64 20" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,15 8,13 16,14 24,10 32,11 40,7 48,8 56,5 64,6"/><circle cx="64" cy="6" r="2"/></svg>
+            </span>
+            <span class="num__valor">165.061</span>
+            <span class="num__var" data-leitura="boa"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+0,02% <span class="quando">no dia</span></span>
+          </a>
+        </li>
+        <li class="agora__item">
+          <a class="num" href="#historico-dolar-futuro">
+            <span class="num__nome">Dólar futuro <span class="num__codigo">DOLF27</span></span>
+            <span class="num__valor"><small>R$ </small>5,681</span>
+            <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+0,25% <span class="quando">no dia</span></span>
+          </a>
+        </li>
+        <li class="agora__item">
+          <a class="num" href="#historico-di-jan28">
+            <span class="num__nome">DI jan/28</span>
+            <span class="num__valor">13,580<small>%</small></span>
+            <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+5 bps <span class="quando">sobre o ajuste</span></span>
+          </a>
+        </li>
+        <li class="agora__item">
+          <a class="num" href="#historico-dap-mai35">
+            <span class="num__nome">Juro real, DAP mai/35</span>
+            <span class="num__valor">7,36<small>%</small></span>
+            <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+1 bps <span class="quando">sobre o ajuste</span></span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <div class="fechamento">
+      <!-- Grupo Brasil -->
+      <section class="tabela" aria-labelledby="g-brasil">
+        <div class="grupo__cabeca">
+          <h3 class="grupo__nome" id="g-brasil">Brasil</h3>
+          <span class="grupo__sub">Fechamento e últimas divulgações</span>
+        </div>
+        <div class="tabela__colunas" aria-hidden="true"><span></span><span>Último ano</span><span>Valor</span><span>Em 12 meses</span></div>
+        <ul class="tabela__lista">
+          <li>
+            <a class="num" href="#historico-selic">
+              <span class="num__rotulo"><span class="num__nome">Selic</span><span class="num__data">Fechamento 19/12</span></span>
+              <!-- placeholder: forma ilustrativa; dados reais entram pelo gerador -->
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,6 22,6 30,9 44,12 58,16 66,19 76,22 88,22"/><circle cx="88" cy="22" r="2"/></svg>
+              <span class="num__valor">13,75<small>%</small></span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▼</span><span class="so-leitor">queda de </span>−1,25 p.p.<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="num" href="#historico-ipca-12m">
+              <span class="num__rotulo"><span class="num__nome">IPCA 12 meses</span><span class="num__data">Mensal, nov/26</span></span>
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,18 11,19 22,17 33,18 44,15 55,14 66,12 77,13 88,11"/><circle cx="88" cy="11" r="2"/></svg>
+              <span class="num__valor">4,82<small>%</small></span>
+              <span class="num__var" data-leitura="ruim"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+0,36 p.p.<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="num" href="#historico-ptax">
+              <span class="num__rotulo"><span class="num__nome">Dólar PTAX</span><span class="num__data">Fechamento 18/12</span></span>
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,17 11,15 22,18 33,14 44,16 55,12 66,14 77,11 88,12"/><circle cx="88" cy="12" r="2"/></svg>
+              <span class="num__valor"><small>R$ </small>5,68</span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+2,8%<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="num" href="#historico-ntnb-10a">
+              <span class="num__rotulo"><span class="num__nome">NTN-B 10 anos</span><span class="num__data">Fechamento 18/12</span></span>
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,14 11,12 22,15 33,13 44,11 55,14 66,12 77,15 88,14"/><circle cx="88" cy="14" r="2"/></svg>
+              <span class="num__valor">7,35<small>%</small></span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">–</span>sem variação</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Grupo Mundo -->
+      <section class="tabela" aria-labelledby="g-mundo">
+        <div class="grupo__cabeca">
+          <h3 class="grupo__nome" id="g-mundo">Mundo</h3>
+          <span class="grupo__sub">EUA e commodities</span>
+        </div>
+        <div class="tabela__colunas" aria-hidden="true"><span></span><span>Último ano</span><span>Valor</span><span>Em 12 meses</span></div>
+        <ul class="tabela__lista">
+          <li>
+            <a class="num" href="#historico-fed-funds">
+              <span class="num__rotulo"><span class="num__nome">Fed Funds</span><span class="num__data">Fechamento 17/12</span></span>
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,20 30,20 38,16 58,16 66,12 88,12"/><circle cx="88" cy="12" r="2"/></svg>
+              <span class="num__valor">4,25<small>%</small></span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+0,50 p.p.<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="num" href="#historico-treasury-10a">
+              <span class="num__rotulo"><span class="num__nome">Treasury 10 anos</span><span class="num__data num__data--alerta">Parado desde 16/12, fonte FRED fora</span></span>
+              <svg class="spark spark--parada" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,20 11,18 22,19 33,15 44,16 55,12 66,13 77,9 88,9"/><circle cx="88" cy="9" r="2"/></svg>
+              <span class="num__valor">4,90<small>%</small></span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+0,75 p.p.<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="num" href="#historico-brent">
+              <span class="num__rotulo"><span class="num__nome">Brent</span><span class="num__data">Fechamento 18/12</span></span>
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,23 11,22 22,23 33,20 44,21 55,15 66,12 77,7 88,6"/><circle cx="88" cy="6" r="2"/></svg>
+              <span class="num__valor"><small>US$ </small>90,0</span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+50,5%<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="num" href="#historico-dolar-global">
+              <span class="num__rotulo"><span class="num__nome">Dólar global</span><span class="num__data num__data--alerta">Atrasado, último dado 11/12</span></span>
+              <svg class="spark" viewBox="0 0 88 28" preserveAspectRatio="none" aria-hidden="true" data-placeholder="dados reais entram pelo gerador"><polyline points="0,19 11,18 22,16 33,17 44,14 55,15 66,12 77,12 88,10"/><circle cx="88" cy="10" r="2"/></svg>
+              <span class="num__valor">125,2</span>
+              <span class="num__var" data-leitura="neutra"><span class="seta" aria-hidden="true">▲</span><span class="so-leitor">alta de </span>+4,3%<span class="so-leitor"> em 12 meses</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  <!-- ================= FIM DO BLOCO ================= -->
+
+  <p class="previa__nota">Nesta prévia os minigráficos têm forma ilustrativa; no site, o gerador desenha cada um com a série real do último ano. Os números exibidos são os do site em 20/12/2026.</p>
+</main>
+<script>
+  (function(){
+    var b=document.getElementById('alternar-escuro');
+    b.addEventListener('click',function(){
+      var on=document.documentElement.classList.toggle('escuro');
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: Números do dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens do site (colados de tokens.css) ===== */
+:root{
+  --primary:#08253D;--primary-secondary:#103B60;--accent:#087E83;--accent-light:#40C9A2;
+  --background:#F5F7FA;--surface:#FFFFFF;--text-primary:#172B3A;--text-secondary:#526579;
+  --border:#E2E8F0;--positive:#087A55;--negative:#C83745;--warning:#A86608;
+  --fundo:#F5F7FA;--fundo-2:#EEF2F6;--superficie:#FFFFFF;--superficie-2:#F1F4F8;
+  --linha:#E2E8F0;--linha-forte:#CBD5E1;--texto:#172B3A;--texto-2:#526579;--texto-3:#5E6F80;
+  --marca:#103B60;--marca-2:#087E83;--marca-suave:#E7EEF5;--sobre-marca:#FFFFFF;
+  --pos:#087A55;--pos-suave:#EDF7F2;--neg:#C83745;--neg-suave:#FDF2F3;
+  --alerta:#9A5E07;--alerta-suave:#FDF6EC;--info:#087E83;--info-suave:#F2F9F9;
+  --violeta:#5B3FA8;--violeta-suave:#EFEAF8;
+  --banda-fundo:#08253D;--banda-linha:#1A3A56;--banda-texto:#FFFFFF;--banda-texto-2:#B5C6D6;
+  --banda-destaque:#40C9A2;--banda-borda:#2A4B68;--banda-hover:#123553;
+  --banda-palco:#082033;--banda-texto-3:#DDEDFF;--banda-verde:#69B186;--banda-azul:#98BFE7;--banda-azul-claro:#BED9F6;--banda-barra:#15446A;--banda-cinza:#93A9BF;--banda-borda-2:#276EAA;--banda-hover-2:#0E3352;--veu:rgba(11,23,36,.45);--banda-palco-escuro:#06111C;--mascara:#000;--veu-2:rgba(0,26,46,.35);--escala-queda:rgba(201,107,23,.6);--escala-queda-suave:rgba(201,107,23,.06);--escala-alta-suave:rgba(39,110,170,.06);--escala-alta:rgba(39,110,170,.6);--banda-texto-4:#C9D7E4;--banda-destaque-suave:rgba(64,201,162,.14);--banda-cinza-2:#9FB3C6;--banda-focus:#9DC3E6;--banda-proj:rgba(255,255,255,.12);
+  --sombra-cartao:0 1px 2px rgba(16,32,48,.04),0 1px 3px rgba(16,32,48,.03);
+  --sombra-flutua:0 10px 28px rgba(8,37,61,.14);
+  --raio-1:4px;--raio-2:6px;--raio-pilula:4px;--raio-cartao:10px;
+  --e-1:4px;--e-2:8px;--e-3:12px;--e-4:16px;--e-6:24px;--e-8:32px;--e-12:48px;
+  --transicao:160ms cubic-bezier(.2,0,0,1);
+  --fonte:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fonte-titulo:var(--fonte);
+  --fonte-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --azul-900:var(--marca);--azul-100:var(--marca-suave);--azul-600:var(--marca-2);
+  --verde-700:var(--pos);--petroleo-700:var(--info);
+  --cinza-50:var(--superficie-2);--cinza-100:var(--linha);--cinza-200:var(--linha-forte);--cinza-300:var(--linha-forte);--cinza-400:var(--texto-3);--cinza-600:var(--texto-2);--cinza-900:var(--texto);
+  color-scheme:light;
+
+  /* Papéis novos deste bloco, sempre derivados dos tokens acima */
+  --fonte-serifa:"Source Serif 4",Georgia,"Times New Roman",serif; /* títulos, conforme o perfil de UX */
+  --foco:var(--marca-2);
+  --var-neutra:var(--texto-2);
+}
+
+/* ===== Modo escuro: papéis remapeados, não invertidos =====
+   Superfícies sobem de claridade com a elevação; cores de estado
+   clareadas para manter 4,5:1 sobre --superficie e --superficie-2. */
+html.escuro{
+  --fundo:#0A1520;--fundo-2:#0E1B28;
+  --superficie:#101E2C;--superficie-2:#16283A;
+  --linha:#223649;--linha-forte:#33495F;
+  --texto:#E6EDF3;--texto-2:#AEBCCA;--texto-3:#98A9BA;
+  --marca:#A9CBEA;--marca-2:#5CC8CC;--marca-suave:#173049;
+  --pos:#55C793;--pos-suave:#10291F;
+  --neg:#F28890;--neg-suave:#2E1519;
+  --alerta:#E5AC55;--alerta-suave:#2B2010;
+  --info:#5CC8CC;
+  --foco:#7FD6D9;
+  color-scheme:dark;
+}
+
+/* ===== Página de prévia ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--fundo);color:var(--texto);
+  font-family:var(--fonte);font-size:1rem;line-height:1.5;
+  font-feature-settings:"cv11";
+}
+::selection{background:var(--marca-suave);color:var(--texto)}
+:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+
+.previa{max-width:1280px;margin:0 auto;padding:var(--e-6) var(--e-4) var(--e-12)}
+.previa-topo{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--e-3);margin-bottom:var(--e-4);
+}
+.previa-titulo{margin:0;font-size:.875rem;font-weight:600;color:var(--texto-2);letter-spacing:0}
+.previa-nota{margin:var(--e-4) 0 0;font-size:.75rem;color:var(--texto-3);max-width:72ch}
+
+.botao{
+  display:inline-flex;align-items:center;gap:var(--e-2);
+  min-height:44px;padding:0 var(--e-4);
+  font:inherit;font-size:.875rem;font-weight:500;color:var(--texto);
+  background:var(--superficie);border:1px solid var(--texto-3);border-radius:var(--raio-1); /* borda >= 3:1, regra do site */
+  cursor:pointer;transition:background-color var(--transicao),border-color var(--transicao);
+}
+.botao:hover{background:var(--superficie-2);border-color:var(--texto-2)}
+.botao:active{background:var(--fundo-2)}
+.botao svg{width:16px;height:16px;flex:none}
+
+/* ===== Bloco: Números do dia ===== */
+.numeros-dia{
+  container-type:inline-size;container-name:numeros;
+  background:var(--superficie);
+  border:1px solid var(--linha);border-radius:var(--raio-2);
+  color:var(--texto);
+}
+
+/* Cabeçalho: título editorial à esquerda, carimbo de horário à direita */
+.nd-cabeca{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:var(--e-1) var(--e-6);
+  padding:var(--e-4) var(--e-4) var(--e-3);
+  border-bottom:1px solid var(--linha);
+}
+.nd-titulo{
+  margin:0;font-family:var(--fonte-serifa);font-weight:600;
+  font-size:1.375rem;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;
+}
+.nd-carimbo{margin:0;font-size:.8125rem;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.nd-carimbo b{font-weight:600;color:var(--texto)}
+
+/* Grupos: lista de linhas, não cartões. Colunas separadas por fio de 1 px. */
+.nd-grupos{display:grid;grid-template-columns:1fr}
+.nd-grupo{min-width:0;padding:var(--e-3) 0 var(--e-2)}
+.nd-grupo + .nd-grupo{border-top:1px solid var(--linha)}
+.nd-grupo-cabeca{
+  display:flex;align-items:baseline;gap:var(--e-2);flex-wrap:wrap;
+  padding:0 var(--e-4) var(--e-2);
+}
+.nd-grupo-titulo{margin:0;font-size:.9375rem;font-weight:600;line-height:1.3}
+.nd-grupo-sub{margin:0;font-size:.75rem;color:var(--texto-2)}
+
+.nd-lista{list-style:none;margin:0;padding:0}
+.nd-lista > li + li .num{border-top:1px solid var(--linha)}
+
+/* Linha clicável: abre o histórico (o JavaScript do site escuta data-serie) */
+.nd-lista > li{container-type:inline-size;container-name:linha}
+.num{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:
+    "rotulo valor"
+    "meta   var";
+  column-gap:var(--e-3);row-gap:2px;align-items:baseline;
+  width:100%;min-height:56px;
+  padding:var(--e-2) var(--e-4);
+  font:inherit;color:inherit;text-align:left;
+  background:transparent;border:0;border-radius:0;cursor:pointer;
+  transition:background-color var(--transicao);
+}
+.num:hover{background:var(--superficie-2)}
+.num:active{background:var(--superficie-2)}
+.num:focus-visible{outline:2px solid var(--foco);outline-offset:-2px;background:var(--superficie-2)}
+
+.num-rotulo{grid-area:rotulo;font-size:.875rem;font-weight:500;line-height:1.3;min-width:0}
+.num-meta{
+  grid-area:meta;display:inline-flex;align-items:center;gap:var(--e-1);
+  font-size:.75rem;line-height:1.3;color:var(--texto-2);min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.num-valor{
+  grid-area:valor;justify-self:end;white-space:nowrap;
+  font-size:1.25rem;font-weight:600;line-height:1.2;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.num-unid{font-size:.8125rem;font-weight:500;color:var(--texto-2);margin-right:2px;letter-spacing:0}
+.num-var{
+  grid-area:var;justify-self:end;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:.8125rem;font-weight:500;line-height:1.3;
+  font-variant-numeric:tabular-nums;color:var(--var-neutra);
+}
+.num-var svg{width:14px;height:14px;flex:none;stroke-width:2.25}
+.num-var .ctx{font-weight:400;color:var(--texto-2)}
+.num-spark{grid-area:spark;align-self:center;width:56px;height:24px;color:var(--texto-3);overflow:visible;display:none}
+/* O minigráfico só aparece quando a linha tem largura para ele (consulta pela largura da própria linha) */
+@container linha (min-width:400px){
+  .num{
+    grid-template-columns:minmax(0,1fr) 56px auto;
+    grid-template-areas:"rotulo spark valor" "meta spark var";
+  }
+  .num-spark{display:block}
+}
+
+/* Cor da variação = sentido para quem lê (data-leitura), nunca só a direção.
+   favoravel -> verde; desfavoravel -> vermelho; neutra -> cinza.
+   Seta e sinal sempre acompanham a cor. */
+.num-var[data-leitura="favoravel"]{color:var(--pos)}
+.num-var[data-leitura="desfavoravel"]{color:var(--neg)}
+.num-var[data-leitura="neutra"]{color:var(--var-neutra)}
+
+/* Carimbo de frescor: dado parado ou atrasado sai do cinza e diz por quê */
+.num-meta[data-frescor="parado"],
+.num-meta[data-frescor="atrasado"]{color:var(--alerta);font-weight:500}
+.num-meta svg{width:13px;height:13px;flex:none}
+
+/* Rodapé: legenda das cores */
+.nd-legenda{
+  margin:0;padding:var(--e-3) var(--e-4);
+  border-top:1px solid var(--linha);
+  font-size:.75rem;line-height:1.45;color:var(--texto-2);
+  display:flex;flex-wrap:wrap;gap:var(--e-1) var(--e-4);
+}
+.nd-legenda span{display:inline-flex;align-items:center;gap:var(--e-1)}
+.nd-legenda i{display:inline-block;width:8px;height:8px;border-radius:1px;flex:none}
+.nd-legenda .l-fav i{background:var(--pos)}
+.nd-legenda .l-desf i{background:var(--neg)}
+.nd-legenda .l-neu i{background:var(--texto-2)}
+.nd-legenda .l-alerta i{background:var(--alerta)}
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Largura média: cada grupo em linha inteira, linhas em duas colunas */
+@container numeros (min-width:760px){
+  .nd-cabeca{padding:var(--e-4) var(--e-6) var(--e-3)}
+  .nd-grupo-cabeca{padding:0 var(--e-6) var(--e-2)}
+  .nd-lista{display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+  .nd-lista > li + li .num{border-top:0}
+  .nd-lista > li:nth-child(n+3) .num{border-top:1px solid var(--linha)}
+  .nd-lista > li:nth-child(even) .num{border-left:1px solid var(--linha)}
+  .num{padding:var(--e-2) var(--e-6)}
+  .nd-legenda{padding:var(--e-3) var(--e-6)}
+}
+
+/* Largura grande: Agora | Brasil | Mundo lado a lado, fio vertical entre eles */
+@container numeros (min-width:1024px){
+  .nd-grupos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nd-grupo + .nd-grupo{border-top:0;border-left:1px solid var(--linha)}
+  .nd-grupo{padding-top:var(--e-4)}
+  .nd-lista{display:block}
+  .nd-lista > li + li .num{border-top:1px solid var(--linha)}
+  .nd-lista > li:nth-child(even) .num{border-left:0}
+  .nd-grupo-cabeca{padding:0 var(--e-4) var(--e-2) var(--e-6)}
+  .num{padding:var(--e-2) var(--e-4) var(--e-2) var(--e-6)}
+  .nd-grupo:last-child .num{padding-right:var(--e-6)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+@media (forced-colors:active){
+  .num-var,.num-meta{forced-color-adjust:auto}
+  .nd-legenda i{forced-color-adjust:none;border:1px solid CanvasText}
+}
+</style>
+</head>
+<body>
+
+<!-- Ícones: traçados da biblioteca Lucide (a do site), embutidos para o arquivo ficar autocontido -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-alta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-queda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-estavel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <!-- PLACEHOLDER dos minigráficos: formas ilustrativas, sem valores.
+       Os dados reais (último ano de cada série) entram pelo gerador.
+       Nenhum número exibido sai destas formas. -->
+  <symbol id="spark-ilustr-sobe" viewBox="0 0 64 24"><path d="M1 19 L8 17 L14 18 L20 14 L27 15 L33 12 L40 13 L46 9 L53 10 L58 6 L63 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="spark-ilustr-desce" viewBox="0 0 64 24"><path d="M1 5 L8 6 L14 6 L20 8 L27 8 L33 11 L40 12 L46 15 L53 16 L58 18 L63 19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="spark-ilustr-oscila" viewBox="0 0 64 24"><path d="M1 13 L7 10 L13 14 L19 11 L25 15 L31 12 L37 9 L43 13 L49 11 L56 14 L63 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="previa">
+  <div class="previa-topo">
+    <h1 class="previa-titulo">Prévia: Números do dia</h1>
+    <button class="botao" type="button" id="alternar-escuro" aria-pressed="false">
+      <svg aria-hidden="true"><use href="#i-lua"/></svg>
+      Alternar modo escuro
+    </button>
+  </div>
+
+  <!-- ============ BLOCO ============ -->
+  <section class="numeros-dia" id="numeros-do-dia" aria-labelledby="nd-titulo">
+    <header class="nd-cabeca">
+      <h2 class="nd-titulo" id="nd-titulo">Números do dia</h2>
+      <p class="nd-carimbo"><b>Agora:</b> B3 às 07:20 (até 15 min de atraso); <b>demais:</b> fechamento</p>
+    </header>
+
+    <div class="nd-grupos">
+
+      <!-- Agora -->
+      <section class="nd-grupo" aria-labelledby="g-agora">
+        <div class="nd-grupo-cabeca">
+          <h3 class="nd-grupo-titulo" id="g-agora">Agora</h3>
+          <p class="nd-grupo-sub">Pregão de hoje, até 15 min de atraso</p>
+        </div>
+        <ul class="nd-lista">
+          <li>
+            <button class="num" type="button" data-serie="ibovespa">
+              <span class="num-rotulo">Ibovespa</span>
+              <span class="num-meta">15 min de atraso</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-oscila"/></svg>
+              <span class="num-valor">165.061</span>
+              <span class="num-var" data-leitura="favoravel"><svg aria-hidden="true"><use href="#i-alta"/></svg>+0,02% <span class="ctx">no dia</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="dolar-futuro">
+              <span class="num-rotulo">Dólar futuro</span>
+              <span class="num-meta">DOLF27, 15 min de atraso</span>
+              <span class="num-valor"><span class="num-unid">R$</span>5,681</span>
+              <span class="num-var" data-leitura="neutra"><svg aria-hidden="true"><use href="#i-alta"/></svg>+0,25% <span class="ctx">no dia</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="di-jan28">
+              <span class="num-rotulo">DI jan/28</span>
+              <span class="num-meta">15 min de atraso</span>
+              <span class="num-valor">13,580%</span>
+              <span class="num-var" data-leitura="desfavoravel"><svg aria-hidden="true"><use href="#i-alta"/></svg>+5 bps <span class="ctx">sobre o ajuste</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="dap-mai35">
+              <span class="num-rotulo">Juro real</span>
+              <span class="num-meta">DAP mai/35, 15 min de atraso</span>
+              <span class="num-valor">7,36%</span>
+              <span class="num-var" data-leitura="desfavoravel"><svg aria-hidden="true"><use href="#i-alta"/></svg>+1 bps <span class="ctx">sobre o ajuste</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Brasil -->
+      <section class="nd-grupo" aria-labelledby="g-brasil">
+        <div class="nd-grupo-cabeca">
+          <h3 class="nd-grupo-titulo" id="g-brasil">Brasil</h3>
+          <p class="nd-grupo-sub">Fechamento e últimas divulgações</p>
+        </div>
+        <ul class="nd-lista">
+          <li>
+            <button class="num" type="button" data-serie="selic">
+              <span class="num-rotulo">Selic</span>
+              <span class="num-meta">Fechamento 19/12</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-desce"/></svg>
+              <span class="num-valor">13,75%</span>
+              <span class="num-var" data-leitura="favoravel"><svg aria-hidden="true"><use href="#i-queda"/></svg>−1,25 p.p. <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="ipca-12m">
+              <span class="num-rotulo">IPCA 12 meses</span>
+              <span class="num-meta">Mensal, nov/26</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-sobe"/></svg>
+              <span class="num-valor">4,82%</span>
+              <span class="num-var" data-leitura="desfavoravel"><svg aria-hidden="true"><use href="#i-alta"/></svg>+0,36 p.p. <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="ptax">
+              <span class="num-rotulo">Dólar PTAX</span>
+              <span class="num-meta">Fechamento 18/12</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-sobe"/></svg>
+              <span class="num-valor"><span class="num-unid">R$</span>5,68</span>
+              <span class="num-var" data-leitura="neutra"><svg aria-hidden="true"><use href="#i-alta"/></svg>+2,8% <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="ntnb-10a">
+              <span class="num-rotulo">NTN-B 10 anos</span>
+              <span class="num-meta">Fechamento 18/12</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-oscila"/></svg>
+              <span class="num-valor">7,35%</span>
+              <span class="num-var" data-leitura="neutra"><svg aria-hidden="true"><use href="#i-estavel"/></svg>Sem variação</span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Mundo -->
+      <section class="nd-grupo" aria-labelledby="g-mundo">
+        <div class="nd-grupo-cabeca">
+          <h3 class="nd-grupo-titulo" id="g-mundo">Mundo</h3>
+          <p class="nd-grupo-sub">EUA e commodities</p>
+        </div>
+        <ul class="nd-lista">
+          <li>
+            <button class="num" type="button" data-serie="fed-funds">
+              <span class="num-rotulo">Fed Funds</span>
+              <span class="num-meta">Fechamento 17/12</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-sobe"/></svg>
+              <span class="num-valor">4,25%</span>
+              <span class="num-var" data-leitura="desfavoravel"><svg aria-hidden="true"><use href="#i-alta"/></svg>+0,50 p.p. <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="treasury-10a">
+              <span class="num-rotulo">Treasury 10 anos</span>
+              <span class="num-meta" data-frescor="parado"><svg aria-hidden="true"><use href="#i-alerta"/></svg>Parado desde 16/12 (fonte FRED fora)</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-sobe"/></svg>
+              <span class="num-valor">4,90%</span>
+              <span class="num-var" data-leitura="desfavoravel"><svg aria-hidden="true"><use href="#i-alta"/></svg>+0,75 p.p. <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="brent">
+              <span class="num-rotulo">Brent</span>
+              <span class="num-meta">Fechamento 18/12</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-sobe"/></svg>
+              <span class="num-valor"><span class="num-unid">US$</span>90,0</span>
+              <span class="num-var" data-leitura="neutra"><svg aria-hidden="true"><use href="#i-alta"/></svg>+50,5% <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+          <li>
+            <button class="num" type="button" data-serie="dolar-global">
+              <span class="num-rotulo">Dólar global</span>
+              <span class="num-meta" data-frescor="atrasado"><svg aria-hidden="true"><use href="#i-relogio"/></svg>Atrasado: último 11/12</span>
+              <svg class="num-spark" aria-hidden="true" data-placeholder="ilustrativo"><use href="#spark-ilustr-sobe"/></svg>
+              <span class="num-valor">125,2</span>
+              <span class="num-var" data-leitura="neutra"><svg aria-hidden="true"><use href="#i-alta"/></svg>+4,3% <span class="ctx">em 12 meses</span></span>
+              <span class="sr">. Abrir histórico</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+    </div>
+
+    <p class="nd-legenda">
+      <span class="l-fav"><i aria-hidden="true"></i>Verde: favorável</span>
+      <span class="l-desf"><i aria-hidden="true"></i>Vermelho: desfavorável (juros e inflação em alta)</span>
+      <span class="l-neu"><i aria-hidden="true"></i>Cinza: sem leitura única (câmbio, petróleo)</span>
+      <span class="l-alerta"><i aria-hidden="true"></i>Âmbar: dado parado ou atrasado</span>
+      <span>Seta e sinal mostram o sentido. Toque num número para ver o histórico.</span>
+    </p>
+  </section>
+  <!-- ============ /BLOCO ============ -->
+
+  <p class="previa-nota">Nesta prévia, os minigráficos são formas ilustrativas; no site, os dados reais entram pelo gerador.</p>
+</main>
+
+<script>
+/* Só para a prévia: alterna a classe .escuro no <html>. O bloco funciona sem JavaScript. */
+(function(){
+  var b=document.getElementById('alternar-escuro');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var on=document.documentElement.classList.toggle('escuro');
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+})();
+</script>
+</body>
+</html>
