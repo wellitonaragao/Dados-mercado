@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 20/12/2026: skill de design Impeccable (sempre ligada)
+
+- `.claude/skills/impeccable/`: cópia da skill Impeccable 4.13.16 (licença Apache 2.0, com `LICENSE` e `NOTICE.md`), que entra sozinha em todo trabalho de design no site (a pedido do usuário, ligada desde já). No teste do bloco Números do dia, foi a que melhor seguiu as regras de cor do site.
+- `CLAUDE.md`: seção "Skill de design sempre ligada (Impeccable)", com as regras do site valendo acima da skill. Site, dados e workflows não mudam.
+
 ## 19/12/2026: revisão de código
 
 - Coleta do índice 80/20 (`scripts/coletar.py`): o FRED passou a recusar a coleta (HTTP 403) desde a noite de 18/12. Se o FRED falhar, o SOFR vem da API do Fed de Nova York, que publica a taxa (mesmo número; a coluna `fonte` registra "NY Fed SOFR"), e o Fed Funds fica como está, porque o índice só o usa antes de 03/04/2018. Antes, uma falha do FRED parava a coleta inteira do índice.
