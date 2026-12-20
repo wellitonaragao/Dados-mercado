@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 20/12/2026: skill "conselho de visões" (opcional)
+
+- `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, passivo e risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Só carrega quando alguém pede por nome.
+- `CLAUDE.md`: seção "Conselho de visões (opcional)". Site, dados e workflows não mudam.
+
 ## 19/12/2026: revisão de código
 
 - Coleta do índice 80/20 (`scripts/coletar.py`): o FRED passou a recusar a coleta (HTTP 403) desde a noite de 18/12. Se o FRED falhar, o SOFR vem da API do Fed de Nova York, que publica a taxa (mesmo número; a coluna `fonte` registra "NY Fed SOFR"), e o Fed Funds fica como está, porque o índice só o usa antes de 03/04/2018. Antes, uma falha do FRED parava a coleta inteira do índice.

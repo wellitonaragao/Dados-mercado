@@ -65,6 +65,10 @@ Valem para toda mudança de layout, CSS, gráfico ou texto de interface, em qual
 - Nunca escrever no site o nome de entidades ou dizer que o texto foi feito por IA (ver `.ux-profile.md`).
 - Em caso de conflito com `.ux-profile.md`, valem estas diretrizes; o perfil continua valendo para acessibilidade, tom do texto e ícones.
 
+## Conselho de visões (opcional)
+
+Pedido de 20/12/2026: a skill `.claude/skills/conselho-de-visoes/` põe uma visão de alocação à prova com cinco conselheiros independentes, revisão cruzada anônima e síntese de um presidente. Só entra quando alguém pede por nome. Usa só dados públicos do repositório ou dados que o usuário der, e nada do que ela discute vai para o site.
+
 ## Modelos: leve para o simples, forte para o importante
 
 Pedido de 18/12/2026: tarefas simples vão para agentes auxiliares em modelo mais leve (`.claude/agents/`); o modelo da sessão fica para o trabalho que exige julgamento.
