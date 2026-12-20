@@ -73,6 +73,10 @@ Pedido de 20/12/2026, depois de um teste no bloco Números do dia: a skill Impec
 - Para este site, o modo da skill é Operate (painel de consulta): precisão e contenção, não ousadia visual.
 - O primeiro comando da skill baixa o motor dela da página oficial de versões e confere a assinatura com `scripts/engine-checksums.txt`. Se o download falhar, ela segue lendo só os textos de referência (caminho "Launcher unavailable" do próprio `SKILL.md`).
 
+## Conselho de visões (sempre ligado)
+
+Pedido de 20/12/2026: a skill `.claude/skills/conselho-de-visoes/` põe uma visão de alocação à prova com cinco conselheiros independentes, revisão cruzada anônima e síntese de um presidente. Entra sozinho sempre que se formar ou revisar uma visão de alocação para o relatório macro, sem precisar ser pedido; o usuário pediu em 20/12/2026 que ficasse ligado desde já. Usa só dados públicos do repositório ou dados que o usuário der, e nada do que ela discute vai para o site.
+
 ## Modelos: leve para o simples, forte para o importante
 
 Pedido de 18/12/2026: tarefas simples vão para agentes auxiliares em modelo mais leve (`.claude/agents/`); o modelo da sessão fica para o trabalho que exige julgamento.
