@@ -8,6 +8,16 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 - O texto "atrasado" passa a usar a cor de alerta (contraste 5,3:1 no claro e 10,2:1 no noturno), não só o ponto. Uma legenda curta no pé do bloco explica a régua.
 - Ideia da régua tirada do teste da skill Anti-Algorithm e cor de alerta no estilo da skill Impeccable (pedido de 20/12/2026). A regra de cores não muda: alta e queda só têm cor no Ibovespa. Classes e ids existentes ficaram iguais.
 
+## 20/12/2026: skill de design Impeccable (sempre ligada)
+
+- `.claude/skills/impeccable/`: cópia da skill Impeccable 4.13.16 (licença Apache 2.0, com `LICENSE` e `NOTICE.md`), que entra sozinha em todo trabalho de design no site (a pedido do usuário, ligada desde já). No teste do bloco Números do dia, foi a que melhor seguiu as regras de cor do site.
+- `CLAUDE.md`: seção "Skill de design sempre ligada (Impeccable)", com as regras do site valendo acima da skill. Site, dados e workflows não mudam.
+
+## 20/12/2026: skill "conselho de visões" (sempre ligada)
+
+- `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, passivo e risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Entra sozinha sempre que se forma ou revisa uma visão para o relatório macro (a pedido do usuário, ligada desde já).
+- `CLAUDE.md`: seção "Conselho de visões (sempre ligado)". Site, dados e workflows não mudam.
+
 ## 19/12/2026: revisão de código
 
 - Coleta do índice 80/20 (`scripts/coletar.py`): o FRED passou a recusar a coleta (HTTP 403) desde a noite de 18/12. Se o FRED falhar, o SOFR vem da API do Fed de Nova York, que publica a taxa (mesmo número; a coluna `fonte` registra "NY Fed SOFR"), e o Fed Funds fica como está, porque o índice só o usa antes de 03/04/2018. Antes, uma falha do FRED parava a coleta inteira do índice.
