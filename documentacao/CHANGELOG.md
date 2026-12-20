@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 20/12/2026: Números do dia mostra a idade de cada dado
+
+- `scripts/painel_modelo.html`, bloco Números do dia da Visão geral: cada linha ganhou, à direita da data, uma régua dos últimos 10 dias (o ponto marca o dia do dado, a linha vai até hoje, faixas claras nos fins de semana). Fica tracejada e em âmbar quando o dado está atrasado ou parado, ou quando uma série diária ficou mais de 1 dia útil para trás (o cálculo ignora feriados). Dado com mais de 10 dias vira uma seta para a esquerda. A régua tem dica com a idade em dias.
+- O texto "atrasado" passa a usar a cor de alerta (contraste 5,3:1 no claro e 10,2:1 no noturno), não só o ponto. Uma legenda curta no pé do bloco explica a régua.
+- Ideia da régua tirada do teste da skill Anti-Algorithm e cor de alerta no estilo da skill Impeccable (pedido de 20/12/2026). A regra de cores não muda: alta e queda só têm cor no Ibovespa. Classes e ids existentes ficaram iguais.
+
 ## 19/12/2026: revisão de código
 
 - Coleta do índice 80/20 (`scripts/coletar.py`): o FRED passou a recusar a coleta (HTTP 403) desde a noite de 18/12. Se o FRED falhar, o SOFR vem da API do Fed de Nova York, que publica a taxa (mesmo número; a coluna `fonte` registra "NY Fed SOFR"), e o Fed Funds fica como está, porque o índice só o usa antes de 03/04/2018. Antes, uma falha do FRED parava a coleta inteira do índice.

@@ -1063,6 +1063,16 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 @container (max-width:240px){.qr .vl{font-size:21px}.qr{column-gap:8px}}
 .qd-st{display:flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.35;color:var(--texto-2)}
 .qd-st::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--texto-2)}
+.qd-st.atrasado{color:var(--alerta)}
+/* régua da idade do dado (pedido de 20/12/2026): os últimos 10 dias, o ponto na data do dado e a linha até hoje; tracejada quando ficou para trás */
+.qr{grid-template-areas:"nm nm" "vl sp" "vr vr" "st id"}
+.qd-idade-slot{grid-area:id;justify-self:end;display:block;line-height:0}
+.qd-idade .fds{fill:var(--superficie-2)}
+.qd-idade .base{stroke:var(--linha-forte);stroke-width:1}
+.qd-idade .ate{stroke:var(--marca);stroke-width:1.6}
+.qd-idade circle{fill:var(--marca)}
+.qd-idade.velho .ate{stroke:var(--alerta);stroke-dasharray:3 2}.qd-idade.velho circle{fill:none;stroke:var(--alerta);stroke-width:1.4}
+.qd-legenda{margin:0;padding:var(--e-2) var(--e-4) var(--e-3);border-top:1px solid var(--linha);font-size:12px;color:var(--texto-2)}
 .qd-st.ok::before{background:var(--pos)}.qd-st.atraso::before{background:var(--marca-2)}.qd-st.fech::before{background:var(--marca)}.qd-st.periodico::before{background:var(--texto-3)}.qd-st.atrasado::before{background:var(--alerta)}.qd-st.parado::before{background:var(--linha-forte)}
 @media (max-width:899.98px){.qd-quadro{grid-template-columns:1fr}.qd-col+.qd-col{border-left:0;border-top:1px solid var(--linha)}}
 .qh-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -4510,6 +4520,25 @@ function qdSpark(v, w = 84, h = 26) {
   svg.append("circle").attr("cx", x(s.length - 1)).attr("cy", y(s[s.length - 1])).attr("r", 2.2);
   return svg.node();
 }
+// régua da idade: 10 dias até hoje, fim de semana mais claro; "velho" quando a série é diária e está mais de 1 dia útil atrás
+// atalho: ignora feriados, que contam como dia útil; melhorar se a régua marcar velho em véspera de feriado
+function qdIdade(data, freq, cls) {
+  if (!data) return null;
+  const dia = 864e5, w = 72, h = 14, n = 10, hoje = new Date(new Date().toDateString()), d = new Date(data.slice(0, 10) + "T00:00:00");
+  if (isNaN(d)) return null;
+  const atras = Math.round((hoje - d) / dia), x = (k) => 4 + (w - 8) * k / (n - 1);  // k = 0 (9 dias atrás) a 9 (hoje); margem para o ponto não ser cortado
+  let uteis = 0; for (let t = new Date(d.getTime() + dia); t < hoje; t = new Date(t.getTime() + dia)) if (t.getDay() % 6) uteis++;
+  const velho = cls === "atrasado" || cls === "parado" || (freq === "diária" || !freq) && uteis > 1;
+  const svg = d3.create("svg").attr("class", "qd-idade" + (velho ? " velho" : "")).attr("width", w).attr("height", h).attr("viewBox", `0 0 ${w} ${h}`).attr("aria-hidden", "true");
+  for (let k = 0; k < n; k++) { const t = new Date(hoje.getTime() - (n - 1 - k) * dia); if (!(t.getDay() % 6)) svg.append("rect").attr("class", "fds").attr("x", x(k) - 3.5).attr("y", 0).attr("width", 7).attr("height", h); }
+  svg.append("line").attr("class", "base").attr("x1", x(0)).attr("x2", x(n - 1)).attr("y1", h / 2).attr("y2", h / 2);
+  const k = Math.max(0, n - 1 - atras);
+  svg.append("line").attr("class", "ate").attr("x1", x(k)).attr("x2", x(n - 1)).attr("y1", h / 2).attr("y2", h / 2);
+  if (atras < n) svg.append("circle").attr("cx", x(k)).attr("cy", h / 2).attr("r", 2.6);
+  else svg.append("path").attr("class", "ate").attr("fill", "none").attr("d", `M${x(0) + 4},${h / 2 - 3}L${x(0)},${h / 2}L${x(0) + 4},${h / 2 + 3}`);
+  svg.append("title").text(atras <= 0 ? "Dado de hoje" : atras < n ? `Dado de ${atras} dia${atras > 1 ? "s" : ""} atrás` : "Dado de mais de 10 dias atrás");
+  return svg.node();
+}
 // formato do eixo e da dica conforme a unidade da série
 function qdFmt(i) {
   const u = (i && i.unidade) || "";
@@ -4645,10 +4674,12 @@ function numerosDia(N, alvo = conteudo) {
   const linha = (nome, ind, extra = {}) => {
     const r = {nm: el("span", {class: "nm", text: nome}), vl: el("span", {class: "vl", text: "–"}), vr: el("span", {class: "vr", text: " "}), st: el("span", {class: "qd-st"})};
     const sp = ind ? qdSpark(ind.spark) : null;
-    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, sp, r.vr, r.st);
+    r.id = el("span", {class: "qd-idade-slot"});
+    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, sp, r.vr, r.st, r.id);
     const o = {nome, ind, vivo: !!extra.vivo, link: extra.link, hist: extra.hist, fonte: extra.fonte || (ind && ind.fonte), val: () => r.vl.textContent, vr: () => r.vr.textContent.trim(), sit: () => r.st.textContent, cls: () => r.st.className.replace(/^qd-st\s*/, "")};
     r.bt.onclick = () => qdHistorico(o, r.bt);
-    r.pinta = (val, vtxt, sit, cls, tom) => {
+    r.pinta = (val, vtxt, sit, cls, tom, data, freq) => {
+      const reg = qdIdade(data, freq, cls); reg ? r.id.replaceChildren(reg) : r.id.replaceChildren();
       const v = qdVar(vtxt); r.vl.textContent = val;
       r.vr.replaceChildren(v.txt ? el("b", {class: tom && v.sentido ? "tom-" + v.sentido : "", text: (v.seta ? v.seta + " " : "") + v.txt}) : el("b", {text: "–"}));
       r.st.className = "qd-st " + cls; r.st.textContent = sit;
@@ -4667,27 +4698,29 @@ function numerosDia(N, alvo = conteudo) {
       hist: hist("di2", "DI de 2 anos", "A taxa acima é a do contrato no pregão de hoje. O gráfico mostra o DI de 2 anos com prazo constante, calculado pelo site com os ajustes diários da B3, que fica perto desse vencimento.")}),
     dap: linha("Juro real (DAP)", null, {vivo: true, link: "juros.html", fonte: "B3",
       hist: hist("real10", "juro real da NTN-B de 10 anos", "A taxa acima é a do DAP no pregão de hoje. O gráfico mostra o juro real de 10 anos das NTN-B (taxas indicativas da ANBIMA, prazo constante), referência próxima do vencimento mostrado; o DAP só tem histórico guardado desde novembro de 2026.")})};
-  if (IB) T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true);
+  if (IB) T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true, IB.data, IB.freq);
   ["dolar", "di", "dap"].forEach((k) => T[k].pinta("–", "", "buscando", "parado"));
   quadro.appendChild(coluna("Agora", "pregão de hoje", Object.values(T)));
   const vals = [];
   NUM_DIA.forEach(([g, its]) => {
     const rs = its.map(([reg, rot, nome]) => { const x = acha(reg, rot); if (!x) return null;
       const ind = qdInd(NUM_IND[nome]), [sit, cls] = qdSit(ind), r = linha(nome, ind, {fonte: x.fonte});
-      r.pinta(x.val, x.var || "", `${sit} ${qdRef(x.data, ind ? ind.freq : "")}`.trim(), cls); vals.push([nome, x.val]); return r; }).filter(Boolean);
+      r.pinta(x.val, x.var || "", `${sit} ${qdRef(x.data, ind ? ind.freq : "")}`.trim(), cls, false, x.data, ind ? ind.freq : ""); vals.push([nome, x.val]); return r; }).filter(Boolean);
     if (rs.length) quadro.appendChild(coluna(g, g === "Brasil" ? "fechamento e últimas divulgações" : "EUA e commodities", rs));
   });
+  box.appendChild(el("p", {class: "qd-legenda", text: "À direita de cada data, os últimos 10 dias: o ponto marca o dia do dado e a linha vai até hoje (faixas claras: fim de semana). Tracejada quando um dado diário ficou mais de 1 dia útil para trás."}));
   try { desdeVisita(box, vals); } catch (e) { /* segue */ }
   alvo.appendChild(box);
   const sair = ouvirVivo((V) => {
     hora.textContent = V.hora ? `Agora: B3 às ${V.hora.slice(11, 16)} (até 15 min de atraso); demais: fechamento` : "Cotações ao vivo indisponíveis agora; números de fechamento";
-    if (V.ibov) T.ibov.pinta(fBR(V.ibov.v, 0), sinalPct(V.ibov.var) + " no dia", "15 min de atraso", "atraso", true);
+    const hj = V.hora ? V.hora.slice(0, 10) : "";
+    if (V.ibov) T.ibov.pinta(fBR(V.ibov.v, 0), sinalPct(V.ibov.var) + " no dia", "15 min de atraso", "atraso", true, hj);
     if (V.dolar) { const av = V.dolar.fonte === "à vista"; T.dolar.nm.textContent = av ? "Dólar à vista" : "Dólar " + V.dolar.fonte;
-      T.dolar.pinta("R$ " + fBR(V.dolar.v, 3), sinalPct(V.dolar.var) + " no dia", av ? "ao vivo" : "15 min de atraso", av ? "ok" : "atraso"); }
+      T.dolar.pinta("R$ " + fBR(V.dolar.v, 3), sinalPct(V.dolar.var) + " no dia", av ? "ao vivo" : "15 min de atraso", av ? "ok" : "atraso", false, hj); }
     const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste;
-      T.di.pinta(fBR(x, 3) + "%", a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste" : "", a.taxa != null ? "15 min de atraso" : "sem negócio, ajuste de ontem", a.taxa != null ? "atraso" : "parado"); }
+      T.di.pinta(fBR(x, 3) + "%", a.taxa != null && a.ajuste != null ? sinalBps((a.taxa - a.ajuste) * 100) + " sobre o ajuste" : "", a.taxa != null ? "15 min de atraso" : "sem negócio, ajuste de ontem", a.taxa != null ? "atraso" : "parado", false, a.taxa != null ? hj : ""); }
     const r = dapRef(V.dap || []); if (r) { const x = r.taxa ?? r.ajuste; T.dap.nm.textContent = "Juro real, " + rotVenc(r);
-      T.dap.pinta(fBR(x, 2) + "%", r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste" : "", r.taxa != null ? "15 min de atraso" : "sem negócio, ajuste de ontem", r.taxa != null ? "atraso" : "parado"); }
+      T.dap.pinta(fBR(x, 2) + "%", r.taxa != null && r.ajuste != null ? sinalBps((r.taxa - r.ajuste) * 100) + " sobre o ajuste" : "", r.taxa != null ? "15 min de atraso" : "sem negócio, ajuste de ontem", r.taxa != null ? "atraso" : "parado", false, r.taxa != null ? hj : ""); }
     ["dolar", "di", "dap"].forEach((k) => { if (T[k].vl.textContent === "–") T[k].pinta("–", "", "indisponível agora", "parado"); });
   });
   PARAR_VIVO.push(sair);
