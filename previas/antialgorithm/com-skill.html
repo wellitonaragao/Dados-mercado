@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: Números do dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* ===== tokens do site (copiados de tokens.css) ===== */
+:root{
+  --primary:#08253D;--primary-secondary:#103B60;--accent:#087E83;--accent-light:#40C9A2;
+  --background:#F5F7FA;--surface:#FFFFFF;--text-primary:#172B3A;--text-secondary:#526579;
+  --border:#E2E8F0;--positive:#087A55;--negative:#C83745;--warning:#A86608;
+  --fundo:#F5F7FA;--fundo-2:#EEF2F6;--superficie:#FFFFFF;--superficie-2:#F1F4F8;
+  --linha:#E2E8F0;--linha-forte:#CBD5E1;--texto:#172B3A;--texto-2:#526579;--texto-3:#5E6F80;
+  --marca:#103B60;--marca-2:#087E83;--marca-suave:#E7EEF5;--sobre-marca:#FFFFFF;
+  --pos:#087A55;--pos-suave:#EDF7F2;--neg:#C83745;--neg-suave:#FDF2F3;
+  --alerta:#9A5E07;--alerta-suave:#FDF6EC;--info:#087E83;--info-suave:#F2F9F9;
+  --violeta:#5B3FA8;--violeta-suave:#EFEAF8;
+  --banda-fundo:#08253D;--banda-linha:#1A3A56;--banda-texto:#FFFFFF;--banda-texto-2:#B5C6D6;
+  --banda-destaque:#40C9A2;--banda-borda:#2A4B68;--banda-hover:#123553;
+  --banda-palco:#082033;--banda-texto-3:#DDEDFF;--banda-verde:#69B186;--banda-azul:#98BFE7;--banda-azul-claro:#BED9F6;--banda-barra:#15446A;--banda-cinza:#93A9BF;--banda-borda-2:#276EAA;--banda-hover-2:#0E3352;--veu:rgba(11,23,36,.45);--banda-palco-escuro:#06111C;--mascara:#000;--veu-2:rgba(0,26,46,.35);--escala-queda:rgba(201,107,23,.6);--escala-queda-suave:rgba(201,107,23,.06);--escala-alta-suave:rgba(39,110,170,.06);--escala-alta:rgba(39,110,170,.6);--banda-texto-4:#C9D7E4;--banda-destaque-suave:rgba(64,201,162,.14);--banda-cinza-2:#9FB3C6;--banda-focus:#9DC3E6;--banda-proj:rgba(255,255,255,.12);
+  --sombra-cartao:0 1px 2px rgba(16,32,48,.04),0 1px 3px rgba(16,32,48,.03);
+  --sombra-flutua:0 10px 28px rgba(8,37,61,.14);
+  --raio-1:4px;--raio-2:6px;--raio-pilula:4px;--raio-cartao:10px;
+  --e-1:4px;--e-2:8px;--e-3:12px;--e-4:16px;--e-6:24px;--e-8:32px;--e-12:48px;
+  --transicao:160ms cubic-bezier(.2,0,0,1);
+  --fonte:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fonte-titulo:var(--fonte);
+  --fonte-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --azul-900:var(--marca);--azul-100:var(--marca-suave);--azul-600:var(--marca-2);
+  --verde-700:var(--pos);--petroleo-700:var(--info);
+  --cinza-50:var(--superficie-2);--cinza-100:var(--linha);--cinza-200:var(--linha-forte);--cinza-300:var(--linha-forte);--cinza-400:var(--texto-3);--cinza-600:var(--texto-2);--cinza-900:var(--texto);
+  color-scheme:light;
+
+  /* só deste bloco */
+  --nd-serifa:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --nd-fim-semana:#EEF2F6;   /* faixa de sábado e domingo na régua */
+  --nd-trilho:#CBD5E1;       /* linha de fundo da régua */
+}
+
+/* modo escuro: mesma lógica, base quase sem cor; contraste AA conferido sobre --superficie */
+html.escuro{
+  color-scheme:dark;
+  --fundo:#0A141D;--fundo-2:#0D1923;--superficie:#0F1C28;--superficie-2:#142433;
+  --linha:#22374A;--linha-forte:#3A5168;
+  --texto:#E6EDF3;--texto-2:#AEBDCB;--texto-3:#97A8B8;
+  --marca:#A9CBEA;--marca-2:#5FC6C9;--marca-suave:#16293A;
+  --pos:#4FC394;--neg:#F27D86;--alerta:#E5A84E;
+  --nd-fim-semana:#132331;--nd-trilho:#3A5168;
+}
+
+/* ===== página de prévia ===== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--fonte);font-size:14px;line-height:1.45}
+.previa{max-width:1280px;margin:0 auto;padding:var(--e-6) var(--e-4) var(--e-12)}
+.previa-topo{display:flex;flex-wrap:wrap;gap:var(--e-3);align-items:center;justify-content:space-between;margin-bottom:var(--e-4)}
+.previa-topo h1{font-size:13px;font-weight:500;color:var(--texto-2);margin:0}
+.previa-topo button{font:inherit;font-size:13px;color:var(--texto);background:var(--superficie);border:1px solid var(--linha-forte);border-radius:var(--raio-1);min-height:44px;padding:0 var(--e-4);cursor:pointer}
+.previa-topo button:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+.previa-nota{font-size:12px;color:var(--texto-3);margin:var(--e-3) 0 0}
+
+/* ===== bloco Números do dia ===== */
+.nd{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-2);padding:var(--e-6) var(--e-4) var(--e-4)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.nd-topo{display:grid;gap:var(--e-3);margin-bottom:var(--e-4)}
+.nd-titulo{font-family:var(--nd-serifa);font-weight:600;font-size:26px;line-height:1.15;margin:0;color:var(--texto)}
+.nd-status{margin:var(--e-1) 0 0;font-size:13px;color:var(--texto-2)}
+/* frase do dia: tirada do contexto que o site já publica */
+.nd-frase{font-family:var(--nd-serifa);font-weight:500;font-size:18px;line-height:1.4;color:var(--texto);margin:0;max-width:62ch}
+.nd-frase strong{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* cabeçalho das colunas e régua dos dias: só no desktop */
+.nd-cols{display:none}
+
+.nd-grupo{border-top:1px solid var(--linha-forte);padding-top:var(--e-3);margin-top:var(--e-3)}
+.nd-grupo-cab{margin-bottom:var(--e-1)}
+.nd-grupo-nome{font-family:var(--nd-serifa);font-weight:600;font-size:18px;margin:0;color:var(--texto)}
+.nd-grupo-sub{font-size:12px;color:var(--texto-3);margin:2px 0 0}
+.nd-lista{list-style:none;margin:0;padding:0}
+.nd-lista li+li .nd-linha{border-top:1px solid var(--linha)}
+
+/* cada linha é o botão que abre o histórico */
+.nd-linha{
+  display:grid;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer;
+  min-height:56px;padding:var(--e-2) var(--e-2);border-radius:var(--raio-1);
+  grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nome nome valor" "dado var var";column-gap:var(--e-3);row-gap:2px;align-items:baseline;
+  transition:background var(--transicao);
+}
+.nd-linha:hover{background:var(--superficie-2)}
+.nd-linha:focus-visible{outline:2px solid var(--marca);outline-offset:-2px}
+
+.nd-nome{grid-area:nome;font-weight:500;color:var(--texto)}
+.nd-cod{font-weight:400;color:var(--texto-3);font-size:12px;margin-left:var(--e-1)}
+.nd-valor{grid-area:valor;justify-self:end;font-weight:600;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--texto);white-space:nowrap}
+.nd-grupo--agora .nd-valor{font-size:24px}
+.nd-var{grid-area:var;justify-self:end;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--texto-2)}
+.nd-var b{font-weight:600}
+.nd-var .alta{color:var(--pos)}
+.nd-var .queda{color:var(--neg)}
+.nd-var .igual{color:var(--texto-2)}
+.nd-base{color:var(--texto-3);margin-left:var(--e-1)}
+.nd-dado{grid-area:dado;font-size:12px;color:var(--texto-3);font-variant-numeric:tabular-nums}
+.nd-aviso{display:inline-block;margin-left:var(--e-1);padding:0 var(--e-1);border:1px solid var(--alerta);border-radius:var(--raio-1);color:var(--alerta);font-weight:500;line-height:16px}
+.nd-spark,.nd-idade{display:none}
+
+.nd-pe{margin:var(--e-4) 0 0;padding-top:var(--e-3);border-top:1px solid var(--linha);font-size:12px;color:var(--texto-3)}
+.nd-pe .so-largo{display:none}
+
+/* ===== tablet: uma linha por número, sem régua ===== */
+@media (min-width:720px){
+  .nd{padding:var(--e-6)}
+  .nd-linha{grid-template-columns:minmax(0,1fr) 120px 180px 150px;grid-template-areas:"nome valor var dado";align-items:center}
+  .nd-var,.nd-dado{justify-self:end;text-align:right}
+}
+
+/* ===== desktop: grupo na margem esquerda e régua de idade compartilhada ===== */
+@media (min-width:1024px){
+  .nd{padding:var(--e-8) var(--e-8) var(--e-6)}
+  .nd-topo{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:end;column-gap:var(--e-8);margin-bottom:var(--e-6)}
+  .nd-titulo{font-size:30px}
+
+  /* colunas: grupo | nome | valor | variação | 12 meses | data | idade */
+  .nd-cols,.nd-grupo{display:grid;grid-template-columns:120px minmax(0,1fr) 120px 168px 88px 150px 260px;column-gap:var(--e-3)}
+  .nd-cols{align-items:end;font-size:11px;color:var(--texto-3);padding-bottom:var(--e-2)}
+  .nd-cols>span{padding:0}
+  .nd-cols .c-nome{padding-left:var(--e-2)}
+  .nd-cols .dir{text-align:right}
+  .nd-cols .c-idade{padding:0}
+
+  .nd-grupo{margin-top:0;padding-top:0}
+  .nd-grupo-cab{grid-column:1;padding-top:var(--e-3)}
+  .nd-lista{grid-column:2 / -1;display:grid;grid-template-columns:subgrid}
+  .nd-lista li{grid-column:1 / -1;display:grid;grid-template-columns:subgrid}
+  .nd-linha{grid-column:1 / -1;grid-template-columns:subgrid;grid-template-areas:none;column-gap:var(--e-3);padding:0;min-height:52px}
+  .nd-grupo--agora .nd-linha{min-height:60px}
+  .nd-nome{grid-area:auto;grid-column:1;padding-left:var(--e-2)}
+  .nd-valor{grid-area:auto;grid-column:2}
+  .nd-var{grid-area:auto;grid-column:3;justify-self:end}
+  .nd-spark{grid-area:auto;grid-column:4;display:block;justify-self:center}
+  .nd-dado{grid-area:auto;grid-column:5;justify-self:end}
+  .nd-idade{grid-area:auto;grid-column:6;display:block}
+  .nd-grupo--agora .nd-valor{font-size:26px}
+  .nd-pe .so-largo{display:inline}
+}
+
+/* ===== régua de idade do dado =====
+   10 dias, de 11/12 (posição 0) a hoje, 20/12 (posição 9).
+   --dia é a posição da data do dado; a barra vai dela até hoje.
+   Sábado e domingo ficam numa faixa um pouco mais escura. */
+.nd-regua,.nd-idade{
+  background:linear-gradient(to right,
+    transparent 0 10%, var(--nd-fim-semana) 10% 30%, transparent 30% 80%, var(--nd-fim-semana) 80% 100%);
+}
+.nd-regua{display:grid;grid-template-columns:repeat(10,1fr);text-align:center;line-height:1.25;border-radius:var(--raio-1) var(--raio-1) 0 0;padding-top:var(--e-1)}
+.nd-regua span{font-variant-numeric:tabular-nums}
+.nd-regua b{display:block;font-weight:600;color:var(--texto-2)}
+.nd-regua .hoje b{color:var(--texto)}
+.nd-idade{position:relative;align-self:stretch;min-height:100%}
+.nd-idade::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--nd-trilho)}
+.nd-idade i{
+  position:absolute;top:50%;height:0;
+  left:calc((var(--dia) + .5) * 10%);right:5%;
+  border-top:2px solid var(--texto-2);transform:translateY(-1px);
+}
+.nd-idade i::before{
+  content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;
+  background:var(--marca);border:2px solid var(--superficie);box-sizing:border-box;
+}
+/* dado de hoje: só o ponto, maior */
+.nd-idade--hoje i::before{left:-6px;top:-7px;width:12px;height:12px;background:var(--texto)}
+/* dado mais velho que a régua (mensal): a barra sai pela esquerda com uma ponta */
+.nd-idade--fora i{left:0}
+.nd-idade--fora i::before{left:-1px;top:-5px;width:0;height:0;border-radius:0;background:none;
+  border:4px solid transparent;border-right:6px solid var(--texto-2);border-left:0}
+/* fonte parada ou atrasada: barra tracejada e ponto vazado, sempre com texto ao lado */
+.nd-idade--parado i{border-top:2px dashed var(--alerta)}
+.nd-idade--parado i::before{background:var(--superficie);border:2px solid var(--alerta)}
+
+@media (prefers-reduced-motion:reduce){.nd-linha{transition:none}}
+</style>
+</head>
+<body>
+<main class="previa">
+  <div class="previa-topo">
+    <h1>Prévia: Números do dia</h1>
+    <!-- só para a prévia: troca o modo escuro; o bloco funciona sem JavaScript -->
+    <button type="button" onclick="document.documentElement.classList.toggle('escuro')">Alternar modo escuro</button>
+  </div>
+
+  <section class="nd" aria-labelledby="nd-titulo">
+    <header class="nd-topo">
+      <div>
+        <h2 class="nd-titulo" id="nd-titulo">Números do dia</h2>
+        <p class="nd-status">Agora: B3 às 07:20 (até 15 min de atraso); demais: fechamento</p>
+      </div>
+      <!-- frase do dia: vem do contexto que o site já gera; pode ficar fora se outra parte da página já mostra -->
+      <p class="nd-frase">Selic estável em <strong>13,75%</strong>; o Focus vê <strong>10,50%</strong> em 2029 e a curva cobra <strong>14,02%</strong>. Com a guerra no Oriente Médio, o Brent sobe <strong>50,5%</strong> em 12 meses. O BC cortou a projeção do PIB de 2027 para <strong>0,7%</strong>.</p>
+    </header>
+
+    <!-- cabeçalho das colunas (desktop) -->
+    <div class="nd-cols" aria-hidden="true">
+      <span></span>
+      <span class="c-nome">Indicador</span>
+      <span class="dir">Valor</span>
+      <span class="dir">Variação</span>
+      <span style="text-align:center">12 meses</span>
+      <span class="dir">Data do dado</span>
+      <span class="c-idade">
+        <span class="nd-regua">
+          <span><b>11</b>sex</span><span><b>12</b>sáb</span><span><b>13</b>dom</span><span><b>14</b>seg</span><span><b>15</b>ter</span>
+          <span><b>16</b>qua</span><span><b>17</b>qui</span><span><b>18</b>sex</span><span><b>19</b>sáb</span><span class="hoje"><b>20</b>hoje</span>
+        </span>
+      </span>
+    </div>
+
+    <!-- ===== Agora ===== -->
+    <section class="nd-grupo nd-grupo--agora" aria-labelledby="nd-g1">
+      <div class="nd-grupo-cab">
+        <h3 class="nd-grupo-nome" id="nd-g1">Agora</h3>
+        <p class="nd-grupo-sub">Pregão de hoje</p>
+      </div>
+      <ul class="nd-lista">
+        <li><button type="button" class="nd-linha" data-serie="ibovespa">
+          <span class="nd-nome">Ibovespa</span>
+          <span class="nd-valor">165.061</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +0,02%</b><span class="nd-base">no dia</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">07:20 · até 15 min</span>
+          <span class="nd-idade nd-idade--hoje" aria-hidden="true"><i style="--dia:9"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="dolf27">
+          <span class="nd-nome">Dólar futuro<span class="nd-cod">DOLF27</span></span>
+          <span class="nd-valor">R$ 5,681</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +0,25%</b><span class="nd-base">no dia</span></span>
+          <span class="nd-spark"></span>
+          <span class="nd-dado">07:20 · até 15 min</span>
+          <span class="nd-idade nd-idade--hoje" aria-hidden="true"><i style="--dia:9"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="di-jan28">
+          <span class="nd-nome">DI jan/28</span>
+          <span class="nd-valor">13,580%</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +5 bps</b><span class="nd-base">sobre o ajuste</span></span>
+          <span class="nd-spark"></span>
+          <span class="nd-dado">07:20 · até 15 min</span>
+          <span class="nd-idade nd-idade--hoje" aria-hidden="true"><i style="--dia:9"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="dap-mai35">
+          <span class="nd-nome">Juro real<span class="nd-cod">DAP mai/35</span></span>
+          <span class="nd-valor">7,36%</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +1 bps</b><span class="nd-base">sobre o ajuste</span></span>
+          <span class="nd-spark"></span>
+          <span class="nd-dado">07:20 · até 15 min</span>
+          <span class="nd-idade nd-idade--hoje" aria-hidden="true"><i style="--dia:9"></i></span>
+        </button></li>
+      </ul>
+    </section>
+
+    <!-- ===== Brasil ===== -->
+    <section class="nd-grupo" aria-labelledby="nd-g2">
+      <div class="nd-grupo-cab">
+        <h3 class="nd-grupo-nome" id="nd-g2">Brasil</h3>
+        <p class="nd-grupo-sub">Fechamento e últimas divulgações</p>
+      </div>
+      <ul class="nd-lista">
+        <li><button type="button" class="nd-linha" data-serie="selic">
+          <span class="nd-nome">Selic</span>
+          <span class="nd-valor">13,75%</span>
+          <span class="nd-var"><b class="queda"><span aria-hidden="true">▼</span> −1,25 p.p.</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">fechamento 19/12</span>
+          <span class="nd-idade" aria-hidden="true"><i style="--dia:8"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="ipca-12m">
+          <span class="nd-nome">IPCA 12 meses</span>
+          <span class="nd-valor">4,82%</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +0,36 p.p.</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">mensal · nov/26</span>
+          <span class="nd-idade nd-idade--fora" aria-hidden="true"><i style="--dia:0"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="ptax">
+          <span class="nd-nome">Dólar PTAX</span>
+          <span class="nd-valor">R$ 5,68</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +2,8%</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">fechamento 18/12</span>
+          <span class="nd-idade" aria-hidden="true"><i style="--dia:7"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="ntnb-10a">
+          <span class="nd-nome">NTN-B 10 anos</span>
+          <span class="nd-valor">7,35%</span>
+          <span class="nd-var"><b class="igual"><span aria-hidden="true">–</span><span class="sr">sem variação</span></b><span class="nd-base" aria-hidden="true">sem variação</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">fechamento 18/12</span>
+          <span class="nd-idade" aria-hidden="true"><i style="--dia:7"></i></span>
+        </button></li>
+      </ul>
+    </section>
+
+    <!-- ===== Mundo ===== -->
+    <section class="nd-grupo" aria-labelledby="nd-g3">
+      <div class="nd-grupo-cab">
+        <h3 class="nd-grupo-nome" id="nd-g3">Mundo</h3>
+        <p class="nd-grupo-sub">EUA e commodities</p>
+      </div>
+      <ul class="nd-lista">
+        <li><button type="button" class="nd-linha" data-serie="fed-funds">
+          <span class="nd-nome">Fed Funds</span>
+          <span class="nd-valor">4,25%</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +0,50 p.p.</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">fechamento 17/12</span>
+          <span class="nd-idade" aria-hidden="true"><i style="--dia:6"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="treasury-10a">
+          <span class="nd-nome">Treasury 10 anos</span>
+          <span class="nd-valor">4,90%</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +0,75 p.p.</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">16/12<span class="nd-aviso">fonte parada</span></span>
+          <span class="nd-idade nd-idade--parado" aria-hidden="true"><i style="--dia:5"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="brent">
+          <span class="nd-nome">Brent</span>
+          <span class="nd-valor">US$ 90,0</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +50,5%</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">fechamento 18/12</span>
+          <span class="nd-idade" aria-hidden="true"><i style="--dia:7"></i></span>
+        </button></li>
+        <li><button type="button" class="nd-linha" data-serie="dolar-global">
+          <span class="nd-nome">Dólar global</span>
+          <span class="nd-valor">125,2</span>
+          <span class="nd-var"><b class="alta"><span aria-hidden="true">▲</span> +4,3%</b><span class="nd-base">em 12 meses</span></span>
+          <!-- placeholder: dados reais entram pelo gerador -->
+          <svg class="nd-spark" data-placeholder="sim" width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points="0,13 10,11 20,14 30,12 40,13 50,11 60,13 70,12 80,12" fill="none" stroke="var(--texto-2)" stroke-width="1.25" stroke-dasharray="3 2"/></svg>
+          <span class="nd-dado">11/12<span class="nd-aviso">atrasado</span></span>
+          <span class="nd-idade nd-idade--parado" aria-hidden="true"><i style="--dia:0"></i></span>
+        </button></li>
+      </ul>
+    </section>
+
+    <p class="nd-pe">Escolha um número para abrir o histórico.<span class="so-largo"> A barra à direita vai da data do dado até hoje; tracejada quando a fonte está parada ou atrasada. Faixa mais escura: sábado e domingo.</span></p>
+  </section>
+
+  <p class="previa-nota">Na prévia, os minigráficos tracejados são forma ilustrativa; as séries reais entram pelo gerador.</p>
+</main>
+</body>
+</html>

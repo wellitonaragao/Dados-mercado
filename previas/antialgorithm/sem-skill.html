@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: Números do dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens do site (copiados de tokens.css) ===== */
+:root{
+  --primary:#08253D;--primary-secondary:#103B60;--accent:#087E83;--accent-light:#40C9A2;
+  --background:#F5F7FA;--surface:#FFFFFF;--text-primary:#172B3A;--text-secondary:#526579;
+  --border:#E2E8F0;--positive:#087A55;--negative:#C83745;--warning:#A86608;
+  --fundo:#F5F7FA;--fundo-2:#EEF2F6;--superficie:#FFFFFF;--superficie-2:#F1F4F8;
+  --linha:#E2E8F0;--linha-forte:#CBD5E1;--texto:#172B3A;--texto-2:#526579;--texto-3:#5E6F80;
+  --marca:#103B60;--marca-2:#087E83;--marca-suave:#E7EEF5;--sobre-marca:#FFFFFF;
+  --pos:#087A55;--pos-suave:#EDF7F2;--neg:#C83745;--neg-suave:#FDF2F3;
+  --alerta:#9A5E07;--alerta-suave:#FDF6EC;--info:#087E83;--info-suave:#F2F9F9;
+  --violeta:#5B3FA8;--violeta-suave:#EFEAF8;
+  --banda-fundo:#08253D;--banda-linha:#1A3A56;--banda-texto:#FFFFFF;--banda-texto-2:#B5C6D6;
+  --banda-destaque:#40C9A2;--banda-borda:#2A4B68;--banda-hover:#123553;
+  --banda-palco:#082033;--banda-texto-3:#DDEDFF;--banda-verde:#69B186;--banda-azul:#98BFE7;--banda-azul-claro:#BED9F6;--banda-barra:#15446A;--banda-cinza:#93A9BF;--banda-borda-2:#276EAA;--banda-hover-2:#0E3352;--veu:rgba(11,23,36,.45);--banda-palco-escuro:#06111C;--mascara:#000;--veu-2:rgba(0,26,46,.35);--escala-queda:rgba(201,107,23,.6);--escala-queda-suave:rgba(201,107,23,.06);--escala-alta-suave:rgba(39,110,170,.06);--escala-alta:rgba(39,110,170,.6);--banda-texto-4:#C9D7E4;--banda-destaque-suave:rgba(64,201,162,.14);--banda-cinza-2:#9FB3C6;--banda-focus:#9DC3E6;--banda-proj:rgba(255,255,255,.12);
+  --sombra-cartao:0 1px 2px rgba(16,32,48,.04),0 1px 3px rgba(16,32,48,.03);
+  --sombra-flutua:0 10px 28px rgba(8,37,61,.14);
+  --raio-1:4px;--raio-2:6px;--raio-pilula:4px;--raio-cartao:10px;
+  --e-1:4px;--e-2:8px;--e-3:12px;--e-4:16px;--e-6:24px;--e-8:32px;--e-12:48px;
+  --transicao:160ms cubic-bezier(.2,0,0,1);
+  --fonte:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fonte-titulo:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --fonte-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --azul-900:var(--marca);--azul-100:var(--marca-suave);--azul-600:var(--marca-2);
+  --verde-700:var(--pos);--petroleo-700:var(--info);
+  --cinza-50:var(--superficie-2);--cinza-100:var(--linha);--cinza-200:var(--linha-forte);--cinza-300:var(--linha-forte);--cinza-400:var(--texto-3);--cinza-600:var(--texto-2);--cinza-900:var(--texto);
+  color-scheme:light;
+}
+
+/* ===== Modo escuro: classe .escuro no <html> =====
+   Contraste medido sobre --superficie (#0F1C29):
+   texto 15:1 · texto-2 8:1 · texto-3 5,9:1 · pos 7,6:1 · neg 5,6:1 · alerta 7,9:1 · marca-2 6,9:1 */
+html.escuro{
+  --fundo:#0A141E;--fundo-2:#0D1925;
+  --superficie:#0F1C29;--superficie-2:#152637;
+  --linha:#213547;--linha-forte:#2F4760;
+  --texto:#E6EDF3;--texto-2:#AFBDCB;--texto-3:#8FA2B5;
+  --marca:#9CC2E8;--marca-2:#4FC1C6;--marca-suave:#16304A;
+  --pos:#4CC38A;--pos-suave:#10291F;
+  --neg:#F2848C;--neg-suave:#2E1519;
+  --alerta:#E3A94F;--alerta-suave:#2B2010;
+  --info:#4FC1C6;--info-suave:#0F2A2C;
+  color-scheme:dark;
+}
+
+/* ===== Página de prévia ===== */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--fonte);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.previa{width:100%;max-width:1280px;margin:0 auto;padding:var(--e-6) var(--e-4) var(--e-12)}
+.previa-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--e-4);margin-bottom:var(--e-4)}
+.previa-titulo{margin:0;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--texto-3)}
+.previa-modo{font:inherit;font-size:12px;color:var(--texto-2);background:transparent;border:1px solid var(--linha-forte);border-radius:var(--raio-1);min-height:32px;padding:0 var(--e-3);cursor:pointer}
+.previa-modo:focus-visible{outline:2px solid var(--marca-2);outline-offset:2px}
+
+/* ===== Bloco "Números do dia" =====
+   Ideia: um quadro de cotações, não uma grade de cartões. Linhas finas,
+   números alinhados à direita com algarismos de largura fixa, e a
+   procedência de cada dado (ao vivo, fechamento, atrasado, parado)
+   escrita por extenso ao lado do nome. */
+.nd{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-2);color:var(--texto);font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+
+.nd-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--e-1) var(--e-6);padding:var(--e-4) var(--e-6) var(--e-3);border-bottom:1px solid var(--linha)}
+.nd-titulo{margin:0;font-family:var(--fonte-titulo);font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.005em;color:var(--texto)}
+.nd-hora{margin:0;font-size:12.5px;color:var(--texto-2)}
+.nd-hora strong{font-weight:600;color:var(--texto)}
+
+/* Leitura do dia: uma linha editorial antes dos números */
+.nd-leitura{display:flex;flex-wrap:wrap;gap:var(--e-1) var(--e-6);margin:0;padding:var(--e-3) var(--e-6);border-bottom:1px solid var(--linha);background:var(--superficie-2);list-style:none;font-size:13px;color:var(--texto-2)}
+.nd-leitura li{position:relative;padding-left:var(--e-3)}
+.nd-leitura li::before{content:"";position:absolute;left:0;top:.6em;width:4px;height:4px;background:var(--linha-forte)}
+.nd-leitura b{font-weight:600;color:var(--texto)}
+
+/* Grupos */
+.nd-grupos{display:grid;grid-template-columns:1fr}
+.nd-grupo{min-width:0;padding:0 var(--e-6) var(--e-2)}
+.nd-grupo + .nd-grupo{border-top:1px solid var(--linha)}
+.nd-grupo-cab{display:flex;align-items:baseline;gap:var(--e-2);padding:var(--e-4) 0 var(--e-2);border-bottom:1px solid var(--linha-forte)}
+.nd-grupo-nome{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--marca)}
+.nd-grupo-desc{margin:0;font-size:12px;color:var(--texto-3)}
+.nd-marca-vivo{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--marca-2);align-self:center;flex:none}
+
+.nd-lista{list-style:none;margin:0;padding:0}
+.nd-lista li + li{border-top:1px solid var(--linha)}
+
+/* Uma linha = um número clicável (abre o histórico no painel lateral) */
+.nd-num{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;align-items:center;column-gap:var(--e-4);min-height:64px;padding:var(--e-3) var(--e-2);margin:0 calc(var(--e-2) * -1);color:inherit;text-decoration:none;border-radius:var(--raio-1);transition:background-color var(--transicao)}
+.nd-num:hover{background:var(--superficie-2)}
+.nd-num:focus-visible{outline:2px solid var(--marca-2);outline-offset:-2px}
+.nd-num:hover .nd-nome{text-decoration:underline;text-decoration-color:var(--linha-forte);text-underline-offset:3px}
+
+.nd-rot{display:flex;flex-direction:column;min-width:0;gap:2px}
+.nd-nome{font-size:14px;font-weight:500;color:var(--texto);line-height:1.3}
+.nd-meta{font-size:12px;color:var(--texto-3);line-height:1.3}
+.nd-meta-alerta{color:var(--alerta);font-weight:500}
+.nd-meta-alerta::before{content:"";display:inline-block;width:0;height:0;margin-right:5px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid currentColor;vertical-align:0}
+
+.nd-spark{width:64px;height:24px;color:var(--texto-3);overflow:visible}
+.nd-spark polyline{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.nd-spark circle{fill:currentColor}
+.nd-spark-vazio{width:64px}
+
+.nd-val{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}
+.nd-n{font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.1;color:var(--texto)}
+.nd-u{font-size:13px;font-weight:500;color:var(--texto-2);letter-spacing:0}
+.nd-var{font-size:12.5px;font-weight:600;line-height:1.3}
+.nd-var .nd-base{font-weight:400;color:var(--texto-3)}
+.nd-var .nd-seta{font-size:9px;margin-right:3px;vertical-align:1px}
+.nd-alta{color:var(--pos)}
+.nd-queda{color:var(--neg)}
+.nd-igual{color:var(--texto-2)}
+
+/* Linha de dado parado: número menos saturado, aviso por texto e marcador */
+.nd-num.nd-parado .nd-n{color:var(--texto-2)}
+
+.nd-rodape{margin:0;padding:var(--e-3) var(--e-6) var(--e-4);border-top:1px solid var(--linha);font-size:12px;color:var(--texto-3)}
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Tablet: grupos empilhados, linhas em duas colunas */
+@media (min-width:640px) and (max-width:1079.98px){
+  .nd-lista{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--e-8)}
+  .nd-lista li + li{border-top:0}
+  .nd-lista li:nth-child(n+3){border-top:1px solid var(--linha)}
+}
+/* Desktop: três grupos lado a lado, separados por fio vertical */
+@media (min-width:1080px){
+  .nd-grupos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nd-grupo + .nd-grupo{border-top:0;border-left:1px solid var(--linha)}
+}
+/* Celular */
+@media (max-width:479.98px){
+  .nd-cab,.nd-leitura,.nd-grupo,.nd-rodape{padding-left:var(--e-4);padding-right:var(--e-4)}
+  .nd-leitura{flex-direction:column}
+  .nd-num{grid-template-columns:minmax(0,1fr) 44px auto;column-gap:var(--e-3)}
+  .nd-spark,.nd-spark-vazio{width:44px}
+  .nd-n{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.nd-num{transition:none}}
+</style>
+</head>
+<body>
+<div class="previa">
+  <div class="previa-topo">
+    <h1 class="previa-titulo">Prévia: Números do dia</h1>
+    <!-- Só para a prévia: alterna o modo escuro. O bloco funciona sem JavaScript. -->
+    <button class="previa-modo" type="button" onclick="document.documentElement.classList.toggle('escuro')">Alternar modo escuro</button>
+  </div>
+
+  <section class="nd" id="numeros-do-dia" aria-labelledby="nd-titulo">
+    <header class="nd-cab">
+      <h2 class="nd-titulo" id="nd-titulo">Números do dia</h2>
+      <p class="nd-hora"><strong>Agora:</strong> B3 às 07:20 (até 15 min de atraso); demais: fechamento</p>
+    </header>
+
+    <ul class="nd-leitura" aria-label="Leitura do dia">
+      <li><b>Selic estável;</b> Focus vê 10,50% em 2029 e a curva cobra 14,02%</li>
+      <li><b>Guerra no Oriente Médio;</b> Brent +50% em 12 meses</li>
+      <li><b>BC cortou</b> a projeção do PIB 2027 para 0,7%</li>
+    </ul>
+
+    <!-- Minigráficos: as formas abaixo são PLACEHOLDER ilustrativo.
+         Dados reais entram pelo gerador (série do último ano de cada indicador).
+         Não exibem valores e ficam ocultos para leitores de tela. -->
+    <div class="nd-grupos">
+
+      <!-- ===== Agora ===== -->
+      <section class="nd-grupo" aria-labelledby="nd-g-agora">
+        <div class="nd-grupo-cab">
+          <span class="nd-marca-vivo" aria-hidden="true"></span>
+          <h3 class="nd-grupo-nome" id="nd-g-agora">Agora</h3>
+          <p class="nd-grupo-desc">Pregão de hoje, 15 min de atraso</p>
+        </div>
+        <ul class="nd-lista">
+          <li><a class="nd-num" href="#historico-ibovespa" data-serie="ibovespa">
+            <span class="nd-rot"><span class="nd-nome">Ibovespa</span><span class="nd-meta">15 min de atraso</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,18 8,16 16,17 24,12 32,13 40,9 48,10 56,6 64,7"/><circle cx="64" cy="7" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">165.061</span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+0,02% <span class="nd-base">no dia</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-dolar-futuro" data-serie="dolf27">
+            <span class="nd-rot"><span class="nd-nome">Dólar futuro</span><span class="nd-meta">DOLF27 · 15 min de atraso</span></span>
+            <span class="nd-spark-vazio" aria-hidden="true"></span>
+            <span class="nd-val"><span class="nd-n"><span class="nd-u">R$</span> 5,681</span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+0,25% <span class="nd-base">no dia</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-di-jan28" data-serie="di-jan28">
+            <span class="nd-rot"><span class="nd-nome">DI jan/28</span><span class="nd-meta">15 min de atraso</span></span>
+            <span class="nd-spark-vazio" aria-hidden="true"></span>
+            <span class="nd-val"><span class="nd-n">13,580<span class="nd-u">%</span></span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+5 bps <span class="nd-base">sobre o ajuste</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-dap-mai35" data-serie="dap-mai35">
+            <span class="nd-rot"><span class="nd-nome">Juro real</span><span class="nd-meta">DAP mai/35 · 15 min de atraso</span></span>
+            <span class="nd-spark-vazio" aria-hidden="true"></span>
+            <span class="nd-val"><span class="nd-n">7,36<span class="nd-u">%</span></span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+1 bps <span class="nd-base">sobre o ajuste</span></span></span>
+          </a></li>
+        </ul>
+      </section>
+
+      <!-- ===== Brasil ===== -->
+      <section class="nd-grupo" aria-labelledby="nd-g-brasil">
+        <div class="nd-grupo-cab">
+          <h3 class="nd-grupo-nome" id="nd-g-brasil">Brasil</h3>
+          <p class="nd-grupo-desc">Fechamento e últimas divulgações</p>
+        </div>
+        <ul class="nd-lista">
+          <li><a class="nd-num" href="#historico-selic" data-serie="selic">
+            <span class="nd-rot"><span class="nd-nome">Selic</span><span class="nd-meta">Fechamento 19/12</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,5 10,5 18,8 26,8 34,11 42,11 50,15 58,15 64,15"/><circle cx="64" cy="15" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">13,75<span class="nd-u">%</span></span><span class="nd-var nd-queda"><span class="nd-seta" aria-hidden="true">▼</span><span class="sr">Queda de </span>−1,25 p.p. <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-ipca" data-serie="ipca-12m">
+            <span class="nd-rot"><span class="nd-nome">IPCA 12 meses</span><span class="nd-meta">Mensal, nov/26</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,16 8,15 16,16 24,13 32,12 40,13 48,10 56,11 64,9"/><circle cx="64" cy="9" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">4,82<span class="nd-u">%</span></span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+0,36 p.p. <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-ptax" data-serie="ptax">
+            <span class="nd-rot"><span class="nd-nome">Dólar PTAX</span><span class="nd-meta">Fechamento 18/12</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,15 8,17 16,13 24,14 32,10 40,12 48,9 56,11 64,10"/><circle cx="64" cy="10" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n"><span class="nd-u">R$</span> 5,68</span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+2,8% <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-ntnb-10a" data-serie="ntnb-10a">
+            <span class="nd-rot"><span class="nd-nome">NTN-B 10 anos</span><span class="nd-meta">Fechamento 18/12</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,12 8,10 16,13 24,11 32,14 40,11 48,12 56,13 64,12"/><circle cx="64" cy="12" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">7,35<span class="nd-u">%</span></span><span class="nd-var nd-igual"><span class="nd-seta" aria-hidden="true">–</span>sem variação</span></span>
+          </a></li>
+        </ul>
+      </section>
+
+      <!-- ===== Mundo ===== -->
+      <section class="nd-grupo" aria-labelledby="nd-g-mundo">
+        <div class="nd-grupo-cab">
+          <h3 class="nd-grupo-nome" id="nd-g-mundo">Mundo</h3>
+          <p class="nd-grupo-desc">EUA e commodities</p>
+        </div>
+        <ul class="nd-lista">
+          <li><a class="nd-num" href="#historico-fed-funds" data-serie="fed-funds">
+            <span class="nd-rot"><span class="nd-nome">Fed Funds</span><span class="nd-meta">Fechamento 17/12</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,17 12,17 20,14 30,14 38,11 48,11 56,9 64,9"/><circle cx="64" cy="9" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">4,25<span class="nd-u">%</span></span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+0,50 p.p. <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+          <li><a class="nd-num nd-parado" href="#historico-treasury-10a" data-serie="treasury-10a">
+            <span class="nd-rot"><span class="nd-nome">Treasury 10 anos</span><span class="nd-meta nd-meta-alerta">Parado desde 16/12: fonte FRED fora</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,18 8,15 16,16 24,12 32,13 40,9 48,11 56,7 64,7"/><circle cx="64" cy="7" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">4,90<span class="nd-u">%</span></span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+0,75 p.p. <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+          <li><a class="nd-num" href="#historico-brent" data-serie="brent">
+            <span class="nd-rot"><span class="nd-nome">Brent</span><span class="nd-meta">Fechamento 18/12</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,20 8,19 16,20 24,17 32,15 40,16 48,10 56,6 64,4"/><circle cx="64" cy="4" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n"><span class="nd-u">US$</span> 90,0</span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+50,5% <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+          <li><a class="nd-num nd-parado" href="#historico-dolar-global" data-serie="dolar-global">
+            <span class="nd-rot"><span class="nd-nome">Dólar global</span><span class="nd-meta nd-meta-alerta">Atrasado: último dado 11/12</span></span>
+            <svg class="nd-spark" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><!-- placeholder: dados reais entram pelo gerador --><polyline points="0,16 8,15 16,13 24,14 32,11 40,12 48,9 56,10 64,8"/><circle cx="64" cy="8" r="1.8"/></svg>
+            <span class="nd-val"><span class="nd-n">125,2</span><span class="nd-var nd-alta"><span class="nd-seta" aria-hidden="true">▲</span><span class="sr">Alta de </span>+4,3% <span class="nd-base">em 12 meses</span></span></span>
+          </a></li>
+        </ul>
+      </section>
+
+    </div>
+
+    <p class="nd-rodape">Agora: variação no dia ou sobre o ajuste. Brasil e Mundo: variação em 12 meses. Clique num número para ver o histórico.</p>
+  </section>
+</div>
+</body>
+</html>
