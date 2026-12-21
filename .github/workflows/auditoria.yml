@@ -24,6 +24,7 @@ jobs:
       - run: python scripts/auditoria.py $GRUPOS
         env:
           GRUPOS: ${{ inputs.grupos }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}  # chave gratuita da API do FRED; sem ela, o CSV do gráfico (ver comum.fred_serie)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

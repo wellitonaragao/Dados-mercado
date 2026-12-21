@@ -39,6 +39,7 @@ jobs:
     timeout-minutes: 75
     env:
       PYTHONUNBUFFERED: "1"  # log em tempo real: se a rodada for interrompida, o log mostra onde parou
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}  # chave gratuita da API do FRED; sem ela, o CSV do gráfico (ver comum.fred_serie)
     outputs:
       modo_pages: ${{ steps.pages.outputs.modo }}
     steps:

@@ -35,6 +35,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+from comum import fred_serie
+
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "data"
 INICIO = "2010-01-01"
@@ -153,14 +155,11 @@ def b3_hedge(desde: str) -> tuple[pd.Series, pd.Series]:
 
 
 def fred(codigo: str, desde: str) -> pd.Series:
-    def baixar():
-        r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={codigo}&cosd={desde}", timeout=60)
+    def baixar(url):
+        r = requests.get(url, timeout=60)
         r.raise_for_status()
         return r.text
-    df = pd.read_csv(io.StringIO(tentar(baixar)))
-    df.columns = ["data", "valor"]
-    df["valor"] = pd.to_numeric(df.valor, errors="coerce")
-    return df.dropna().set_index("data").valor
+    return tentar(fred_serie, codigo, baixar, desde).set_index("data").valor
 
 
 def sofr_nyfed(desde: str) -> pd.Series:

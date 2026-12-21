@@ -24,6 +24,8 @@ jobs:
   coletar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}  # chave gratuita da API do FRED; sem ela, o CSV do gráfico (ver comum.fred_serie)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
