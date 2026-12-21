@@ -54,8 +54,9 @@ def fundos_acoes() -> dict:
     f = pd.read_csv(c, dtype={"data": str})
     f = f[(f.grupo == "Ações") & (f.fundos >= 500)]  # dias com informe incompleto ficam de fora
     f["mes"] = f.data.str[:7]
-    g = f.groupby("mes").agg(liquida=("liquida", "sum"), dias=("data", "count"), pl=("pl", "last"))
-    g = g[g.dias >= 10]
+    g = f.groupby("mes").agg(liquida=("liquida", "sum"), dias=("data", "count"), pl=("pl", "last"), ult=("data", "last"))
+    fechado = np.array([np.busday_count(u, f"{pd.Period(m) + 1}-01") <= 2 for m, u in g.ult.items()], dtype=bool)  # o mês em andamento não soma como mês cheio
+    g = g[(g.dias >= 10) & fechado]
     return {"m": [m + "-01" for m in g.index], "liquida": _r(g.liquida.values / 1000, 2), "pl": _r(g.pl.values / 1000, 1)}
 
 

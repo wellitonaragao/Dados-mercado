@@ -9,6 +9,7 @@ import pytest
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import bolsa_painel as bp  # noqa: E402
 import calendario_painel as cp  # noqa: E402
 import fiscal  # noqa: E402
 import global_dados as gd  # noqa: E402
@@ -112,3 +113,24 @@ def test_calendario_esconde_consenso_em_outra_base_e_traduz(monkeypatch, tmp_pat
     assert cpi[4] == "" and cpi[6] == ""  # 3,7% em 12 meses ao lado de −0,3% no mês não é consenso
     assert pmi[2] == "PMI da indústria" and pmi[6] == "-2,7"
     assert cp.fmt_surpresa(pd.Series({"surpresa": -0.03, "resultado": "104.12"})) == "0,0"
+
+
+def test_fundos_de_acoes_deixam_de_fora_o_mes_em_andamento(monkeypatch, tmp_path):
+    dias = list(pd.bdate_range("2026-11-03", "2026-12-17").strftime("%Y-%m-%d"))
+    (tmp_path / "dados" / "macro").mkdir(parents=True)
+    pd.DataFrame({"data": dias, "grupo": "Ações", "liquida": 100.0, "pl": 1000.0, "fundos": 2000}).to_csv(
+        tmp_path / "dados" / "macro" / "cvm_fluxo_fundos.csv", index=False)
+    monkeypatch.setattr(bp, "RAIZ", tmp_path)
+    assert bp.fundos_acoes()["m"] == ["2026-11-01"]  # dezembro só tem dados até o dia 17
+
+
+def test_prefixado_de_10_anos_sai_da_curva_do_dia_quando_a_anbima_nao_publica_o_vertice():
+    e = pd.read_csv(RAIZ / "dados" / "anbima" / "ettj.csv", dtype={"data": str})
+    v = e.dias_uteis == 2520
+    pub = e[v & e.nominal.notna()]
+    x = e.copy()
+    x.loc[pub.index, ["nominal", "implicita"]] = float("nan")  # apaga o que a ANBIMA publicou e refaz
+    c = mp.completar_ettj(x)
+    assert (c.loc[pub.index, "nominal"] - pub.nominal).abs().max() < 0.0002
+    assert (c.loc[pub.index, "implicita"] - pub.implicita).abs().max() < 0.0005
+    assert c.loc[v, "nominal"].notna().all()

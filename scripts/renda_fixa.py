@@ -26,7 +26,7 @@ from scipy.optimize import least_squares
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from macro_painel import FERIADOS, _curva_acum, du  # noqa: E402
+from macro_painel import FERIADOS, _curva_acum, completar_ettj, du  # noqa: E402
 
 DADOS = RAIZ / "dados"
 CONF_COPOM = RAIZ / "config" / "copom_calendario.json"
@@ -823,7 +823,7 @@ def montar(pasta: Path = DADOS, conf: dict | None = None) -> dict:
         real["internacional"] = comparacao_internacional(real, pasta)
         anb = pasta / "anbima" / "ettj.csv"
         if anb.exists():  # conferência com a ETTJ da ANBIMA na mesma data
-            e = pd.read_csv(anb, dtype={"data": str})
+            e = completar_ettj(pd.read_csv(anb, dtype={"data": str}))
             e = e[e.data == real["data"]]
             if len(e):
                 conf_l = []

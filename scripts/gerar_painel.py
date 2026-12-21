@@ -655,7 +655,7 @@ def main(n: int) -> None:
         "di1": futuro("di1", n),
         "dap": futuro("dap", n),
         "ntnb": ntnb(A),
-        "ettj": tabela(A / "ettj.csv", ["data", "dias_uteis", "real", "nominal", "implicita"]),
+        "ettj": tabela(A / "ettj.csv", ["data", "dias_uteis", "real", "nominal", "implicita"], macro_painel.completar_ettj),
         "ettj12": tabela(A / "ettj_12h.csv", ["data", "curva", "dias_uteis", "fechamento_anterior", "taxa_12h"]),
         "credito": tabela(A / "curvas_credito.csv", ["data", "prazo_anos", "aaa", "aa", "a"]),
         "ima": ima_compacto(A / "ima_resumo.csv"),

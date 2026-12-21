@@ -2,6 +2,33 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: revisão completa (cálculos e layout)
+
+Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o design.
+
+**Cálculos corrigidos**
+
+- Variação em 12 meses: `comum.var_meses` compara com o mesmo mês do ano anterior pelo calendário, não com "12 linhas atrás". Como o dado de outubro de 2025 dos EUA não existe, a conta antiga pulava um mês: o CPI dos EUA passou de 4,02% para 3,72% e o núcleo, de 2,79% para 2,57%.
+- Prefixado de 10 anos: a ANBIMA deixou de publicar esse ponto em 11/12, e o site repetia o de 10/12. `macro_painel.completar_ettj` refaz o ponto com os parâmetros da curva do mesmo dia. Em 18/12, a taxa passou de 14,67% para 14,15% e a inflação implícita, de 6,77% para 6,34%.
+- Opções de Copom: reunião com menos de 90% de preço somado não é mais ajustada para 100% (março de 2027 mostrava 100% de manutenção com uma opção só). Datas de 2027 pelo calendário oficial (`config/copom_calendario.json`). O gráfico da decisão não mistura mais bps e %.
+- Índice 80/20: a coleta corrige os últimos 30 dias quando a fonte manda dado atrasado, e guarda o valor antigo em `data/revisoes.csv`. Corrigidos os dias 01 a 08/12.
+- Fundos de ações: o mês em andamento não conta mais como mês cheio (captação em 12 meses de −9,1 para −6,7 bilhões, igual à página Atividade).
+- Mercados globais: antes das 18h15 a coleta não grava o preço do meio do pregão como fechamento (`global_dados.sem_pregao_aberto`).
+- Projeção de crescimento da IFI para 2026: 2,7% (RAF 119), não 2,1%. Hiato do Banco Central atualizado com o Relatório de Política Monetária de dezembro.
+- Virada do ano: retorno esperado, chance de corte em março e alta acumulada do Fed não quebram em janeiro.
+- Calendário: consenso em outra base não aparece, nomes traduzidos e fim do "−0,0". Conta do Tesouro no Fed descrita como média semanal. "Dólar global" deixou de aparecer como atrasado (o dado é semanal).
+- Testes novos: `testes/test_revisao_2112.py` (12). METODOLOGIA.md atualizada.
+
+**Layout (`scripts/painel_modelo.html`, sem renomear classes nem ids)**
+
+- Cabeçalho de seção igual em todas as páginas: título, uma frase, controles juntos numa linha e o texto de método recolhido em "Como é calculado". O Resumo ficou 18% mais curto no computador e 27% no celular; a página Brasil, 22%.
+- Cartões de números em quadro único com divisórias, abas internas com traço, números alinhados pela vírgula, eixo sem casas decimais sobrando e sem "−0".
+- Posicionamento e Política em formato de texto editorial: primeira frase em destaque, linhas de até 72 caracteres e coluna lateral para o que mudou. Ideias e diagnósticos em linhas separadas, no lugar de caixas.
+- Período e atalhos antes da legenda nos gráficos; leitura do dado antes do gráfico; tabelas com texto longo cabem na tela; botões e campos com 44 px no toque.
+- Links da Academia e do glossário com a cor do site. Juros no mundo com o mês de cada dado.
+
+**Ficou de fora**: projeções da IFI por ano (só há a versão de 12/2025 em `dados/fiscal/ifi_projecoes.csv`), juro neutro com horizontes diferentes entre páginas e os pontos de infraestrutura (agendamento do GitHub, publicação sem esperar os testes).
+
 ## 21/12/2026: coleta do FRED destravada
 
 - Causa: desde a noite de 18/12 o FRED responde HTTP 403 ao CSV do gráfico (`fredgraph.csv`) quando o pedido vem dos servidores do GitHub. A primeira série (DGS10) falhava e a etapa Externo inteira caía sem gravar nada; por isso as séries pararam em 16/12 e o índice amplo do dólar em 11/12.

@@ -333,8 +333,25 @@ def svensson(r, du_: np.ndarray) -> np.ndarray:
     return (r.beta1 + r.beta2 * f1 + r.beta3 * (f1 - np.exp(-a)) + r.beta4 * ((1 - np.exp(-b)) / b - np.exp(-b))) * 100
 
 
+def completar_ettj(e: pd.DataFrame) -> pd.DataFrame:
+    """Vértice prefixado de 10 anos da ETTJ. Sem título prefixado desse prazo no mercado, a ANBIMA para a curva nominal antes
+    (desde 11/12/2026 ela vai até 9,5 anos). O ponto sai dos parâmetros de Svensson que ela publica no mesmo dia, os mesmos que
+    reproduzem os vértices publicados até a 4ª casa; a implícita usa o juro real do mesmo dia. Sem parâmetros, fica ausente."""
+    c = DADOS / "anbima" / "ettj_parametros.csv"
+    falta = e[(e.dias_uteis == 2520) & e.nominal.isna() & e.real.notna()]
+    if falta.empty or not c.exists():
+        return e
+    p = pd.read_csv(c, dtype={"data": str})
+    p = p[p.curva == "pre"].drop_duplicates("data", keep="last").set_index("data")
+    e = e.copy()
+    for i, r in falta[falta.data.astype(str).isin(p.index)].iterrows():
+        n = float(svensson(p.loc[str(r.data)], 2520))
+        e.loc[i, ["nominal", "implicita"]] = [round(n, 4), round(((1 + n / 100) / (1 + r.real / 100) - 1) * 100, 4)]
+    return e
+
+
 def inflacao_implicita(s: pd.DataFrame, focus_a: pd.DataFrame) -> tuple[dict, dict]:
-    e = pd.read_csv(DADOS / "anbima" / "ettj.csv", dtype={"data": str}).dropna(subset=["real", "nominal"])
+    e = completar_ettj(pd.read_csv(DADOS / "anbima" / "ettj.csv", dtype={"data": str})).dropna(subset=["real", "nominal"])
     i12 = ler("focus_inflacao_12m.csv")
     f12 = pd.Series(dtype=float)
     if len(i12):
