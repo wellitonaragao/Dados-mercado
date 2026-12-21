@@ -298,9 +298,8 @@ button.pick:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
 .vazio{color:var(--cinza-600);font-size:14px;padding:40px 0;text-align:center}
 .tabela-wrap{overflow-x:auto;margin-top:12px}
 table.compacta>tbody>tr:nth-child(n+7){display:none}
-.vg-mapa.compacta>.vg-mapa-l:not(.cab):nth-child(n+8){display:none}
 .ver-mais{margin-top:8px}
-section.cheio table.compacta>tbody>tr:nth-child(n+7){display:table-row}section.cheio .vg-mapa.compacta>.vg-mapa-l{display:grid}section.cheio .ver-mais{display:none}
+section.cheio table.compacta>tbody>tr:nth-child(n+7){display:table-row}section.cheio .ver-mais{display:none}
 table{border-collapse:collapse;width:auto;font-size:13px;font-variant-numeric:tabular-nums}
 th{background:transparent;color:var(--texto-2);border-bottom:1px solid var(--linha-forte);font-weight:500;font-size:12.5px;padding:8px 12px;text-align:right;white-space:nowrap}
 td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--linha);white-space:nowrap}
@@ -390,10 +389,11 @@ table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first
 .pol-ver a{color:var(--marca-2);font-weight:600}
 .selos-efeito{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}.selo-ef{display:inline-flex;align-items:center;gap:4px}.selo-ef svg{width:14px;height:14px;stroke-width:2.2}
 .ticker{position:relative;z-index:19;background:var(--superficie);border-bottom:1px solid var(--linha);box-shadow:none}
-.ticker-in{max-width:1280px;margin:0 auto;padding:8px 0;white-space:nowrap;overflow:hidden;font-size:13px}
+.ticker-in{max-width:1280px;margin:0 auto;padding:0;white-space:nowrap;overflow:hidden;font-size:13px}
 .ticker-trilho{display:flex;width:max-content;animation:tk-gira var(--dur,80s) linear infinite}
 .ticker-grupo{display:flex;gap:24px;align-items:baseline;padding-right:24px}
-.ticker:hover .ticker-trilho{animation-play-state:paused}
+.ticker:hover .ticker-trilho{animation-play-state:paused}.ticker-trilho.parado{animation:none}
+.ticker button.it{border:0;background:none;font:inherit;line-height:inherit;cursor:pointer;min-height:33px}.ticker button.it:focus-visible{outline-offset:-3px}@media (pointer:coarse){.ticker button.it{min-height:44px}}.ticker button.it:hover b{text-decoration:underline;text-underline-offset:3px}
 .ticker .it small{margin-left:4px;font-size:11.5px;color:var(--texto-2);font-variant-numeric:tabular-nums}
 @keyframes tk-gira{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){.ticker-trilho{animation:none}.ticker-in{overflow-x:auto}.ticker-grupo+.ticker-grupo{display:none}}
@@ -725,7 +725,7 @@ html.apresentacao .pagina{max-width:1400px}
 .ed-secoes{padding-left:24px;line-height:1.5}.ed-secoes li{margin:8px 0}.ed-secoes a{font-weight:600}
 .ed-ficha{margin:8px 0 4px;min-height:44px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
 @media print{.entenda-pag{display:none!important}}
-@media print{table.compacta>tbody>tr{display:table-row!important}.vg-mapa.compacta>.vg-mapa-l{display:grid!important}.ver-mais{display:none!important}}
+@media print{table.compacta>tbody>tr{display:table-row!important}.ver-mais{display:none!important}}
 html.apresentacao .entenda-pag{display:none!important}
 /* Glossário e Apresentar: abaixo de "Nesta página" (computador) ou dentro da lista de seções (celular e tablet) */
 .ferr-pag{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px;padding:12px 0 0 12px;border-top:1px solid var(--cinza-200)}
@@ -772,7 +772,13 @@ nav.abas .nav-seta.on{display:inline-flex}nav.abas .nav-seta:hover{color:var(--b
 .vg-pers-in label{font-size:13.5px;display:inline-flex;align-items:center;gap:4px;min-height:28px}
 table.vg-tab{width:100%}table.vg-tab td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.vg-tab td.vg-var{background:var(--vg,transparent)}
-table.vg-tab td.vg-nome{white-space:nowrap}table.vg-tab td.vg-nome a{color:inherit;text-decoration:none;font-weight:600}table.vg-tab td.vg-nome a:hover{text-decoration:underline}
+table.vg-tab td.vg-nome{white-space:nowrap}
+.mm-nm{border:0;background:none;padding:4px 0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-align:left}
+table.vg-tab tbody tr:not(.vg-grupo){cursor:pointer}table.vg-tab tbody tr:not(.vg-grupo):hover .mm-nm,.mm-nm:hover{text-decoration:underline;text-underline-offset:3px}
+table.vg-tab tr.sel>td{border-bottom-color:var(--texto)}table.vg-tab tr.sel>td.vg-nome{background:var(--marca-suave)}
+table.vg-tab tr.vg-grupo>th{text-align:left;padding:18px 8px 6px;font-size:13px;font-weight:600;color:var(--texto-2);background:none;position:static}
+table.vg-tab tbody td{padding-top:5px;padding-bottom:5px}table.vg-tab th.num{text-align:right}table.vg-tab th.num .ordena{justify-content:flex-end}
+.mm-ult b{font-weight:500}.mm-ult .vg-data{display:block;font-size:11.5px;line-height:1.2}
 .vg-info{border:0;background:transparent;color:var(--texto-2);cursor:pointer;padding:2px 4px;vertical-align:middle;min-width:24px;min-height:24px}.vg-info svg{width:15px;height:15px}
 .vg-data{white-space:nowrap;color:var(--texto-2);font-size:13px}.vg-data.atrasado{color:var(--alerta);font-weight:600}
 .vg-na{color:var(--cinza-600)}
@@ -781,12 +787,27 @@ table.vg-tab td.vg-nome{white-space:nowrap}table.vg-tab td.vg-nome a{color:inher
 .vg-pct b{position:absolute;right:-26px;top:0;font-size:12px;font-weight:600;color:var(--texto-2);font-variant-numeric:tabular-nums}
 .vg-pct.alto b,.vg-pct.baixo b{color:var(--marca)}
 td .vg-pct{margin-right:24px}
-.vg-mapa{display:grid;gap:2px;font-size:12.5px;margin-top:8px}
-.vg-mapa-l{display:grid;grid-template-columns:minmax(140px,1.6fr) repeat(4,minmax(58px,1fr));gap:2px}
-.vg-mapa-l.cab span{font-weight:600;color:var(--texto-2);text-align:center}
-.vg-mapa-l .n{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vg-mapa-l .c{padding:4px 8px;text-align:center;border-radius:var(--raio-1);background:var(--vg,var(--fundo-2));font-variant-numeric:tabular-nums}
-.vg-mapa-l .c.vazio{background:repeating-linear-gradient(45deg,transparent,transparent 3px,var(--superficie-2) 3px,var(--superficie-2) 5px)}
+/* monitor: lista e mapa à esquerda, gráfico do indicador escolhido à direita (só em telas largas; nas outras abre o painel lateral) */
+.mm-painel{display:none}
+@media (min-width:1180px){
+  #conteudo:has(>.mm-painel){display:grid;grid-template-columns:minmax(0,1fr) 416px;column-gap:var(--e-4);align-items:start}
+  #conteudo:has(>.mm-painel)>*{grid-column:1/-1}
+  #conteudo:has(>.mm-painel)>section.bloco:not(.cheio){grid-column:1}
+  #conteudo:has(>.mm-painel) .bloco:not(.cheio) .vg-tab .vg-sp{display:none}  /* o gráfico ao lado já mostra a curva */
+  #conteudo>.mm-painel{display:block;grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--topo-fixo,120px) + 16px);max-height:calc(100vh - var(--topo-fixo,120px) - 32px);overflow:auto;background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-cartao);box-shadow:var(--sombra-cartao);padding:20px 24px}
+}
+#conteudo>.mm-painel>h3{margin:0 0 4px;font-size:18px;font-weight:600;line-height:1.3;color:var(--texto)}.mm-painel div>h3{margin:18px 0 8px;font-size:14px}
+.mm-painel .qh-topo+*{margin-top:10px}
+.vg-tab{margin-top:4px}section>.qh-per{margin-top:12px}.mm-frase{margin:14px 0 0;font-size:14.5px;line-height:1.6;color:var(--texto-2);max-width:76ch;font-variant-numeric:tabular-nums}
+.mm-lk{display:inline;min-height:0;min-width:0;border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--texto);cursor:pointer;text-decoration:underline;text-decoration-color:var(--linha-forte);text-underline-offset:3px}.mm-lk:hover{text-decoration-color:currentColor}
+.mm-grupo{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
+.vg-mapa .mm-grupo>h3{margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:var(--texto-2)}
+.mm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px}
+.vg-mapa{display:grid;gap:14px;margin-top:16px}
+.vg-mapa-l{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0;min-height:54px;padding:7px 9px;text-align:left;font:inherit;color:var(--texto);cursor:pointer;border:1px solid var(--linha);border-radius:var(--raio-1);background:linear-gradient(var(--vg,transparent),var(--vg,transparent)),var(--superficie);transition:border-color var(--transicao)}
+.vg-mapa-l span{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}.vg-mapa-l b{font-size:14.5px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.vg-mapa-l:hover{border-color:var(--texto-2)}.vg-mapa-l[aria-pressed=true]{border-color:var(--texto);box-shadow:inset 0 0 0 1px var(--texto)}
+.vg-mapa-l.vazio{background:var(--superficie-2)}.vg-mapa-l.vazio b{font-size:12px;font-weight:400;color:var(--texto-2)}
 .vg-escala{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--texto-2);margin-top:8px}.vg-escala i{display:inline-block;width:70px;height:10px;border-radius:var(--raio-1)}
 .vg-escala i.q{background:linear-gradient(90deg,var(--escala-queda),var(--escala-queda-suave))}.vg-escala i.a{background:linear-gradient(90deg,var(--escala-alta-suave),var(--escala-alta))}
 .vg-mudou ul{margin:8px 0 0 16px;padding:0;line-height:1.55;font-size:14.5px}.vg-mudou li.forte{font-weight:600}.vg-mudou .q{color:var(--texto-2);font-size:13px}
@@ -801,7 +822,12 @@ table.extremos{width:100%}.ext-pos{display:inline-grid;grid-template-columns:min
 .vg-mon-i{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--linha);padding:12px 0;text-decoration:none;color:inherit;min-height:44px}
 .vg-mon-i:hover b{text-decoration:underline;text-underline-offset:3px}.vg-mon-i svg{width:20px;height:20px;color:var(--info);flex:none;margin-top:2px}.vg-mon-i>span{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
 .vg-ent{border-top:1px solid var(--linha);padding:8px 0}.vg-ent summary{cursor:pointer;font-weight:600;color:var(--marca)}.vg-ent p{margin:8px 0 2px;line-height:1.55}
-@media (max-width:767.98px){.vg-mapa-l{grid-template-columns:minmax(110px,1.3fr) repeat(4,minmax(48px,1fr))}.vg-mapa{font-size:11.5px}.vg-div dl{grid-template-columns:1fr}}html[data-tema=escuro] .vg-mapa-l .c{color:var(--texto)}html[data-tema=escuro] .vg-mapa-l .c.vazio{background:repeating-linear-gradient(45deg,transparent,transparent 3px,var(--marca-suave) 3px,var(--marca-suave) 5px)}html[data-tema=escuro] table.vg-tab td.vg-var{color:var(--texto)}html[data-tema=escuro] .vg-pct{background:linear-gradient(90deg,var(--alerta-suave),var(--marca-suave) 30%,var(--marca-suave) 70%,var(--marca-suave))}
+@media (max-width:767.98px){.vg-div dl{grid-template-columns:1fr}
+  .mm-grupo{grid-template-columns:minmax(0,1fr);gap:6px}.mm-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.vg-mapa-l{padding:7px 8px}
+  table.vg-tab :is(.vg-sp,.mm-pct),table.vg-tab [data-k]{display:none}
+  table.vg-tab[data-jan=d] [data-k=d],table.vg-tab[data-jan=s] [data-k=s],table.vg-tab[data-jan=m] [data-k=m],table.vg-tab[data-jan=a] [data-k=a]{display:table-cell}
+  .qh-var>div{padding:8px 6px}.qh-var b{font-size:13.5px;white-space:nowrap}.painel-lateral .qh-per{width:100%}.painel-lateral .qh-per button{flex:1;padding:5px 2px}
+  table.vg-tab :is(th,td){padding-left:6px;padding-right:6px}table.vg-tab .vg-info{display:none}.mm-nm{min-height:40px}table.vg-tab tbody td{padding-top:2px;padding-bottom:2px}.vg-mapa .mm-grupo>h3{margin:4px 0 0}}html[data-tema=escuro] table.vg-tab td.vg-var{color:var(--texto)}html[data-tema=escuro] .vg-pct{background:linear-gradient(90deg,var(--alerta-suave),var(--marca-suave) 30%,var(--marca-suave) 70%,var(--marca-suave))}
 .pm-diff{max-height:460px;overflow:auto;border:1px solid var(--cinza-200);border-radius:var(--raio-2);padding:12px 12px;margin:12px 0;line-height:1.55}
 .pm-diff p{margin:0 0 8px}.pm-diff .pm-igual{color:var(--cinza-600);font-size:.85em;font-style:italic}
 .pm-diff ins{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--verde-700);background:color-mix(in srgb,var(--verde-700) 12%,transparent)}
@@ -4560,7 +4586,19 @@ const NUM_DIA = [["Brasil", [["brasil", "Selic", "Selic"], ["brasil", "IPCA em 1
   ["Mundo", [["eua", "Fed Funds", "Fed Funds"], ["eua", "Treasury 10 anos", "Treasury 10 anos"], ["mundo", "Petróleo Brent", "Brent"], ["eua", "Dólar global", "Dólar global"]]]];
 // série guardada na página para cada linha (visão geral: último ano, até 60 pontos); dólar à vista, DI e DAP não têm, e ficam sem minigráfico
 const NUM_IND = {"Selic": "selic", "IPCA 12 meses": "ipca12", "Dólar PTAX": "ptax", "NTN-B 10 anos": "real10", "Fed Funds": "fed_funds", "Treasury 10 anos": "ust10", "Brent": "brent", "Dólar global": "dolar_global", "Ibovespa": "ibov"};
-const qdInd = (id) => ((D.visao || {}).indicadores || []).find((i) => i.id === id && !i.sem_dados) || null;
+const qdInd = (id) => [...((D.visao || {}).indicadores || []), ...(D.ticker || [])].find((i) => i.id === id && !i.sem_dados) || null;
+// indicador da coleta no formato que o painel do histórico espera
+const qdObj = (i, rotulo) => ({rotulo, nome: i.nome, ind: i, link: i.link, fonte: i.fonte, val: () => i.valor_txt, vr: () => "", sit: () => `${qdSit(i)[0]}, ${qdRef(i.data, i.freq)}`, cls: () => qdSit(i)[1]});
+// cotações ao vivo da B3: o gráfico é o da série de fechamento mais próxima, dita no título
+const QD_VIVO = {
+  ibov: {nome: "Ibovespa", id: "ibov", link: "bolsa.html", fonte: "B3"},
+  dolar: {nome: "Dólar à vista", link: "brasil.html", fonte: "AwesomeAPI (à vista) ou B3 (futuro)", hist: ["ptax", "dólar PTAX",
+    "A cotação acima é a do mercado agora. O gráfico mostra a PTAX de fechamento do Banco Central, que acompanha o dólar à vista de perto."]},
+  di: {nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), link: "juros.html", fonte: "B3", hist: ["di2", "DI de 2 anos",
+    "A taxa acima é a do contrato no pregão de hoje. O gráfico mostra o DI de 2 anos com prazo constante, calculado pelo site com os ajustes diários da B3, que fica perto desse vencimento."]},
+  dap: {nome: "Juro real (DAP)", link: "juros.html", fonte: "B3", hist: ["real10", "juro real da NTN-B de 10 anos",
+    "A taxa acima é a do DAP no pregão de hoje. O gráfico mostra o juro real de 10 anos das NTN-B (taxas indicativas da ANBIMA, prazo constante), referência próxima do vencimento mostrado; o DAP só tem histórico guardado desde novembro de 2026."]}};
+const qdVivo = (k) => { const v = QD_VIVO[k], h = v.hist && qdInd(v.hist[0]); return {nome: v.nome, ind: v.id ? qdInd(v.id) : null, vivo: true, link: v.link, fonte: v.fonte, hist: h ? {ind: h, nome: v.hist[1], nota: v.hist[2]} : null}; };
 const qdRef = (data, freq) => !data ? "" : freq === "mensal" || /-01$/.test(data) && freq !== "diária" && freq !== "semanal" ? MESC[+data.slice(5, 7) - 1] + "/" + data.slice(2, 4) : data.slice(8, 10) + "/" + data.slice(5, 7);
 const qdSit = (i) => !i ? ["fechamento", "fech"] : i.atrasado ? ["atrasado", "atrasado"] : i.freq === "mensal" ? ["mensal", "periodico"] : i.freq === "semanal" ? ["semanal", "periodico"] : ["fechamento", "fech"];
 // seta e sinal tirados do próprio texto da variação ("+0,36 p.p. em 12 meses", "-5,5% em 12 meses")
@@ -4631,13 +4669,15 @@ function qdJanela(sd, p) {
 }
 const qdDataTxt = (d, freq) => freq === "mensal" ? MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2) : fData(d);
 const QD_PAG = {"bolsa.html": "Bolsa", "brasil.html": "Brasil", "exterior.html": "Exterior", "juros.html": "Juros", "fiscal.html": "Fiscal", "atividade.html": "Atividade"};
-function qdHistorico(o, origem) {
+function qdHistorico(o, origem) { qdMontar(o, ED_CORPO, () => abrirPainel(o.rotulo || "Números do dia", o.nome, origem)); }
+// monta valor, variações, gráfico com períodos e links dentro de "corpo"; "abrir" mostra o corpo antes de medir a largura do gráfico
+function qdMontar(o, corpo, abrir) {
   const i = o.ind, partes = [];
   partes.push(el("div", {class: "qh-topo"}, el("div", {class: "qh-v", text: o.val()}), el("span", {class: "qd-st " + o.cls(), text: o.sit()})));
   if (o.vr()) partes.push(el("p", {class: "qh-vr", text: o.vr()}));
-  if (o.fonte) partes.push(el("p", {class: "sub", text: "Fonte: " + o.fonte}));
   if (i) partes.push(el("div", {class: "qh-var", role: "list", "aria-label": "Variação por período"}, [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "No ano"]].map(([k, r]) =>
     el("div", {role: "listitem"}, el("small", {text: r}), el("b", {text: String((i.var_txt || {})[k] || "–").replace(/^-/, "−")})))));
+  if (i && i.percentil != null) partes.push(el("p", {class: "qh-pos"}, "O nível atual é maior que ", el("b", {text: Math.round(i.percentil) + "%"}), ` dos valores dos últimos ${String(i.anos_hist).replace(".", ",")} anos${i.hist_curto ? ", um histórico curto" : ""}.`));
   // linhas ao vivo sem série própria (dólar à vista, DI, DAP): o gráfico usa a série de fechamento mais próxima, dita no título (pedido de 17/12/2026)
   const hi = i || (o.hist && o.hist.ind) || null;
   const serie = hi ? (hi.spark || []).filter((x) => x != null) : [];
@@ -4650,8 +4690,9 @@ function qdHistorico(o, origem) {
   const pag = (i && i.link) || o.link;
   if (pag) partes.push(el("p", {}, el("a", {class: "qh-ir", href: pag + (pag.includes("#") ? "" : "#" + pag.replace(".html", "")), text: "Ver o gráfico completo" + (QD_PAG[pag.split("#")[0]] ? " na página " + QD_PAG[pag.split("#")[0]] : "")})));
   if (i && i.ficha && FICHAS[i.ficha]) { const b = el("button", {type: "button", class: "opcao", text: "Entenda este indicador"}); b.onclick = () => abrirFicha(i.ficha, b); partes.push(el("p", {}, b)); }
-  ED_CORPO.replaceChildren(...partes);
-  abrirPainel("Números do dia", o.nome, origem);
+  if (o.fonte) partes.push(el("p", {class: "nota", text: "Fonte: " + o.fonte + (i && i.nota ? ". " + i.nota : "")}));
+  corpo.replaceChildren(...partes);
+  abrir?.();
   if (serie.length < 3) return;
   const fy = qdFmt(hi), ref = qdRef(hi.data, hi.freq);
   g.replaceChildren(el("p", {class: "nota", text: "Carregando o histórico…"}));
@@ -4669,7 +4710,7 @@ function qdHistorico(o, origem) {
       return;
     }
     // sem o arquivo: mini-série da página, só o último ano e sem datas
-    const nt = ED_CORPO.querySelector(".qh-nota-hist");
+    const nt = corpo.querySelector(".qh-nota-hist");
     if (nt) nt.textContent = "Não foi possível carregar o histórico com datas. O gráfico mostra o último ano desta série em até 60 pontos, sem a data de cada um; por isso 1M, 3M e 6M são aproximados.";
     const desenhar = (p) => {
       chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
@@ -4696,7 +4737,7 @@ function qdGrafico(g, s0, fy, ref, aria, freq) {
   svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
   svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
   if (xt) {  // eixo de datas: meses no último ano e pouco, anos em períodos maiores
-    const anos = (datas[datas.length - 1] - datas[0]) / (365.25 * 864e5), nt = Math.max(2, Math.min(5, Math.floor((W - m.l - m.r) / 90)));
+    const anos = (datas[datas.length - 1] - datas[0]) / (365.25 * 864e5), nt = Math.max(3, Math.min(5, Math.floor((W - m.l - m.r) / 90)));
     const ft = (d) => anos > 2.5 ? String(d.getUTCFullYear()) : MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2);
     const ticks = anos > 2.5 ? xt.ticks(d3.utcYear.every(Math.max(1, Math.ceil(anos / nt)))) : xt.ticks(nt);
     svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(xt).tickValues(ticks).tickSize(0).tickPadding(8).tickFormat(ft)).call((e) => e.select(".domain").remove());
@@ -4746,15 +4787,8 @@ function numerosDia(N, alvo = conteudo) {
   };
   const coluna = (tit, sub, linhas) => el("div", {class: "qd-col"}, el("div", {class: "qd-cab"}, el("h3", {text: tit}), sub ? el("small", {text: sub}) : null), linhas.map((r) => r.bt));
   // grupo ao vivo (atualiza a cada minuto); o Ibovespa mostra o fechamento guardado até a B3 responder
-  const IB = qdInd("ibov"), anoDI = String((new Date().getFullYear() + 2) % 100).padStart(2, "0");
-  const hist = (id, nome, nota) => { const x = qdInd(id); return x ? {ind: x, nome, nota} : null; };
-  const T = {ibov: linha("Ibovespa", IB, {vivo: true, link: "bolsa.html", fonte: "B3"}),
-    dolar: linha("Dólar à vista", null, {vivo: true, link: "brasil.html", fonte: "AwesomeAPI (à vista) ou B3 (futuro)",
-      hist: hist("ptax", "dólar PTAX", "A cotação acima é a do mercado agora. O gráfico mostra a PTAX de fechamento do Banco Central, que acompanha o dólar à vista de perto.")}),
-    di: linha("DI jan/" + anoDI, null, {vivo: true, link: "juros.html", fonte: "B3",
-      hist: hist("di2", "DI de 2 anos", "A taxa acima é a do contrato no pregão de hoje. O gráfico mostra o DI de 2 anos com prazo constante, calculado pelo site com os ajustes diários da B3, que fica perto desse vencimento.")}),
-    dap: linha("Juro real (DAP)", null, {vivo: true, link: "juros.html", fonte: "B3",
-      hist: hist("real10", "juro real da NTN-B de 10 anos", "A taxa acima é a do DAP no pregão de hoje. O gráfico mostra o juro real de 10 anos das NTN-B (taxas indicativas da ANBIMA, prazo constante), referência próxima do vencimento mostrado; o DAP só tem histórico guardado desde novembro de 2026.")})};
+  const IB = qdInd("ibov");
+  const T = Object.fromEntries(Object.keys(QD_VIVO).map((k) => { const o = qdVivo(k); return [k, linha(o.nome, o.ind, o)]; }));
   if (IB) T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true, IB.data, IB.freq);
   ["dolar", "di", "dap"].forEach((k) => T[k].pinta("–", "", "buscando", "parado"));
   quadro.appendChild(coluna("Agora", "pregão de hoje", Object.values(T)));
@@ -4791,20 +4825,32 @@ function faixaGlobal() {
   const IND = Object.fromEntries(LST.map((i) => [i.id, i]));
   const TK = {}, mk = (k) => (TK[k] = TK[k] || []);
   const seta = (txt) => { const v = parseFloat(String(txt || "").replace(/[^\d,+-]/g, "").replace(",", ".")); return isNaN(v) || v === 0 ? "" : v > 0 ? "▲ " : "▼ "; };
-  const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
+  // cada item é um botão que abre o gráfico do indicador; no que está ao vivo (B3), o da série de fechamento mais próxima
+  const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, ind: i, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
   const ITENS_TK = [
-    IND.ibov ? {k: "ibov", nome: "Ibovespa", val: IND.ibov.valor_txt, d: ""} : null, IND.ptax ? {k: "dolar", nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: ""} : null,
-    IND.di2 ? {k: "di", nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), val: IND.di2.valor_txt, d: ""} : null,
-    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", nome: "Juro real (DAP)", val: IND.real10.valor_txt, d: ""} : null,
+    IND.ibov ? {k: "ibov", ind: IND.ibov, nome: "Ibovespa", val: IND.ibov.valor_txt, d: ""} : null, IND.ptax ? {k: "dolar", ind: IND.ptax, nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: ""} : null,
+    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), val: IND.di2.valor_txt, d: ""} : null,
+    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", ind: IND.real10, nome: "Juro real (DAP)", val: IND.real10.valor_txt, d: ""} : null,
     indTk("selic", "Selic"), indTk("cdi", "CDI"), indTk("ipca12", "IPCA 12 meses"), indTk("be5", "Inflação implícita 5a"), indTk("focus_ipca_prox", "Focus IPCA " + (new Date().getFullYear() + 1)),
     indTk("sp500", "S&P 500"), indTk("vix", "VIX"), indTk("fed_funds", "Fed Funds"), indTk("ust10", "Treasury 10a"), indTk("dolar_global", "Dólar global"),
     indTk("brent", "Brent"), indTk("minerio", "Minério"), indTk("ouro", "Ouro"), indTk("hy", "High yield EUA")].filter(Boolean);
   if (!ITENS_TK.length) return;
-  const itemTk = (x) => { const b = el("b", {text: x.val}), d = el("small", {text: x.d}); mk(x.k).push({b, d}); return el("span", {class: "it"}, x.nome, b, d); };
-  const trilho = el("div", {class: "ticker-trilho"}, el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)), el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)));
+  const aoVivo = new Set();
+  const itemTk = (x) => { const b = el("b", {text: x.val}), d = el("small", {text: x.d}); mk(x.k).push({b, d});
+    const bt = el("button", {type: "button", class: "it", tabindex: "-1", title: "Ver o gráfico"}, x.nome, b, d);
+    bt.onclick = () => qdHistorico(aoVivo.has(x.k) ? {...qdVivo(x.k), rotulo: "Cotações", val: () => b.textContent, vr: () => d.textContent, sit: () => "pregão de hoje, com atraso", cls: () => "atraso"} : qdObj(x.ind, "Cotações"), bt);
+    return bt; };
+  const grupos = [el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)), el("div", {class: "ticker-grupo", "aria-hidden": "true"}, ITENS_TK.map(itemTk))];
+  const trilho = el("div", {class: "ticker-trilho"}, grupos), botoes = [...grupos[0].children];
+  // teclado: a faixa inteira é uma parada só do Tab; as setas passam de um item ao outro, com a faixa parada
+  botoes[0].tabIndex = 0;
+  trilho.addEventListener("focusin", (e) => { if (!e.target.matches(":focus-visible")) return; trilho.classList.add("parado"); e.target.scrollIntoView({block: "nearest", inline: "center"}); });
+  trilho.addEventListener("focusout", () => { trilho.classList.remove("parado"); trilho.parentElement.scrollLeft = 0; });
+  trilho.addEventListener("keydown", (e) => { const k = botoes.indexOf(e.target), p = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k < 0 || !p) return;
+    e.preventDefault(); const b = botoes[(k + p + botoes.length) % botoes.length]; e.target.tabIndex = -1; b.tabIndex = 0; b.focus(); });
   trilho.style.setProperty("--dur", Math.max(40, ITENS_TK.length * 4.5) + "s");
-  const tkSet = (k, v, d) => (TK[k] || []).forEach((r) => { r.b.textContent = v; if (d != null) r.d.textContent = d; });
-  const tk = el("div", {class: "ticker on", "aria-hidden": "true"}, el("div", {class: "ticker-in"}, trilho));
+  const tkSet = (k, v, d) => aoVivo.add(k) && (TK[k] || []).forEach((r) => { r.b.textContent = v; if (d != null) r.d.textContent = d; });
+  const tk = el("div", {class: "ticker on", role: "group", "aria-label": "Cotações: escolha uma para ver o gráfico; use as setas para percorrer"}, el("div", {class: "ticker-in"}, trilho));
   const nav = document.querySelector("nav.abas"); if (!nav) return; nav.after(tk);
   const sb = (v) => v.replace(/^\+/, "▲ ").replace(/^[-−]/, "▼ ");
   ouvirVivo((V) => {
@@ -5129,7 +5175,7 @@ function vgSalvar(p) { try { localStorage.setItem("visao_geral", JSON.stringify(
 // indicador aparece se é padrão e não foi ocultado, ou se não é padrão e foi incluído
 function vgVisivel(i, p) { return i.padrao ? !(p.ocultos || []).includes(i.id) : p.extras.includes(i.id); }
 function vgCor(z) {  // azul = alta, laranja = queda; intensidade pelo tamanho do movimento em relação ao normal da série
-  if (z == null || isNaN(z)) return "";
+  if (!z) return "transparent";  // sem dado ou sem mudança
   const a = Math.min(Math.abs(z) / 3, 1) * 0.54 + 0.06;  // teto de 0,6: o número fica legível no claro e no noturno
   return z > 0 ? `rgba(39,110,170,${a.toFixed(2)})` : `rgba(201,107,23,${a.toFixed(2)})`;
 }
@@ -5151,6 +5197,34 @@ function vgPct(i) {
   return el("span", {class: "vg-pct " + cls, title: `Último valor está acima de ${Math.round(p)}% dos valores dos últimos ${String(i.anos_hist).replace(".", ",")} anos` + (i.hist_curto ? " (histórico curto)" : "")},
     el("i", {style: `left:${p}%`}), el("b", {text: Math.round(p) + (i.hist_curto ? "*" : "")}));
 }
+// escolha dos indicadores e blocos, guardada no navegador
+function vgPersonalizar(P, redesenhar) {
+  const pers = el("details", {class: "vg-pers"}, el("summary", {}, el("i", {"data-lucide": "sliders-horizontal"}), "Personalizar"));
+  const caixa = el("div", {class: "vg-pers-in"});
+  caixa.appendChild(el("p", {class: "sub", text: "Escolha os indicadores e os blocos da visão geral. A escolha fica guardada só neste navegador."}));
+  (VG.grupos || []).forEach(([g, nome]) => {
+    const fs = el("fieldset", {}, el("legend", {text: nome}));
+    VG.indicadores.filter((i) => i.grupo === g).forEach((i) => {
+      const cb = el("input", {type: "checkbox"}); cb.checked = vgVisivel(i, P); cb.dataset.id = i.id;
+      fs.appendChild(el("label", {}, cb, " " + i.nome));
+    });
+    caixa.appendChild(fs);
+  });
+  const fb = el("fieldset", {}, el("legend", {text: "Blocos"}));
+  VG_BLOCOS.forEach(([b, nome]) => { const cb = el("input", {type: "checkbox"}); cb.checked = !P.blocos.includes(b); cb.dataset.bloco = b; fb.appendChild(el("label", {}, cb, " " + nome)); });
+  caixa.appendChild(fb);
+  const ok = el("button", {type: "button", class: "opcao", text: "Salvar"}), volta = el("button", {type: "button", class: "opcao", text: "Voltar ao padrão"});
+  ok.onclick = () => {
+    const np = {ocultos: [], extras: [], blocos: []};
+    caixa.querySelectorAll("input[data-id]").forEach((cb) => { const i = VG.indicadores.find((x) => x.id === cb.dataset.id);
+      if (i.padrao && !cb.checked) np.ocultos.push(i.id); if (!i.padrao && cb.checked) np.extras.push(i.id); });
+    caixa.querySelectorAll("input[data-bloco]").forEach((cb) => { if (!cb.checked) np.blocos.push(cb.dataset.bloco); });
+    vgSalvar(np); redesenhar();
+  };
+  volta.onclick = () => { try { localStorage.removeItem("visao_geral"); } catch (e) { /* segue */ } redesenhar(); };
+  caixa.appendChild(el("div", {class: "atalhos"}, ok, volta));
+  pers.appendChild(caixa); return pers;
+}
 function visaoGeral(modo = "resumo") {
   if (!VG.indicadores || !VG.indicadores.length) return;
   const P = vgPrefs(), NA_ABA = {monitor: ["monitor", "mapa"], resumo: ["curvas", "extremos", "monitores"]}[modo] || [];
@@ -5158,65 +5232,81 @@ function visaoGeral(modo = "resumo") {
   const INDS = VG.indicadores.filter((i) => vgVisivel(i, P));
   const GRUPO = Object.fromEntries(VG.grupos || []);
   const redesenhar = () => { aviso("Preferências salvas neste navegador"); location.reload(); };
-  // ---------- Monitor
-  if (mostra("monitor")) {
-    const s = secao("Monitor de mercado", `Último valor e variações de cada indicador. Juros, spreads e expectativas variam em pontos-base (bps; 100 bps = 1 ponto percentual); preços em %; VIX e NFCI em pontos. Só aparecem as variações que fazem sentido para a frequência da série. Percentil: posição do último valor nos últimos ${VG.janela_percentil_anos || 10} anos.`);
-    s.id = "monitor-de-mercado";
-    const pers = el("details", {class: "vg-pers"}, el("summary", {}, el("i", {"data-lucide": "sliders-horizontal"}), "Personalizar"));
-    const caixa = el("div", {class: "vg-pers-in"});
-    caixa.appendChild(el("p", {class: "sub", text: "Escolha os indicadores e os blocos da visão geral. A escolha fica guardada só neste navegador."}));
-    (VG.grupos || []).forEach(([g, nome]) => {
-      const fs = el("fieldset", {}, el("legend", {text: nome}));
-      VG.indicadores.filter((i) => i.grupo === g).forEach((i) => {
-        const cb = el("input", {type: "checkbox"}); cb.checked = vgVisivel(i, P); cb.dataset.id = i.id;
-        fs.appendChild(el("label", {}, cb, " " + i.nome));
-      });
-      caixa.appendChild(fs);
-    });
-    const fb = el("fieldset", {}, el("legend", {text: "Blocos"}));
-    VG_BLOCOS.forEach(([b, nome]) => { const cb = el("input", {type: "checkbox"}); cb.checked = mostra(b); cb.dataset.bloco = b; fb.appendChild(el("label", {}, cb, " " + nome)); });
-    caixa.appendChild(fb);
-    const ok = el("button", {type: "button", class: "opcao", text: "Salvar"}), volta = el("button", {type: "button", class: "opcao", text: "Voltar ao padrão"});
-    ok.onclick = () => {
-      const np = {ocultos: [], extras: [], blocos: []};
-      caixa.querySelectorAll("input[data-id]").forEach((cb) => { const i = VG.indicadores.find((x) => x.id === cb.dataset.id);
-        if (i.padrao && !cb.checked) np.ocultos.push(i.id); if (!i.padrao && cb.checked) np.extras.push(i.id); });
-      caixa.querySelectorAll("input[data-bloco]").forEach((cb) => { if (!cb.checked) np.blocos.push(cb.dataset.bloco); });
-      if (np.blocos.includes("monitor")) aviso("O monitor fica oculto; para voltar, use Personalizar no mapa de calor ou limpe as preferências");
-      vgSalvar(np); redesenhar();
+  // ---------- Monitor e mapa de calor (refeitos em 21/12/2026): o período escolhido vale para os dois, e clicar em qualquer
+  // indicador abre o gráfico: ao lado no computador, no painel lateral em telas menores.
+  if (modo === "monitor") {
+    let jan = (() => { try { return localStorage.getItem("dm_monitor_janela"); } catch (e) { return null; } })(), sel = null, porMov = null;
+    if (!VG_JANELAS.some(([k]) => k === jan)) jan = "d";
+    const V = INDS.filter((i) => !i.sem_dados), NO = {d: "no dia", s: "na semana", m: "no mês", a: "no ano"};
+    const zAbs = (i, k) => i.var[k] == null || i.var_z[k] == null ? -1 : Math.abs(i.var_z[k]), porZ = (k) => V.filter((i) => zAbs(i, k) > 0).sort((a, b) => zAbs(b, k) - zAbs(a, k));
+    const varTxt = (i, k) => i.var[k] == null ? "–" : sinalVar(i.var_txt[k]), vezes = (i, k) => fBR(zAbs(i, k), 1) + "×";
+    const tit = el("h3", {"aria-live": "polite"}), corpoP = el("div"), painel = el("aside", {class: "mm-painel", "aria-label": "Gráfico do indicador escolhido"}, tit, corpoP);
+    const aoMudar = [];  // o que redesenha quando muda o período ou o indicador
+    const ver = (i, origem) => {
+      const aoLado = painel.offsetParent && !CHEIO; sel = aoLado || origem ? i.id : null; aoMudar.forEach((f) => f());
+      if (aoLado) { tit.textContent = i.nome; qdMontar(qdObj(i), corpoP); icones(); }
+      else if (origem) qdHistorico(qdObj(i, "Monitor de mercado"), origem);
     };
-    volta.onclick = () => { try { localStorage.removeItem("visao_geral"); } catch (e) { /* segue */ } redesenhar(); };
-    caixa.appendChild(el("div", {class: "atalhos"}, ok, volta));
-    pers.appendChild(caixa); s.appendChild(pers);
-    (VG.grupos || []).forEach(([g, nome]) => {
-      const lin = INDS.filter((i) => i.grupo === g); if (!lin.length) return;
-      s.appendChild(el("h3", {class: "resumo-tit", text: nome}));
-      const tb = el("tbody");
-      lin.forEach((i) => {
-        const nomeTd = el("td", {class: "vg-nome"}, el("a", {href: i.link || "#", text: i.nome}), vgFichaBtn(i.ficha, i.nome));
-        if (i.sem_dados) { tb.appendChild(el("tr", {}, nomeTd, el("td", {colspan: 8, class: "vg-na", text: "Sem dados nesta atualização"}))); return; }
-        const dt = el("td", {class: "vg-data" + (i.atrasado ? " atrasado" : ""), text: dataNumero(i.data), title: (i.atrasado ? "Dado mais antigo que o esperado para uma série " + i.freq + ". " : "") + "Fonte: " + i.fonte + (i.nota ? ". " + i.nota : "")});
-        tb.appendChild(el("tr", {}, nomeTd, el("td", {class: "num", text: i.valor_txt}), dt,
-          ...VG_JANELAS.map(([k]) => el("td", {class: "num vg-var", style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`, text: i.var[k] == null ? "–" : sinalVar(i.var_txt[k])})),
-          el("td", {}, vgPct(i)), el("td", {class: "vg-sp"}, vgSpark(i.spark))));
+    const btInd = (i, cls, ...conteudoBt) => { const b = el("button", {type: "button", class: cls, "data-id": i.id}, ...conteudoBt); b.onclick = (e) => { e.stopPropagation(); ver(i, b); }; return b; };
+    const marca = (raiz) => raiz.querySelectorAll("button[data-id]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === sel)));
+    // setas para cima e para baixo percorrem a lista trocando o gráfico
+    const setas = (raiz, seletor) => raiz.addEventListener("keydown", (e) => {
+      const passo = {ArrowDown: 1, ArrowUp: -1}[e.key]; if (!passo || !e.target.matches(seletor)) return;
+      const L = [...raiz.querySelectorAll(seletor)], b = L[L.indexOf(e.target) + passo]; if (!b) return;
+      e.preventDefault(); b.focus(); if (painel.offsetParent) b.click(); });
+    if (mostra("mapa")) {
+      const s = secao("Mapa de calor do mercado", "O que subiu e o que caiu, com a cor mais forte onde o movimento foi maior que o normal daquele indicador.");
+      const per = el("div", {class: "qh-per", role: "group", "aria-label": "Período da variação"}, VG_JANELAS.map(([k, n]) => { const b = el("button", {type: "button", "data-k": k, text: n});
+        b.onclick = () => { jan = k; try { localStorage.setItem("dm_monitor_janela", k); } catch (e) { /* segue */ } aoMudar.forEach((f) => f()); }; return b; }));
+      const frase = el("p", {class: "mm-frase"}), grade = el("div", {class: "vg-mapa"});
+      s.append(per, frase, grade,
+        el("div", {class: "vg-escala"}, el("span", {text: "queda forte"}), el("i", {class: "q"}), el("span", {text: "normal"}), el("i", {class: "a"}), el("span", {text: "alta forte"})));
+      aoMudar.push(() => {
+        per.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === jan)));
+        const M = porZ(jan).slice(0, 4);
+        frase.replaceChildren(...(M.length ? [`Mais fora do normal ${NO[jan]}: `, ...M.flatMap((i, k) => [k ? (k === M.length - 1 ? " e " : ", ") : "", btInd(i, "mm-lk", i.curto || i.nome), ` ${varTxt(i, jan)} (${vezes(i, jan)}${k ? "" : " a oscilação típica"})`]), "."] : [`Nenhum indicador mudou ${NO[jan]}.`]));
+        grade.replaceChildren(...(VG.grupos || []).map(([g, nome]) => [nome, V.filter((i) => i.grupo === g)]).filter(([, L]) => L.length).map(([nome, L]) =>
+          el("div", {class: "mm-grupo"}, el("h3", {text: nome}), el("div", {class: "mm-tiles"}, L.map((i) => {
+            const na = i.var[jan] == null, b = btInd(i, "vg-mapa-l" + (na ? " vazio" : ""), el("span", {text: i.curto || i.nome}), el("b", {text: na ? "dado " + i.freq : varTxt(i, jan)}));
+            b.style.setProperty("--vg", na ? "transparent" : vgCor(i.var_z[jan]));
+            b.setAttribute("aria-label", `${i.nome}: ${na ? "dado " + i.freq + ", sem variação " + NO[jan] : varTxt(i, jan) + " " + NO[jan]}. Último valor ${i.valor_txt}. Ver o gráfico`); return b; })))));
+        marca(s);
       });
-      s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "vg-tab"}, el("thead", {}, el("tr", {}, ["Indicador", "Último", "Data", ...VG_JANELAS.map((x) => x[1]), "Percentil", "12 meses"].map((c) => el("th", {text: c})))), tb)));
-    });
-    const fontes = [...new Set(INDS.map((i) => i.fonte))];
-    s.appendChild(el("p", {class: "regiao-fontes", text: "Fontes: " + fontes.join("; ") + ". * = histórico menor que " + (VG.janela_percentil_anos || 10) + " anos. Data em laranja = dado mais antigo que o normal para a frequência da série."}));
-    explica(s, "cada linha mostra o último dado disponível e quanto ele mudou. O fundo das variações fica azul quando o indicador subiu e laranja quando caiu; quanto mais forte a cor, maior o movimento em relação ao que a série costuma oscilar no mesmo prazo. A cor não diz se a mudança é boa ou ruim. O percentil mostra se o nível atual é alto ou baixo para a própria história do indicador.",
-      "é o resumo de onde estão juros, inflação, câmbio, bolsa, commodities e risco em um só lugar; cada nome leva à página com o gráfico completo e o ícone de informação abre a ficha do indicador.");
-  }
-  // ---------- Mapa de calor
-  if (mostra("mapa")) {
-    const s = secao("Mapa de calor do mercado", "Variações no dia, na semana, no mês e no ano. Azul = alta, laranja = queda; a intensidade compara o movimento com a oscilação típica da série no mesmo prazo.");
-    const grade = el("div", {class: "vg-mapa", role: "table"});
-    grade.appendChild(el("div", {class: "vg-mapa-l cab", role: "row"}, el("span", {role: "columnheader", text: ""}), ...VG_JANELAS.map(([, n]) => el("span", {role: "columnheader", text: n}))));
-    INDS.filter((i) => !i.sem_dados).forEach((i) => grade.appendChild(el("div", {class: "vg-mapa-l", role: "row"}, el("span", {role: "rowheader", class: "n", text: i.nome, title: GRUPO[i.grupo] || ""}),
-      ...VG_JANELAS.map(([k]) => el("span", {role: "cell", class: "c" + (i.var[k] == null ? " vazio" : ""), style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`,
-        title: i.var[k] == null ? "Não se aplica à frequência da série" : `${i.nome}: ${sinalVar(i.var_txt[k])}`, text: i.var[k] == null ? "" : sinalVar(i.var_txt[k])})))));
-    s.appendChild(grade);
-    s.appendChild(el("div", {class: "vg-escala"}, el("span", {text: "queda forte"}), el("i", {class: "q"}), el("span", {text: "normal"}), el("i", {class: "a"}), el("span", {text: "alta forte"})));
+      explica(s, "o fundo fica azul quando o indicador subiu e laranja quando caiu; quanto mais forte a cor, maior o movimento em relação ao que a série costuma oscilar no mesmo prazo. A cor não diz se a mudança é boa ou ruim. “2×” quer dizer o dobro da oscilação típica daquele prazo.",
+        "mostra de uma vez onde o mercado se mexeu mais do que o comum, sem comparar juros, bolsa e câmbio pelo tamanho bruto da variação.");
+    }
+    if (mostra("monitor")) {
+      const s = secao("Monitor de mercado", `Último valor, variações e posição no histórico. Clique num indicador para ver o gráfico. Juros, spreads e expectativas variam em pontos-base (bps; 100 bps = 1 ponto percentual); preços em %; VIX e NFCI em pontos. Só aparecem as variações que fazem sentido para a frequência da série. Percentil: posição do último valor nos últimos ${VG.janela_percentil_anos || 10} anos.`);
+      s.id = "monitor-de-mercado";
+      s.appendChild(vgPersonalizar(P, redesenhar));
+      const cab = el("tr"), tab = el("table", {class: "vg-tab", "data-compacta": "0", "data-ordem": "0"}, el("thead", {}, cab));
+      const linhas = Object.fromEntries(INDS.map((i) => {
+        const nomeTd = el("td", {class: "vg-nome"}, i.sem_dados ? el("span", {text: i.curto || i.nome}) : btInd(i, "mm-nm", i.curto || i.nome), vgFichaBtn(i.ficha, i.nome));
+        if (i.sem_dados) return [i.id, el("tr", {}, nomeTd, el("td", {colspan: 7, class: "vg-na", text: "Sem dados nesta atualização"}))];
+        nomeTd.firstChild.title = i.nome;
+        const r = el("tr", {}, nomeTd,
+          el("td", {class: "num mm-ult"}, el("b", {text: i.valor_txt}), el("small", {class: "vg-data" + (i.atrasado ? " atrasado" : ""), text: qdRef(i.data, i.freq), title: (i.atrasado ? "Dado mais antigo que o esperado para uma série " + i.freq + ". " : "") + "Fonte: " + i.fonte + (i.nota ? ". " + i.nota : "")})),
+          ...VG_JANELAS.map(([k]) => el("td", {class: "num vg-var", "data-k": k, style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`, text: varTxt(i, k)})),
+          el("td", {class: "mm-pct"}, vgPct(i)), el("td", {class: "vg-sp"}, vgSpark(i.spark)));
+        r.onclick = (e) => { if (!e.target.closest("button")) ver(i, nomeTd.firstChild); }; return [i.id, r];
+      }));
+      const montar = () => {  // por grupo, ou uma lista só com o maior movimento primeiro
+        cab.replaceChildren(el("th", {scope: "col", text: "Indicador"}), el("th", {scope: "col", class: "num", text: "Último"}),
+          ...VG_JANELAS.map(([k, n]) => { const b = el("button", {type: "button", class: "ordena", title: porMov === k ? "Voltar aos grupos" : `Ordenar pelo maior movimento ${NO[k]}, em relação ao normal de cada série`}, el("span", {text: n}), el("span", {class: "seta", "aria-hidden": "true"}));
+            const th = el("th", {scope: "col", class: "num ordenavel", "data-k": k}, b); if (porMov === k) th.setAttribute("aria-sort", "descending");
+            b.onclick = () => { porMov = porMov === k ? null : k; montar(); cab.querySelector(`th[data-k=${k}] button`).focus(); }; return th; }),
+          el("th", {scope: "col", class: "mm-pct", text: "Percentil"}), el("th", {scope: "col", class: "vg-sp", text: "12 meses"}));
+        [...tab.tBodies].forEach((x) => x.remove());
+        if (porMov) tab.append(el("tbody", {}, [...INDS].sort((a, b) => (b.sem_dados ? -2 : zAbs(b, porMov)) - (a.sem_dados ? -2 : zAbs(a, porMov))).map((i) => linhas[i.id])));
+        else (VG.grupos || []).forEach(([g, nome]) => { const L = INDS.filter((i) => i.grupo === g); if (L.length) tab.append(el("tbody", {}, el("tr", {class: "vg-grupo"}, el("th", {colspan: 8, scope: "colgroup", text: nome})), L.map((i) => linhas[i.id]))); });
+      };
+      montar(); s.appendChild(el("div", {class: "tabela-wrap"}, tab)); setas(tab, ".mm-nm");
+      aoMudar.push(() => { tab.dataset.jan = jan; tab.querySelectorAll("tbody tr").forEach((r) => r.classList.remove("sel")); if (linhas[sel]) linhas[sel].classList.add("sel"); marca(tab); });
+      s.appendChild(el("p", {class: "regiao-fontes", text: "Fontes: " + [...new Set(INDS.map((i) => i.fonte))].join("; ") + ". * = histórico menor que " + (VG.janela_percentil_anos || 10) + " anos. Data em laranja = dado mais antigo que o normal para a frequência da série."}));
+      explica(s, "cada linha mostra o último dado disponível e quanto ele mudou. Clique no título Dia, Semana, Mês ou No ano para pôr primeiro o que mais se mexeu em relação ao normal; clique de novo para voltar aos grupos. O fundo das variações segue as cores do mapa. O percentil mostra se o nível atual é alto ou baixo para a própria história do indicador.",
+        "é o resumo de onde estão juros, inflação, câmbio, bolsa, commodities e risco em um só lugar; cada nome abre o gráfico e o ícone de informação abre a ficha do indicador.");
+    }
+    if (V.length && aoMudar.length) { conteudo.appendChild(painel); ver(porZ(jan)[0] || V[0]); }
   }
   // ---------- O que mudou?
   if (mostra("mudou")) {
@@ -10433,7 +10523,7 @@ const VISOES = {
   quantlab: {titulo: "Macro Academy – Quant Lab: estudos estatísticos e de risco", datas: () => [HOJE_PAG], desenhar: visaoQuantLab, cobertura: () => `séries do laboratório geradas em ${D.gerado}`,
     rodape: "Contas feitas no navegador com as séries do site (docs/quantlab.json). Métodos conferidos contra NumPy, SciPy e statsmodels. Resultados descrevem o passado e não são recomendação de investimento."},
   monitor: {titulo: "Monitor de mercado e mapa de calor", datas: () => [HOJE_PAG], desenhar: () => visaoGeral("monitor"), cobertura: () => `números de ${/^\d{4}-/.test(VG.gerado || "") ? fd(VG.gerado) : VG.gerado || D.gerado}`,
-    rodape: "Números da coleta diária (BCB, B3, ANBIMA, FRED, Yahoo Finance e outras fontes citadas em cada indicador). Aba provisória: reúne o monitor e o mapa de calor que ficavam no Resumo."},
+    rodape: "Números da coleta diária (BCB, B3, ANBIMA, FRED, Yahoo Finance e outras fontes citadas em cada indicador)."},
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
     cobertura: () => [CEN.resumo && CEN.resumo.atualizado_em ? `resumo escrito em ${fd(CEN.resumo.atualizado_em)}` : null, `${(CEN.leituras || []).length} publicações nos últimos 30 dias`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: "Fontes do resumo: FGV IBRE (Blog do IBRE e Observatório de Política Fiscal), Banco Central do Brasil, Federal Reserve e Fed de Nova York, BCE, BIS, IFI, Tesouro Nacional e outras citadas em cada ponto. Números: BCB, IBGE, ANBIMA, FRED, BCE, Eurostat, FMI e Yahoo Finance (fonte não oficial). O texto é atualizado em dias úteis; os números, todo dia pela coleta."},
@@ -11016,14 +11106,6 @@ function tabelasCompactas() {
     if (!corpo || t.tBodies.length !== 1 || corpo.rows.length < LINHAS_COMPACTA + MIN_ESCONDIDAS) return;
     t.dataset.compacta = "1"; t.classList.add("compacta");
     botaoVerMais(wrap, t, corpo.rows.length - LINHAS_COMPACTA);
-  });
-  // mapa de calor do Monitor: é uma grade (não uma tabela), com a linha de títulos como primeiro item
-  document.querySelectorAll("#conteudo .vg-mapa:not([data-compacta])").forEach((g) => {
-    g.dataset.compacta = "0";
-    const n = g.querySelectorAll(":scope > .vg-mapa-l:not(.cab)").length;
-    if (n < LINHAS_COMPACTA + MIN_ESCONDIDAS) return;
-    g.dataset.compacta = "1"; g.classList.add("compacta");
-    botaoVerMais(g, g, n - LINHAS_COMPACTA);
   });
 }
 // Colunas de texto à esquerda: numa tabela comum, a coluna com menos de 40% de números é texto; se for longo, quebra linha.

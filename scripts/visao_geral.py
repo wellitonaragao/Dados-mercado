@@ -259,9 +259,9 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
     itens, series = [], {}
     for ind in c["indicadores"]:
         s, ano = fontes.serie(ind["origem"], ano_focus)
-        nome = ind["nome"].replace("{ano}", ano)
+        nome, curto = (ind.get(k, ind["nome"]).replace("{ano}", ano) for k in ("nome", "curto"))
         if s.empty:
-            itens.append({**{k: ind[k] for k in ("id", "grupo", "tipo", "unidade", "freq", "fonte", "ficha", "link", "padrao")}, "nome": nome,
+            itens.append({**{k: ind[k] for k in ("id", "grupo", "tipo", "unidade", "freq", "fonte", "ficha", "link", "padrao")}, "nome": nome, "curto": curto,
                           "valor": None, "data": None, "sem_dados": True})
             continue
         series[ind["id"]] = s
@@ -274,7 +274,7 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
         u = s[s.index > t - pd.DateOffset(years=1)]
         passo = max(1, len(u) // 60)
         spark = [round(float(x), 4) for x in u.iloc[::-passo][::-1]]
-        itens.append({"id": ind["id"], "nome": nome, "grupo": ind["grupo"], "tipo": ind["tipo"], "unidade": ind["unidade"], "freq": ind["freq"],
+        itens.append({"id": ind["id"], "nome": nome, "curto": curto, "grupo": ind["grupo"], "tipo": ind["tipo"], "unidade": ind["unidade"], "freq": ind["freq"],
                       "fonte": ind["fonte"], "ficha": ind.get("ficha"), "link": ind.get("link"), "padrao": ind.get("padrao", True),
                       "expectativa": bool(ind.get("expectativa")), "nota": ind.get("nota", ""), "valor": round(v, 4), "valor_txt": fmt_val(v, ind["unidade"]),
                       "data": t.strftime("%Y-%m-%d"), "var": {k: (None if x is None else round(x, 2)) for k, x in var.items()},
