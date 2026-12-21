@@ -136,6 +136,7 @@ Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOF
 ## Rotina
 
 `.github/workflows/coleta-diaria.yml` roda de segunda a sexta em rodadas marcadas perto da publicação de cada fonte (horários de Brasília; o GitHub costuma começar de 40 min a 1h40 depois): 8h (Focus e séries do BCB), 11h10 (ETTJ das 12h da ANBIMA), 18h10 e 18h50 (ajustes da B3, taxas indicativas e ETTJ da ANBIMA) e a rodada completa às 19h30, com nova tentativa às 21h30.
+Como o GitHub às vezes atrasa horas ou pula uma rodada, `.github/workflows/relogio.yml` confere o que faltou no dia (`scripts/vigia_coletas.py`) e dispara. Ele precisa de um ajuste feito uma vez pelo dono do repositório: **Settings** → **Environments** → **New environment** → nome `relogio` → **Wait timer** → `20` minutos → **Save protection rules**. A espera é do próprio GitHub, não ocupa máquina e não tem custo em repositório público. Sem esse ajuste, a conferência só acontece quando algum outro evento do repositório roda.
 Em cada execução, coleta o dia e completa os dias úteis dos últimos 10 dias que ainda faltarem.
 Para rodar à mão ou recuperar um intervalo: aba **Actions** → *Coleta diária de dados de mercado* → **Run workflow**.
 
