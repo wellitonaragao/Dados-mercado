@@ -1,0 +1,68 @@
+"""A conferência do resumo do dia barra repetição e aceita a edição publicada."""
+import json
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "scripts"))
+import resumo_diario as r  # noqa: E402
+
+IDS = {"sp500", "ust10", "brent"}
+CORPO = ("A safra recorde de soja virou assunto de todos os produtores do Centro-Oeste nesta semana. "
+         + "Cada cooperativa conta uma história própria sobre frete, armazém e preço pago na porteira da fazenda. " * 4
+         + "\n\nQuem compra ração também sente a mudança. " + "O produtor de frango faz contas novas e espera pagar menos pelo milho nos meses seguintes. " * 3).strip()
+
+
+def _ed(**k):
+    return {"data": "2026-12-22", "texto": CORPO, "titulo": "A safra muda a conta da ração", "formato": "historia",
+            "numero": {"indicador": "sp500", "valor": "6%", "texto": "x"}, "retomada": [{"antes": "a", "agora": "b"}],
+            "pergunta": {"texto": "E o frete?", "quando": "2026-12-23"}, **k}
+
+
+def _hist(n=5, texto="Texto antigo sobre outro tema qualquer.", **k):
+    return [{"data": f"2026-12-{10 + i}", "texto": texto, **k} for i in range(n)]
+
+
+def test_edicao_boa_passa():
+    assert r.conferir(_ed(), _hist(), IDS) == []
+
+
+def test_barra_formato_numero_e_abertura_repetidos():
+    h = _hist(formato="historia", numero={"indicador": "sp500"}, texto="A safra boa do ano passado foi outra história.")
+    e = " ".join(r.conferir(_ed(), h, IDS))
+    assert "edicao.formato" in e and "número do dia" in e and "começa como outro" in e
+
+
+def test_assunto_gasto_so_no_titulo_ou_na_retomada():
+    h = _hist(texto="O Brent subiu com o Irã no noticiário.")
+    com = _ed(texto=CORPO + " O Brent subiu.")
+    assert any("petróleo e Irã" in e for e in r.conferir(com, h, IDS))
+    assert not any("petróleo e Irã" in e for e in r.conferir({**com, "titulo": "O petróleo volta a mandar no dia"}, h, IDS))
+    assert not any("petróleo e Irã" in e for e in r.conferir(_ed(retomada=[{"antes": "Brent a US$ 90", "agora": "Brent a US$ 80"}]), h, IDS))
+
+
+def test_barra_texto_copiado_e_excesso_de_numeros():
+    e = " ".join(r.conferir(_ed(), [{"data": "2026-12-21", "texto": "Antes. " + CORPO}], IDS))
+    assert "repetem a edição de 2026-12-21" in e
+    assert any("números" in x for x in r.conferir(_ed(texto=CORPO + " Foram 1,2, 3,4, 5,6, 7,8, 9,1, 2,3, 4,5, 6,7 e 8,9."), [], IDS))
+
+
+def test_datas_prazos_e_nomes_nao_contam_como_numero():
+    assert r.numeros("Em 23/12, o S&P 500 e o título de 10 anos subiram 1,5% desde abril de 2025 e 27 de janeiro.") == ["1,5"]
+
+
+def test_edicao_de_outro_dia_nao_vale():
+    cfg = {"atualizado_em": "2026-12-22", "resumo_geral": "novo", "edicao": {"data": "2026-12-21", "titulo": "velho"}}
+    assert r.edicao(cfg) == {"data": "2026-12-22", "texto": "novo"}
+
+
+def test_historico_so_acrescenta_e_refaz_o_dia():
+    h = _hist(2)
+    novo = r.combinar(h, {"data": "2026-12-11", "texto": "refeito"})
+    assert [x["data"] for x in novo] == ["2026-12-10", "2026-12-11"] and novo[1]["texto"] == "refeito"
+    assert r.combinar(h, {"data": "2026-12-12", "texto": ""}) == h
+
+
+def test_arquivo_de_edicoes_em_ordem():
+    datas = [h["data"] for h in json.loads(r.ARQ.read_text(encoding="utf-8"))]
+    assert datas == sorted(set(datas))

@@ -778,7 +778,7 @@ table.vg-tab tbody tr:not(.vg-grupo){cursor:pointer}table.vg-tab tbody tr:not(.v
 table.vg-tab tr.sel>td{border-bottom-color:var(--texto)}table.vg-tab tr.sel>td.vg-nome{background:var(--marca-suave)}
 table.vg-tab tr.vg-grupo>th{text-align:left;padding:18px 8px 6px;font-size:13px;font-weight:600;color:var(--texto-2);background:none;position:static}
 table.vg-tab tbody td{padding-top:5px;padding-bottom:5px}table.vg-tab th.num{text-align:right}table.vg-tab th.num .ordena{justify-content:flex-end}
-.mm-ult b{font-weight:500}.mm-ult .vg-data{display:block;font-size:11.5px;line-height:1.2}
+.mm-dt{display:none}.mm-ult b{font-weight:500}.mm-ult .vg-data{display:block;font-size:11.5px;line-height:1.2}
 .vg-info{border:0;background:transparent;color:var(--texto-2);cursor:pointer;padding:2px 4px;vertical-align:middle;min-width:24px;min-height:24px}.vg-info svg{width:15px;height:15px}
 .vg-data{white-space:nowrap;color:var(--texto-2);font-size:13px}.vg-data.atrasado{color:var(--alerta);font-weight:600}
 .vg-na{color:var(--cinza-600)}
@@ -787,6 +787,7 @@ table.vg-tab tbody td{padding-top:5px;padding-bottom:5px}table.vg-tab th.num{tex
 .vg-pct b{position:absolute;right:-26px;top:0;font-size:12px;font-weight:600;color:var(--texto-2);font-variant-numeric:tabular-nums}
 .vg-pct.alto b,.vg-pct.baixo b{color:var(--marca)}
 td .vg-pct{margin-right:24px}
+@media print{.mm-painel,.vg-pers,#conteudo section>.qh-per,table.vg-tab :is(.mm-pct,.vg-sp),table.vg-tab .seta{display:none!important}.vg-mapa-l,.vg-var{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* monitor: lista e mapa à esquerda, gráfico do indicador escolhido à direita (só em telas largas; nas outras abre o painel lateral) */
 .mm-painel{display:none}
 @media (min-width:1180px){
@@ -826,7 +827,7 @@ table.extremos{width:100%}.ext-pos{display:inline-grid;grid-template-columns:min
   .mm-grupo{grid-template-columns:minmax(0,1fr);gap:6px}.mm-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.vg-mapa-l{padding:7px 8px}
   table.vg-tab :is(.vg-sp,.mm-pct),table.vg-tab [data-k]{display:none}
   table.vg-tab[data-jan=d] [data-k=d],table.vg-tab[data-jan=s] [data-k=s],table.vg-tab[data-jan=m] [data-k=m],table.vg-tab[data-jan=a] [data-k=a]{display:table-cell}
-  .qh-var>div{padding:8px 6px}.qh-var b{font-size:13.5px;white-space:nowrap}.painel-lateral .qh-per{width:100%}.painel-lateral .qh-per button{flex:1;padding:5px 2px}
+  .qh-var>div{padding:8px 6px}.qh-var b{font-size:13.5px}.painel-lateral .qh-per{width:100%}.painel-lateral .qh-per button{flex:1;padding:5px 2px}
   table.vg-tab :is(th,td){padding-left:6px;padding-right:6px}table.vg-tab .vg-info{display:none}.mm-nm{min-height:40px}table.vg-tab tbody td{padding-top:2px;padding-bottom:2px}.vg-mapa .mm-grupo>h3{margin:4px 0 0}}html[data-tema=escuro] table.vg-tab td.vg-var{color:var(--texto)}html[data-tema=escuro] .vg-pct{background:linear-gradient(90deg,var(--alerta-suave),var(--marca-suave) 30%,var(--marca-suave) 70%,var(--marca-suave))}
 .pm-diff{max-height:460px;overflow:auto;border:1px solid var(--cinza-200);border-radius:var(--raio-2);padding:12px 12px;margin:12px 0;line-height:1.55}
 .pm-diff p{margin:0 0 8px}.pm-diff .pm-igual{color:var(--cinza-600);font-size:.85em;font-style:italic}
@@ -1134,7 +1135,7 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .qh-vr{margin:2px 0 0;font-size:14px;color:var(--texto-2)}
 .qh-var{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linha);border-radius:var(--raio-2);margin:12px 0}
 .qh-var>div{padding:8px 10px}.qh-var>div+div{border-left:1px solid var(--linha)}
-.qh-var small{display:block;font-size:12px;color:var(--texto-2)}.qh-var b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--texto)}
+.qh-var small{display:block;font-size:12px;color:var(--texto-2)}.qh-var b{font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:600;color:var(--texto);white-space:nowrap}
 .qh-per{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--superficie-2);border-radius:var(--raio-2);width:max-content;max-width:100%}
 .qh-per button{border:0;background:none;padding:5px 10px;border-radius:var(--raio-1);font:inherit;font-size:12.5px;font-weight:500;color:var(--texto-2);cursor:pointer;min-height:30px}
 .qh-per button[aria-pressed=true]{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-cartao)}
@@ -1156,6 +1157,20 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .rn-30 li::before{counter-increment:rn;content:counter(rn);font-size:13px;font-weight:600;color:var(--marca-2);padding-top:3px}
 .rn-rex .carta p{margin:0 0 12px;max-width:72ch}
 .rn-rex .carta .lead{display:block;font-size:18px;line-height:1.45;font-weight:600;color:var(--texto);margin-bottom:6px}
+/* leitura do dia: texto na medida de leitura, número do dia ao lado e o que andou em pares antes/agora */
+.rn-corpo:has(.ld){max-width:none}.rn-corpo:has(.ld) .rn-p:not(.rn-rex){max-width:78ch}
+.ld{display:grid;grid-template-columns:minmax(0,1fr) 264px;column-gap:var(--e-8);align-items:start}
+.rn-corpo .ld-tit{grid-column:1/-1;margin:4px 0 14px;font-size:26px;line-height:1.22;font-weight:600;letter-spacing:-.015em;color:var(--texto);max-width:26ch;text-wrap:balance}
+.ld-txt{grid-column:1;grid-row:2}.rn-rex .carta .ld-txt p{margin:0 0 14px;font-size:16.5px;line-height:1.65;max-width:68ch}.rn-rex .carta .ld-txt p:last-child{margin-bottom:0}
+.ld-num{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 16px 12px;text-align:left;font:inherit;color:var(--texto-2);border:1px solid var(--linha);border-radius:var(--raio-2);background:var(--superficie)}
+button.ld-num{cursor:pointer;transition:border-color var(--transicao)}button.ld-num:hover{border-color:var(--texto-2)}
+.ld-num b{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.02em;color:var(--texto);font-variant-numeric:tabular-nums lining-nums}.ld-num span{font-size:14px;line-height:1.45}
+.ld-num .qd-sp{width:100%;height:56px;margin-top:4px}.ld-num small{font-size:12px;color:var(--marca-2)}
+.ld-ret{margin-top:24px;padding-top:16px;border-top:1px solid var(--linha)}.ld-ret h4{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--texto)}
+.ld-ret dl{margin:0}.ld-ret dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px var(--e-6);padding:10px 0;border-bottom:1px solid var(--linha)}.ld-ret dl>div:last-child{border-bottom:0}
+.ld-ret dt{font-size:14px;line-height:1.5;color:var(--texto-2);font-weight:400}.ld-ret dd{margin:0;font-size:15px;line-height:1.5;color:var(--texto)}
+.ld-perg{margin:8px 0 0;padding:14px 16px;border-radius:var(--raio-2);background:var(--superficie-2);font-size:15px;line-height:1.55;max-width:none}
+@media (max-width:899.98px){.ld{display:flex;flex-direction:column}.rn-corpo .ld-tit{font-size:22px}.ld-num{order:1;margin:18px 0 0}.rn-abas{flex-wrap:nowrap}.rn-abas button{padding:6px 4px;font-size:12.5px}.ld-ret dl>div{grid-template-columns:minmax(0,1fr)}}
 .rn-reg>div{padding:12px 0;border-top:1px solid var(--linha)}.rn-reg>div:first-child{border-top:0;padding-top:0}
 .rn-reg h3,.rn-riscos h3{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--marca-2)}
 .rn-reg p{margin:0 0 6px}
@@ -4936,10 +4951,25 @@ function resumoNiveis(R, alvo = conteudo) {
   sec.appendChild(el("div", {class: "rn-cab"}, el("h2", {text: "Resumo do dia"}), quando ? el("span", {class: "rn-data", text: quando}) : null));
   const paras = (R.resumo_geral || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const focos = REGIOES.map(([id, nome]) => [id, nome, (R.focos || []).find((x) => x.id === id) || {}]).filter(([, , f]) => f.manchete || (f.temas || []).length);
+  // leitura do dia (21/12/2026): título, número do dia com gráfico, o que andou desde a última edição e a pergunta em aberto.
+  // Sem o bloco "edicao" do mesmo dia, fica o texto corrido de antes.
+  const ED = R.edicao && R.edicao.data === R.atualizado_em && R.edicao.titulo ? R.edicao : null;
+  const leitura = () => {
+    const nm = ED.numero || {}, ind = nm.indicador && qdInd(nm.indicador), diaSem = (d) => { const t = pData(d); return `${DIAS[t.getUTCDay()]} (${d.slice(8, 10)}/${d.slice(5, 7)})`; };
+    let num = null;
+    if (nm.valor) {
+      num = el(ind ? "button" : "div", {class: "ld-num"}, el("b", {text: nm.valor}), el("span", {text: nm.texto || ""}), ind ? qdSpark(ind.spark, 232, 56) : null, ind ? el("small", {text: `${ind.nome}, 12 meses. Ver o gráfico`}) : null);
+      if (ind) { num.type = "button"; num.onclick = () => qdHistorico(qdObj(ind, "Número do dia"), num); }
+    }
+    return [el("article", {class: "carta ld"}, el("h3", {class: "ld-tit", text: ED.titulo}), num, el("div", {class: "ld-txt"}, paras.map((x) => el("p", {text: x})))),
+      (ED.retomada || []).length ? el("div", {class: "ld-ret"}, el("h4", {text: ED.anterior ? "O que andou desde " + diaSem(ED.anterior) : "O que andou desde a última edição"}),
+        el("dl", {}, ED.retomada.map((r) => el("div", {}, el("dt", {text: r.antes}), el("dd", {text: r.agora}))))) : null,
+      ED.pergunta ? el("p", {class: "ld-perg"}, el("b", {text: `Para ${diaSem(ED.pergunta.quando)}: `}), ED.pergunta.texto) : null].filter(Boolean);
+  };
   const NIV = [
     ["r30", "Em 30 segundos", (R.mudancas || []).length ? () => [el("ol", {class: "rn-30"}, R.mudancas.map((x) => el("li", {text: x}))),
       el("p", {class: "sub", text: "Resumo a partir das publicações da FGV IBRE, do Banco Central, do Fed, do BCE, do BIS e de outras fontes citadas em cada ponto, com os números deste site. Não é recomendação de investimento."})] : null],
-    ["rex", "Resumo executivo", paras.length ? () => { const g0 = paras[0], i = g0.search(/[.!?]\s/);
+    ["rex", ED ? "Leitura do dia" : "Resumo executivo", ED ? leitura : paras.length ? () => { const g0 = paras[0], i = g0.search(/[.!?]\s/);
       return [el("article", {class: "carta"}, el("p", {}, i > 0 ? el("span", {class: "lead", text: g0.slice(0, i + 1)}) : null, i > 0 ? g0.slice(i + 2) : g0), paras.slice(1).map((x) => el("p", {text: x})))]; } : null],
     ["rco", "Análise completa", focos.length || (R.riscos || []).length ? () => [
       focos.length ? el("div", {class: "rn-reg"}, focos.map(([id, nome, f]) => { const b = el("button", {type: "button", class: "rn-ir", text: `Ler os ${(f.temas || []).length} temas de ${nome}, com fontes`});
@@ -4948,8 +4978,9 @@ function resumoNiveis(R, alvo = conteudo) {
         return el("div", {}, el("h3", {text: nome}), f.manchete ? el("p", {text: f.manchete}) : null, (f.temas || []).length ? b : null); })) : null,
       (R.riscos || []).length ? el("div", {class: "rn-riscos"}, el("h3", {text: "Riscos a acompanhar"}), el("ul", {}, R.riscos.map((r) => el("li", {}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))) : null] : null],
   ].filter((n) => n[2]);
+  if (ED) NIV.sort((a, b) => (b[0] === "rex") - (a[0] === "rex"));  // a leitura abre a seção
   if (!NIV.length) { sec.appendChild(el("p", {class: "sub", text: "O resumo escrito ainda não foi gerado. Os números e as publicações abaixo já são atualizados todo dia."})); return; }
-  let atual = (() => { try { return localStorage.getItem("dm_resumo_nivel"); } catch (e) { return null; } })();
+  let atual = (() => { try { return localStorage.getItem("dm_resumo_aba"); } catch (e) { return null; } })();
   if (!NIV.some((n) => n[0] === atual)) atual = NIV[0][0];
   const lista = el("div", {class: "rn-abas", role: "tablist", "aria-label": "Nível de leitura"}), corpo = el("div", {class: "rn-corpo"});
   const abas = NIV.map(([k, t, f]) => {
@@ -4958,7 +4989,7 @@ function resumoNiveis(R, alvo = conteudo) {
     corpo.appendChild(p); b.onclick = () => escolher(k, false); return [k, b, p];
   });
   function escolher(k, foco) {
-    atual = k; try { localStorage.setItem("dm_resumo_nivel", k); } catch (e) { /* segue */ }
+    atual = k; try { localStorage.setItem("dm_resumo_aba", k); } catch (e) { /* segue */ }
     abas.forEach(([q, b, p]) => { const on = q === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; p.hidden = !on; if (on && foco) b.focus(); });
   }
   lista.addEventListener("keydown", (e) => { const i = abas.findIndex(([q]) => q === atual), n = abas.length;
@@ -5282,23 +5313,24 @@ function visaoGeral(modo = "resumo") {
       const cab = el("tr"), tab = el("table", {class: "vg-tab", "data-compacta": "0", "data-ordem": "0"}, el("thead", {}, cab));
       const linhas = Object.fromEntries(INDS.map((i) => {
         const nomeTd = el("td", {class: "vg-nome"}, i.sem_dados ? el("span", {text: i.curto || i.nome}) : btInd(i, "mm-nm", i.curto || i.nome), vgFichaBtn(i.ficha, i.nome));
-        if (i.sem_dados) return [i.id, el("tr", {}, nomeTd, el("td", {colspan: 7, class: "vg-na", text: "Sem dados nesta atualização"}))];
+        if (i.sem_dados) return [i.id, el("tr", {}, nomeTd, el("td", {colspan: 8, class: "vg-na", text: "Sem dados nesta atualização"}))];
         nomeTd.firstChild.title = i.nome;
         const r = el("tr", {}, nomeTd,
-          el("td", {class: "num mm-ult"}, el("b", {text: i.valor_txt}), el("small", {class: "vg-data" + (i.atrasado ? " atrasado" : ""), text: qdRef(i.data, i.freq), title: (i.atrasado ? "Dado mais antigo que o esperado para uma série " + i.freq + ". " : "") + "Fonte: " + i.fonte + (i.nota ? ". " + i.nota : "")})),
+          el("td", {class: "num mm-ult", "data-csv": i.valor_txt}, el("b", {text: i.valor_txt}), el("small", {class: "vg-data" + (i.atrasado ? " atrasado" : ""), text: qdRef(i.data, i.freq), title: (i.atrasado ? "Dado mais antigo que o esperado para uma série " + i.freq + ". " : "") + "Fonte: " + i.fonte + (i.nota ? ". " + i.nota : "")})),
+          el("td", {class: "mm-dt", text: dataNumero(i.data)}),  // só na tabela baixada; na tela a data fica embaixo do valor
           ...VG_JANELAS.map(([k]) => el("td", {class: "num vg-var", "data-k": k, style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`, text: varTxt(i, k)})),
           el("td", {class: "mm-pct"}, vgPct(i)), el("td", {class: "vg-sp"}, vgSpark(i.spark)));
         r.onclick = (e) => { if (!e.target.closest("button")) ver(i, nomeTd.firstChild); }; return [i.id, r];
       }));
       const montar = () => {  // por grupo, ou uma lista só com o maior movimento primeiro
-        cab.replaceChildren(el("th", {scope: "col", text: "Indicador"}), el("th", {scope: "col", class: "num", text: "Último"}),
+        cab.replaceChildren(el("th", {scope: "col", text: "Indicador"}), el("th", {scope: "col", class: "num", text: "Último"}), el("th", {class: "mm-dt", text: "Data"}),
           ...VG_JANELAS.map(([k, n]) => { const b = el("button", {type: "button", class: "ordena", title: porMov === k ? "Voltar aos grupos" : `Ordenar pelo maior movimento ${NO[k]}, em relação ao normal de cada série`}, el("span", {text: n}), el("span", {class: "seta", "aria-hidden": "true"}));
             const th = el("th", {scope: "col", class: "num ordenavel", "data-k": k}, b); if (porMov === k) th.setAttribute("aria-sort", "descending");
             b.onclick = () => { porMov = porMov === k ? null : k; montar(); cab.querySelector(`th[data-k=${k}] button`).focus(); }; return th; }),
           el("th", {scope: "col", class: "mm-pct", text: "Percentil"}), el("th", {scope: "col", class: "vg-sp", text: "12 meses"}));
         [...tab.tBodies].forEach((x) => x.remove());
         if (porMov) tab.append(el("tbody", {}, [...INDS].sort((a, b) => (b.sem_dados ? -2 : zAbs(b, porMov)) - (a.sem_dados ? -2 : zAbs(a, porMov))).map((i) => linhas[i.id])));
-        else (VG.grupos || []).forEach(([g, nome]) => { const L = INDS.filter((i) => i.grupo === g); if (L.length) tab.append(el("tbody", {}, el("tr", {class: "vg-grupo"}, el("th", {colspan: 8, scope: "colgroup", text: nome})), L.map((i) => linhas[i.id]))); });
+        else (VG.grupos || []).forEach(([g, nome]) => { const L = INDS.filter((i) => i.grupo === g); if (L.length) tab.append(el("tbody", {}, el("tr", {class: "vg-grupo"}, el("th", {colspan: 9, scope: "colgroup", text: nome})), L.map((i) => linhas[i.id]))); });
       };
       montar(); s.appendChild(el("div", {class: "tabela-wrap"}, tab)); setas(tab, ".mm-nm");
       aoMudar.push(() => { tab.dataset.jan = jan; tab.querySelectorAll("tbody tr").forEach((r) => r.classList.remove("sel")); if (linhas[sel]) linhas[sel].classList.add("sel"); marca(tab); });
@@ -11189,7 +11221,7 @@ function csvDoGrafico(dd) {
   return [[dd.rotX || (data ? "Data" : "Eixo"), ...dd.series.map((s) => s.nome || "Série")],
     ...ord.map((k) => [data ? d3.utcFormat("%Y-%m-%d")(xs.get(k)) : numCSV(xs.get(k)), ...col.map((c) => numCSV(c.get(k)))])];
 }
-const csvDaTabela = (t) => [...t.rows].filter((r) => !r.classList.contains("dia")).map((r) => [...r.cells].map((c) => c.textContent.trim()));
+const csvDaTabela = (t) => [...t.rows].filter((r) => !r.classList.contains("dia")).map((r) => [...r.cells].map((c) => (c.dataset.csv ?? c.textContent).trim()));
 // ponto e vírgula e vírgula decimal: abre direto no Excel em português
 const paraCSV = (linhas) => "﻿" + linhas.map((l) => l.map((c) => { const s = String(c == null ? "" : c); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(";")).join("\r\n");
 async function imagemDoGrafico(sec, svg, tit) {
