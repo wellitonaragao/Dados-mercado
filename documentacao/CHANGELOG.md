@@ -8,8 +8,8 @@ Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o des
 
 **Cálculos corrigidos**
 
-- Variação em 12 meses: `comum.var_meses` compara com o mesmo mês do ano anterior pelo calendário, não com "12 linhas atrás". Como o dado de outubro de 2025 dos EUA não existe, a conta antiga pulava um mês: o CPI dos EUA passou de 4,02% para 3,72% e o núcleo, de 2,79% para 2,57%.
-- Prefixado de 10 anos: a ANBIMA deixou de publicar esse ponto em 11/12, e o site repetia o de 10/12. `macro_painel.completar_ettj` refaz o ponto com os parâmetros da curva do mesmo dia. Em 18/12, a taxa passou de 14,67% para 14,15% e a inflação implícita, de 6,77% para 6,34%.
+- Variação em 12 meses: `comum.var_meses` compara com o mesmo mês do ano anterior pelo calendário, não com "12 linhas atrás". Como o dado de outubro de 2025 dos EUA não existe, a conta antiga comparava com o mês errado de nov/2025 a out/2026: em set/2026, o CPI passou de 4,02% para 3,72% e o núcleo, de 2,79% para 2,57%. O dado de nov/2026 (3,73% e 2,93%) já estava certo; out/2026 fica sem valor, porque não há base.
+- Prefixado de 10 anos: a ANBIMA deixou de publicar esse ponto em 11/12, e o site repetia o de 10/12. `macro_painel.completar_ettj` refaz o ponto com os parâmetros da curva do mesmo dia. Em 18/12, a taxa passou de 14,67% para 14,15% e a inflação implícita, que também estava parada em 10/12, de 6,77% para 6,34%.
 - Opções de Copom: reunião com menos de 90% de preço somado não é mais ajustada para 100% (março de 2027 mostrava 100% de manutenção com uma opção só). Datas de 2027 pelo calendário oficial (`config/copom_calendario.json`). O gráfico da decisão não mistura mais bps e %.
 - Índice 80/20: a coleta corrige os últimos 30 dias quando a fonte manda dado atrasado, e guarda o valor antigo em `data/revisoes.csv`. Corrigidos os dias 01 a 08/12.
 - Fundos de ações: o mês em andamento não conta mais como mês cheio (captação em 12 meses de −9,1 para −6,7 bilhões, igual à página Atividade).
