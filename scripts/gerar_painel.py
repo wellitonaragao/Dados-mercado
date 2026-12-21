@@ -708,8 +708,8 @@ def main(n: int) -> None:
     # faixa de números em todas as páginas (pedido de 15/12/2026): só os indicadores que ela usa
     TICKER_IDS = ("ibov", "ptax", "di2", "di5", "di10", "real10", "selic", "cdi", "ipca12", "be5", "focus_ipca_prox",
                   "sp500", "vix", "fed_funds", "ust10", "dolar_global", "brent", "minerio", "ouro", "hy")
-    tk = [{"id": i["id"], "valor_txt": i.get("valor_txt"), "var_txt": {"d": (i.get("var_txt") or {}).get("d")}}
-          for i in (paginas["index"].get("visao") or {}).get("indicadores", []) if i.get("id") in TICKER_IDS]
+    # vai o indicador inteiro: clicar no item da faixa abre o gráfico em qualquer página (pedido de 21/12/2026)
+    tk = [i for i in (paginas["index"].get("visao") or {}).get("indicadores", []) if i.get("id") in TICKER_IDS]
     for c in paginas.values():
         c["ticker"] = tk
     paginas["index"]["noticias"] = noticias_seguras()
