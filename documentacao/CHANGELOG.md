@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: coleta do FRED destravada
+
+- Causa: desde a noite de 18/12 o FRED responde HTTP 403 ao CSV do gráfico (`fredgraph.csv`) quando o pedido vem dos servidores do GitHub. A primeira série (DGS10) falhava e a etapa Externo inteira caía sem gravar nada; por isso as séries pararam em 16/12 e o índice amplo do dólar em 11/12.
+- `scripts/comum.py`: nova `fred_serie`, usada por `macro.py`, `coletar.py`, `coletar_analises.py` e `auditoria.py`. Com o segredo `FRED_API_KEY` (chave gratuita do FRED) a coleta usa a API oficial; sem ele, o CSV de antes. A chave nunca aparece nas mensagens de erro.
+- `scripts/macro.py`, etapa Externo: uma série com falha fica de fora e as outras são gravadas; depois de 3 falhas seguidas a etapa para, para não gastar a rodada em novas tentativas. A etapa continua contando como falha do dia, com a lista das séries que faltaram.
+- Workflows da coleta diária, do índice 80/20 e da auditoria passam o segredo `FRED_API_KEY` para os scripts. Teste novo: `testes/test_coleta_fred.py`.
+
 ## 20/12/2026: Números do dia mostra a idade de cada dado
 
 - `scripts/painel_modelo.html`, bloco Números do dia da Visão geral: cada linha ganhou, à direita da data, uma régua dos últimos 10 dias (o ponto marca o dia do dado, a linha vai até hoje, faixas claras nos fins de semana). Fica tracejada e em âmbar quando o dado está atrasado ou parado, ou quando uma série diária ficou mais de 1 dia útil para trás (o cálculo ignora feriados). Dado com mais de 10 dias vira uma seta para a esquerda. A régua tem dica com a idade em dias.

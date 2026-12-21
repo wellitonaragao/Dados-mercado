@@ -1,6 +1,9 @@
 """Funções e caminhos usados por todos os coletores."""
 from __future__ import annotations
 
+import io
+import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -9,6 +12,31 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
 BRUTOS = RAIZ / "brutos"
+
+
+def fred_serie(cod: str, baixar, desde: str | None = None) -> pd.DataFrame:
+    """Série do FRED com as colunas data e valor, sem os dias sem cotação. `baixar(url)` devolve o texto da resposta.
+    Com a chave gratuita em FRED_API_KEY (segredo do GitHub) usa a API oficial; sem ela, o CSV do gráfico, que o FRED
+    recusa aos servidores do GitHub desde a noite de 18/12/2026 (HTTP 403). A chave nunca aparece nas mensagens."""
+    chave = os.environ.get("FRED_API_KEY", "").strip()
+    if chave:
+        url = f"https://api.stlouisfed.org/fred/series/observations?series_id={cod}&file_type=json&api_key={chave}"
+        url += f"&observation_start={desde}" if desde else ""
+    else:
+        url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}" + (f"&cosd={desde}" if desde else "")
+    try:
+        txt = baixar(url)
+    except Exception as e:  # noqa: BLE001
+        msg = str(e).replace(chave, "***") if chave else str(e)
+        raise RuntimeError(f"FRED {cod}: {msg}") from None
+    if chave:
+        obs = json.loads(txt)["observations"]
+        df = pd.DataFrame({"data": [o["date"] for o in obs], "valor": [o["value"] for o in obs]})
+    else:
+        df = pd.read_csv(io.StringIO(txt))
+        df.columns = ["data", "valor"]
+    df["valor"] = pd.to_numeric(df.valor, errors="coerce")  # "." = sem cotação no dia
+    return df.dropna().reset_index(drop=True)
 
 
 def hoje_brasilia() -> date:

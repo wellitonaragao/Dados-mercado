@@ -22,7 +22,7 @@ import pandas as pd
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import DADOS  # noqa: E402
+from comum import DADOS, fred_serie  # noqa: E402
 
 M = DADOS / "macro"
 CAB = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
@@ -159,11 +159,7 @@ def hlw() -> None:
 # ------------------------------------------------------------------ EUA: GDPNow, GSCPI, EBP, PCE oferta/demanda
 def _fred(cod: str) -> pd.DataFrame:
     # o FRED recusa User-Agent de navegador vindo de servidores (ver macro.py); vai com o padrão do requests
-    t = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}", cab={}).text
-    df = pd.read_csv(io.StringIO(t))
-    df.columns = ["data", "valor"]
-    df["valor"] = pd.to_numeric(df.valor, errors="coerce")
-    return df.dropna()
+    return fred_serie(cod, lambda u: get(u, cab={}).text)
 
 
 def _gscpi() -> pd.DataFrame:
