@@ -36,6 +36,7 @@ import pandas as pd
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import fred_serie
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
 DATA = RAIZ / "data"
@@ -295,9 +296,8 @@ def g_copom():
 
 # ======================================================================= FRED
 def fred_csv(cod):
-    txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}", cab={}).text
-    df = pd.read_csv(io.StringIO(txt))
-    return pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values, index=df.iloc[:, 0].astype(str)).dropna()
+    df = fred_serie(cod, lambda u: get(u, cab={}).text)
+    return pd.Series(df.valor.values, index=df.data.astype(str))
 
 
 MENSAIS_REVISAVEIS = ("CPI", "PCE", "PAYEMS", "UNRATE", "SBEA", "RECPRO", "SAHM", "ICSA", "IRLTLT", "PIORE", "PCOPP", "PSOYB", "NFCI", "WALCL")

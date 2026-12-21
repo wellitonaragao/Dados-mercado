@@ -30,7 +30,7 @@ from urllib.parse import quote
 import pandas as pd
 import requests
 
-from comum import DADOS, gravar_csv, hoje_brasilia
+from comum import DADOS, fred_serie, gravar_csv, hoje_brasilia
 
 PASTA = DADOS / "macro"
 CAB = {"User-Agent": "Mozilla/5.0 (coleta diaria de dados publicos)"}
@@ -403,24 +403,37 @@ FRED_REVISAO_TOTAL = {"NFCI"}
 
 
 def externo(desde: date) -> None:
-    partes = []
+    """Baixa as séries do FRED uma a uma: uma série com falha fica de fora e as outras são gravadas.
+    Três falhas seguidas indicam que o FRED está recusando a coleta: para ali, para não gastar a rodada em novas tentativas."""
+    partes, faltam, seguidas = [], [], 0
     c = PASTA / "externo_fred.csv"
     ja = set(pd.read_csv(c, usecols=["codigo"]).codigo) if c.exists() else set()
     for cod, nome in FRED.items():
+        if seguidas >= 3:
+            faltam.append(cod)
+            continue
         # série nova: baixa o histórico inteiro na primeira vez; o NFCI é revisto por inteiro toda semana
         ini = desde if cod in ja and cod not in FRED_REVISAO_TOTAL else date(1971, 1, 1)
         # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
-        txt = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={cod}&cosd={ini.isoformat()}", cab={}).text
-        df = pd.read_csv(io.StringIO(txt))
-        df.columns = ["data", "valor"]
-        df["valor"] = pd.to_numeric(df.valor, errors="coerce")  # "." = sem cotação no dia
-        df = df.dropna()
+        try:
+            df = fred_serie(cod, lambda u: _get(u, cab={}).text, ini.isoformat())
+        except Exception as e:  # noqa: BLE001
+            print(f"  {e}")
+            faltam.append(cod)
+            seguidas += 1
+            continue
+        seguidas = 0
         df.insert(0, "codigo", cod)
         df.insert(1, "serie", nome)
         partes.append(df)
-    novo = pd.concat(partes, ignore_index=True)
-    _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
-    print(f"  Externo (FRED): {len(FRED)} séries, {len(novo)} linhas novas ou revistas")
+    if partes:
+        novo = pd.concat(partes, ignore_index=True)
+        _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
+        print(f"  Externo (FRED): {len(partes)} séries, {len(novo)} linhas novas ou revistas")
+    if faltam:
+        raise RuntimeError(f"FRED sem resposta para {len(faltam)} de {len(FRED)} séries ({', '.join(faltam[:5])}"
+                           f"{'...' if len(faltam) > 5 else ''}){'; parou após 3 falhas seguidas' if seguidas >= 3 else ''}"
+                           f"; {len(partes)} gravadas")
 
 
 # ---------------------------------------------------------------- risco-país, prêmio de prazo, atividade e calendário
