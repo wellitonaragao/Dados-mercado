@@ -1,0 +1,53 @@
+name: Relógio das coletas
+
+# O agendamento do GitHub atrasa horas ou pula rodadas. Este relógio confere o que já devia ter rodado hoje
+# (scripts/vigia_coletas.py) e dispara o que faltou.
+#
+# Como anda: cada rodada manual espera o tempo configurado no ambiente "relogio", confere e dispara a próxima. A espera
+# é um recurso do GitHub e não ocupa máquina. Precisa ser ligada uma vez pelo dono do repositório:
+# Settings > Environments > relogio > Wait timer > 20 minutos > Save protection rules.
+# Sem ela a corrente não continua, e a conferência acontece só nos eventos abaixo, que também religam a corrente parada.
+on:
+  schedule:
+    - cron: "23,53 8-23 * * *"
+    - cron: "23 0-2 * * *"
+  push:
+    branches: [main]
+  workflow_run:
+    workflows:
+      - "Últimas notícias (de hora em hora)"
+      - "Coleta diária de dados de mercado"
+      - "Coleta exterior – índice 80/20"
+      - "Textos das leituras oficiais (manhã)"
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  # uma corrente só; as conferências dos outros eventos não esperam por ela
+  group: relogio-${{ github.event_name == 'workflow_dispatch' && 'corrente' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  esperar:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: relogio
+    timeout-minutes: 2
+    steps:
+      - run: date
+
+  conferir:
+    needs: esperar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Disparar as coletas que faltam
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/vigia_coletas.py

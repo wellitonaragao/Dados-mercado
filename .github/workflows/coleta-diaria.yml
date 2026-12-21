@@ -1,9 +1,12 @@
 name: Coleta diária de dados de mercado
+# o nome da rodada termina com o tipo dela: scripts/vigia_coletas.py lê daí o que já rodou no dia
+run-name: "Coleta de mercado: ${{ inputs.data_inicio && 'intervalo' || inputs.modo || github.event.schedule == '0 11 * * 1-5' && 'manha' || github.event.schedule == '10 14 * * 1-5' && 'meio-dia' || (github.event.schedule == '10 21 * * 1-5' || github.event.schedule == '50 21 * * 1-5') && 'fechamento' || 'completa' }}"
 
 on:
   schedule:
     # Horários em Brasília (UTC-3). O GitHub costuma começar a rodada agendada de 40 min a 1h40 depois do
     # horário marcado, por isso cada uma é marcada antes da publicação e a seguinte pega o que faltar.
+    # Quando ele atrasa mais ou pula a rodada, relogio.yml confere o que faltou e dispara daqui (workflow_dispatch).
     # Manhã, 8h: Focus de segunda (sai às 8h25) e séries do BCB do dia anterior.
     - cron: "0 11 * * 1-5"
     # Meio-dia, 11h10: ETTJ das 12h da ANBIMA.
@@ -16,6 +19,11 @@ on:
     - cron: "30 0 * * 2-6"
   workflow_dispatch:
     inputs:
+      modo:
+        description: "O que coletar"
+        type: choice
+        options: [completa, manha, meio-dia, fechamento]
+        default: completa
       data_inicio:
         description: "Primeira data (AAAA-MM-DD). Vazio = hoje e os dias que faltarem"
         required: false
@@ -57,10 +65,10 @@ jobs:
       - name: Escolher o que coletar
         id: modo
         run: |
-          case "${{ github.event.schedule }}" in
-            "0 11 * * 1-5")  modo=manha;      bases="macro" ;;
-            "10 14 * * 1-5") modo=meio-dia;   bases="ettj_12h" ;;
-            "10 21 * * 1-5"|"50 21 * * 1-5") modo=fechamento; bases="di1 dap ajustes_b3 titulos_publicos ettj" ;;
+          case "${{ inputs.modo || github.event.schedule }}" in
+            manha|"0 11 * * 1-5")  modo=manha;      bases="macro" ;;
+            meio-dia|"10 14 * * 1-5") modo=meio-dia;   bases="ettj_12h" ;;
+            fechamento|"10 21 * * 1-5"|"50 21 * * 1-5") modo=fechamento; bases="di1 dap ajustes_b3 titulos_publicos ettj" ;;
             *)               modo=completa;   bases="" ;;
           esac
           echo "modo=$modo" >> "$GITHUB_OUTPUT"

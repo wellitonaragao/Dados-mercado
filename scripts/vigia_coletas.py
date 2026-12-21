@@ -1,0 +1,98 @@
+"""Confere quais coletas do dia ainda não rodaram e dispara as que faltam (chamado por .github/workflows/relogio.yml).
+
+O agendamento do GitHub não garante horário: em 21/12/2026 a coleta das 8h começou às 17h02 e outras nem começaram.
+Aqui o horário vale como "a partir de": a primeira conferência depois dele dispara a coleta, se ela ainda não rodou.
+A rodada que falhou é tentada mais uma vez; a que foi cancelada na fila é disparada de novo.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import datetime, timedelta, timezone
+
+BRT = timezone(timedelta(hours=-3))
+DIARIA, RELOGIO = "coleta-diaria.yml", "relogio.yml"
+# (workflow, rodada, horário de Brasília), dias úteis. O horário é o da publicação da fonte, com folga de alguns minutos.
+AGENDA = [
+    ("leituras-textos.yml", "", "05:20"),
+    (DIARIA, "manha", "08:30"),          # Focus de segunda sai às 8h25
+    ("coleta-exterior.yml", "", "11:30"),
+    (DIARIA, "meio-dia", "12:40"),       # ETTJ das 12h
+    (DIARIA, "fechamento", "18:40"),     # ajustes da B3
+    (DIARIA, "fechamento", "19:10"),     # taxas indicativas e ETTJ da ANBIMA
+    (DIARIA, "completa", "19:40"),
+    (DIARIA, "completa", "21:30"),
+]
+NOTICIAS = "noticias.yml"                # todo dia, uma vez por hora
+TENTATIVAS = 2
+ESPERA_MINIMA = 10                       # minutos: sem a espera configurada no GitHub, a corrente não continua
+
+
+def devidas(agora: datetime) -> list[tuple[str, str, datetime]]:
+    """Rodadas cujo horário já passou hoje."""
+    hora = agora.replace(minute=7, second=0, microsecond=0)
+    lista = [(NOTICIAS, "", hora if agora >= hora else hora - timedelta(hours=1))]
+    if agora.weekday() < 5:
+        for wf, modo, hhmm in AGENDA:
+            h, m = map(int, hhmm.split(":"))
+            t = agora.replace(hour=h, minute=m, second=0, microsecond=0)
+            if t <= agora:
+                lista.append((wf, modo, t))
+    return lista
+
+
+def decidir(agora: datetime, rodadas: dict[str, list[dict]]) -> list[tuple[str, str]]:
+    """O que disparar agora. rodadas[workflow] = [{"criada", "modo", "estado"}], estado: ok, andando, falhou ou cancelada."""
+    faltam: dict[str, set[str]] = {}
+    for wf, modo, desde in devidas(agora):
+        servem = [r for r in rodadas.get(wf, []) if r["criada"] >= desde and (not modo or r["modo"] in (modo, "completa"))]
+        feita = any(r["estado"] in ("ok", "andando") for r in servem)
+        if not feita and sum(r["estado"] == "falhou" for r in servem) < TENTATIVAS:
+            faltam.setdefault(wf, set()).add(modo)
+    # a fila da coleta guarda uma rodada só: com duas pendentes, a completa resolve as duas
+    return [(wf, modos.pop() if len(modos) == 1 else "completa") for wf, modos in faltam.items()]
+
+
+# ------------------------------------------------------------------ GitHub
+def gh(caminho: str, *extra: str) -> dict:
+    r = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/{caminho}", *extra],
+                       check=True, capture_output=True, text=True)
+    return json.loads(r.stdout) if r.stdout.strip() else {}
+
+
+def disparar(wf: str, modo: str = "") -> None:
+    gh(f"workflows/{wf}/dispatches", "-X", "POST", "-f", "ref=main", *(["-f", f"inputs[modo]={modo}"] if modo else []))
+    print(f"Disparada: {wf} {modo}".rstrip())
+
+
+def ler_rodadas(wf: str) -> list[dict]:
+    estado = {"success": "ok", "failure": "falhou", "timed_out": "falhou"}
+    return [{"id": r["id"], "evento": r["event"], "criada": datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")),
+             "modo": r["display_title"].rsplit(": ", 1)[-1],
+             "estado": estado.get(r["conclusion"], "cancelada") if r["status"] == "completed" else "andando"}
+            for r in gh(f"workflows/{wf}/runs?per_page=50")["workflow_runs"]]
+
+
+def continuar(agora: datetime) -> None:
+    """Mantém uma única corrente de conferências: cada uma, depois da espera, dispara a próxima."""
+    relogios = [r for r in ler_rodadas(RELOGIO) if r["evento"] == "workflow_dispatch"]
+    minha = next((r for r in relogios if str(r["id"]) == os.environ.get("GITHUB_RUN_ID")), None)
+    if any(r["estado"] == "andando" and r is not minha for r in relogios):
+        return
+    if minha and agora - minha["criada"] < timedelta(minutes=ESPERA_MINIMA):
+        print("::notice::O ambiente 'relogio' está sem o tempo de espera (Settings > Environments). Vale só o agendamento do GitHub.")
+        return
+    disparar(RELOGIO)
+
+
+def main() -> None:
+    agora = datetime.now(BRT)
+    rodadas = {wf: ler_rodadas(wf) for wf in {NOTICIAS, *(a[0] for a in AGENDA)}}
+    for wf, modo in decidir(agora, rodadas):
+        disparar(wf, modo)
+    continuar(agora)
+
+
+if __name__ == "__main__":
+    main()

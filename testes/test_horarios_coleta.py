@@ -15,7 +15,7 @@ def _crons():
 
 
 def _casos():
-    bloco = WF.split('case "${{ github.event.schedule }}" in', 1)[1].split("esac", 1)[0]
+    bloco = WF.split('case "${{ inputs.modo || github.event.schedule }}" in', 1)[1].split("esac", 1)[0]
     casos = {}
     for padroes, modo, bases in re.findall(r'^\s*([^)\n]+)\)\s*modo=(\S+);\s*bases="([^"]*)"', bloco, re.M):
         for p in re.findall(r'"([^"]+)"|(\*)', padroes):
