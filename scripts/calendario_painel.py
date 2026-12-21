@@ -22,6 +22,7 @@ ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
 
 RE_FORA = re.compile(r"auction|speaks|speech|testimony|minutes|balance|account|inventor|reserves|budget|redbook|"
                      r"bill|bond|note|treasury|holiday|statement|press conference|outlook report|meeting|"
+                     r"n\.s\.a|"  # número-índice do CPI: repete a divulgação, e a diferença em pontos do índice não tem leitura
                      r"net long|cftc|crude|gasoline|distillate|natural gas|rig count|loans|deposits|m2|m3|money supply", re.I)
 RE_INFLACAO = re.compile(r"\bcpi\b|\brpi\b|ppi|pce|inflation|price|deflator|hicp|ipca|igp|earnings|wage|labor cost|labour cost", re.I)
 RE_DESEMPREGO = re.compile(r"unemploy|jobless|claims|claimant", re.I)
@@ -103,7 +104,9 @@ def ler() -> pd.DataFrame:
     # a fonte às vezes manda consenso e resultado em unidades diferentes (ex.: 3.65M contra −6,2%): sem surpresa nesses casos
     mesma = d.consenso.map(unidade) == d.resultado.map(unidade)
     d["a"] = d.anterior.map(numero)
-    d["surpresa"] = (d.r - d.c).where(mesma & ~bases_diferentes(d))
+    outra_base = bases_diferentes(d)
+    d["surpresa"] = (d.r - d.c).where(mesma & ~outra_base)
+    d.loc[outra_base, "consenso"] = None  # variação no mês ao lado de variação em 12 meses confundiria a leitura
     # leitura: inflação acima = ruim; desemprego acima = ruim; atividade acima = bom
     sinal = d.surpresa.apply(lambda v: 0 if pd.isna(v) or v == 0 else (1 if v > 0 else -1))
     d["avaliacao"] = [("bom" if s > 0 else "ruim") if t == "atividade" else ("ruim" if s > 0 else "bom") if t in ("inflacao", "desemprego") else ""
@@ -125,6 +128,42 @@ TRADUCAO = [
     (r"Gross Debt-to-GDP ratio", "Dívida bruta / PIB"), (r"Net Debt-to-GDP ratio", "Dívida líquida / PIB"),
     (r"^Mid-Month CPI", "IPCA-15"), (r"Brazilian IPCA Inflation Index SA", "IPCA com ajuste sazonal"), (r"Brazilian PPI", "Preços ao produtor (IPP)"),
     (r"FGV Consumer confidence", "Confiança do consumidor (FGV)"), (r"Federal Tax Revenue", "Arrecadação federal"),
+    # nomes que as regras gerais abaixo trocariam pela metade
+    (r"^HICP ex Energy & Food", "Núcleo da inflação (HICP), em 12 meses"), (r"^HICP ex Energy and Food", "Núcleo da inflação (HICP), no mês"),
+    (r"HCOB (?:Eurozone|Germany|France|Italy|Spain) |S&P Global (?=.*PMI)", ""), (r"^Manufacturing & Services PMI", "PMI composto"),
+    (r"^(?:German|French|Italian|Chinese) CPI", "Inflação ao consumidor (CPI)"), (r"^Construction PMI", "PMI da construção"), (r"National Core CPI|Tokyo Core CPI|BoJ Core CPI", "Núcleo da inflação ao consumidor"),
+    (r"^National CPI", "Inflação ao consumidor (CPI)"), (r"PPI ex\. Food/Energy/Transport", "Preços ao produtor sem alimentos, energia e transporte"),
+    (r"^Core PPI", "Núcleo dos preços ao produtor (PPI)"), (r"^PPI Output", "Preços ao produtor, venda"), (r"^PPI Input", "Preços ao produtor, insumos"),
+    (r"GDP Price Index", "Deflator do PIB"), (r"^GDP Sales", "PIB: vendas finais"), (r"Atlanta Fed GDPNow", "PIB em tempo real (GDPNow, Fed de Atlanta)"),
+    (r"Monthly GDP 3M/3M Change", "PIB mensal, 3 meses contra 3 anteriores"), (r"Core Retail Sales", "Vendas no varejo sem automóveis"),
+    (r"Large Scale Retail Sales", "Vendas das grandes redes de varejo"), (r"Retail Control", "Varejo, grupo de controle"),
+    (r"Core Durable Goods Orders", "Bens duráveis sem transporte"), (r"Adjusted Trade Balance", "Balança comercial com ajuste sazonal"),
+    (r"Philadelphia Fed Manufacturing Index", "Indústria, Fed da Filadélfia"), (r"NY Empire State Manufacturing Index", "Indústria, Fed de Nova York"),
+    (r"Richmond Manufacturing Index", "Indústria, Fed de Richmond"), (r"Dallas Fed Mfg Business Index", "Indústria, Fed de Dallas"),
+    (r"KC Fed Composite Index", "Indústria, Fed de Kansas City"), (r"Chicago Fed National Activity", "Atividade nacional, Fed de Chicago"),
+    (r"Pending Home Sales", "Vendas pendentes de imóveis"), (r"Existing Home Sales", "Vendas de imóveis usados"), (r"New Home Sales", "Vendas de imóveis novos"),
+    (r"NAHB Housing Market Index", "Confiança dos construtores (NAHB)"), (r"Building Permits", "Licenças para construir"),
+    (r"Construction Spending", "Gastos com construção"), (r"(?:Lloyds )?House Price Index", "Preços de imóveis"),
+    (r"Import Price Index", "Preços de importação"), (r"Export Price Index", "Preços de exportação"), (r"BRC Shop Price Index", "Preços no varejo (BRC)"),
+    (r"NY Fed 1-Year Consumer Inflation Expectations", "Inflação esperada em 1 ano (Fed de Nova York)"),
+    (r"Capacity Utilization Rate", "Uso da capacidade instalada"), (r"Manufacturing Production", "Produção da indústria de transformação"),
+    (r"Factory [Oo]rders ex transportation", "Encomendas à indústria sem transporte"), (r"Factory Orders", "Encomendas à indústria"),
+    (r"Core Machinery Orders", "Encomendas de máquinas"), (r"Total Vehicle Sales", "Vendas de veículos"), (r"Wholesale Trade Sales", "Vendas no atacado"),
+    (r"Real Consumer Spending", "Consumo real das famílias"), (r"Personal Spending", "Gasto das famílias"), (r"Personal Income", "Renda das famílias"),
+    (r"Household Spending", "Gasto das famílias"), (r"French Consumer Spending", "Consumo das famílias"), (r"Consumer Credit", "Crédito ao consumidor"),
+    (r"ADP Nonfarm Employment Change", "Vagas no setor privado (ADP)"), (r"Unit Labor Costs", "Custo unitário do trabalho"),
+    (r"Average Hourly Earnings", "Salário médio por hora"), (r"Average Cash Earnings", "Salário médio"),
+    (r"Average Earnings ex Bonus", "Salário médio sem bônus"), (r"Average Earnings Index \+Bonus", "Salário médio com bônus"),
+    (r"Claimant Count Change", "Pedidos de seguro-desemprego"), (r"Employment Change 3M/3M|Employment Change", "Variação do emprego"),
+    (r"ISM Non-Manufacturing Employment", "ISM de serviços: emprego"), (r"ISM Non-Manufacturing New Orders", "ISM de serviços: novas encomendas"),
+    (r"ISM Manufacturing Employment", "ISM da indústria: emprego"), (r"ISM Manufacturing New Orders(?: Index)?", "ISM da indústria: novas encomendas"),
+    (r"NFIB Small Business Optimism", "Otimismo das pequenas empresas (NFIB)"), (r"US Leading Index|Leading Index", "Indicador antecedente"),
+    (r"German ZEW Current Conditions", "ZEW: situação atual"), (r"German Current Assessment", "Ifo: situação atual"),
+    (r"German Business Expectations", "Ifo: expectativas"), (r"German Ifo Business Climate Index", "Clima de negócios Ifo"),
+    (r"French Business Survey", "Confiança da indústria (Insee)"), (r"Italian Business Confidence", "Confiança das empresas"),
+    (r"Business and Consumer Survey", "Confiança econômica"), (r"Sentix Investor Confidence", "Confiança do investidor (Sentix)"),
+    (r"GfK German Consumer Climate", "Confiança do consumidor (GfK)"), (r"GfK Consumer Confidence", "Confiança do consumidor (GfK)"),
+    (r"Household Confidence", "Confiança do consumidor"),
     (r"ISM Non-Manufacturing PMI|ISM Services PMI|ISM Non-Manufacturing|ISM Services", "ISM de serviços"),
     (r"ISM Manufacturing PMI|ISM Manufacturing", "ISM da indústria"), (r"\bPrices\b", "– preços"),
     (r"^Core CPI", "Núcleo da inflação ao consumidor (CPI)"), (r"^CPI\b", "Inflação ao consumidor (CPI)"),
@@ -157,14 +196,14 @@ def fmt_surpresa(row) -> str:
     pct = "%" in str(row.resultado)
     v = row.surpresa
     if pct:
-        return f"{v:+.1f}".replace(".", ",") + " p.p."
+        return f"{v:+.1f}".replace("-0.0", "0,0").replace("+0.0", "0,0").replace(".", ",") + " p.p."
     if abs(v) >= 1e9:
         return f"{v / 1e9:+.1f} bi".replace(".", ",")
     if abs(v) >= 1e6:
         return f"{v / 1e6:+.1f} mi".replace(".", ",")
     if abs(v) >= 1e3:
         return f"{v / 1e3:+.0f} mil".replace(".", ",")
-    return f"{v:+.1f}".replace(".", ",")
+    return f"{v:+.1f}".replace("-0.0", "0,0").replace("+0.0", "0,0").replace(".", ",")
 
 
 def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:

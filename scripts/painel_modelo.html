@@ -3639,7 +3639,7 @@ function visaoMacro(d, parte = null) {
     if (U.length) {
       ss.appendChild(el("h3", {class: "resumo-tit", text: "Últimas surpresas"}));
       const tb = el("tbody");
-      U.forEach((r) => tb.appendChild(el("tr", {}, [fd(r[0].slice(0, 10)), r[1], r[2], r[3] || "–", r[4] || "–"].map((v, i) => el("td", {class: i >= 3 ? "num" : "", text: v})).concat([el("td", {class: "num"}, el("span", {class: "pill " + (r[6] === "bom" ? "verde" : r[6] === "ruim" ? "vermelho" : "neutro"), text: r[5]}))]))));
+      U.forEach((r) => tb.appendChild(el("tr", {}, [fd(r[0].slice(0, 10)), r[1], r[2], numBR(r[3]) || "–", numBR(r[4]) || "–"].map((v, i) => el("td", {class: i >= 3 ? "num" : "", text: v})).concat([el("td", {class: "num"}, el("span", {class: "pill " + (r[6] === "bom" ? "verde" : r[6] === "ruim" ? "vermelho" : "neutro"), text: r[5]}))]))));
       ss.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "cal"}, el("thead", {}, el("tr", {}, ["Data", "País", "Divulgação", "Consenso", "Resultado", "Surpresa"].map((c, i) => el("th", {class: i >= 3 ? "num" : "", text: c})))), tb)));
     }
   }
@@ -4338,18 +4338,18 @@ function copomOpcoes(sP, d, barras = true) {
     const dCP = datasCP.filter((x) => x <= d).pop();
     // a tabela "reunião a reunião" saiu em 18/12/2026: as barras logo acima já mostram as mesmas chances; fica o histórico
     sP.appendChild(el("h3", {class: "resumo-tit", text: barras ? "Copom: probabilidades nas opções da B3" : "Copom: como as apostas mudaram ao longo do tempo"}));
-    sP.appendChild(el("p", {class: "sub", text: "Opções digitais de Copom da B3: cada uma paga se a Selic mudar exatamente aquele valor na reunião. O preço de cada opção (de 0 a 100) é lido como a probabilidade daquela decisão; usamos o último preço negociado nos últimos 10 pregões e ajustamos para somar 100%."}));
+    sP.appendChild(el("p", {class: "sub", text: "Opções digitais de Copom da B3: cada uma paga se a Selic mudar exatamente aquele valor na reunião. O preço de cada opção (de 0 a 100) é lido como a probabilidade daquela decisão; usamos o último preço negociado nos últimos 10 pregões. Quando os preços cobrem pelo menos 90% das chances, ajustamos para somar 100%; abaixo disso falta preço de alguma decisão, e a parte sem preço aparece como tal."}));
     if (dCP) {
       const linhasP = CP.filter((r) => r.data === dCP);
       const reunioesP = Array.from(new Set(linhasP.map((r) => r.reuniao_mes))).sort().slice(0, 4);
       const nomeReun = (m) => `${MES[+m.slice(5, 7) - 1]}/${m.slice(2, 4)}`;
-      const esp = (g) => d3.sum(g, (r) => r.prob * r.variacao_bps) / 100;
+      const esp = (g) => d3.sum(g, (r) => r.prob) >= 99 ? d3.sum(g, (r) => r.prob * r.variacao_bps) / 100 : null;  // sem todas as decisões não há média
       { const r0 = linhasP.filter((r) => r.reuniao_mes === reunioesP[0]); const top = d3.greatest(r0, (r) => r.prob);
-        if (top && barras) leitura(sP, `Para a reunião de ${nomeReun(reunioesP[0])}, as opções dão ${f1(top.prob)}% de chance de ${top.variacao_bps === 0 ? "manutenção da Selic" : (top.variacao_bps > 0 ? "alta" : "corte") + " de " + Math.abs(top.variacao_bps) + " bps"}; variação esperada de ${L.format("+.1f")(esp(r0))} bps.`); }
+        if (top && barras) leitura(sP, `Para a reunião de ${nomeReun(reunioesP[0])}, as opções dão ${f1(top.prob)}% de chance de ${top.variacao_bps === 0 ? "manutenção da Selic" : (top.variacao_bps > 0 ? "alta" : "corte") + " de " + Math.abs(top.variacao_bps) + " bps"}; ${esp(r0) == null ? "falta preço recente de outras decisões" : `variação esperada de ${L.format("+.1f")(esp(r0))} bps`}.`); }
       if (barras) barrasProb(sP, reunioesP.map((m) => { const g = linhasP.filter((r) => r.reuniao_mes === m); const pr = {}; g.forEach((r) => { if (r.prob > 0.05) pr[r.variacao_bps] = r.prob; }); return [dCP, m, esp(g), null, pr]; }), "Probabilidade de cada decisão");
       blocoSeries(sP, ESTADO.macro.copomProb || (ESTADO.macro.copomProb = {}), reunioesP.map((m) => [m, `Reunião de ${nomeReun(m)}`, () => {
         const porData = d3.group(CP.filter((r) => r.reuniao_mes === m), (r) => r.data);
-        const rows = Array.from(porData, ([dd, g]) => ({data: dd, v: esp(g)})).sort((a, b) => a.data < b.data ? -1 : 1);
+        const rows = Array.from(porData, ([dd, g]) => ({data: dd, v: esp(g)})).filter((o) => o.v != null).sort((a, b) => a.data < b.data ? -1 : 1);
         const man = Array.from(porData, ([dd, g]) => ({data: dd, v: d3.sum(g.filter((r) => r.variacao_bps === 0), (r) => r.prob)})).sort((a, b) => a.data < b.data ? -1 : 1);
         return [{nome: "Variação esperada (bps)", cor: COR[0], rows}, {nome: "Probabilidade de manutenção (%)", cor: COR[2], tracejada: true, rows: man}];
       }]), d, {soOtimo: true, dicaOtimo: "Começa no primeiro pregão com preço para a reunião escolhida", fy: (v) => f1(v), fTip: (v) => f1(v), zero: true, H: 260, aria: "Probabilidades do Copom ao longo do tempo"});
@@ -4362,15 +4362,17 @@ function barrasProb(s, linhas, titulo) {
   if (titulo) s.appendChild(el("h3", {class: "resumo-tit", text: titulo}));
   const box = el("div", {class: "barras-prob"}); s.appendChild(box);
   const todos = Array.from(new Set(linhas.flatMap((l) => Object.keys(l[4]).map(Number)))).sort((a, b) => a - b);
+  let semPreco = false;
   linhas.forEach((l) => {
     const pr = Object.entries(l[4]).map(([b, p]) => [+b, +p]).filter(([, p]) => p > 0).sort((a, b) => a[0] - b[0]);
-    const tot = d3.sum(pr, (x) => x[1]) || 100;
-    const barra = el("div", {class: "bp-barra", role: "img", "aria-label": `${nomeReuniao(l[1])}: ` + pr.map(([b, p]) => `${NOME_DEC(b)} ${f1(p)}%`).join(", ")});
+    const soma = d3.sum(pr, (x) => x[1]), falta = soma < 99 ? 100 - soma : 0, tot = falta ? 100 : soma || 100;
+    const barra = el("div", {class: "bp-barra", role: "img", "aria-label": `${nomeReuniao(l[1])}: ` + pr.map(([b, p]) => `${NOME_DEC(b)} ${f1(p)}%`).join(", ") + (falta ? `, ${f1(falta)}% sem preço recente` : "")});
     pr.forEach(([b, p]) => { const w = p / tot * 100; barra.appendChild(el("span", {style: `width:${w}%;background:${COR_DEC(b)};color:${textoSobre(COR_DEC(b))}`, title: `${NOME_DEC(b)}: ${f1(p)}%`, text: w >= 12 ? `${f1(p).replace(/,0$/, "")}%` : ""})); });
-    const esp = l[2] == null ? "" : `${L.format("+.0f")(l[2])} bps`;
+    if (falta) { semPreco = true; barra.appendChild(el("span", {class: "bp-falta", style: `width:${falta}%`, title: `Sem preço recente: ${f1(falta)}%`, text: falta >= 30 ? "sem preço" : ""})); }
+    const esp = l[2] == null ? (falta ? "–" : "") : `${L.format("+.0f")(l[2])} bps`;
     box.appendChild(el("div", {class: "bp-linha"}, el("span", {class: "bp-nome", text: nomeReuniao(l[1])}), barra, el("span", {class: "bp-esp", text: esp})));
   });
-  box.appendChild(el("div", {class: "bp-leg"}, todos.map((b) => el("span", {}, el("i", {style: `background:${COR_DEC(b)}`}), NOME_DEC(b))), el("span", {class: "sub", text: "· à direita: variação esperada"})));
+  box.appendChild(el("div", {class: "bp-leg"}, todos.map((b) => el("span", {}, el("i", {style: `background:${COR_DEC(b)}`}), NOME_DEC(b))), semPreco ? el("span", {}, el("i", {class: "bp-falta"}), "sem preço recente") : null, el("span", {class: "sub", text: "· à direita: variação esperada"})));
 }
 function frasePrincipal(l, quem) {
   if (!l) return "";
@@ -7717,7 +7719,7 @@ function visaoGlobal(d) {
 
   // ---------------------------------------------------------- 6. TGA
   if (EU.tga) {
-    const s = secao("Caixa do Tesouro no Fed (TGA)", "Saldo da conta geral do Tesouro no Fed, em US$ bilhões, semanal (WTREGEN, FRED).");
+    const s = secao("Caixa do Tesouro no Fed (TGA)", "Saldo da conta geral do Tesouro no Fed, em US$ bilhões, média de cada semana encerrada na quarta-feira (WTREGEN, FRED).");
     erGrafico(s, est, "tga", [{nome: "TGA", cor: COR[0], pts: erSer(EU.tga, "tga")}], {aria: "Conta do Tesouro no Fed", fTip: (v) => erN(v, 0) + " bi"}, "5");
     const t = erUlt(erSer(EU.tga, "tga"));
     if (t) leitura(s, `Em ${fd(t.d)}, o Tesouro tinha US$ ${erN(t.y, 0)} bilhões no Fed.`);
@@ -7887,7 +7889,7 @@ function visaoLiquidez(d) {
 
   // ---------------------------------------------------------- 1. Fed: balanço, TGA, reverse repo e liquidez líquida
   if (BC.fed) {
-    const s = secao("Fed: balanço, TGA, reverse repo e liquidez líquida", "Quartas-feiras, em US$ bilhões (Fed, H.4.1, e Fed de Nova York, via FRED: WALCL, WTREGEN, RRPONTSYD, WRESBAL, WSHOTSL e WSHOMCB). Liquidez líquida = ativos − TGA − reverse repo, cálculo do site.");
+    const s = secao("Fed: balanço, TGA, reverse repo e liquidez líquida", "Posição das quartas-feiras (a TGA é a média da semana), em US$ bilhões (Fed, H.4.1, e Fed de Nova York, via FRED: WALCL, WTREGEN, RRPONTSYD, WRESBAL, WSHOTSL e WSHOMCB). Liquidez líquida = ativos − TGA − reverse repo, cálculo do site.");
     est.fedv = est.fedv || "liquida";
     const box = el("div");
     const op = {liquida: [["ativos", "Ativos totais", COR[0], 1.5], ["liquida", "Liquidez líquida (ativos − TGA − reverse repo)", COR[1], 2.5], ["tga", "TGA", COR[2], 1.5], ["rrp", "Reverse repo overnight", COR[3], 1.5]],

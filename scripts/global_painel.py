@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import hoje_brasilia  # noqa: E402
+from comum import hoje_brasilia, var_meses  # noqa: E402
 from economia_painel import _r, tab  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -54,14 +54,14 @@ def mensal(s: pd.Series, como: str = "mean") -> pd.Series:
     return s.resample("MS").agg(como).dropna() if len(s) else s
 
 
-def yoy(s: pd.Series, n: int = 12) -> pd.Series:
-    """Variação em n períodos, em %."""
-    return ((s / s.shift(n) - 1) * 100).dropna()
+def yoy(s: pd.Series) -> pd.Series:
+    """Variação em 12 meses, em %."""
+    return var_meses(s)
 
 
 def anualizada_3m(s: pd.Series) -> pd.Series:
     """Variação de 3 meses levada a 12 meses: [(x_t / x_{t−3})^4 − 1] × 100. Os índices de preço já vêm com ajuste sazonal."""
-    return (((s / s.shift(3)) ** 4 - 1) * 100).dropna()
+    return ((1 + var_meses(s, 3) / 100) ** 4 - 1) * 100
 
 
 def quadro(series: dict[str, pd.Series], desde: str, n: int = 2) -> dict:

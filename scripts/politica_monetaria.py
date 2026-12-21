@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import var_meses  # noqa: E402
 import renda_fixa as rf  # noqa: E402
 from macro_painel import META_INFLACAO  # noqa: E402
 
@@ -55,12 +56,8 @@ def mensal(s: pd.Series, desde="2000-01-01", n=4) -> list[list]:
 
 def var12(s: pd.Series) -> pd.Series:
     """Variação em 12 meses (%) de uma série mensal; mês sem o ano anterior fica de fora (nunca zero)."""
-    x = s.copy()
-    x.index = pd.to_datetime(x.index)
-    ant = x.shift(12, freq="MS")
-    v = (x / ant.reindex(x.index) - 1) * 100
-    v = v.dropna()
-    v.index = v.index.strftime("%Y-%m-%d")
+    v = var_meses(s)
+    v.index = pd.to_datetime(v.index).strftime("%Y-%m-%d")
     return v
 
 
