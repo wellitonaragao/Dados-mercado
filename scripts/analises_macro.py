@@ -167,7 +167,7 @@ def juro_neutro() -> dict:
     ult = df.dropna(subset=["focus"]).iloc[-1]
     atuais = [("Focus: Selic menos IPCA daqui a 4 anos", _r(ult.focus, 2), str(df.focus.dropna().index[-1])[:10], "BCB, Focus"),
               ("NTN-B: juro real a termo 5 anos daqui a 5", _r(df.ntnb.dropna().iloc[-1], 2), str(df.ntnb.dropna().index[-1])[:10], "ANBIMA (inclui prêmio de prazo)"),
-              ("Parâmetro usado na regra de Taylor do site", ref_site, None, "config/referencias.json")]
+              ("Parâmetro usado na regra de Taylor do site", ref_site, None, "Escolha do site, explicada na metodologia")]
     atuais += [(r["nome"], r["valor"], r.get("data"), r.get("fonte")) for r in refs.get("referencias", [])]
     vals = [a[1] for a in atuais if a[1] is not None]
     return {

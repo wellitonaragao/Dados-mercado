@@ -2802,7 +2802,7 @@ function mundoMapas(d, JB) {
   const tol = (mt) => mt.teto != null ? mt.teto - mt.centro : 0.5;
 
   // 1. mapa de calor da inflação
-  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país. Cor: distância até a meta do banco central (config/metas_inflacao.json, revisada em ${fd(W.metas_data || d)}).`);
+  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país. Cor: distância até a meta do banco central (lista revisada em ${fd(W.metas_data || d)}).`);
     explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. A linha separa os países avançados (em cima) dos emergentes (embaixo). A Turquia fica sem cor porque não tem meta comparável. A Austrália e a Índia publicam com mais atraso, por isso a última coluna pode ficar vazia.",
       "mostra se a desinflação é global ou se algum país está descolando. Quando quase todos ficam brancos ou verdes, os bancos centrais têm espaço para cortar juros juntos, o que costuma enfraquecer o dólar e ajudar emergentes.");
     const atual = paises.map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); return u && mt ? {p, v: u[1], gap: u[1] - mt.centro, acima: u[1] > mt.centro + tol(mt)} : null; }).filter(Boolean);
@@ -2897,7 +2897,7 @@ function mundoMapas(d, JB) {
       return rows.length ? {p, nome, pis, rows, juro} : null;
     }).filter(Boolean);
     if (dados.length) {
-      const s = secao("Bancos centrais contra a regra de Taylor", `Juro básico de cada banco central (BIS) contra a regra de Taylor: juro neutro real + inflação em 12 meses (BIS) + ${f1(wI)} × (inflação − meta) + ${f1(wH)} × hiato do produto. O juro neutro real não é observável e muda de país para país, por isso a regra aparece como faixa, com juro neutro de ${f1(rMin)}% a ${f1(rMax)}% (${f1(rMax)}% é o da versão original de Taylor, de 1993). Hiato aproximado pelo indicador antecedente da OCDE (CLI − 100, na escala do ciclo do PIB e alguns meses à frente dele); na Zona do Euro, média simples de Alemanha, França, Itália e Espanha. Parâmetros em config/referencias.json.`);
+      const s = secao("Bancos centrais contra a regra de Taylor", `Juro básico de cada banco central (BIS) contra a regra de Taylor: juro neutro real + inflação em 12 meses (BIS) + ${f1(wI)} × (inflação − meta) + ${f1(wH)} × hiato do produto. O juro neutro real não é observável e muda de país para país, por isso a regra aparece como faixa, com juro neutro de ${f1(rMin)}% a ${f1(rMax)}% (${f1(rMax)}% é o da versão original de Taylor, de 1993). Hiato aproximado pelo indicador antecedente da OCDE (CLI − 100, na escala do ciclo do PIB e alguns meses à frente dele); na Zona do Euro, média simples de Alemanha, França, Itália e Espanha.`);
       explica(s, "a regra de Taylor é uma conta simples de onde o juro básico \"deveria\" estar, dados a inflação e o ritmo da economia. Juro abaixo da faixa = banco central mais leve do que a regra pede; acima da faixa = mais duro, com espaço para cortar.",
         "mostra quais bancos centrais têm folga para cortar e quais estão atrasados. Fed abaixo da regra tende a manter juros longos e dólar firmes; juros caindo lá fora ao mesmo tempo ajudam emergentes e a renda fixa brasileira.");
       const pos = (u, longo) => u.juro < u.lo ? "abaixo da faixa" + (longo ? " (mais leve)" : "") : u.juro > u.hi ? "acima da faixa" + (longo ? " (mais duro)" : "") : "dentro da faixa";
@@ -3326,7 +3326,7 @@ function visaoMacro(d, parte = null) {
   // ---------------- 5b. Regra de Taylor
   const TY = tabObj(MC.taylor), PT = (MC.taylor || {}).parametros || {};
   if (TY.length) {
-    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25; config/hiato_bcb.json). Parâmetros em config/referencias.json.`);
+    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25).`);
     explica(s5b, "a regra de Taylor é uma conta simples de quanto a Selic \"deveria\" estar, dados a inflação esperada e o ritmo da economia. Selic acima da linha da regra = Banco Central mais duro do que a regra pede; abaixo = mais leve. Em \"Hiato\", acima de zero a economia roda acima do potencial (pressiona a inflação).",
       "ajuda a julgar se há espaço para cortes de juros (bom para prefixados e NTN-B longas) ou risco de alta. É uma referência, não uma previsão: o hiato do filtro HP é revisado quando saem novos dados, e o juro neutro é incerto.");
     const tU = TY.filter((r) => r.data <= d && r.taylor != null).pop();
@@ -3798,7 +3798,7 @@ function visaoMetaAtuarial(d) {
   const MA = MC.meta_atuarial || {};
   const rows = MACRO.meta.filter((r) => r.mes <= d);
   const s = secao("Meta atuarial × benchmarks",
-    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, ${(MA.evolucao || []).length ? `com o índice (IGP-M ou IPCA) e a taxa de cada ano, conforme a tabela abaixo; antes de ${MA.evolucao[0][0]}, a taxa vigente` : "com a mesma taxa em todo o período"}${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}${(MA.series_meta || []).some((m) => m.proposta) ? '. As metas "proposta" usam a taxa proposta' : ""}. Retornos dos índices pelo número-índice do último dia útil de cada mês. Metas em config/metas_atuariais.json.`);
+    `Meta mensal = (1 + IPCA do mês${MA.defasagem ? ", com " + MA.defasagem + " mês de defasagem" : ""}) × (1 + taxa real)^(1/12) − 1, ${(MA.evolucao || []).length ? `com o índice (IGP-M ou IPCA) e a taxa de cada ano, conforme a tabela abaixo; antes de ${MA.evolucao[0][0]}, a taxa vigente` : "com a mesma taxa em todo o período"}${rows.length ? "; IPCA disponível até " + mesAno(rows[rows.length - 1].mes) : ""}${(MA.series_meta || []).some((m) => m.proposta) ? '. As metas "proposta" usam a taxa proposta' : ""}. Retornos dos índices pelo número-índice do último dia útil de cada mês.`);
   explica(s, "todas as linhas começam em zero no início do período e mostram o retorno acumulado mês a mês. Um benchmark acima da linha da meta superou a meta no período. Na tabela, verde = acima da meta escolhida em \"Comparar com\"; vermelho = abaixo.",
     "a meta atuarial é o retorno mínimo que o plano precisa ter para manter o equilíbrio. Comparar com CDI e IMA mostra quanto da meta a renda fixa entrega sozinha em cada período. Os planos aparecem só pela letra: D, S e B.");
   if (!rows.length) { s.appendChild(el("div", {class: "vazio", text: "Sem dados mensais até esta data."})); return; }
@@ -4031,7 +4031,7 @@ function visaoFiscal(d) {
         {nome: "Benefícios da Previdência", cor: COR[2], rows: fM("real12_beneficios_previdencia")},
         {nome: `Teto do arcabouço (${f1(lim[1])}%)`, cor: CINZA, tracejada: true, referencia: true, rows: fM("real12_despesa_total").filter((o) => o.data >= "2024-01-01").map((o) => ({data: o.data, v: lim[1]}))}]],
     ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Dívida e primário"});
-    s.appendChild(el("p", {class: "sub nota", text: "O limite de 0,6% a 2,5% de crescimento real do arcabouço vale para a despesa sujeita ao teto, não para a despesa total; a comparação é aproximada. Meta: LDO 2025 e 2026 e PLDO 2027 (config/fiscal.json)."}));
+    s.appendChild(el("p", {class: "sub nota", text: "O limite de 0,6% a 2,5% de crescimento real do arcabouço vale para a despesa sujeita ao teto, não para a despesa total; a comparação é aproximada. Meta: LDO 2025 e 2026 e PLDO 2027."}));
   }
 
   // ---------------- o que está fazendo a dívida subir
@@ -4152,7 +4152,7 @@ function visaoFiscal(d) {
 
   // ---------------- prêmio fiscal dentro da NTN-B e folga sobre a meta atuarial
   if (FIS.premio.length) {
-    const s = secao("Quanto do juro da NTN-B é prêmio fiscal", "Juro real esperado: média da Selic real projetada pelo Focus para os 4 anos seguintes ((1 + Selic) ÷ (1 + IPCA) − 1 de cada ano), repetindo o último ano até completar 10 anos. Prêmio = juro real da NTN-B de 10 anos − juro real esperado. Semanal (datas do Focus). Metas atuariais: config/metas_atuariais.json.");
+    const s = secao("Quanto do juro da NTN-B é prêmio fiscal", "Juro real esperado: média da Selic real projetada pelo Focus para os 4 anos seguintes ((1 + Selic) ÷ (1 + IPCA) − 1 de cada ano), repetindo o último ano até completar 10 anos. Prêmio = juro real da NTN-B de 10 anos − juro real esperado. Semanal (datas do Focus).");
     explica(s, "a taxa da NTN-B tem duas partes: o juro real que o mercado espera que o Banco Central pratique e um prêmio para carregar o risco por 10 anos. Em país com dívida alta, esse prêmio é em boa parte fiscal. Na tabela, a folga de cada plano sobre a meta atuarial é separada nessas duas partes.",
       "mostra quanto da vantagem das NTN-B longas sobre a meta atuarial é \"pagamento por risco fiscal\": é a parte que pode sumir (se o fiscal melhorar, com ganho de marcação) ou aumentar (se piorar, com perda de marcação).");
     const P = FIS.premio.filter((r) => r.data <= d), u = P[P.length - 1];
@@ -4228,7 +4228,7 @@ function visaoFiscal(d) {
 
   // ---------------- reação a eventos fiscais
   if ((FI.eventos || []).length) {
-    const s = secao("Como o mercado reage a eventos fiscais", "Variação entre o fechamento do pregão anterior ao evento e o 5º pregão a partir dele: DI de 10 anos e NTN-B de 10 anos em pontos-base, dólar (PTAX) em %. Relatórios bimestrais (dia 22 de mar, mai, jul, set e nov), projeto de LDO (15/04) e de Orçamento (31/08) pelas datas legais, que podem diferir alguns dias da divulgação; outros eventos em config/fiscal.json. Desde 2016.");
+    const s = secao("Como o mercado reage a eventos fiscais", "Variação entre o fechamento do pregão anterior ao evento e o 5º pregão a partir dele: DI de 10 anos e NTN-B de 10 anos em pontos-base, dólar (PTAX) em %. Relatórios bimestrais (dia 22 de mar, mai, jul, set e nov), projeto de LDO (15/04) e de Orçamento (31/08) pelas datas legais, que podem diferir alguns dias da divulgação; os outros eventos são escolhidos à mão. Desde 2016.");
     explica(s, "a média mostra se, historicamente, aquele tipo de evento costuma trazer alívio (negativo) ou estresse (positivo). Numa janela de uma semana entram outras notícias, então o número de cada evento isolado é só indicativo; a média de vários eventos do mesmo tipo é mais confiável.",
       "ajuda a planejar compras e vendas de títulos em torno das datas fiscais do calendário.");
     const E = FI.eventos.filter((e) => e.ate <= d);
@@ -5600,7 +5600,7 @@ function visaoAnalise() {
       x.sinal == null ? el("span", {class: "mut", text: "sem sinal de preço"}) : el("span", {}, el("b", {text: sinalTxt(x)}), el("span", {class: "mut", style: "display:block;font-size:12px", text: x.numero + (x.data ? ` · ${fd(x.data)}` : "")})),
       x.visao ? el("span", {}, el("b", {text: x.visao}), el("span", {class: "mut", style: "display:block;font-size:12px", text: x.ideia + (x.conviccao ? ` · convicção ${x.conviccao.toLowerCase()}` : "")})) : el("span", {class: "mut", text: "sem visão na análise"}),
     ]));
-    const c = bloco("Como cada sinal de preço é lido", `Limites em config/alocacao.json (revisados em ${fd(A.atualizado_em)}). São regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos.`);
+    const c = bloco("Como cada sinal de preço é lido", `Limites revisados em ${fd(A.atualizado_em)}. São regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos.`);
     c.appendChild(recolhe("Ver a regra de cada classe", el("ul", {class: "fontes-lista"}, LS.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.regra)))));
     const p = bloco("Por que o cenário pensa assim", "O argumento da análise para cada classe que tem visão (texto completo em Ideias no Brasil e Ideias no mundo).");
     LS.filter((x) => x.porque).forEach((x) => p.appendChild(el("div", {class: "diag"}, el("div", {class: "diag-cab"}, el("h3", {text: x.classe}), pillPos(x.nota)), el("p", {text: x.porque}))));
@@ -6113,7 +6113,7 @@ function visaoAgregados(d) {
     ["v", "Variação em 12 meses", () => [{nome: "M1", cor: COR[0], rows: sr("m1_12m")}, {nome: "M2", cor: COR[1], rows: sr("m2_12m")}, {nome: "M4", cor: COR[2], rows: sr("m4_12m")}]],
     ["n", "Saldo (R$ bilhões)", () => [{nome: "M1", cor: COR[0], rows: sr("m1")}, {nome: "M2", cor: COR[1], rows: sr("m2")}, {nome: "M4", cor: COR[2], rows: sr("m4")}]],
   ], d, {preset: "Tudo", mensal: true, fy: (v) => L.format(",.0f")(v), fTip: (v) => L.format(",.1f")(v), zero: true, H: 300, aria: "Agregados monetários"});
-  s.appendChild(el("p", {class: "nota", text: "Histórico desde dez/2001, guardado em dados/macro/bcb_sgs.csv e atualizado na coleta diária do SGS (série mensal; o dado novo sai por volta do dia 25 do mês seguinte)."}));
+  s.appendChild(el("p", {class: "nota", text: "Histórico desde dez/2001, atualizado na coleta diária do SGS (série mensal; o dado novo sai por volta do dia 25 do mês seguinte)."}));
 }
 
 // ============================================================ camada educacional (etapa 01)
@@ -10335,7 +10335,7 @@ function visaoBancosCentrais() {
     "Comunicados mudam de tamanho e de estilo com o tempo; trocas de presidente do banco central costumam mudar o vocabulário sem mudar a política.",
     "O índice serve para notar mudanças de linguagem entre documentos seguidos. Ele não prevê a decisão e não substitui a leitura do texto oficial.",
     "A classificação por tema usa palavras-chave e pode pôr a mesma frase em mais de um tema, ou em \"outros\" quando nenhuma palavra aparece.",
-    "Textos do Fed: só os do site oficial federalreserve.gov, guardados em dados/macro/fomc_textos.json; na leitura, o site corrige a codificação dos caracteres e tira restos de HTML (data de divulgação, botão de compartilhar), sem mudar o texto do comunicado; nada é preenchido quando a coleta falha.",
+    "Textos do Fed: só os do site oficial federalreserve.gov; na leitura, o site corrige a codificação dos caracteres e tira restos de HTML (data de divulgação, botão de compartilhar), sem mudar o texto do comunicado; nada é preenchido quando a coleta falha.",
   ].map((t) => el("li", {text: t}))));
   rsLinks(s5, [["Política monetária no Brasil", "brasil.html#monetaria"]], ["m-expectativas", "m-bc"], null);
 }
@@ -10763,7 +10763,9 @@ function montarIndice() {
   FERR_PAG = FERR_PAG || document.getElementById("ferr-pag");
   if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); INDICE = {secs: [], textos: []}; posicionarFerramentas(); return; }
   corpo.classList.add("com-indice");
-  const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const h = sec.querySelector("h2"); const t = (h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent).replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : "");
+  const nomes = secs.map((sec) => { const h = sec.querySelector("h2"); return h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent; });
+  const curtos = nomes.map((n) => n.replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : ""));
+  const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const t = curtos.filter((c) => c === curtos[i]).length > 1 ? nomes[i] : curtos[i];  // nome curto repetido: vale o inteiro
     return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
   links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // o Lenis também ouve cliques em links "#": paramos aqui para valer só esta rolagem, que desconta as abas presas
