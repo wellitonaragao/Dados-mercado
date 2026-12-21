@@ -101,8 +101,9 @@ def copom(copom_prob: dict) -> list:
     out = []
     for (d, r), g in c.groupby(["data", "reuniao_mes"]):
         probs = {int(v): round(float(p), 1) for v, p in zip(g.variacao_bps, g.prob) if p and p > 0.05}
-        esp = sum(v * p for v, p in probs.items()) / 100
-        out.append([d, r, round(esp, 1), None, probs])
+        # chances que não somam 100% = decisão sem preço recente na B3: sem a distribuição inteira não há variação esperada
+        esp = round(sum(v * p for v, p in probs.items()) / 100, 1) if sum(probs.values()) >= 99 else None
+        out.append([d, r, esp, None, probs])
     return sorted(out)
 
 

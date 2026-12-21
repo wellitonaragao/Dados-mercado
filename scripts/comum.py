@@ -43,6 +43,15 @@ def hoje_brasilia() -> date:
     return datetime.now(timezone(timedelta(hours=-3))).date()
 
 
+def var_meses(s: pd.Series, n: int = 12) -> pd.Series:
+    """Variação (%) sobre n meses antes, pelo calendário, de uma série mensal datada no dia 1º. Contar linhas erraria
+    quando falta um mês (o CPI dos EUA de out/2025 nunca saiu): mês sem a base de comparação fica de fora."""
+    x = pd.Series(s.values, index=pd.to_datetime(s.index))
+    v = (x / x.shift(n, freq="MS").reindex(x.index) - 1) * 100
+    v.index = s.index
+    return v.dropna()
+
+
 def dias_uteis(ini: date, fim: date) -> list[date]:
     """Dias de segunda a sexta (feriados são detectados pela ausência de dados)."""
     out, d = [], ini

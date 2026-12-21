@@ -288,12 +288,11 @@ def ifi_ref() -> dict:
         u = t.dropna(subset=["primario_estabiliza"]).tail(1)
         if len(u):
             r = u.iloc[0]
-            alto = t[(t.raf <= r.raf)].dropna(subset=["juros_altos"]).tail(1)
+            alto = r.juros_altos  # só o do mesmo relatório: o de um anterior partia de outro cenário base
             mes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][int(r.mes[5:7]) - 1]
             ref.update({"primario_estabiliza": float(r.primario_estabiliza), "desde": r.mes,
-                        "juros_altos_raf": int(alto.raf.iloc[0]) if len(alto) else None,
-                        "primario_estabiliza_juros_altos": float(alto.juros_altos.iloc[0]) if len(alto) else ref.get("primario_estabiliza_juros_altos"),
-                        "fonte": f"IFI (Senado), Relatório de Acompanhamento Fiscal nº {int(r.raf)} ({mes}/{r.mes[:4]}), lido automaticamente do PDF: “{str(r.trecho).strip()}”",
+                        "primario_estabiliza_juros_altos": float(alto) if pd.notna(alto) else None,
+                        "fonte": f"IFI (Senado), Relatório de Acompanhamento Fiscal nº {int(r.raf)} ({mes}/{r.mes[:4]}), cenário base",
                         "url": r.url, "automatico": True, "ultimo_raf": int(t.raf.max())})
     return ref
 

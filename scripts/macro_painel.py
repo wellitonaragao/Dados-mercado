@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from comum import DADOS, RAIZ
+from comum import DADOS, RAIZ, var_meses
 
 M = DADOS / "macro"
 CONFIG = RAIZ / "config" / "metas_atuariais.json"
@@ -165,8 +165,10 @@ def focus_tabelas(hoje: str) -> dict:
 
 
 def reunioes(copom: pd.DataFrame) -> dict[tuple[int, int], str]:
-    """(ano, k) -> data da k-ésima reunião do ano. Reuniões futuras: estimadas pela do ano anterior + 52 semanas."""
-    c = copom.sort_values("data").copy()
+    """(ano, k) -> data da k-ésima reunião do ano: as realizadas e as do calendário oficial (config/copom_calendario.json).
+    Ano ainda sem calendário: data_reuniao estima pela reunião do ano anterior + 52 semanas."""
+    oficiais = json.loads((RAIZ / "config" / "copom_calendario.json").read_text(encoding="utf-8"))["reunioes"]
+    c = pd.DataFrame({"data": sorted({*copom.data, *oficiais})})
     c["ano"] = c.data.str[:4].astype(int)
     c["k"] = c.groupby("ano").cumcount() + 1
     return {(r.ano, r.k): r.data for r in c.itertuples()}
@@ -642,9 +644,13 @@ def surpresas(s: pd.DataFrame) -> dict:
     return tab(df.sort_values(["indicador", "mes"]), ["mes", "indicador", "realizado", "esperado", "surpresa", "pesquisa"]) if len(df) else {"colunas": [], "linhas": []}
 
 
+SOMA_MIN_COPOM = 90  # soma mínima dos preços (0 a 100) para tratar o quadro de uma reunião como completo
+
+
 def copom_probabilidades() -> dict:
     """Probabilidade de cada decisão nas opções digitais de Copom da B3: último preço negociado de cada opção nos últimos
-    10 pregões, normalizado para somar 100% em cada reunião."""
+    10 pregões. Quando os preços somam pelo menos SOMA_MIN_COPOM, a reunião é ajustada para 100%. Abaixo disso falta preço
+    de alguma decisão: ajustar inventaria chance (uma opção só, a 69, viraria 100%), então vale o preço como está."""
     c = ler_b3("opcoes_copom.csv")
     if c.empty:
         return {"colunas": [], "linhas": []}
@@ -669,6 +675,7 @@ def copom_probabilidades() -> dict:
             tot = g.preco.sum()
             if tot <= 0:
                 continue
+            tot = tot if tot >= SOMA_MIN_COPOM else 100
             for r in g.itertuples():
                 linhas.append({"data": d, "reuniao_mes": reun, "variacao_bps": r.variacao_bps, "prob": r.preco / tot * 100,
                                "preco": r.preco, "data_preco": datas[r.i]})
@@ -724,7 +731,7 @@ def extras(s: pd.DataFrame) -> dict:
                     ("PCEPI", "PCE EUA – 12 meses (%)"), ("PCEPILFE", "Núcleo do PCE EUA – 12 meses (%)")]:
         x = fred(c)
         if len(x):
-            put(f"us_{c}_12m", nome, (x / x.shift(12) - 1) * 100)
+            put(f"us_{c}_12m", nome, var_meses(x))
     pe = fred("PAYEMS")
     if len(pe):
         put("us_payroll", "Payroll – vagas criadas no mês (mil)", pe.diff())

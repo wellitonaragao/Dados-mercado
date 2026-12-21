@@ -555,7 +555,11 @@ PAISES_REG = {"Brasil": "BR", "EUA": "US", "China": "CN", "Alemanha": "DE", "Jap
 
 
 def _regime_pais(cli: pd.Series, inf: pd.Series, lim_a: float, lim_i: float, persistencia: int) -> pd.DataFrame:
-    inf3 = inf.rolling(3).mean()
+    # calendário completo: o CPI dos EUA de out/2025 nunca saiu, e contar linhas compararia meses errados. A média de 3 meses
+    # aceita um mês ausente no meio da série; o mês sem inflação continua fora do histórico.
+    inf = inf.reindex(pd.period_range(inf.index.min(), inf.index.max(), freq="M"))
+    cli = cli.reindex(pd.period_range(cli.index.min(), cli.index.max(), freq="M"))
+    inf3 = inf.rolling(3, min_periods=2).mean()
     d = pd.DataFrame({"cli": cli, "dcli": cli - cli.shift(3), "inf": inf, "dinf": inf3 - inf3.shift(3)}).dropna()
     d["bruto"] = [NOMES_REG[(1 if a >= 0 else -1, 1 if b >= 0 else -1)] for a, b in zip(d.dcli, d.dinf)]
     d["incerto"] = (d.dcli.abs() < lim_a) | (d.dinf.abs() < lim_i)

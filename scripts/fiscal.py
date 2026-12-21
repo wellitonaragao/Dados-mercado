@@ -192,7 +192,10 @@ def noticias() -> None:
 # ---------------------------------------------------------------- IFI: primário que estabiliza a dívida
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 RE_IFI = [r"super[aá]vit prim[aá]rio de (\d+,\d+) ?% do PIB[^.]{0,150}?estabiliz",
-          r"necess[aá]ri[ao] (?:a gera[cç][aã]o de )?um super[aá]vit prim[aá]rio de (\d+,\d+) ?%[^.]{0,120}?estabiliz"]
+          r"necess[aá]ri[ao] (?:a gera[cç][aã]o de )?um super[aá]vit prim[aá]rio de (\d+,\d+) ?%[^.]{0,120}?estabiliz",
+          # redação da revisão de dez/2026 (RAF 119)
+          r"estabilizar a d[ií]vida[^.]{0,80}?exigiria (?:um )?super[aá]vit prim[aá]rio[^.%]{0,60}?de (\d+,\d+) ?% do PIB",
+          r"necess[aá]rio para estabilizar a d[ií]vida[^.]{0,200}?para (?:um )?super[aá]vit de (\d+,\d+) ?% do PIB"]
 RE_IFI_ALTO = [r"necess[aá]rio para estabilizar[^.]{0,80}?sobe de \d+,\d+ ?% para (\d+,\d+) ?% do PIB",
                r"aumenta para (\d+,\d+) ?% do PIB o resultado prim[aá]rio necess[aá]rio"]
 

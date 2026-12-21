@@ -207,19 +207,19 @@ def calcular(juros_prob: dict | None = None) -> dict:
                     return None, dC
                 r = max(ok, key=lambda r: r[0])
                 return sum(v for k, v in r[4].items() if int(float(k)) < 0), r[0]
-            v, d = corte(lambda m: m == f"{ano + 1}-03")
-            put("copom_corte_mar", v, 0, d, f"Copom de março de {ano + 1}: chance de corte (%)")
-            abr = next((r[1] for r in reun if r[1].endswith("-04")), None)
-            if abr:
-                v, d = corte(lambda m: m == abr)
-                put("copom_corte_abr", v, 0, d, f"Copom de abril de {abr[:4]}: chance de corte (%)")
+            for chave, mm, nome in (("copom_corte_mar", "-03", "março"), ("copom_corte_abr", "-04", "abril")):
+                alvo = next((r[1] for r in reun if r[1].endswith(mm)), None)  # a próxima reunião daquele mês, em qualquer virada de ano
+                if alvo:
+                    v, d = corte(lambda m: m == alvo)
+                    put(chave, v, 0, d, f"Copom de {nome} de {alvo[:4]}: chance de corte (%)")
     fd = jp.get("fed") or []
     if fd:
         dF2 = max(r[0] for r in fd)
         reun = sorted([r for r in fd if r[0] == dF2], key=lambda r: r[1])
         if reun:
             put("fed_alta_hoje", sum(v for kk, v in reun[0][4].items() if int(float(kk)) > 0), 0, dF2, f"Fed na reunião de {reun[0][1][8:10]}/{reun[0][1][5:7]}/{reun[0][1][:4]}: chance de alta (%)")
-            ate = [r for r in reun if r[1] <= f"{ano + 1}-07-31"]
+            julho = f"{int(dF2[:4]) + (dF2[5:] > '07-31')}-07-31"  # o próximo 31 de julho: não pula um ano na virada
+            ate = [r for r in reun if r[1] <= julho]
             if ate and ate[-1][3] is not None:
                 put("fed_acum", ate[-1][3], 0, dF2, f"Fed: alta acumulada esperada até {ate[-1][1][8:10]}/{ate[-1][1][5:7]}/{ate[-1][1][:4]} (pontos-base)")
     return out

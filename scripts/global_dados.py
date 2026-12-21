@@ -16,7 +16,7 @@ from __future__ import annotations
 import io
 import json
 import time
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -87,6 +87,12 @@ def _get(url: str, **kw) -> requests.Response:
 
 
 # ---------------------------------------------------------------- mercados (Yahoo)
+def sem_pregao_aberto(fecha: pd.DataFrame, agora: datetime) -> pd.DataFrame:
+    """Tira o dia de hoje quando a coleta roda antes do fechamento de São Paulo e Nova York (18h em Brasília): o Yahoo
+    devolve o preço do momento, e o arquivo é de fechamentos. O dia entra na rodada da noite."""
+    return fecha[fecha.index < agora.strftime("%Y-%m-%d")] if agora.strftime("%H:%M") < "18:15" else fecha
+
+
 def mercados() -> None:
     import yfinance as yf
     tick = list(ATIVOS) + [t for t, _ in CAMBIO.values()]
@@ -115,6 +121,7 @@ def mercados() -> None:
     fecha = fecha[~fecha.index.duplicated(keep="last")]
     # O Yahoo às vezes devolve uma cotação de câmbio no sábado ou no domingo; o painel trabalha só com dias de semana.
     fecha = fecha[pd.to_datetime(fecha.index).dayofweek < 5]
+    fecha = sem_pregao_aberto(fecha, datetime.now(timezone(timedelta(hours=-3))))
     caminho = PASTA / "mercados_globais.csv"
     if caminho.exists():  # se o Yahoo falhar em um ticker hoje, mantém o histórico guardado
         antigo = pd.read_csv(caminho, index_col="data")

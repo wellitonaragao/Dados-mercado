@@ -10,7 +10,9 @@ andam com o mercado. Calendário: dias úteis brasileiros (datas da PTAX); preç
 03/2008 (início do ETF ACWI), e nessa data-base a carteira também volta a 80/20, para que tudo de 2010 em
 diante seja exatamente a série publicada desde o começo.
 
-Só acrescenta datas novas em data/indice_8020_a.csv; diferença em data já salva vai para data/revisoes.csv.
+Acrescenta as datas novas em data/indice_8020_a.csv e corrige as dos últimos DIAS_REVISAO dias quando a fonte manda um dado
+atrasado (o Yahoo às vezes publica o dividendo mensal do AGG dias depois da data ex). O valor antigo fica registrado em
+data/revisoes.csv. Diferença em data mais velha só é registrada, sem mudar a série.
 
 Uso:
   python scripts/indice_8020.py                    # calcula e grava as datas novas
@@ -34,6 +36,7 @@ PESO_ACOES, PESO_RF = 0.80, 0.20
 INICIO_SOFR = "2018-04-03"
 DATA_BASE = "2010-01-04"  # índice = 100 e carteira em 80/20 no fechamento deste dia
 ARQ = "indice_8020_a"
+DIAS_REVISAO = 30  # cobre um dividendo mensal que chegue atrasado
 FONTE = "Calculado: 80% ETF ACWI (US$) + 20% ETF AGG com hedge para R$ (rebalanceamento mensal)"
 
 
@@ -156,9 +159,11 @@ def gravar(df: pd.DataFrame) -> int:
     salvo = antigo.set_index("data").valor.astype(float) if len(antigo) else pd.Series(dtype=float)
     rev = [{"serie": ARQ, "data": d, "valor_salvo": float(salvo[d]), "valor_fonte": float(s[d]), "data_coleta": COLETA}
            for d in s.index.intersection(salvo.index) if abs(float(salvo[d]) - float(s[d])) > 1e-6 * float(salvo[d])]
-    novo = s[~s.index.isin(salvo.index)]
+    corte = (pd.Timestamp(s.index[-1]) - pd.Timedelta(days=DIAS_REVISAO)).strftime("%Y-%m-%d")
+    corrigir = [r["data"] for r in rev if r["data"] >= corte]
+    novo = s[~s.index.isin(salvo.index) | s.index.isin(corrigir)]
     if len(novo):
-        out = pd.concat([antigo, pd.DataFrame({"data": novo.index, "valor": novo.values, "fonte": FONTE, "data_coleta": COLETA})])
+        out = pd.concat([antigo[~antigo.data.isin(corrigir)], pd.DataFrame({"data": novo.index, "valor": novo.values, "fonte": FONTE, "data_coleta": COLETA})])
         out.sort_values("data").to_csv(DADOS / f"{ARQ}.csv", index=False)
     if rev:
         c = DADOS / "revisoes.csv"
@@ -166,8 +171,8 @@ def gravar(df: pd.DataFrame) -> int:
         if c.exists():
             r = pd.concat([pd.read_csv(c, dtype={"data": str}), r]).drop_duplicates(["serie", "data", "valor_fonte"], keep="first")
         r.to_csv(c, index=False)
-        print(f"  índice: {len(rev)} datas já salvas diferem do recálculo (ver data/revisoes.csv)")
-    print(f"  {ARQ}: +{len(novo)} linhas (até {s.index[-1]})")
+        print(f"  índice: {len(rev)} datas já salvas diferem do recálculo, {len(corrigir)} corrigidas (ver data/revisoes.csv)")
+    print(f"  {ARQ}: {len(novo)} linhas novas ou corrigidas (até {s.index[-1]})")
     return len(novo)
 
 

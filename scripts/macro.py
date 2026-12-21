@@ -191,7 +191,7 @@ FRED = {
     "GDP": "PIB nominal EUA (US$ bilhões, anualizado)",
     "FDHBFIN": "Dívida federal EUA nas mãos de estrangeiros (US$ bilhões)",
     "GFDEBTN": "Dívida pública federal EUA (US$ milhões)",
-    "WTREGEN": "Conta do Tesouro no Fed – TGA (US$ milhões, quarta-feira)",
+    "WTREGEN": "Conta do Tesouro no Fed – TGA (US$ milhões, média da semana até quarta-feira)",
 }
 
 

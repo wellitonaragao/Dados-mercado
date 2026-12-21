@@ -46,10 +46,10 @@ def _focus() -> tuple[str, dict]:
     return d, {(i, int(a)): float(v) for i, a, v in zip(u.indicador, u.ano, u.mediana)}
 
 
-def _selic_meta() -> float | None:
-    """Última Selic meta (SGS 432) já coletada."""
-    s = pd.read_csv(DADOS / "macro" / "bcb_sgs.csv", usecols=["codigo", "data", "valor"])
-    s = s[s.codigo == 432].dropna(subset=["valor"]).sort_values("data")
+def _fim_de_ano(codigo: int, ano: int) -> float | None:
+    """Último valor até 31/12 do ano de uma série do BCB já coletada (432 = Selic meta, 1 = PTAX)."""
+    s = pd.read_csv(DADOS / "macro" / "bcb_sgs.csv", usecols=["codigo", "data", "valor"], dtype={"data": str})
+    s = s[(s.codigo == codigo) & (s.data <= f"{ano}-12-31")].dropna(subset=["valor"]).sort_values("data")
     return float(s.valor.iloc[-1]) if len(s) else None
 
 
@@ -128,7 +128,7 @@ def _media_geo(v: list) -> float | None:
 
 def montar() -> dict:
     hoje_focus, F = _focus()
-    a0 = int(hoje_focus[:4]) + 1
+    a0 = int(hoje_focus[:4]) + (hoje_focus[5:7] > "06")  # no 1º semestre o ano corrente ainda entra; no 2º começa no seguinte
     anos = list(range(a0, a0 + N_ANOS))
     ultimo_focus = {ind: max(a for (i, a) in F if i == ind) for ind in {i for (i, _) in F}}
 
@@ -137,10 +137,12 @@ def montar() -> dict:
 
     selic_fim = {a: foc("Selic", a) for a in [a0 - 1] + anos}
     if selic_fim[a0 - 1] is None:  # depois do último Copom do ano o Focus deixa de publicar a Selic do ano: vale a meta em vigor
-        selic_fim[a0 - 1] = _selic_meta()
+        selic_fim[a0 - 1] = _fim_de_ano(432, a0 - 1)
     cdi = {a: (selic_fim[a - 1] + selic_fim[a]) / 2 - SPREAD_SELIC_CDI for a in anos}  # caminho linear entre os fins de ano
     ipca = {a: foc("IPCA", a) for a in anos}
     cambio = {a: foc("Câmbio", a) for a in [a0 - 1] + anos}
+    if cambio[a0 - 1] is None:  # ano que já terminou: PTAX do último dia
+        cambio[a0 - 1] = _fim_de_ano(1, a0 - 1)
     dcambio = {a: (cambio[a] / cambio[a - 1] - 1) * 100 for a in anos}
     d_ettj, T = _a_termo(anos)
     d_ima, IMA = _ima()
