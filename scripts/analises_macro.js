@@ -6,7 +6,7 @@
   if (!Object.keys(AM).length) return;
   const EA = ESTADO.analises || (ESTADO.analises = {});
   const est = (k) => EA[k] || (EA[k] = {});
-  const f0 = L.format(",.0f"), fSin = L.format("+.1f"), fSin2 = L.format("+.2f");
+  const f0 = L.format(",.0f"), fSin = (v) => Math.abs(v) < 0.05 ? "0,0" : L.format("+.1f")(v), fSin2 = L.format("+.2f");
   const pct = (v) => v == null ? "–" : f1(v) + "%";
   const serie = (x) => x && x.d ? x.d.map((dd, i) => ({data: dd, v: x.v[i]})) : [];
   const triData = (t) => `${t.slice(0, 4)}-${String(+t.slice(5) * 3).padStart(2, "0")}-01`;   // 2026T3 -> 2026-09-01
@@ -25,7 +25,7 @@
     const N = A.neutro || {};
     if (N.focus) {
       const s = nova("Juro neutro: faixa de estimativas",
-        "Juro real neutro (% a.a.) por quatro caminhos: Focus (Selic esperada daqui a 4 anos ÷ IPCA esperado no mesmo ano), NTN-B (juro real a termo de 5 anos começando daqui a 5, interpolado pela duration; inclui prêmio de prazo), estimativas publicadas (config/juro_neutro.json) e o parâmetro da regra de Taylor do site. A faixa sombreada vai da menor à maior medida de mercado e o parâmetro do site, mês a mês.");
+        "Juro real neutro (% a.a.) por quatro caminhos: Focus (Selic esperada daqui a 4 anos ÷ IPCA esperado no mesmo ano), NTN-B (juro real a termo de 5 anos começando daqui a 5, interpolado pela duration; inclui prêmio de prazo), estimativas publicadas e o parâmetro da regra de Taylor do site. A faixa sombreada vai da menor à maior medida de mercado e o parâmetro do site, mês a mês.");
       explica(s, "o juro neutro é a taxa real que nem acelera nem freia a economia. Ninguém observa esse número: cada método dá um valor, e a faixa mostra essa incerteza. Juro real ex-ante acima da faixa toda = política monetária restritiva por qualquer medida.",
         "o neutro define até onde a Selic pode cair sem reacender a inflação. Um neutro mais alto (risco fiscal, prêmio de prazo) significa juros reais altos por mais tempo: bom para quem carrega NTN-B e pós-fixado, ruim para bolsa e para o custo da dívida.");
       const R = N.referencias || [];
@@ -52,7 +52,7 @@
           {nome: `Regra de Taylor (neutro ${f1(N.site)}%)`, cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))}]]],
           d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", H: 280, banda: () => faixaT, rotBanda: "Regra com o neutro na faixa", aria: "Regra de Taylor com faixa de juro neutro"});
         const tu = TY.filter((r) => r.taylor != null).pop(), fu = faixaT[faixaT.length - 1];
-        if (tu && fu) leitura(s, `Em ${mesAno(tu.data)}, com o neutro entre ${pct(N.faixa.lo)} e ${pct(N.faixa.hi)}, a regra pede Selic entre ${pct(fu.lo)} e ${pct(fu.hi)}, contra ${pct(tu.selic)} praticados.`);
+        if (tu && fu) leitura(s, `Em ${mesAno(tu.data)}, com o neutro entre ${pct(N.faixa.lo)} e ${pct(N.faixa.hi)}, a regra pede Selic entre ${pct(fu.lo)} e ${pct(fu.hi)}, contra ${f2(tu.selic)}% praticados.`);
       }
       nota(s, `NTN-B a termo só desde 2021: antes disso a base tem só NTN-B longas, sem vértice de 5 anos. A estimativa da IFI foi lida em reportagem sobre a nota técnica, não na nota.`);
       out.push(s);
@@ -81,7 +81,7 @@
       const ult = P.linhas[P.linhas.length - 1];
       const maior = [["inércia", ult.inercia], ["expectativas", ult.expectativas], ["hiato", ult.hiato], ["commodities", ult.commodities]].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
       leitura(s, `Em 4 trimestres até ${fTri(ult.tri)}, os preços livres subiram ${pct(ult.total)}. Expectativas respondem por ${f1(ult.expectativas)} p.p. e inércia por ${f1(ult.inercia)} p.p.; commodities em reais, ${fSin(ult.commodities)} p.p.; hiato, ${fSin(ult.hiato)} p.p. O maior motor é ${maior[0]}.`);
-      const comps = [{k: "expectativas", nome: "Expectativas", cor: "#00345B"}, {k: "inercia", nome: "Inércia", cor: "#3291A4"}, {k: "hiato", nome: "Hiato", cor: "#006940"},
+      const comps = [{k: "expectativas", nome: "Expectativas", cor: "#103B60"}, {k: "inercia", nome: "Inércia", cor: "#3291A4"}, {k: "hiato", nome: "Hiato", cor: "#006940"},
         {k: "commodities", nome: "Commodities em reais", cor: "#F0B21B"}, {k: "sazonal", nome: "Constante", cor: "#AEBDCB"}, {k: "residuo", nome: "Não explicado", cor: "#D9694A"}];
       blocoBarras(s, est("phillips"), P.linhas.map((r) => ({x: r.tri, vals: comps.map((c) => r[c.k]), total: r.total})),
         {comps, nomeTotal: "IPCA livres em 4 trimestres", fx: (t) => t.slice(0, 4), fTit: fTri, fTip: (v) => fSin2(v) + " p.p.", fy: f1, padrao: "40", aria: "Decomposição do IPCA livres"});
@@ -165,7 +165,7 @@
     const ln = d3.line((p) => x(p[0]), (p) => y(p[1]));
     svg.append("path").attr("fill", "none").attr("stroke", "#242F3A").attr("stroke-width", 2).attr("d", ln([...hist.map((r) => [r.a, r.v]), [F.anos[0], F.base[0]]]));
     svg.append("path").attr("fill", "none").attr("stroke", "#C98500").attr("stroke-width", 2.5).attr("stroke-dasharray", "5 3").attr("d", ln(F.anos.map((a, i) => [a, F.base[i]])));
-    svg.append("path").attr("fill", "none").attr("stroke", "#00345B").attr("stroke-width", 2).attr("d", ln(F.anos.map((a, i) => [a, F.p["50"][i]])));
+    svg.append("path").attr("fill", "none").attr("stroke", "#103B60").attr("stroke-width", 2).attr("d", ln(F.anos.map((a, i) => [a, F.p["50"][i]])));
     const ultA = F.anos.length - 1;
     [["90", F.p["90"][ultA]], ["50", F.p["50"][ultA]], ["10", F.p["10"][ultA]]].forEach(([q, v]) =>
       svg.append("text").attr("x", x(F.anos[ultA]) + 4).attr("y", y(v)).attr("dy", "0.35em").attr("font-size", 11).attr("fill", "#465768").text(f0(v)));
@@ -192,7 +192,7 @@
     leitura(s, `Pelo Focus, a dívida vai de ${pct(F.base[0])} do PIB em ${F.anos[0]} a ${pct(F.base[u])} em ${F.anos[u]}. Com os choques históricos, em ${F.anos[u]} ela fica entre ${pct(F.p["10"][u])} e ${pct(F.p["90"][u])} em 80% dos casos. Chance de a dívida de ${F.anos[u]} ser menor que a de ${F.anos[0]}: ${f0(F.prob_cai * 100)}%. Chance de passar de 90% do PIB: ${f0(F.prob_acima["90"] * 100)}%; de 100%: ${f0(F.prob_acima["100"] * 100)}%.`);
     const g = el("div", {class: "grafico"}); s.appendChild(g);
     leque(g, F);
-    legenda(s, [["Dívida bruta (histórico, dezembro)", {cor: "#242F3A"}], ["Focus", {cor: "#C98500", tracejada: true}], ["Mediana das simulações", {cor: "#00345B"}],
+    legenda(s, [["Dívida bruta (histórico, dezembro)", {cor: "#242F3A"}], ["Focus", {cor: "#C98500", tracejada: true}], ["Mediana das simulações", {cor: "#103B60"}],
       ["50% / 80% / 90% das simulações", {faixa: true}]]);
     nota(s, `Último dado do BCB: ${pct(F.ultimo.dbgg)} em ${mesAno(F.ultimo.mes + "-01")}. Persistência dos choques (AR(1) anual): juros ${f2(F.rho.i_impl_bruta)}, crescimento ${f2(F.rho.g_nom)}, primário ${f2(F.rho.prim12)}. O Focus só vai até ${F.anos[u]} para PIB e IPCA, por isso o leque tem ${u} anos à frente.`);
     depois("Simulador da dívida bruta", [s]);
@@ -299,7 +299,7 @@
       tabela(caixa, ["Classe", ...R.tabela.map((t) => `${t.regime} (${t.meses} meses)`)], R.ativos.map((at) => [at, ...R.tabela.map((t) => {
         const v = t.ativos[at]; if (!v) return "–";
         const sp = el("span", {text: k === "anual" ? f1(v.anual) + "%" : at === "CDI" ? "–" : fSin(v.sobre_cdi) + " p.p."});
-        if (k !== "anual" && at !== "CDI") sp.style.color = v.sobre_cdi >= 0 ? "#006940" : "#B43938";
+        if (k !== "anual" && at !== "CDI") sp.style.color = v.sobre_cdi >= 0 ? "var(--pos)" : "var(--neg)";
         if (t.regime === a.reg) sp.style.fontWeight = "700";
         return sp; })]));
     };

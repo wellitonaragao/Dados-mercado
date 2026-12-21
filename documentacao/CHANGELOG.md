@@ -14,17 +14,18 @@ Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o des
 - Índice 80/20: a coleta corrige os últimos 30 dias quando a fonte manda dado atrasado, e guarda o valor antigo em `data/revisoes.csv`. Corrigidos os dias 01 a 08/12.
 - Fundos de ações: o mês em andamento não conta mais como mês cheio (captação em 12 meses de −9,1 para −6,7 bilhões, igual à página Atividade).
 - Mercados globais: antes das 18h15 a coleta não grava o preço do meio do pregão como fechamento (`global_dados.sem_pregao_aberto`).
-- Projeção de crescimento da IFI para 2026: 2,7% (RAF 119), não 2,1%. Hiato do Banco Central atualizado com o Relatório de Política Monetária de dezembro.
+- Superávit primário que estabiliza a dívida, segundo a IFI: 2,7% do PIB (RAF 119, dezembro), não 2,1% (RAF 117); a leitura automática não reconhecia a redação nova do relatório. Hiato do Banco Central atualizado com o Relatório de Política Monetária de dezembro.
 - Virada do ano: retorno esperado, chance de corte em março e alta acumulada do Fed não quebram em janeiro.
 - Calendário: consenso em outra base não aparece, nomes traduzidos e fim do "−0,0". Conta do Tesouro no Fed descrita como média semanal. "Dólar global" deixou de aparecer como atrasado (o dado é semanal).
 - Testes novos: `testes/test_revisao_2112.py` (12). METODOLOGIA.md atualizada.
 
 **Layout (`scripts/painel_modelo.html`, sem renomear classes nem ids)**
 
-- Cabeçalho de seção igual em todas as páginas: título, uma frase, controles juntos numa linha e o texto de método recolhido em "Como é calculado". O Resumo ficou 18% mais curto no computador e 27% no celular; a página Brasil, 22%.
+- Cabeçalho de seção igual em todas as páginas: título, uma frase, controles juntos numa linha e o texto de método recolhido em "Como é calculado". O Resumo ficou 18% mais curto no computador e 26% no celular; as outras páginas encolheram até 9%. Política e Posicionamento cresceram no computador (22% e 18%), porque o texto passou a ter linhas mais curtas.
 - Cartões de números em quadro único com divisórias, abas internas com traço, números alinhados pela vírgula, eixo sem casas decimais sobrando e sem "−0".
 - Posicionamento e Política em formato de texto editorial: primeira frase em destaque, linhas de até 72 caracteres e coluna lateral para o que mudou. Ideias e diagnósticos em linhas separadas, no lugar de caixas.
 - Período e atalhos antes da legenda nos gráficos; leitura do dado antes do gráfico; tabelas com texto longo cabem na tela; botões e campos com 44 px no toque.
+- `scripts/analises_macro.js`: barras e linhas com a cor antiga, que sumiam no modo noturno, usam a paleta atual. Textos das páginas sem nomes de arquivos internos (os rodapés de fontes continuam com eles).
 - Links da Academia e do glossário com a cor do site. Juros no mundo com o mês de cada dado.
 
 **Ficou de fora**: projeções da IFI por ano (só há a versão de 12/2025 em `dados/fiscal/ifi_projecoes.csv`), juro neutro com horizontes diferentes entre páginas e os pontos de infraestrutura (agendamento do GitHub, publicação sem esperar os testes).
