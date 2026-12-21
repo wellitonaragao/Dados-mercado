@@ -132,6 +132,7 @@ h1,h2{font-family:var(--fonte);font-weight:600;letter-spacing:-.01em}
 table,td,th,.val,.var,.num,strong,.ticker,.kpi,.cartao,.sl-num,.dm-valor{font-variant-numeric:tabular-nums lining-nums}
 
 *{box-sizing:border-box}
+:where(a){color:var(--marca-2);text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:break-word}::selection{background:var(--marca-suave)}
 body{margin:0;font-family:var(--fonte);color:var(--texto);background:var(--fundo);font-size:15px;-webkit-font-smoothing:antialiased}
 .faixa{display:none}
 .banda{background:var(--banda-fundo);color:var(--banda-texto)}
@@ -169,58 +170,75 @@ h2{color:var(--texto);font-size:20px;line-height:1.25;margin:0 0 4px;font-weight
 select,button{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:var(--raio-2);background:var(--superficie);padding:4px 8px}
 #sel-base{font-weight:600;color:var(--azul-900);border-color:var(--azul-900)}
 button{cursor:pointer}
-button.alternar{border-color:var(--azul-900);color:var(--azul-900);font-weight:600}
+button.opcao>svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+button.alternar{border-color:var(--linha-forte);color:var(--texto);font-weight:500}
 .pill.pos-aloc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.pill.pos-aloc svg{width:14px;height:14px}
 button.alternar[aria-pressed=true],button.opcao[aria-pressed=true]{background:var(--texto);color:var(--fundo);border-color:var(--texto);font-weight:500}
-button.alternar[aria-pressed=true]::before,button.opcao[aria-pressed=true]::before{content:"✓ "}
 .grupo{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
 select:disabled,input:disabled{background:var(--cinza-50);color:var(--cinza-600)}
 button:hover,select:hover{border-color:var(--azul-600)}
 @media (pointer:coarse){button,select,.subabas button,nav.abas a{min-height:44px}}
 button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--marca-2);outline-offset:2px}
-.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:16px}
+/* cartões de número: um quadro só, dividido por linhas finas; --col vem da quantidade, para não sobrar cartão sozinho */
+.cartoes{display:grid;grid-template-columns:repeat(var(--col,4),minmax(0,1fr));margin-bottom:var(--e-6);background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-cartao);box-shadow:var(--sombra-cartao);overflow:hidden}
 .cartao{flex-direction:column;align-items:stretch!important;justify-content:space-between!important}.cartao .texto{align-self:flex-start}.cartao .spark{align-self:flex-end;margin-top:4px}
-.cartao{background:var(--superficie);border:1px solid var(--linha);box-shadow:none;border-radius:var(--raio-2);padding:var(--e-3) var(--e-4);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--e-2)}
+.cartao{box-shadow:1px 1px 0 0 var(--linha);padding:var(--e-4);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--e-2)}
 .cartao .spark{flex:none}
-.leitura{background:var(--fundo-2);border-left:3px solid var(--marca-2);padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--texto)}.leitura b{color:var(--texto)}
-.explica{background:var(--cinza-50,var(--superficie-2));border-left:3px solid var(--info);padding:8px 12px;margin:8px 0 12px;font-size:13.5px;line-height:1.5;color:var(--texto)}.explica b{color:var(--texto)}
-.explica summary{cursor:pointer;color:var(--info);font-weight:600;font-size:13px;list-style:none}.explica summary::-webkit-details-marker{display:none}
-.explica summary{display:inline-flex;align-items:center;gap:8px;min-height:32px}.explica summary svg{width:16px;height:16px}.explica[open] summary{margin-bottom:4px}
+/* leitura da data: é a conclusão da seção, texto corrido logo abaixo do título, sem caixa */
+.leitura{margin:8px 0 12px;font-size:15px;line-height:1.55;color:var(--texto);max-width:80ch}.leitura b{color:var(--texto);font-weight:600}
+/* explicação recolhida ("Como ler" no pé da seção e temas do "Entenda"): linha discreta, sem caixa */
+.explica{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--texto);max-width:80ch}.explica b{color:var(--texto);font-weight:600}
+.explica summary{cursor:pointer;color:var(--marca-2);font-weight:500;font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:32px}.explica summary::-webkit-details-marker{display:none}
+.explica summary svg{width:16px;height:16px;flex:none}.explica summary:hover{text-decoration:underline;text-underline-offset:3px}.explica[open]{padding-bottom:8px}.explica[open] summary{margin-bottom:4px}
+.explica+.explica{margin-top:0;border-top:1px solid var(--linha)}
+.bloco>p.sub{max-width:80ch}
+/* método e fonte: o resto do subtítulo, no pé da seção */
+.metodo{margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--texto-2);max-width:92ch}
+/* controles de um gráfico: uma barra só, que quebra em linhas quando falta espaço */
+.controles{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:12px 0 4px}.controles>.atalhos{margin-top:0}.atalhos input[type=date]{font-size:13px;padding:4px 6px;width:122px}.controles>.ms-linha{flex:1 1 100%;margin-top:0}
 details>summary{cursor:pointer}
 table.calor th.proj{font-style:italic;color:var(--texto-2)}table.calor td.proj{outline:1.5px dashed var(--texto-2);outline-offset:-3px;font-style:italic}
 .lado-a-lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}.lado-a-lado>.bloco{min-width:0;margin-top:0;margin-bottom:0}
 @media (max-width:900px){.lado-a-lado{grid-template-columns:1fr}}
-@media (max-width:600px){.cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cartao{flex-direction:column;align-items:flex-start;padding:12px}.cartao .val{font-size:22px}}
+@media (max-width:1000px){.cartoes{grid-template-columns:repeat(var(--col-m,3),minmax(0,1fr))}}
+@media (max-width:600px){.cartoes{grid-template-columns:repeat(2,minmax(0,1fr))}.cartao{flex-direction:column;align-items:flex-start;padding:12px}.cartao .val{font-size:22px}.cartao:last-child:nth-child(odd){grid-column:1/-1}}
 .cartao .rot{font-size:13px;color:var(--cinza-600)}
 .cartao .val{font-size:24px;color:var(--texto);font-weight:500;font-variant-numeric:tabular-nums}
 .cartao .var{font-size:13px;color:var(--cinza-600);font-variant-numeric:tabular-nums}
-.regiao-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 8px}
-.regiao-num div{background:var(--cinza-50,var(--superficie-2));border-radius:var(--raio-2);padding:8px 12px}.regiao-num .rot{display:block;font-size:12px;color:var(--texto-2)}.regiao-num strong{display:block;font-size:21px;color:var(--texto);font-variant-numeric:tabular-nums;line-height:1.3}.regiao-num .var{display:block;font-size:12px;color:var(--texto-2)}
-.tema{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--linha);font-size:14.5px;line-height:1.55}
+.regiao-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 0;margin:12px 0 12px}
+.regiao-num div{border-left:1px solid var(--linha-forte);padding:2px 12px}.regiao-num .rot{display:block;font-size:12px;color:var(--texto-2)}.regiao-num strong small{font-size:12.5px;font-weight:500;color:var(--texto-2)}.regiao-num strong{display:block;white-space:nowrap;font-size:20px;color:var(--texto);font-variant-numeric:tabular-nums;line-height:1.3}.regiao-num .var{display:block;font-size:12px;color:var(--texto-2)}
+.tema{border-top:1px solid var(--linha);font-size:14.5px;line-height:1.55}
+.tema>summary{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;gap:0 12px;align-items:start;padding:12px 0;list-style:none}.tema>summary::-webkit-details-marker{display:none}
+.tema-ini .nome{color:var(--texto)}.tema-1a{display:block}.tema>summary:hover .nome{text-decoration:underline;text-underline-offset:3px}
+.tema .seta{width:16px;height:16px;margin-top:4px;color:var(--texto-2);transition:transform var(--transicao)}.tema[open] .seta{transform:rotate(180deg)}
+.tema-mais{margin:-6px 28px 14px 42px}.tema-mais p{margin:0 0 6px}
+.tema-cab{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--texto-2);margin-top:4px}.tema-cab .link-botao{min-height:32px;font-weight:500;color:var(--marca-2)}
+.resumo-link{color:var(--marca-2);font-weight:500;font-size:13.5px;padding:8px 0}
 .tema .ic{width:30px;height:30px;border-radius:var(--raio-2);display:flex;align-items:center;justify-content:center}.tema .ic svg{width:18px;height:18px;stroke-width:2.2}
 .tema .ic{background:var(--linha);color:var(--texto-2)}.tema .ic.bom{background:var(--pos-suave);color:var(--pos)}.tema .ic.ruim{background:var(--neg-suave);color:var(--neg)}.tema .ic.atencao{background:var(--alerta-suave);color:var(--alerta)}
 .tema .dir.bom{color:var(--pos)}.tema .dir.ruim{color:var(--neg)}.tema .dir.atencao{color:var(--alerta)}
 .leg-setas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:13px;color:var(--texto-2);margin:0 0 16px}.leg-setas .ic svg{width:14px;height:14px}.leg-setas span b{display:inline-block;width:18px;height:18px;border-radius:var(--raio-1);text-align:center;line-height:18px;margin-right:4px;font-size:12px}
 .evento{border-top:1px solid var(--linha);padding:12px 0}.evento:first-of-type{border-top:0}.evento>summary{font-size:16.5px;font-weight:700;color:var(--texto);list-style:none;display:flex;gap:12px;align-items:baseline}
-.evento>summary::-webkit-details-marker{display:none}.evento>summary::before{content:"▸";color:var(--info)}.evento[open]>summary::before{content:"▾"}
-.evento .ev-tit{display:block}.evento .lead{display:block;color:var(--texto-2);font-size:14.5px;font-weight:400;margin:4px 0 0;line-height:1.5}
+.evento>summary::-webkit-details-marker{display:none}.evento>summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--marca-2);border-width:0 1.75px 1.75px 0;transform:translateY(-3px) rotate(-45deg);transition:transform var(--transicao)}.evento[open]>summary::before{transform:translateY(-4px) rotate(45deg)}
+.evento .ev-tit{display:block}.evento .lead{display:block;max-width:90ch;color:var(--texto-2);font-size:14.5px;font-weight:400;margin:4px 0 0;line-height:1.5}
 .evento .ler{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--marca-2)}.evento[open] .ler{display:none}.evento .corpo-ev{margin:12px 0 0 24px;font-size:14.5px;line-height:1.65}.evento .corpo-ev h4{color:var(--texto);margin:12px 0 4px;font-size:14.5px}
 table.cal td,table.cal th{text-align:left}
 .barras-prob{margin:8px 0 12px}.bp-linha{display:grid;grid-template-columns:78px minmax(0,1fr) 72px;gap:12px;align-items:center;margin:8px 0}
 .bp-nome{font-size:13.5px;color:var(--texto);font-weight:600}.bp-esp{font-size:12.5px;color:var(--texto-2);text-align:right;font-variant-numeric:tabular-nums}
 .bp-barra{display:flex;height:26px;border-radius:var(--raio-2);overflow:hidden;background:var(--superficie-2)}.bp-barra span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;white-space:nowrap}
 .bp-leg{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12.5px;color:var(--texto-2);margin-top:8px}.bp-leg i{display:inline-block;width:11px;height:11px;border-radius:var(--raio-1);margin-right:4px;vertical-align:-1px}
+.bp-falta{background:repeating-linear-gradient(135deg,var(--superficie-2) 0 5px,var(--linha-forte) 5px 6px);color:var(--texto-2)}
 .duas-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media (max-width:900px){.duas-col{grid-template-columns:1fr}}table.cal tr.dia td{background:var(--fundo-2);color:var(--marca);font-weight:700;font-size:13px;padding-top:12px}table.cal td.num,table.cal th.num{text-align:right;white-space:nowrap}
-.subabas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--e-4)}.subabas button{border:1px solid var(--linha-forte);background:var(--superficie);color:var(--texto-2);border-radius:var(--raio-2);padding:8px 12px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
-.subabas button[aria-pressed="true"]{background:var(--texto);color:var(--fundo);border-color:var(--texto)}
+.subabas{display:flex;flex-wrap:wrap;gap:0 8px;margin:0 0 var(--e-6);box-shadow:inset 0 -1px 0 var(--linha-forte)}.subabas button{border:0;border-bottom:2px solid transparent;background:none;color:var(--texto-2);border-radius:0;padding:8px 8px;min-height:44px;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
+.subabas button:hover{color:var(--texto);border-bottom-color:var(--linha-forte)}
+.subabas button[aria-pressed="true"]{color:var(--texto);font-weight:600;border-bottom-color:var(--marca-2)}.subabas button:focus-visible{outline-offset:-2px}
 .tema .nome{font-weight:700;color:var(--texto)}.tema .dir{font-size:12px;color:var(--texto-2);margin-left:8px;font-weight:600}
 .regioes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.regioes>.bloco{margin-bottom:0}
 @media (max-width:1000px){.regioes{grid-template-columns:1fr}}
-.bloco.regiao{border-top:4px solid var(--cor-reg,var(--marca));border-radius:0 0 var(--raio-2) var(--raio-2)}
-.bloco.regiao>h2:first-child{color:var(--cor-reg,var(--marca));display:flex;justify-content:space-between;align-items:center;gap:8px}
-.frase{background:var(--superficie);border-left:4px solid var(--pos);padding:12px 16px;font-size:16.5px;line-height:1.55;margin-bottom:16px;color:var(--texto)}.frase b{color:var(--pos)}
+.bloco.regiao>h2:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.frase{background:var(--superficie);padding:12px 16px;font-size:16.5px;line-height:1.55;margin-bottom:16px;color:var(--texto)}.frase b{color:var(--pos)}
 .tema .fontes{font-size:12px;color:var(--texto-2);margin-top:4px}.tema .fontes a{color:var(--marca-2);margin-right:12px}
-@media (max-width:600px){.tema{grid-template-columns:1fr}}
+@media (max-width:600px){.tema-mais{margin-left:0;margin-right:0}}
 .manchete{font-size:16px;line-height:1.5;color:var(--texto);margin:8px 0 4px}
 .lista-leituras{list-style:none;padding:0;margin:8px 0 0;font-size:13.5px}.lista-leituras li{padding:4px 0;border-top:1px solid var(--cinza-100,var(--linha))}.lista-leituras a{color:var(--marca-2)}.lista-leituras .q{color:var(--texto-2);font-size:12px;margin-right:8px}
 .pill{display:inline-block;font-size:12px;line-height:18px;padding:1px 8px;border-radius:var(--raio-pilula);white-space:nowrap;font-weight:500}
@@ -238,7 +256,8 @@ table.cal td,table.cal th{text-align:left}
 .grafico svg{display:block;overflow:visible}
 .grafico .tick text{fill:var(--cinza-600);font-size:12px;font-family:var(--fonte)}
 .grafico .domain,.grafico .tick line{stroke:var(--cinza-300)}
-.legenda{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:13px;color:var(--cinza-600);margin-top:8px}
+.legenda[hidden]{display:none}
+.legenda:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 12px;font-size:13px;color:var(--cinza-600);margin-top:8px}
 .legenda span{display:inline-flex;align-items:center;gap:8px}
 .amostra{display:inline-block;width:16px;height:0;border-top:3px solid}
 .amostra.tracejada{border-top-style:dashed}.amostra.pontilhada{border-top-style:dotted}
@@ -299,34 +318,42 @@ table.calor tr.sep-grupo td{padding:0;height:6px;min-width:0;border-bottom:2px s
 table.calor tbody tr:nth-child(even){background:none}
 .nota{margin-top:8px;font-size:12px;color:var(--cinza-600);line-height:1.5}
 .resumo-tit{color:var(--texto);font-size:15px;margin:16px 0 0;font-weight:700}
-.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:8px;max-width:900px}
-.mini>div{border:1px solid var(--cinza-200);border-radius:var(--raio-2);padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 0;margin:12px 0 4px;max-width:900px}
+.mini>div{border-left:1px solid var(--linha-forte);padding:2px 12px;display:flex;flex-direction:column;gap:2px}
 .mini .rot{font-size:12px;color:var(--cinza-600)}
 .mini strong{font-size:18px;color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
 .mini .var{font-size:12px;color:var(--cinza-600)}
 input[type=date]{font-family:var(--fonte);font-size:14px;color:var(--cinza-900);border:1px solid var(--cinza-300);border-radius:var(--raio-2);padding:4px 8px}
-th:first-child,td:first-child{text-align:left}
+th:first-child,td:first-child{text-align:left}td.tx,th.tx{text-align:left}td.tx.longo{white-space:normal;min-width:150px;line-height:1.45}td.tx.texto-longo{min-width:300px}tr:has(>td.texto-longo)>td{vertical-align:top}
 tbody tr:nth-child(even){background:none}
 .meta-analise{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--cinza-600);font-size:13px;margin-bottom:8px}
-.sintese{font-size:16px;line-height:1.6;color:var(--cinza-900);margin:8px 0 12px}
-.cenarios-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.cenario-card{border:1px solid var(--linha);border-radius:var(--raio-2);padding:12px;background:var(--superficie)}
-.cenario-card .cab{display:flex;justify-content:space-between;align-items:center}.cenario-card .prob{font-size:20px;color:var(--azul-900,var(--marca))}
-.cenario-card h3{font-size:15px;margin:12px 0 8px;color:var(--texto)}.cenario-card p{margin:8px 0;line-height:1.5;font-size:14px}
+.an-grade{display:grid;grid-template-columns:minmax(0,72ch) minmax(280px,1fr);gap:var(--e-6) var(--e-8);align-items:start;margin-top:var(--e-4)}
+.sintese{font-size:16px;line-height:1.65;color:var(--texto)}.sintese p{margin:0 0 12px;text-wrap:pretty}.sintese p:last-child{margin-bottom:0}
+.sintese .lead{font-size:20px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin-bottom:16px}
+.an-lado{border-left:1px solid var(--linha);padding-left:var(--e-6);font-size:14px;line-height:1.55}.an-lado p{margin:0;color:var(--texto-2)}
+@media (max-width:999.98px){.an-grade{grid-template-columns:minmax(0,1fr)}.an-lado{border-left:0;padding:var(--e-4) 0 0;border-top:1px solid var(--linha)}.sintese .lead{font-size:18px}}
+.cenarios-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--e-6) 0;margin-top:var(--e-4)}
+.cenario-card{border-left:1px solid var(--linha);padding:0 var(--e-6)}.cenario-card:first-child{border-left:0;padding-left:0}.cenario-card:last-child{padding-right:0}
+@media (max-width:899.98px){.cenario-card,.cenario-card:first-child,.cenario-card:last-child{border-left:0;padding:0}.cenario-card+.cenario-card{border-top:1px solid var(--linha);padding-top:var(--e-4)}}
+.cenario-card .cab{display:flex;justify-content:space-between;align-items:center}.cenario-card .prob{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--texto)}
+.cenario-card h3{font-size:16px;line-height:1.35;margin:12px 0 8px;color:var(--texto)}.cenario-card p{margin:8px 0;line-height:1.55;font-size:14.5px;text-wrap:pretty}
 .barra-prob{height:6px;background:var(--linha);border-radius:var(--raio-1);margin-top:8px;overflow:hidden}.barra-prob i{display:block;height:100%}
 .barra-prob i.azul{background:var(--marca)}.barra-prob i.verde{background:var(--pos)}.barra-prob i.vermelho{background:var(--neg)}
-.diag{border-top:1px solid var(--linha);padding:12px 0}.diag:first-of-type{border-top:none}.diag h3{font-size:15px;margin:0 0 4px;color:var(--texto)}.diag p{margin:4px 0;line-height:1.55}
-.diag-cab{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.ideia{border:1px solid var(--linha);border-radius:var(--raio-2);padding:12px;margin-top:12px;background:var(--superficie)}
-.ideia-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.ideia-cab h3{font-size:16px;margin:0;color:var(--texto)}
-.ideia-tags{display:flex;gap:8px;align-items:center}.ideia .conv{font-size:12px;color:var(--cinza-600)}
-.ideia p{margin:8px 0 0;line-height:1.55}.ideia .muda{color:var(--texto-2)}
+/* ficha de texto: título e selos à esquerda, texto com medida de leitura à direita, separados por linha (Posicionamento e Política) */
+.diag,.ideia{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,72ch);column-gap:var(--e-8);align-items:start;border-top:1px solid var(--linha);padding:20px 0}.diag{grid-template-rows:auto 1fr}
+.sub+.diag,.sub+.ideia,.leitura+.ideia,.controles+.ideia,h2+.diag,h2+.ideia{margin-top:var(--e-4)}
+.diag>*,.ideia>*{grid-column:2}.diag>h3,.diag>.diag-cab,.diag>.selos-efeito,.ideia>.ideia-cab{grid-column:1}.diag>p{grid-row:1/3}.ideia>.ideia-cab{grid-row:1/span 12}
+.diag h3,.ideia h3{font-size:16px;line-height:1.35;margin:0;color:var(--texto);text-wrap:balance}
+.diag p,.ideia p{margin:0;font-size:15px;line-height:1.6;text-wrap:pretty}.ideia p+p,.ideia p+ul,.ideia ul+p{margin-top:12px}.ideia .muda{color:var(--texto-2)}
+.diag-cab,.ideia-cab,.ideia-tags{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.ideia .conv{font-size:13px;color:var(--texto-2)}
+.diag .selos-efeito{margin:12px 0 0;gap:4px}
+@media (max-width:899.98px){.diag,.ideia{display:block}.diag>p,.ideia>.ideia-cab+*{margin-top:8px}.diag-cab,.ideia-cab{flex-direction:row;flex-wrap:wrap;justify-content:space-between}.ideia-tags{flex-direction:row;flex-wrap:wrap}.diag .selos-efeito{margin-top:8px}}
 .manchete-an{color:var(--azul-900)}.ideia .proj-item{font-weight:400;font-size:14px;color:var(--cinza-600)}.ideia .ult-passo,.ideia .pouco,.fontes-esfera{font-size:13.5px;color:var(--cinza-600)}
-.impactos{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:max-content max-content 1fr;gap:4px 12px;align-items:baseline;font-size:14px;line-height:1.45}
+.impactos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:max-content max-content 1fr;gap:4px 12px;align-items:baseline;font-size:14px;line-height:1.45}
 .impactos li{display:contents}.impactos .area{font-weight:600}.impactos .mut{color:var(--cinza-600)}.sem-efeito{font-size:12px;color:var(--cinza-600)}
 @media (max-width:560px){.impactos{display:block}.impactos li{display:block;margin:0 0 8px}.impactos li>span{margin-right:8px}table.matriz-impacto td:has(> .sem-efeito){display:none}}
 table.matriz-impacto td,table.matriz-impacto th{white-space:nowrap}table.matriz-impacto td:first-child{white-space:normal;min-width:180px}
-.mudancas-an{margin:0 0 12px;font-size:14px}.mudancas-an ul{margin:4px 0 0;padding-left:16px;line-height:1.55}
+.mudancas-an{margin:0 0 var(--e-4)}.mudancas-an h3{font-size:14px;margin:0;color:var(--texto)}.mudancas-an ul{margin:0;padding:0;list-style:none}.mudancas-an li{padding:8px 0;border-bottom:1px solid var(--linha)}
 .fontes-lista{margin:0;padding-left:16px;line-height:1.7}
 details.recolhe{margin:8px 0}
 details.recolhe>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font-weight:600;font-size:14.5px;cursor:pointer;list-style:none}
@@ -337,7 +364,7 @@ details.recolhe>summary:focus-visible{outline:3px solid var(--marca-2);outline-o
 details.recolhe[open]>summary{margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){details.recolhe>summary svg{transition:none}}
 table.texto{width:100%}table.texto th,table.texto td{text-align:left;white-space:normal;vertical-align:top;line-height:1.45}
-table.texto td:first-child{font-weight:600;color:var(--texto);min-width:120px}
+table.texto td:first-child{font-weight:600;color:var(--texto);min-width:120px}table.texto td .mut{font-weight:400}
 @media (max-width:767.98px){table.texto thead{display:none}table.texto tr{display:block;padding:8px 0;border-bottom:1px solid var(--linha)}
 table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first-child)::before{content:attr(data-rot) ": ";font-weight:600;color:var(--texto-2)}}
 .rodape{color:var(--cinza-600);font-size:12px;margin-top:24px;line-height:1.5}
@@ -373,7 +400,7 @@ table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first
 .ticker .it{color:var(--texto-2)}
 .ticker .it b{color:var(--texto);font-size:14.5px;font-variant-numeric:tabular-nums;margin-left:4px}
 /* resumo do dia mais confortável */
-.frase{border:1px solid var(--linha);border-left:4px solid var(--pos);border-radius:var(--raio-2);padding:16px 24px;font-size:16px;line-height:1.65;box-shadow:none}
+.frase{border:1px solid var(--linha);border-radius:var(--raio-cartao);padding:16px 24px;font-size:16px;line-height:1.65;box-shadow:none}
 .frase .lead{display:block;font-size:19px;line-height:1.45;font-weight:600;color:var(--texto);margin-bottom:8px}
 .pol-manchete{font-weight:700;font-size:16.5px;color:var(--texto);margin:8px 0 4px}
 .carta p{margin:0 0 12px;max-width:80ch}.carta p:last-child{margin-bottom:0}
@@ -446,7 +473,7 @@ html,body{overflow-x:clip}
 /* ferramentas das seções: menu com baixar dados, imagem, tela cheia, link e imprimir */
 .bloco{position:relative}
 .bloco.com-ferr>h2:first-child{padding-right:52px}
-button.ferr{position:absolute;top:12px;right:12px;width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:var(--raio-2);background:transparent;color:var(--cinza-600)}
+button.ferr{position:absolute;top:21px;right:16px;width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:var(--raio-2);background:transparent;color:var(--cinza-600)}
 button.ferr:hover,button.ferr[aria-expanded=true]{background:var(--cinza-50);border-color:var(--cinza-200);color:var(--texto)}
 button.ferr svg{width:20px;height:20px}
 .menu-ferr{position:absolute;top:60px;right:12px;z-index:25;min-width:260px;max-width:calc(100% - 24px);background:var(--superficie);border:1px solid var(--cinza-200);border-radius:var(--raio-2);box-shadow:var(--sombra-flutua);padding:8px;display:flex;flex-direction:column}
@@ -493,7 +520,7 @@ th.ordenavel:not([aria-sort]) .seta::after{content:"↕";content:"↕"/"";opacit
 th[aria-sort=ascending] .seta::after{content:"↑";content:"↑"/""}
 th[aria-sort=descending] .seta::after{content:"↓";content:"↓"/""}
 /* o que mudou desde a última visita, no Resumo */
-.desde-visita{margin-top:12px;padding:12px 12px;border:1px solid var(--cinza-200);border-left:3px solid var(--azul-900);border-radius:var(--raio-2);background:var(--cinza-50)}
+.desde-visita{margin-top:12px;padding:12px 12px;border-radius:var(--raio-2);background:var(--superficie-2)}
 .desde-visita .dv-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .desde-visita .dv-tit{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--texto);font-size:15px}
 .desde-visita .dv-tit svg{width:18px;height:18px}
@@ -523,7 +550,7 @@ th[aria-sort=descending] .seta::after{content:"↓";content:"↓"/""}
 @media print{
   @page{margin:12mm}
   html,body{background:var(--superficie)!important;color:var(--texto)!important}
-  nav.abas,#subabas,.subabas,aside.indice,#btn-topo,#btn-secoes,#secoes-dlg,button.ferr,.menu-ferr,button.fechar-cheio,#aviso-rapido,.ticker,.busca,#btn-busca,#btn-tema,.banda .seletores,.atalhos,.anim-ctl,.sim-cen,.sim-campos,.sl-pular,.sl-dica,.desde-visita button,.tip,.faixa,.mundo-agora{display:none!important}
+  nav.abas,#subabas,.subabas,aside.indice,#btn-topo,#btn-secoes,#secoes-dlg,button.ferr,.menu-ferr,button.fechar-cheio,#aviso-rapido,.ticker,.busca,#btn-busca,#btn-tema,.banda .seletores,.atalhos,.controles,.anim-ctl,.sim-cen,.sim-campos,.sl-pular,.sl-dica,.desde-visita button,.tip,.faixa,.mundo-agora{display:none!important}
   .so-impressao{display:block;font-size:12px;color:var(--texto-2);margin:0 0 12px;padding:0 24px}
   .banda{background:var(--superficie)!important;color:var(--texto)!important}.banda h1{color:var(--texto)!important}.banda .rotulo,.banda .sub{color:var(--texto-2)!important}
   .pagina{max-width:none;padding:0}
@@ -578,12 +605,12 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 #btn-tema svg{width:17px;height:17px}
 #btn-tema:focus-visible{outline:2px solid var(--banda-texto);outline-offset:2px}
 @media (max-width:767.98px){#btn-tema .txt{display:none}#btn-tema{padding:0;margin-right:8px}}
-h2.grupo-secoes{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--petroleo-700);margin:32px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--cinza-200)}
+h2.grupo-secoes{font-size:16px;color:var(--texto-2);margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--linha-forte)}
 h2.grupo-secoes:first-child{margin-top:4px}
 abbr.termo{position:relative}abbr.termo:focus::after{content:attr(title);position:absolute;left:0;top:1.6em;z-index:5;width:max-content;max-width:260px;white-space:normal;background:var(--texto);color:var(--sobre-marca);font-size:12.5px;line-height:1.4;padding:8px 8px;border-radius:var(--raio-2)}
 abbr.termo{text-decoration:underline dotted var(--texto-3);text-underline-offset:3px;cursor:help}
 a.pill{text-decoration:none}a.pill:hover{text-decoration:underline}a.pill svg{width:12px;height:12px;vertical-align:-2px;margin-left:4px}
-html[data-tema=escuro]{color-scheme:dark}html[data-tema=escuro] .busca{border-color:var(--linha);box-shadow:none}html[data-tema=escuro] .frase{border-color:var(--linha)}html[data-tema=escuro] .tip{border-color:var(--linha);color:var(--texto)}html[data-tema=escuro] h3{color:var(--texto)}html[data-tema=escuro] .leitura{background:var(--superficie-2)}html[data-tema=escuro] input{background:var(--superficie);color:var(--texto);border-color:var(--linha-forte)}html[data-tema=escuro] .busca-item:hover,html[data-tema=escuro] .busca-item:focus-visible{background:var(--superficie-2)}html[data-tema=escuro] .selic-stage{background:var(--banda-palco-escuro)}html[data-tema=escuro] .lista-leituras a,html[data-tema=escuro] .tema .fontes a,html[data-tema=escuro] .evento .ler,html[data-tema=escuro] a{color:var(--marca)}html[data-tema=escuro] .bloco.regiao>h2:first-child{color:var(--texto)}html[data-tema=escuro] .bloco.regiao{border-top-color:var(--marca-2)}html[data-tema=escuro] #regiao-eua{border-top-color:var(--marca)}html[data-tema=escuro] #regiao-china{border-top-color:var(--info)}html[data-tema=escuro] #regiao-mundo{border-top-color:var(--texto-3)}html[data-tema=escuro] .tema{color:var(--texto)}html[data-tema=escuro] abbr.termo:focus::after{color:var(--fundo)}
+html[data-tema=escuro]{color-scheme:dark}html[data-tema=escuro] .busca{border-color:var(--linha);box-shadow:none}html[data-tema=escuro] .frase{border-color:var(--linha)}html[data-tema=escuro] .tip{border-color:var(--linha);color:var(--texto)}html[data-tema=escuro] h3{color:var(--texto)}html[data-tema=escuro] input{background:var(--superficie);color:var(--texto);border-color:var(--linha-forte)}html[data-tema=escuro] .busca-item:hover,html[data-tema=escuro] .busca-item:focus-visible{background:var(--superficie-2)}html[data-tema=escuro] .selic-stage{background:var(--banda-palco-escuro)}html[data-tema=escuro] .lista-leituras a,html[data-tema=escuro] .tema .fontes a,html[data-tema=escuro] .evento .ler{color:var(--marca)}html[data-tema=escuro] .tema{color:var(--texto)}html[data-tema=escuro] abbr.termo:focus::after{color:var(--fundo)}
 /* ===== ajustes de design (dez/2026) ===== */
 /* o topo recolhe ao rolar e as abas ficam presas no alto da tela */
 header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:20}
@@ -591,7 +618,7 @@ header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:20}
 .rola-mais{-webkit-mask-image:linear-gradient(90deg,var(--mascara) calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,var(--mascara) calc(100% - 40px),transparent)}
 @media (max-width:767.98px){
   .banda .sub{display:none}
-  .subabas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px}
+  .subabas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-12px;margin-right:-12px;padding:2px 12px}
   .subabas::-webkit-scrollbar{display:none}
   .subabas button{flex:none}
 }
@@ -642,18 +669,20 @@ table.cal{width:100%}
 /* selos sem cor: contorno fino; cor só onde há sinal de bom, ruim ou atenção */
 .pill.azul:not(.cheio),.pill.neutro,.pill.violeta{background:transparent;color:var(--texto-2);box-shadow:inset 0 0 0 1px var(--linha-forte)}
 /* números das regiões: fonte num rodapé só, para a linha de baixo caber */
-.regiao-fontes{font-size:12px;color:var(--texto-2);margin:-2px 0 12px}html[data-tema=escuro] .regiao-fontes{color:var(--texto-2)}
+.regiao-fontes{font-size:12px;color:var(--texto-2);margin:-2px 0 12px}.tabela-wrap+.regiao-fontes{margin-top:12px;max-width:110ch;line-height:1.5}html[data-tema=escuro] .regiao-fontes{color:var(--texto-2)}
 
 /* ===== Etapa 01: camada educacional, glossário, apresentação e página Sobre ===== */
 .banda .rotulo .slogan{text-transform:none;letter-spacing:0;font-weight:500;color:var(--banda-texto-2)}
 @media (max-width:767.98px){.banda .rotulo .slogan{display:none}}
 table td,.cartoes,.ticker{font-variant-numeric:tabular-nums}
 code,.mono{font-family:var(--fonte-mono);font-size:.92em}
-button.entenda{position:absolute;top:12px;right:60px;height:44px;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--cinza-200);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-button.entenda:hover{background:var(--cinza-50);border-color:var(--azul-600)}
-button.entenda svg{width:18px;height:18px}
-.bloco.com-entenda>h2:first-child{padding-right:170px}
-@media (max-width:767.98px){button.entenda{width:44px;padding:0;justify-content:center}button.entenda .txt{display:none}.bloco.com-entenda>h2:first-child{padding-right:108px}}
+button.entenda{position:absolute;top:21px;right:52px;height:32px;min-height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:var(--raio-2);background:transparent;color:var(--marca-2);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+button.entenda:hover{background:var(--superficie-2)}
+button.entenda svg{width:16px;height:16px}
+.bloco.com-entenda>h2:first-child{padding-right:150px}
+@media (max-width:767.98px){button.ferr{top:12px;right:8px}button.entenda{top:12px;right:44px;width:32px;padding:0;justify-content:center}button.entenda .txt{display:none}.bloco.com-entenda>h2:first-child{padding-right:72px}}
+@media (pointer:coarse){button.ferr{width:44px;height:44px;top:15px}button.entenda{height:44px;top:15px;right:60px}.bloco.com-entenda>h2:first-child{padding-right:170px}}
+@media (pointer:coarse) and (max-width:767.98px){button.ferr{top:6px;right:4px}button.entenda{top:6px;right:48px;width:44px}.bloco.com-entenda>h2:first-child{padding-right:84px}}
 dialog.painel-lateral{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:100%;width:min(520px,100%);max-width:100%;border:0;border-left:1px solid var(--cinza-200);padding:0;background:var(--superficie);color:var(--cinza-900);overflow:hidden;display:none;flex-direction:column}
 dialog.painel-lateral[open]{display:flex}
 dialog.painel-lateral::backdrop{background:var(--veu-2)}
@@ -690,9 +719,9 @@ html.apresentacao .pagina{max-width:1400px}
 #sair-apresentacao{position:fixed;right:16px;bottom:16px;z-index:60;min-height:44px;padding:0 12px;border-radius:var(--raio-pilula);border:1px solid var(--cinza-200);background:var(--superficie);color:var(--texto);font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 #sair-apresentacao svg{width:18px;height:18px}
 #sair-apresentacao[hidden]{display:none!important}
-.entenda-pag{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
-.entenda-pag svg{width:20px;height:20px;color:var(--info);flex:none}.entenda-pag small{font-weight:400;color:var(--texto-2);font-size:13.5px}
-.entenda-pag:hover{border-color:var(--marca-2);background:var(--fundo-2)}.entenda-pag:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
+.entenda-pag{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-weight:500;font-size:13.5px;cursor:pointer}
+.entenda-pag svg{width:17px;height:17px;color:var(--marca-2);flex:none}.entenda-pag[hidden]{display:none}@media (pointer:coarse){.entenda-pag{min-height:44px}}
+.entenda-pag:hover{border-color:var(--marca-2)}.entenda-pag:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
 .ed-secoes{padding-left:24px;line-height:1.5}.ed-secoes li{margin:8px 0}.ed-secoes a{font-weight:600}
 .ed-ficha{margin:8px 0 4px;min-height:44px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
 @media print{.entenda-pag{display:none!important}}
@@ -703,7 +732,8 @@ html.apresentacao .entenda-pag{display:none!important}
 .ferr-pag button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--linha-forte);border-radius:var(--raio-2);background:var(--superficie);color:var(--texto);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
 .ferr-pag button:hover{border-color:var(--marca-2);background:var(--fundo-2)}.ferr-pag button svg{width:17px;height:17px;flex:none}
 .ferr-pag button:focus-visible{outline:2px solid var(--azul-600);outline-offset:2px}
-.ferr-pag.no-topo{flex-direction:row;margin:0;padding:0;border:0;align-self:flex-end}
+.ferr-pag.no-topo{flex-direction:row;margin:0 0 0 auto;padding:0;border:0}.ferr-pag.no-topo button{min-height:36px;font-size:13px;padding:0 10px}
+@media (pointer:coarse){.ferr-pag.no-topo button{min-height:44px}}
 #secoes-dlg .ferr-pag{flex-direction:row;flex-wrap:wrap;margin:0;padding:12px 24px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--cinza-200)}
 #secoes-dlg .ferr-pag button{flex:1;min-height:44px;justify-content:center}
 body>.ferr-pag{display:none}html[data-tema=escuro] .ferr-pag{border-color:var(--linha)}html[data-tema=escuro] .ferr-pag button:hover{border-color:var(--marca)}
@@ -730,7 +760,7 @@ nav.abas .nav-seta.on{display:inline-flex}nav.abas .nav-seta:hover{color:var(--b
 .q-item strong{font-size:20px;font-variant-numeric:tabular-nums}
 .q-selo{display:inline-block;font-size:12px;font-weight:600;border-radius:var(--raio-pilula);padding:1px 8px;background:var(--linha);color:var(--texto);white-space:nowrap}
 .q-selo.ok{background:var(--pos-suave);color:var(--pos)}.q-selo.alerta{background:var(--alerta-suave);color:var(--alerta)}html[data-tema=escuro] .q-selo{color:var(--texto-2)}
-.cat-filtros{gap:8px;flex-wrap:wrap}.cat-filtros .gl-busca{max-width:320px;margin:0}
+.cat-filtros{gap:8px;flex-wrap:wrap}.cat-filtros .gl-busca{max-width:320px;margin:0;min-height:36px;padding:4px 12px}.cat-filtros select{min-height:36px}.expl-escolha .controle{flex:0 1 560px;min-width:0}
 .link-botao{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--azul-600);cursor:pointer;text-align:left}
 .link-botao:hover{text-decoration:underline}html[data-tema=escuro] .link-botao{color:var(--marca)}
 .expl-area .ed-meta{margin:8px 0 12px}
@@ -765,14 +795,13 @@ td .vg-pct{margin-right:24px}
 .vg-div dl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 12px;font-size:13.5px;margin:8px 0}.vg-div dt{font-weight:600;color:var(--texto-2)}.vg-div dd{margin:0}
 .vg-curvas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .vg-curva svg .eixo text{font-size:11px;fill:var(--texto-2)}.vg-curva svg .eixo path,.vg-curva svg .eixo line{stroke:var(--linha-forte)}
-.vg-ext{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:8px}
-.vg-ext-i{border:1px solid var(--linha);border-left:4px solid var(--marca-2);border-radius:var(--raio-2);padding:8px 12px;display:flex;flex-direction:column;gap:2px}
-.vg-ext-i.baixo{border-left-color:var(--alerta)}.vg-ext-i .n{font-size:13px;color:var(--texto-2)}.vg-ext-i strong{font-size:18px}.vg-ext-i .p{font-size:12px;color:var(--texto-2)}
-.vg-mon{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:8px}
-.vg-mon-i{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--linha);border-radius:var(--raio-2);padding:12px 12px;text-decoration:none;color:inherit;min-height:44px}
-.vg-mon-i:hover{border-color:var(--marca-2)}.vg-mon-i svg{width:20px;height:20px;color:var(--info);flex:none;margin-top:2px}.vg-mon-i>span{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+table.extremos{width:100%}.ext-pos{display:inline-grid;grid-template-columns:minmax(60px,140px) 86px;gap:10px;align-items:center;text-align:left}
+.ext-pos::before{content:"";grid-area:1/1;height:4px;border-radius:2px;background:var(--linha)}.ext-pos i{grid-area:1/1;height:4px;border-radius:2px;background:var(--marca-2)}
+.vg-mon{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 32px;margin-top:8px}
+.vg-mon-i{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--linha);padding:12px 0;text-decoration:none;color:inherit;min-height:44px}
+.vg-mon-i:hover b{text-decoration:underline;text-underline-offset:3px}.vg-mon-i svg{width:20px;height:20px;color:var(--info);flex:none;margin-top:2px}.vg-mon-i>span{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
 .vg-ent{border-top:1px solid var(--linha);padding:8px 0}.vg-ent summary{cursor:pointer;font-weight:600;color:var(--marca)}.vg-ent p{margin:8px 0 2px;line-height:1.55}
-@media (max-width:767.98px){.vg-mapa-l{grid-template-columns:minmax(110px,1.3fr) repeat(4,minmax(48px,1fr))}.vg-mapa{font-size:11.5px}.vg-div dl{grid-template-columns:1fr}}html[data-tema=escuro] .vg-ext-i{border-color:var(--linha)}html[data-tema=escuro] .vg-mapa-l .c{color:var(--texto)}html[data-tema=escuro] .vg-mapa-l .c.vazio{background:repeating-linear-gradient(45deg,transparent,transparent 3px,var(--marca-suave) 3px,var(--marca-suave) 5px)}html[data-tema=escuro] table.vg-tab td.vg-var{color:var(--texto)}html[data-tema=escuro] .vg-pct{background:linear-gradient(90deg,var(--alerta-suave),var(--marca-suave) 30%,var(--marca-suave) 70%,var(--marca-suave))}
+@media (max-width:767.98px){.vg-mapa-l{grid-template-columns:minmax(110px,1.3fr) repeat(4,minmax(48px,1fr))}.vg-mapa{font-size:11.5px}.vg-div dl{grid-template-columns:1fr}}html[data-tema=escuro] .vg-mapa-l .c{color:var(--texto)}html[data-tema=escuro] .vg-mapa-l .c.vazio{background:repeating-linear-gradient(45deg,transparent,transparent 3px,var(--marca-suave) 3px,var(--marca-suave) 5px)}html[data-tema=escuro] table.vg-tab td.vg-var{color:var(--texto)}html[data-tema=escuro] .vg-pct{background:linear-gradient(90deg,var(--alerta-suave),var(--marca-suave) 30%,var(--marca-suave) 70%,var(--marca-suave))}
 .pm-diff{max-height:460px;overflow:auto;border:1px solid var(--cinza-200);border-radius:var(--raio-2);padding:12px 12px;margin:12px 0;line-height:1.55}
 .pm-diff p{margin:0 0 8px}.pm-diff .pm-igual{color:var(--cinza-600);font-size:.85em;font-style:italic}
 .pm-diff ins{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--verde-700);background:color-mix(in srgb,var(--verde-700) 12%,transparent)}
@@ -781,9 +810,9 @@ td .vg-pct{margin-right:24px}
 .pm-diag .pm-no{cursor:pointer;outline:none}.pm-diag .pm-no rect{fill:var(--cinza-50);stroke:var(--azul-600);stroke-width:1.5}
 .pm-diag .pm-no text{fill:var(--cinza-900);font-size:12.5px}.pm-diag .pm-no.ativo rect,.pm-diag .pm-no:focus-visible rect{fill:var(--azul-100);stroke:var(--azul-900);stroke-width:2.5}
 .pm-diag .pm-lig{stroke:currentColor;stroke-width:1.4}.pm-diag .pm-lig.ativa{stroke:var(--azul-600);stroke-width:2.6;color:var(--azul-600)}.pm-diag .pm-lig.apagada{opacity:.35}
-.pm-diag-info{border-left:3px solid var(--azul-600);padding:4px 12px;margin:8px 0}.pm-diag-info h3{margin:4px 0}
+.pm-diag-info{background:var(--superficie-2);border-radius:var(--raio-2);padding:8px 16px;margin:8px 0}.pm-diag-info h3{margin:4px 0}
 /* Quant Lab (etapa 11) */
-.q-aviso{background:var(--alerta-suave);border-left:3px solid var(--alerta);padding:8px 12px;margin:4px 0 12px;color:var(--texto)}
+.q-aviso{background:var(--alerta-suave);border-radius:var(--raio-2);padding:8px 12px;margin:4px 0 12px;color:var(--texto)}
 .ql-ctl{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}.ql-ctl .atalhos{flex-wrap:wrap}
 .ql-num{width:5.5em}.ql-multi select{max-width:14em}.ql-tr label.controle select{max-width:12em}
 .ql-res h3,.ql-graf h3,.ql-estudo h3{font-size:15px;margin:12px 0 8px;color:var(--marca)}
@@ -801,21 +830,21 @@ td .vg-pct{margin-right:24px}
 .ac-trilhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
 .ac-trilha{border:1px solid var(--cinza-300);border-radius:var(--raio-2);padding:12px 12px}.ac-trilha h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 4px;color:var(--texto)}
 .ac-trilha h3 small{margin-left:auto;font-weight:500;color:var(--texto-2);font-size:12.5px}.ac-trilha h3 svg{width:18px;height:18px}
-.ac-aulas{margin:8px 0 0;padding-left:24px}.ac-aulas li{margin:8px 0;line-height:1.4}.ac-aulas li.lida>a{color:var(--pos)}
+.ac-aulas{margin:8px 0 0;padding-left:24px}.ac-aulas li{margin:8px 0;line-height:1.4}.ac-aulas a{color:var(--texto);font-weight:500;text-decoration-color:var(--linha-forte)}.ac-aulas a:hover{text-decoration-color:var(--marca-2)}.ac-aulas li.lida>a{color:var(--pos)}
 .ac-nivel{display:inline-block;font-size:11.5px;border-radius:var(--raio-pilula);padding:1px 8px;margin-left:8px;background:var(--superficie-2);color:var(--texto);vertical-align:1px}
 .ac-n-analista{background:var(--info-suave);color:var(--info)}.ac-n-avancado{background:var(--alerta-suave);color:var(--alerta)}.ac-check{color:var(--pos);font-weight:700;margin-left:8px}
 .ac-conceitos dt{font-weight:700;color:var(--texto);margin-top:12px}.ac-conceitos dd{margin:2px 0 0 0}
 .ac-formula{border:1px solid var(--cinza-300);border-radius:var(--raio-2);padding:12px 12px;margin:12px 0}.ac-formula pre{white-space:pre-wrap;font-size:14.5px;margin:8px 0;background:transparent;overflow-x:auto}
 .ac-f-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ac-selo{font-size:11.5px;border-radius:var(--raio-pilula);padding:1px 8px;background:var(--superficie-2);color:var(--texto)}
 .ac-modelo{background:var(--alerta-suave);color:var(--alerta)}.ac-empirica{background:var(--info-suave);color:var(--info)}.ac-identidade{background:var(--violeta-suave);color:var(--violeta)}
-.ac-passos li,.ac-lista li{margin:4px 0}.ac-tema{margin:24px 0 8px;font-size:15px;font-weight:600;color:var(--azul-900)}.ac-roteiro{padding-left:24px}.ac-alertas{padding-left:0;list-style:none}.ac-alertas li{border-left:3px solid var(--laranja-600,var(--alerta));padding:2px 0 2px 12px;margin:8px 0}.ac-audio{align-items:center;gap:12px;flex-wrap:wrap}.ac-ouvir{display:inline-flex;align-items:center;gap:8px;min-height:44px}.ac-ouvir svg{width:16px;height:16px}.ac-casos-nav select{max-width:100%}.ac-ref{font-size:14px;line-height:1.5;padding-left:24px}.ac-ref li{margin:4px 0}
+.ac-passos li,.ac-lista li{margin:4px 0}.ac-tema{margin:24px 0 8px;font-size:15px;font-weight:600;color:var(--azul-900)}.ac-roteiro{padding-left:24px}.ac-alertas{padding-left:0;list-style:none}.ac-alertas li{background:var(--alerta-suave);border-radius:var(--raio-2);padding:8px 12px;margin:8px 0}.ac-audio{align-items:center;gap:12px;flex-wrap:wrap}.ac-ouvir{display:inline-flex;align-items:center;gap:8px;min-height:44px}.ac-ouvir svg{width:16px;height:16px}.ac-casos-nav select{max-width:100%}.ac-ref{font-size:14px;line-height:1.5;padding-left:24px}.ac-ref li{margin:4px 0}
 .ac-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.ac-ir{text-decoration:none}
 .ac-ex{border:1px solid var(--cinza-300);border-radius:var(--raio-2);padding:12px 12px;margin:12px 0}.ac-perg{margin:0 0 8px;line-height:1.5}
 .ac-ops{display:flex;flex-direction:column;gap:8px}.ac-op{text-align:left;white-space:normal;min-height:44px}
 .ac-op.certa{border-color:var(--pos);background:var(--pos-suave);color:var(--pos)}.ac-op.errada{border-color:var(--neg);background:var(--neg-suave);color:var(--neg)}
 .ac-op.certa::before,.ac-op.errada::before{content:none}
 .ac-ok{color:var(--pos);font-weight:700;margin:8px 0 2px}.ac-erro{color:var(--neg);font-weight:700;margin:8px 0 2px}.ac-resp{width:8em;min-height:40px}
-.ac-nav{margin-top:12px}.ac-canais{padding-left:24px}.ac-canais li{margin:8px 0}.gl-aula{font-size:13px;white-space:nowrap}html[data-tema=escuro] .ac-objetivo{background:var(--superficie)}html[data-tema=escuro] .ac-alertas li{border-left-color:var(--alerta)}html[data-tema=escuro] .ac-nivel,html[data-tema=escuro] .ac-selo{background:var(--marca-suave)}
+.ac-nav{margin-top:12px}.ac-canais{padding-left:24px}.ac-canais li{margin:8px 0}.gl-aula{font-size:13px;white-space:nowrap}html[data-tema=escuro] .ac-objetivo{background:var(--superficie)}html[data-tema=escuro] .ac-nivel,html[data-tema=escuro] .ac-selo{background:var(--marca-suave)}
 @media (max-width:600px){.ac-trilhas{grid-template-columns:1fr}.ac-formula pre{font-size:13px}}
 /* Research (etapa 12) */
 .rs-selo{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:var(--raio-pilula);padding:1px 8px;vertical-align:1px;background:var(--superficie-2);color:var(--texto);white-space:nowrap}
@@ -867,23 +896,20 @@ table:not(.calor):not(.vg-tab):not(.texto):not(.termo) tbody tr:not(.dia):hover>
 .bloco>h2:first-child,.bloco h2,.kpis-cab h2{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
 .bloco h3{font-size:16px;font-weight:600;line-height:1.35}
 .bloco .nt-txt h3{font-size:20px}
-.leitura,.explica,.ac-texto{font-size:16px;line-height:1.6}
+.ac-texto{font-size:16px;line-height:1.6}
 table{font-size:14px}
 th{font-size:13px}
 table.calor{font-size:13px}
 .rodape,.fonte,.nota,.legenda,.so-impressao{font-size:12.5px}
 .kpi .v{font-size:30px;font-weight:600;letter-spacing:-.02em}
-.cartao .val{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.cartao .val{font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:2px 0}
 html.apresentacao .bloco>h2:first-child{font-size:24px}
 @media (max-width:767.98px){.pagina-cab h1{font-size:22px}.bloco>h2:first-child,.bloco h2,.kpis-cab h2{font-size:18px}.bloco .nt-txt h3{font-size:18px}.kpi .v,.cartao .val{font-size:24px}}
 /* cartões: fundo branco, borda fina, canto de 10px e sombra quase imperceptível */
-.bloco,.kpis,.cartao,.cenario-card,.ideia{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-cartao);box-shadow:var(--sombra-cartao)}
+.bloco,.kpis{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio-cartao);box-shadow:var(--sombra-cartao)}
 .bloco{padding:var(--e-6);margin-bottom:var(--e-6)}
 .kpis{padding:var(--e-6) var(--e-2) var(--e-4)}
-.cartao{padding:var(--e-4) var(--e-6)}
-.cenario-card,.ideia{padding:var(--e-4)}
-.bloco.regiao{border-radius:0 0 var(--raio-cartao) var(--raio-cartao)}
-@media (max-width:767.98px){.bloco{padding:var(--e-4);margin-bottom:var(--e-4)}.cartao{padding:var(--e-3) var(--e-4)}}
+@media (max-width:767.98px){.bloco{padding:var(--e-4);margin-bottom:var(--e-4)}}
 .busca{border-radius:var(--raio-cartao)}
 /* transições curtas e foco discreto em tudo que se clica */
 :where(a,button,select,input,summary,.subabas button,.pill){transition:color var(--transicao),background-color var(--transicao),border-color var(--transicao),box-shadow var(--transicao),opacity var(--transicao)}
@@ -898,7 +924,7 @@ header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:30;backgr
 .marca:hover{color:var(--banda-texto)}
 .marca-simbolo{width:26px;height:26px;flex:none;color:var(--banda-texto)}
 .marca-nome{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
-.marca .slogan{font-size:12.5px;font-weight:400;color:var(--banda-texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;margin-left:2px;border-left:1px solid var(--banda-borda)}
+.marca .slogan{font-size:12px;letter-spacing:-.005em;font-weight:400;color:var(--banda-texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;margin-left:2px;border-left:1px solid var(--banda-borda)}
 .banda-ferr{display:flex;align-items:center;gap:var(--e-2);flex:none}
 .banda-ferr .seletores{gap:var(--e-2)}
 .banda .controle{font-size:12.5px;color:var(--banda-texto-2);gap:8px}
@@ -932,7 +958,8 @@ ul#abas{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow:visible
 #abas .painel a:focus-visible{background:var(--superficie-2);outline:2px solid var(--accent);outline-offset:-2px}
 #abas .painel a[aria-current=page]{color:var(--accent);font-weight:600;box-shadow:inset 2px 0 0 var(--accent)}
 /* título da página abre o conteúdo */
-.pagina-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--e-4);flex-wrap:wrap;margin:0 0 var(--e-6)}
+.pagina-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--e-2);flex-wrap:wrap;margin:0 0 var(--e-6)}
+.pagina-cab>div:first-child{flex:1 1 0;min-width:min(100%,360px)}.pagina-cab h1{text-wrap:balance}
 .pagina-cab .sub{margin-top:var(--e-1);color:var(--texto-2);font-size:13px}
 html.apresentacao .pagina-cab{display:none!important}
 @media (max-width:1199.98px){.marca .slogan{display:none}}
@@ -943,7 +970,7 @@ html.apresentacao .pagina-cab{display:none!important}
   .banda-in{padding:0 12px;min-height:52px;gap:var(--e-2)}
   .marca-nome{font-size:15px}
   .banda .controle .rot{display:none}
-  .banda select{max-width:8.5em}
+  .banda select{max-width:8.5em;padding:0 4px}.banda-ferr{gap:6px}
   #btn-menu{display:inline-flex}
   nav.abas{display:none;max-height:calc(100svh - 52px);overflow-y:auto;overscroll-behavior:contain}
   header.banda.menu-aberto nav.abas{display:block}
@@ -959,6 +986,8 @@ html.apresentacao .pagina-cab{display:none!important}
   .pagina-cab .sub{display:none}
   .pagina-cab{margin-bottom:var(--e-4)}
 }
+/* celular estreito: o nome em duas linhas, para não ficar atrás do seletor de data */
+@media (max-width:479.98px){.marca{gap:8px}.marca-nome{font-size:13px;line-height:1.15;white-space:normal;width:4.8em}}
 @media print{.banda-ferr,#btn-menu{display:none!important}.marca,.marca-simbolo{color:var(--texto)!important}.marca .slogan{color:var(--texto-2)!important;border-color:var(--linha)!important}}
 /* ===== destaque editorial da Selic no Resumo (16/12/2026) ===== */
 .destaque-macro{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:var(--e-8);height:360px;background:var(--banda-fundo);color:var(--banda-texto);border:1px solid var(--banda-linha);border-radius:var(--raio-cartao);padding:var(--e-6) var(--e-8);margin:0 0 var(--e-6);overflow:hidden;box-shadow:var(--sombra-cartao)}
@@ -1020,11 +1049,10 @@ html[data-tema=escuro] .grafico .mira-rot rect{fill:var(--banda-borda)}
 .tip .tr span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:var(--texto)}
 /* seletor de período e demais grupos de opção: botões encostados num só controle */
 .atalhos .grupo{display:inline-flex;flex-wrap:wrap;gap:0;border:1px solid var(--linha-forte);border-radius:var(--raio-2);overflow:hidden;background:var(--superficie)}
-.atalhos .grupo button.opcao{border:0;border-radius:0;border-left:1px solid var(--linha);background:transparent;color:var(--texto-2);padding:4px 12px;min-height:30px;font-weight:500;transition:background var(--transicao),color var(--transicao)}
+.atalhos .grupo button.opcao{border:0;border-radius:0;border-left:1px solid var(--linha);background:transparent;color:var(--texto-2);padding:4px 8px;min-height:30px;font-weight:500;transition:background var(--transicao),color var(--transicao)}
 .atalhos .grupo button.opcao:first-child{border-left:0}
 .atalhos .grupo button.opcao:hover{background:var(--superficie-2);color:var(--texto)}
 .atalhos .grupo button.opcao[aria-pressed=true]{background:var(--marca);color:var(--sobre-marca);border-color:var(--marca)}
-.atalhos .grupo button.opcao[aria-pressed=true]::before{content:none}
 .atalhos .grupo button.opcao:focus-visible{outline:2px solid var(--marca-2);outline-offset:-2px}
 /* painel de política monetária: cada movimento é um botão próprio (rótulos longos não cabem numa barra segmentada) */
 .atalhos.pm-escolha .grupo{border:0;background:none;gap:8px;overflow:visible}
@@ -1121,7 +1149,7 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .nt-lista .nt-foto{aspect-ratio:16/8;border-radius:var(--raio-2);overflow:hidden;background:var(--superficie-2);margin-bottom:10px}
 .nt-lista .nt-foto img{width:100%;height:100%;object-fit:cover;display:block}
 .nt-meta time{font-variant-numeric:tabular-nums}
-@media (min-width:768px){.nt-lista .top a{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-content:start}
+@media (min-width:768px){.nt-lista .top a:has(.nt-foto){display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-content:start}
   .nt-lista .top .nt-foto{grid-row:1/3;margin:0}.nt-lista .top .nt-meta,.nt-lista .top h3{grid-column:2}.nt-lista .top h3{font-size:19px;max-width:60ch}}
 @media (min-width:1000px){.nt-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.nt-lista>li.top{grid-column:1/-1;padding-bottom:4px}
   .nt-lista>li:nth-child(2),.nt-lista>li:nth-child(3){border-top:1px solid var(--linha)}}
@@ -1153,8 +1181,17 @@ select{max-width:100%;text-overflow:ellipsis}
 @media (max-width:767.98px){#abas .painel{grid-template-columns:1fr;max-width:none}}
 .cartoes>.cartao{min-width:0;container-type:inline-size}
 .cartao .texto{min-width:0;max-width:100%}
-.cartao .val{font-size:min(30px,max(20px,15cqi));white-space:nowrap}
+.cartao .val{font-size:min(28px,max(19px,16cqi));white-space:nowrap}
 @media (max-width:767.98px){.cartao .val{font-size:min(24px,max(18px,14cqi))}}
+@media (max-width:767.98px){
+  /* opções numa linha só, que rola para o lado; a escolhida fica à vista */
+  .atalhos .grupo{flex:1 1 180px;min-width:0;max-width:max-content;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.atalhos .grupo::-webkit-scrollbar{display:none}.atalhos .grupo button.opcao{flex:none}
+  .atalhos.pm-escolha .grupo{flex-wrap:wrap;overflow:visible}.atalhos.pm-escolha .grupo button.opcao{white-space:normal;max-width:100%}
+  /* números do dia: nome e valor na mesma linha, para caber o quadro inteiro em pouco mais de uma tela */
+  .qr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm vl" "vr sp" "st id";padding:10px var(--e-4)}.qr .nm{font-size:14px;color:var(--texto)}.qr .vl{justify-self:end;font-size:20px}.qr .qd-sp{width:96px;max-height:24px}
+}
+/* toque: vem por último para valer sobre as alturas de cada componente */
+@media (pointer:coarse){.atalhos .grupo button.opcao,.rn-abas button,.nt-fl button,.qh-per button,button.pick,.link-botao,.tema-cab .link-botao,.cat-filtros select,.cat-filtros .gl-busca,.rn-ir,.resumo-link{min-height:44px}.vg-info{position:relative}.vg-info::after{content:"";position:absolute;inset:-10px}.atalhos .grupo button.opcao{padding:4px 12px}.resumo-link{padding:12px 0}}
 </style>
 <script>(function(){try{var tema=localStorage.getItem('tema');if(tema==='escuro'||(!tema&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='escuro'}catch(e){}})();</script>
 </head>
@@ -1366,15 +1403,16 @@ function legenda(s, itens) {
   s.appendChild(box); return box;
 }
 function cartoes(itens) {
-  const box = el("section", {class: "cartoes"});
+  // colunas pela quantidade: até 6 numa linha; acima disso, duas linhas (sem cartão sozinho no fim)
+  const n = itens.length, box = el("section", {class: "cartoes", style: `--col:${n <= 6 ? n : Math.ceil(n / 2)};--col-m:${n <= 4 ? n : n % 4 ? 3 : 4}`});
   itens.forEach((c) => {
     const card = el("div", {class: "cartao"}, el("div", {class: "texto"}, el("div", {class: "rot", text: c.rot}), el("div", {class: "val", text: c.val}), el("div", {class: "var", text: c.var})));
     const serie = (c.serie || []).filter((v) => v != null);
     if (serie.length >= 2) {
       const w = 88, h = 30, x = d3.scaleLinear([0, serie.length - 1], [1, w - 3]), y = d3.scaleLinear(d3.extent(serie), [h - 3, 3]);
       const svg = d3.create("svg").attr("class", "spark").attr("width", w).attr("height", h).attr("aria-hidden", "true");
-      svg.append("path").attr("fill", "none").attr("stroke", "#3291A4").attr("stroke-width", 1.5).attr("d", d3.line((v, i) => x(i), (v) => y(v))(serie));
-      svg.append("circle").attr("cx", x(serie.length - 1)).attr("cy", y(serie[serie.length - 1])).attr("r", 2.5).attr("fill", "#103B60");
+      svg.append("path").attr("fill", "none").attr("stroke", "var(--marca-2)").attr("stroke-width", 1.5).attr("d", d3.line((v, i) => x(i), (v) => y(v))(serie));
+      svg.append("circle").attr("cx", x(serie.length - 1)).attr("cy", y(serie[serie.length - 1])).attr("r", 2.5).attr("fill", "var(--marca)");
       card.appendChild(svg.node());
     }
     box.appendChild(card);
@@ -1425,6 +1463,15 @@ function selectEm(s, rotulo, opcoes, valor, aoMudar) {
 }
 function vazio(g, msg) { g.replaceChildren(el("div", {class: "vazio", text: msg})); }
 
+// Rótulos do eixo sem casas que não informam nada: "16,00 · 15,00" vira "16 · 15" e "+0,10 · +0,00", "+0,1 · 0".
+function fEixo(vals, f) {
+  const t = vals.map((v) => String(f(v))), dec = t.map((x) => (/,(\d+)(?!.*\d)/.exec(x) || [])[1]);
+  const zero = (x) => x.replace(/^[+−-](0(,0+)?)(?![\d,])/, "$1");
+  if (!t.length || dec.some((d) => d == null || d.length !== dec[0].length)) return (v) => zero(String(f(v)));
+  const k = Math.max(...dec.map((d) => d.replace(/0+$/, "").length));
+  const corta = (x) => zero(x.replace(/,(\d+)(?!.*\d)/, (_, d) => k ? "," + d.slice(0, k) : ""));
+  return (v) => corta(String(f(v)));
+}
 // Gráfico de linhas genérico, com dica ao passar o mouse.
 // rótulos do eixo X que encostariam no anterior ficam ocultos (tela estreita, marcas semanais ou anuais)
 function semSobrepor(gx) {
@@ -1471,7 +1518,8 @@ function linhas(g, cfg) {
     const p = vs.reduce((a, b) => +b.x > +a.x ? b : a); return {s, p, t: fUlt(p.y, p)};
   }).filter(Boolean);
   if (ultimos.length > 6) ultimos.length = 0;
-  if (ultimos.length) m.r = Math.max(m.r, 14 + d3.max(ultimos, (u) => u.t.length) * 6.6);
+  const largEt = (t) => t.length * 6.6 + (t.includes("%") ? 4 : 0);  // o % é mais largo que um algarismo
+  if (ultimos.length) m.r = Math.max(m.r, 14 + d3.max(ultimos, (u) => largEt(u.t)));
   const x = (cfg.tipoX === "linear" ? d3.scaleLinear() : cfg.tipoX === "time" ? d3.scaleTime() : d3.scaleUtc())
     .domain(cfg.xDom || d3.extent(xs)).range([m.l, W - m.r]);
   let ys = todos.map((p) => p.y);
@@ -1511,7 +1559,7 @@ function linhas(g, cfg) {
   // marcas do eixo X só dentro do período desenhado (antes podiam sair à esquerda do gráfico)
   if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
   semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX));
-  const eixoY = d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSize(0).tickPadding(8);
+  const eixoY = d3.axisLeft(y).ticks(6).tickFormat(fEixo(y.ticks(6), cfg.fy)).tickSize(0).tickPadding(8);
   svg.append("g").attr("class", "grade").attr("aria-hidden", "true").selectAll("line").data(y.ticks(6)).join("line")
     .attr("x1", m.l).attr("x2", W - m.r).attr("y1", (v) => y(v)).attr("y2", (v) => y(v));
   svg.append("g").attr("class", "eixo-y").attr("transform", `translate(${m.l},0)`).call(eixoY).call((a) => a.select(".domain").remove());
@@ -1566,7 +1614,7 @@ function linhas(g, cfg) {
     ultimos.forEach((u) => {
       gu.append("line").attr("class", "ult-guia").attr("x1", x(u.p.x)).attr("x2", W - m.r).attr("y1", u.y0).attr("y2", u.y0).attr("stroke", u.s.cor);
       const gx = gu.append("g").attr("class", "ult").attr("transform", `translate(${W - m.r + 3},${u.yy})`);
-      gx.append("rect").attr("x", 0).attr("y", -alt / 2).attr("width", u.t.length * 6.6 + 9).attr("height", alt).attr("rx", 3).attr("fill", u.s.cor);
+      gx.append("rect").attr("x", 0).attr("y", -alt / 2).attr("width", largEt(u.t) + 9).attr("height", alt).attr("rx", 3).attr("fill", u.s.cor);
       gx.append("text").attr("x", 4.5).attr("y", 0).attr("dy", "0.34em").attr("fill", textoSobre(u.s.cor)).text(u.t);
     });
   }
@@ -1678,11 +1726,10 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica, opc = {}) {
   if (est.preset === undefined) est.preset = "12 meses";
   if (est.dataRef !== d) { est.ate = d; est.dataRef = d; if (!est.de || est.de > d) est.de = menos(1); }
   const inDe = el("input", {type: "date", min: primeiro, max: d}), inAte = el("input", {type: "date", min: primeiro, max: d});
-  const bOt = botaoOtimo(est, aoMudar, dica);
+  const bOt = botaoOtimo(est, aoMudar, dica), grupoP = el("span", {class: "grupo"});
   const ctrl = curto ? el("div", {class: "atalhos"}, el("span", {text: "Período:"}), bOt)
-    : el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte), bOt);
+    : el("div", {class: "atalhos"}, el("span", {text: "Período:"}), grupoP, el("label", {class: "controle"}, "De", inDe), el("label", {class: "controle"}, "até", inAte), bOt);
   if (curto) bOt.title = (dica ? dica + ". " : "") + "Histórico curto: desligado, o gráfico mostra todo o histórico guardado.";
-  const grupoP = el("span", {class: "grupo"}); if (!curto) ctrl.appendChild(grupoP);
   const botoes = curto ? [] : Object.keys(PRESETS).map((t) => {
     const b = el("button", {class: "opcao", text: t});
     b.onclick = () => { bOt.desligar(); est.preset = t; aoMudar(); }; grupoP.appendChild(b); return [b, t];
@@ -1785,12 +1832,12 @@ function movimentoPeriodo(s, base, nome, est, dFim, lista) {
   const selModo = grupoOpcoes([["bps", "Variação (bps)"], ["taxa", "Taxa (% a.a.)"]], est.modo, (v) => { est.modo = v; desenhar(); });
   selDe.value = est.de; selAte.value = est.ate;
   const bOt = botaoOtimo(est, () => desenhar(), "Começa no primeiro pregão em que todos os contratos marcados já tinham negócios");
-  const ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), el("label", {class: "controle"}, "De", selDe),
+  const grupoP = el("span", {class: "grupo"}), ctrl = el("div", {class: "atalhos"}, el("span", {text: "Período:"}), grupoP, el("label", {class: "controle"}, "De", selDe),
     el("label", {class: "controle"}, "até", selAte), bOt);
   const presets = [["Só o dia", 0], ["5 pregões", 4], ["20 pregões", 19], ["60 pregões", 59], ["Tudo", 1e6]].map(([t, k]) => {
     const b = el("button", {class: "opcao", text: t});
     b.onclick = () => { bOt.desligar(); est.preset = k; desenhar(); };
-    ctrl.appendChild(b); return [b, k];
+    grupoP.appendChild(b); return [b, k];
   });
   const ctrlModo = el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), selModo);
   const nota = el("p", {class: "sub nota"}), g = el("div", {class: "grafico"});
@@ -1913,9 +1960,10 @@ function diAoVivo() {
   const s = secao("Curva de DI ao vivo: hoje × ajuste de ontem", "Taxa (% a.a.) por vencimento na consulta pública de cotações da B3, que pode ter até 15 minutos de atraso. Atualiza a cada minuto enquanto a página está aberta. Linha cinza: taxa de ajuste do pregão anterior; pontos azuis: último negócio de hoje (contratos com 50 negócios ou mais).");
   const hora = el("p", {class: "sub", text: "Buscando cotações…"}); s.appendChild(hora);
   const g = areaGrafico(s), tab = el("div"); s.appendChild(tab);
-  legenda(s, [["Hoje (último negócio)", {cor: COR[0]}], ["Ajuste de ontem", {cor: CINZA, tracejada: true}]]);
+  const leg = legenda(s, [["Hoje (último negócio)", {cor: COR[0]}], ["Ajuste de ontem", {cor: CINZA, tracejada: true}]]);
   const sair = ouvirVivo((V) => {
     const L = V.di.filter((x) => x.ajuste != null && x.abertos > 1000);
+    g.hidden = leg.hidden = !L.length;
     if (!L.length) { hora.textContent = "Cotações ao vivo indisponíveis agora."; return; }
     const hoje = L.filter((x) => x.taxa != null && x.neg >= 50);
     hora.textContent = V.hora ? `B3 às ${V.hora.slice(11, 16)} · ${hoje.length} contratos negociados` : "";
@@ -2201,7 +2249,7 @@ function visaoETTJ(d) {
       serie: e.datas.filter((z) => z <= dRef).slice(-20).map((z) => (doDia(e, z).find((o) => o.dias_uteis === du) || {})[k])} : null; }).filter(Boolean));
 
   const anos = (du) => du / 252;
-  const s1 = secao(`Curvas de fechamento${dRef ? " – " + fd(dRef) : ""}`, "Taxas zero-cupom (% a.a., base 252) por prazo em anos. A ANBIMA publica a curva nominal e a inflação implícita até 10 anos." + aviso);
+  const s1 = secao(`Curvas de fechamento${dRef ? " – " + fd(dRef) : ""}`, "Taxas zero-cupom (% a.a., base 252) por prazo em anos. A ANBIMA publica a curva nominal e a inflação implícita até 10 anos; quando ela para antes, por falta de título prefixado desse prazo, o ponto de 10 anos sai dos parâmetros da própria curva." + aviso);
   const ser1 = [["Real (IPCA)", "real", 0], ["Nominal (pré)", "nominal", 1], ["Inflação implícita", "implicita", 2]].map(([nome, k, i]) => ({nome, cor: COR[i],
     pts: curva.filter((x) => x[k] != null).map((x) => ({x: anos(x.dias_uteis), y: x[k]}))}));
   legenda(s1, ser1.map((s) => [s.nome, s]));
@@ -2550,7 +2598,7 @@ function recolherSecao(s, rotulo) {
 }
 
 // Caixa "Leitura da data": frase montada com os números da data escolhida (muda sozinha a cada dia).
-function leitura(s, texto) { if (texto) s.appendChild(el("div", {class: "leitura"}, el("b", {text: "Leitura da data: "}), texto)); }
+function leitura(s, texto) { if (texto) s.appendChild(el("div", {class: "leitura"}, el("b", {text: "Leitura da data: "}), texto.replace(/\b(p\.p|a\.a|a\.m)\.\./g, "$1."))); }
 
 // Gráfico de séries no tempo com opções ("Mostrar") e barra de período (atalhos, De/até e Período ótimo).
 function blocoSeries(s, est, opcoes, d, cfg) {
@@ -2635,11 +2683,11 @@ function blocoMapa(s, est, padrao, desenhar) {
 // Barras horizontais em torno de zero (ex.: inflação menos a meta).
 function barrasDesvio(s, itens, cfg) {
   const g = el("div", {class: "grafico"}); s.appendChild(g);
-  const H = itens.length * 26 + 30, m = {t: 6, r: cfg.mr || 56, b: 24, l: cfg.ml || 110}, W = Math.max(300, g.clientWidth || 640);
+  const H = itens.length * (itens.length > 16 ? 21 : 26) + 30, m = {t: 6, r: cfg.mr || 56, b: 24, l: cfg.ml || 110}, W = Math.max(300, g.clientWidth || 640);
   const ext = d3.extent([0, ...itens.map((i) => i.v)]);
   const x = d3.scaleLinear(ext, [m.l, W - m.r]).nice(), y = d3.scaleBand(itens.map((i) => i.rot), [m.t, H - m.b]).padding(0.25);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
-  semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 600 ? 4 : 8).tickFormat(cfg.fx).tickSizeOuter(0)));
+  semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 600 ? 4 : 8).tickFormat(fEixo(x.ticks(W < 600 ? 4 : 8), cfg.fx)).tickSizeOuter(0)));
   svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#8FA1B2");
   const lin = svg.append("g").selectAll("g").data(itens).join("g");
   lin.append("text").attr("x", m.l - 8).attr("y", (i) => y(i.rot) + y.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").attr("fill", "#242F3A").attr("font-size", 12).text((i) => i.rot);
@@ -2708,7 +2756,7 @@ function barrasEmpilhadas(g, cfg) {
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
   const passo = Math.ceil(rows.length / (W < 600 ? 5 : 10));
   semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.x).filter((_, i) => (rows.length - 1 - i) % passo === 0)).tickFormat(cfg.fx).tickSizeOuter(0)));
-  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(fEixo(y.ticks(6), cfg.fy)).tickSizeOuter(0));
   rows.forEach((r) => {
     let p = 0, n = 0;
     r.vals.forEach((v, k) => {
@@ -3025,8 +3073,8 @@ function visaoMacro(d, parte = null) {
 
   // ---------------- 1. Selic: Copom, Focus e curva DI
   const s1 = secao("Selic: Copom, Focus e curva de juros",
-    `Selic meta até a data escolhida; à frente, a Selic implícita nas taxas de ajuste do DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões futuras são estimadas pelo calendário do ano anterior.`);
-  explica(s1, "a linha azul é a Selic definida pelo Copom até a data escolhida (linha vertical). Dali para a frente, a linha petróleo é a Selic que o mercado de juros futuros está \"cobrando\" mês a mês, e a verde tracejada é o que os economistas do Focus esperam. Curva DI acima do Focus = o mercado precifica juros mais altos que os economistas (cautela com inflação ou fiscal, ou prêmio de risco).",
+    `Selic meta até a data escolhida; à frente, a Selic implícita nas taxas de ajuste do DI1 da B3${dataDI ? " de " + fd(dataDI) : ""} (taxa a termo entre vencimentos líquidos + 0,10 p.p., a diferença entre a Selic e o CDI) e a mediana do Focus para cada reunião do Copom e para o fim de cada ano. As datas das reuniões seguem o calendário oficial do Copom; nos anos que ele ainda não cobre, são estimadas pelo do ano anterior.`);
+  explica(s1, "a linha cheia mais escura é a Selic definida pelo Copom até a data escolhida (linha vertical). Dali para a frente, \"Curva DI\" é a Selic que o mercado de juros futuros está cobrando mês a mês, e a tracejada \"Focus\" é o que os economistas esperam. Curva DI acima do Focus = o mercado precifica juros mais altos que os economistas (cautela com inflação ou fiscal, ou prêmio de risco).",
     "a Selic define o rendimento do CDI e mexe no preço dos prefixados e das NTN-B. A diferença entre mercado e Focus indica se ainda há espaço para ganho (ou perda) ao alongar prazos.");
   { const r1 = selAnos.find((r) => r.ano === ano + 1), sU2 = ult(selic);
     if (r1 && r1.focus != null && sU2) { const dif = (r1.di - r1.focus) * 100;
@@ -3446,9 +3494,11 @@ function visaoMacro(d, parte = null) {
       { const fu = ateD(ex("DFEDTARU"), d), fl = ateD(ex("DFEDTARL"), d), df = ateD(eu("dfr"), d), hi = ateD(eu("hicp"), d), jp = ateD(jb("JP"), d), gb = ateD(jb("GB"), d);
         const partes = [];
         if (fu && fl) partes.push(`Fed entre ${f2(fl.v)}% e ${f2(fu.v)}%`);
-        if (df) partes.push(`BCE em ${f2(df.v)}% (depósito)`);
-        if (gb) partes.push(`Banco da Inglaterra em ${f2(gb.v)}%`);
-        if (jp) partes.push(`Banco do Japão em ${f2(jp.v)}%`);
+        // taxa já decidida que ainda vai valer (o BCE publica com a data de vigência); os demais vêm do BIS, com o mês do dado
+        const prox = eu("dfr").find((o) => o.data > d), noMes = (o) => o.data.slice(0, 7) < d.slice(0, 7) ? ` em ${mesAno(o.data)}` : "";
+        if (df) partes.push(`BCE em ${f2(df.v)}% no depósito${prox && prox.v !== df.v ? ` (${f2(prox.v)}% a partir de ${fd(prox.data).slice(0, 5)})` : ""}`);
+        if (gb) partes.push(`Banco da Inglaterra com ${f2(gb.v)}%${noMes(gb)}`);
+        if (jp) partes.push(`Banco do Japão com ${f2(jp.v)}%${noMes(jp)}`);
         const u10 = J10.map(([c, n]) => [n, ateD(ex(c), d)]).filter((x) => x[1]);
         const t10 = u10.length ? ` Juros de 10 anos em ${mesAno(d3.max(u10, (x) => x[1].data))} (média do mês): ${u10.map(([n, o]) => `${n} ${f2(o.v)}%`).join(", ")}.` : "";
         if (partes.length) leitura(sJ, partes.join(", ") + "." + (hi ? ` Inflação da Zona do Euro em ${f1(hi.v)}% em 12 meses (${mesAno(hi.data)}), contra meta de 2%.` : "") + t10); }
@@ -3524,7 +3574,7 @@ function visaoMacro(d, parte = null) {
     explica(sF, "fluxo positivo = entraram mais dólares do que saíram. O comercial costuma ser positivo (o Brasil exporta mais do que importa); o financeiro mostra se o investidor está trazendo ou levando dinheiro.",
       "saída financeira forte e persistente pressiona o real. A posição dos estrangeiros em dólar futuro e DI na B3 não tem arquivo público aberto; o fluxo financeiro é o sinal mais próximo disponível.");
     { const f12 = xt("fluxo_13970_12m").filter((o) => o.data <= d).pop(), c12 = xt("fluxo_13967_12m").filter((o) => o.data <= d).pop();
-      if (f12 && c12) leitura(sF, `Em 12 meses até ${mesAno(f12.data)}: fluxo comercial de US$ ${f1(c12.v)} bi e financeiro de US$ ${f1(f12.v)} bi — ${f12.v < 0 ? "saída de recursos pela conta financeira" : "entrada de recursos pela conta financeira"}.`); }
+      if (f12 && c12) leitura(sF, `Em 12 meses até ${mesAno(f12.data)}: fluxo comercial de US$ ${f1(c12.v)} bi e financeiro de US$ ${f1(f12.v)} bi, com ${f12.v < 0 ? "saída de recursos pela conta financeira" : "entrada de recursos pela conta financeira"}.`); }
     blocoSeries(sF, ESTADO.macro.fluxo || (ESTADO.macro.fluxo = {}), [
       ["f12", "Fluxo em 12 meses", () => [{nome: "Total", rows: xt("fluxo_13961_12m")}, {nome: "Comercial", rows: xt("fluxo_13967_12m")}, {nome: "Financeiro", rows: xt("fluxo_13970_12m")}]],
       ["fm", "Fluxo no mês", () => [{nome: "Comercial", tipo: "colunas", cor: COR[1], rows: xt("fluxo_13967_mes")}, {nome: "Financeiro", tipo: "colunas", cor: COR[2], rows: xt("fluxo_13970_mes")}, {nome: "Total", cor: COR[0], largura: 2.5, rows: xt("fluxo_13961_mes")}]],
@@ -3973,7 +4023,7 @@ function visaoFiscal(d) {
     blocoSeries(s, EF.conta, [
       ["prim", "Primário × o que estabiliza", () => [{nome: "Primário 12 meses – setor público", cor: COR[0], rows: fM("prim12")}, {nome: "Primário que estabiliza a dívida bruta (juros e PIB de 12 meses)", cor: COR[1], rows: fM("p_estab")}, {nome: "… a dívida líquida", cor: COR[1], pontilhada: true, rows: fM("p_estab_dlsp")},
         {nome: "Primário do governo central", cor: COR[2], rows: fM("prim_gc12")}, {nome: "Meta do governo central (centro)", cor: CINZA, tracejada: true, rows: fM("meta_gc")},
-        ...(IFI.primario_estabiliza != null ? [{nome: `IFI: primário que estabiliza (${f1(IFI.primario_estabiliza)}%)`, cor: COR[7], tracejada: true, referencia: true, rows: fM("prim12").filter((o) => o.data >= (IFI.desde || "2025-01-01")).map((o) => ({data: o.data, v: IFI.primario_estabiliza}))}] : [])]],
+        ...(IFI.primario_estabiliza != null ? [{nome: `IFI: primário que estabiliza (${f1(IFI.primario_estabiliza)}%)`, cor: COR[7], tracejada: true, referencia: true, rows: fM("prim12").filter((o, i, a) => i >= a.length - 13).map((o) => ({data: o.data, v: IFI.primario_estabiliza}))}] : [])]],
       ["divida", "Dívida (% PIB)", () => [{nome: "Dívida bruta do governo geral", tipo: "area", cor: COR[0], rows: fM("dbgg")}, {nome: "Dívida líquida do setor público", cor: COR[1], rows: fM("dlsp")}]],
       ["juros", "Juros × crescimento", () => [{nome: "Juro nominal implícito da dívida bruta", cor: COR[0], rows: fM("i_impl_bruta")}, {nome: "Crescimento do PIB nominal", cor: COR[1], rows: fM("g_nom")},
         {nome: "Juro real implícito da dívida bruta", cor: COR[2], rows: fM("i_real_bruta")}, {nome: "Juro nominal implícito da dívida líquida", cor: COR[0], pontilhada: true, rows: fM("i_impl")}, {nome: "Juros pagos (% PIB)", cor: CINZA, tracejada: true, rows: fM("juros12")}]],
@@ -4349,10 +4399,10 @@ function copomOpcoes(sP, d, barras = true) {
       if (barras) barrasProb(sP, reunioesP.map((m) => { const g = linhasP.filter((r) => r.reuniao_mes === m); const pr = {}; g.forEach((r) => { if (r.prob > 0.05) pr[r.variacao_bps] = r.prob; }); return [dCP, m, esp(g), null, pr]; }), "Probabilidade de cada decisão");
       blocoSeries(sP, ESTADO.macro.copomProb || (ESTADO.macro.copomProb = {}), reunioesP.map((m) => [m, `Reunião de ${nomeReun(m)}`, () => {
         const porData = d3.group(CP.filter((r) => r.reuniao_mes === m), (r) => r.data);
-        const rows = Array.from(porData, ([dd, g]) => ({data: dd, v: esp(g)})).filter((o) => o.v != null).sort((a, b) => a.data < b.data ? -1 : 1);
-        const man = Array.from(porData, ([dd, g]) => ({data: dd, v: d3.sum(g.filter((r) => r.variacao_bps === 0), (r) => r.prob)})).sort((a, b) => a.data < b.data ? -1 : 1);
-        return [{nome: "Variação esperada (bps)", cor: COR[0], rows}, {nome: "Probabilidade de manutenção (%)", cor: COR[2], tracejada: true, rows: man}];
-      }]), d, {soOtimo: true, dicaOtimo: "Começa no primeiro pregão com preço para a reunião escolhida", fy: (v) => f1(v), fTip: (v) => f1(v), zero: true, H: 260, aria: "Probabilidades do Copom ao longo do tempo"});
+        const soma = (f) => Array.from(porData, ([dd, g]) => ({data: dd, v: d3.sum(g.filter((r) => f(r.variacao_bps)), (r) => r.prob)})).sort((a, b) => a.data < b.data ? -1 : 1);
+        return [{nome: "Manutenção (%)", cor: COR[0], rows: soma((v) => v === 0)}, {nome: "Alta (%)", cor: "#C83745", rows: soma((v) => v > 0)}, {nome: "Corte (%)", cor: "#2F7A45", rows: soma((v) => v < 0)}];
+      }]).concat([["esp", "Variação esperada (bps)", () => reunioesP.map((m, i) => ({nome: `${nomeReun(m)} (bps)`, cor: COR[i], rows: Array.from(d3.group(CP.filter((r) => r.reuniao_mes === m), (r) => r.data), ([dd, g]) => ({data: dd, v: esp(g)}))
+        .filter((o) => o.v != null).sort((a, b) => a.data < b.data ? -1 : 1)})).filter((x) => x.rows.length)]]), d, {soOtimo: true, dicaOtimo: "Começa no primeiro pregão com preço para a reunião escolhida", fy: (v) => f1(v), fTip: (v) => f1(v), zero: true, H: 260, aria: "Probabilidades do Copom ao longo do tempo"});
     } else sP.appendChild(el("div", {class: "vazio", text: "Sem preços de opções de Copom até esta data."}));
   }
 }
@@ -4367,8 +4417,8 @@ function barrasProb(s, linhas, titulo) {
     const pr = Object.entries(l[4]).map(([b, p]) => [+b, +p]).filter(([, p]) => p > 0).sort((a, b) => a[0] - b[0]);
     const soma = d3.sum(pr, (x) => x[1]), falta = soma < 99 ? 100 - soma : 0, tot = falta ? 100 : soma || 100;
     const barra = el("div", {class: "bp-barra", role: "img", "aria-label": `${nomeReuniao(l[1])}: ` + pr.map(([b, p]) => `${NOME_DEC(b)} ${f1(p)}%`).join(", ") + (falta ? `, ${f1(falta)}% sem preço recente` : "")});
-    pr.forEach(([b, p]) => { const w = p / tot * 100; barra.appendChild(el("span", {style: `width:${w}%;background:${COR_DEC(b)};color:${textoSobre(COR_DEC(b))}`, title: `${NOME_DEC(b)}: ${f1(p)}%`, text: w >= 12 ? `${f1(p).replace(/,0$/, "")}%` : ""})); });
-    if (falta) { semPreco = true; barra.appendChild(el("span", {class: "bp-falta", style: `width:${falta}%`, title: `Sem preço recente: ${f1(falta)}%`, text: falta >= 30 ? "sem preço" : ""})); }
+    pr.forEach(([b, p]) => { const w = p / tot * 100; barra.appendChild(el("span", {style: `width:${w}%;background:${COR_DEC(b)};color:${textoSobre(COR_DEC(b))}`, title: `${NOME_DEC(b)}: ${f1(p)}%`, text: w >= 13 ? `${Math.round(p)}%` : ""})); });
+    if (falta) { semPreco = true; barra.appendChild(el("span", {class: "bp-falta", style: `width:${falta}%`, title: `Sem preço recente: ${f1(falta)}%`, text: falta >= 25 ? "s/ preço" : ""})); }
     const esp = l[2] == null ? (falta ? "–" : "") : `${L.format("+.0f")(l[2])} bps`;
     box.appendChild(el("div", {class: "bp-linha"}, el("span", {class: "bp-nome", text: nomeReuniao(l[1])}), barra, el("span", {class: "bp-esp", text: esp})));
   });
@@ -4426,12 +4476,17 @@ function desenharEventos(R) {
   ev.forEach((x, i) => {
     const corpo = el("div", {class: "corpo-ev"});
     (x.secoes || []).forEach((p) => { if (p.titulo) corpo.appendChild(el("h4", {text: p.titulo})); (Array.isArray(p.texto) ? p.texto : [p.texto]).forEach((t) => corpo.appendChild(el("p", {style: "margin:0 0 8px", text: t}))); });
-    if ((x.fontes || []).length) corpo.appendChild(el("div", {class: "fontes", style: "font-size:12.5px;color:#586D81"}, "Fontes: ", x.fontes.map((f) => linkExt(f.link, f.nome))));
+    if ((x.fontes || []).length) corpo.appendChild(el("div", {class: "fontes", style: "font-size:12.5px;color:var(--texto-2)"}, "Fontes: ", x.fontes.map((f) => linkExt(f.link, f.nome))));
     sec.appendChild(el("details", {class: "evento", ...(i === 0 && ev.length === 1 ? {open: ""} : {})},
       el("summary", {}, el("span", {class: "ev-tit"}, el("span", {text: x.titulo}), x.atualizado_em ? el("span", {class: "sub", style: "font-weight:400;font-size:12.5px;margin-left:8px", text: "atualizado em " + fd(x.atualizado_em)}) : null,
         x.resumo ? el("span", {class: "lead", text: x.resumo}) : null, el("span", {class: "ler", text: "Ler o contexto completo"}))), corpo));
   });
 }
+// "83,3% do PIB": o número grande e a unidade pequena; a data de um dado mensal (dia 1º) vira "nov/26"
+const comUnidade = (v) => { const m = /^(\S*\d\S*) (\D.{2,})$/.exec(String(v)); return m ? [m[1], el("small", {text: " " + m[2]})] : [String(v)]; };
+// "-0,00 pts" e "+0 bps" viram "0"; o hífen vira sinal de menos
+const sinalVar = (t) => String(t).replace(/^-/, "−").replace(/^[+−](?=0(,0+)?(?![\d,]))/, "");
+const dataNumero = (d) => !d ? "" : d.length === 7 || (d.endsWith("-01") && d < HOJE_PAG.slice(0, 7)) ? `${MES[+d.slice(5, 7) - 1]}/${d.slice(2, 4)}` : fd(d);
 function linkExt(href, texto) { return el("a", {href, target: "_blank", rel: "noopener", text: texto}); }
 // ============================================================ rolagem: um laço só (Lenis suaviza; desligado com "reduzir movimento")
 const QUADRO = new Set();
@@ -4842,7 +4897,7 @@ function resumoNiveis(R, alvo = conteudo) {
       return [el("article", {class: "carta"}, el("p", {}, i > 0 ? el("span", {class: "lead", text: g0.slice(0, i + 1)}) : null, i > 0 ? g0.slice(i + 2) : g0), paras.slice(1).map((x) => el("p", {text: x})))]; } : null],
     ["rco", "Análise completa", focos.length || (R.riscos || []).length ? () => [
       focos.length ? el("div", {class: "rn-reg"}, focos.map(([id, nome, f]) => { const b = el("button", {type: "button", class: "rn-ir", text: `Ler os ${(f.temas || []).length} temas de ${nome}, com fontes`});
-        b.onclick = () => { const s = document.getElementById("regiao-" + id); if (!s) return; const top = Math.round(s.getBoundingClientRect().top + scrollY - topoFixo());
+        b.onclick = () => { const s = document.getElementById("regiao-" + id); if (!s) return; s.querySelectorAll("details.tema").forEach((x) => { x.open = true; }); const top = Math.round(s.getBoundingClientRect().top + scrollY - topoFixo());
           if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true, immediate: REDUZIDO}); } else scrollTo({top, behavior: REDUZIDO ? "auto" : "smooth"}); s.setAttribute("tabindex", "-1"); s.focus({preventScroll: true}); };
         return el("div", {}, el("h3", {text: nome}), f.manchete ? el("p", {text: f.manchete}) : null, (f.temas || []).length ? b : null); })) : null,
       (R.riscos || []).length ? el("div", {class: "rn-riscos"}, el("h3", {text: "Riscos a acompanhar"}), el("ul", {}, R.riscos.map((r) => el("li", {}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))) : null] : null],
@@ -5034,7 +5089,10 @@ function graficoSelicDestaque(svg, W, Hh, anima, H, F, M, br) {
   mk("line", {x1: xh, x2: xh, y1: mt, y2: Hh - mb, class: "dm-hoje"});
   const cam = (pts) => pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
   const degraus = (pts) => pts.flatMap((p, i) => i ? [[p[0], pts[i - 1][1]], p] : [p]);
-  const faixa = mk("path", {d: cam(M) + " " + cam([...F].reverse()).replace("M", "L") + " Z", class: "dm-faixa"});
+  const lim = Math.min(tm(F.at(-1)[0]), tm(M.at(-1)[0]));  // a faixa termina onde a projeção mais curta acaba, sem fechar na diagonal
+  const corta = (P) => { const i = P.findIndex((p) => tm(p[0]) >= lim); if (i < 1 || tm(P[i][0]) === lim) return P.slice(0, i + 1); const [a, b] = [P[i - 1], P[i]];
+    return [...P.slice(0, i), [new Date(lim).toISOString().slice(0, 10), a[1] + (b[1] - a[1]) * (lim - tm(a[0])) / (tm(b[0]) - tm(a[0]))]]; };
+  const faixa = mk("path", {d: cam(corta(M)) + " " + cam(corta(F).reverse()).replace("M", "L") + " Z", class: "dm-faixa"});
   const hist = mk("path", {d: cam(degraus(H)), class: "dm-hist", pathLength: 1});
   const foc = mk("path", {d: cam(F), class: "dm-foc"}), mer = mk("path", {d: cam(M), class: "dm-mer"});
   // valores no fim das projeções, afastados quando ficam perto demais
@@ -5084,7 +5142,7 @@ function vgSpark(v) {
   const serie = (v || []).filter((x) => x != null); if (serie.length < 2) return el("span");
   const w = 72, h = 22, x = d3.scaleLinear([0, serie.length - 1], [1, w - 3]), y = d3.scaleLinear(d3.extent(serie), [h - 3, 3]);
   const svg = d3.create("svg").attr("class", "spark").attr("width", w).attr("height", h).attr("aria-hidden", "true");
-  svg.append("path").attr("fill", "none").attr("stroke", "#3291A4").attr("stroke-width", 1.4).attr("d", d3.line((q, i) => x(i), (q) => y(q))(serie));
+  svg.append("path").attr("fill", "none").attr("stroke", "var(--marca-2)").attr("stroke-width", 1.4).attr("d", d3.line((q, i) => x(i), (q) => y(q))(serie));
   return svg.node();
 }
 function vgPct(i) {
@@ -5137,9 +5195,9 @@ function visaoGeral(modo = "resumo") {
       lin.forEach((i) => {
         const nomeTd = el("td", {class: "vg-nome"}, el("a", {href: i.link || "#", text: i.nome}), vgFichaBtn(i.ficha, i.nome));
         if (i.sem_dados) { tb.appendChild(el("tr", {}, nomeTd, el("td", {colspan: 8, class: "vg-na", text: "Sem dados nesta atualização"}))); return; }
-        const dt = el("td", {class: "vg-data" + (i.atrasado ? " atrasado" : ""), text: fd(i.data), title: (i.atrasado ? "Dado mais antigo que o esperado para uma série " + i.freq + ". " : "") + "Fonte: " + i.fonte + (i.nota ? ". " + i.nota : "")});
+        const dt = el("td", {class: "vg-data" + (i.atrasado ? " atrasado" : ""), text: dataNumero(i.data), title: (i.atrasado ? "Dado mais antigo que o esperado para uma série " + i.freq + ". " : "") + "Fonte: " + i.fonte + (i.nota ? ". " + i.nota : "")});
         tb.appendChild(el("tr", {}, nomeTd, el("td", {class: "num", text: i.valor_txt}), dt,
-          ...VG_JANELAS.map(([k]) => el("td", {class: "num vg-var", style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`, text: i.var[k] == null ? "–" : i.var_txt[k]})),
+          ...VG_JANELAS.map(([k]) => el("td", {class: "num vg-var", style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`, text: i.var[k] == null ? "–" : sinalVar(i.var_txt[k])})),
           el("td", {}, vgPct(i)), el("td", {class: "vg-sp"}, vgSpark(i.spark))));
       });
       s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "vg-tab"}, el("thead", {}, el("tr", {}, ["Indicador", "Último", "Data", ...VG_JANELAS.map((x) => x[1]), "Percentil", "12 meses"].map((c) => el("th", {text: c})))), tb)));
@@ -5156,7 +5214,7 @@ function visaoGeral(modo = "resumo") {
     grade.appendChild(el("div", {class: "vg-mapa-l cab", role: "row"}, el("span", {role: "columnheader", text: ""}), ...VG_JANELAS.map(([, n]) => el("span", {role: "columnheader", text: n}))));
     INDS.filter((i) => !i.sem_dados).forEach((i) => grade.appendChild(el("div", {class: "vg-mapa-l", role: "row"}, el("span", {role: "rowheader", class: "n", text: i.nome, title: GRUPO[i.grupo] || ""}),
       ...VG_JANELAS.map(([k]) => el("span", {role: "cell", class: "c" + (i.var[k] == null ? " vazio" : ""), style: i.var[k] == null ? "" : `--vg:${vgCor(i.var_z[k])}`,
-        title: i.var[k] == null ? "Não se aplica à frequência da série" : `${i.nome}: ${i.var_txt[k]}`, text: i.var[k] == null ? "" : i.var_txt[k]})))));
+        title: i.var[k] == null ? "Não se aplica à frequência da série" : `${i.nome}: ${sinalVar(i.var_txt[k])}`, text: i.var[k] == null ? "" : sinalVar(i.var_txt[k])})))));
     s.appendChild(grade);
     s.appendChild(el("div", {class: "vg-escala"}, el("span", {text: "queda forte"}), el("i", {class: "q"}), el("span", {text: "normal"}), el("i", {class: "a"}), el("span", {text: "alta forte"})));
   }
@@ -5242,8 +5300,9 @@ function visaoGeral(modo = "resumo") {
     const E = VG.extremos || [], R = VG.regras || {};
     const s = secao("Indicadores em extremos históricos", `Indicadores cujo nível atual está entre os ${100 - R.destaque_alto}% mais altos ou os ${R.destaque_baixo}% mais baixos dos últimos ${VG.janela_percentil_anos || 10} anos. Séries com menos de 5 anos de histórico ficam de fora.`);
     if (!E.length) s.appendChild(el("p", {class: "sub", text: "Nenhum indicador está em extremo histórico."}));
-    else s.appendChild(el("div", {class: "vg-ext"}, E.map((x) => el("div", {class: "vg-ext-i " + x.lado}, el("span", {class: "n", text: x.nome}), el("strong", {text: x.valor_txt}),
-      el("span", {class: "p", text: `percentil ${Math.round(x.percentil)} em ${String(x.anos_hist).replace(".", ",")} anos · ${fd(x.data)}`})))));
+    else { tabela(s, ["Indicador", "Agora", "Mais alto que", "Histórico", "Dado de"], E.map((x) => [x.nome, el("b", {text: x.valor_txt}),
+        el("span", {class: "ext-pos"}, el("i", {style: `width:${x.percentil}%`}), el("span", {text: `${Math.round(x.percentil)}% dos dias`})), `${String(x.anos_hist).replace(".", ",")} anos`, fd(x.data)]));
+      const tb = s.querySelector("table"); tb.className = "extremos"; tb.dataset.compacta = "0"; }
     explica(s, "percentil 95 quer dizer que o valor atual só foi superado em 5% dos dias do período. Um nível extremo não é previsão de reversão: a série pode ficar no extremo por muito tempo.",
       "mostra onde o mercado está esticado em relação à própria história e ajuda a decidir o que acompanhar com mais atenção.");
   }
@@ -5295,34 +5354,39 @@ function visaoCenario() {
     if (MC.copom_prob) copomOpcoes(sj, HOJE_PAG, false);
   }
   desenharEventos(R);
-  conteudo.appendChild(el("div", {class: "leg-setas"}, "A seta diz para onde o tema está indo; a cor diz se isso é bom ou ruim para a economia e os mercados:",
-    ...[["bom", "verde = bom"], ["ruim", "vermelho = ruim"], ["atencao", "laranja = atenção"], ["", "cinza = neutro"]].map(([c, t]) => el("span", {class: "tema", style: "display:inline-flex;border:0;padding:0;gap:6px;align-items:center"}, el("span", {class: "ic " + c, style: "width:22px;height:22px"}, el("i", {"data-lucide": "trending-up"})), t))));
+  conteudo.appendChild(el("div", {class: "leg-setas"}, "A seta mostra para onde o tema vai; a cor, o efeito na economia e nos mercados:",
+    ...[["bom", "verde = bom"], ["ruim", "vermelho = ruim"], ["atencao", "laranja = atenção"], ["", "cinza = neutro"]].map(([c, t]) => el("span", {class: "tema leg", style: "display:inline-flex;border:0;gap:6px;align-items:center"}, el("span", {class: "ic " + c, style: "width:22px;height:22px"}, el("i", {"data-lucide": "trending-up"})), t))));
   const grade = el("div", {class: "regioes"}); conteudo.appendChild(grade);
-  const CORES = {brasil: "#103B60", eua: "#276EAA", china: "#006070", mundo: "#586D81"};  // cor só identifica a região; verde e vermelho ficam para bom e ruim
   const SETA = {alta: "↑", baixa: "↓", estavel: "→", misto: "↕"};
   const SINAIS = {brasil: (N.brasil || []).find((n) => n.rot === "Sinais de recessão"), eua: (N.eua || []).find((n) => n.rot === "Sinais de recessão")};
   REGIOES.forEach(([id, nome]) => {
     const f = (R.focos || []).find((x) => x.id === id) || {};
-    const sec = el("section", {class: "bloco regiao", id: "regiao-" + id, style: `--cor-reg:${CORES[id]}`});
+    const sec = el("section", {class: "bloco regiao", id: "regiao-" + id});
     grade.appendChild(sec);
     const sn = SINAIS[id];
     sec.appendChild(el("h2", {}, el("span", {text: nome}), sn ? el("a", {class: "pill " + (+sn.val[0] >= 3 ? "amarelo" : "verde"), href: (id === "eua" ? "exterior.html?sec=termometro-eua#exterior" : "atividade.html?sec=termometro-brasil#atividade"),
       title: "Ver todos os sinais do termômetro de recessão"}, `recessão: ${sn.val} sinais`, el("i", {"data-lucide": "arrow-up-right"})) : null));
     if (f.manchete) sec.appendChild(el("p", {class: "manchete", text: f.manchete}));
     const nums = (N[id] || []).filter((n) => n.rot !== "Sinais de recessão");
-    if (nums.length) sec.appendChild(el("div", {class: "regiao-num"}, nums.map((n) => el("div", {}, el("span", {class: "rot", text: n.rot}), el("strong", {text: n.val}),
-      el("span", {class: "var", title: n.fonte ? "Fonte: " + n.fonte : "", text: [n.var, n.data ? fd(n.data.length === 7 ? n.data + "-01" : n.data) : ""].filter(Boolean).join(" · ")})))));
+    if (nums.length) sec.appendChild(el("div", {class: "regiao-num"}, nums.map((n) => el("div", {}, el("span", {class: "rot", text: n.rot}), el("strong", {}, ...comUnidade(n.val)),
+      el("span", {class: "var", title: n.fonte ? "Fonte: " + n.fonte : "", text: [n.var, dataNumero(n.data)].filter(Boolean).join(" · ")})))));
     const fontesNum = [...new Set(nums.map((n) => n.fonte).filter(Boolean))];
     if (fontesNum.length) sec.appendChild(el("p", {class: "regiao-fontes", text: "Fontes: " + fontesNum.join(", ")}));
+    // cada tema abre com o nome, a direção e a primeira frase; o resto do texto e as fontes aparecem ao clicar (21/12/2026)
+    const abertos = () => [...sec.querySelectorAll("details.tema")];
+    if ((f.temas || []).length > 1) { const b = el("button", {type: "button", class: "link-botao", text: "Abrir todos"});
+      b.onclick = () => { const abrir = abertos().some((x) => !x.open); abertos().forEach((x) => { x.open = abrir; }); };
+      sec.addEventListener("toggle", () => { b.textContent = abertos().some((x) => !x.open) ? "Abrir todos" : "Fechar todos"; }, true);
+      sec.appendChild(el("div", {class: "tema-cab"}, el("span", {text: `${f.temas.length} temas`}), b)); }
     (f.temas || []).forEach((t) => {
-      const av = AVAL[t.avaliacao] ? t.avaliacao : "";
+      const av = AVAL[t.avaliacao] ? t.avaliacao : "", [ini, resto] = primeiraFrase(String(t.texto || "").trim());
       const ic = el("span", {class: "ic " + av, title: [DIRECAO[t.direcao], AVAL[av]].filter(Boolean).join(" – ")}, el("i", {"data-lucide": ICONE_DIR[t.direcao] || "minus"}));
-      const dir = el("div", {}, el("div", {}, el("span", {class: "nome", text: t.tema}), DIRECAO[t.direcao] ? el("span", {class: "dir " + av, text: DIRECAO[t.direcao].replace(/^\S+ /, "") + (AVAL[av] ? " – " + AVAL[av] : "")}) : null),
-        el("div", {text: t.texto}), (t.fontes || []).length ? el("div", {class: "fontes"}, "Fontes: ", t.fontes.map((x) => linkExt(x.link, x.nome || x.titulo))) : null);
-      sec.appendChild(el("div", {class: "tema"}, ic, dir));
+      sec.appendChild(el("details", {class: "tema"}, el("summary", {}, ic, el("span", {class: "tema-ini"}, el("span", {class: "nome", text: t.tema}), DIRECAO[t.direcao] ? el("span", {class: "dir " + av, text: DIRECAO[t.direcao].replace(/^\S+ /, "") + (AVAL[av] ? " – " + AVAL[av] : "")}) : null,
+        el("span", {class: "tema-1a", text: ini})), el("i", {"data-lucide": "chevron-down", class: "seta"})),
+        el("div", {class: "tema-mais"}, resto ? el("p", {text: resto}) : null, (t.fontes || []).length ? el("div", {class: "fontes"}, "Fontes: ", t.fontes.map((x) => linkExt(x.link, x.nome || x.titulo))) : null)));
     });
     const lr = LT.filter((r) => r[2] === FOCO_LEIT[id]).slice(0, 6);
-    if (lr.length) sec.appendChild(el("details", {style: "margin-top:6px"}, el("summary", {style: "color:#006070;font-weight:600;font-size:13.5px", text: `Últimas publicações (${lr.length})`}),
+    if (lr.length) sec.appendChild(el("details", {style: "margin-top:6px"}, el("summary", {class: "resumo-link", text: `Últimas publicações (${lr.length})`}),
       el("ul", {class: "lista-leituras"}, lr.map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]}`}), linkExt(r[4], r[3]))))));
   });
   conteudo.appendChild(el("div", {style: "height:18px"}));
@@ -5365,7 +5429,7 @@ function visaoCenario() {
     if ((R.riscos || []).length) { sec.appendChild(el("h2", {text: "Riscos a acompanhar"}));
       sec.appendChild(el("ul", {}, R.riscos.map((r) => el("li", {style: "margin:4px 0"}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))); }
     if (IMPL.length) { sec.appendChild(el("h2", {text: "O que isso significa para os investimentos"}));
-      R.implicacoes.forEach((x) => sec.appendChild(el("div", {class: "tema"}, el("div", {class: "nome", text: x.classe}), el("div", {text: x.texto})))); }
+      R.implicacoes.forEach((x) => sec.appendChild(el("div", {class: "tema", style: "padding:12px 0"}, el("div", {class: "nome", text: x.classe}), el("div", {text: x.texto})))); }
   }
   if (LT.length) {
     const sec = el("section", {class: "bloco"}); conteudo.appendChild(sec);
@@ -5417,15 +5481,23 @@ function seloIdade(dataTexto) {
   return el("span", {class: "pill " + cls, title: "Dias úteis desde que o texto foi escrito. Cinza até 3, laranja até 7, vermelho depois: os números do texto se atualizam sozinhos, a análise não.",
     text: n === 0 ? "texto de hoje" : `texto de ${n} dia${n > 1 ? "s" : ""} út${n > 1 ? "eis" : "il"} atrás`});
 }
+// Texto de abertura do Posicionamento e da Política: a 1ª frase em destaque, o resto em parágrafos de duas a quatro frases (o texto vem
+// num bloco só) e, ao lado, o que mudou e o aviso. Nada é cortado nem reescrito.
+function textoAnalise(t, lado, aviso) {
+  let [lead, resto] = primeiraFrase(String(t || "").trim()), par = ""; const ps = [];
+  while (resto) { const [f, r] = primeiraFrase(resto); par = par ? par + " " + f : f; resto = r; if (par.length > 300 || !resto) { ps.push(par); par = ""; } }
+  const av = aviso ? el("p", {class: "aviso-an"}, el("b", {text: "Atenção: "}), aviso) : null;
+  return el("div", {class: "an-grade"}, el("div", {class: "sintese"}, el("p", {class: "lead", text: lead}), ps.map((x) => el("p", {text: x}))),
+    lado || av ? el("aside", {class: "an-lado"}, lado, av) : null);
+}
 function visaoAnalise() {
   const est = ESTADO.analise || (ESTADO.analise = {aba: "cenarios"});
   const topo = el("section", {class: "bloco"}); conteudo.appendChild(topo);
   topo.appendChild(el("div", {class: "meta-analise"},
-    ...((AN.cenarios || [])[0] ? [el("span", {class: "pill azul cheio", text: `Cenário-base · ${AN.cenarios[0].prob}%`}), el("b", {style: "color:#103B60", text: AN.cenarios[0].titulo})] : []),
+    ...((AN.cenarios || [])[0] ? [el("span", {class: "pill azul cheio", text: `Cenário-base · ${AN.cenarios[0].prob}%`}), el("b", {text: AN.cenarios[0].titulo})] : []),
     el("span", {text: `Texto de ${fd(AN.atualizado_em)} · números de ${D.gerado.slice(0, 10)}`}), seloIdade(AN.atualizado_em)));
-  topo.appendChild(el("p", {class: "sintese", text: AN.sintese}));
-  if ((AN.mudancas || []).length) topo.appendChild(el("div", {class: "mudancas-an"}, el("b", {text: `O que mudou na análise (${fd(AN.atualizado_em)}):`}), el("ul", {}, AN.mudancas.map((m) => el("li", {text: m})))));
-  if (AN.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AN.aviso));
+  topo.appendChild(textoAnalise(AN.sintese,
+    (AN.mudancas || []).length ? el("div", {class: "mudancas-an"}, el("h3", {text: `O que mudou em ${fd(AN.atualizado_em)}`}), el("ul", {}, AN.mudancas.map((m) => el("li", {text: m})))) : null, AN.aviso));
   const ABAS_AN = [["cenarios", "Visão e cenários"], ["preco", "O que o mercado precifica"], ...((D.retorno_esperado || {}).classes ? [["retorno", "Retorno esperado"]] : []), ...((D.alocacao || {}).linhas ? [["alocacao", "Sugestão de alocação"]] : []), ["brasil", "Ideias no Brasil"], ["mundo", "Ideias no mundo"], ["riscos", "Riscos e agenda"]];
   const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da análise"});
   const corpo = el("div");
@@ -5435,7 +5507,7 @@ function visaoAnalise() {
     botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
     corpo.replaceChildren();
     ({cenarios: abaCenarios, preco: abaPreco, retorno: abaRetorno, alocacao: abaAlocacao, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
-    icones();
+    arrumarSecoes(); icones();
   };
   const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
   function abaCenarios() {
@@ -5457,7 +5529,7 @@ function visaoAnalise() {
         PH.d[PH.d.length - 1], {preset: "Tudo", fy: (v) => L.format(".0f")(v) + "%", fTip: (v) => L.format(".0f")(v) + "%", zero: true, H: 220, aria: "Probabilidades dos cenários ao longo do tempo"});
       const linhasH = PH.d.map((x, i) => [fd(x), ...PH.cenarios.map(([, v]) => v[i] == null ? "–" : L.format(".0f")(v[i]) + "%")]).reverse().slice(0, 12);
       tabela(s, ["Data da análise", ...PH.cenarios.map(([n]) => n)], linhasH);
-      s.appendChild(el("p", {class: "nota", text: "Uma linha por dia em que a análise foi atualizada (as 12 mais recentes na tabela). Histórico guardado desde 09/12/2026; o gráfico no tempo aparece com duas semanas de dados."}));
+      s.appendChild(el("p", {class: "nota", text: "Uma linha por dia em que a análise foi atualizada (as 12 mais recentes na tabela). Histórico guardado desde 09/12/2026."}));
     }
     ["Brasil", "Mundo"].forEach((r) => {
       const sd = bloco(`Diagnóstico – ${r}`);
@@ -5562,7 +5634,7 @@ function visaoPosicionamento() {
   const sits = T.map(situacaoTese);
   topo.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Cenário-base:"}),
     [["Otimista", "verde"], ["Base", "azul"], ["Pessimista", "vermelho"]].map(([c, cor]) => el("span", {class: `pill ${cor}${c === POS.cenario_base ? " cheio" : " apagado"}`, text: c, title: c === POS.cenario_base ? "cenário-base atual" : ""})),
-    el("span", {style: "margin-left:auto;color:#586D81;font-size:13px", text: `${T.length} teses: ${["Sustentada", "Atenção", "Revisar"].map((k) => `${sits.filter((x) => x === k).length} ${k.toLowerCase()}`).join(", ")}`})));
+    el("span", {style: "margin-left:auto;color:var(--texto-2);font-size:13px", text: `${T.length} teses: ${["Sustentada", "Atenção", "Revisar"].map((k) => `${sits.filter((x) => x === k).length} ${k.toLowerCase()}`).join(", ")}`})));
   explica(topo, "cada tese tem indicadores com limites. A cor diz se o indicador sustenta a tese, e não se o mercado está bom: numa tese de cautela, a dívida subindo aparece em verde porque reforça a cautela. Ponto cinza = dado manual ainda não preenchido.",
     "transforma cada tese em algo que se confere todo dia: quando um indicador cruza o limite, vale rever a tese.");
   if (POS.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), POS.aviso));
@@ -5581,7 +5653,7 @@ function visaoPosicionamento() {
     sec.appendChild(el("details", {style: "margin-top:6px;font-size:14px"}, el("summary", {text: "Texto da tese"}), el("p", {style: "margin:6px 0;line-height:1.6", text: t.texto}),
       t.derruba ? el("p", {style: "margin:0;line-height:1.6"}, el("b", {text: "Derruba a tese: "}), t.derruba) : null));
   });
-  const leg = el("div", {class: "atalhos", style: "font-size:13px;color:#586D81"});
+  const leg = el("div", {class: "atalhos", style: "font-size:13px;color:var(--texto-2)"});
   [["verde", "sustenta a tese"], ["amarelo", "atenção"], ["vermelho", "contra a tese"], ["neutro", "dado manual"]].forEach(([c, t]) => leg.appendChild(el("span", {}, el("span", {style: `display:inline-block;width:10px;height:10px;border-radius:50%;background:${COR_SEM[c]};margin-right:5px`}), t)));
   conteudo.appendChild(leg);
 }
@@ -5773,9 +5845,9 @@ function cartaoProjeto(p, areas) {
   const comEfeito = areas.filter((a) => imp(a)[0] !== "0"), semEfeito = areas.filter((a) => imp(a)[0] === "0");
   return el("article", {class: "ideia projeto"},
     el("div", {class: "ideia-cab"}, el("h3", {}, p.titulo, el("span", {class: "proj-item"}, " · ", p.link ? linkExt(p.link, p.item) : p.item)),
-      el("span", {class: "ideia-tags"}, el("span", {class: "pill azul", text: /^aprovad/i.test(p.chance || "") ? p.chance : "Chance de aprovar: " + (p.chance || "–").toLowerCase()}))),
+      el("span", {class: "ideia-tags"}, el("span", {class: "pill azul", text: /^(aprovad|sancionad|promulgad)/i.test(p.chance || "") ? p.chance : /^lei\b/i.test(p.chance || "") ? "Já é lei" : "Chance de aprovar: " + (p.chance || "–").toLowerCase()}))),
     el("p", {}, el("b", {text: "Onde está: "}), p.onde_esta, ...(p.prazo ? [el("br"), el("b", {text: "Próximo passo: "}), p.prazo] : [])),
-    ult ? el("p", {class: "ult-passo"}, el("b", {text: `Último registro na ${sit.casa} (${fd(ult.data)}): `}), curto(ult.passo || ult.situacao, 200)) : null,
+    ult ? el("p", {class: "ult-passo"}, el("b", {text: `Último registro ${sit.casa === "Senado" ? "no" : "na"} ${sit.casa} (${fd(ult.data)}): `}), curto(ult.passo || ult.situacao, 200)) : null,
     el("p", {}, el("b", {text: "O que muda: "}), p.o_que_muda),
     el("ul", {class: "impactos", "aria-label": "Efeito por área"}, comEfeito.map((a) => el("li", {}, el("span", {class: "area", text: a}), el("span", {}, pillImpacto(imp(a))), el("span", {class: "mut", text: imp(a)[1] || ""})))),
     semEfeito.length ? el("p", {class: "pouco", text: "Pouco efeito: " + semEfeito.join(", ") + "."}) : null,
@@ -5798,8 +5870,7 @@ function visaoPoliticaAnalise() {
   topo.appendChild(el("div", {class: "meta-analise"},
     el("span", {class: "pill azul cheio", text: "Em evidência"}), el("b", {class: "manchete-an", text: AP.manchete || ""}),
     el("span", {text: `Texto de ${fd(AP.atualizado_em)}${POL.atualizado ? " · dados do Congresso de " + fd(POL.atualizado.slice(0, 10)) : ""}`}), seloIdade(AP.atualizado_em)));
-  topo.appendChild(el("p", {class: "sintese", text: AP.sintese}));
-  if (AP.aviso) topo.appendChild(el("div", {class: "leitura"}, el("b", {text: "Atenção: "}), AP.aviso));
+  topo.appendChild(textoAnalise(AP.sintese, null, AP.aviso));
   const ABAS_P = [["evidencia", "Em evidência"], ["opiniao", "Opinião sobre os projetos"], ["noticias", "Notícias e fontes"]];  // Pauta e votações e Atuação saíram (pedido de 15/12/2026)
   if (!ABAS_P.some(([k]) => k === est.aba)) est.aba = "evidencia";
   const barra = el("div", {class: "subabas", role: "tablist", "aria-label": "Partes da página"});
@@ -5856,7 +5927,7 @@ function visaoPoliticaAnalise() {
     botoes.forEach(([k, b]) => { b.setAttribute("aria-pressed", k === est.aba ? "true" : "false"); b.setAttribute("aria-selected", k === est.aba ? "true" : "false"); });
     corpo.replaceChildren();
     ({evidencia: abaEvidencia, opiniao: abaOpiniao, noticias: abaNoticias})[est.aba]();
-    icones();
+    arrumarSecoes(); icones();
   };
   mostrar();
 }
@@ -6155,7 +6226,7 @@ function textoExplica(sec) {
 function abrirEntendaSecao(sec, f, origem) {
   const tit = tituloSecao(sec) || sec.querySelector(":scope > h2")?.textContent || "", partes = [];
   const sub = sec.querySelector(":scope > p.sub"), lei = sec.querySelector(":scope > .leitura"), ex = textoExplica(sec);
-  if (sub) { partes.push(el("h3", {text: "O que este gráfico mostra"})); partes.push(el("p", {text: sub.textContent.trim()})); }
+  if (sub) { partes.push(el("h3", {text: "O que este gráfico mostra"})); partes.push(el("p", {text: [sub, sec.querySelector(":scope > p.metodo")].filter(Boolean).map((x) => x.textContent.trim()).join(" ")})); }
   if (ex.ler) { partes.push(el("h3", {text: "Como ler"})); partes.push(el("p", {text: ex.ler})); }
   if (ex.pq) { partes.push(el("h3", {text: "Por que importa"})); partes.push(el("p", {text: ex.pq})); }
   if (lei) { partes.push(el("h3", {text: "O que ele diz hoje"})); partes.push(el("p", {text: lei.textContent.replace(/^Leitura da data:\s*/, "").trim()})); }
@@ -6173,7 +6244,7 @@ function abrirEntendaPagina(origem) {
   partes.push(el("h3", {text: `O que aparece nesta página (${secs.length})`}));
   partes.push(el("ol", {class: "ed-secoes"}, secs.map((sx) => { const t = tituloSecao(sx) || sx.querySelector(":scope > h2").textContent, sb = sx.querySelector(":scope > p.sub")?.textContent || "";
     const a = el("a", {href: "#" + (sx.id || ""), text: t}); a.onclick = (e) => { e.preventDefault(); PAINEL.addEventListener("close", () => irParaSecao(sx), {once: true}); PAINEL_ORIGEM = null; PAINEL.close(); };  // rola depois que o painel fecha (o LENIS.start do fechamento cancelava a rolagem)
-    return el("li", {}, a, sb ? el("span", {text: " – " + (sb.match(/^.*?[.!?](\s|$)/) || [sb])[0].trim()}) : null); })));
+    return el("li", {}, a, sb ? el("span", {text: " – " + primeiraFrase(sb.trim())[0]}) : null); })));
   partes.push(el("p", {class: "ed-aviso", text: "Conteúdo informativo e educacional. Não é recomendação de investimento."}));
   ED_CORPO.replaceChildren(...partes);
   const nome = (MENU_TOPO.find((c) => c.grupos.some((g) => g.itens.some(([v]) => ARQUIVO[v] === arquivoAtual))) || {t: "Esta página"}).t;
@@ -6189,10 +6260,11 @@ function botoesEntenda() {
     b.onclick = (e) => { e.stopPropagation(); abrirEntendaSecao(sec, f, b); };
     sec.classList.add("com-entenda"); h.after(b);
   });
-  if (!conteudo.querySelector(":scope > .entenda-pag") && conteudo.querySelector("section.bloco")) {
-    const b = el("button", {type: "button", class: "entenda-pag", "aria-haspopup": "dialog"}, el("i", {"data-lucide": "graduation-cap"}), el("span", {text: "Entenda esta página"}), el("small", {text: "o que aparece aqui e como ler"}));
-    b.onclick = () => abrirEntendaPagina(b); conteudo.prepend(b);
-  }
+  // um botão só por página, ao lado do título; some nas visões sem seções
+  let b = document.querySelector(".entenda-pag");
+  if (!b) { b = el("button", {type: "button", class: "entenda-pag", "aria-haspopup": "dialog", title: "O que aparece aqui e como ler"}, el("i", {"data-lucide": "graduation-cap"}), el("span", {text: "Entenda esta página"}));
+    b.onclick = () => abrirEntendaPagina(b); document.querySelector(".pagina-cab")?.append(b); }
+  b.hidden = !conteudo.querySelector("section.bloco");
 }
 // Imagem vetorial (SVG) do gráfico, com título, legenda e fonte
 function svgDoGrafico(sec, svg, tit) {
@@ -6291,7 +6363,7 @@ function visaoDados() {
   const selA = el("select", {"aria-label": "Arquivo"}, S.map((x) => el("option", {value: x.arquivo, text: `${x.nome} (${x.tamanho_kb != null ? x.tamanho_kb.toLocaleString("pt-BR") + " KB" : "?"})`})));
   const btn = el("button", {type: "button", class: "opcao", text: "Carregar"});
   const area = el("div", {class: "expl-area"});
-  se.append(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Arquivo", selA), btn), area);
+  se.append(el("div", {class: "atalhos expl-escolha"}, el("label", {class: "controle"}, "Arquivo", selA), btn), area);
   if (EXPL.arquivo) selA.value = EXPL.arquivo;
   btn.onclick = () => carregarArquivo(selA.value, area);
   se._sel = selA; se._area = area; EXPL.secao = se;
@@ -7341,9 +7413,8 @@ function erPeriodo(s, est, chave, desenhar, padrao = "10") {
 }
 function erGrafico(s, est, chave, series, opts = {}, padrao = "10") {
   const g = el("div", {class: "grafico"});
-  legenda(s, series.map((o) => [o.nome, o]));
   const des = () => { const a = +est[chave]; pmLinhas(g, series.map((o) => ({...o, pts: pfCorte(o.pts, a)})), opts); };
-  erPeriodo(s, est, chave, des, padrao); s.appendChild(g); des();
+  erPeriodo(s, est, chave, des, padrao); legenda(s, series.map((o) => [o.nome, o])); s.appendChild(g); des();
 }
 const erNota = (s, k) => { const t = ((ER.cfg || {}).notas || {})[k]; if (t) s.appendChild(el("p", {class: "nota", text: t})); };
 function visaoEconomia(d) {
@@ -8130,7 +8201,7 @@ function cpDispersao(g, pts, cfg) {
   const y = d3.scaleLinear([Math.min(0, lo), hi], [H - m.b, m.t]).nice();
   svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 600 ? 5 : 10).tickFormat((v) => erN(v, 0)).tickSizeOuter(0));
   svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").attr("font-size", 12).attr("fill", "currentColor").text("duration (anos)");
-  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.fy).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(fEixo(y.ticks(6), cfg.fy)).tickSizeOuter(0));
   if (y.domain()[0] < 0) svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
   const dentro = pts.filter((p) => p[1] >= y.domain()[0] && p[1] <= y.domain()[1] && p[0] <= x.domain()[1]);
   svg.append("g").selectAll("circle").data(dentro).join("circle").attr("cx", (p) => x(p[0])).attr("cy", (p) => y(p[1])).attr("r", 3)
@@ -10361,12 +10432,12 @@ const VISOES = {
     rodape: "Catálogo em config/catalogo/series.json. Os arquivos ficam no repositório público do projeto; cada um segue as condições de uso da sua fonte."},
   quantlab: {titulo: "Macro Academy – Quant Lab: estudos estatísticos e de risco", datas: () => [HOJE_PAG], desenhar: visaoQuantLab, cobertura: () => `séries do laboratório geradas em ${D.gerado}`,
     rodape: "Contas feitas no navegador com as séries do site (docs/quantlab.json). Métodos conferidos contra NumPy, SciPy e statsmodels. Resultados descrevem o passado e não são recomendação de investimento."},
-  monitor: {titulo: "Monitor de mercado e mapa de calor", datas: () => [HOJE_PAG], desenhar: () => visaoGeral("monitor"), cobertura: () => `números de ${VG.gerado || D.gerado}`,
+  monitor: {titulo: "Monitor de mercado e mapa de calor", datas: () => [HOJE_PAG], desenhar: () => visaoGeral("monitor"), cobertura: () => `números de ${/^\d{4}-/.test(VG.gerado || "") ? fd(VG.gerado) : VG.gerado || D.gerado}`,
     rodape: "Números da coleta diária (BCB, B3, ANBIMA, FRED, Yahoo Finance e outras fontes citadas em cada indicador). Aba provisória: reúne o monitor e o mapa de calor que ficavam no Resumo."},
   cenario: {titulo: "Cenário – Brasil, EUA, China e resto do mundo", datas: () => [HOJE_PAG], desenhar: visaoCenario,
     cobertura: () => [CEN.resumo && CEN.resumo.atualizado_em ? `resumo escrito em ${fd(CEN.resumo.atualizado_em)}` : null, `${(CEN.leituras || []).length} publicações nos últimos 30 dias`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: "Fontes do resumo: FGV IBRE (Blog do IBRE e Observatório de Política Fiscal), Banco Central do Brasil, Federal Reserve e Fed de Nova York, BCE, BIS, IFI, Tesouro Nacional e outras citadas em cada ponto. Números: BCB, IBGE, ANBIMA, FRED, BCE, Eurostat, FMI e Yahoo Finance (fonte não oficial). O texto é atualizado em dias úteis; os números, todo dia pela coleta."},
-  posicionamento: {titulo: AN.sintese ? "Posicionamento – análise do cenário e ideias de investimento" : "Posicionamento – teses acompanhadas", datas: () => [HOJE_PAG], desenhar: visaoPosicionamento,
+  posicionamento: {titulo: AN.sintese ? "Posicionamento – cenário e ideias de investimento" : "Posicionamento – teses acompanhadas", datas: () => [HOJE_PAG], desenhar: visaoPosicionamento,
     cobertura: () => AN.sintese ? `análise de ${fd(AN.atualizado_em)} · números de ${D.gerado}` : [POS.atualizado_em ? `teses revisadas em ${fd(POS.atualizado_em)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: AN.sintese ? "Análise: config/analise.json (texto da data indicada; os números entre parênteses e as tabelas são preenchidos todo dia por scripts/analise_numeros.py). Probabilidades dos cenários são subjetivas. Não é recomendação de investimento." : "Teses e limites: config/posicionamento.json (edite no GitHub). Valores automáticos calculados com os dados das páginas Fiscal, Exterior e Juros: folga = juro real da NTN-B de 10 anos − taxa da meta do plano D; prêmio fiscal e dólar contra fundamentos como na página Fiscal; custo do hedge = cupom cambial de 30 dias da B3 − SOFR; AGG com hedge contra o CDI no ano pelo cálculo do índice 80/20. Não é recomendação de investimento."},
   di1: {titulo: "Juros futuros – DI1 (B3)", datas: () => B.di1.datas, desenhar: visaoDI1,
@@ -10477,13 +10548,48 @@ function ordenarSecoes() {
   const resto = secs.filter((x) => !usados.has(x));
   marca.replaceWith(frag); if (resto.length) conteudo.append(...resto);
 }
+// Primeira frase de um texto e o resto; não corta em sigla (S.A.), abreviação (Res., art.) nem dentro de parênteses.
+function primeiraFrase(t) {
+  const re = /[.!?](?=\s+["“(]?[A-ZÀ-Ú0-9])/g; let m;
+  while ((m = re.exec(t))) { const a = t.slice(0, m.index);
+    if (a.length >= 30 && !/(^|[\s.(])([A-Z]|St|Res|arts?|ex|aprox|vs|n|nº|Dr|Sr|Inc|cf|p\.p|a\.a|a\.m)$/.test(a) && a.split("(").length === a.split(")").length) return [a + t[m.index], t.slice(m.index + 1).trim()]; }
+  return [t, ""];
+}
+// Ordem de leitura de cada seção (revisão de 21/12/2026): título, uma frase dizendo o que é, a leitura da data, os controles numa barra
+// só, o gráfico e, no pé, o método (resto do subtítulo) e o "Como ler". Vale para cada trecho aberto por um h2 ou h3 da seção.
+function arrumarSecoes() {
+  conteudo.querySelectorAll("section.bloco").forEach((sec) => {
+    const trechos = [];
+    [...sec.children].forEach((c) => { if (/^H[23]$/.test(c.tagName)) trechos.push({tit: c, itens: []}); else trechos.at(-1)?.itens.push(c); });
+    trechos.forEach(({tit, itens}, i) => {
+      const leit = [], ctl = [], pe = []; let sub = null, abre = true;
+      itens.forEach((c) => {
+        if (c.matches("details.explica") && c.querySelector("summary")?.textContent.trim().startsWith("Como ler")) { pe.push(c); return; }
+        if (!abre) return;
+        if (c.matches("p.sub") && !sub && !leit.length && !ctl.length) sub = c;
+        else if (c.matches(".leitura")) leit.push(c);
+        else if (c.matches(".atalhos, .ms-linha")) ctl.push(c);
+        else abre = false;
+      });
+      const tarde = leit.length ? [] : itens.filter((c) => c.matches("div.leitura"));
+      if (tarde.length && tarde[0].textContent.startsWith("Leitura da data")) leit.push(tarde[0]);
+      // nas seções de texto (Posicionamento e Política) o subtítulo é o resumo do argumento, não o método: fica inteiro
+      if (sub && !sub.children.length && sub.textContent.length > 150 && !itens.some((c) => c.matches(".diag, .ideia"))) {
+        const [a, resto] = primeiraFrase(sub.textContent.trim());
+        if (resto) { sub.textContent = a; pe.unshift(el("p", {class: "metodo", text: resto})); }
+      }
+      tit.after(...[sub, ...leit, ctl.length ? el("div", {class: "controles"}, ctl) : null].filter(Boolean));
+      if (pe.length) { const prox = trechos[i + 1]; if (prox) prox.tit.before(...pe); else sec.append(...pe); }
+    });
+  });
+}
 // Glossário: na primeira vez que um termo técnico aparece nos textos da página, ganha uma explicação ao passar o mouse (ou tocar).
 const GLOSSARIO = (D.catalogo && D.catalogo.glossario) || {};
 function glossario() {
   const usados = new Set(), chaves = Object.keys(GLOSSARIO).sort((a, b) => b.length - a.length);
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`(?<![\\p{L}\\d])(${chaves.map(esc).join("|")})(?![\\p{L}\\d])`, "giu");
-  const alvos = conteudo.querySelectorAll(".explica, p.sub, .leitura, .nota, .ac-texto, .rs-area, .rs-entenda, .rs-conceito");
+  const alvos = conteudo.querySelectorAll(".explica, p.sub, .metodo, .leitura, .nota, .ac-texto, .rs-area, .rs-entenda, .rs-conceito");
   alvos.forEach((raiz) => {
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {acceptNode: (n) => n.parentElement.closest("abbr,summary,a,b") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
     const nos = []; for (let n = w.nextNode(); n; n = w.nextNode()) nos.push(n);
@@ -10508,10 +10614,10 @@ function render() {
   conteudo.replaceChildren();
   pararPalco?.(); pararPalco = null;  // painel da Selic só existe no Resumo
   PARAR_VIVO.splice(0).forEach((f) => f());
-  if (dataSel) { v.desenhar(dataSel); ordenarSecoes(); glossario(); }
+  if (dataSel) { v.desenhar(dataSel); ordenarSecoes(); arrumarSecoes(); glossario(); }
   montarAbas(); montarIndice();
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
-  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); ordenarSecoes(); glossario(); montarIndice(); }
+  if (dataSel && antes !== corpo.classList.contains("com-indice")) { PARTE = null; conteudo.replaceChildren(); pararPalco?.(); pararPalco = null; PARAR_VIVO.splice(0).forEach((f) => f()); v.desenhar(dataSel); ordenarSecoes(); arrumarSecoes(); glossario(); montarIndice(); }
   enfeitar(); icones();
 }
 function icones() { try { if (window.lucide) lucide.createIcons({attrs: {"aria-hidden": "true"}}); } catch (e) { /* sem ícones, segue */ } }
@@ -10636,7 +10742,9 @@ function montarAbas() {
   document.getElementById("ctl-base").style.display = "none";
   const sub = document.getElementById("subabas");
   sub.style.display = opcoes.length > 1 ? "" : "none";
-  sub.replaceChildren(...(opcoes.length > 1 ? opcoes.map((o) => { const b = el("button", {text: o.textContent});
+  // mesmo nome do menu do topo; em Juros, que tem sete abas, um nome curto para caberem numa linha
+  const curto = new Map([...MENU_TOPO.flatMap((c) => c.grupos.flatMap((g) => g.itens)), ["di1", "Juros futuros"], ["ntnb", "Juro real"], ["ettj", "Curva ANBIMA"], ["curva", "Curva e ferramentas"], ["credito", "Crédito ANBIMA"], ["indices", "Índices ANBIMA"], ["creditoprivado", "Crédito privado"]]);
+  sub.replaceChildren(...(opcoes.length > 1 ? opcoes.map((o) => { const b = el("button", {text: curto.get(o.value) || o.textContent});
     b.setAttribute("aria-pressed", o.value === base ? "true" : "false");
     b.onclick = () => { if (o.value === base) return; base = o.value; selBase.value = base; history.replaceState(null, "", (PAG === "academia" ? location.pathname : "") + "#" + base); montarDatas(); render(); window.scrollTo({top: 0}); };
     return b; }) : []));
@@ -10916,7 +11024,20 @@ function tabelasCompactas() {
     botaoVerMais(g, g, n - LINHAS_COMPACTA);
   });
 }
+// Colunas de texto à esquerda: numa tabela comum, a coluna com menos de 40% de números é texto; se for longo, quebra linha.
+function alinharColunas() {
+  document.querySelectorAll("#conteudo .tabela-wrap > table:not([class]):not([data-colunas])").forEach((t) => {
+    t.dataset.colunas = "1"; const corpo = t.tBodies[0], cab = t.tHead && t.tHead.rows[0]; if (!corpo || !cab) return;
+    [...cab.cells].forEach((th, k) => {
+      const cel = [...corpo.rows].map((r) => r.cells[k]).filter(Boolean), v = cel.map((c) => c.textContent.trim()).filter((x) => !vazioCel(x));
+      if (!k || !v.length || v.filter((x) => numeroDe(x) != null || /^\d\d\/\d\d/.test(x)).length >= v.length * 0.4) return;
+      const maior = Math.max(...v.map((x) => x.length)), cls = maior > 90 ? ["longo", "texto-longo"] : maior > 40 ? ["longo"] : [];
+      th.classList.add("tx"); cel.forEach((c) => c.classList.add("tx", ...cls));
+    });
+  });
+}
 function tabelasOrdenaveis() {
+  alinharColunas();
   document.querySelectorAll("#conteudo .tabela-wrap > table:not(.calor):not(.cal):not([data-ordem])").forEach((t) => {
     t.dataset.ordem = "0";
     const cab = t.tHead && t.tHead.rows.length === 1 ? t.tHead.rows[0] : null, corpo = t.tBodies[0];
@@ -11153,9 +11274,11 @@ addEventListener("beforeprint", () => {
   info.textContent = `Dados de ${dataSel ? fd(dataSel) : "–"} · impresso em ${String(h.getDate()).padStart(2, "0")}/${String(h.getMonth() + 1).padStart(2, "0")}/${h.getFullYear()} · ${location.href.split("?")[0]}`;
   document.querySelectorAll("#conteudo svg[width][height]:not([viewBox])").forEach((s) => s.setAttribute("viewBox", `0 0 ${s.getAttribute("width")} ${s.getAttribute("height")}`));
   document.querySelectorAll(".selic-stage").forEach((s) => s.classList.add("parado"));
+  document.querySelectorAll("#conteudo details.tema:not([open])").forEach((x) => { x.open = true; x.dataset.impressao = "1"; });
   QUADRO.forEach((f) => f());
 });
 addEventListener("afterprint", () => {
+  document.querySelectorAll("details.tema[data-impressao]").forEach((x) => { x.open = false; delete x.dataset.impressao; });
   IMPRIMINDO = false; tituloImpresso = null;
   document.body.classList.remove("imprime-uma"); document.querySelectorAll(".imprimir").forEach((x) => x.classList.remove("imprimir"));
   if (temaAntesImpressao) { temaAntesImpressao = null; document.documentElement.dataset.tema = "escuro"; COR.splice(0, COR.length, ...COR_ESCURO); render(); }
@@ -11263,6 +11386,7 @@ function curvaAnimada(s, datas, curvaDe, cfg) {
 // ============================================================ depois de cada desenho da página
 function enfeitar() {
   if (CHEIO && !conteudo.querySelector(".bloco.cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); LENIS?.start(); }
+  if (CELULAR()) conteudo.querySelectorAll(".atalhos .grupo").forEach((g) => centrar(g, g.querySelector('[aria-pressed="true"]')));
   ferramentasSecoes(); botoesEntenda(); tabelasOrdenaveis(); posicionarFerramentas();
   if (MENU && !MENU.isConnected) { document.removeEventListener("pointerdown", foraMenu, true); document.removeEventListener("keydown", teclaMenu, true); MENU = null; }
 }

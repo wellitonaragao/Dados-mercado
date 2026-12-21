@@ -12,6 +12,7 @@ from datetime import date
 import pandas as pd
 
 from comum import DADOS
+from macro_painel import completar_ettj
 
 RAIZ = DADOS.parent
 M = DADOS / "macro"
@@ -91,6 +92,7 @@ def calcular(juros_prob: dict | None = None) -> dict:
     # curva ANBIMA (ETTJ)
     e = _ler(DADOS / "anbima" / "ettj.csv")
     if len(e):
+        e = completar_ettj(e)
         u = e[e.data == e.data.max()].set_index("dias_uteis")
         dE = e.data.max()
         def em(du, col):

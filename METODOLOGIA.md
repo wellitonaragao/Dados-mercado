@@ -13,6 +13,7 @@ Carteira de referência para investimentos no exterior.
 - **Rebalanceamento:** volta a 80/20 no fechamento do último dia útil de cada mês. Entre essas datas, os pesos andam com o mercado.
 - **Calendário:** dias úteis brasileiros (datas da PTAX). Nos feriados dos EUA, os preços repetem o último fechamento.
 - **Base:** 100 em 04/01/2010. Nessa data a carteira também volta a 80/20, como no primeiro dia da série publicada, de modo que tudo de 2010 em diante é idêntico ao que já estava salvo.
+- **Correção de dado atrasado:** quando a fonte manda com atraso um preço, dividendo ou taxa, a coleta recalcula e corrige os últimos 30 dias da série; o valor antigo e o novo ficam em `data/revisoes.csv`. Diferença em data mais velha só é registrada, sem mudar a série.
 - **Histórico antes da base:** desde 28/03/2008, início do ETF ACWI (`scripts/backfill_8020.py`, rodado uma vez, mesmas fontes e mesma conta). Os níveis antes de 04/01/2010 ficam na mesma escala (a série chega a 100 na data-base). Em 2008–2009 o carrego do hedge usa o Fed Funds efetivo. Com o custo de mercado da B3 (variante abaixo), 2008 (desde 28/03) fica em −27,2% em vez de −27,0%: o cupom cambial chegou a 19 p.p. acima do Fed Funds em 23/10/2008, mas na média do ano ficou 1,9 p.p. acima, e a renda fixa pesa 20%.
 
 ### Variante com o custo de mercado do hedge (B3)
@@ -160,7 +161,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 ## Probabilidades das decisões de juros
 
-**Copom.** Vem das opções digitais de Copom da B3. Cada opção paga se a Selic mudar exatamente aquele valor na reunião, então o preço dela é lido como a probabilidade daquela decisão. Usamos o último preço negociado nos últimos 10 pregões e ajustamos as opções de cada reunião para somarem 100%.
+**Copom.** Vem das opções digitais de Copom da B3. Cada opção paga se a Selic mudar exatamente aquele valor na reunião, então o preço dela é lido como a probabilidade daquela decisão. Usamos o último preço negociado nos últimos 10 pregões. Quando os preços de uma reunião somam pelo menos 90%, eles são ajustados para somar 100%. Abaixo disso falta preço de alguma decisão (comum nas reuniões mais distantes), e cada chance aparece como negociada, sem ajuste: ajustar daria 100% a uma única opção com preço. A variação esperada da Selic só é calculada nas reuniões ajustadas. As datas das reuniões vêm de `config/copom_calendario.json` (calendário oficial do Banco Central).
 
 **Fed.** Usa o mesmo método do CME FedWatch, aplicado aos futuros de 30 dias de Fed Funds da CBOT (Yahoo Finance, fonte não oficial), guardados em `dados/macro/fed_funds_futuros.csv`.
 - O preço de cada contrato é 100 menos a taxa média do mês.
@@ -200,7 +201,7 @@ Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de
 
 - O texto fica em `config/analise.json` e vale para a data em `atualizado_em`. Ele é escrito a partir dos números do site, do resumo diário do cenário (notícias) e de relatórios de gestoras e corretoras citados em "Fontes".
 - Números entre chaves no texto, como `{di_1a}`, são preenchidos todo dia por `scripts/analise_numeros.py` com o dado mais recente: juros prefixados, reais e inflação implícita (ETTJ da ANBIMA, 1 a 10 anos), taxa a termo de 1 ano daqui a 1 ano = (1 + taxa de 2 anos)² ÷ (1 + taxa de 1 ano) − 1, Focus, SGS, spreads de crédito ANBIMA, índices IMA e IDA no ano, FRED, prêmio de prazo ACM, OCDE, Yahoo e as probabilidades do Copom (opções da B3) e do Fed (futuros de Fed Funds).
-- Quando a ANBIMA publica a curva do dia mais curta (sem um vértice, como o de 10 anos), o número desse vértice usa o dia mais recente que o tem, com essa data na lista de números.
+- Vértice prefixado de 10 anos: desde 11/12/2026 a ANBIMA publica a curva nominal só até 9,5 anos, porque não há título prefixado mais longo. O ponto de 10 anos é refeito com os parâmetros de Svensson que ela publica no mesmo dia (`macro_painel.completar_ettj`), os mesmos que reproduzem os outros vértices até a 4ª casa, e a implícita usa o juro real do mesmo dia. Só se faltarem os parâmetros o número usa o dia mais recente que tem o vértice, com essa data na lista de números.
 - `{copom_corte_abr}` e `{copom_corte_mar}`: chance de corte da Selic na reunião de abril e na de março, pelas opções da B3. Usam o dia mais recente em que havia preço tanto para corte quanto para manutenção naquela reunião, com essa data na lista de números. Com preço de um só resultado, o ajuste para 100% daria 0% ou 100% sem significado.
 - As probabilidades dos cenários são subjetivas. Não é recomendação de investimento.
 
@@ -249,7 +250,7 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - Fluxo por tipo de investidor: `dados/b3/participacao_investidores.csv` (R$ milhões; saldo compra − venda no mercado à vista). Fonte primária: B3, Boletim Diário do Mercado (participação dos investidores, D-2). O histórico inicial (dez/2025 a dez/2026) foi transcrito da página pública de fluxo do site Dados de Mercado, que republica a B3.
 - Coleta diária (`scripts/b3_participacao.py`, chamada pela rotina do Banco Central em `macro.py`): o boletim de cada dia traz compras e vendas acumuladas no mês até o pregão de dois dias úteis antes ("até o dia dd/mm/aaaa"). O saldo de um pregão é a diferença entre dois acumulados seguidos do mesmo mês; no primeiro pregão do mês, o próprio acumulado. O boletim guarda cerca de 21 dias, então a rotina consulta os últimos 30 dias corridos e só acrescenta datas novas. Nas datas em comum, confere com o histórico gravado e avisa se a diferença passar de R$ 1 milhão.
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
-- Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto.
+- Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto. Só entram meses fechados; o mês em andamento aparece quando o informe chega ao último dia útil (com tolerância de 2 dias úteis).
 
 ### P/L, dividend yield e prêmio de risco do Ibovespa
 
