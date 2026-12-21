@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: relógio das coletas, monitor de mercado, faixa de cotações e resumo do dia
+
+Pedido de 21/12/2026: resolver o atraso das coletas, deixar o monitor útil e bonito, abrir o gráfico ao clicar na faixa e tirar a repetição do resumo diário.
+
+- Coletas: `relogio.yml` e `scripts/vigia_coletas.py` conferem o que já devia ter rodado no dia e disparam só o que faltou (a rodada que falhou é tentada mais uma vez). `coleta-diaria.yml` ganhou a escolha da rodada no disparo manual (`modo`) e o tipo da rodada no nome. Para andar de 20 em 20 minutos, o dono do repositório precisa ligar a espera do ambiente `relogio` uma vez (passo a passo no README). Os horários antigos continuam como reserva.
+- Monitor de mercado: o mapa de calor virou quadros por grupo, com um período só (dia, semana, mês ou ano) e uma frase com o que mais saiu do normal. A lista tem todas as variações, a posição no histórico e ordenação pelo maior movimento. Clicar em qualquer indicador abre o gráfico ao lado no computador e no painel lateral em telas menores; as setas do teclado passam de um para o outro. Série sem mudança deixou de aparecer em laranja.
+- Corrigido: salvar a personalização na aba Monitor escondia os blocos Curvas, Extremos e Monitores do Resumo.
+- Faixa de cotações: cada item abre o gráfico do indicador em qualquer página, com mouse, toque ou teclado. O painel do histórico (`qdMontar`) é o mesmo dos Números do dia e mostra também a posição no histórico.
+- Resumo do dia: a seção abre pela "Leitura do dia", com título, número do dia com gráfico, o que andou desde a última edição e a pergunta em aberto (bloco `edicao` de `config/cenario.json`; sem ele, a página mostra o texto corrido de antes). `scripts/resumo_diario.py` dá a pauta e confere a edição contra as cinco anteriores: formato, aberturas, assuntos gastos, frases repetidas, excesso de números e indicador do número do dia. As edições ficam em `dados/cenario/edicoes.json`, com as de 08 a 18/12 recuperadas do histórico do repositório.
+- As instruções de escrita (`_estilo` e `_comentario`) não vão mais para o HTML da página.
+- Testes novos: `testes/test_vigia_coletas.py` e `testes/test_resumo_diario.py`.
+
 ## 21/12/2026: revisão completa (cálculos e layout)
 
 Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o design.

@@ -647,6 +647,7 @@ def atualizar(historico: bool = False) -> int:
         ("Leituras do cenário", _leituras),
         ("Política monetária (SGS, Focus com estatísticas e textos do Copom)", lambda: __import__("monetario").atualizar(historico)),
         ("Probabilidades dos cenários (histórico)", lambda: __import__("cenario_prob").atualizar()),
+        ("Edições do resumo do dia (histórico)", lambda: __import__("resumo_diario").atualizar()),
         ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
     ]
     inicio = time.monotonic()
