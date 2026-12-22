@@ -281,12 +281,12 @@
     if (!R.tabela) return;
     const a = R.atual;
     const s = nova("Regimes de crescimento e inflação: o que rendeu em cada um",
-      `Relógio de investimento (Merrill Lynch, 2004) com dados do Brasil, desde ${mesAno(R.inicio + "-01")}. Crescimento: IBC-Br (média de 3 meses sobre 1 ano antes) contra 3 meses atrás. Inflação: média dos 7 núcleos do IPCA em 12 meses contra 3 meses atrás. Retornos com o regime que se conhecia na época (o de 2 meses antes, porque o IBC-Br sai cerca de 45 dias depois do mês).`);
+      `Relógio de investimento (Merrill Lynch, 2004) com dados do Brasil, desde ${mesAno(R.inicio + "-01")}. Crescimento: IBC-Br (média de 3 meses sobre 1 ano antes) contra 3 meses atrás. Inflação: média dos 7 núcleos do IPCA em 12 meses contra 3 meses atrás. Retornos com o regime que se conhecia na época (o de 3 meses antes, porque o IBC-Br sai em meados do segundo mês seguinte). A série do IBC-Br é a de hoje, já revisada: a da época podia ser um pouco diferente.`);
     explica(s, "cada quadrante é um regime. O ponto colorido é o mês mais recente e o rastro, os 12 meses anteriores. A tabela mostra o retorno anualizado de cada classe nos meses de cada regime e quanto ficou acima ou abaixo do CDI.",
       "mostra quais classes costumam ganhar no regime em que estamos e para onde o rastro aponta. É média histórica, com poucos ciclos: serve para checar se a carteira está coerente com o regime, não como regra de alocação.");
     const linha = R.tabela.find((t) => t.regime === a.reg) || {ativos: {}};
-    const rank = Object.entries(linha.ativos).filter(([k, v]) => v && k !== "CDI").sort((p, q) => q[1].sobre_cdi - p[1].sobre_cdi);
-    leitura(s, `Em ${mesAno(a.mes + "-01")}, o regime é ${a.reg}: o crescimento do IBC-Br ${a.dc >= 0 ? "acelera" : "desacelera"} (${fSin2(a.dc)} p.p. em 3 meses, a ${pct(a.cres)} em 12 meses) e a inflação dos núcleos ${a.di >= 0 ? "acelera" : "desacelera"} (${fSin2(a.di)} p.p., a ${pct(a.infl)})${Math.min(Math.abs(a.dc), Math.abs(a.di)) < 0.1 ? "; o ponto está quase na fronteira entre dois regimes, então a classificação pode mudar com o próximo dado" : ""}. Nesse regime, desde ${R.inicio.slice(0, 4)}, ${rank.length ? `o melhor foi ${rank[0][0]} (${fSin(rank[0][1].sobre_cdi)} p.p. ao ano sobre o CDI) e o pior, ${rank[rank.length - 1][0]} (${fSin(rank[rank.length - 1][1].sobre_cdi)} p.p.)` : "não há meses suficientes"}.`);
+    const CO = linha.comum || {}, rank = Object.entries(CO.sobre_cdi || {}).sort((p, q) => q[1] - p[1]);
+    leitura(s, `Em ${mesAno(a.mes + "-01")}, o regime é ${a.reg}: o crescimento do IBC-Br ${a.dc >= 0 ? "acelera" : "desacelera"} (${fSin2(a.dc)} p.p. em 3 meses, a ${pct(a.cres)} em 12 meses) e a inflação dos núcleos ${a.di >= 0 ? "acelera" : "desacelera"} (${fSin2(a.di)} p.p., a ${pct(a.infl)})${Math.min(Math.abs(a.dc), Math.abs(a.di)) < 0.1 ? "; o ponto está quase na fronteira entre dois regimes, então a classificação pode mudar com o próximo dado" : ""}. ${rank.length ? `Nos ${CO.meses} meses desse regime em que todas as classes têm dado (desde ${CO.inicio.slice(0, 4)}), o melhor foi ${rank[0][0]} (${fSin(rank[0][1])} p.p. ao ano sobre o CDI) e o pior, ${rank[rank.length - 1][0]} (${fSin(rank[rank.length - 1][1])} p.p.).` : "Ainda não há meses suficientes desse regime para comparar as classes."}`);
     const g = el("div", {class: "grafico"}); s.appendChild(g); relogio(g, R);
     // por que o último ponto fica uns dois meses atrás (pergunta de 18/12/2026): o IBC-Br sai cerca de 45 dias depois do mês
     { const [ya, ma] = a.mes.split("-").map(Number), prox = new Date(Date.UTC(ya, ma, 1)), sai = new Date(Date.UTC(ya, ma + 2, 1));
@@ -305,7 +305,7 @@
     };
     s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["sobre_cdi", "Acima do CDI"], ["anual", "Retorno anualizado"]], est("regimes").modo, (v) => { est("regimes").modo = v; tab(); })));
     s.appendChild(caixa); tab();
-    nota(s, "Retornos em reais. IDA e índice 80/20 têm menos meses (começam em 2009 e 2008). Média de poucos ciclos: um regime pode ter sido dominado por um único episódio (2008, 2015, 2020). Não é recomendação de investimento.");
+    nota(s, "Retornos em reais. IDA e índice 80/20 têm menos meses (começam em 2009 e 2008), então a tabela não serve para comparar uma classe com outra em períodos diferentes; a frase acima compara só os meses em comum. Média de poucos ciclos: um regime pode ter sido dominado por um único episódio (2008, 2015, 2020). Não é recomendação de investimento.");
   }
 
   // ---------------------------------------------------------------- liga nas páginas

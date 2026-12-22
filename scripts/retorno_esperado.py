@@ -121,6 +121,16 @@ def _eua(anos: list[int], hoje: str) -> dict | None:
     return {"data": pts[5].data, "ust5": float(pts[5].valor), "ff": float(ff.valor), "data_ff": ff.data, "fwd": fwd}
 
 
+def custo_hedge() -> dict | None:
+    """Custo extra do hedge na B3: cupom cambial limpo de 30 dias menos SOFR (p.p. ao ano), média desde abr/2018 e hoje."""
+    try:
+        c, s = (pd.read_csv(RAIZ / "data" / a, dtype={"data": str}).drop_duplicates("data", keep="last").set_index("data").valor for a in ("cupom_limpo_30d.csv", "sofr.csv"))
+    except FileNotFoundError:
+        return None
+    x = (c - s.reindex(c.index)).dropna()
+    return {"media": round(float(x.mean()), 2), "hoje": round(float(x.iloc[-1]), 2), "data": x.index[-1], "desde": x.index[0]} if len(x) > 250 else None
+
+
 def _media_geo(v: list) -> float | None:
     v = [x for x in v if x is not None]
     return (np.prod([1 + x / 100 for x in v]) ** (1 / len(v)) - 1) * 100 if v else None
@@ -172,11 +182,13 @@ def montar() -> dict:
     if B:
         add("Ações Brasil (Ibovespa)", "Ações Brasil", "Renda variável", "Lucro/preço do Ibovespa hoje (P/L próprio da página) como retorno real de longo prazo + IPCA do Focus. Supõe P/L estável e lucro crescendo com a economia.",
             {a: nom(B["ey"], a) for a in anos})
-    if U:
+    H = custo_hedge()
+    if U and H:
         add("Treasury 5 anos com hedge para R$", "Treasury c/ hedge", "Exterior",
-            "Carrego: taxa do Treasury de 5 anos hoje + (CDI do ano − Fed Funds de hoje). A termo: igual à taxa pré a termo do Brasil, porque o hedge troca o juro americano pelo brasileiro.",
-            {a: U["ust5"] + cdi[a] - U["ff"] for a in anos}, {a: T[a][0] for a in anos},
-            nota="Não inclui o custo extra do hedge na B3 (cupom cambial acima da SOFR), que tem ficado entre 0,8 e 2,2 p.p. ao ano.")
+            "Carrego: taxa do Treasury de 5 anos hoje + (CDI do ano − Fed Funds de hoje) − custo extra do hedge na B3. A termo: taxa pré a termo do Brasil menos o mesmo custo, porque o hedge troca o juro americano pelo brasileiro.",
+            {a: U["ust5"] + cdi[a] - U["ff"] - H["media"] for a in anos}, {a: T[a][0] - H["media"] for a in anos},
+            nota="Desconta {} p.p. ao ano de custo extra do hedge na B3: cupom cambial de 30 dias acima da SOFR, média desde abril de 2018 (hoje, {} p.p.).".format(*(f"{H[k]:.2f}".replace(".", ",") for k in ("media", "hoje"))))
+    if U:
         add("Treasury 5 anos sem hedge (em R$)", "Treasury s/ hedge", "Exterior",
             "Carrego: taxa do Treasury de 5 anos hoje. A termo: taxa a termo de 1 ano da curva americana. Mais a variação do dólar que o Focus espera para o ano.",
             {a: ((1 + U["ust5"] / 100) * (1 + dcambio[a] / 100) - 1) * 100 for a in anos},
@@ -197,13 +209,14 @@ def montar() -> dict:
         "anos": anos,
         "anos_repetidos": [a for a in anos if a > min(ultimo_focus.values())],
         "ultimo_focus": min(ultimo_focus.values()),
+        "repetidos": [n for ind, n in (("Selic", "a Selic"), ("IPCA", "o IPCA"), ("Câmbio", "o câmbio")) if ultimo_focus.get(ind, 9999) < anos[-1]],
         "ipca": [_r(ipca[a]) for a in anos],
         "cdi": [_r(cdi[a]) for a in anos],
         "macro": macro,
         "classes": classes,
         "datas": {"focus": hoje_focus, "ettj": d_ettj, "ima": d_ima, "credito": d_cred, "bolsa": B["data"] if B else None, "eua": U["data"] if U else None},
         "bolsa": {k: _r(v) for k, v in B.items() if k != "data"} if B else None,
-        "eua": {"ust5": _r(U["ust5"]), "ff": _r(U["ff"])} if U else None,
+        "eua": {"ust5": _r(U["ust5"]), "ff": _r(U["ff"]), "custo_hedge": H["media"] if H else None} if U else None,
         "cambio_inicio": _r(cambio[a0 - 1]), "spreads": {k: _r(v) for k, v in SP.items()}, "prazo_credito": _r(prazo_cred, 1),
     }
 
