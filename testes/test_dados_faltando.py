@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import comum  # noqa: E402
 import global_macro as gm  # noqa: E402
+import global_painel as gp  # noqa: E402
 import macro  # noqa: E402
 
 
@@ -84,13 +85,31 @@ def test_base_parada_completa_com_comunicados_e_guarda_o_ja_lido(monkeypatch, tm
     pedidos = []
     monkeypatch.setattr(gm, "PASTA", tmp_path)
     monkeypatch.setattr(gm, "hoje_brasilia", lambda: date(2026, 12, 22))
-    monkeypatch.setattr(gm, "resultados_pdf", lambda a, b: pedidos.append((a, b)) or [linha("2026-12-10", "30-Year")])
+    monkeypatch.setattr(gm, "resultados_pdf", lambda dias: pedidos.append(dias) or [linha("2026-12-10", "30-Year")])
     d = gm.completar_leiloes(api)
     assert d.auction_date.tolist() == ["2026-10-15", "2026-12-08", "2026-12-10"]
-    assert pedidos == [(date(2026, 10, 16), date(2026, 12, 22))]  # o já gravado fica mesmo que a releitura não o traga
+    assert (pedidos[0][0], pedidos[0][-1]) == (date(2026, 12, 22), date(2026, 12, 8))  # o incompleto fica por último
     monkeypatch.setattr(gm, "hoje_brasilia", lambda: date(2026, 10, 20))
     gm.completar_leiloes(api)
     assert len(pedidos) == 1  # base em dia: não busca comunicado
+
+
+def test_dias_a_ler_pula_o_que_ja_esta_completo():
+    extra = pd.DataFrame({"auction_date": ["2026-12-08", "2026-12-09"], "comp_accepted": [38.0, None]})
+    d = gm.dias_a_ler(extra, date(2026, 12, 4), date(2026, 12, 22))
+    assert date(2026, 12, 8) not in d and d[-1] == date(2026, 12, 9)
+    assert d[0] == date(2026, 12, 22) and date(2026, 12, 7) in d
+
+
+def test_quadro_de_compradores_com_pontos_e_rodape_colado():
+    colado = (NOTE.replace("Primary Dealers4 0", "......Primary Dealers40").replace("Direct Bidders4 0", "......Direct Bidders4.....0")
+              .replace(" 8,762,800,000\n", " 8,762,800,000......\n"))
+    assert gm.ler_resultado(colado)["comp_accepted"] == 38.7851
+
+
+def test_mes_com_buraco_nao_entra_no_total():
+    datas = pd.Series(["2026-09-29", "2026-10-06", "2026-10-13", "2026-11-30", "2026-12-07", "2026-12-14"])
+    assert gp.meses_incompletos(datas) == {pd.Timestamp("2026-10-01"), pd.Timestamp("2026-11-01")}
 
 
 def test_serie_do_fred_tem_um_nome_so(tmp_path):
