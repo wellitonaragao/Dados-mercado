@@ -197,12 +197,15 @@ def leiloes(dias_recentes: int = 45) -> dict:
     g = l.groupby(["data", "titulo", "vencimento"])
     a = pd.DataFrame({
         "oferta": g.apply(lambda x: x.loc[x.primeira, "oferta"].sum(), include_groups=False),
-        "aceita": g.quantidade_aceita.sum(),
+        "aceita": g.apply(lambda x: x.loc[x.primeira, "quantidade_aceita"].sum(), include_groups=False),
+        "oferta2": g.apply(lambda x: x.loc[~x.primeira, "oferta"].sum(), include_groups=False),
+        "aceita2": g.apply(lambda x: x.loc[~x.primeira, "quantidade_aceita"].sum(), include_groups=False),
         "taxa_media": g.apply(lambda x: x.loc[x.primeira, "taxa_media"].max(), include_groups=False),
         "taxa_corte": g.apply(lambda x: x.loc[x.primeira, "taxa_corte"].max(), include_groups=False),
         "financeiro": g.financeiro.sum() / 1e6,
     }).reset_index()
     a["colocacao"] = np.where(a.oferta > 0, a.aceita / a.oferta * 100, np.nan)
+    a["colocacao2"] = np.where(a.oferta2 > 0, a.aceita2 / a.oferta2 * 100, np.nan)
     for c in ("taxa_media", "taxa_corte"):  # sem venda, o Tesouro publica taxa zero
         a.loc[(a[c] <= 0) | (a.aceita <= 0), c] = np.nan
     t = _csv(DADOS / "anbima" / "titulos_publicos.csv", dtype={"data": str, "vencimento": str}, usecols=["data", "titulo", "vencimento", "tx_indicativa"])
@@ -227,7 +230,7 @@ def leiloes(dias_recentes: int = 45) -> dict:
     mens.index.name = "mes"
     cols = ["mes", *[f"financeiro_{c}" for c in GRUPOS], *[f"colocacao_{c}" for c in GRUPOS], *[f"dif_bps_{c}" for c in GRUPOS]]
     return {
-        "recentes": tab(rec, ["data", "titulo", "vencimento", "oferta", "aceita", "colocacao", "taxa_media", "taxa_corte", "secundario", "dif_bps", "financeiro"], 4),
+        "recentes": tab(rec, ["data", "titulo", "vencimento", "oferta", "aceita", "colocacao", "colocacao2", "taxa_media", "taxa_corte", "secundario", "dif_bps", "financeiro"], 4),
         "mensal": tab(mens.reset_index(), cols, 2),
         "ultima_data": a.data.max(),
     }

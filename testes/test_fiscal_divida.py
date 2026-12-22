@@ -188,6 +188,20 @@ def test_colocacao_e_diferenca_dos_leiloes():
             assert lin[ix["colocacao"]] == pytest.approx(lin[ix["aceita"]] / lin[ix["oferta"]] * 100, abs=0.01)
 
 
+def test_cada_volta_do_leilao_sobre_a_propria_oferta(tmp_path, monkeypatch):
+    """NTN-F 2033 de 17/12/2026: vendeu 60% na 1.ª volta e quase tudo na 2.ª; juntar as duas daria 85% e esconderia a demanda fraca."""
+    (tmp_path / "macro").mkdir()
+    (tmp_path / "macro/leiloes_tesouro.csv").write_text(
+        "data,titulo,tipo,volta,liquidacao,vencimento,oferta,taxa_media,taxa_corte,quantidade_aceita,financeiro\n"
+        "2026-12-17,NTN-F,Venda,1.ª volta,2026-12-18,2033-01-01,500000,14.233,14.234,300000,266000000\n"
+        "2026-12-17,NTN-F,Venda,2.ª volta,2026-12-21,2033-01-01,125000,14.233,14.233,124990,111000000\n", encoding="utf-8")
+    monkeypatch.setattr(pf, "DADOS", tmp_path)
+    r = pf.leiloes()
+    x = dict(zip(r["recentes"]["colunas"], r["recentes"]["linhas"][0]))
+    assert x["colocacao"] == pytest.approx(60) and x["colocacao2"] == pytest.approx(99.99, abs=0.01) and x["financeiro"] == pytest.approx(377)
+    assert dict(zip(r["mensal"]["colunas"], r["mensal"]["linhas"][0]))["colocacao_NTN-F"] == pytest.approx(60)
+
+
 @precisa
 def test_expectativas_trazem_abrangencia():
     ex = pf.montar()["expectativas"]

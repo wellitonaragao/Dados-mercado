@@ -10,11 +10,14 @@ import resumo_diario as r  # noqa: E402
 IDS = {"sp500", "ust10", "brent"}
 CORPO = ("A safra recorde de soja virou assunto de todos os produtores do Centro-Oeste nesta semana. "
          + "Cada cooperativa conta uma história própria sobre frete, armazém e preço pago na porteira da fazenda. " * 4
+         + "\n\nO frete é outra conversa. " + "Caminhão parado custa caro e ninguém quer pagar a espera na fila do porto. " * 2
          + "\n\nQuem compra ração também sente a mudança. " + "O produtor de frango faz contas novas e espera pagar menos pelo milho nos meses seguintes. " * 3).strip()
 
 
 def _ed(**k):
     return {"data": "2026-12-22", "texto": CORPO, "titulo": "A safra muda a conta da ração", "formato": "historia",
+            "abertura": "Se você achou o frango caro no mercado, a explicação começa bem longe da prateleira, numa lavoura do Centro-Oeste.",
+            "intertitulos": ["A safra", "O caminhão", "O frango"],
             "numero": {"indicador": "sp500", "valor": "6%", "texto": "x"}, "retomada": [{"antes": "a", "agora": "b"}],
             "pergunta": {"texto": "E o frete?", "quando": "2026-12-23"}, **k}
 
@@ -45,6 +48,14 @@ def test_barra_texto_copiado_e_excesso_de_numeros():
     e = " ".join(r.conferir(_ed(), [{"data": "2026-12-21", "texto": "Antes. " + CORPO}], IDS))
     assert "repetem a edição de 2026-12-21" in e
     assert any("números" in x for x in r.conferir(_ed(texto=CORPO + " Foram 1,2, 3,4, 5,6, 7,8, 9,1, 2,3, 4,5, 6,7 e 8,9."), [], IDS))
+
+
+def test_newsletter_abertura_e_intertitulos():
+    assert any("sem cumprimento" in e for e in r.conferir(_ed(abertura="Bom dia. " + _ed()["abertura"]), [], IDS))
+    assert any("sem números" in e for e in r.conferir(_ed(abertura=_ed()["abertura"] + " Subiu 5,9%."), [], IDS))
+    assert any("um por parágrafo" in e for e in r.conferir(_ed(intertitulos=["Só um"]), [], IDS))
+    e = " ".join(r.conferir(_ed(), _hist(abertura="Se você dormiu tarde", intertitulos=["O FRANGO"]), IDS))
+    assert "começa como a de uma edição recente" in e and "'O frango' já apareceu" in e
 
 
 def test_datas_prazos_e_nomes_nao_contam_como_numero():

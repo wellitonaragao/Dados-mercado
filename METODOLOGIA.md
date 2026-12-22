@@ -91,7 +91,7 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 - **Lista de publicações** (`dados/cenario/leituras.csv`, só acrescenta): todo dia o robô lê as fontes e grava título, link, data, fonte e um trecho. A região (Brasil, EUA, China, resto do mundo) vem da fonte ou de palavras-chave no título.
 - **Textos das publicações oficiais** (ramo `leituras`, arquivo `textos.json`, desde 17/12/2026): nos dias úteis às 5h20, `scripts/leituras_textos.py` (workflow `leituras-textos.yml`) baixa o texto corrido das publicações de Copom/BCB (pelo feed do BCB), Fed, BCE, BIS e Ipea desde a última atualização do resumo, com fonte, link e situação de cada leitura. A tarefa da manhã lê esse arquivo antes de ir à internet. Jornais e Blog do IBRE não têm o texto guardado, só título, link e trecho, porque o texto é dos veículos e o repositório é público. O arquivo não entra no site nem no ramo principal.
   - Fontes: Blog do IBRE (FGV) por categoria; Carta de Conjuntura do Ipea; atas e comunicados do Copom; Fed (decisões e discursos); Liberty Street Economics (Fed de Nova York); BCE; discursos de bancos centrais reunidos pelo BIS, só os de economia e mercados; manchetes de macro (filtradas por palavras-chave) de Valor Econômico, Folha, Estadão, InfoMoney e g1.
-- **Resumo escrito** (`config/cenario.json`): uma tarefa agendada, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo.
+- **Resumo escrito** (`config/cenario.json`): uma tarefa agendada, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo. Desde 21/12/2026 a leitura do dia tem formato de newsletter: abertura em tom de conversa, um intertítulo por parágrafo, o que andou desde a última edição e o que olhar a seguir.
   - Cada ponto tem o link da fonte.
   - O envio do arquivo para o GitHub dispara o workflow `pagina.yml`, que refaz a página na hora.
 - **Setas de cada tema:** a seta mostra a direção (subindo, caindo, estável, misto) e a cor mostra se é bom (verde), ruim (vermelho), atenção (laranja) ou neutro (cinza) para a economia e os mercados.
@@ -209,7 +209,7 @@ Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de
 
 Aba "Sugestão de alocação", montada por `scripts/alocacao_sugerida.py` com os limites de `config/alocacao.json`.
 
-- Cada classe tem um sinal de preço: um número da coleta comparado a dois limites (+1 acima do alto, −1 abaixo do baixo, 0 entre os dois). Regras: juro real da Selic sobre o IPCA esperado menos o juro neutro (CDI); inflação implícita de 3 anos menos o IPCA médio do Focus nos 3 anos (prefixado curto contra NTN-B curta, um o espelho do outro); inflação implícita de 10 anos menos o IPCA de longo prazo do Focus (prefixado longo contra NTN-B longa); spread AA de 2 anos (crédito); lucro/preço do Ibovespa menos o juro real da NTN-B de 10 anos (ações); CDI menos Fed Funds (dólar sem hedge); Treasury de 5 anos menos Fed Funds menos o custo extra do hedge na B3 (Treasury com hedge).
+- Cada classe tem um sinal de preço: um número da coleta comparado a dois limites (+1 acima do alto, −1 abaixo do baixo, 0 entre os dois). Regras: juro real da Selic sobre o IPCA esperado menos o juro neutro do Banco Central (CDI; o da IFI aparece ao lado, só para comparar); inflação implícita de 3 anos menos o IPCA médio do Focus nos 3 anos (prefixado curto contra NTN-B curta, um o espelho do outro); inflação implícita de 10 anos menos o IPCA de longo prazo do Focus (prefixado longo contra NTN-B longa); spread AA de 2 anos (crédito); lucro/preço do Ibovespa menos o juro real da NTN-B de 10 anos (ações); CDI menos Fed Funds (dólar sem hedge); Treasury de 5 anos menos Fed Funds menos o custo extra do hedge na B3 (Treasury com hedge).
 - A visão do cenário vem do campo `visao` da ideia correspondente em `config/analise.json` (favorável +1, neutra 0, cautela −1).
 - Sugestão = soma dos dois, de −2 (abaixo) a +2 (acima). Com um só sinal, fica no máximo em "levemente". Classes sem dado diário (multimercado, FII) ficam sem sugestão.
 - Os limites são regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos. É direção relativa a uma carteira neutra, não peso de carteira nem recomendação. Testes em `testes/test_alocacao_sugerida.py`.
@@ -262,6 +262,9 @@ Calculados por `scripts/graficos_mercado.py`, que lê só o que a coleta já gua
 - Prazos: dia, semana (7 dias), mês (mesma data do mês anterior) e ano (último fechamento do ano anterior) como no monitor; 12 meses e 5 anos são acumulados. "Do recorde" compara com o maior fechamento da série guardada e não vale para câmbio e VIX. Volatilidade: desvio-padrão dos retornos diários (log) de 252 pregões × √252.
 - Cor: variação do prazo dividida pela volatilidade do ativo levada ao mesmo prazo (raiz do tempo).
 - Comparação: todos partem de zero no começo do período ou, se algum ativo for mais novo, na data em que ele passa a ter dados.
+- Retorno mês a mês: último fechamento do mês ÷ último do mês anterior − 1, na moeda escolhida, calculado na página (`grMeses`). Sem o mês anterior, a célula fica vazia. O mês em andamento aparece com contorno tracejado. A cor divide o retorno pelo desvio-padrão dos meses do próprio ativo.
+- Quem andou junto: correlação das variações de sexta a sexta nas últimas 52 semanas completas (mínimo de 40 em comum) com dez representantes: Ibovespa, S&P 500, Stoxx 600, Xangai, emergentes, Treasuries longos, high yield, dólar, ouro e Brent. Os dois ativos vão na mesma moeda escolhida. Semanal porque as bolsas fecham em horas diferentes.
+- Lado a lado: cada quadro tem a própria escala; a linha tracejada é o valor no começo do período. "Meus" fica guardado só no navegador de quem usa.
 - Limites: petróleo, metais e grãos são o futuro mais próximo, sem ajuste na troca de contrato; o WTI negativo de 20/04/2020 fica ausente. Soja e milho em US$ por bushel. O CSI 300 ficou fora porque o Yahoo não guarda o histórico.
 
 ### P/L, dividend yield e prêmio de risco do Ibovespa
@@ -346,8 +349,9 @@ vai para a lista de falhas da geração e some da página, sem derrubar o resto.
 - **Juro neutro em faixa (Brasil).** Quatro medidas mensais do juro real neutro: Focus (Selic esperada para daqui a 4 anos ÷ IPCA
   esperado no mesmo ano), NTN-B (juro real a termo de 5 anos começando em 5, interpolado pela duration; existe só desde 2021,
   quando a base passa a ter NTN-B curtas, e inclui prêmio de prazo), estimativas publicadas (`config/juro_neutro.json`; a da IFI,
-  mediana de 25 estimativas, foi lida em reportagem sobre a nota técnica de 04/12/2026) e o parâmetro de 5% da regra de Taylor
-  do site. A faixa vai da menor à maior. A regra de Taylor é linear no neutro, então a faixa da regra é a linha do site deslocada.
+  mediana de 25 estimativas, foi lida em reportagem sobre a nota técnica de 04/12/2026) e a hipótese de 5% que o Banco Central usa
+  nos modelos (ata da 267ª reunião do Copom, dezembro de 2024; nenhuma ata até a 283ª trouxe outro número). É esse número, em
+  `config/referencias.json`, que entra na regra de Taylor, na página Fiscal e no sinal do CDI da sugestão de alocação. A faixa vai da menor à maior. A regra de Taylor é linear no neutro, então a faixa da regra é a linha do site deslocada.
   Referências: Laubach e Williams (2003), Holston, Laubach e Williams (2017), BCB (box do RPM sobre o juro neutro), IFI.
 - **Ancoragem das expectativas (Brasil).** Sensibilidade da expectativa de IPCA de 3 anos à frente à do ano corrente:
   regressão das variações semanais das medianas do Focus em janela móvel de 104 semanas, sem as semanas de virada de ano
@@ -457,7 +461,7 @@ Cálculos em `scripts/politica_fiscal.py`, testados em `testes/test_fiscal_divid
 
 **Rolagem.** Emissões da DPMFi em 12 meses ÷ resgates da DPMFi em 12 meses × 100. Acima de 100%, o Tesouro emitiu mais do que resgatou no período. A reserva de liquidez tem série própria.
 
-**Leilões.** Um leilão = data, título e vencimento. Colocação = quantidade aceita ÷ quantidade ofertada × 100. A aceita soma a segunda volta e a ofertada é a da primeira, por isso a colocação pode passar de 100%. Taxa zero publicada sem venda vira vazio. Diferença para o secundário = (taxa de corte − taxa indicativa da ANBIMA do mesmo título no mesmo dia) × 100, em bps; na LFT não se calcula, porque a taxa é ágio ou deságio sobre a Selic. A taxa indicativa é do fim do dia e o leilão é de manhã, então a diferença inclui o movimento do dia.
+**Leilões.** Um leilão = data, título e vencimento. Colocação = quantidade aceita ÷ quantidade ofertada × 100, só da primeira volta. A segunda, em que apenas os dealers compram, à taxa média da primeira, tem oferta própria (até 25% a mais) e coluna à parte; o financeiro soma as duas. Até 21/12/2026 a conta juntava as duas voltas sobre a oferta da primeira, passava de 100% e escondia demanda fraca (NTN-F 2033 de 17/12/2026: 60% na primeira volta aparecia como 85%). Taxa zero publicada sem venda vira vazio. Diferença para o secundário = (taxa de corte − taxa indicativa da ANBIMA do mesmo título no mesmo dia) × 100, em bps; na LFT não se calcula, porque a taxa é ágio ou deságio sobre a Selic. A taxa indicativa é do fim do dia e o leilão é de manhã, então a diferença inclui o movimento do dia.
 
 **Expectativas.** Cada linha mostra a abrangência da própria fonte (setor público consolidado, governo central ou governo geral do FMI) e não é convertida de uma para outra. O Prisma publica primário e nominal do governo central em R$ milhões; a conversão para % do PIB é mediana do resultado ÷ mediana do PIB nominal no mesmo envio, uma aproximação do site. Revisões = valor do envio mais recente menos o de envios anteriores, para o mesmo ano.
 

@@ -42,7 +42,9 @@ function abrir(arquivo, hash) {
       }
       if (hash === "graficos") {  // gráficos de mercado (21/12/2026): o gráfico, a comparação e a tabela
         const sec = d.getElementById("graficos-de-mercado"), n = d.querySelectorAll("tr[data-busca]").length;
-        r.gr = {ativos: n, nome: sec?.querySelector(".gr-topo h3")?.textContent, grafico: !!sec?.querySelector(".grafico svg path"), frase: sec?.querySelector(".mm-frase")?.textContent || ""};
+        r.gr = {ativos: n, nome: sec?.querySelector(".gr-topo h3")?.textContent, grafico: !!sec?.querySelector(".grafico svg path"), frase: sec?.querySelector(".mm-frase")?.textContent || "",
+          meses: d.querySelectorAll(".gr-meses tbody tr").length, juntos: d.querySelectorAll(".gr-co > div").length};
+        sec?.querySelector(".gr-cab button[data-v=varios]")?.click(); r.gr.lado = d.querySelectorAll(".gr-grade .gr-mini").length;
       }
       if (hash === "curva") {  // curva e ferramentas de renda fixa (etapa 03)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
@@ -198,6 +200,7 @@ if (process.argv[2] === "--pagina") {
       const v = r.gr || {};
       if (!(v.ativos >= 40)) problemas.push(`gráficos de mercado com ${v.ativos || 0} ativos`);
       if (v.nome !== "S&P 500" || !v.grafico || !/^S&P 500: [+−]\d/.test(v.frase)) problemas.push("gráfico do S&P 500 não abriu pelo link: " + JSON.stringify(v));
+      if (!(v.meses >= 10) || !(v.juntos >= 5) || !(v.lado >= 5)) problemas.push("mês a mês, quem andou junto ou lado a lado incompletos: " + JSON.stringify(v));
     }
     if (p === "index.html") {  // Resumo: curvas, carta do dia e quadro de política; "O que mudou?" e "Entenda o cenário" saíram em 15/12/2026
       const v = r.vg || {};

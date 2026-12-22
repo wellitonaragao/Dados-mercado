@@ -221,7 +221,7 @@ def copom_tabelas(s: pd.DataFrame) -> tuple[dict, dict]:
 
 def leiloes_ntnb() -> dict:
     l = ler("leiloes_tesouro.csv")
-    cols = ["data", "vencimento", "oferta", "vendido", "taxa_media", "taxa_corte", "financeiro", "voltas", "anbima", "dif_bps"]
+    cols = ["data", "vencimento", "oferta", "vendido", "pct1", "pct2", "taxa_media", "taxa_corte", "financeiro", "voltas", "anbima", "dif_bps"]
     if l.empty:
         return {"colunas": cols, "linhas": []}
     l = l[(l.titulo == "NTN-B") & (l.tipo == "Venda") & (l.data >= "2012-01-01")].copy()
@@ -241,6 +241,9 @@ def leiloes_ntnb() -> dict:
     t = t[t.titulo == "NTN-B"].drop(columns="titulo").rename(columns={"tx_indicativa": "anbima"})
     r = r.merge(t, on=["data", "vencimento"], how="left")
     r["dif_bps"] = (r.taxa_corte - r.anbima) * 100
+    for c, volta in (("pct1", l.primeira), ("pct2", ~l.primeira)):  # vendido ÷ ofertado em cada volta
+        v = l[volta].groupby(["data", "vencimento"])[["quantidade_aceita", "oferta"]].sum()
+        r = r.merge((v.quantidade_aceita / v.oferta.where(v.oferta > 0) * 100).rename(c).reset_index(), on=["data", "vencimento"], how="left")
     return tab(r.sort_values(["data", "vencimento"]), cols)
 
 

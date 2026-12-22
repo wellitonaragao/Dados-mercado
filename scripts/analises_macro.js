@@ -25,7 +25,7 @@
     const N = A.neutro || {};
     if (N.focus) {
       const s = nova("Juro neutro: faixa de estimativas",
-        "Juro real neutro (% a.a.) por quatro caminhos: Focus (Selic esperada daqui a 4 anos ÷ IPCA esperado no mesmo ano), NTN-B (juro real a termo de 5 anos começando daqui a 5, interpolado pela duration; inclui prêmio de prazo), estimativas publicadas e o parâmetro da regra de Taylor do site. A faixa sombreada vai da menor à maior medida de mercado e o parâmetro do site, mês a mês.");
+        "Juro real neutro (% a.a.) por quatro caminhos: Focus (Selic esperada daqui a 4 anos ÷ IPCA esperado no mesmo ano), NTN-B (juro real a termo de 5 anos começando daqui a 5, interpolado pela duration; inclui prêmio de prazo), estimativas publicadas e a hipótese que o Banco Central usa nos modelos, a mesma da regra de Taylor do site. A faixa sombreada vai da menor à maior medida de mercado e o parâmetro do site, mês a mês.");
       explica(s, "o juro neutro é a taxa real que nem acelera nem freia a economia. Ninguém observa esse número: cada método dá um valor, e a faixa mostra essa incerteza. Juro real ex-ante acima da faixa toda = política monetária restritiva por qualquer medida.",
         "o neutro define até onde a Selic pode cair sem reacender a inflação. Um neutro mais alto (risco fiscal, prêmio de prazo) significa juros reais altos por mais tempo: bom para quem carrega NTN-B e pós-fixado, ruim para bolsa e para o custo da dívida.");
       const R = N.referencias || [];
@@ -36,7 +36,7 @@
         {nome: "Juro real ex-ante (Selic ÷ Focus 12 meses)", cor: COR[0], rows: serie(N.exante)},
         {nome: "Focus: Selic ÷ IPCA daqui a 4 anos", cor: COR[1], rows: serie(N.focus)},
         {nome: "NTN-B: real a termo 5 anos daqui a 5", cor: COR[2], rows: serie(N.ntnb)},
-        {nome: `Parâmetro do site (${f1(N.site)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: serie(N.exante).map((r) => ({data: r.data, v: N.site}))}]]],
+        {nome: `Banco Central (${f1(N.site)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: serie(N.exante).map((r) => ({data: r.data, v: N.site}))}]]],
         d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", H: 300, banda, rotBanda: "Faixa das estimativas", aria: "Juro real ex-ante contra a faixa do juro neutro"});
       tabela(s, ["Estimativa", "% a.a.", "Data", "Fonte"], R.map((r) => [r.nome, r.v == null ? "–" : f2(r.v), r.data ? fd(r.data) : "–", r.fonte || ""]));
       // regra de Taylor com o neutro em faixa (a regra é linear no neutro: desloca a linha do site)

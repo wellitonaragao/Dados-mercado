@@ -1,6 +1,8 @@
 """Aba Gráficos (21/12/2026): índices da B3, conversão de moeda, desempenho por prazo e arquivos por ativo."""
 import json
 import re
+import shutil
+import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -126,6 +128,35 @@ def test_monta_a_pagina_so_com_o_que_tem_dado(pasta, tmp_path):
     assert sp["v"][-1] == r["ativos"]["sp500"]["v"]["v"] == 200 and sp["brl"][-1] == r["ativos"]["sp500"]["brl"]["v"] == 1200
 
 
+def test_correlacao_semanal():
+    d = pd.bdate_range("2025-10-01", "2026-12-21")  # termina numa segunda: a semana aberta não conta
+    x = pd.Series(100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0, 0.01, len(d)))), index=d)
+    y = 1 / x
+    y.iloc[-1] = 999
+    c = gm.correlacoes({"ibovespa": {"v": x, "usd": x / 5}, "sp500": {"v": y}, "ouro": {"v": x["2026-08-03":]}})
+    assert c["ibovespa"]["v"][gm.REFS.index("sp500")] == pytest.approx(-1, abs=0.01) and c["ibovespa"]["v"][gm.REFS.index("ibovespa")] is None
+    assert c["ibovespa"]["v"][gm.REFS.index("ouro")] is None  # menos de 40 semanas em comum
+    assert set(c["ibovespa"]) == {"v", "usd"} and set(c["sp500"]) == {"v"}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node não instalado")
+def test_retorno_mes_a_mes(tmp_path):
+    """grMeses, da página, contra a conta do pandas; mês sem dado deixa vazios ele e o seguinte."""
+    d = pd.bdate_range("2024-11-12", "2026-12-21")
+    s = pd.Series(np.linspace(100, 180, len(d)) + 5 * np.sin(np.arange(len(d))), index=d)
+    s = s[~((s.index.year == 2025) & (s.index.month == 6))]
+    f = re.search(r"^function grMeses\(sd\) \{.*?^\}", (RAIZ / "scripts/painel_modelo.html").read_text(encoding="utf-8"), re.S | re.M).group(0)
+    (tmp_path / "t.js").write_text("const d3 = {range: (a, b, p = 1) => { if (b === undefined) { b = a; a = 0; } const r = []; for (let i = a; p > 0 ? i < b : i > b; i += p) r.push(i); return r; }};\n" + f
+                                   + f"\nconsole.log(JSON.stringify(grMeses({json.dumps([[str(i.date()), v] for i, v in s.items()])}.map(([d, v]) => ({{d: new Date(d), v}})))));", encoding="utf-8")
+    r = {x["ano"]: x for x in json.loads(subprocess.run(["node", str(tmp_path / "t.js")], capture_output=True, text=True, check=True).stdout)}
+    m = s.resample("ME").last().pct_change(fill_method=None) * 100
+    for t, v in m.items():
+        assert r[t.year]["m"][t.month - 1] == (None if np.isnan(v) else pytest.approx(v)), t
+    a = s.groupby(s.index.year).last().pct_change() * 100
+    assert list(r) == [2026, 2025, 2024] and r[2024]["t"] is None and r[2024]["m"][10] is None and r[2025]["m"][5] is r[2025]["m"][6] is None
+    assert r[2025]["t"] == pytest.approx(a[2025]) and r[2026]["t"] == pytest.approx(a[2026])
+
+
 def test_cadastro_e_links():
     itens = {i: v for g in gm.GRUPOS.values() for i, v in g.items()}
     assert len(itens) == sum(len(g) for g in gm.GRUPOS.values())
@@ -136,5 +167,6 @@ def test_cadastro_e_links():
         elif origem in ("yahoo", "etf"):
             assert cod in gd.ATIVOS or cod in gd.GRAFICOS or cod in {t for t, _ in gd.CAMBIO.values()}, i
     textos = [(RAIZ / "config" / "visao_geral.json").read_text(encoding="utf-8"), (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")]
+    assert set(gm.REFS) <= set(itens)
     alvos = {a for t in textos for a in re.findall(r"\?ativo=(\w+)#graficos", t)}
     assert {"sp500", "ibovespa"} <= alvos <= set(itens)
