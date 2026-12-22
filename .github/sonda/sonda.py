@@ -42,11 +42,13 @@ def focus():
 
 def swap():
     for c in (29722, 29723, 29724):
-        r = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados/ultimos/4?formato=json")
-        print("  ", r.text[:400])
-        r = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados?formato=json&dataInicial=01/01/2017&dataFinal=31/12/2026")
-        d = r.json()
-        print("  ", c, len(d), d[:2], d[-2:])
+        for ini, fim in (("01/01/2008", "31/12/2015"), ("01/01/2021", "22/12/2026")):
+            r = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados?formato=json&dataInicial={ini}&dataFinal={fim}")
+            try:
+                d = r.json()
+                print("  ", c, len(d), d[:2], d[-2:])
+            except ValueError:
+                print("  ", c, re.sub(r"<[^>]+>|\s+", " ", r.text)[:300])
 
 
 def gpr():
