@@ -51,7 +51,8 @@ def test_titulo_leilao_agrupa_reaberturas_no_prazo_padrao():
     t = pd.Series({"security_type": "Note", "security_term": "4-Year 10-Month", "inflation_index_security": "Yes", "floating_rate": "No"})
     assert gp.titulo_leilao(t) == "TIPS 5 anos"
     b = pd.Series({"security_type": "Bill", "security_term": "13-Week", "inflation_index_security": "No", "floating_rate": "No"})
-    assert gp.titulo_leilao(b) == "Bill 13-Week"
+    assert gp.titulo_leilao(b) == "Bill 13 semanas"
+    assert gp.prazo_pt("19-Year 11-Month") == "19 anos e 11 meses" and gp.prazo_pt("1-Year 1-Month") == "1 ano e 1 mês"
 
 
 def test_decisoes_fed_so_mudancas(monkeypatch):

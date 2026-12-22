@@ -179,10 +179,8 @@ def leiloes_eua() -> None:
     p["offering_amt"] = (pd.to_numeric(p.offering_amt, errors="coerce") / 1e9).round(3)
     cols = ["security_type", "security_term", "inflation_index_security", "floating_rate", "reopening", "offering_amt", "announcemt_date",
             "auction_date", "issue_date"]
-    if not p.empty:
-        p.sort_values(["auction_date", "security_type", "security_term"])[cols].to_csv(PASTA / "tesouro_leiloes_anunciados.csv", index=False)
-    elif (PASTA / "tesouro_leiloes_anunciados.csv").exists():
-        (PASTA / "tesouro_leiloes_anunciados.csv").unlink()  # nada anunciado à frente: não deixar lista velha
+    # sem nada anunciado, grava só o cabeçalho: não fica lista velha na tela
+    p.sort_values(["auction_date", "security_type", "security_term"])[cols].to_csv(PASTA / "tesouro_leiloes_anunciados.csv", index=False)
     print(f"  Tesouro EUA, leilões: {len(d)} realizados desde 2000, {len(p)} anunciados sem resultado")
 
 

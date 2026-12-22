@@ -1645,7 +1645,10 @@ function linhas(g, cfg) {
   const eixoX = d3.axisBottom(x).tickFormat(cfg.fx).tickSizeOuter(0);
   // marcas do eixo X só dentro do período desenhado (antes podiam sair à esquerda do gráfico)
   let marcasX = x.ticks(nx);
-  if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(marcasX = cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
+  // série anual, datada em 31/12: a marca do ano fica embaixo do ponto (antes, o pico de 2020 aparecia sob "2021")
+  const anuais = emDatas && xs.every((t) => t.getUTCMonth() === 11 && t.getUTCDate() === 31) ? [...new Set(xs.map(Number))].sort(d3.ascending) : [];
+  if (anuais.length > 1) eixoX.tickValues(marcasX = anuais.filter((_, i) => i % Math.ceil(anuais.length / nx) === 0).map((t) => new Date(t)));
+  else if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(marcasX = cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
   // série mais curta que o período escolhido: o ano se repetia em cada marca ("2026" 13 vezes)
   if (emDatas && cfg.tipoX !== "time" && cfg.fx && new Set(marcasX.map((t) => cfg.fx(t))).size < marcasX.length) eixoX.tickFormat(dom[1] - dom[0] < 200 * 864e5 ? fDataC : fMesAnoT);
   semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX));
@@ -2703,7 +2706,8 @@ function blocoSeries(s, est, opcoes, d, cfg) {
   let redes = () => {};
   if (opcoes.length > 1) s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}),
     grupoOpcoes(opcoes.map((o) => [o[0], o[1]]), est.op, (v) => { est.op = v; redes(); })));
-  const doOp = (id) => opcoes.find((o) => o[0] === id)[2]().map((x) => ({...x, rows: x.rows.filter((r) => r.v != null && r.data <= d)}));
+  // x.furos: o dia sem dado fica na lista e a linha se interrompe ali
+  const doOp = (id) => opcoes.find((o) => o[0] === id)[2]().map((x) => ({...x, rows: x.rows.filter((r) => (r.v != null || x.furos) && r.data <= d)}));
   const atual = () => doOp(est.op);
   const primeiro = d3.min(opcoes.flatMap((o) => doOp(o[0]).map((x) => x.rows.length ? x.rows[0].data : null)).filter(Boolean)) || d;
   const bar = barraPeriodo(s, est, [primeiro], d, () => redes(),
@@ -3777,11 +3781,11 @@ function visaoMacro(d, parte = null) {
     explica(ss, "acima de zero, os dados estão vindo melhores (atividade) ou mais quentes (inflação) do que o mercado esperava; abaixo de zero, piores ou mais frios. A linha verde é atividade e a azul, inflação.",
       "surpresas de atividade positivas com inflação também acima do esperado costumam empurrar os juros para cima; atividade fraca com inflação abaixo do esperado abre espaço para cortes.");
     const IX = CALE.indices;
-    const ult = (k, g) => { const o = IX[k] && IX[k][g]; if (!o) return null; const i = o.d.map((x) => x <= d).lastIndexOf(true); return i >= 0 && pData(d) - pData(o.d[i]) <= 30 * 864e5 ? o.v[i] : null; };
+    const ult = (k, g) => { const o = IX[k] && IX[k][g]; if (!o) return null; const i = o.d.map((x, j) => x <= d && o.v[j] != null).lastIndexOf(true); return i >= 0 && pData(d) - pData(o.d[i]) <= 30 * 864e5 ? o.v[i] : null; };
     const fr = (v) => v == null ? "sem dado" : (v > 0 ? "+" : "") + L.format(".0f")(v);
     leitura(ss, Object.keys(IX).map((k) => `${k}: ` + [["atividade", "atividade"], ["inflacao", "inflação"]].filter(([g]) => IX[k][g]).map(([g, n]) => `${n} ${fr(ult(k, g))}`).join(", ")).join(" · ") + ".");
     const serie = (k, g) => IX[k] && IX[k][g] ? IX[k][g].d.map((x, i) => ({data: x, v: IX[k][g].v[i]})) : [];
-    blocoSeries(ss, EM.surpresas || (EM.surpresas = {}), Object.keys(IX).map((k) => [k, k, () => [{nome: "Atividade", cor: COR[1], rows: serie(k, "atividade")}, {nome: "Inflação", cor: COR[0], rows: serie(k, "inflacao")}].filter((s) => s.rows.length)]),
+    blocoSeries(ss, EM.surpresas || (EM.surpresas = {}), Object.keys(IX).map((k) => [k, k, () => [{nome: "Atividade", cor: COR[1], furos: true, rows: serie(k, "atividade")}, {nome: "Inflação", cor: COR[0], furos: true, rows: serie(k, "inflacao")}].filter((s) => s.rows.length)]),
       d, {preset: "24 meses", fy: (v) => L.format("+.0f")(v), fTip: (v) => L.format("+.0f")(v), zero: true, H: 260, aria: "Índice de surpresas econômicas"});
     const U = (CALE.ultimas || []).filter((r) => r[0].slice(0, 10) <= d).slice(0, 15);
     if (U.length) {
@@ -7913,7 +7917,7 @@ function visaoEconomia(d) {
       "o Banco Central acompanha medidas dessazonalizadas e anualizadas para ver mudanças de tendência antes de elas aparecerem no acumulado em 12 meses.");
   }
   if (IN.nucleos) {
-    const s = secao("Os sete núcleos do Banco Central", "Cada núcleo acumulado em 12 meses, em % (SGS 4466 MS, 11426 MA, 11427 EX0, 16121 EX1, 16122 DP, 27838 EX2, 27839 EX3), e o IPCA cheio.");
+    const s = secao("Sete dos nove núcleos do Banco Central", "Cada núcleo acumulado em 12 meses, em % (SGS 4466 MS, 11426 MA, 11427 EX0, 16121 EX1, 16122 DP, 27838 EX2, 27839 EX3), e o IPCA cheio.");
     const nomes = ["MS", "MA", "EX0", "EX1", "DP", "EX2", "EX3"];
     erGrafico(s, est, "nuc", [{nome: "IPCA", cor: CINZA, tracejada: true, largura: 2, pts: erSer(IN.nucleos, "ipca")}, ...nomes.map((n, i) => ({nome: `${n} (${NUCLEO_NOME[n]})`, cor: COR[i % COR.length], pts: erSer(IN.nucleos, n)}))],
       {aria: "Núcleos de inflação em 12 meses", fTip: (v) => f2(v) + "%"}, "5");
