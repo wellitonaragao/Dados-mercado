@@ -41,28 +41,20 @@ def focus():
 
 
 def swap():
-    for u in ["https://www4.bcb.gov.br/pom/demab/cronogramacambiais/vencdata_form.asp",
-              "https://www4.bcb.gov.br/pom/demab/cronogramacambiais/vencdata.asp"]:
-        r = get(u)
+    # parâmetros documentados no PDF de metadados do próprio BC
+    base = "https://www4.bcb.gov.br/pom/demab/cronogramacambiais/vencdata.asp"
+    for data, ab in [("18%2F12%2F2026", "A"), ("18%2F12%2F2026", "M"), ("02%2F01%2F2015", "A"), ("21%2F12%2F2026", "A")]:
+        r = get(f"{base}?data={data}&abertura={ab}&indice=S&formato=A")
         r.encoding = r.apparent_encoding
-        print(r.text[:6000])
+        print(r.text[:1500])
 
 
 def gpr():
-    pag = "https://www.matteoiacoviello.com/gpr.htm"
-    r = get(pag)
-    links = sorted({urljoin(pag, l) for l in re.findall(r'href="([^"]+\.(?:dta|xls|xlsx|csv))"', r.text, re.I)})
-    print("  links:", links)
-    texto = re.sub(r"<[^>]+>", " ", r.text)
-    for m in re.finditer(r"(Creative Commons|CC BY|license|cite)", texto, re.I):
-        print("  licença:", " ".join(texto[max(0, m.start() - 150):m.end() + 200].split()))
-        break
-    for l in links:
-        if l.lower().endswith(".dta") and ("daily" in l.lower() or "export" in l.lower()):
-            x = pd.read_stata(io.BytesIO(get(l).content))
-            print("  ", l, x.shape, list(x.columns)[:40])
-            print(x.tail(3).iloc[:, :14].to_string(index=False))
+    r = get("https://www.matteoiacoviello.com/gpr.htm")
+    texto = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", r.text)
+    for m in re.finditer(r"(Creative Commons|CC[ -]BY|terms of use)", texto, re.I):
+        print("  licença:", " ".join(texto[max(0, m.start() - 200):m.end() + 250].split()))
 
 
-for nome, f in [("SGS", sgs), ("Focus", focus), ("Swap", swap), ("GPR", gpr)]:
+for nome, f in [("Swap", swap), ("GPR", gpr)]:
     bloco(nome, f)
