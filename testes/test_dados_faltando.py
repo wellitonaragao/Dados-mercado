@@ -1,0 +1,27 @@
+"""Dados que faltavam no site (22/12/2026): EUA depois do BIS e nome único das séries do FRED."""
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import comum  # noqa: E402
+import macro  # noqa: E402
+
+
+def test_eua_depois_do_bis_vem_do_cpi_sem_ajuste(tmp_path):
+    pd.DataFrame({"pais": ["US", "BR"], "mes": ["2026-09-01", "2026-10-01"], "inflacao": [3.7, 4.6]}).to_csv(tmp_path / "inflacao_paises.csv", index=False)
+    meses = ["2025-09-01", "2025-11-01", "2026-09-01", "2026-10-01", "2026-11-01"]  # out/2025 não existe
+    pd.DataFrame({"codigo": "CPIAUCNS", "serie": "x", "data": meses, "valor": [300.0, 300.0, 311.0, 312.0, 309.0]}).to_csv(tmp_path / "externo_fred.csv", index=False)
+    d = comum.inflacao_paises(tmp_path)
+    us = d[d.pais == "US"]
+    assert us.mes.tolist() == ["2026-09-01", "2026-11-01"]  # o BIS manda em set/26; out/26 não tem base de comparação
+    assert us.inflacao.tolist() == [3.7, 3.0]
+
+
+def test_serie_do_fred_tem_um_nome_so(tmp_path):
+    f = tmp_path / "externo_fred.csv"
+    pd.DataFrame({"codigo": ["WTREGEN", "WTREGEN"], "serie": ["nome antigo", macro.FRED["WTREGEN"]], "data": ["2026-10-21", "2026-10-28"], "valor": [1, 2]}).to_csv(f, index=False)
+    macro._nomes_atuais(f)
+    assert set(pd.read_csv(f).serie) == {macro.FRED["WTREGEN"]}

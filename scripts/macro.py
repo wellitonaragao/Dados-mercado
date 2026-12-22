@@ -27,6 +27,7 @@ import sys
 import time
 from contextlib import contextmanager
 from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import quote
 
 import pandas as pd
@@ -195,6 +196,7 @@ FRED = {
     "FDHBFIN": "Dívida federal EUA nas mãos de estrangeiros (US$ bilhões)",
     "GFDEBTN": "Dívida pública federal EUA (US$ milhões)",
     "WTREGEN": "Conta do Tesouro no Fed – TGA (US$ milhões, média da semana até quarta-feira)",
+    "CPIAUCNS": "CPI EUA sem ajuste sazonal (índice)",
 }
 
 
@@ -441,11 +443,21 @@ def externo(desde: date) -> None:
         if partes:
             novo = pd.concat(partes, ignore_index=True)
             _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
+            _nomes_atuais(c)
             print(f"  Externo (FRED): {len(partes)} séries, {len(novo)} linhas novas ou revistas")
     if faltam:
         raise RuntimeError(f"FRED sem resposta para {len(faltam)} de {len(FRED)} séries ({', '.join(faltam[:5])}"
                            f"{'...' if len(faltam) > 5 else ''}){'; parou após 3 falhas seguidas' if seguidas >= 3 else ''}"
                            f"; {len(partes)} gravadas")
+
+
+def _nomes_atuais(caminho: Path) -> None:
+    """O nome de uma série pode ser corrigido no FRED acima; as linhas antigas passam a usar o mesmo nome (os valores não mudam),
+    para a mesma série não aparecer como duas, uma delas parada."""
+    d = pd.read_csv(caminho, dtype={"data": str})
+    novo = d.codigo.map(FRED).fillna(d.serie)
+    if (novo != d.serie).any():
+        d.assign(serie=novo).to_csv(caminho, index=False)
 
 
 # ---------------------------------------------------------------- risco-país, prêmio de prazo, atividade e calendário

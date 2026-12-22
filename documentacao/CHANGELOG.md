@@ -2,6 +2,38 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: segunda leva das correções da revisão
+
+Continuação da primeira leva, com os achados que ficaram para depois.
+
+- Calendário econômico: a Nasdaq guarda sob a data D o que saiu em D−1. A coleta pede o dia seguinte, e o histórico foi corrigido em um dia. As divulgações de sexta, como o payroll, não vinham e foram buscadas desde 2023 (7.899 eventos a mais). Em 10 sextas a própria Nasdaq não tem nada guardado, entre elas 06/03/2026, o payroll de fevereiro. A hora também estava errada em uma hora durante o horário de verão dos EUA (o IPCA aparecia às 8h).
+- Calendário da semana: a divulgação do IBGE que já veio da Nasdaq não aparece duas vezes.
+- Índice de surpresas: só com pelo menos 4 divulgações em 30 dias. Onde faltam, a linha se interrompe em vez de ligar os dois lados. Consenso de outra base na inflação ao consumidor não vira surpresa. A reunião do Fed de outubro de 2027, sem decisão de juros, saiu da agenda.
+- Leilões do Tesouro americano: a base antiga parou em 15/10/2026, e o Tesouro publicou outra no lugar (Treasury Securities Auctions Data, atualizada). A nova traz os 78 resultados que faltavam e os 5 já anunciados, por isso a leitura dos comunicados em PDF, da entrada "dados que faltavam no site", saiu do código. Prazos em português ("19 anos e 11 meses").
+- Coletas: pregão de 16/12 recuperado; falhas que passavam em silêncio agora contam como falha, inclusive o dia que a Nasdaq devolve vazio; quando uma tarefa passa do limite de 12 minutos, as séries do Banco Central e do FRED que já tinham vindo são gravadas; página de erro com código 200 é pedida de novo; DI1 e DAP do último pregão guardado são sempre baixados outra vez, também depois de feriado. Testes das contas centrais com valores calculados à mão.
+- Política: três trechos suprimidos pela Câmara, corte de 20% nos benefícios tributários e data do PL 4.632 na comissão. A página avisa quando uma proposta andou depois de o texto ser escrito, também quando o voto é na outra Casa.
+- Telas: eixos sem ano repetido e meses em português; nas séries anuais, o ano fica embaixo do ponto (o pico de 2020 aparecia sob "2021"); projeção da "Dívida pública no mundo" pontilhada; nove cores para os grupos do IPCA; a busca avisa quando o índice não carrega; na impressão, a tabela mais larga que a folha quebra o texto das células e, se ainda não couber, sai em folha deitada.
+- Quant Lab: o backtest só começa quando o caixa tem dado (antes, o CDI anterior a 2008 valia 0%) e usa as datas do ativo; no estresse, choques diários não somem quando há série mensal, e a conta mensal vai do fim de mês mais próximo do começo ao mais próximo do fim do episódio; no VaR de taxas, a perda é a alta da taxa; Cornish-Fisher só aparece quando vale; 12 meses contados pela data; tutoriais iguais ao que a ferramenta faz; o Ibovespa não é mais descrito como sem dividendos.
+- Academia: núcleo do IPCA em 12 meses no gráfico da aula de inflação (série nova `nucleo_ms12`); lastro de FIDC conferido pelo gestor na compra (Resolução CVM 175); casos Light e Banco Master atualizados; laboratório de títulos com prazo quebrado; laboratório de diversificação só fala em ganho quando ele existe; números de reservas, primário e dívida conferidos com as séries.
+- Assistente: ativos por regime comparados com o CDI dos mesmos meses.
+- Fiscal: a base do simulador segue o Focus ano a ano (antes, um custo único acertava 2035 e ficava 4 pontos abaixo do Focus em 2029), com o primário de cada ano até 2035 (antes parava em 2030). O primário "que estabiliza" passa a ser o que traz a dívida de volta ao nível de hoje no fim do horizonte.
+- Fundos: patrimônio só de dia completo; nos dois dias mais recentes faltavam fundos grandes, e a soma caía 5%.
+- Exterior: inflação do Brasil na comparação entre países pelo IPCA do mês, e não pelo dado do BIS, que chega semanas depois; preço do ACWI na mesma data da variação.
+- Juros: no comparador de prefixado, pós-fixado e IPCA+, o empate usa a mesma taxa na frase e na tabela.
+- Posicionamento: textos que falam de 2027 usam o número de 2027 também depois da virada do ano; a visão sobre prefixados não contradiz mais a ordem das ideias.
+- `resumo_diario.py`: `mudancas` e `focos` em formato errado não derrubam a página inicial.
+- Entenda e glossário: nove núcleos do IPCA; Fed funds efetivo é mediana; contagens de aulas e laboratórios que envelheciam saíram.
+- Fica de fora: prazo de atualização por série no catálogo e a suíte completa de testes dentro da coleta.
+
+## 22/12/2026: dados que faltavam no site
+
+- Leilões de Treasuries: a base Auctions Query (Fiscal Data) não traz resultado desde 15/10/2026. A coleta passa a ler os comunicados de resultado em PDF do próprio Tesouro, no Fiscal Data, para os dias que a base não traz; só entra o comunicado cujo bid-to-cover fecha com a conta que ele mostra, e a fatia por comprador fica vazia quando o quadro não fecha.
+- Mapa da inflação e mapa da atividade: na última coluna, o país sem o mês de referência mostra o último dado dele, em cinza e com o mês escrito. A "Leitura da data" diz o mês de quem está em outro mês (antes dizia "até out/26" e citava os EUA com o número de set/26).
+- Inflação dos EUA: os meses que o BIS ainda não traz vêm do CPI sem ajuste sazonal (FRED `CPIAUCNS`, série nova). Out/2026 não tem conta de 12 meses porque out/2025 não foi divulgado.
+- TGA: as linhas antigas passam a ter o mesmo nome das novas (a série parecia duas, uma parada em 21/10). Valores iguais.
+- P/L do Ibovespa: quando a B3 responde com uma página no lugar da carteira (falha da manhã de 22/12), a coleta tenta de novo.
+- Câmbio real (BCB 11752): sem mudança; a API do BC entregou dados até set/26 na coleta de 22/12.
+
 ## 22/12/2026: consertos da primeira leva
 
 Uma conferência independente do que foi publicado às 11h04 achou três defeitos no ar e um na rotina do resumo.
@@ -11,29 +43,6 @@ Uma conferência independente do que foi publicado às 11h04 achou três defeito
 - Proventos: `dados/b3/proventos.csv` refeito com a regra que já estava no código. Dividendo em 12 meses da CPFE3 de 17,6% para 8,8%. O do índice vai de 4,7% para 5,0%, porque entram também os proventos com data de 21/12, como os da Petrobras.
 - `resumo_diario.py conferir`: não barra mais "Minha Casa, Minha Vida", "Meu INSS" nem "o mercado espera que o Banco Central compre dólares"; barra "vale a pena comprar", "hora de vender" e "acho que"; o número do dia é comparado inteiro, com o sinal.
 - As tabelas dos comunicados do Copom se corrigem na próxima coleta completa, que baixa os textos de novo.
-
-## 22/12/2026: segunda leva das correções da revisão
-
-Continuação da entrada abaixo, com os achados que ficaram para depois.
-
-- Calendário econômico: a Nasdaq guarda sob a data D o que saiu em D−1. A coleta pede o dia seguinte, e o histórico foi corrigido em um dia. As divulgações de sexta, como o payroll, não vinham e foram buscadas desde 2023 (7.899 eventos a mais). Em 10 sextas a própria Nasdaq não tem nada guardado, entre elas 06/03/2026, o payroll de fevereiro. A hora também estava errada em uma hora durante o horário de verão dos EUA (o IPCA aparecia às 8h).
-- Calendário da semana: a divulgação do IBGE que já veio da Nasdaq não aparece duas vezes.
-- Índice de surpresas: só com pelo menos 4 divulgações em 30 dias. Onde faltam, a linha se interrompe em vez de ligar os dois lados. Consenso de outra base na inflação ao consumidor não vira surpresa. A reunião do Fed de outubro de 2027, sem decisão de juros, saiu da agenda.
-- Leilões do Tesouro americano: a base antiga parou em 16/10/2026. A nova traz os 78 resultados que faltavam e os 5 já anunciados. Prazos em português ("19 anos e 11 meses").
-- Coletas: pregão de 16/12 recuperado; falhas que passavam em silêncio agora contam como falha, inclusive o dia que a Nasdaq devolve vazio; quando uma tarefa passa do limite de 12 minutos, as séries do Banco Central e do FRED que já tinham vindo são gravadas; página de erro com código 200 é pedida de novo; DI1 e DAP do último pregão guardado são sempre baixados outra vez, também depois de feriado. Testes das contas centrais com valores calculados à mão.
-- Política: três trechos suprimidos pela Câmara, corte de 20% nos benefícios tributários e data do PL 4.632 na comissão. A página avisa quando uma proposta andou depois de o texto ser escrito, também quando o voto é na outra Casa.
-- Telas: eixos sem ano repetido e meses em português; nas séries anuais, o ano fica embaixo do ponto (o pico de 2020 aparecia sob "2021"); projeção da "Dívida pública no mundo" pontilhada; nove cores para os grupos do IPCA; a busca avisa quando o índice não carrega; na impressão, a tabela mais larga que a folha quebra o texto das células e, se ainda não couber, sai em folha deitada.
-- Quant Lab: o backtest só começa quando o caixa tem dado (antes, o CDI anterior a 2008 valia 0%) e usa as datas do ativo; no estresse, choques diários não somem quando há série mensal, e a conta mensal vai do fim de mês mais próximo do começo ao mais próximo do fim do episódio; no VaR de taxas, a perda é a alta da taxa; Cornish-Fisher só aparece quando vale; 12 meses contados pela data; tutoriais iguais ao que a ferramenta faz; o Ibovespa não é mais descrito como sem dividendos.
-- Academia: núcleo do IPCA em 12 meses no gráfico da aula de inflação (série nova `nucleo_ms12`); lastro de FIDC conferido pelo gestor na compra (Resolução CVM 175); casos Light e Banco Master atualizados; laboratório de títulos com prazo quebrado; laboratório de diversificação só fala em ganho quando ele existe; números de reservas, primário e dívida conferidos com as séries.
-- Assistente: ativos por regime comparados com o CDI dos mesmos meses.
-- Fiscal: a base do simulador segue o Focus ano a ano (antes, um custo único acertava 2035 e ficava 4 pontos abaixo do Focus em 2029).
-- Fundos: patrimônio só de dia completo; nos dois dias mais recentes faltavam fundos grandes, e a soma caía 5%.
-- Exterior: inflação do Brasil na comparação entre países pelo IPCA do mês, e não pelo dado do BIS, que chega semanas depois; preço do ACWI na mesma data da variação.
-- Juros: no comparador de prefixado, pós-fixado e IPCA+, o empate usa a mesma taxa na frase e na tabela.
-- Posicionamento: textos que falam de 2027 usam o número de 2027 também depois da virada do ano; a visão sobre prefixados não contradiz mais a ordem das ideias.
-- `resumo_diario.py`: `mudancas` e `focos` em formato errado não derrubam a página inicial.
-- Entenda e glossário: nove núcleos do IPCA; Fed funds efetivo é mediana; contagens de aulas e laboratórios que envelheciam saíram.
-- Fica de fora: prazo de atualização por série no catálogo e a suíte completa de testes dentro da coleta.
 
 ## 22/12/2026: correções da tentativa de falsear o site
 

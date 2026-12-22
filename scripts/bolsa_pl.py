@@ -110,10 +110,18 @@ def _data_br(s) -> str | None:
 
 # ---------------------------------------------------------------- carteira teórica
 def carteira() -> pd.DataFrame:
-    r = _get(URL_CARTEIRA.format(_b64({"language": "pt-br", "pageNumber": 1, "pageSize": 200, "index": "IBOV", "segment": "1"})))
-    if r is None:
-        raise RuntimeError("carteira do Ibovespa não lida na B3")
-    j = r.json()
+    url = URL_CARTEIRA.format(_b64({"language": "pt-br", "pageNumber": 1, "pageSize": 200, "index": "IBOV", "segment": "1"}))
+    for i in range(3):
+        r = _get(url)
+        if r is None:
+            raise RuntimeError("carteira do Ibovespa não lida na B3")
+        try:
+            j = r.json()
+            break
+        except ValueError:  # a B3 às vezes responde 200 com uma página vazia ou de manutenção
+            time.sleep(20 * (i + 1))
+    else:
+        raise RuntimeError("a B3 devolveu uma página no lugar da carteira do Ibovespa, em 3 tentativas")
     d = datetime.strptime(j["header"]["date"], "%d/%m/%y").date().isoformat()
     red = _num(j["header"]["reductor"])
     c = pd.DataFrame([{"data": d, "cod": x["cod"].strip(), "nome": x["asset"].strip(), "tipo": re.sub(r"\s+", " ", x["type"]).strip(),

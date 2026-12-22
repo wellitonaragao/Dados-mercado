@@ -325,7 +325,7 @@ def focus() -> pd.DataFrame:
     f["sem"] = pd.to_datetime(f.data).dt.to_period("W")
     f = f.sort_values("data").groupby(["indicador", "ano", "sem"]).tail(1)
     hoje = int(f.data.max()[:4])
-    longo = f.indicador == "Dívida bruta do governo geral"      # o simulador usa a dívida até o último ano do Focus
+    longo = f.indicador.isin(["Dívida bruta do governo geral", "Resultado primário"])  # o simulador usa os dois até o último ano do Focus
     f = f[(f.ano >= 2018) & (f.ano <= hoje + np.where(longo, 9, 4))]
     return f[["data", "indicador", "ano", "mediana"]]
 
