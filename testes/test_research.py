@@ -208,7 +208,7 @@ def briefing():
 
 def test_briefing_estrutura(briefing):
     b = briefing
-    assert b["automatico"] is True and "inteligência artificial" in b["aviso"]
+    assert b["automatico"] is True and "regras fixas" in b["aviso"]
     assert re.match(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}$", b["gerado"]) and b["fuso"] == "horário de Brasília"
     assert [a["id"] for a in b["areas"]] == [a["id"] for a in CONF["areas"]]
     n = 0
