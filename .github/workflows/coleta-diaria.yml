@@ -50,6 +50,7 @@ jobs:
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}  # chave gratuita da API do FRED; sem ela, o CSV do gráfico (ver comum.fred_serie)
     outputs:
       modo_pages: ${{ steps.pages.outputs.modo }}
+      pagina: ${{ steps.fumaca.outcome }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
@@ -120,8 +121,18 @@ jobs:
 
       # Gera a página depois de gravar: se o código mudou durante a coleta, a página já sai com a versão nova.
       - name: Gerar página
+        id: gerar
         if: always()
         run: python scripts/gerar_painel.py
+
+      # Página com erro de JavaScript não vai para o site, que fica na versão anterior; os dados já foram gravados acima.
+      - name: Teste de fumaça das páginas
+        id: fumaca
+        if: always() && steps.gerar.outcome == 'success'
+        working-directory: testes/fumaca
+        run: |
+          npm install --no-audit --no-fund
+          node fumaca.js ../../docs
 
       # Como o GitHub Pages publica a página: "workflow" (Settings > Pages > Source = GitHub Actions)
       # ou "legacy" (a partir da pasta docs do repositório). No modo workflow a página não é gravada
@@ -137,14 +148,14 @@ jobs:
           echo "GitHub Pages: $modo"
 
       - name: Preparar a página para publicação
-        if: always() && steps.pages.outputs.modo == 'workflow'
+        if: always() && steps.pages.outputs.modo == 'workflow' && steps.fumaca.outcome == 'success'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
           path: docs
           retention-days: 1
 
       - name: Gravar a página no repositório (só no modo legacy)
-        if: always() && steps.pages.outputs.modo != 'workflow'
+        if: always() && steps.pages.outputs.modo != 'workflow' && steps.fumaca.outcome == 'success'
         run: |
           git add -f docs
           if git diff --cached --quiet; then
@@ -183,7 +194,7 @@ jobs:
 
   publicar:
     needs: coletar
-    if: always() && needs.coletar.outputs.modo_pages == 'workflow'
+    if: always() && needs.coletar.outputs.modo_pages == 'workflow' && needs.coletar.outputs.pagina == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -343,11 +343,50 @@ def ler_ifi(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(linhas, columns=["atualizacao", "variavel", "ano", "valor"])
 
 
+# início do rótulo na tabela "Médio prazo" do RAF: nome da mesma variável na planilha da IFI
+RAF_NOMES = {
+    "PIB – crescimento real": "PIB – crescimento real (% a.a.)", "PIB – nominal": "PIB – nominal (R$ bilhões)", "IPCA – acum": "IPCA – acum. (% no ano)",
+    "Taxa de câmbio": "Taxa de câmbio - fim de período (R$/US$)", "Ocupação": "Ocupação - crescimento (%)", "Massa salarial": "Massa salarial - crescimento (%)",
+    "Selic": "Selic – fim de período (% a.a.)", "Juros reais": "Juros reais ex-ante (% a.a.)",
+    "Resultado Primário do Setor Público": "Resultado Primário do Setor Público Consolidado (% do PIB)", "dos quais Governo Central": "dos quais Governo Central",
+    "Juros Nominais Líquidos": "Juros Nominais Líquidos (% do PIB)", "Resultado Nominal": "Resultado Nominal (% do PIB)",
+    "Dívida Bruta do Governo Geral": "Dívida Bruta do Governo Geral (% do PIB)"}
+
+
+def ler_raf(texto: str, mes: str) -> pd.DataFrame:
+    """Tabela "Médio prazo" do fim do RAF (cenário base por ano). Ela sai nas revisões de junho e dezembro; nos outros meses, vazio."""
+    t = re.sub(r"\s+", " ", texto)
+    m = re.search(r"MÉDIO PRAZO Projeções((?: 20\d\d){5,})", t)
+    if not m:
+        return pd.DataFrame(columns=["atualizacao", "variavel", "ano", "valor"])
+    anos, corpo, linhas = [int(a) for a in m.group(1).split()], t[m.end():], []
+    for rotulo, nome in RAF_NOMES.items():
+        v = re.search(re.escape(rotulo) + r"[^0-9]*?((?:[−-]?\d[\d.]*(?:,\d+)?(?: |$)){%d})" % len(anos), corpo)
+        if not v:
+            raise RuntimeError(f"RAF de {mes[:7]}: linha '{rotulo}' não encontrada na tabela de médio prazo")
+        linhas += [(mes, nome, a, float(x.replace(".", "").replace(",", ".").replace("−", "-"))) for a, x in zip(anos, v.group(1).split())]
+    return pd.DataFrame(linhas, columns=["atualizacao", "variavel", "ano", "valor"])
+
+
+def _ifi_raf(url: str, mes: str) -> pd.DataFrame:
+    import pypdf
+    return ler_raf(" ".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(_get(url).content)).pages[-10:]), mes)
+
+
 def ifi() -> None:
+    """A planilha da IFI pode ficar meses sem atualização (a de 12/2025 ainda era a última em 12/2026); o RAF mais novo completa."""
     df = ler_ifi(pd.read_excel(io.BytesIO(_get(IFI_URL).content), sheet_name="Projeções", header=None))
     if df.empty:
         raise RuntimeError("planilha da IFI sem projeções")
-    gravar_csv(PASTA / "ifi_projecoes.csv", df, ["atualizacao", "variavel", "ano"], ["atualizacao", "variavel", "ano"])
+    c = PASTA / "ifi_projecoes.csv"
+    gravar_csv(c, df, ["atualizacao", "variavel", "ano"], ["atualizacao", "variavel", "ano"])
+    raf = pd.read_csv(PASTA / "ifi.csv").iloc[-1]  # lista dos relatórios, mantida por fiscal.ifi
+    if raf.mes > pd.read_csv(c).atualizacao.max():
+        novo = _ifi_raf(raf.url, raf.mes)
+        if len(novo):
+            gravar_csv(c, novo, ["atualizacao", "variavel", "ano"], ["atualizacao", "variavel", "ano"])
+    df = pd.read_csv(c)
+    df = df[df.atualizacao == df.atualizacao.max()]
     print(f"  IFI: projeções atualizadas em {df.atualizacao.iat[0]}, {df.variavel.nunique()} variáveis, {df.ano.min()}–{df.ano.max()}")
 
 

@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 import macro_painel
+from compacta import compactar
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
@@ -758,7 +759,7 @@ def main(n: int) -> None:
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"
         html = com_quantlab(modelo, nome == "academia" and bool(conteudo.get("ql") or conteudo.get("ac")))
-        saida.write_text(html.replace("/*__DADOS__*/null", json.dumps(d, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
+        saida.write_text(html.replace("/*__DADOS__*/null", json.dumps(compactar(d), separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
     try:  # índice da busca nas outras páginas; se falhar, a busca segue só na página aberta
         import indice_busca
