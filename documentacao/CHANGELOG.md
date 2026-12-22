@@ -18,6 +18,7 @@ Revisão pedida em 21/12/2026: refazer as contas por outro caminho e conferir co
 - Posicionamento: Treasury com hedge desconta 1,33 p.p. de custo na B3 (média de 11,8% para 10,5%, abaixo do CDI); distância entre mercado e Focus de 2,6 para 1,8 p.p., no mesmo período; regimes com 3 meses de atraso e ranking só nos meses em comum; quando preço e cenário se anulam, a página diz.
 - Textos de 22/12 (resumo e análise) corrigidos: Ibovespa e dólar no ano e em 12 meses trocados, desemprego de 5,1%, decisão provisória do Supremo sobre a reforma tributária, queda recente da curva de juros e déficit do Focus. Saíram as frases que negavam o uso de inteligência artificial.
 - `resumo_diario.py conferir` também barra formato errado, número do dia diferente do da página, data inválida ou fora de ordem, primeira pessoa e conselho de compra, e avisa sobre número do Focus que não está nas últimas pesquisas. Parte da edição em formato errado é ignorada, sem derrubar a página inicial. `pagina.yml` roda a conferência só como aviso.
+- Aba Gráficos: nas commodities, aviso de que a troca de contrato futuro pode aparecer como salto de preço. Tabela de papéis do Ibovespa: explica o DY de 0,0%.
 - Manchete com `</script>` não quebra mais a página.
 - Testes novos em `testes/test_revisao_2212.py`.
 - Fica de fora: feriado de 20/11 antes de 2024 no calendário de dias úteis (efeito mínimo).
