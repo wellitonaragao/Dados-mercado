@@ -108,6 +108,7 @@ def test_leiloes_anunciados_ignora_datas_passadas(monkeypatch, tmp_path):
     monkeypatch.setattr(gm, "_fd", fd)
     monkeypatch.setattr(gm, "PASTA", tmp_path)
     monkeypatch.setattr(gm, "_gravar", lambda *a, **k: None)
+    monkeypatch.setattr(gm, "resultados_pdf", lambda desde, ate: [])
     gm.leiloes_eua()
     a = pd.read_csv(tmp_path / "tesouro_leiloes_anunciados.csv")
     assert list(a.auction_date) == ["2099-01-10"]

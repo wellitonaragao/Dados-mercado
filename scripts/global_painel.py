@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import hoje_brasilia, var_meses  # noqa: E402
+from comum import hoje_brasilia, inflacao_paises, var_meses  # noqa: E402
 from economia_painel import _r, tab  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -312,7 +312,7 @@ def bloco_estrangeiros(dv: pd.DataFrame) -> dict:
 
 # ---------------------------------------------------------------- comparações
 def _serie_bis(arq: str, col: str, iso2: str) -> pd.Series:
-    d = _csv(MACRO / arq)
+    d = inflacao_paises(MACRO) if arq == "inflacao_paises.csv" else _csv(MACRO / arq)
     if d.empty:
         return pd.Series(dtype=float)
     d = d[d.pais == iso2]

@@ -25,9 +25,10 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -155,6 +156,119 @@ CAMPOS_LEILAO = ["auction_date", "issue_date", "security_type", "security_term",
                  "offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_accepted", "direct_bidder_accepted", "primary_dealer_accepted"]
 
 
+URL_RESULTADO = "https://fiscaldata.treasury.gov/static-data/published-reports/auctions-query/results/R_{:%Y%m%d}_{}.pdf"
+PARADA_DIAS = 7   # há leilão toda semana: mais que isso sem resultado na base é a base parada
+N_POR_DIA = 7     # comunicados de um mesmo dia são numerados a partir de 1
+MINUTOS_PDF = 6   # a tarefa inteira tem 12 min (macro.py); o que ficar para trás já está gravado de antes ou fica para a próxima
+_COMPRADORES = {"primary_dealer_accepted": "Primary Dealers", "direct_bidder_accepted": "Direct Bidders",
+                "indirect_bidder_accepted": "Indirect Bidders"}
+
+
+def ler_resultado(txt: str) -> dict | None:
+    """Uma linha no formato do auctions_query a partir do texto de um comunicado "Treasury Auction Results". Valores em US$ bilhões.
+    Devolve None se faltar o essencial ou se o bid-to-cover não bater com a divisão que o próprio comunicado mostra."""
+    def um(padrao):
+        m = re.search(padrao, txt)
+        return m.group(1).strip() if m else None
+
+    def valor(x):
+        return float(x.replace(",", ""))
+
+    def data(padrao):
+        x = um(padrao + r"\s*:?\s*(\d\d/\d\d/\d{4})")
+        return f"{x[6:]}-{x[:2]}-{x[3:5]}" if x else None
+
+    prazo = um(r"Security Term\D{0,3}?(\d+-(?:Year|Month|Week|Day)(?:\s+\d+-Month)?)")
+    descricao = um(r"Security Description[ \t]+([^\n]+)") or um(r"Term and Type of Security[ \t]+([^\n]+)") or ""
+    tipo = um(r"Security Type\s+(Bill|Note|Bond|CMB)\b") or next((t for t in ("Bill", "Note", "Bond") if t in descricao), None)
+    oferta = um(r"Offering Amount\s*\(\$\)\D{0,3}?([\d,]{7,})")
+    taxa = um(r"(?<!at )\bHigh\d?[ \t]+(-?\d+\.\d+)")
+    cobertura = re.search(r"Bid-to-Cover Ratio:\s*\$([\d,]+)\s*/\s*\$([\d,]+)\s*=\s*(\d+\.\d+)", txt)
+    leilao, emissao = data("For Immediate Release"), data(r"(?<!Original )Issue Date")
+    frn = "FRN" in descricao or "Floating" in descricao
+    if not (prazo and tipo and oferta and cobertura and leilao and emissao and (taxa or frn)):
+        return None
+    pedidos, aceito, bc = valor(cobertura[1]), valor(cobertura[2]), float(cobertura[3])
+    if not aceito or abs(pedidos / aceito - bc) > 0.01:
+        return None
+    if prazo.endswith("-Day") and int(prazo.split("-")[0]) % 7 == 0:  # a base usa semanas: "28-Day" é "4-Week"
+        prazo = f"{int(prazo.split('-')[0]) // 7}-Week"
+    original = data("Original Issue Date")
+    # o total geral inclui o que o Fed (SOMA) rolou, como o total_accepted da base
+    total = max([valor(x) for x in re.findall(r"Par Awarded\d?\s+([\d,]{7,})", txt)] + [aceito])
+    taxa = None if frn else float(taxa)
+    linha = {"auction_date": leilao, "issue_date": emissao, "security_type": tipo, "security_term": prazo,
+             "inflation_index_security": "Yes" if "TIPS" in descricao or "Inflation" in descricao else "No",
+             "floating_rate": "Yes" if frn else "No",
+             "cash_management_bill_cmb": "Yes" if "CMB" in descricao or "Cash Management" in descricao else "No",
+             "reopening": "Yes" if original and original != emissao else "No",
+             "high_yield": None if tipo in ("Bill", "CMB") else taxa,
+             "high_investment_rate": float(x) if (x := um(r"\bInvestment\s*(?:Rate)?\d?[ \t]+(\d+\.\d+)")) else None,
+             "high_discnt_rate": taxa if tipo in ("Bill", "CMB") else None,
+             "bid_to_cover_ratio": bc, "offering_amt": round(valor(oferta) / 1e9, 4), "total_accepted": round(total / 1e9, 4)}
+    # quadro de compradores: (não competitivo, competitivo) oferecido e aceito, numa linha só ou um quadro depois do outro
+    aceitos = {}
+    for col, nome in _COMPRADORES.items():
+        linhas = [re.findall(r"\d[\d,]*", m) for m in re.findall(rf"(?m)^[ .]*{nome}\d?[ \t]+([\d, \t]+)$", txt)]
+        linhas = [n for n in linhas if len(n) in (2, 4)]
+        if linhas:
+            aceitos[col] = valor(linhas[-1][-1])
+    # só vale se os três fecharem com o total aceito; senão ficam vazios (não se estima)
+    if len(aceitos) == 3 and 0.5 * aceito <= sum(aceitos.values()) <= aceito * 1.0001:
+        linha |= {k: round(v / 1e9, 4) for k, v in aceitos.items()}
+        linha["comp_accepted"] = round(sum(aceitos.values()) / 1e9, 4)
+    return linha
+
+
+def resultados_pdf(desde: date, ate: date) -> list[dict]:
+    """Comunicados de resultado (PDF) publicados pelo Tesouro no Fiscal Data, para os dias que a base de consulta não traz."""
+    from pypdf import PdfReader
+    linhas, ilegiveis, fim = [], [], time.monotonic() + MINUTOS_PDF * 60
+    for dia in pd.bdate_range(desde, ate)[::-1]:  # do mais novo para o mais antigo
+        if time.monotonic() > fim:
+            print(f"  aviso: comunicados de leilão: tempo esgotado em {dia.date()}")
+            break
+        for n in range(1, N_POR_DIA + 1):
+            url = URL_RESULTADO.format(dia, n)
+            try:
+                r = requests.get(url, headers=CAB, timeout=30)
+                if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+                    continue
+                paginas = PdfReader(io.BytesIO(r.content)).pages
+                linha = None
+                for modo in ("plain", "layout"):  # o quadro de compradores às vezes só sai inteiro num dos dois
+                    txt = "\n".join(p.extract_text(extraction_mode=modo) for p in paginas)
+                    lida = ler_resultado(txt)
+                    linha = lida if linha is None or (lida and "comp_accepted" in lida) else linha
+                    if linha and "comp_accepted" in linha:
+                        break
+            except Exception as e:  # noqa: BLE001
+                print(f"  aviso: comunicado {url[-18:]}: {type(e).__name__}")
+                continue
+            if linha is None or linha["auction_date"] != dia.date().isoformat() or "comp_accepted" not in linha:
+                if not ilegiveis:  # o começo do primeiro que não saiu inteiro, para acertar a leitura
+                    print(f"  aviso: comunicado {url[-18:]} lido em parte; início do texto:\n{txt[:2500]}")
+                ilegiveis.append(url[-18:])
+            if linha and linha["auction_date"] == dia.date().isoformat():
+                linhas.append(linha)
+    print(f"  Tesouro EUA, comunicados de leilão: {len(linhas)} lidos; {len(ilegiveis)} incompletos {ilegiveis[:8]}")
+    return linhas
+
+
+def completar_leiloes(api: pd.DataFrame) -> pd.DataFrame:
+    """Acrescenta à base o que veio depois do último resultado dela: o que já estava gravado e, com a base parada, os comunicados."""
+    ultimo, hoje = date.fromisoformat(api.auction_date.max()), hoje_brasilia()
+    f = PASTA / "tesouro_leiloes.csv"
+    velho = pd.read_csv(f) if f.exists() else pd.DataFrame(columns=CAMPOS_LEILAO)
+    extra = velho[velho.auction_date > ultimo.isoformat()]
+    if (hoje - ultimo).days > PARADA_DIAS:
+        # relê o período inteiro: um comunicado que falhou numa rodada entra na seguinte
+        novos = pd.DataFrame(resultados_pdf(ultimo + timedelta(days=1), hoje), columns=CAMPOS_LEILAO)
+        extra = pd.concat([x for x in (extra, novos) if len(x)] or [extra]).drop_duplicates(
+            ["auction_date", "security_type", "security_term"], keep="last")
+    return pd.concat([api[CAMPOS_LEILAO], extra[CAMPOS_LEILAO]], ignore_index=True) if len(extra) else api[CAMPOS_LEILAO]
+
+
 def leiloes_eua() -> None:
     d = pd.DataFrame(_fd("/v1/accounting/od/auctions_query", {"filter": "auction_date:gte:2000-01-01", "fields": ",".join(CAMPOS_LEILAO)}))
     d = d.replace("null", pd.NA)
@@ -163,7 +277,8 @@ def leiloes_eua() -> None:
         d[c] = pd.to_numeric(d[c], errors="coerce")
     for c in ["offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_accepted", "direct_bidder_accepted", "primary_dealer_accepted"]:
         d[c] = (d[c] / 1e9).round(4)
-    _gravar("tesouro_leiloes.csv", d[CAMPOS_LEILAO], ["auction_date", "security_type", "security_term"])
+    d = completar_leiloes(d)
+    _gravar("tesouro_leiloes.csv", d, ["auction_date", "security_type", "security_term"])
     # Anunciados e ainda sem resultado na fonte: linhas do auctions_query sem bid-to-cover mais o upcoming_auctions,
     # só com data de leilão depois do último resultado publicado (o upcoming_auctions também devolve anúncios antigos).
     ultimo = d.auction_date.max()

@@ -53,6 +53,24 @@ def var_meses(s: pd.Series, n: int = 12) -> pd.Series:
     return v.dropna()
 
 
+def inflacao_paises(pasta: Path | None = None) -> pd.DataFrame:
+    """Inflação em 12 meses por país (BIS). Nos EUA, os meses que o BIS ainda não traz saem do CPI sem ajuste sazonal
+    (BLS, pelo FRED CPIAUCNS): o índice de out/2025 nunca foi divulgado, então out/2026 não tem conta de 12 meses, mas os
+    meses seguintes têm. O CSV do BIS não muda; a junção é só na leitura."""
+    pasta = pasta or DADOS / "macro"
+    bis, fred = pasta / "inflacao_paises.csv", pasta / "externo_fred.csv"
+    if not bis.exists():
+        return pd.DataFrame(columns=["pais", "mes", "inflacao"])
+    b = pd.read_csv(bis)
+    if not fred.exists() or "US" not in set(b.pais):
+        return b
+    e = pd.read_csv(fred, dtype={"data": str})
+    e = e[e.codigo == "CPIAUCNS"].dropna(subset=["valor"])
+    v = var_meses(pd.Series(e.valor.values, index=e.data))
+    v = v[v.index > b[b.pais == "US"].mes.max()].round(3)
+    return pd.concat([b, pd.DataFrame({"pais": "US", "mes": v.index, "inflacao": v.values})], ignore_index=True) if len(v) else b
+
+
 @lru_cache(maxsize=None)
 def juro_neutro_bc(data: str) -> float:
     """Juro real neutro (% a.a.) que o Banco Central usava nos modelos em `data` (config/referencias.json)."""
