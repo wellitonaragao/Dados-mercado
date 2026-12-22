@@ -523,7 +523,7 @@ Cálculos em `scripts/global_painel.py`, coleta em `scripts/global_macro.py`, te
 
 **Juros da dívida.** Soma de 12 meses dos juros sobre títulos em poder do público (negociáveis e não negociáveis), dividida pelas receitas de 12 meses e pelo PIB.
 
-**Leilões.** Bid-to-cover = propostas ÷ aceito; indiretos e dealers em % do valor competitivo aceito. Cada leilão é comparado com a média dos 6 leilões anteriores do mesmo título (mínimo de 3), só com dados passados. Reaberturas vão para o prazo de emissão mais próximo entre 2, 3, 5, 7, 10, 20 e 30 anos. Se o último resultado tiver mais de 30 dias, a página avisa e não conclui sobre a demanda.
+**Leilões.** Bid-to-cover = propostas ÷ aceito; indiretos e dealers em % do valor competitivo aceito. Cada leilão é comparado com a média dos 6 leilões anteriores do mesmo título (mínimo de 3), só com dados passados. Reaberturas vão para o prazo de emissão mais próximo entre 2, 3, 5, 7, 10, 20 e 30 anos. Se o último resultado tiver mais de 10 dias (o maior intervalo entre leilões desde 2000 é de 8), a página avisa e não conclui sobre a demanda.
 
 **Mapas entre países.** A última coluna é o mês mais recente da maioria dos países. Quem não tem esse mês mostra o último que publicou, em cinza e com o mês escrito, sem cor. Nos EUA, os meses depois do último do BIS saem do CPI sem ajuste sazonal (FRED CPIAUCNS): índice do mês ÷ índice do mesmo mês um ano antes; sem um dos dois, não há número.
 
