@@ -26,6 +26,12 @@ Continuação da primeira leva, com os achados que ficaram para depois.
 - Entenda e glossário: nove núcleos do IPCA; Fed funds efetivo é mediana; contagens de aulas e laboratórios que envelheciam saíram.
 - Fica de fora: prazo de atualização por série no catálogo e a suíte completa de testes dentro da coleta.
 
+## 22/12/2026: botão “Entenda” no Monitor de mercado
+
+- O painel do gráfico ganhou, logo abaixo do número, o botão “Entenda este indicador” com o que o indicador mede e o que o nível de agora quer dizer, calculado a cada geração. A explicação completa (ficha), que ficava no rodapé do painel, abre por dentro dele.
+- Eixo do gráfico do painel sem rótulos repetidos; NFCI, VIX e dólar global com as casas do número do topo.
+- Variação que arredonda para zero aparece sem sinal de menos.
+
 ## 22/12/2026: dados que faltavam no site
 
 - Leitura dos comunicados, depois da primeira coleta: entraram 22 leilões (30/11 a 21/12) sem a fatia por comprador. A leitura do quadro ficou tolerante aos pontos de preenchimento; dia já completo não é relido e número de comunicado inexistente encerra o dia, para o período desde 16/10 se completar em poucas rodadas. O gráfico de emissões omite o mês com mais de 7 dias sem leilão registrado.
