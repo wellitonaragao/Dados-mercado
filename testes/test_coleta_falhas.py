@@ -61,7 +61,7 @@ def test_fonte_lenta_nao_segura_as_outras_tarefas(monkeypatch):
             gravou.append(list(ex.map(consulta, range(20))))
 
     for nome in ("sgs focus focus_mensal externo copom pib leiloes premio_prazo atividade_ibge calendario _global _mundo _fiscal _fiscal_divida "
-                 "_economia_real _global_macro _liquidez _credito_privado _b3_participacao _bolsa_pl _indices_b3 _anbima_projecoes _leituras _calendario").split():
+                 "_economia_real _global_macro _liquidez _credito_privado _b3_participacao _bolsa_pl _indices_b3 _anbima_projecoes _leituras _calendario _focus_extra _fed_sep _gpr").split():
         monkeypatch.setattr(macro, nome, lambda *a: seguintes.append(1))
     for modulo in ("cvm_fluxos", "monetario", "cenario_prob", "resumo_diario"):
         monkeypatch.setattr(importlib.import_module(modulo), "atualizar", lambda *a: seguintes.append(1))

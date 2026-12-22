@@ -444,7 +444,8 @@
     "O que o mercado projeta (Focus)",
     "Monitor de expectativas (Focus)",
     "Histórico das expectativas",
-    "Focus por reunião do Copom"
+    "Focus por reunião do Copom",
+    "Focus: preços por grupo, desocupação e contas externas"
    ],
    "fonte": "Banco Central do Brasil, Sistema de Expectativas de Mercado (API Olinda)",
    "unidade": "Mediana das projeções, nas unidades de cada variável",
@@ -4454,6 +4455,247 @@
      "ANBIMA, Metodologia dos índices IMA"
     ]
    }
+  },
+  {
+   "id": "projecoes_fed",
+   "nome": "Projeções do Fed (SEP)",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Projeções do Fed contra o mercado"
+   ],
+   "fonte": "Federal Reserve (Summary of Economic Projections), pela base do FRED; futuros de Fed funds para a comparação.",
+   "unidade": "% ao ano (juros) e % (PIB, desemprego e inflação)",
+   "frequencia": "Quatro vezes por ano: reuniões de março, junho, setembro e dezembro",
+   "data_base": "Data da publicação; cada número se refere ao fim ou à média do 4º trimestre do ano indicado",
+   "licenca": "Publicação do governo dos EUA; acesso pelo FRED, com citação da fonte",
+   "relacionados": [
+    "fed_funds",
+    "fed_fomc_sofr",
+    "treasury",
+    "cpi_pce"
+   ],
+   "essencial": {
+    "o_que_e": "São as projeções que os dirigentes do banco central americano publicam para juros, crescimento, desemprego e inflação.",
+    "o_que_mede": "Para cada ano, a mediana das respostas: metade dos dirigentes projeta acima dela e metade abaixo.",
+    "por_que_importa": "Mostra para onde o próprio Fed acha que os juros vão, e permite ver se o mercado acredita nisso.",
+    "alta": "Projeção de juros maior que a anterior indica um Fed disposto a manter a política mais apertada do que antes.",
+    "queda": "Projeção de juros menor indica que os dirigentes veem espaço para afrouxar mais cedo ou mais fundo."
+   },
+   "analista": {
+    "como_calculado": "Cada participante do FOMC envia sua projeção antes da reunião; o Fed divulga a mediana, a faixa e a distribuição (o gráfico de pontos).",
+    "por_que_acompanham": "A diferença entre a mediana e o preço dos futuros mostra onde estão as apostas contra o banco central.",
+    "historico": "O Fed divulga projeções desde 2007 e o gráfico de pontos dos juros desde janeiro de 2012.",
+    "influencias": "Inflação corrente, mercado de trabalho, condições financeiras, política fiscal e choques externos.",
+    "analisar_junto": "Futuros de Fed funds, curva de Treasuries, núcleos de inflação e salários.",
+    "impactos_economia": "As projeções orientam as expectativas de empresas e famílias sobre o custo do crédito nos próximos anos.",
+    "impactos_mercados": "Revisões para cima na mediana dos juros costumam elevar os Treasuries curtos e fortalecer o dólar, sobretudo quando surpreendem.",
+    "aplicacoes": "Serve para montar cenários de juros em dólar e testar o quanto uma posição depende de o mercado estar certo."
+   },
+   "avancado": {
+    "formula": "Mediana das projeções individuais de cada variável e ano. Taxa implícita nos futuros = 100 − preço do contrato do mês.",
+    "limitacoes": "Não é uma promessa nem um plano votado; cada dirigente supõe a própria política. O futuro embute prêmio de risco e reflete a média do mês, não o fim do ano.",
+    "erros_comuns": "Ler o ponto como compromisso do Fed, ou comparar o futuro com a mediana sem lembrar que medem coisas um pouco diferentes.",
+    "referencias": [
+     "Federal Reserve Board, Summary of Economic Projections (federalreserve.gov), anexo das atas do FOMC",
+     "Federal Reserve Bank of St. Louis, FRED, séries FEDTARMD e FEDTARMDLR"
+    ]
+   },
+   "revisao": "2026-12-22"
+  },
+  {
+   "id": "divida_familias",
+   "nome": "Dívida e renda das famílias",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Famílias: dívida, parcela da renda e juros do crédito livre"
+   ],
+   "fonte": "Banco Central do Brasil, SGS 29034, 29037, 29038, 20740 e 20718.",
+   "unidade": "% da renda (dívida) e % ao ano (juros)",
+   "frequencia": "Mensal, com alguns meses de defasagem",
+   "data_base": "Mês de referência",
+   "licenca": "Dados abertos do Banco Central (ODbL); citar a fonte",
+   "relacionados": [
+    "credito_bancario",
+    "selic",
+    "mercado_trabalho",
+    "spread_debentures"
+   ],
+   "essencial": {
+    "o_que_e": "É quanto as famílias devem aos bancos e quanto da renda de cada mês vai para pagar essa dívida.",
+    "o_que_mede": "O peso da dívida no orçamento (juros e amortização) e o tamanho do estoque em relação a um ano de renda.",
+    "por_que_importa": "Família muito apertada consome menos e atrasa mais, o que chega a lojas, bancos e emprego.",
+    "alta": "Mais renda presa em parcelas: o orçamento aperta e o risco de atraso cresce.",
+    "queda": "Menos renda presa em parcelas: sobra mais para consumir ou poupar."
+   },
+   "analista": {
+    "como_calculado": "Comprometimento: serviço da dívida do mês sobre a renda disponível. Endividamento: saldo devedor sobre a renda dos últimos 12 meses (RNDBF).",
+    "por_que_acompanham": "É um termômetro da capacidade de pagamento e do espaço que a política monetária ainda tem para frear o consumo.",
+    "historico": "As séries começam em 2005 e sobem com a expansão do crédito imobiliário e do cartão; o gráfico mostra o nível atual.",
+    "influencias": "Juros, prazo das dívidas, renda do trabalho, programas de renegociação e a composição do crédito.",
+    "analisar_junto": "Inadimplência, concessões, massa de renda, desemprego e vendas no varejo.",
+    "impactos_economia": "Aperto maior reduz a demanda por bens duráveis e serviços com alguns meses de atraso.",
+    "impactos_mercados": "Costuma pesar sobre ações de varejo e de bancos e sobre o crédito privado de empresas ligadas ao consumo.",
+    "aplicacoes": "Ajuda a calibrar o risco de carteiras de crédito e a leitura sobre a força do consumo."
+   },
+   "avancado": {
+    "formula": "Comprometimento de renda = juros e amortizações esperados no mês ÷ renda das famílias. Endividamento = dívida com o sistema financeiro ÷ renda de 12 meses.",
+    "limitacoes": "Considera só dívidas com o sistema financeiro; não mostra a distribuição entre famílias, e a média esconde os mais apertados. A renda é estimada e revisada.",
+    "erros_comuns": "Somar as duas medidas ou comparar o endividamento com o de outros países sem olhar prazo e composição da dívida.",
+    "referencias": [
+     "Banco Central do Brasil, Relatório de Estabilidade Financeira (semestral)",
+     "Banco Central do Brasil, Portal de Dados Abertos, séries SGS 29034, 29037 e 29038"
+    ]
+   },
+   "revisao": "2026-12-22"
+  },
+  {
+   "id": "inflacao_subjacente_eua",
+   "nome": "Inflação subjacente e salários nos EUA",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Inflação subjacente e salários nos EUA"
+   ],
+   "fonte": "BLS e BEA; Fed de Cleveland (mediana), Atlanta (preços rígidos) e Dallas (média aparada); via FRED.",
+   "unidade": "% em 12 meses",
+   "frequencia": "Mensal; o custo do emprego é trimestral",
+   "data_base": "Mês ou trimestre de referência",
+   "licenca": "Publicações do governo americano e dos Feds regionais; acesso pelo FRED, com citação",
+   "relacionados": [
+    "cpi_pce",
+    "jolts_salarios",
+    "projecoes_fed",
+    "nucleos_inflacao"
+   ],
+   "essencial": {
+    "o_que_e": "São formas de medir a inflação tirando o que é barulho passageiro, mais um índice de quanto os salários sobem.",
+    "o_que_mede": "A tendência dos preços: o item do meio, os preços que mudam devagar e a média sem os extremos.",
+    "por_que_importa": "O banco central americano reage à tendência, e é ela que define por quanto tempo os juros em dólar ficam altos.",
+    "alta": "Pressão de preços mais persistente ou mais espalhada, o que dificulta cortar juros.",
+    "queda": "Pressão perdendo força, o que abre espaço para juros menores se o movimento for amplo."
+   },
+   "analista": {
+    "como_calculado": "Mediana: variação do item no meio da distribuição do CPI, acumulada em 12 meses. Rígidos: CPI sem alimentos e energia só com preços que mudam pouco. Aparada: PCE sem as maiores altas e baixas.",
+    "por_que_acompanham": "Quando as medidas discordam, a inflação está concentrada em poucos itens; quando concordam, o sinal é mais forte.",
+    "historico": "Essas medidas ganharam peso no debate depois de 2021, quando o núcleo tradicional e os preços de poucos itens contaram histórias diferentes.",
+    "influencias": "Demanda, salários, aluguéis, câmbio, tarifas de importação e expectativas.",
+    "analisar_junto": "Núcleo do CPI e do PCE, JOLTS, desemprego e projeções do Fed.",
+    "impactos_economia": "Inflação persistente corrói renda e mantém o crédito caro por mais tempo.",
+    "impactos_mercados": "Surpresas para cima costumam elevar os juros curtos americanos e o dólar.",
+    "aplicacoes": "Ajuda a julgar se o caminho de juros precificado pelo mercado é compatível com a inflação em curso."
+   },
+   "avancado": {
+    "formula": "Mediana em 12 meses = produto de (1 + taxa mensal anualizada)^(1/12) dos últimos 12 meses, menos 1. Custo do emprego = índice do trimestre ÷ mesmo trimestre do ano anterior, menos 1.",
+    "limitacoes": "Mês sem coleta nos EUA deixa a conta de 12 meses vazia. Cada medida tem método próprio e nenhuma é a meta do Fed, que é o PCE cheio.",
+    "erros_comuns": "Escolher a medida que confirma a opinião de cada mês, ou comparar o PCE de média aparada direto com o CPI mediano como se fossem o mesmo índice.",
+    "referencias": [
+     "Bryan, M. F. e Meyer, B. (2010), 'Are Some Prices in the CPI More Forward Looking Than Others?', Federal Reserve Bank of Cleveland",
+     "Dolmas, J. (2005), 'Trimmed Mean PCE Inflation', Federal Reserve Bank of Dallas, Working Paper 0506",
+     "U.S. Bureau of Labor Statistics, Employment Cost Index (bls.gov)"
+    ]
+   },
+   "revisao": "2026-12-22"
+  },
+  {
+   "id": "swap_cambial",
+   "nome": "Swap cambial e linhas de dólar do BC",
+   "visoes": [
+    "monetaria"
+   ],
+   "secoes": [
+    "Swap cambial e linhas de dólar do Banco Central"
+   ],
+   "fonte": "Banco Central do Brasil, SGS 29723 (swap, valor em aberto) e 29722 (linhas com recompra).",
+   "unidade": "US$ bilhões",
+   "frequencia": "Diária",
+   "data_base": "Posição do fim do dia útil",
+   "licenca": "Dados abertos do Banco Central (ODbL); citar a fonte",
+   "relacionados": [
+    "cambio",
+    "fluxos_brasil",
+    "selic",
+    "dolar_global"
+   ],
+   "essencial": {
+    "o_que_e": "São os instrumentos com que o Banco Central atua no câmbio sem vender reservas de forma definitiva.",
+    "o_que_mede": "Quanto o BC tem em contratos que protegem o mercado contra a alta do dólar e quanto emprestou em dólares para receber depois.",
+    "por_que_importa": "Mostra o tamanho da proteção oferecida pelo BC, que precisa ser renovada ou encerrada aos poucos.",
+    "alta": "O BC está oferecendo mais proteção ou liquidez em dólar, em geral em momentos de pressão sobre o real.",
+    "queda": "O BC está deixando contratos vencerem ou recebendo dólares de volta, retirando proteção do mercado."
+   },
+   "analista": {
+    "como_calculado": "O valor nocional dos swaps em aberto e o saldo das linhas com recompra, divulgados pelo BC em série diária.",
+    "por_que_acompanham": "A rolagem ou não dos vencimentos sinaliza a postura do BC diante do câmbio e da demanda por proteção.",
+    "historico": "O BC usa swaps cambiais desde o início dos anos 2000 e fez um programa de leilões regulares a partir de 2013. O gráfico mostra o estoque recente.",
+    "influencias": "Fluxo cambial, demanda por hedge de empresas e investidores, fim de ano (remessas) e volatilidade externa.",
+    "analisar_junto": "Dólar PTAX, fluxo cambial, reservas internacionais, cupom cambial e diferencial de juros.",
+    "impactos_economia": "Mais proteção reduz o risco cambial de quem deve em dólar; o resultado do swap afeta a dívida pública.",
+    "impactos_mercados": "Anúncios de leilão ou de não rolagem podem mexer no real e no cupom cambial no curto prazo.",
+    "aplicacoes": "Ajuda a separar pressão no câmbio atendida pelo BC de pressão que sobrou para o preço."
+   },
+   "avancado": {
+    "formula": "Estoque = soma do valor nocional dos contratos vigentes. No swap, o BC paga a variação cambial mais o cupom e recebe a taxa DI do período.",
+    "limitacoes": "Não mostra o cronograma de vencimentos, o preço dos leilões nem a posição dos bancos. O histórico coletado pelo site começa em 2016.",
+    "erros_comuns": "Tratar o swap como venda de reservas, ou somar swaps e linhas como se fossem a mesma coisa.",
+    "referencias": [
+     "Banco Central do Brasil, página Política Cambial (bcb.gov.br)",
+     "Banco Central do Brasil, Relatório de Gestão das Reservas Internacionais"
+    ]
+   },
+   "revisao": "2026-12-22"
+  },
+  {
+   "id": "risco_geopolitico",
+   "nome": "Risco geopolítico (índice GPR)",
+   "visoes": [
+    "global"
+   ],
+   "secoes": [
+    "Risco geopolítico (índice GPR)"
+   ],
+   "fonte": "Dario Caldara e Matteo Iacoviello, índice GPR (matteoiacoviello.com/gpr.htm).",
+   "unidade": "Índice (média de 1985 a 2019 = 100); o recorte por país é % das notícias",
+   "frequencia": "Diário e mensal",
+   "data_base": "Data de publicação das notícias",
+   "licenca": "Creative Commons com atribuição aos autores",
+   "relacionados": [
+    "vix",
+    "commodities_precos",
+    "dolar_global",
+    "condicoes_globais"
+   ],
+   "essencial": {
+    "o_que_e": "É um termômetro de quanto os jornais estão falando de guerras, ameaças, terrorismo e tensões entre países.",
+    "o_que_mede": "A parcela de artigos sobre eventos geopolíticos adversos em grandes jornais de língua inglesa.",
+    "por_que_importa": "Choques geopolíticos podem mexer com petróleo, ouro, dólar e apetite por risco.",
+    "alta": "Mais notícias de tensão: o ambiente fica mais incerto e ativos de proteção costumam ganhar procura.",
+    "queda": "Menos notícias de tensão: parte do prêmio ligado a conflitos tende a sair dos preços."
+   },
+   "analista": {
+    "como_calculado": "Contagem automática de artigos que combinam termos de ameaça e de evento, dividida pelo total de artigos, e reescalada para 100 na média de 1985 a 2019.",
+    "por_que_acompanham": "Oferece uma medida contínua e comparável para um risco que costuma ser discutido só por impressão.",
+    "historico": "Os maiores picos da série vêm da Guerra do Golfo, dos atentados de 2001, da invasão do Iraque em 2003 e da invasão da Ucrânia em 2022.",
+    "influencias": "Conflitos armados, sanções, ataques terroristas, disputas comerciais com tom militar e a própria cobertura da imprensa.",
+    "analisar_junto": "Brent e WTI, ouro, VIX, índice amplo do dólar e spreads de países emergentes.",
+    "impactos_economia": "Os autores associam altas fortes do índice a queda de investimento e de emprego; o efeito depende do tipo de choque.",
+    "impactos_mercados": "Picos podem coincidir com alta de petróleo e ouro, mas nem sempre; o índice não prevê preço.",
+    "aplicacoes": "Ajuda a dar contexto a movimentos de commodities e de câmbio e a montar cenários de estresse."
+   },
+   "avancado": {
+    "formula": "Índice = (artigos sobre risco geopolítico ÷ total de artigos), normalizado para média 100 entre 1985 e 2019. O site mostra a média móvel de 30 dias.",
+    "limitacoes": "Mede atenção da imprensa em inglês, não probabilidade de conflito nem dano econômico. Os dias recentes são preliminares.",
+    "erros_comuns": "Ler um pico como previsão de alta do petróleo, ou atribuir a causa de um movimento de mercado só porque coincidiu com o índice.",
+    "referencias": [
+     "Caldara, D. e Iacoviello, M. (2022), 'Measuring Geopolitical Risk', American Economic Review, 112(4), 1194–1225",
+     "Caldara, D. e Iacoviello, M., dados do índice GPR (matteoiacoviello.com/gpr.htm)"
+    ]
+   },
+   "revisao": "2026-12-22"
   }
  ]
 }

@@ -16,6 +16,7 @@ Saídas em dados/macro/:
     leiloes_tesouro.csv       resultado de todos os leilões de títulos públicos (Tesouro Nacional)
     focus_mensais.csv         Focus: projeções mensais de IPCA e IGP-M (mediana)
     externo_fred.csv          cenário externo pelo FRED (Fed de St. Louis): Treasuries, Fed Funds, dólar global, VIX e Brent
+Focus por grupo do IPCA, projeções do Fed e risco geopolítico: ver coleta_extra.py.
 """
 from __future__ import annotations
 
@@ -94,7 +95,16 @@ SGS = {  # código: (nome, periodicidade)
     1: ("Dólar PTAX venda (R$)", "D"),
     13621: ("Reservas internacionais (US$ milhões)", "D"),
     11752: ("Câmbio real efetivo – índice (jun/1994 = 100; alta = real mais fraco)", "M"),
+    29034: ("Comprometimento de renda das famílias com dívidas (% da renda)", "M"),
+    29037: ("Endividamento das famílias (% da renda de 12 meses)", "M"),
+    29038: ("Endividamento das famílias sem crédito imobiliário (% da renda de 12 meses)", "M"),
+    20740: ("Juros do crédito livre – pessoas físicas (% a.a.)", "M"),
+    20718: ("Juros do crédito livre – pessoas jurídicas (% a.a.)", "M"),
+    29723: ("Swap cambial – valor em aberto (US$ milhões)", "D"),
+    29722: ("Linhas de dólar com recompra – saldo (US$ milhões)", "D"),
 }
+# diárias pedidas ano a ano desde o ano indicado: o BC recusou pedidos longos delas; ano que faltar é pedido de novo
+SGS_ANO_A_ANO = {29722: 2016, 29723: 2016}
 OLINDA = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
 INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M",
                      "Resultado primário", "Resultado nominal", "Dívida bruta do governo geral", "Dívida líquida do setor público"]
@@ -197,6 +207,11 @@ FRED = {
     "GFDEBTN": "Dívida pública federal EUA (US$ milhões)",
     "WTREGEN": "Conta do Tesouro no Fed – TGA (US$ milhões, média da semana até quarta-feira)",
     "CPIAUCNS": "CPI EUA sem ajuste sazonal (índice)",
+    # inflação subjacente e custo do emprego
+    "MEDCPIM158SFRBCLE": "CPI mediano EUA (variação do mês anualizada, %; Fed de Cleveland)",
+    "CORESTICKM159SFRBATL": "Núcleo do CPI de preços rígidos EUA (12 meses, %; Fed de Atlanta)",
+    "PCETRIM12M159SFRBDAL": "PCE de média aparada EUA (12 meses, %; Fed de Dallas)",
+    "ECIWAG": "Custo do emprego EUA: salários do setor privado (índice; BLS)",
 }
 
 
@@ -215,20 +230,35 @@ def _get(url: str, cab: dict | None = None, js: bool = False, **kw) -> requests.
 
 
 # ---------------------------------------------------------------- SGS
+def anos_a_pedir(inicio: int, hoje: date, datas: list[str]) -> list[tuple[date, date]]:
+    """Janelas de um ano: o ano corrente sempre; os anteriores só enquanto não estiverem guardados até o fim."""
+    completos = {a for a in range(inicio, hoje.year)
+                 if len(d := [x for x in datas if x.startswith(f"{a}-")]) >= 240 and max(d) >= f"{a}-12-28"}
+    return [(date(a, 1, 1), min(hoje, date(a, 12, 31))) for a in range(inicio, hoje.year + 1) if a not in completos]
+
+
 def sgs(desde: date) -> None:
     """As séries mensais vêm sempre inteiras: o BCB revisa o passado (ajuste sazonal, PIB, dívida), e baixar só os últimos meses
     misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim.
     Grava o que veio e, no fim, acusa as séries sem resposta. Três falhas seguidas indicam o BCB fora do ar: para ali."""
     hoje = hoje_brasilia()
     partes, faltam, seguidas = [], [], 0
+    caminho = PASTA / "bcb_sgs.csv"
+    antigo = pd.read_csv(caminho, dtype={"data": str}) if caminho.exists() else pd.DataFrame(columns=["codigo", "data"])
     try:
         for cod, (nome, per) in SGS.items():
             if seguidas >= 3:
                 faltam.append(cod)
                 continue
-            ini = date(2000, 1, 1) if per == "M" else desde
-            while ini <= hoje:
-                fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
+            if cod in SGS_ANO_A_ANO:
+                janelas = anos_a_pedir(SGS_ANO_A_ANO[cod], hoje, antigo[antigo.codigo == cod].data.tolist())
+            else:
+                janelas, ini = [], date(2000, 1, 1) if per == "M" else desde
+                while ini <= hoje:
+                    fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
+                    janelas.append((ini, fim))
+                    ini = fim + timedelta(days=1)
+            for ini, fim in janelas:
                 url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
                        f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
                 try:
@@ -247,7 +277,6 @@ def sgs(desde: date) -> None:
                     df.insert(0, "codigo", cod)
                     df.insert(1, "serie", nome)
                     partes.append(df)
-                ini = fim + timedelta(days=1)
     finally:  # também quando a tarefa passa do limite de tempo: o que já veio não se perde
         if partes:
             _upsert("bcb_sgs.csv", pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last"),
@@ -571,6 +600,18 @@ def _global_macro() -> None:
         raise RuntimeError("uma ou mais fontes do Global Macro falharam (ver acima)")
 
 
+def _focus_extra(desde: date) -> None:
+    __import__("coleta_extra").focus(desde)
+
+
+def _fed_sep() -> None:
+    __import__("coleta_extra").fed_sep()
+
+
+def _gpr() -> None:
+    __import__("coleta_extra").gpr()
+
+
 def _liquidez() -> None:
     import liquidez
     if liquidez.atualizar():
@@ -687,6 +728,9 @@ def atualizar(historico: bool = False) -> int:
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
+        ("Focus de preços, emprego e contas externas", lambda: _focus_extra(date(2021, 1, 1) if historico else hoje - timedelta(days=21))),
+        ("Projeções do Fed (SEP)", lambda: _fed_sep()),
+        ("Risco geopolítico (GPR)", lambda: _gpr()),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
         # EMBI+ (embi) fora da coleta: a série parou em 07/2024
         ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),

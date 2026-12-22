@@ -457,6 +457,7 @@ def estudo_ciclos(pasta: Path, ciclos_: list[dict], conf: dict) -> dict:
 
 
 def montar(pasta: Path = DADOS, rfdados: dict | None = None) -> dict:
+    import extra_painel
     conf = json.loads(CONF.read_text(encoding="utf-8"))
     ind = indicadores(pasta)
     cp = copom(pasta, conf)
@@ -466,6 +467,7 @@ def montar(pasta: Path = DADOS, rfdados: dict | None = None) -> dict:
         "copom": cp, "estudo_ciclos": estudo_ciclos(pasta, cp["ciclos"], conf),
         "transmissao": conf["transmissao"], "impactos": conf["impactos"], "entenda": conf["entenda"], "referencias": conf["referencias"],
         "metas": {str(a): list(v) for a, v in META_INFLACAO.items() if 2000 <= a <= int(pd.Timestamp.today().year) + 4},
+        "extra": extra_painel.brasil(pasta),
     }
     return out
 

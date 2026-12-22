@@ -1495,6 +1495,50 @@
    "frequencia": "diária (registro); mensal e semanal (indicadores)",
    "revisoes": "sim: cada mudança fica registrada com a data de cálculo",
    "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/focus_extra.csv",
+   "nome": "Focus: IPCA por grupo, desocupação e contas externas (anual)",
+   "fonte": "Banco Central (Expectativas)",
+   "coletor": "scripts/coleta_extra.py",
+   "tipo": "expectativa",
+   "unidade": "% ou US$ bilhões, conforme o indicador",
+   "frequencia": "semanal (dados diários, publicados às segundas)",
+   "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/fed_sep.csv",
+   "nome": "Projeções do Fed (Summary of Economic Projections), com as versões publicadas",
+   "fonte": "FRED (Fed de St. Louis), com dados do Federal Reserve",
+   "coletor": "scripts/coleta_extra.py",
+   "tipo": "projeção",
+   "unidade": "% ao ano ou %, conforme a variável",
+   "frequencia": "trimestral",
+   "revisoes": "sim (guarda cada versão)",
+   "exportacao_liberada": false
+  },
+  {
+   "arquivo": "dados/global/gpr_diario.csv",
+   "nome": "Índice de risco geopolítico (GPR), diário",
+   "fonte": "Caldara e Iacoviello (matteoiacoviello.com/gpr.htm), CC BY",
+   "coletor": "scripts/coleta_extra.py",
+   "tipo": "calculado",
+   "unidade": "índice (1985-2019 = 100)",
+   "frequencia": "diária",
+   "revisoes": "sim (dias recentes preliminares)",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/gpr_mensal.csv",
+   "nome": "Índice de risco geopolítico (GPR), mensal, mundo e países",
+   "fonte": "Caldara e Iacoviello (matteoiacoviello.com/gpr.htm), CC BY",
+   "coletor": "scripts/coleta_extra.py",
+   "tipo": "calculado",
+   "unidade": "índice (1985-2019 = 100); países: % das notícias",
+   "frequencia": "mensal",
+   "revisoes": "sim",
+   "exportacao_liberada": true
   }
  ]
 }
