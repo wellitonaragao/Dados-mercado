@@ -224,3 +224,38 @@ def test_historico_amostrado_guarda_datas_e_afina_o_passado():
     assert (datas > idx[-1] - pd.Timedelta(days=400)).sum() == (idx > idx[-1] - pd.Timedelta(days=400)).sum()  # último ano completo
     assert len(h["v"]) < 1000 and datas[0] < pd.Timestamp("2015-02-01")
     assert dict(zip(datas, h["v"]))[datas[0]] == s[datas[0]]
+
+
+# ------------------------------------------------------------------ botão "Entenda": leitura do nível
+def _item(iid, valor, **kw):
+    return {"id": iid, "valor": valor, "valor_txt": str(valor), "nome": "x 2026", "percentil": None, "anos_hist": 10.0, "var": {}, **kw}
+
+
+def test_todo_indicador_tem_o_que_mede_e_leitura():
+    for ind in CONF["indicadores"]:
+        assert ind["mede"]
+        i = _item(ind["id"], 1.0, percentil=50.0)
+        assert vg.leitura(i, {ind["id"]: i}, vg.meta_br()), ind["id"]
+
+
+def test_leitura_nfci_segue_o_sinal_e_o_percentil():
+    frases = " ".join(vg.leitura(_item("nfci", -0.43, percentil=68.0), {}, vg.meta_br()))
+    assert "mais folgadas que essa média" in frases and "mais apertadas que em 68%" in frases
+    frases = " ".join(vg.leitura(_item("nfci", 0.5, percentil=95.0), {}, vg.meta_br()))
+    assert "mais apertadas que essa média" in frases and "Mesmo assim" not in frases
+
+
+def test_leitura_compara_com_meta_selic_e_base():
+    meta = vg.meta_br()
+    assert "acima do teto" in vg.leitura(_item("ipca12", 5.0), {}, meta)[0]
+    assert "dentro da faixa, acima do centro" in vg.leitura(_item("ipca12", 4.0), {}, meta)[0]
+    por_id = {"selic": _item("selic", 14.0)}
+    assert "1,00 ponto percentual abaixo da Selic" in vg.leitura(_item("di1", 13.0), por_id, meta)[0]
+    assert "perto da Selic" in vg.leitura(_item("di1", 14.1), por_id, meta)[0]
+    assert "4,9% em um mês" in vg.leitura(_item("vix", 17.0), {}, meta)[0]
+
+
+def test_variacao_que_arredonda_para_zero_nao_leva_sinal():
+    assert vg.fmt_var(-0.001, "nivel") == "0,00 pts"
+    assert vg.fmt_var(-0.4, "taxa") == "0 bps"
+    assert vg.fmt_var(-0.2, "preco") == "-0,2%"

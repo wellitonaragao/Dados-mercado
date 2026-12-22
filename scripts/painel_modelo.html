@@ -191,6 +191,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 .explica summary{cursor:pointer;color:var(--marca-2);font-weight:500;font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:32px}.explica summary::-webkit-details-marker{display:none}
 .explica summary svg{width:16px;height:16px;flex:none}.explica summary:hover{text-decoration:underline;text-underline-offset:3px}.explica[open]{padding-bottom:8px}.explica[open] summary{margin-bottom:4px}
 .explica+.explica{margin-top:0;border-top:1px solid var(--linha)}
+.qh-ent{margin:10px 0 0;font-size:13.5px}.qh-ent p{margin:6px 0 0}
 .bloco>p.sub{max-width:80ch}
 /* método e fonte: o resto do subtítulo, no pé da seção */
 .metodo{margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--texto-2);max-width:92ch}
@@ -4737,7 +4738,8 @@ function qdFmt(i) {
   if (/%/.test(u)) return (v) => fBR(v, 2) + "%";
   if (u === "R$") return (v) => "R$ " + fBR(v, 4);
   if (/US\$/.test(u)) return (v) => "US$ " + fBR(v, 2);
-  if (u === "pontos") return (v) => fBR(v, 0);
+  if (u === "pontos") return (v) => fBR(v, Math.abs(v) >= 1000 ? 0 : 2);  // VIX com as casas do número do topo
+  if (u.startsWith("índice")) return (v) => fBR(v, 2);  // NFCI: −0,43, não −0,4
   return (v) => fBR(v, Math.abs(v) >= 1000 ? 0 : 1);
 }
 // Painel lateral com o histórico. Desde 18/12/2026 o histórico com datas fica em numeros_historico.json (todos os dados do último
@@ -4772,6 +4774,12 @@ function qdMontar(o, corpo, abrir) {
   const i = o.ind, partes = [];
   partes.push(el("div", {class: "qh-topo"}, el("div", {class: "qh-v", text: o.val()}), el("span", {class: "qd-st " + o.cls(), text: o.sit()})));
   if (o.vr()) partes.push(el("p", {class: "qh-vr", text: o.vr()}));
+  // "Entenda" junto do número (pedido de 22/12/2026): o que o indicador mede e o que o nível de hoje quer dizer, montado em scripts/visao_geral.py
+  const fichaBtn = () => { const b = el("button", {type: "button", class: "opcao", text: "Ver a explicação completa"}); b.onclick = () => abrirFicha(i.ficha, b); return el("p", {}, b); };
+  if (i && i.mede) partes.push(el("details", {class: "explica qh-ent"}, el("summary", {}, el("i", {"data-lucide": "graduation-cap"}), "Entenda este indicador"),
+    el("p", {}, el("b", {text: "O que mede: "}), i.mede),
+    el("p", {}, el("b", {text: o.vivo ? `O que quer dizer o fechamento de ${qdRef(i.data, i.freq)}: ` : "O que quer dizer o número de agora: "}), (i.leitura || []).join(" ")),
+    i.ficha && FICHAS[i.ficha] ? fichaBtn() : null));
   if (i) partes.push(el("div", {class: "qh-var", role: "list", "aria-label": "Variação por período"}, [["d", "Dia"], ["s", "Semana"], ["m", "Mês"], ["a", "No ano"]].map(([k, r]) =>
     el("div", {role: "listitem"}, el("small", {text: r}), el("b", {text: String((i.var_txt || {})[k] || "–").replace(/^-/, "−")})))));
   if (i && i.percentil != null) partes.push(el("p", {class: "qh-pos"}, "O nível atual é maior que ", el("b", {text: Math.round(i.percentil) + "%"}), ` dos valores dos últimos ${String(i.anos_hist).replace(".", ",")} anos${i.hist_curto ? ", um histórico curto" : ""}.`));
@@ -4786,7 +4794,7 @@ function qdMontar(o, corpo, abrir) {
   } else partes.push(el("p", {class: "nota", text: o.vivo ? "Cotação do pregão de hoje. O histórico deste contrato fica no gráfico completo." : "Esta página não guarda o histórico desta série; o gráfico completo fica na página do indicador."}));
   const pag = (i && i.link) || o.link;
   if (pag) partes.push(el("p", {}, el("a", {class: "qh-ir", href: pag + (pag.includes("#") ? "" : "#" + pag.replace(".html", "")), text: "Ver o gráfico completo" + (QD_PAG[pag.split(/[?#]/)[0]] ? " na página " + QD_PAG[pag.split(/[?#]/)[0]] : "")})));
-  if (i && i.ficha && FICHAS[i.ficha]) { const b = el("button", {type: "button", class: "opcao", text: "Entenda este indicador"}); b.onclick = () => abrirFicha(i.ficha, b); partes.push(el("p", {}, b)); }
+  if (i && !i.mede && i.ficha && FICHAS[i.ficha]) partes.push(fichaBtn());
   if (o.fonte) partes.push(el("p", {class: "nota", text: "Fonte: " + o.fonte + (i && i.nota ? ". " + i.nota : "")}));
   corpo.replaceChildren(...partes);
   abrir?.();
@@ -4823,16 +4831,19 @@ function qdMontar(o, corpo, abrir) {
 function qdGrafico(g, s0, fy, ref, aria, freq) {
   const datas = s0.length && s0[0] && s0[0].d instanceof Date ? s0.map((q) => q.d) : null, s = datas ? s0.map((q) => q.v) : s0;
   g.replaceChildren();
-  const W = Math.max(260, g.clientWidth || 440), H = 220, m = {t: 12, r: 12, b: 26, l: 8 + 7 * Math.max(...[d3.min(s), d3.max(s)].map((v) => fy(v).length))};
+  const W = Math.max(260, g.clientWidth || 440), H = 220, m = {t: 12, r: 12, b: 26};
+  const [a, b] = d3.extent(s), f = (b - a) * 0.12 || Math.abs(a) * 0.01 || 1, y = d3.scaleLinear([a >= 0 ? Math.max(0, a - f) : a - f, b + f], [H - m.b, m.t]).nice(4);
+  if (a >= 0 && y.domain()[0] < 0) y.domain([0, y.domain()[1]]);
+  // eixo sem rótulos repetidos: quando o passo é menor que as casas do formato, usa as casas do passo
+  const marcas = y.ticks(4), fe = new Set(marcas.map(fy)).size === marcas.length ? fy : (v) => fBR(v, d3.precisionFixed(marcas[1] - marcas[0])) + (/%$/.test(fy(1)) ? "%" : "");
+  m.l = 8 + 7 * Math.max(...marcas.map((v) => fe(v).length));
   const xi = d3.scaleLinear([0, s.length - 1], [m.l, W - m.r]), xt = datas ? d3.scaleUtc(d3.extent(datas), [m.l, W - m.r]) : null;
   const x = (k) => xt ? xt(datas[k]) : xi(k);
   const perto = (px) => { if (!xt) return Math.max(0, Math.min(s.length - 1, Math.round(xi.invert(px))));
     const k = d3.bisectCenter(datas.map(Number), +xt.invert(px)); return Math.max(0, Math.min(s.length - 1, k)); };
-  const [a, b] = d3.extent(s), f = (b - a) * 0.12 || Math.abs(a) * 0.01 || 1, y = d3.scaleLinear([a >= 0 ? Math.max(0, a - f) : a - f, b + f], [H - m.b, m.t]).nice(4);
-  if (a >= 0 && y.domain()[0] < 0) y.domain([0, y.domain()[1]]);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
   svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
-  svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
+  svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fe)).call((e) => e.select(".domain").remove());
   if (xt) {  // eixo de datas: meses no último ano e pouco, anos em períodos maiores
     const anos = (datas[datas.length - 1] - datas[0]) / (365.25 * 864e5), nt = Math.max(3, Math.min(5, Math.floor((W - m.l - m.r) / 90)));
     const ft = (d) => anos > 2.5 ? String(d.getUTCFullYear()) : MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2);
