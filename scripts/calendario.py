@@ -43,7 +43,11 @@ def _semana(ini: date, fim: date) -> pd.DataFrame:
     from openbb_nasdaq.utils.helpers import get_nasdaq_data
 
     async def dia(d: date) -> list[dict]:
-        r = await get_nasdaq_data(f"calendar/economicevents?date={d + timedelta(days=1)}")
+        url = f"calendar/economicevents?date={d + timedelta(days=1)}"
+        try:
+            r = await asyncio.wait_for(get_nasdaq_data(url), 20)
+        except Exception:  # noqa: BLE001 - às vezes a chamada fica pendurada por minutos: desiste cedo e pede de novo uma vez
+            r = await asyncio.wait_for(get_nasdaq_data(url), 40)
         return [{**x, "date": f"{d} {x['gmt'] if ':' in str(x.get('gmt')) else '00:00'}"} for x in (r or {}).get("rows") or []]
 
     async def todos() -> list[list[dict]]:
