@@ -43,3 +43,11 @@ def test_gpr_arquivo_cortado_nao_apaga(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="menos que"):
         coleta_extra.gpr()
     assert len(pd.read_csv(tmp_path / "global" / "gpr_diario.csv")) == 100
+
+
+def test_swap_pede_so_o_que_falta():
+    import macro
+    from datetime import date
+    cheio = [f"2016-{m:02d}-{d:02d}" for m in range(1, 13) for d in range(1, 29)][:300] + ["2016-12-30"]
+    janelas = macro.anos_a_pedir(2016, date(2018, 3, 1), cheio + ["2017-05-02"])
+    assert janelas == [(date(2017, 1, 1), date(2017, 12, 31)), (date(2018, 1, 1), date(2018, 3, 1))]

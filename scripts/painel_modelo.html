@@ -7262,6 +7262,51 @@ function pmDiff(caixa, cmp) {
     caixa.appendChild(p);
   });
 }
+// Crédito das famílias, swap cambial e Focus por grupo (dados de scripts/extra_painel.py).
+function pmFamilias(est) {
+  const F = (PM.extra || {}).familias;
+  if (!F) return;
+  const s = secao("Famílias: dívida, parcela da renda e juros do crédito livre", "Parcela da renda comprometida com o serviço da dívida (SGS 29034), dívida em relação à renda de 12 meses, com e sem crédito imobiliário (SGS 29037 e 29038), e taxa média do crédito livre para pessoas físicas e empresas (SGS 20740 e 20718). Banco Central, mensal.");
+  erGrafico(s, est, "famRenda", [{nome: "Renda comprometida", cor: COR[0], largura: 2.5, pts: erSer(F, "comprometimento")}, {nome: "Endividamento", cor: COR[1], pts: erSer(F, "endividamento")}, {nome: "Endividamento sem imóvel", cor: COR[2], tracejada: true, pts: erSer(F, "sem_imobiliario")}], {aria: "Dívida das famílias em relação à renda", fTip: (v) => f2(v) + "%"}, "10");
+  s.appendChild(el("p", {class: "sub", text: "Juros do crédito livre, % ao ano"}));
+  erGrafico(s, est, "famJuros", [{nome: "Pessoas físicas", cor: COR[3], pts: erSer(F, "juros_pf")}, {nome: "Empresas", cor: COR[4], pts: erSer(F, "juros_pj")}], {aria: "Juros do crédito livre", fTip: (v) => f1(v) + "%"}, "10");
+  const c = erSer(F, "comprometimento"), u = erUlt(c), pf = erUlt(erSer(F, "juros_pf"));
+  if (u) { const max = Math.max(...c.map((p) => p.y)), ano = c.find((p) => p.d === `${+u.d.slice(0, 4) - 1}${u.d.slice(4)}`);
+    leitura(s, `Em ${mesAno(u.d)}, as famílias gastavam ${erPct(u.y)} da renda com dívidas${ano ? `, ${u.y >= ano.y ? "alta" : "queda"} de ${erN(Math.abs(u.y - ano.y), 2)} ponto em 12 meses` : ""}; o maior valor da série é ${erPct(max)}.${pf ? ` O crédito livre custava ${erPct(pf.y, 1)} ao ano para pessoas físicas em ${mesAno(pf.d)}.` : ""}`); }
+  explica(s, "a parcela comprometida mede o aperto do mês (juros e amortização sobre a renda); o endividamento mede o estoque. O crédito livre é o de taxa negociada entre banco e cliente, onde a Selic chega mais rápido.",
+    "renda comprometida alta costuma anteceder mais atraso e menos consumo, o que afeta bancos, varejo e crédito privado.");
+}
+function pmSwap(est) {
+  const W = (PM.extra || {}).swap;
+  if (!W) return;
+  const s = secao("Swap cambial e linhas de dólar do Banco Central", "Valor em aberto dos contratos de swap cambial (SGS 29723) e saldo das linhas de dólar com compromisso de recompra (SGS 29722), em US$ bilhões, diários. O cronograma de vencimentos não entra: o BC não oferece mais um arquivo aberto para ele.");
+  erGrafico(s, est, "swap", [{nome: "Swap cambial", cor: COR[0], largura: 2.5, pts: erSer(W, "swap")}, {nome: "Linhas com recompra", cor: COR[1], pts: erSer(W, "linhas")}], {aria: "Swap cambial e linhas de dólar", fTip: (v) => "US$ " + f1(v) + " bi", zero: true}, "10");
+  const p = erSer(W, "swap"), u = erUlt(p), l = erUlt(erSer(W, "linhas"));
+  if (u) { const ref = d3.utcYear.offset(u.x, -1), a = p.filter((x) => x.x <= ref).slice(-1)[0];
+    leitura(s, `Em ${fd(u.d)}, o BC tinha US$ ${erN(u.y, 1)} bilhões em swaps cambiais${a ? ` (US$ ${erN(a.y, 1)} bilhões um ano antes)` : ""}${l ? ` e US$ ${erN(l.y, 1)} bilhões em linhas com recompra` : ""}.`); }
+  explica(s, "no swap cambial o BC paga a variação do dólar e recebe juros: equivale a vender proteção em dólar sem gastar reservas. Nas linhas com recompra ele entrega dólares e os recebe de volta na data combinada.",
+    "o estoque mostra quanta proteção o mercado tem do BC e quanto precisa ser rolado; reduzir o estoque retira proteção e pode pressionar o real.");
+}
+function pmFocusGrupos(est) {
+  const F = (PM.extra || {}).focus;
+  if (!F || !(F.tabela || []).length) return;
+  const s = secao("Focus: preços por grupo, desocupação e contas externas", `Medianas do Focus de ${fd(F.data)} (API Olinda do Banco Central) para o ano corrente e o seguinte, comparadas com ${fd(F.antes)}, quatro semanas antes. Preços e desocupação em %; contas externas em US$ bilhões.`);
+  tabela(s, ["Indicador", "Unidade", "Ano", "Mediana", "4 semanas antes", "Mudança", "Respondentes"],
+    F.tabela.map((r) => [r.indicador, r.unidade, String(r.ano), erN(r.mediana, 2), r.antes == null ? "–" : erN(r.antes, 2), r.antes == null ? "–" : fPMs(r.mediana - r.antes), r.respondentes == null ? "–" : String(r.respondentes)]));
+  const nomes = Object.keys(F.series || {});
+  if (nomes.length) {
+    if (!nomes.includes(est.grupo)) est.grupo = nomes[0];
+    const box = el("div");
+    const des = () => { box.replaceChildren(); box.appendChild(el("p", {class: "sub", text: `Mediana para ${F.ano_serie}, semanal (${F.unidades[est.grupo]})`}));
+      const g = el("div", {class: "grafico"}); box.appendChild(g); pmLinhas(g, [{nome: est.grupo, cor: COR[0], pts: pmSer(F.series[est.grupo])}], {aria: "Expectativa do Focus: " + est.grupo, H: 260}); };
+    selectEm(s, "Gráfico", nomes.map((n) => [n, n]), est.grupo, (v) => { est.grupo = v; des(); });
+    s.appendChild(box); des();
+  }
+  const sv = F.tabela.find((r) => r.indicador === "IPCA Serviços" && r.ano === F.ano_serie);
+  if (sv) leitura(s, `O mercado espera IPCA de serviços em ${erPct(sv.mediana)} em ${sv.ano}${sv.antes != null ? (Math.abs(sv.mediana - sv.antes) < 0.05 ? ", praticamente sem mudança em quatro semanas" : `, ${sv.mediana > sv.antes ? "acima" : "abaixo"} dos ${erPct(sv.antes)} de quatro semanas antes`) : ""}.`);
+  explica(s, "o IPCA se divide em preços livres e administrados; serviços são a parte dos livres que mais responde ao aquecimento do mercado de trabalho. Nas contas externas, conta corrente negativa é coberta por investimento e dívida vindos de fora.",
+    "serviços são o que o Copom mais observa para saber se a inflação está perdendo força; as contas externas ajudam a avaliar a dependência de capital estrangeiro e o risco para o câmbio.");
+}
 function visaoPoliticaMonetaria(d) {
   const est = ESTADO.pm || (ESTADO.pm = {ind: "IPCA", ano: null, com: null, ata: null, h: "1", neutro: null, pinf: null, phi: null, fonteHiato: "hp", no: "selic", var: "taxa_credito", liq: "nivel"});
   const IND = PM.indicadores || {}, JR = PM.juro_real || {}, EX = PM.expectativas || {}, CP = PM.copom || {};
@@ -7349,6 +7394,9 @@ function visaoPoliticaMonetaria(d) {
       "o crédito é o principal canal pelo qual a Selic chega ao consumo e ao investimento. Concessões caindo e inadimplência subindo costumam aparecer meses depois do início de um ciclo de alta e pesam sobre bancos, varejo e debêntures de empresas mais alavancadas.");
   }
 
+  pmFamilias(est);
+  pmSwap(est);
+
   // ---------------------------------------------------------- 5. monitor de expectativas
   if ((EX.tabela || []).length) {
     const s5 = secao("Monitor de expectativas (Focus): estatísticas e revisões", `Focus – Relatório de Mercado de ${fd(EX.data)} (API Olinda do Banco Central): mediana, média, desvio-padrão, mínimo, máximo e número de respondentes de cada projeção anual, com a revisão da mediana em 1, 4 e 13 semanas (referências: ${Object.entries(EX.revisoes_ref || {}).map(([w, dd]) => `${w} sem. = ${dd ? fd(dd) : "–"}`).join(", ")}). Para o IPCA, a distância até o centro da meta de cada ano.`);
@@ -7360,6 +7408,8 @@ function visaoPoliticaMonetaria(d) {
     if (ip1) leitura(s5, `IPCA esperado para ${ip1.ano}: ${pmPct(ip1.mediana)} (mediana de ${ip1.respondentes} respondentes), ${pmPP(ip1.desvio_meta)} contra o centro da meta de ${pmPct(ip1.meta, 1)}. Em 13 semanas, a mediana ${ip1.rev_13s > 0.05 ? "subiu " + pmPP(ip1.rev_13s).replace("+", "") : ip1.rev_13s < -0.05 ? "caiu " + pmPP(-ip1.rev_13s).replace("+", "") : "ficou praticamente igual"}.`);
     explica(s5, "mediana e média próximas indicam projeções bem distribuídas; desvio-padrão alto ou mínimo e máximo distantes indicam incerteza e desacordo entre os analistas. Revisões consecutivas na mesma direção mostram para onde o consenso está andando.",
       "o Copom acompanha as expectativas de perto: o regime de metas funciona quando o mercado acredita que a inflação volta para a meta. Revisões para cima nas projeções de prazo mais longo pressionam a curva de juros e tendem a adiar cortes.");
+
+    pmFocusGrupos(est);
 
     // histórico com faixa mínimo–máximo
     const s6 = secao("Histórico das expectativas: mediana, média e dispersão", "Evolução semanal da projeção para um ano escolhido (horizonte fixo): mediana, média e a faixa entre a menor e a maior projeção. Embaixo, o desvio-padrão e o número de respondentes.");
@@ -8132,6 +8182,56 @@ function gmCalor(s, CP) {
   const th = (c) => el("th", {title: `${c.nome} (${c.unidade}) · ${c.fonte}`}, c.nome, el("br"), el("small", {text: c.unidade}));
   s.appendChild(el("div", {class: "tabela-wrap"}, el("table", {class: "calor"}, el("thead", {}, el("tr", {}, el("th", {text: ""}), ...cols.map(th))), tb)));
 }
+// Projeções do Fed (SEP) contra os futuros, inflação subjacente e risco geopolítico (dados de scripts/extra_painel.py).
+function gmProjecoesFed(est) {
+  const P = (GM.extra || {}).sep;
+  if (!P || !(P.tabela || []).length) return;
+  const s = secao("Projeções do Fed contra o mercado", `Mediana das projeções dos dirigentes do Fed (Summary of Economic Projections, via FRED) publicada em ${fd(P.ultima)}. A linha dos futuros é a taxa que os contratos de Fed funds de dezembro indicavam${P.futuros_data ? " em " + fd(P.futuros_data) : ""}.`);
+  const c = (v) => v == null ? "–" : erN(v, 2);
+  const linhasT = P.tabela.slice();
+  if ((P.mercado || []).some((v) => v != null)) linhasT.splice(1, 0, ["Futuros de Fed funds, dezembro (%)", ...P.mercado]);
+  tabela(s, ["Variável", ...P.anos.map(String)], linhasT.map(([n, ...v]) => [n, ...v.map(c)]));
+  if (P.longo_prazo != null) s.appendChild(el("p", {class: "nota", text: `Fed funds no longo prazo: ${erPct(P.longo_prazo)}, a estimativa dos próprios dirigentes para a taxa neutra.`}));
+  const degraus = [];  // a projeção vale até a publicação seguinte
+  (P.fed_alvo || []).forEach(([dd, v], i) => { const fim = i + 1 < P.fed_alvo.length ? d3.utcDay.offset(pData(P.fed_alvo[i + 1][0]), -1) : (P.futuros_data ? pData(P.futuros_data) : pData(dd)); degraus.push({x: pData(dd), y: v}, {x: fim, y: v}); });
+  const mk = erPar(P.mercado_alvo);
+  if (degraus.length || mk.length) {
+    s.appendChild(el("p", {class: "sub", text: `Fim de ${P.alvo}: o que o Fed projetava em cada publicação e o que os futuros indicavam, % ao ano`}));
+    erGrafico(s, est, "sep", [{nome: "Projeção do Fed", cor: COR[0], largura: 2.5, pts: degraus}, {nome: "Futuros de dezembro", cor: COR[1], pts: mk}], {aria: "Projeção do Fed contra futuros", fTip: (v) => f2(v) + "%"}, "3");
+  }
+  const i = P.anos.indexOf(P.alvo), fedV = (P.tabela[0] || [])[i + 1], mkV = (P.mercado || [])[i];
+  if (fedV != null && mkV != null) { const dif = mkV - fedV;
+    leitura(s, `Para o fim de ${P.alvo}, a mediana do Fed é ${erPct(fedV)} e os futuros indicam ${erPct(mkV)}: ${Math.abs(dif) < 0.125 ? "mercado e Fed estão praticamente alinhados." : dif > 0 ? `o mercado espera juros ${erN(dif, 2)} ponto acima do que o Fed projeta.` : `o mercado espera juros ${erN(-dif, 2)} ponto abaixo do que o Fed projeta.`}`); }
+  explica(s, "cada dirigente informa onde acha que a taxa deve estar no fim de cada ano; a mediana é o ponto do meio. A comparação é aproximada: o futuro reflete a média da taxa efetiva no mês de dezembro, inclui prêmio de risco, e o Fed projeta o meio da faixa no fim do ano.",
+    "quando o mercado precifica um caminho diferente do projetado pelo Fed, um dos dois vai ter de se ajustar, e o ajuste costuma mexer nos Treasuries, no dólar e, por tabela, no real.");
+}
+function gmNucleos(est) {
+  const N = (GM.extra || {}).nucleos;
+  if (!N) return;
+  const s = secao("Inflação subjacente e salários nos EUA", "Variação em 12 meses, em %, de cinco medidas do núcleo da inflação e do custo do emprego com salários no setor privado (trimestral). BLS e BEA; mediana do Fed de Cleveland, preços rígidos do Fed de Atlanta e média aparada do Fed de Dallas, via FRED. A mediana em 12 meses é o acumulado das taxas mensais, calculado pelo site.");
+  const defs = [["cpi_nucleo", "Núcleo do CPI", COR[0]], ["pce_nucleo", "Núcleo do PCE", COR[1]], ["mediana", "CPI mediano", COR[2]], ["rigidos", "Núcleo de preços rígidos", COR[3]], ["aparada", "PCE de média aparada", COR[4]], ["salarios", "Salários (custo do emprego)", CINZA]];
+  const ser = defs.map(([k, nome, cor]) => ({nome, cor, tracejada: k === "salarios", pts: erSer(N, k)})).filter((o) => o.pts.length);
+  erGrafico(s, est, "nucleosEUA", ser, {aria: "Núcleos de inflação e salários nos EUA", fTip: (v) => f2(v) + "%", zero: true}, "5");
+  const ult = defs.map(([k, nome]) => [nome, erUlt(erSer(N, k))]).filter(([, u]) => u);
+  tabela(s, ["Medida", "Último dado", "12 meses (%)"], ult.map(([n, u]) => [n, mesAno(u.d), erN(u.y, 2)]));
+  const infl = ult.filter(([n]) => !n.startsWith("Salários")).map(([, u]) => u.y);
+  if (infl.length >= 3) leitura(s, `As medidas de núcleo vão de ${erPct(Math.min(...infl))} a ${erPct(Math.max(...infl))} em 12 meses, contra a meta de 2% do Fed (definida para o PCE cheio). ${Math.min(...infl) > 2.5 ? "Todas estão acima de 2,5%: a pressão é espalhada." : Math.max(...infl) < 2.5 ? "Todas estão abaixo de 2,5%." : "Elas discordam sobre o quanto a pressão é espalhada."}`);
+  explica(s, "cada medida limpa o ruído de um jeito: tirar alimentos e energia, olhar o item do meio da distribuição, cortar os extremos ou acompanhar só preços que mudam pouco. Quando todas apontam na mesma direção, o sinal é mais firme.",
+    "o Fed reage à inflação persistente, não a um preço isolado; salários rodando muito acima de 3,5% tendem a dificultar a volta à meta, porque pesam nos serviços.");
+}
+function gmRiscoGeopolitico(est) {
+  const G = (GM.extra || {}).gpr;
+  if (!G || !G.diario) return;
+  const s = secao("Risco geopolítico (índice GPR)", "Índice de Caldara e Iacoviello: proporção de notícias sobre tensões, ameaças e conflitos em grandes jornais (1985 a 2019 = 100). Média de 30 dias. Fonte: matteoiacoviello.com/gpr.htm, licença Creative Commons com crédito aos autores.");
+  erGrafico(s, est, "gpr", [{nome: "Índice geral", cor: COR[0], largura: 2.5, pts: erSer(G.diario, "gpr")}, {nome: "Ameaças", cor: COR[1], pts: erSer(G.diario, "ameacas")}, {nome: "Atos", cor: COR[3], pts: erSer(G.diario, "atos")}], {aria: "Índice de risco geopolítico, média de 30 dias", fTip: (v) => erN(v, 0)}, "5");
+  if (G.ultimo) leitura(s, `Em ${fd(G.ultimo[0])}, a média de 30 dias era ${erN(G.ultimo[2], 0)}, contra ${erN(G.ultimo[3], 0)} na média desde 1985: risco ${G.ultimo[2] > G.ultimo[3] * 1.25 ? "claramente acima" : G.ultimo[2] < G.ultimo[3] * 0.8 ? "abaixo" : "perto"} do normal da série.`);
+  if (G.mensal) {
+    s.appendChild(el("p", {class: "sub", text: "Brasil: parcela das notícias que citam risco geopolítico ligado ao país, em %, mensal"}));
+    erGrafico(s, est, "gprBR", [{nome: "Brasil", cor: COR[2], pts: erSer(G.mensal, "brasil")}], {aria: "Risco geopolítico do Brasil", fTip: (v) => f2(v) + "%"}, "10");
+  }
+  explica(s, "o índice conta notícias, não mede preço: sobe quando a imprensa fala mais de guerra, sanções e terrorismo. É preliminar no dia e pode ser revisado.",
+    "ajuda a separar um movimento de petróleo, ouro ou dólar de origem geopolítica de um movimento explicado pela economia. Não prova causa.");
+}
 function visaoGlobal(d) {
   const est = ESTADO.gm || (ESTADO.gm = {});
   const EU = GM.eua || {}, FI = GM.fiscal || {}, CP = GM.comparacoes || {}, CF = GM.cfg || {};
@@ -8162,6 +8262,8 @@ function visaoGlobal(d) {
     explica(s, "a meta é decidida nas reuniões do FOMC, oito por ano. A Fed funds efetiva fica dentro da banda; a SOFR mede o custo das compromissadas com Treasuries e costuma andar junto. Quando a SOFR se afasta para cima, falta caixa no sistema.",
       "a taxa do Fed é o custo do dinheiro em dólar e serve de base para os juros do mundo todo, inclusive para o diferencial de juros que mexe com o real.");
   }
+
+  gmProjecoesFed(est);
 
   // ---------------------------------------------------------- 2. curva nominal, real e implícita
   if (EU.curva_mensal) {
@@ -8201,6 +8303,8 @@ function visaoGlobal(d) {
     explica(s, "a linha de 2% é a meta do Fed, definida para o PCE cheio. O CPI costuma ficar acima do PCE porque dá mais peso a habitação; os núcleos excluem alimentos e energia.",
       "o Fed decide olhando o PCE; o mercado reage na hora ao CPI, que sai antes. A diferença entre os dois ajuda a antecipar o PCE.");
   }
+
+  gmNucleos(est);
 
   // ---------------------------------------------------------- 4. trabalho
   if (EU.trabalho) {
@@ -8307,6 +8411,8 @@ function visaoGlobal(d) {
   }
 
   // ---------------------------------------------------------- 10. comparação entre economias
+  gmRiscoGeopolitico(est);
+
   if ((CP.tabela || []).length) {
     const s = secao("Comparação entre economias", `Último dado de cada indicador para EUA, Zona do Euro, China, Japão, Reino Unido e Brasil, e depois México, Chile, Colômbia e Índia. Fontes: BIS, OCDE, Eurostat, IBGE, FMI (estimativa de ${CP.ano_fmi}) e Banco Mundial. Passe o mouse sobre a célula para ver a data e a fonte.`);
     gmCalor(s, CP);

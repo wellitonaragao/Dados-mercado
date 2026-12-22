@@ -102,8 +102,8 @@ SGS = {  # código: (nome, periodicidade)
     29723: ("Swap cambial – valor em aberto (US$ milhões)", "D"),
     29722: ("Linhas de dólar com recompra – saldo (US$ milhões)", "D"),
 }
-# diárias curtas que vêm sempre inteiras: assim uma janela que falhar na primeira coleta é completada depois
-SGS_INTEIRAS = {29722: date(2016, 1, 1), 29723: date(2016, 1, 1)}
+# diárias pedidas ano a ano desde o ano indicado: o BC recusou pedidos longos delas; ano que faltar é pedido de novo
+SGS_ANO_A_ANO = {29722: 2016, 29723: 2016}
 OLINDA = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
 INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M",
                      "Resultado primário", "Resultado nominal", "Dívida bruta do governo geral", "Dívida líquida do setor público"]
@@ -227,15 +227,30 @@ def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
 
 
 # ---------------------------------------------------------------- SGS
+def anos_a_pedir(inicio: int, hoje: date, datas: list[str]) -> list[tuple[date, date]]:
+    """Janelas de um ano: o ano corrente sempre; os anteriores só enquanto não estiverem guardados até o fim."""
+    completos = {a for a in range(inicio, hoje.year)
+                 if len(d := [x for x in datas if x.startswith(f"{a}-")]) >= 240 and max(d) >= f"{a}-12-28"}
+    return [(date(a, 1, 1), min(hoje, date(a, 12, 31))) for a in range(inicio, hoje.year + 1) if a not in completos]
+
+
 def sgs(desde: date) -> None:
     """As séries mensais vêm sempre inteiras: o BCB revisa o passado (ajuste sazonal, PIB, dívida), e baixar só os últimos meses
     misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim."""
     hoje = hoje_brasilia()
     partes = []
+    caminho = PASTA / "bcb_sgs.csv"
+    antigo = pd.read_csv(caminho, dtype={"data": str}) if caminho.exists() else pd.DataFrame(columns=["codigo", "serie", "data", "valor"])
     for cod, (nome, per) in SGS.items():
-        ini = date(2000, 1, 1) if per == "M" else SGS_INTEIRAS.get(cod, desde)
-        while ini <= hoje:
-            fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
+        if cod in SGS_ANO_A_ANO:
+            janelas = anos_a_pedir(SGS_ANO_A_ANO[cod], hoje, antigo[antigo.codigo == cod].data.tolist())
+        else:
+            janelas, ini = [], date(2000, 1, 1) if per == "M" else desde
+            while ini <= hoje:
+                fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
+                janelas.append((ini, fim))
+                ini = fim + timedelta(days=1)
+        for ini, fim in janelas:
             url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
                    f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
             try:
@@ -250,13 +265,10 @@ def sgs(desde: date) -> None:
                 df.insert(0, "codigo", cod)
                 df.insert(1, "serie", nome)
                 partes.append(df)
-            ini = fim + timedelta(days=1)
     if not partes:
         return
     novo = pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last")
-    caminho = PASTA / "bcb_sgs.csv"
-    if caminho.exists():
-        antigo = pd.read_csv(caminho, dtype={"data": str})
+    if len(antigo):
         chave = set(zip(novo.codigo, novo.data))
         antigo = antigo[[k not in chave for k in zip(antigo.codigo, antigo.data)]]
         novo = pd.concat([antigo, novo], ignore_index=True)

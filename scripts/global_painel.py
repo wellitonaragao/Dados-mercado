@@ -457,7 +457,8 @@ def montar() -> dict:
     global _FRED
     _FRED = None
     cfg = json.loads(CONF.read_text(encoding="utf-8")) if CONF.exists() else {}
-    return {"gerado_com": hoje_brasilia().isoformat(), "eua": bloco_eua(), "fiscal": bloco_fiscal(), "comparacoes": bloco_comparacoes(),
+    import extra_painel
+    return {"gerado_com": hoje_brasilia().isoformat(), "eua": bloco_eua(), "fiscal": bloco_fiscal(), "comparacoes": bloco_comparacoes(), "extra": extra_painel.eua(),
             "cfg": {k: v for k, v in cfg.items() if not k.startswith("_")}}
 
 
