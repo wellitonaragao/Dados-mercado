@@ -90,7 +90,10 @@ def bases_diferentes(d: pd.DataFrame) -> pd.Series:
     infl = d.evento.map(lambda e: tipo(str(e)) == "inflacao")
     k, folga = infl.map({True: 2.5, False: 3.0}), infl.map({True: 0.3, False: 3.0})
     escala = (c.abs() > k * m_ar + folga) | (m_ar > k * c.abs() + folga)
-    return (pct & longe & escala).fillna(False)
+    # variação de preços ao consumidor com o consenso no sentido oposto ao do anterior e do resultado, que andaram juntos
+    # (China, 09/12/2026: anterior 0,7%, consenso −0,2%, resultado 0,6%; o −0,2% era a previsão do mês)
+    oposto = (d.evento.astype(str).str.contains(r"\bCPI\b|HICP", regex=True) & (c * a < 0) & (c * r < 0) & ((r - a).abs() < (c - r).abs() / 2))
+    return (pct & (longe & escala | oposto)).fillna(False)
 
 
 def ler() -> pd.DataFrame:
@@ -232,8 +235,12 @@ def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
             for r in x.itertuples()][:160]
 
 
+MINIMO = 4  # divulgações com consenso em 30 dias; com menos que isso, uma só leva o índice de 0 a ±100
+
+
 def indices(d: pd.DataFrame) -> dict:
-    """Índice de surpresas (−100 a +100), média de 30 dias, por região e tipo."""
+    """Índice de surpresas (−100 a +100), média de 30 dias, por região e tipo. Grupo que não costuma ter o mínimo de
+    divulgações na janela (inflação da China e do Brasil) fica de fora; nos outros, o dia abaixo do mínimo fica vazio."""
     if d.empty:
         return {}
     x = d[d.tipo.notna() & d.surpresa.notna() & d.dt.notna()].copy()
@@ -249,7 +256,10 @@ def indices(d: pd.DataFrame) -> dict:
                 continue
             soma = y.groupby(y.dt.dt.normalize()).s.sum().reindex(dias, fill_value=0)
             cont = y.groupby(y.dt.dt.normalize()).s.count().reindex(dias, fill_value=0)
-            idx = (soma.rolling(30, min_periods=1).sum() / cont.rolling(30, min_periods=1).sum().replace(0, pd.NA) * 100).dropna()
+            n = cont.rolling(30).sum()
+            if n.median() < MINIMO:
+                continue
+            idx = (soma.rolling(30).sum() / n.where(n >= MINIMO) * 100).dropna()
             idx = idx[idx.index.dayofweek < 5]
             out.setdefault(reg, {})[g] = {"d": [i.strftime("%Y-%m-%d") for i in idx.index], "v": [round(float(v), 1) for v in idx.values]}
     return out

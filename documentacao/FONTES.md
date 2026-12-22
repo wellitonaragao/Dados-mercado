@@ -22,7 +22,7 @@
 | FGV IBRE (Observatório fiscal) | Séries longas fiscais | Página pública | Sim | A verificar | Médio |
 | Congresso, Agência Brasil | Pauta, votações, notícias | APIs e RSS públicos | Sim | Dados abertos | Baixo |
 | Yahoo Finance (via yfinance) | Bolsas globais, ETFs, moedas e commodities | Não oficial, sem contrato | Sim | Termos do Yahoo não permitem redistribuição; biblioteca não oficial | **Alto** e frágil. Manter marcado como "fonte não oficial" |
-| Nasdaq (via OpenBB) | Calendário com consenso | Não oficial | Sim | A verificar | Médio |
+| Nasdaq (pelo cliente do OpenBB) | Calendário com consenso | Não oficial | Sim | A verificar | Médio |
 | ICE (Brent futuro) | Brent futuro | Via Yahoo | Sim | Dado proprietário da ICE | Alto |
 | g1, Valor, Investidor Institucional e FGV IBRE (RSS) | Títulos, links e fotos das "Últimas notícias" do Resumo | Feeds RSS públicos, a cada hora no Actions (`ultimas_noticias.py`) | Sim, a partir da primeira rodada de `noticias.yml` | A verificar. O site mostra só título, fonte, horário, foto do próprio veículo (carregada do servidor dele) e link, sem copiar texto | Médio: fotos e títulos são do veículo; se algum pedir, tirar a fonte da lista `FEEDS` |
 
@@ -73,7 +73,7 @@ Testadas de fato por sondas no GitHub Actions em 14/12/2026, todas abertas, grat
 
 Testadas de fato por sondas no GitHub Actions em 14 e 15/12/2026, todas abertas, gratuitas e sem chave.
 
-- **U.S. Treasury, Fiscal Data (API)**: Debt to the Penny, Monthly Treasury Statement (tabela 1), Interest Expense on the Public Debt Outstanding, Average Interest Rates on U.S. Treasury Securities e Treasury Securities Auctions Data (resultados e anunciados). Dados do governo americano, de domínio público. A base de leilões usada pelo site parou em 15/10/2026: o Tesouro criou outra API, com dados a partir de 01/10/2026 e campos com nomes novos, e mantém a antiga só até o início de 2027 ([aviso](https://fiscaldata.treasury.gov/featured-content/treasury-auctions-data-updates-enhancements/)). A troca está pendente, e a página avisa que a tabela está parada. Leilões anunciados com data já passada não aparecem como agenda.
+- **U.S. Treasury, Fiscal Data (API)**: Debt to the Penny, Monthly Treasury Statement (tabela 1), Interest Expense on the Public Debt Outstanding, Average Interest Rates on U.S. Treasury Securities e Treasury Securities Auctions Data (resultados e anunciados). Dados do governo americano, de domínio público. Os leilões vêm da base "Treasury Securities Auctions Data (Updated)" (`treasury_securities_auctions_v2`), que o Tesouro criou no lugar da antiga, parada em 15/10/2026 ([aviso](https://fiscaldata.treasury.gov/featured-content/treasury-auctions-data-updates-enhancements/)). Trocada em 22/12/2026, com o histórico conferido leilão a leilão: os 7.898 que estão nas duas têm os mesmos valores. Leilões anunciados com data já passada não aparecem como agenda.
 - **U.S. Treasury, TIC**: tabela Major Foreign Holders of Treasury Securities (texto separado por tabulação). Domínio público.
 - **OCDE, Data Explorer (SDMX)**: indicadores econômicos principais (juros de 3 meses e 10 anos, produção industrial, desemprego) e PIB trimestral. Licença CC BY 4.0.
 - **Eurostat (API de disseminação)**: desemprego mensal da Zona do Euro (une_rt_m, código EA21, composição atual com a Bulgária) e PIB trimestral (namq_10_gdp, EA20). Reutilização permitida com citação.
