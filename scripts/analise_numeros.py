@@ -90,8 +90,10 @@ def calcular(juros_prob: dict | None = None) -> dict:
         put("focus_pib_b", foc("PIB Total", ano + 1), 1, dF, f"Focus: PIB {ano + 1}")
         # o mesmo número com o ano na chave, para frases que citam um ano: na virada, "_b" passa a ser o ano seguinte
         for a in range(ano, ano + 4):
-            for chave, ind, casas in (("ipca", "IPCA", 1), ("selic", "Selic", 2), ("pib", "PIB Total", 1), ("primario", "Resultado primário", 2)):
+            for chave, ind, casas in (("ipca", "IPCA", 1), ("selic", "Selic", 2), ("pib", "PIB Total", 1)):
                 put(f"focus_{chave}_{a}", foc(ind, a), casas, dF, f"Focus: {ind} {a}")
+            if (v := foc("Resultado primário", a)) is not None:
+                put(f"focus_deficit_{a}", -v, 2, dF, f"Focus: déficit primário {a} (% do PIB)")
         put("focus_divida_b", foc("Dívida bruta do governo geral", ano + 1), 1, dF, f"Focus: dívida bruta {ano + 1} (% do PIB)")
 
     # curva ANBIMA (ETTJ)

@@ -62,6 +62,28 @@ def edicao(cfg: dict) -> dict:
     return {**({k: v for k, v in e.items() if k != "data"} if e.get("data") == data else {}), "data": data, "texto": cfg.get("resumo_geral") or ""}
 
 
+def segura(cfg: dict) -> dict:
+    """O config sem as partes da edição em formato errado, para um campo malformado não derrubar a página inicial."""
+    cfg = {**cfg, "atualizado_em": str(cfg.get("atualizado_em") or "")[:10]}
+    e = cfg.get("edicao")
+    if not isinstance(e, dict) or not isinstance(e.get("titulo"), str) or not isinstance(cfg.get("resumo_geral"), str):
+        return {**{k: v for k, v in cfg.items() if k != "edicao"}, "resumo_geral": cfg.get("resumo_geral") if isinstance(cfg.get("resumo_geral"), str) else ""}
+    lista = lambda x: [i for i in x if isinstance(i, dict) and isinstance(i.get("texto"), str)] if isinstance(x, list) else []  # noqa: E731
+    e = {**e, "data": str(e.get("data") or "")[:10], "abertura": e.get("abertura") if isinstance(e.get("abertura"), str) else "",
+         "notas": [n for n in lista(e.get("notas")) if isinstance(n.get("titulo"), str)],
+         "atento": [a if _data(a.get("quando")) else {"texto": a["texto"]} for a in lista(e.get("atento"))]}
+    if not (isinstance(e.get("numero"), dict) and all(isinstance(e["numero"].get(k), str) for k in ("indicador", "valor", "texto"))):
+        e.pop("numero", None)
+    return {**cfg, "edicao": e}
+
+
+def _data(x) -> date | None:
+    try:
+        return date.fromisoformat(x) if isinstance(x, str) and len(x) == 10 else None
+    except ValueError:
+        return None
+
+
 def combinar(hist: list[dict], nova: dict) -> list[dict]:
     if not nova["data"] or not nova["texto"]:
         return hist
@@ -108,13 +130,43 @@ def gastos(anteriores: list[dict]) -> set[str]:
     return {a for a in ASSUNTOS if sum(a in v for v in vistos) >= 3}
 
 
-def conferir(nova: dict, hist: list[dict], ids: set[str]) -> list[str]:
-    """Lista do que falta para a edição não repetir as anteriores; vazia = pode publicar."""
+PROIBIDO = (
+    (re.compile(r"\b(eu|meus?|minhas?)\b", re.I), "primeira pessoa"),
+    (re.compile(r"\b(compre|venda já|invista|aplique em|recomendamos|recomendo)\b", re.I), "conselho de compra ou venda"),
+)
+
+
+def avisos(nova: dict) -> list[str]:
+    """Números para reler antes de publicar: os citados junto do Focus que não estão nas pesquisas do último mês."""
+    f = RAIZ / "dados" / "macro" / "focus_anuais.csv"
+    if not f.exists():
+        return []
+    import pandas as pd
+    d = pd.read_csv(f, dtype={"data": str})
+    v = [abs(x) for x in d[d.data >= sorted(d.data.unique())[-20:][0]].mediana.dropna().unique()]
+    fora = []
+    for frase in re.split(r"(?<=[.!?])\s+", corrido(nova)):
+        for n in numeros(frase) if "Focus" in frase else []:
+            casas, x = len(n.partition(",")[2]), float(n.replace(".", "").replace(",", "."))
+            if not any(abs(round(y, casas) - x) < 10 ** -casas * 0.51 for y in v):
+                fora.append(f"{n} aparece junto do Focus e não está nas medianas das últimas pesquisas: \"{frase[:110]}\"")
+    return fora
+
+
+def conferir(nova: dict, hist: list[dict], ids: set[str] | dict[str, str]) -> list[str]:
+    """Lista do que falta para a edição não repetir as anteriores; vazia = pode publicar. `ids` pode trazer o valor que a
+    página mostra para cada indicador; aí o número do dia precisa ser igual a ele."""
+    tipos = [k for k, t in (("abertura", str), ("notas", list), ("atento", list), ("numero", dict)) if nova.get(k) is not None and not isinstance(nova[k], t)]
+    tipos += [k for k in ("notas", "atento") if k not in tipos and not all(isinstance(x, dict) for x in nova.get(k) or [])]
+    if tipos or not isinstance(nova["texto"], str):
+        return [f"formato errado em {', '.join(tipos) or 'resumo_geral'}: veja o '_estilo' (notas e atento são listas de {{'titulo', 'texto'}} e {{'texto', 'quando'}})."]
     ant = [h for h in hist if h["data"] < nova["data"]][-JANELA:]
     pars, texto, titulo = paragrafos(nova["texto"]), nova["texto"], nova.get("titulo") or ""
     erros = []
     if not titulo or len(titulo) > 90:
         erros.append("edicao.titulo: escreva um título de até 90 letras (e edicao.data igual a atualizado_em).")
+    if titulo.endswith(".") or re.search(r"\d{1,2}/\d{1,2}", titulo):
+        erros.append("edicao.titulo: sem data e sem ponto final.")
     if nova.get("formato") not in FORMATOS:
         erros.append(f"edicao.formato: use um destes: {', '.join(FORMATOS)}.")
     elif nova["formato"] in [h.get("formato") for h in ant[-2:]]:
@@ -156,9 +208,21 @@ def conferir(nova: dict, hist: list[dict], ids: set[str]) -> list[str]:
         erros.append("edicao.numero: precisa de valor, texto e indicador (um id de config/visao_geral.json, para o gráfico).")
     elif num["indicador"] in [(h.get("numero") or {}).get("indicador") for h in ant]:
         erros.append(f"edicao.numero: o indicador '{num['indicador']}' já foi o número do dia nas últimas {JANELA} edições; escolha outro.")
+    elif isinstance(ids, dict) and (na_pagina := re.findall(r"\d+(?:[.,]\d+)*", ids[num["indicador"]] or "")) and na_pagina[0] not in str(num["valor"]):
+        erros.append(f"edicao.numero: a página mostra {ids[num['indicador']]} para '{num['indicador']}', e a edição diz {num['valor']}.")
     quando = [a["quando"] for a in atento if a.get("quando")]
     if not ATENTO[0] <= len(atento) <= ATENTO[1] or not all(a.get("texto") for a in atento) or not quando or not all(re.fullmatch(r"\d{4}-\d\d-\d\d", q) for q in quando):
         erros.append(f"edicao.atento: de {ATENTO[0]} a {ATENTO[1]} itens com texto, e 'quando' (AAAA-MM-DD) nos que têm data; pelo menos um tem.")
+    elif any(_data(q) is None for q in quando) or quando != sorted(quando) or quando[0] < nova["data"]:
+        erros.append("edicao.atento: as datas precisam existir, vir em ordem e não ser anteriores à edição.")
+    from ultimas_noticias import BLOQUEIO
+    tudo = " ".join([titulo, corrido(nova), *(n.get("titulo") or "" for n in notas), *(a.get("texto") or "" for a in atento), str(num.get("texto") or "")])
+    if BLOQUEIO.search(tudo):
+        erros.append("O texto cita uma entidade que não pode aparecer no site.")
+    sem_aspas = re.sub(r"[\"“][^\"”]*[\"”]", " ", tudo)
+    for padrao, nome in PROIBIDO:
+        if m := padrao.search(sem_aspas):
+            erros.append(f"Sem {nome} no texto (\"{m.group(0)}\").")
     if re.search(r"[–—]", " ".join([titulo, corrido(nova), *(n.get("titulo") or "" for n in notas), *(a.get("texto") or "" for a in atento)])):
         erros.append("Sem travessão no título, na abertura, na história, nas notas e no 'Fique atento'.")
     return erros
@@ -193,12 +257,16 @@ def main() -> int:
     if acao != "conferir":
         print(__doc__)
         return 2
-    ids = {i["id"] for i in json.loads(INDICADORES.read_text(encoding="utf-8"))["indicadores"]}
+    ids = {i["id"]: "" for i in json.loads(INDICADORES.read_text(encoding="utf-8"))["indicadores"]}
+    import visao_geral
+    ids |= {i["id"]: i.get("valor_txt") or "" for i in visao_geral.montar()["indicadores"] if not i.get("sem_dados")}
     erros = conferir(edicao(cfg), ler(), ids)
     if erros:
         print("Ajuste antes de publicar:\n- " + "\n- ".join(erros))
         return 1
     atualizar()
+    if av := avisos(edicao(cfg)):
+        print("Releia (não impede de publicar):\n- " + "\n- ".join(av))
     print("Edição conferida e registrada em dados/cenario/edicoes.json.")
     return 0
 
