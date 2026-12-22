@@ -242,6 +242,13 @@ def titulo_leilao(r) -> str:
     return f"{'TIPS' if c == 'TIPS' else 'FRN' if c == 'FRN' else 'Treasury'} {p} anos"
 
 
+def meses_incompletos(datas: pd.Series) -> set:
+    """Há leilão toda semana: mais de 7 dias sem nenhum é buraco na coleta, e o total dos meses tocados sairia menor do que foi."""
+    d = sorted(pd.to_datetime(datas).unique())
+    return {m for a, b in zip(d, d[1:]) if (b - a) > pd.Timedelta(days=7)
+            for m in pd.period_range(pd.Timestamp(a), pd.Timestamp(b), freq="M").to_timestamp()}
+
+
 def bloco_leiloes() -> dict:
     d = _csv(GLOBAL / "tesouro_leiloes.csv")
     if d.empty:
@@ -263,6 +270,7 @@ def bloco_leiloes() -> dict:
     m = d[d.data >= "2015-01-01"].assign(mes=lambda x: x.data.dt.to_period("M").dt.to_timestamp())
     emis = m.pivot_table(index="mes", columns="classe", values="total_accepted", aggfunc="sum").fillna(0.0)
     emis = emis.reindex(columns=[c for c in ["Bills", "Notes", "Bonds", "TIPS", "FRN"] if c in emis.columns])
+    emis = emis[~emis.index.isin(meses_incompletos(d[d.data >= "2015-01-01"].data))]
     em = emis.reset_index(names="data")
     em["data"] = em.data.dt.strftime("%Y-%m-%d")
     out = {"leiloes_cupom": {"colunas": ["Data", "Título", "Reabertura", "Ofertado (US$ bi)", "Taxa (%)", "Bid-to-cover", "Média dos 6 anteriores",

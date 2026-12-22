@@ -4,6 +4,7 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 
 ## 22/12/2026: dados que faltavam no site
 
+- Leitura dos comunicados, depois da primeira coleta: entraram 22 leilões (30/11 a 21/12) sem a fatia por comprador. A leitura do quadro ficou tolerante aos pontos de preenchimento; dia já completo não é relido e número de comunicado inexistente encerra o dia, para o período desde 16/10 se completar em poucas rodadas. O gráfico de emissões omite o mês com mais de 7 dias sem leilão registrado.
 - Leilões de Treasuries: a base Auctions Query (Fiscal Data) não traz resultado desde 15/10/2026. A coleta passa a ler os comunicados de resultado em PDF do próprio Tesouro, no Fiscal Data, para os dias que a base não traz; só entra o comunicado cujo bid-to-cover fecha com a conta que ele mostra, e a fatia por comprador fica vazia quando o quadro não fecha.
 - Mapa da inflação e mapa da atividade: na última coluna, o país sem o mês de referência mostra o último dado dele, em cinza e com o mês escrito. A "Leitura da data" diz o mês de quem está em outro mês (antes dizia "até out/26" e citava os EUA com o número de set/26).
 - Inflação dos EUA: os meses que o BIS ainda não traz vêm do CPI sem ajuste sazonal (FRED `CPIAUCNS`, série nova). Out/2026 não tem conta de 12 meses porque out/2025 não foi divulgado.
