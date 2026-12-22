@@ -107,6 +107,10 @@ def primario_estabiliza(ano0: int | None = None, horizonte: int = 5) -> dict:
     ano0 = ano0 or date.today().year
     w = t.pivot_table(index=["pais", "ano"], columns="indicador", values="valor")
     linhas = []
+    # o WEO vai até 5 anos à frente: na virada do ano, até sair o de abril, a média usa um ano a menos
+    horizonte = min(horizonte, int(t.ano.max()) - ano0)
+    if horizonte < 3:
+        return {}
     for p, g in w.groupby(level=0):
         g = g.droplevel(0).sort_index()
         if ano0 not in g.index or any(a not in g.index for a in range(ano0, ano0 + horizonte + 1)):
