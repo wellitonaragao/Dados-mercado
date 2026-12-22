@@ -310,6 +310,7 @@ table.calor td.rot{text-align:left;min-width:0;padding-right:12px;color:var(--ci
 table.calor td.grupo{min-width:0;width:18px;padding:0;border-right:2px solid var(--cinza-600);border-radius:0;background:none;position:relative}
 table.calor td.grupo span{position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;font-weight:600;color:var(--cinza-600);font-size:12px;letter-spacing:.02em}
 table.calor td.rot small{display:block;font-size:11px;color:var(--cinza-600);line-height:1.2}
+table.calor td.outro-mes{background:var(--linha);color:var(--texto-2)}table.calor td.outro-mes small{display:block;font-size:10px;line-height:1.2}
 table.calor td.rot{position:sticky;left:0;background:var(--superficie);z-index:1;box-shadow:-8px 0 0 var(--superficie)}
 table.calor:not(.com-grupos) thead th:first-child,table.calor.com-grupos thead th:nth-child(2){position:sticky;left:0;background:var(--superficie);z-index:1;box-shadow:-8px 0 0 var(--superficie)}
 
@@ -2029,9 +2030,10 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
     }
     datas.forEach((d) => {
       const v = l.v[d], td = el("td", {text: v == null ? "" : fmt(v), ...(v != null && (l.proj ? l.proj.has(d) : (opts.proj && opts.proj.has(d))) ? {class: "proj"} : {})});
-      const vc = corDe(l, d);
-      if (v != null && vc != null) { td.style.background = escala(vc); td.style.color = textoSobre(td.style.background); }
-      if (v != null) { td.title = `${l.rot} · ${(opts.fTit || fd)(d)}: ${fmt(v)}`; }
+      const vc = corDe(l, d), outro = l.outro && l.outro[d];  // valor de outro mês que não o da coluna: cinza, com o mês escrito
+      if (outro) { td.classList.add("outro-mes"); td.appendChild(el("small", {text: outro})); }
+      else if (v != null && vc != null) { td.style.background = escala(vc); td.style.color = textoSobre(td.style.background); }
+      if (v != null) { td.title = `${l.rot} · ${outro || (opts.fTit || fd)(d)}: ${fmt(v)}`; }
       tr.appendChild(td);
     });
     tb.appendChild(tr);
@@ -2764,6 +2766,15 @@ function colunasMapa(ult, modo) {
 // Valor da coluna: no trimestre, aceita o mês anterior se o país ainda não publicou o último mês do trimestre (inflação trimestral).
 const valorCol = (mp, c, modo) => mp.has(c) ? mp.get(c) : (modo === "tri" && +c.slice(5, 7) % 3 === 0 ? (mp.get(mesMais(c, -1)) ?? mp.get(mesMais(c, -2)) ?? null) : null);
 
+// Mês de referência de um mapa entre países: o último dado da maioria (no empate, o mais novo).
+const mesComum = (meses) => d3.greatest(d3.rollup(meses, (v) => v.length, (m) => m), ([m, n]) => `${String(n).padStart(3, "0")} ${m}`)[0];
+// Quem não tem o mês da última coluna mostra o último mês que publicou (mais antigo ou mais novo), marcado como tal.
+function ultimoNaColuna(v, c, mp, col, d) {
+  const u = ultAte(mp, d);
+  if (!u || u[0] === col) return null;
+  v[col] = u[1]; c[col] = null;
+  return {[col]: mesAno(u[0])};
+}
 function blocoMapa(s, est, padrao, desenhar) {
   if (!est.modo) est.modo = padrao;
   s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Colunas:"}), grupoOpcoes([["tri", "Trimestres"], ["mes", "Meses"]], est.modo, (v) => { est.modo = v; box.replaceChildren(); desenhar(box, v); })));
@@ -2887,25 +2898,29 @@ function mundoMapas(d, JB) {
   const mapas = Object.fromEntries(paises.map((p) => [p, mapaDe(IN[p])]));
   const ultimos = paises.map((p) => ultAte(mapas[p], d)).filter(Boolean);
   if (!ultimos.length) return;
-  const ultMes = d3.max(ultimos, (u) => u[0]);
+  const ultMes = mesComum(ultimos.map((u) => u[0]));
   const meta = (p) => ME[p] && ME[p].centro != null ? ME[p] : null;
   const tol = (mt) => mt.teto != null ? mt.teto - mt.centro : 0.5;
 
   // 1. mapa de calor da inflação
-  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país. Cor: distância até a meta do banco central (lista revisada em ${fd(W.metas_data || d)}).`);
-    explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. A linha separa os países avançados (em cima) dos emergentes (embaixo). A Turquia fica sem cor porque não tem meta comparável. A Austrália e a Índia publicam com mais atraso, por isso a última coluna pode ficar vazia.",
+  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país; nos EUA, o mês que o BIS ainda não traz vem do índice sem ajuste sazonal do BLS (via FRED). Cor: distância até a meta do banco central (lista revisada em ${fd(W.metas_data || d)}).`);
+    explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. A linha separa os países avançados (em cima) dos emergentes (embaixo). A Turquia fica sem cor porque não tem meta comparável. Cada país publica num ritmo: na última coluna, quem não tem o mês do título mostra o último que publicou, em cinza e com o mês escrito. Os EUA não têm a inflação de 12 meses de outubro de 2026 porque o índice de outubro de 2025 não foi divulgado.",
       "mostra se a desinflação é global ou se algum país está descolando. Quando quase todos ficam brancos ou verdes, os bancos centrais têm espaço para cortar juros juntos, o que costuma enfraquecer o dólar e ajudar emergentes.");
-    const atual = paises.map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); return u && mt ? {p, v: u[1], gap: u[1] - mt.centro, acima: u[1] > mt.centro + tol(mt)} : null; }).filter(Boolean);
+    const atual = paises.map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); return u && mt ? {p, v: u[1], mes: u[0], gap: u[1] - mt.centro, acima: u[1] > mt.centro + tol(mt)} : null; }).filter(Boolean);
+    const emMes = (x) => x.mes !== ultMes ? ` em ${mesAno(x.mes)}` : "";
+    const foraDoMes = paises.map((p) => ({p, u: ultAte(mapas[p], d)})).filter((x) => x.u && x.u[0] !== ultMes).map((x) => `${NOME_PAIS[x.p]} (${mesAno(x.u[0])})`);
     const acima = atual.filter((x) => x.acima), br = atual.find((x) => x.p === "BR"), us = atual.find((x) => x.p === "US");
-    leitura(s, `Até ${mesAno(ultMes)}, ${acima.length} de ${atual.length} países com meta estão com a inflação acima do intervalo (ou mais de 0,5 p.p. acima do centro)` +
-      (acima.length ? `: ${acima.sort((a, b) => b.gap - a.gap).slice(0, 5).map((x) => `${NOME_PAIS[x.p]} (${f1(x.v)}%)`).join(", ")}${acima.length > 5 ? " e outros" : ""}` : "") + "." +
-      (us ? ` EUA em ${f1(us.v)}%.` : "") + (br ? ` Brasil em ${f1(br.v)}%, ${br.acima ? "acima do teto" : br.gap > 0 ? "dentro do intervalo, acima do centro" : "abaixo do centro"} da meta.` : ""));
+    leitura(s, `No dado mais recente de cada país (a maioria, ${mesAno(ultMes)}), ${acima.length} de ${atual.length} países com meta estão com a inflação acima do intervalo (ou mais de 0,5 p.p. acima do centro)` +
+      (acima.length ? `: ${acima.sort((a, b) => b.gap - a.gap).slice(0, 5).map((x) => `${NOME_PAIS[x.p]} (${f1(x.v)}%${emMes(x)})`).join(", ")}${acima.length > 5 ? " e outros" : ""}` : "") + "." +
+      (us ? ` EUA em ${f1(us.v)}%${emMes(us)}.` : "") + (br ? ` Brasil em ${f1(br.v)}%${emMes(br)}, ${br.acima ? "acima do teto" : br.gap > 0 ? "dentro do intervalo, acima do centro" : "abaixo do centro"} da meta.` : "") +
+      (foraDoMes.length ? ` Em outro mês: ${foraDoMes.join(", ")}.` : ""));
     blocoMapa(s, EM.mapaInfl || (EM.mapaInfl = {}), "tri", (box, modo) => {
       const cols = colunasMapa(ultMes, modo);
       mapaCalor(box, paises.map((p) => { const mt = meta(p), v = {}, c = {};
         cols.forEach((col) => { const x = valorCol(mapas[p], col, modo); v[col] = x; c[col] = x == null || !mt ? null : x - mt.centro; });
-        return {rot: NOME_PAIS[p], sub: mt ? `meta ${f1(mt.centro)}%` : "sem meta", v, cor: c}; }), cols,
-        {grupos: [{rot: "Avançados", n: paises.filter((p) => MUNDO_AV.includes(p)).length}, {rot: "Emergentes", n: paises.filter((p) => MUNDO_EM.includes(p)).length}], fmt: f1, fCab: modo === "tri" ? fTri : mesAno, fTit: mesAno, fimVisivel: true, legenda: "Vermelho: acima da meta; verde: abaixo. A cor vai mais forte quanto maior a distância. Última coluna no modo trimestral: mês mais recente."});
+        const outro = ultimoNaColuna(v, c, mapas[p], ultMes, d);
+        return {rot: NOME_PAIS[p], sub: mt ? `meta ${f1(mt.centro)}%` : "sem meta", v, cor: c, outro}; }), cols,
+        {grupos: [{rot: "Avançados", n: paises.filter((p) => MUNDO_AV.includes(p)).length}, {rot: "Emergentes", n: paises.filter((p) => MUNDO_EM.includes(p)).length}], fmt: f1, fCab: modo === "tri" ? fTri : mesAno, fTit: mesAno, fimVisivel: true, legenda: "Vermelho: acima da meta; verde: abaixo. A cor vai mais forte quanto maior a distância. Última coluna: mês mais recente da maioria; célula cinza = último dado do país, de outro mês."});
     });
   }
 
@@ -2929,10 +2944,10 @@ function mundoMapas(d, JB) {
     s.appendChild(caixa);
     const des = () => {
       const X = AT[est.ind], ps = [...MUNDO_AV, ...MUNDO_EM, "G20"].filter((p) => X[p]), mp = Object.fromEntries(ps.map((p) => [p, mapaDe(X[p])]));
-      const ult = d3.max(ps, (p) => (ultAte(mp[p], d) || [""])[0]); if (!ult) return;
-      const cols = colunasMapa(ult, "mes");
-      mapaCalor(caixa, ps.map((p) => { const v = {}, c = {}; cols.forEach((col) => { const x = mp[p].get(col); v[col] = x ?? null; c[col] = x == null ? null : x - 100; }); return {rot: NOME_PAIS[p] || p, v, cor: c}; }), cols,
-        {fmt: f1, fCab: mesAno, fTit: mesAno, altaBoa: true, fimVisivel: true, legenda: "Verde: acima de 100 (acima da tendência ou da média); vermelho: abaixo. Países sem a pesquisa ficam de fora; meses ainda não publicados ficam vazios."});
+      const meses = ps.map((p) => ultAte(mp[p], d)).filter(Boolean).map((u) => u[0]); if (!meses.length) return;
+      const ult = mesComum(meses), cols = colunasMapa(ult, "mes");
+      mapaCalor(caixa, ps.map((p) => { const v = {}, c = {}; cols.forEach((col) => { const x = mp[p].get(col); v[col] = x ?? null; c[col] = x == null ? null : x - 100; }); return {rot: NOME_PAIS[p] || p, v, cor: c, outro: ultimoNaColuna(v, c, mp[p], ult, d)}; }), cols,
+        {fmt: f1, fCab: mesAno, fTit: mesAno, altaBoa: true, fimVisivel: true, legenda: "Verde: acima de 100 (acima da tendência ou da média); vermelho: abaixo. Países sem a pesquisa ficam de fora; meses ainda não publicados ficam vazios. Na última coluna, célula cinza = último dado do país, de outro mês."});
     };
     des();
     if (fases.length) {
@@ -8258,7 +8273,7 @@ function visaoGlobal(d) {
 
   // ---------------------------------------------------------- 8. leilões
   if (FI.leiloes_cupom) {
-    const s = secao("Leilões de Treasuries: demanda e emissões", `Últimos leilões de Notes, Bonds, TIPS e FRN, com bid-to-cover, fatia de compradores indiretos e de primary dealers, comparados à média dos 6 leilões anteriores do mesmo prazo (Tesouro, Auctions Query; último resultado na fonte: ${fd(FI.leiloes_ultima_data)}).`);
+    const s = secao("Leilões de Treasuries: demanda e emissões", `Últimos leilões de Notes, Bonds, TIPS e FRN, com bid-to-cover, fatia de compradores indiretos e de primary dealers, comparados à média dos 6 leilões anteriores do mesmo prazo (Tesouro, Fiscal Data: base Auctions Query e, para o que ela ainda não traz, os comunicados de resultado em PDF; último resultado na fonte: ${fd(FI.leiloes_ultima_data)}).`);
     const LC = FI.leiloes_cupom;
     tabela(s, ["Data", "Título", "US$ bi", "Taxa", "Bid-to-cover", "Média anterior", "Indiretos", "Média anterior", "Dealers"], LC.linhas.map((r) => [fd(r[0]), r[1] + (r[2] === "sim" ? " (reab.)" : ""), erN(r[3], 0), r[4] == null ? "–" : erN(r[4], 3) + "%", erN(r[5], 2), erN(r[6], 2), r[7] == null ? "–" : erN(r[7], 1) + "%", r[8] == null ? "–" : erN(r[8], 1) + "%", r[9] == null ? "–" : erN(r[9], 1) + "%"]));
     const fracos = LC.linhas.filter((r) => r[5] != null && r[6] != null && r[5] < r[6] - 0.1).length;
