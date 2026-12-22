@@ -25,6 +25,7 @@ ARQ_CAL = RAIZ / "dados" / "cenario" / "calendario_economico.csv"
 ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
 BR = ZoneInfo("America/Sao_Paulo")
 NASDAQ = timezone(timedelta(hours=-5))  # a Nasdaq não muda no horário de verão dos EUA: o IPCA das 9h de Brasília vem sempre como 07:00
+PAUSA = 5  # segundos antes de repetir um pedido que voltou vazio
 PAISES = {"United States": "EUA", "Euro Zone": "Zona do Euro", "Germany": "Alemanha", "France": "França",
           "Italy": "Itália", "United Kingdom": "Reino Unido", "Japan": "Japão", "China": "China", "Brazil": "Brasil"}
 CLI_PAISES = {"united_states": "EUA", "brazil": "Brasil", "china": "China", "germany": "Alemanha", "japan": "Japão", "g20": "G20"}
@@ -45,9 +46,14 @@ def _semana(ini: date, fim: date) -> pd.DataFrame:
     async def dia(d: date) -> list[dict]:
         url = f"calendar/economicevents?date={d + timedelta(days=1)}"
         try:
-            r = await asyncio.wait_for(get_nasdaq_data(url), 20)
+            r = await asyncio.wait_for(get_nasdaq_data(url, use_cache=False), 20)
         except Exception:  # noqa: BLE001 - às vezes a chamada fica pendurada por minutos: desiste cedo e pede de novo uma vez
-            r = await asyncio.wait_for(get_nasdaq_data(url), 40)
+            r = await asyncio.wait_for(get_nasdaq_data(url, use_cache=False), 40)
+        if (r or {}).get("rows") is None and d.weekday() < 5:  # com muitos pedidos seguidos, a Nasdaq responde vazio em vez de recusar
+            await asyncio.sleep(PAUSA)
+            r = await asyncio.wait_for(get_nasdaq_data(url, use_cache=False), 40)
+            if (r or {}).get("rows") is None:
+                raise RuntimeError(f"resposta vazia para {d}")
         return [{**x, "date": f"{d} {x['gmt'] if ':' in str(x.get('gmt')) else '00:00'}"} for x in (r or {}).get("rows") or []]
 
     async def todos() -> list[list[dict]]:
