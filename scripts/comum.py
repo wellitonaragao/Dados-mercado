@@ -61,12 +61,13 @@ def juro_neutro_bc(data: str) -> float:
 
 
 def oferta_uma_vez(l: pd.DataFrame) -> pd.DataFrame:
-    """Até meados de 2023 o Tesouro oferecia um volume único para vários vencimentos, e a planilha dos leilões repete esse
-    volume em cada linha. Quando os vencimentos do mesmo leilão têm todos a mesma oferta e, somados, não venderam mais que
-    uma, a oferta fica só na primeira linha (zero nas outras), para a colocação não sair pela metade."""
+    """Até meados de 2023 o Tesouro oferecia um volume único de LFT ou NTN-B para vários vencimentos, e a planilha dos leilões
+    repete esse volume em cada linha. Quando os vencimentos do mesmo leilão têm todos a mesma oferta e, somados, não venderam
+    mais que uma, a oferta fica só na primeira linha (zero nas outras), para a colocação não sair pela metade.
+    LTN e NTN-F ficam de fora: tinham ofertas iguais, mas separadas (em 28/04/2022 a 2ª volta da NTN-F 2033 foi 25% dos 150 mil dela)."""
     k = ["data", "titulo", "tipo", "volta"]
     g = l.groupby(k, dropna=False)
-    conjunta = (l.data < "2023-07-01") & (g.oferta.transform("nunique") == 1) & (g.quantidade_aceita.transform("sum") <= l.oferta * 1.0001)
+    conjunta = l.titulo.isin(["LFT", "NTN-B"]) & (l.data < "2023-07-01") & (g.oferta.transform("nunique") == 1) & (g.quantidade_aceita.transform("sum") <= l.oferta * 1.0001)
     return l.assign(oferta=l.oferta.mask(conjunta & l.duplicated(k), 0))
 
 
