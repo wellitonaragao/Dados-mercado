@@ -35,7 +35,7 @@ function abrir(arquivo, hash) {
       if (r.pagina === "index.html" || r.pagina === "index.html#monitor") {  // visão geral do mercado (etapa 02); monitor e mapa em aba própria desde 15/12/2026
         r.vg = {linhas: d.querySelectorAll("table.vg-tab tbody tr").length, mapa: d.querySelectorAll(".vg-mapa-l:not(.cab)").length,
           mudou: d.querySelectorAll(".vg-mudou").length, curvas: d.querySelectorAll(".vg-curva svg").length, entenda: d.querySelectorAll(".vg-ent").length,
-          carta: !!d.querySelector("article.carta"), politica: !!d.getElementById("politica-resumo")};
+          carta: !!d.querySelector("article.carta"), abas: dom.window.getComputedStyle(d.querySelector(".rn-abas") || d.body).display, politica: !!d.getElementById("politica-resumo")};
         const bi = d.querySelector(".vg-info"); if (bi) { bi.click(); r.vg.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; d.getElementById("painel-ed").close(); }
         const cb = d.querySelector(".vg-pers-in input[data-id]"), salvar = [...d.querySelectorAll(".vg-pers-in button")].find((x) => x.textContent === "Salvar");
         if (cb && salvar) { cb.checked = !cb.checked; salvar.click(); try { r.vg.pref = JSON.parse(dom.window.localStorage.getItem("visao_geral") || "{}"); } catch (e) { r.vg.pref = null; } }
@@ -204,6 +204,7 @@ if (process.argv[2] === "--pagina") {
       if (!(v.curvas >= 3)) problemas.push("curvas não desenhadas");
       if (v.mudou) problemas.push(`"O que mudou?" voltou ao Resumo (${v.mudou} blocos)`);
       if (!v.carta) problemas.push("resumo do dia (carta) ausente");
+      if (v.abas !== "flex") problemas.push("resumo do dia sem o estilo das abas");
       if (!v.politica) problemas.push("quadro de política ausente no Resumo");
       if (!r.noticias) problemas.push("últimas notícias ausentes no Resumo");
     }
