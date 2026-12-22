@@ -2,6 +2,26 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: correções da tentativa de falsear o site
+
+Revisão pedida em 21/12/2026: refazer as contas por outro caminho e conferir com a fonte original, tentando provar que cada número está errado. Os números abaixo são de 21 e 22/12/2026, antes e depois.
+
+- Fundos (CVM): entram as subclasses e os fundos encerrados. Captação de 2026 e patrimônio mudam (ver `dados/macro/cvm_fluxo_fundos.csv`, refeito inteiro).
+- Bolsa: lucro do Banco do Brasil em 12 meses de R$ 13,7 bi para R$ 11,0 bi (P/L do papel de 6,4 para 7,9); proventos com pagamento remarcado contam uma vez; preço por papel usa a carteira do pregão seguinte; P/L do índice de 9,48 para 9,54 em 21/12. Na virada do ano, os cartões do estrangeiro seguem no último período com dado; P/L e prêmio acompanham a data escolhida.
+- Séries mensais do Banco Central baixadas inteiras a cada coleta (o BCB revisa o passado).
+- Política monetária: juro neutro de cada época na regra de Taylor; surpresas do IPCA contra a pesquisa da véspera; tabelas dos comunicados do Copom sem números colados.
+- Indicadores próprios: a validação usa só o que já tinha saído. A frase do índice de condições financeiras passa a dizer que ele não melhorou a previsão (razão de 0,998 para 1,005).
+- Termômetro de recessão do Brasil: desemprego contra o mesmo trimestre do ano anterior.
+- Fiscal: comparação de 3 meses pelo mês do dado; leque e simulador partem do último ano com dado; simulador com o custo que leva ao número do Focus; oferta de leilões conjuntos (até jun/2023) contada uma vez.
+- Crédito: 88,6% do estoque com setor (antes, 53,8%), por uma tabela de apelidos com CNPJ; incentivadas até fev/2026, quando a CVM parou de preencher o campo; simulador com o número de emissores (perda no ano ruim de 9% da carteira com 20 emissores); prêmio do IDA-IPCA de 12 meses com a data certa (−7,8 p.p.); AAA e AA do retorno esperado com o spread composto.
+- Exterior: juro de 10 anos do Brasil era a TJLP (9,3%); agora é a prefixada da ANBIMA (14,1%). Commodities com o mesmo mês do ano anterior (soja de +25,7% para +13,9%). CFTC em uma semana, e não em dois dias. Leilões de Treasuries avisam quando a base está parada. Juro básico de EUA, Zona do Euro e Brasil pela última decisão. O quadro do primário por país não some em janeiro.
+- Posicionamento: Treasury com hedge desconta 1,33 p.p. de custo na B3 (média de 11,8% para 10,5%, abaixo do CDI); distância entre mercado e Focus de 2,6 para 1,8 p.p., no mesmo período; regimes com 3 meses de atraso e ranking só nos meses em comum; quando preço e cenário se anulam, a página diz.
+- Textos de 22/12 (resumo e análise) corrigidos: Ibovespa e dólar no ano e em 12 meses trocados, desemprego de 5,1%, decisão provisória do Supremo sobre a reforma tributária, queda recente da curva de juros e déficit do Focus. Saíram as frases que negavam o uso de inteligência artificial.
+- `resumo_diario.py conferir` também barra formato errado, número do dia diferente do da página, data inválida ou fora de ordem, primeira pessoa e conselho de compra, e avisa sobre número do Focus que não está nas últimas pesquisas. Parte da edição em formato errado é ignorada, sem derrubar a página inicial. `pagina.yml` roda a conferência só como aviso.
+- Manchete com `</script>` não quebra mais a página.
+- Testes novos em `testes/test_revisao_2212.py`.
+- Fica de fora: feriado de 20/11 antes de 2024 no calendário de dias úteis (efeito mínimo).
+
 ## 22/12/2026: limite de tempo por tarefa na coleta
 
 - Em 22/12/2026 a coleta das 3h54 bateu no limite de 75 minutos da rodada com uma tarefa ainda aberta: gravou o que já tinha coletado, mas não fez as tarefas seguintes nem publicou a página. O registro da rodada se perdeu; pelo que foi gravado, a tarefa mais provável é a de Política, que consulta a API da Câmara proposta por proposta. O orçamento de 45 minutos do `scripts/macro.py` só era conferido entre uma tarefa e outra.
