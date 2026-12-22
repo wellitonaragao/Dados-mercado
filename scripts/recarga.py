@@ -6,8 +6,8 @@ import pandas as pd
 import calendario as c
 from openbb_nasdaq.utils import helpers
 
-SEXTAS = [date.fromisoformat(x) for x in "2026-03-06 2025-11-21 2023-01-06 2023-06-09 2023-07-07 2023-08-11 2023-08-18 2023-11-03 2023-11-10 2023-12-22".split()]
-SABADOS = [d for k in range((date(2026, 12, 20) - date(2023, 1, 7)).days) if (d := date(2023, 1, 7) + timedelta(days=k)).weekday() == 5]
+SEXTAS = [date.fromisoformat(x) for x in "2024-06-07 2023-04-28 2023-06-16 2023-09-22 2023-12-15 2024-01-12 2026-03-06".split()]
+SABADOS = []
 url = lambda d: f"calendar/economicevents?date={d + timedelta(days=1)}"
 CONTROLE = url(date(2026, 12, 10))
 orig, cache = helpers.get_nasdaq_data, {}
