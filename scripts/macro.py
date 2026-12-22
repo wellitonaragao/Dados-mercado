@@ -568,6 +568,13 @@ def _bolsa_pl() -> None:
     bolsa_pl.atualizar(hoje_brasilia())
 
 
+def _indices_b3() -> None:
+    import indices_b3
+    n = indices_b3.atualizar(hoje_brasilia())
+    if n:
+        raise RuntimeError(f"{n} índice(s) da B3 não atualizaram (ver acima)")
+
+
 def _politica() -> None:
     import politica
     if politica.atualizar():
@@ -642,6 +649,7 @@ def atualizar(historico: bool = False) -> int:
         ("Crédito privado: debêntures ANBIMA, ofertas e setores da CVM", _credito_privado),
         ("Fluxo por investidor (B3)", _b3_participacao),
         ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),
+        ("Índices de ações da B3", _indices_b3),
         ("Política (Câmara e Senado)", _politica),
         ("Projeções ANBIMA (IPCA e IGP-M)", _anbima_projecoes),
         ("Leituras do cenário", _leituras),

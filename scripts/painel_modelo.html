@@ -552,6 +552,7 @@ th[aria-sort=descending] .seta::after{content:"↓";content:"↓"/""}
   html,body{background:var(--superficie)!important;color:var(--texto)!important}
   nav.abas,#subabas,.subabas,aside.indice,#btn-topo,#btn-secoes,#secoes-dlg,button.ferr,.menu-ferr,button.fechar-cheio,#aviso-rapido,.ticker,.busca,#btn-busca,#btn-tema,.banda .seletores,.atalhos,.controles,.anim-ctl,.sim-cen,.sim-campos,.sl-pular,.sl-dica,.desde-visita button,.tip,.faixa,.mundo-agora{display:none!important}
   .so-impressao{display:block;font-size:12px;color:var(--texto-2);margin:0 0 12px;padding:0 24px}
+  header.banda{position:static!important}  /* fixo, cobria o gráfico quando se imprimia com a página rolada */
   .banda{background:var(--superficie)!important;color:var(--texto)!important}.banda h1{color:var(--texto)!important}.banda .rotulo,.banda .sub{color:var(--texto-2)!important}
   .pagina{max-width:none;padding:0}
   .corpo.com-indice{display:block!important}
@@ -1140,23 +1141,19 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .qh-per button{border:0;background:none;padding:5px 10px;border-radius:var(--raio-1);font:inherit;font-size:12.5px;font-weight:500;color:var(--texto-2);cursor:pointer;min-height:30px}
 .qh-per button[aria-pressed=true]{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-cartao)}
 .qh-per button:disabled{opacity:.45;cursor:not-allowed}
-.qh-g{margin-top:8px}.qh-g .grade line{stroke:var(--linha)}.qh-g .eixo text,.qh-ex{font-size:11px;fill:var(--texto-2)}.qh-g .mira{stroke:var(--texto-2);stroke-dasharray:3 3}
-.qh-ir{font-weight:600}
-.ini-resumo{display:flex;flex-direction:column}
-.rn-cab{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:var(--e-3)}
-.rn-cab h2{margin:0}
-.rn-data{font-size:13px;color:var(--texto-2)}
-.rn-abas{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--superficie-2);border-radius:var(--raio-2);width:fit-content;max-width:100%;margin-bottom:var(--e-4)}
-.rn-abas button{flex:1 1 auto;border:0;background:none;padding:6px 10px;border-radius:var(--raio-1);font:inherit;font-size:13px;font-weight:500;color:var(--texto-2);cursor:pointer;white-space:nowrap;min-height:32px}
-.rn-abas button[aria-selected=true]{background:var(--superficie);color:var(--texto);box-shadow:var(--sombra-cartao)}
-.rn-abas button:focus-visible{outline:2px solid var(--marca-2);outline-offset:1px}
-.rn-corpo{font-size:16px;line-height:1.6;color:var(--texto);max-width:78ch}
-.rn-30{margin:0;padding:0;list-style:none;counter-reset:rn}
-.rn-30 li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--linha)}
-.rn-30 li:first-child{border-top:0;padding-top:0}
-.rn-30 li::before{counter-increment:rn;content:counter(rn);font-size:13px;font-weight:600;color:var(--marca-2);padding-top:3px}
-.rn-rex .carta p{margin:0 0 12px;max-width:72ch}
-.rn-rex .carta .lead{display:block;font-size:18px;line-height:1.45;font-weight:600;color:var(--texto);margin-bottom:6px}
+/* aba Gráficos (21/12/2026) */
+.sub+div>.qh-per{margin-top:12px}.gr-topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:18px}.gr-topo h3{margin:0;font-size:18px;font-weight:600;color:var(--texto)}
+.gr-topo>b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.gr-topo .sobe{color:var(--pos)}.gr-topo .desce{color:var(--neg)}.gr-topo .nota{flex:1 1 100%;margin:0}
+.gr-comparar .ms-linha{margin:0}.gr-comparar .picks{min-width:0;align-self:center}.gr-comparar .picks:empty,.gr-comparar .picks:has(>.nota){display:none}.gr-comparar .ms-lista>.atalhos{grid-column:1/-1;margin:0 0 4px;padding:4px 4px 8px;border-bottom:1px solid var(--linha)}
+.mm-tiles.vg-mapa{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:4px;margin-top:12px}
+.gr-nums{grid-template-columns:repeat(5,1fr);margin:16px 0 4px;overflow:hidden}.gr-nums>div+div{border-left:0}.gr-nums>div{box-shadow:-1px -1px 0 var(--linha)}
+.gr-tab tbody tr:not(.vg-grupo)>td{height:36px}.gr-nums[hidden]{display:none}#graficos-de-mercado .controles>.alternar{font-size:13px;min-height:36px}
+@media (pointer:coarse){#graficos-de-mercado :is(.controles>.alternar,.gr-comparar .opcao){min-height:44px}}
+@media print{.gr-comparar,#graficos-de-mercado .qh-per{display:none!important}table.vg-tab.gr-tab{font-size:10.5px}table.vg-tab.gr-tab :is(th,td){padding:3px 4px;white-space:normal}.gr-tab tbody tr:not(.vg-grupo)>td{height:24px}.gr-tab .ordena{display:none}.gr-tab th[data-r]::before{content:attr(data-r)}}
+@media (max-width:767px){.mm-tiles.vg-mapa{grid-template-columns:repeat(3,minmax(0,1fr))}.gr-nums{grid-template-columns:repeat(3,1fr)}.gr-tab .gr-ult{display:none}.gr-comparar{flex:1 1 100%}.gr-topo h3{flex:1 1 100%}
+  #graficos-de-mercado .qh-per:first-child{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#graficos-de-mercado .qh-per:first-child button{flex:none}
+  #graficos-de-mercado .controles>.qh-per:first-child{width:100%}#graficos-de-mercado .controles>.qh-per:first-child button{flex:1;padding:5px 2px}
+  table.vg-tab.gr-tab [data-k=d],table.vg-tab.gr-tab [data-k=a],table.vg-tab.gr-tab [data-k=a1]{display:table-cell}}
 /* leitura do dia: texto na medida de leitura, número do dia ao lado e o que andou em pares antes/agora */
 .rn-corpo:has(.ld){max-width:none}.rn-corpo:has(.ld) .rn-p:not(.rn-rex){max-width:78ch}
 .ld{display:grid;grid-template-columns:minmax(0,1fr) 264px;column-gap:var(--e-8);align-items:start}
@@ -1275,6 +1272,7 @@ select{max-width:100%;text-overflow:ellipsis}
           <option value="exterior">Exterior – mercados e economia global</option>
           <option value="global">Global Macro – EUA, fiscal americano e comparações</option>
           <option value="liquidez">Liquidez global – bancos centrais, condições financeiras, fluxos e commodities</option>
+          <option value="graficos">Gráficos – índices de bolsa, moedas e commodities</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
           </optgroup>
           <optgroup label="Macro Academy">
@@ -1794,7 +1792,8 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica, opc = {}) {
 
 // Seleção de vértices: atalhos, uma lista suspensa com caixas de marcar e, ao lado, só os escolhidos com a cor de cada linha
 // (pedido de 18/12/2026: antes todos os itens ficavam à vista como botões, o que deixava a tela bagunçada).
-function seletorVertices(s, itens, estado, atalhos, aoMudar) {
+// desloc: primeira cor usada (a aba Gráficos reserva a 0 para o ativo principal); dentro: atalhos no alto da própria lista
+function seletorVertices(s, itens, estado, atalhos, aoMudar, {desloc = 0, dentro = false, botao = "Escolher", vazio = "Nada marcado: escolha na lista ou use um atalho."} = {}) {
   const at = el("div", {class: "atalhos"}, el("span", {text: "Atalhos:"}));
   const botoesAt = atalhos.map(([nome, fn]) => { const b = el("button", {class: "opcao", text: nome}); b.onclick = () => { estado.sel = fn(); desenhar(); aoMudar(); }; at.appendChild(b); return [b, fn]; });
   const resumo = el("span", {class: "ms-resumo"}), lista = el("div", {class: "ms-lista", role: "group", "aria-label": "Itens do gráfico"});
@@ -1804,18 +1803,19 @@ function seletorVertices(s, itens, estado, atalhos, aoMudar) {
     cb.onchange = () => { cb.checked ? estado.sel.add(i.id) : estado.sel.delete(i.id); desenhar(); aoMudar(); };
     lista.appendChild(el("label", {class: "ms-item"}, cb, el("span", {text: i.rotulo}))); return [i, cb]; });
   const box = el("div", {class: "picks", "aria-live": "polite"});
-  s.append(at, el("div", {class: "ms-linha"}, det, box));
+  if (dentro) lista.prepend(at); else s.append(at);
+  s.append(el("div", {class: "ms-linha"}, det, box));
   function desenhar() {
     botoesAt.forEach(([b, fn]) => { const alvo = fn(); b.setAttribute("aria-pressed", alvo.size === estado.sel.size && [...alvo].every((x) => estado.sel.has(x)) ? "true" : "false"); });
     const ordem = itens.filter((i) => estado.sel.has(i.id)).map((i) => i.id);
-    resumo.textContent = `Escolher (${ordem.length} de ${itens.length})`;
+    resumo.textContent = `${botao} (${ordem.length} de ${itens.length})`;
     caixas.forEach(([i, cb]) => { cb.checked = estado.sel.has(i.id); cb.parentElement.classList.toggle("on", cb.checked); });
     box.replaceChildren(...(ordem.length ? itens.filter((i) => estado.sel.has(i.id)).map((i) => {
-      const st = estilo(ordem.indexOf(i.id)), b = el("button", {type: "button", class: "pick on", title: "Tirar do gráfico", "aria-label": `Tirar ${i.rotulo} do gráfico`}, el("span", {text: i.rotulo}), el("span", {class: "x", "aria-hidden": "true", text: "×"}));
+      const st = estilo(ordem.indexOf(i.id) + desloc), b = el("button", {type: "button", class: "pick on", title: "Tirar do gráfico", "aria-label": `Tirar ${i.rotulo} do gráfico`}, el("span", {text: i.rotulo}), el("span", {class: "x", "aria-hidden": "true", text: "×"}));
       if (st.tracejada) { b.style.border = `2px dashed ${st.cor}`; b.style.color = st.cor; b.style.background = "var(--superficie)"; }
       else { b.style.background = st.cor; b.style.borderColor = st.cor; b.style.color = textoSobre(st.cor); }
       b.onclick = () => { estado.sel.delete(i.id); desenhar(); aoMudar(); };
-      return b; }) : [el("span", {class: "nota", style: "margin:0", text: "Nada marcado: escolha na lista ou use um atalho."})]));
+      return b; }) : [el("span", {class: "nota", style: "margin:0", text: vazio})]));
   }
   desenhar();
 }
@@ -3494,6 +3494,7 @@ function visaoMacro(d, parte = null) {
         "Índices de ações e ETFs que replicam os índices MSCI e Bloomberg Global Aggregate. Fonte: Yahoo Finance (fonte não oficial); câmbio para reais pela PTAX do Banco Central e, para euro, libra, iene, dólar de Hong Kong e yuan, cruzado pelo dólar (Yahoo). ETFs com dividendos reinvestidos (retorno total); S&P 500, Nasdaq, Euro Stoxx, FTSE, Nikkei, Hang Seng e Xangai sem dividendos; DAX e Ibovespa já são de retorno total. Os índices MSCI oficiais não são abertos: os ETFs carregam taxa de administração (0,03% a 0,7% ao ano).");
       explica(sG, "cada linha mostra o retorno na moeda do próprio ativo e o mesmo retorno convertido para reais. A diferença entre as duas colunas é o efeito do câmbio: com o dólar subindo contra o real, o investimento no exterior rende mais em reais. Global Aggregate com hedge (BNDW) tira o efeito das outras moedas contra o dólar, mas continua exposto ao dólar contra o real; convertido pela PTAX, sobe e desce com o câmbio. A linha \"com hedge para R$\" troca também o dólar por reais: soma ao retorno em dólar a diferença entre o CDI e o juro americano (SOFR), que é o carrego de quem faz o hedge no Brasil. O sem hedge (AGGG) fica exposto a todas as moedas. Nos gráficos, o retorno é acumulado desde o início do período escolhido.",
         "é uma régua comum para investimentos no exterior. Para quem investe do Brasil, o que conta é o retorno em reais, comparado com o CDI e com a inflação: metade da história é o câmbio.");
+      sG.appendChild(el("p", {class: "nota"}, "Para ver um índice por vez, com o valor de cada dia, abra os ", el("a", {href: "bolsa.html#graficos", text: "gráficos de mercado"}), "."));
       { const acwi = sA("ACWI", "usd"), acwiR = sA("ACWI", "brl"), bw = sA("BNDW", "usd"), bwR = sA("BNDW", "brl"), pt = serieSG("1"), cdi = sCDI();
         const a1 = retorno(acwi, fimAnoAnt), a2 = retorno(acwiR, fimAnoAnt), b1 = retorno(bw, fimAnoAnt), b2 = retorno(bwR, fimAnoAnt), c = retorno(pt, fimAnoAnt), k = retorno(cdi, fimAnoAnt);
         if (a1 != null && a2 != null && c != null) leitura(sG, `No ano até ${fd(ateD(acwi, d).data)}: MSCI ACWI (ETF) ${fR(a1)} em dólar e ${fR(a2)} em reais${b1 != null ? `; Global Aggregate com hedge (BNDW) ${fR(b1)} em dólar e ${fR(b2)} em reais` : ""}. O dólar ${c >= 0 ? "subiu" : "caiu"} ${f2(Math.abs(c))}% contra o real (PTAX)${k != null ? ` e o CDI rendeu ${f2(k)}%` : ""}${k != null ? ` — ações globais em reais ${a2 > k ? "à frente" : "atrás"} do CDI` : ""}.`); }
@@ -4606,8 +4607,8 @@ const qdInd = (id) => [...((D.visao || {}).indicadores || []), ...(D.ticker || [
 const qdObj = (i, rotulo) => ({rotulo, nome: i.nome, ind: i, link: i.link, fonte: i.fonte, val: () => i.valor_txt, vr: () => "", sit: () => `${qdSit(i)[0]}, ${qdRef(i.data, i.freq)}`, cls: () => qdSit(i)[1]});
 // cotações ao vivo da B3: o gráfico é o da série de fechamento mais próxima, dita no título
 const QD_VIVO = {
-  ibov: {nome: "Ibovespa", id: "ibov", link: "bolsa.html", fonte: "B3"},
-  dolar: {nome: "Dólar à vista", link: "brasil.html", fonte: "AwesomeAPI (à vista) ou B3 (futuro)", hist: ["ptax", "dólar PTAX",
+  ibov: {nome: "Ibovespa", id: "ibov", link: "bolsa.html?ativo=ibovespa#graficos", fonte: "B3"},
+  dolar: {nome: "Dólar à vista", link: "bolsa.html?ativo=dolar#graficos", fonte: "AwesomeAPI (à vista) ou B3 (futuro)", hist: ["ptax", "dólar PTAX",
     "A cotação acima é a do mercado agora. O gráfico mostra a PTAX de fechamento do Banco Central, que acompanha o dólar à vista de perto."]},
   di: {nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), link: "juros.html", fonte: "B3", hist: ["di2", "DI de 2 anos",
     "A taxa acima é a do contrato no pregão de hoje. O gráfico mostra o DI de 2 anos com prazo constante, calculado pelo site com os ajustes diários da B3, que fica perto desse vencimento."]},
@@ -4673,7 +4674,7 @@ function qdSerieDatada(h) {
 // início de cada período, contado a partir do último dado; o ponto de partida é o último dado até essa data
 function qdInicio(p, fim) {
   const t = new Date(fim.getTime()), m = (n) => { const x = new Date(fim.getTime()); x.setUTCMonth(x.getUTCMonth() - n); return x; };
-  return {"1M": m(1), "3M": m(3), "6M": m(6), "YTD": new Date(Date.UTC(t.getUTCFullYear() - 1, 11, 31)), "1A": m(12), "3A": m(36), "5A": m(60)}[p] || null;
+  return {"1M": m(1), "3M": m(3), "6M": m(6), "YTD": new Date(Date.UTC(t.getUTCFullYear() - 1, 11, 31)), "1A": m(12), "3A": m(36), "5A": m(60), "10A": m(120)}[p] || null;
 }
 function qdJanela(sd, p) {
   if (p === "Máx.") return sd;
@@ -4703,7 +4704,7 @@ function qdMontar(o, corpo, abrir) {
     partes.push(el("p", {class: "nota qh-nota-hist", text: "Último ano com todos os dados; de 1 a 5 anos atrás, um ponto por semana; antes disso, um por mês. YTD começa no último dado do ano anterior."}));
   } else partes.push(el("p", {class: "nota", text: o.vivo ? "Cotação do pregão de hoje. O histórico deste contrato fica no gráfico completo." : "Esta página não guarda o histórico desta série; o gráfico completo fica na página do indicador."}));
   const pag = (i && i.link) || o.link;
-  if (pag) partes.push(el("p", {}, el("a", {class: "qh-ir", href: pag + (pag.includes("#") ? "" : "#" + pag.replace(".html", "")), text: "Ver o gráfico completo" + (QD_PAG[pag.split("#")[0]] ? " na página " + QD_PAG[pag.split("#")[0]] : "")})));
+  if (pag) partes.push(el("p", {}, el("a", {class: "qh-ir", href: pag + (pag.includes("#") ? "" : "#" + pag.replace(".html", "")), text: "Ver o gráfico completo" + (QD_PAG[pag.split(/[?#]/)[0]] ? " na página " + QD_PAG[pag.split(/[?#]/)[0]] : "")})));
   if (i && i.ficha && FICHAS[i.ficha]) { const b = el("button", {type: "button", class: "opcao", text: "Entenda este indicador"}); b.onclick = () => abrirFicha(i.ficha, b); partes.push(el("p", {}, b)); }
   if (o.fonte) partes.push(el("p", {class: "nota", text: "Fonte: " + o.fonte + (i && i.nota ? ". " + i.nota : "")}));
   corpo.replaceChildren(...partes);
@@ -6056,6 +6057,156 @@ function visaoPoliticaAnalise() {
 
 // ============================================================ Bolsa local (prévia): fluxo por investidor, Ibovespa, fundos de ações
 const BOL = D.bolsa || {};
+// ============================================================ gráficos de mercado (pedido de 21/12/2026)
+// Um gráfico grande por ativo, com período, moeda, médias e comparação, e a tabela de desempenho de todos. A tabela vem pronta de
+// scripts/graficos_mercado.py; o histórico diário fica em mercados/<id>.json e só é buscado quando o gráfico do ativo abre.
+const GR = BOL.graficos || {}, GR_AT = GR.ativos || {}, GR_HIST = {};
+const GR_PER = {"1M": "em 1 mês", "3M": "em 3 meses", "6M": "em 6 meses", "YTD": "no ano", "1A": "em 12 meses", "3A": "em 3 anos", "5A": "em 5 anos", "10A": "em 10 anos", "Máx.": "em todo o histórico"};
+const GR_COLS = [["d", "Dia", 1], ["s", "Semana", 5], ["m", "Mês", 21], ["a", "No ano", 0], ["a1", "12 meses", 252], ["a5", "5 anos", 1260]];  // chave, título, pregões
+const GR_MOEDAS = {BRL: "R$", USD: "US$", EUR: "Euro", GBP: "Libra", CHF: "Franco suíço", JPY: "Iene", HKD: "Dólar de Hong Kong", CNY: "Yuan", KRW: "Won", TWD: "Dólar de Taiwan",
+  INR: "Rupia", AUD: "Dólar australiano", CAD: "Dólar canadense", MXN: "Peso mexicano"};
+const GR_LINK = (id) => `bolsa.html?ativo=${id}#graficos`;
+function grBuscar(id) {
+  return GR_HIST[id] || (GR_HIST[id] = fetch(`mercados/${id}.json`).then((r) => r.ok ? r.json() : null).catch(() => null)
+    .then((h) => { if (h && h.t0) return h; delete GR_HIST[id]; return null; }));  // falhou: tenta de novo no próximo clique
+}
+const grMoeda = (a, m) => a[m] ? m : "v";  // moeda pedida, ou a original quando o ativo não tem conversão (câmbio, VIX) ou já está nela
+const grPct = (v, c = 1) => v == null ? "–" : sinalVar((v > 0 ? "+" : "") + fBR(v, Math.abs(v) >= 1000 ? 0 : c)) + "%";
+const grCasas = (v) => Math.abs(v) >= 10000 ? 0 : Math.abs(v) >= 10 ? 2 : 4;
+const grVal = (a, m, v) => { const u = a.un === "US$" && m === "brl" ? "R$" : a.un; return (/\$/.test(u) ? u + " " : "") + fBR(v, grCasas(v)); };
+// quantas vezes o movimento foi maior que o normal do ativo no mesmo prazo (volatilidade de 12 meses), para a cor do fundo
+function grForca(x, k, pregoes, data) {
+  if (x[k] == null || !x.vol) return 0;
+  const n = pregoes || Math.max(5, (pData(data) - pData(data.slice(0, 4) + "-01-01")) / 864e5 * 252 / 365);
+  return x[k] / (x.vol * Math.sqrt(n / 252));
+}
+// maior queda de um topo até o ponto mais baixo seguinte: {q: em %, de, ate}
+function grMaiorQueda(sd) {
+  let topo = sd[0], pior = {q: 0};
+  sd.forEach((p) => { if (p.v > topo.v) topo = p; const q = (p.v / topo.v - 1) * 100; if (q < pior.q) pior = {q, de: topo.d, ate: p.d}; });
+  return pior;
+}
+// retorno em % desde a data "ini" (parte do último dado até ela)
+function grDesde(sd, ini) {
+  const k = d3.bisector((q) => +q.d).right(sd, +ini) - 1;
+  return k < 0 ? [] : sd.slice(k).map((q, i) => ({x: i ? q.d : ini, y: (q.v / sd[k].v - 1) * 100}));
+}
+function visaoGraficos() {
+  const ids = Object.keys(GR_AT), grupoDe = (id) => (GR.grupos.find(([, L]) => L.includes(id)) || GR.grupos[0])[0];
+  if (!ids.length) { vazio(areaGrafico(secao("Gráficos de mercado")), "Os dados dos gráficos não foram gerados nesta atualização."); return; }
+  const guardado = () => { try { return localStorage.getItem("dm_grafico"); } catch (e) { return null; } };
+  const E = ESTADO.graf || (ESTADO.graf = {id: [new URLSearchParams(location.search).get("ativo"), guardado()].find((x) => GR_AT[x]) || ids[0], p: "1A", m: "v", medias: false, sel: new Set(), ordem: null});
+  E.g = E.g || grupoDe(E.id);
+  const chip = (t, dado, acao) => { const b = el("button", {type: "button", text: t, "data-v": dado}); b.onclick = acao; return b; };
+  const marcar = (raiz, v) => raiz.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+
+  const s = secao("Gráficos de mercado", "Escolha um índice, uma moeda ou uma commodity para ver o gráfico, com o fechamento de todos os dias.");
+  s.id = "graficos-de-mercado";
+  const grupos = el("div", {class: "qh-per", role: "group", "aria-label": "Grupo de ativos"}, GR.grupos.map(([g]) => chip(g, g, () => { E.g = g; quadros(); })));
+  const lista = el("div", {class: "vg-mapa mm-tiles"}), topo = el("div", {class: "gr-topo", "aria-live": "polite"});
+  const per = el("div", {class: "qh-per", role: "group", "aria-label": "Período do gráfico"}, Object.keys(GR_PER).map((p) => chip(p, p, () => { E.p = p; desenhar(); })));
+  const moeda = el("div", {class: "qh-per", role: "group", "aria-label": "Moeda do gráfico"}), comparar = el("div", {class: "gr-comparar"});
+  const medias = el("button", {type: "button", class: "alternar", text: "Médias de 50 e 200 dias"});
+  medias.onclick = () => { E.medias = !E.medias; desenhar(); };
+  const g = el("div", {class: "grafico"}), leg = el("div"), frase = el("p", {class: "mm-frase"}), nums = el("div", {class: "qh-var gr-nums", role: "list", "aria-label": "Desempenho do ativo"});
+  s.append(el("div", {}, grupos, lista, topo, el("div", {class: "controles"}, per, moeda, medias, comparar), g, leg, frase, nums));
+
+  function quadros() {
+    marcar(grupos, E.g);
+    lista.replaceChildren(...(GR.grupos.find(([x]) => x === E.g) || GR.grupos[0])[1].map((id) => {
+      const a = GR_AT[id], x = a[grMoeda(a, E.m)], b = el("button", {type: "button", class: "vg-mapa-l", "aria-pressed": String(id === E.id), title: a.desc}, el("span", {text: a.n}), el("b", {text: grPct(x.d, 2)}));
+      b.style.setProperty("--vg", vgCor(grForca(x, "d", 1, a.data)));
+      b.setAttribute("aria-label", `${a.n}: ${grPct(x.d, 2)} no dia. Ver o gráfico`);
+      b.onclick = () => abrir(id); return b; }));
+  }
+  function abrir(id) {
+    E.id = id; E.g = grupoDe(id); E.sel.delete(id);
+    try { localStorage.setItem("dm_grafico", id); history.replaceState(null, "", "?ativo=" + id + "#graficos"); } catch (e) { /* segue */ }
+    ativo();
+  }
+  function ativo() {  // tudo o que muda quando muda o ativo ou a moeda
+    const a = GR_AT[E.id], m = grMoeda(a, E.m), x = a[m];
+    quadros();
+    topo.replaceChildren(el("h3", {text: a.n}), el("div", {class: "qh-v", text: grVal(a, m, x.v)}), el("b", {class: x.d > 0 ? "sobe" : x.d < 0 ? "desce" : "", text: grPct(x.d, 2) + " no dia"}),
+      el("p", {class: "nota", text: `${a.desc[0].toUpperCase() + a.desc.slice(1)}. Fechamento de ${fd(a.data)}${a.un === "pontos" ? m === "v" ? ", em pontos" : ", em pontos convertidos para " + (m === "brl" ? "R$" : "US$") : ""}. Fonte: ${a.fonte}.`}));
+    const op = [["v", GR_MOEDAS[a.moeda]], ["brl", "R$"], ["usd", "US$"]].filter(([k]) => a[k]);
+    moeda.replaceChildren(...op.map(([k, r]) => chip(r, k, () => { E.m = k; ativo(); tabela2(); }))); moeda.hidden = op.length < 2; marcar(moeda, m);
+    const semp = (L) => () => new Set(L.filter((id) => GR_AT[id] && id !== E.id));
+    comparar.replaceChildren();
+    seletorVertices(comparar, ids.filter((id) => id !== E.id).map((id) => ({id, rotulo: GR_AT[id].n})), E,
+      [["Ibovespa e S&P 500", semp(["ibovespa", "sp500"])], ["Mesmo grupo", semp(GR.grupos.find(([q]) => q === grupoDe(E.id))[1].slice(0, 6))], ["Nenhum", semp([])]], desenhar,
+      {desloc: 1, dentro: true, botao: "Comparar com", vazio: ""});
+    const cel = (r, v) => el("div", {role: "listitem"}, el("small", {text: r}), el("b", {text: v}));
+    nums.replaceChildren(...GR_COLS.map(([k, r]) => cel(r, grPct(x[k]))), cel("Máxima 12 meses", fBR(x.max, grCasas(x.max))), cel("Mínima 12 meses", fBR(x.min, grCasas(x.min))),
+      ...(x.rec == null ? [] : [cel("Do recorde", x.rec > -0.05 ? "no recorde" : grPct(x.rec))]), cel("Volatilidade", x.vol == null ? "–" : fBR(x.vol, 1) + "%"));
+    icones(); desenhar();
+  }
+  let vez = 0;
+  function desenhar() {
+    const n = ++vez, a = GR_AT[E.id], m = grMoeda(a, E.m), comp = ids.filter((id) => E.sel.has(id));
+    if (!g.childElementCount) g.appendChild(el("p", {class: "nota", text: "Carregando o histórico…"}));
+    Promise.all([E.id, ...comp].map(grBuscar)).then((hs) => {
+      if (n !== vez || !g.isConnected) return;
+      if (!hs[0]) { leg.replaceChildren(); frase.textContent = ""; vazio(g, "Não foi possível carregar o histórico deste ativo. Confira a conexão e escolha o ativo de novo."); return; }
+      const sds = hs.map((h, i) => h && qdSerieDatada({...h, v: h[grMoeda(GR_AT[[E.id, ...comp][i]], E.m)]}).filter((q) => q.v != null)), sd = sds[0];
+      per.querySelectorAll("button").forEach((b) => { const ok = !!qdJanela(sd, b.dataset.v); b.disabled = !ok; b.title = ok ? "" : "O histórico deste ativo não chega ao começo deste período"; });
+      const p = qdJanela(sd, E.p) ? E.p : "Máx.", w = qdJanela(sd, p), fim = w[w.length - 1]; marcar(per, p);
+      nums.hidden = !!comp.length;  // comparando, os números de todos ficam na tabela de baixo
+      medias.setAttribute("aria-pressed", String(E.medias)); medias.disabled = !!comp.length;
+      medias.title = comp.length ? "As médias aparecem quando o gráfico mostra um ativo só" : "Média dos últimos 50 e 200 fechamentos";
+      const anos = (fim.d - w[0].d) / (365.25 * 864e5), cfg = {fx: anos > 3 ? d3.utcFormat("%Y") : anos > 0.4 ? (d) => MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2) : d3.utcFormat("%d/%m"),
+        nx: (W) => W < 600 ? 4 : 9, H: CELULAR() ? 300 : 410, variacao: false, regiaoMarcos: a.moeda === "BRL" || E.id === "dolar" ? "br" : "mundo"};
+      const onde = m === "v" ? "" : m === "brl" ? ", em reais" : ", em dólares";
+      let series;
+      if (comp.length) {
+        // todos partem de zero na mesma data: o começo do período ou, se algum for mais novo, a data em que ele começa
+        const ini = d3.max(sds.filter(Boolean), (q) => (qdJanela(q, p) || q)[0].d), atraso = ini - w[0].d > 15 * 864e5;
+        series = [E.id, ...comp].map((id, i) => ({nome: GR_AT[id].n, ...estilo(i), largura: i ? 1.6 : 2.2, pts: sds[i] ? grDesde(sds[i], ini) : []})).filter((z) => z.pts.length);
+        linhas(g, {...cfg, zero: true, fy: (v) => grPct(v, 0), fTip: (v) => grPct(v), series, aria: `Retorno de ${series.map((z) => z.nome).join(", ")} desde ${fData(ini)}`});
+        const R = series.map((z) => [z.nome, z.pts[z.pts.length - 1].y]).sort((q, r) => r[1] - q[1]);
+        frase.textContent = `Desde ${fData(ini)}: ${R.map(([q, r]) => `${q} ${grPct(r)}`).join("; ")}. ${m === "v" && E.m === "v" ? "Cada ativo na sua moeda original." : `Retornos${onde || (E.m === "usd" ? ", em dólares" : ", em reais")}, menos câmbio e VIX, que não se convertem.`}${atraso ? " O começo é a data em que o ativo mais novo passa a ter dados." : ""}`;
+      } else {
+        const media = (q) => { let t = 0; return sd.map((o, i) => { t += o.v - (i >= q ? sd[i - q].v : 0); return {x: o.d, y: i >= q - 1 ? t / q : null}; }).filter((o) => o.x >= w[0].d && o.y != null); };
+        series = [{nome: a.n, ...estilo(0), largura: 2, pts: w.map((q) => ({x: q.d, y: q.v}))}, ...(E.medias ? [["Média de 50 dias", 50], ["Média de 200 dias", 200]].map(([nome, q], i) => ({nome, ...estilo(i + 1), largura: 1.4, pts: media(q)})) : [])];
+        const v0 = w[0].v, casas = grCasas(fim.v), porX = new Map(w.map((q) => [+q.d, q.v]));
+        linhas(g, {...cfg, fy: (v) => fBR(v, casas), fTip: (v) => grVal(a, m, v), series, aria: `Gráfico de ${a.n}, ${p}`,
+          extraTip: (xv) => porX.has(xv) && xv > +w[0].d ? [["Desde o início", grPct((porX.get(xv) / v0 - 1) * 100)]] : []});
+        const r = (fim.v / v0 - 1) * 100, q = grMaiorQueda(w);
+        frase.textContent = `${a.n}: ${grPct(r)} ${GR_PER[p]}${onde}, de ${fData(w[0].d)} a ${fData(fim.d)}.` + (q.q < 0 ? ` A maior queda no período foi de ${fBR(-q.q, 1)}%, entre ${fData(q.de)} e ${fData(q.ate)}.` : "");
+      }
+      leg.replaceChildren(); if (series.length > 1) legenda(leg, series.map((z) => [z.nome, z]));
+    });
+  }
+
+  const t = secao("Desempenho de todos os ativos", "Variação de cada ativo em seis prazos, pelo mesmo critério do monitor de mercado. Clique num nome para abrir o gráfico.");
+  const tm = el("div", {class: "qh-per", role: "group", "aria-label": "Moeda da tabela"}), cab = el("tr"), tab = el("table", {class: "vg-tab gr-tab", "data-compacta": "0", "data-ordem": "0"}, el("thead", {}, cab));
+  t.append(tm, el("div", {class: "tabela-wrap"}, tab));
+  function tabela2() {
+    tm.replaceChildren(...[["v", "Moeda original"], ["brl", "Em R$"], ["usd", "Em US$"]].map(([k, r]) => chip(r, k, () => { E.m = k; ativo(); tabela2(); }))); marcar(tm, E.m);
+    const COLS = [...GR_COLS, ["rec", "Do recorde"], ["vol", "Volatilidade"]];
+    cab.replaceChildren(el("th", {scope: "col", text: "Ativo"}), el("th", {scope: "col", class: "num gr-ult", text: "Último"}), ...COLS.map(([k, r]) => {
+      const b = el("button", {type: "button", class: "ordena", title: E.ordem === k ? "Voltar aos grupos" : "Ordenar do maior para o menor"}, el("span", {text: r}), el("span", {class: "seta", "aria-hidden": "true"}));
+      const th = el("th", {scope: "col", class: "num ordenavel", "data-k": k, "data-r": r}, b); if (E.ordem === k) th.setAttribute("aria-sort", "descending");
+      b.onclick = () => { E.ordem = E.ordem === k ? null : k; tabela2(); cab.querySelector(`th[data-k=${k}] button`).focus(); }; return th; }));
+    const linha = (id) => {
+      const a = GR_AT[id], m = grMoeda(a, E.m), x = a[m], nm = el("button", {type: "button", class: "mm-nm", text: a.n, title: a.desc});
+      const vai = () => { abrir(id); irParaSecao(s); };
+      const r = el("tr", {"data-busca": id}, el("td", {class: "vg-nome"}, nm), el("td", {class: "num mm-ult gr-ult", "data-csv": grVal(a, m, x.v)}, el("b", {text: grVal(a, m, x.v)}), el("small", {class: "vg-data", text: fd(a.data).slice(0, 5)})),
+        ...GR_COLS.map(([k, , n]) => el("td", {class: "num vg-var", "data-k": k, style: x[k] == null ? "" : `--vg:${vgCor(grForca(x, k, n, a.data))}`, text: grPct(x[k])})),
+        el("td", {class: "num", "data-k": "rec", text: x.rec == null ? "–" : x.rec > -0.05 ? "no recorde" : grPct(x.rec)}), el("td", {class: "num", "data-k": "vol", text: x.vol == null ? "–" : fBR(x.vol, 1) + "%"}));
+      nm.onclick = (e) => { e.stopPropagation(); vai(); }; r.onclick = vai; return r;
+    };
+    [...tab.tBodies].forEach((q) => q.remove());
+    const val = (id) => { const a = GR_AT[id], v = a[grMoeda(a, E.m)][E.ordem]; return v == null ? -Infinity : v; };
+    if (E.ordem) tab.append(el("tbody", {}, [...ids].sort((q, r) => val(r) - val(q)).map(linha)));
+    else GR.grupos.forEach(([nome, L]) => tab.append(el("tbody", {}, el("tr", {class: "vg-grupo"}, el("th", {colspan: 10, scope: "colgroup", text: nome})), L.map(linha))));
+  }
+  explica(s, "os quadros mostram a variação do último dia; o fundo azul é alta e o laranja é queda, mais forte quando o movimento foi grande para aquele ativo. No gráfico, passe o mouse para ver o valor de cada dia. Ao comparar, todos partem de zero na mesma data e o eixo mostra o retorno em %.",
+    "o índice em reais inclui a variação do câmbio, que é o que sente quem investe do Brasil; na moeda original aparece só o movimento do mercado. Compare índices parecidos: os da B3, o DAX e os ETFs somam os dividendos, os outros não.");
+  explica(t, "a semana compara com 7 dias antes, o mês com a mesma data do mês anterior e o ano com o último fechamento do ano anterior; 12 meses e 5 anos são acumulados. Do recorde: distância até o maior fechamento da série. Volatilidade: oscilação diária dos últimos 252 pregões, em % ao ano. A cor compara o movimento com essa volatilidade. Clique no título de uma coluna para ordenar; clique de novo para voltar aos grupos.",
+    "mostra de uma vez quais mercados subiram ou caíram em cada prazo e quanto do movimento, em reais, veio do câmbio.");
+  tabela2(); ativo();
+}
 function visaoBolsa(d) {
   const FL = BOL.fluxo || {}, MK = BOL.mercado || {}, FU = BOL.fundos || {}, PL = BOL.pl || {};
   const PLu = PL.ultimo || null, fX = (v) => v == null ? "–" : f1(v) + "x";
@@ -6334,6 +6485,7 @@ const VISAO_PAGINA = {
   exterior: "Exterior: bolsas, juros e inflação no mundo, bancos centrais, commodities, economia americana e o índice 80/20 em reais.",
   global: "Global Macro: EUA, fiscal americano e comparações entre países.",
   liquidez: "Liquidez global: balanço dos bancos centrais, condições financeiras, fluxos e commodities.",
+  graficos: "Gráficos de mercado: o histórico diário das principais bolsas do mundo, dos índices da B3, de moedas, commodities e renda fixa global, com comparação e desempenho por prazo.",
   bolsa: "Bolsa: Ibovespa, preço sobre lucro, dividendos, quem compra e vende na B3 e captação dos fundos de ações.",
   politica: "Política: o que está em pauta no Congresso, como cada projeto pode afetar a economia e os mercados, e as notícias do dia.",
 };
@@ -10609,6 +10761,9 @@ const VISOES = {
   politica: {titulo: AP.sintese ? "Política – o que está em jogo e o efeito na economia" : "Política – Congresso e o que mexe com mercado", datas: () => [HOJE_PAG], desenhar: visaoPoliticaAnalise,
     cobertura: () => [POL.atualizado ? `dados do Congresso de ${fd(POL.atualizado.slice(0, 10))} ${POL.atualizado.slice(11)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
     rodape: "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), feeds das agências Câmara, Senado e Brasil, e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só manchete e link). Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato." + (AP.sintese ? " Resumos e opinião: config/analise_politica.json (texto da data indicada; os números entre parênteses e o último registro de cada proposta são atualizados todo dia). Probabilidades subjetivas. Não é recomendação de investimento." : "")},
+  graficos: {titulo: "Gráficos de mercado – bolsas, moedas e commodities", datas: () => [HOJE_PAG], desenhar: visaoGraficos,
+    cobertura: () => { const L = Object.values(GR_AT); return [L.length ? `${L.length} ativos, dados até ${fd(d3.max(L, (a) => a.data))}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
+    rodape: "Fontes: B3 (índices brasileiros, com dividendos reinvestidos), Yahoo Finance (bolsas, ETFs, moedas e commodities; fonte não oficial), Banco Central (PTAX), Cboe e Fed (VIX e dólar contra 26 moedas, via FRED). Só fechamentos, sem cotação ao vivo. Nos ETFs, os dividendos são reinvestidos. Em R$ e US$, o valor é convertido pela PTAX e pelo câmbio do dia. Conteúdo informativo; não é recomendação de investimento."},
   bolsa: {titulo: "Bolsa – fluxo, Ibovespa e fundos de ações", datas: () => Array.from(new Set([...((BOL.fluxo || {}).d || []), ...((BOL.mercado || {}).d || []).slice(-260)])).sort(), maxDatas: 260, desenhar: visaoBolsa,
     cobertura: () => { const f = (BOL.fluxo || {}).d || [], m = (BOL.mercado || {}).d || []; return [f.length ? `fluxo da B3 até ${fd(f[f.length - 1])}` : null, m.length ? `Ibovespa até ${fd(m[m.length - 1])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado, coletada todo dia; o histórico de dez/2025 a dez/2026 foi carregado uma vez a partir do site Dados de Mercado, que republica a B3, e confere com o boletim nas datas em comum), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
@@ -10629,7 +10784,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", monitor: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", curva: "juros.html", credito: "juros.html", creditoprivado: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", bolsa: "bolsa.html", politica: "politica.html", dados: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", conceitos: "academia.html", quantlab: "academia.html", assistente: "academia.html", bancoscentrais: "brasil.html"};
+  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", graficos: "bolsa.html", bolsa: "bolsa.html", politica: "politica.html", dados: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", conceitos: "academia.html", quantlab: "academia.html", assistente: "academia.html", bancoscentrais: "brasil.html"};
 const ALIAS = {macro: "brasil", research: "conceitos", sobre: "cenario", institucional: "cenario", metaatuarial: "cenario", cenariosins: "cenario", regulatorio: "cenario", fundamentos: "cenario"};  // links antigos (Research, Institucional e Sobre saíram em 15/12/2026)
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -10750,7 +10905,7 @@ const MENU_TOPO = [
   {id: "estrategia", t: "Estratégia", ic: "target", grupos: [{itens: [["posicionamento", "Posicionamento"], ["politica", "Política"]]}]},
   {id: "mercados", t: "Mercados", ic: "line-chart", grupos: [
     {t: "Juros e títulos", itens: [["di1", "Juros futuros – DI1"], ["ntnb", "Juro real – NTN-B e DAP"], ["ettj", "Curva de juros ANBIMA"], ["curva", "Curva e ferramentas de renda fixa"], ["credito", "Curvas de crédito ANBIMA"], ["indices", "Índices ANBIMA – IMA e IDA"]]},
-    {t: "Bolsa", itens: [["bolsa", "Fluxo, Ibovespa e fundos"]]},
+    {t: "Bolsa e mercados", itens: [["graficos", "Gráficos: índices, moedas e commodities"], ["bolsa", "Fluxo, Ibovespa e fundos"]]},
     {t: "Crédito privado", itens: [["creditoprivado", "Spreads, emissões e vencimentos"]]}]},
   {id: "macro", t: "Macroeconomia", ic: "globe", grupos: [
     {t: "Brasil", itens: [["brasil", "Juros e inflação"], ["monetaria", "Política monetária"], ["bancoscentrais", "Comunicação dos bancos centrais"], ["indicadores", "Indicadores próprios"]]},
@@ -10906,7 +11061,7 @@ const Busca = (() => {
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, pedido = null, origem = null, espera = 0;
   const NOMES = {cenario: "Resumo", monitor: "Resumo – monitor de mercado", quantlab: "Macro Academy – Quant Lab", conceitos: "Macro Academy – entenda o momento", bancoscentrais: "Brasil – bancos centrais", assistente: "Macro Academy – assistente de pesquisa", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
-    brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", politica: "Política"};
+    brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", graficos: "Bolsa – gráficos de mercado", politica: "Política"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };
   const norm = (t) => Array.from(t || "", norm1).join("");
@@ -10960,7 +11115,7 @@ const Busca = (() => {
     limparMarcas();
     if (!ts.length) { res.replaceChildren(); return; }
     const locais = naPagina(ts);
-    const outros = (indice || []).filter((x) => !(x.a === arquivoAtual && x.v === base) && temTodos(x.x, ts)).slice(0, 15);
+    const outros = (indice || []).filter((x) => !(x.a === arquivoAtual && x.v === base) && temTodos(x.x, ts)).sort((a, b) => !!b.l - !!a.l).slice(0, 15);  // l: endereço próprio (gráfico de um ativo), vem primeiro
     const blocos = [];
     if (locais.length) {
       blocos.push(el("div", {class: "busca-grupo", text: `Nesta página (${locais.length}${locais.length === 40 ? "+" : ""})`}));
@@ -10969,7 +11124,7 @@ const Busca = (() => {
     if (outros.length) {
       blocos.push(el("div", {class: "busca-grupo", text: "Em outras páginas"}));
       outros.forEach((x) => blocos.push(item([el("span", {class: "bt"}, x.t, el("span", {class: "bl", text: NOMES[x.v] || x.v})), x.s ? el("span", {class: "bs"}, trecho(x.s, ts, 140)) : null],
-        null, `${x.a}?ir=${encodeURIComponent(x.t)}&q=${encodeURIComponent(texto)}#${x.v}`)));
+        null, x.l || `${x.a}?ir=${encodeURIComponent(x.t)}&q=${encodeURIComponent(texto)}#${x.v}`)));
     }
     if (!blocos.length) {
       const limpar = el("button", {type: "button", text: "Limpar busca"}); limpar.onclick = () => { q.value = ""; mostrar(); q.focus(); };

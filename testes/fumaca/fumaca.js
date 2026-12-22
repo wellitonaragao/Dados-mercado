@@ -22,7 +22,9 @@ function abrir(arquivo, hash) {
         w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event("close")); };
         w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {};
         const ql = path.join(path.dirname(arquivo), "quantlab.json");  // base do Quant Lab (etapa 11), carregada sob demanda
+        const doSite = (u) => { const m = /^mercados\/\w+\.json$/.test(u) && path.join(path.dirname(arquivo), u); return m && fs.existsSync(m) ? m : null; };  // histórico da aba Gráficos
         w.fetch = async (u) => (String(u).includes("quantlab.json") && fs.existsSync(ql) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(ql, "utf8"))}
+          : doSite(u) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(doSite(u), "utf8"))}
           : {ok: true, json: async () => [], text: async () => "data,valor\n2026-01-02,1.5\n2026-01-05,\n2026-01-06,1.7\n"});
       }});
     setTimeout(() => {
@@ -37,6 +39,10 @@ function abrir(arquivo, hash) {
         const bi = d.querySelector(".vg-info"); if (bi) { bi.click(); r.vg.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; d.getElementById("painel-ed").close(); }
         const cb = d.querySelector(".vg-pers-in input[data-id]"), salvar = [...d.querySelectorAll(".vg-pers-in button")].find((x) => x.textContent === "Salvar");
         if (cb && salvar) { cb.checked = !cb.checked; salvar.click(); try { r.vg.pref = JSON.parse(dom.window.localStorage.getItem("visao_geral") || "{}"); } catch (e) { r.vg.pref = null; } }
+      }
+      if (hash === "graficos") {  // gráficos de mercado (21/12/2026): o gráfico, a comparação e a tabela
+        const sec = d.getElementById("graficos-de-mercado"), n = d.querySelectorAll("tr[data-busca]").length;
+        r.gr = {ativos: n, nome: sec?.querySelector(".gr-topo h3")?.textContent, grafico: !!sec?.querySelector(".grafico svg path"), frase: sec?.querySelector(".mm-frase")?.textContent || ""};
       }
       if (hash === "curva") {  // curva e ferramentas de renda fixa (etapa 03)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
@@ -166,6 +172,7 @@ if (process.argv[2] === "--pagina") {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
   if (paginas.includes("academia.html")) paginas.push("academia.html#laboratorios", "academia.html#casos", "academia.html#progresso", "academia.html?aula=rf-duration#academia", "academia.html?aula=m-taylor#academia");  // Macro Academy (etapa 14)
   if (paginas.includes("index.html")) paginas.push("index.html#monitor");  // monitor de mercado e mapa de calor (aba própria desde 15/12/2026)
+  if (paginas.includes("bolsa.html")) paginas.push("bolsa.html?ativo=sp500#graficos");  // gráficos de mercado (21/12/2026)
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
@@ -187,6 +194,11 @@ if (process.argv[2] === "--pagina") {
     if (!r.glossario) problemas.push("glossário vazio");
     if (!(r.ticker >= 5)) problemas.push("faixa de números ausente");  // em todas as páginas desde 15/12/2026
     if (COM_FICHA.has(p) && (!r.entenda || !r.ficha)) problemas.push("sem botão Entenda ou ficha não abriu");
+    if (p.endsWith("#graficos")) {
+      const v = r.gr || {};
+      if (!(v.ativos >= 40)) problemas.push(`gráficos de mercado com ${v.ativos || 0} ativos`);
+      if (v.nome !== "S&P 500" || !v.grafico || !/^S&P 500: [+−]\d/.test(v.frase)) problemas.push("gráfico do S&P 500 não abriu pelo link: " + JSON.stringify(v));
+    }
     if (p === "index.html") {  // Resumo: curvas, carta do dia e quadro de política; "O que mudou?" e "Entenda o cenário" saíram em 15/12/2026
       const v = r.vg || {};
       if (!(v.curvas >= 3)) problemas.push("curvas não desenhadas");

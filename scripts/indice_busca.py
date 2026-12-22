@@ -36,6 +36,9 @@ COLETA = r"""
     const sub = limpa(sec.querySelector(":scope > p.sub, :scope > .manchete, :scope > p")?.textContent);
     out.push({t, s: (sub || tx.replace(t, "")).slice(0, 220).trim(), x: norm(tx).slice(0, 4000)});
   });
+  // aba Gráficos: cada ativo é um resultado que abre direto o gráfico dele
+  conteudo.querySelectorAll("tr[data-busca]").forEach((r) => { const id = r.dataset.busca, a = GR_AT[id];
+    out.push({t: "Gráfico: " + a.n, s: a.desc[0].toUpperCase() + a.desc.slice(1) + ".", x: norm("grafico " + a.n + " " + a.desc), l: GR_LINK(id)}); });
   return out;
 }
 """
