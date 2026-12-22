@@ -160,6 +160,7 @@ URL_RESULTADO = "https://fiscaldata.treasury.gov/static-data/published-reports/a
 PARADA_DIAS = 7   # há leilão toda semana: mais que isso sem resultado na base é a base parada
 N_POR_DIA = 7     # comunicados de um mesmo dia são numerados a partir de 1
 MINUTOS_PDF = 6   # a tarefa inteira tem 12 min (macro.py); o que ficar para trás já está gravado de antes ou fica para a próxima
+FALHAS_SEGUIDAS = 2  # número de comunicado que não existe demora a responder: dois seguidos encerram o dia
 _COMPRADORES = {"primary_dealer_accepted": "Primary Dealers", "direct_bidder_accepted": "Direct Bidders",
                 "indirect_bidder_accepted": "Indirect Bidders"}
 
@@ -209,7 +210,9 @@ def ler_resultado(txt: str) -> dict | None:
     # quadro de compradores: (não competitivo, competitivo) oferecido e aceito, numa linha só ou um quadro depois do outro
     aceitos = {}
     for col, nome in _COMPRADORES.items():
-        linhas = [re.findall(r"\d[\d,]*", m) for m in re.findall(rf"(?m)^[ .]*{nome}\d?[ \t]+([\d, \t]+)$", txt)]
+        # o texto do PDF vem com pontos de preenchimento e a nota de rodapé colada no nome ("Primary Dealers4 0 53,...")
+        restos = re.findall(rf"{nome}\d?([^A-Za-z\n]*)", txt)
+        linhas = [re.findall(r"\d{1,3}(?:,\d{3})+|(?<![\d,])0(?![\d,])", m.replace(".", " ")) for m in restos]
         linhas = [n for n in linhas if len(n) in (2, 4)]
         if linhas:
             aceitos[col] = valor(linhas[-1][-1])
@@ -220,20 +223,25 @@ def ler_resultado(txt: str) -> dict | None:
     return linha
 
 
-def resultados_pdf(desde: date, ate: date) -> list[dict]:
+def resultados_pdf(dias: list[date]) -> list[dict]:
     """Comunicados de resultado (PDF) publicados pelo Tesouro no Fiscal Data, para os dias que a base de consulta não traz."""
     from pypdf import PdfReader
     linhas, ilegiveis, fim = [], [], time.monotonic() + MINUTOS_PDF * 60
-    for dia in pd.bdate_range(desde, ate)[::-1]:  # do mais novo para o mais antigo
+    for dia in dias:
         if time.monotonic() > fim:
-            print(f"  aviso: comunicados de leilão: tempo esgotado em {dia.date()}")
+            print(f"  aviso: comunicados de leilão: tempo esgotado antes de {dia}; o resto fica para a próxima rodada")
             break
+        seguidas = 0
         for n in range(1, N_POR_DIA + 1):
+            if seguidas >= FALHAS_SEGUIDAS:
+                break
             url = URL_RESULTADO.format(dia, n)
             try:
-                r = requests.get(url, headers=CAB, timeout=30)
+                r = requests.get(url, headers=CAB, timeout=(5, 8))
                 if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+                    seguidas += 1
                     continue
+                seguidas = 0
                 paginas = PdfReader(io.BytesIO(r.content)).pages
                 linha = None
                 for modo in ("plain", "layout"):  # o quadro de compradores às vezes só sai inteiro num dos dois
@@ -243,16 +251,27 @@ def resultados_pdf(desde: date, ate: date) -> list[dict]:
                     if linha and "comp_accepted" in linha:
                         break
             except Exception as e:  # noqa: BLE001
-                print(f"  aviso: comunicado {url[-18:]}: {type(e).__name__}")
+                seguidas += 1
+                if not isinstance(e, requests.RequestException):
+                    print(f"  aviso: comunicado {url[-18:]}: {type(e).__name__}")
                 continue
-            if linha is None or linha["auction_date"] != dia.date().isoformat() or "comp_accepted" not in linha:
-                if not ilegiveis:  # o começo do primeiro que não saiu inteiro, para acertar a leitura
-                    print(f"  aviso: comunicado {url[-18:]} lido em parte; início do texto:\n{txt[:2500]}")
+            if linha is None or linha["auction_date"] != dia.isoformat() or "comp_accepted" not in linha:
+                if not ilegiveis:  # o quadro de compradores do primeiro que não saiu inteiro, para acertar a leitura
+                    print(f"  aviso: comunicado {url[-18:]} lido em parte; trecho do texto:\n{txt[max(txt.find('RESULTS'), 0):][:3000]}")
                 ilegiveis.append(url[-18:])
-            if linha and linha["auction_date"] == dia.date().isoformat():
+            if linha and linha["auction_date"] == dia.isoformat():
                 linhas.append(linha)
     print(f"  Tesouro EUA, comunicados de leilão: {len(linhas)} lidos; {len(ilegiveis)} incompletos {ilegiveis[:8]}")
     return linhas
+
+
+def dias_a_ler(extra: pd.DataFrame, ultimo: date, hoje: date) -> list[date]:
+    """Dias úteis depois da base, do mais novo para o mais antigo: primeiro os recentes e os que não têm nada gravado,
+    depois os que ficaram sem a fatia por comprador. Dia já completo não é lido de novo."""
+    dias = [d.date() for d in pd.bdate_range(ultimo + timedelta(days=1), hoje)][::-1]
+    gravados = {date.fromisoformat(k): g.comp_accepted.notna().all() for k, g in extra.groupby("auction_date")}
+    novos = [d for d in dias if d not in gravados or d >= hoje - timedelta(days=4)]
+    return novos + [d for d in dias if d not in novos and not gravados[d]]
 
 
 def completar_leiloes(api: pd.DataFrame) -> pd.DataFrame:
@@ -262,8 +281,7 @@ def completar_leiloes(api: pd.DataFrame) -> pd.DataFrame:
     velho = pd.read_csv(f) if f.exists() else pd.DataFrame(columns=CAMPOS_LEILAO)
     extra = velho[velho.auction_date > ultimo.isoformat()]
     if (hoje - ultimo).days > PARADA_DIAS:
-        # relê o período inteiro: um comunicado que falhou numa rodada entra na seguinte
-        novos = pd.DataFrame(resultados_pdf(ultimo + timedelta(days=1), hoje), columns=CAMPOS_LEILAO)
+        novos = pd.DataFrame(resultados_pdf(dias_a_ler(extra, ultimo, hoje)), columns=CAMPOS_LEILAO)
         extra = pd.concat([x for x in (extra, novos) if len(x)] or [extra]).drop_duplicates(
             ["auction_date", "security_type", "security_term"], keep="last")
     return pd.concat([api[CAMPOS_LEILAO], extra[CAMPOS_LEILAO]], ignore_index=True) if len(extra) else api[CAMPOS_LEILAO]
