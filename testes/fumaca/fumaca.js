@@ -118,7 +118,7 @@ function abrir(arquivo, hash) {
       if (hash === "economia") {  // inflação, atividade, trabalho e nowcasts (etapa 06)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
         const tem = (t) => tits.some((x) => x.startsWith(t));
-        r.er = {divulg: tem("Últimas divulgações"), doze: tem("Inflação em 12 meses"), saar: tem("Ritmo recente"), nucleos: tem("Os sete núcleos"), cat: tem("Serviços, bens industriais"),
+        r.er = {divulg: tem("Últimas divulgações"), doze: tem("Inflação em 12 meses"), saar: tem("Ritmo recente"), nucleos: tem("Sete dos nove núcleos"), cat: tem("Serviços, bens industriais"),
           contrib: tem("Contribuição de cada grupo"), dif: tem("Difusão"), saz: tem("Sazonalidade do IPCA"), pib: tem("PIB por componente"), mensais: tem("Indicadores mensais"),
           energia: tem("Energia e comércio exterior"), conf: tem("Confiança de famílias e empresas"), credito: tem("Concessões de crédito com ajuste sazonal"), anp: tem("Vendas de combustíveis (ANP)"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
           entenda: tem("Entenda: inflação"), fontes: tem("Fontes, limitações"), temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};

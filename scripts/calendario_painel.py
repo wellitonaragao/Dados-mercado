@@ -259,9 +259,9 @@ def indices(d: pd.DataFrame) -> dict:
             n = cont.rolling(30).sum()
             if n.median() < MINIMO:
                 continue
-            idx = (soma.rolling(30).sum() / n.where(n >= MINIMO) * 100).dropna()
-            idx = idx[idx.index.dayofweek < 5]
-            out.setdefault(reg, {})[g] = {"d": [i.strftime("%Y-%m-%d") for i in idx.index], "v": [round(float(v), 1) for v in idx.values]}
+            idx = soma.rolling(30).sum() / n.where(n >= MINIMO) * 100
+            idx = idx[idx.index.dayofweek < 5].loc[idx.first_valid_index():idx.last_valid_index()]
+            out.setdefault(reg, {})[g] = {"d": [i.strftime("%Y-%m-%d") for i in idx.index], "v": [None if pd.isna(v) else round(float(v), 1) for v in idx.values]}
     return out
 
 

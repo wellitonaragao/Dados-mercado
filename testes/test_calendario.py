@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import calendario  # noqa: E402
+import calendario_painel  # noqa: E402
 
 helpers = pytest.importorskip("openbb_nasdaq.utils.helpers")
 
@@ -54,3 +55,13 @@ def test_calendario_guardado_esta_no_dia_certo():
     d = pd.read_csv(calendario.ARQ_CAL, dtype=str)
     dias = pd.to_datetime(d[d.evento.str.startswith("Initial Jobless Claims") & d.pais.eq("EUA")].data_hora).dt.dayofweek
     assert (dias == 3).mean() > 0.9  # sai na quinta; fora disso, só em semana de feriado
+
+
+def test_indice_de_surpresas_para_quando_faltam_divulgacoes():
+    dias = list(pd.date_range("2026-01-05", periods=30)) + list(pd.date_range("2026-04-06", periods=30))
+    d = pd.DataFrame({"dt": dias, "pais": "EUA", "tipo": "atividade", "surpresa": 1.0, "sinal": 1})
+    d = pd.concat([d, d.iloc[:8].assign(pais="Brasil")])  # 8 em 85 dias: não costuma ter o mínimo
+    x = calendario_painel.indices(d)
+    assert set(x) == {"EUA"}
+    v = dict(zip(x["EUA"]["atividade"]["d"], x["EUA"]["atividade"]["v"]))
+    assert v["2026-02-03"] == 100 and v["2026-03-16"] is None and v["2026-05-05"] == 100  # o buraco fica vazio, não vira linha reta
