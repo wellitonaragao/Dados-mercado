@@ -644,7 +644,7 @@ def regimes() -> dict:
     """Relógio de investimento (Merrill Lynch, 2004; Kritzman, Page e Turkington, 2012): o regime do mês sai da
     direção do crescimento (IBC-Br, média de 3 meses sobre 1 ano antes, contra 3 meses atrás) e da inflação
     (média dos núcleos do IPCA em 12 meses, contra 3 meses atrás). Retornos por regime com o sinal que se
-    conhecia na época (IBC-Br sai ~45 dias depois do mês; uso o regime de 2 meses antes)."""
+    conhecia na época (o IBC-Br do mês m sai em meados de m+2, então o primeiro mês inteiro com ele é m+3)."""
     ib = sgs(24364)
     ib.index = ib.index.to_period("M")
     m3 = ib.rolling(3).mean()
@@ -655,11 +655,14 @@ def regimes() -> dict:
     sinal = sinal.dropna()
     sinal["reg"] = [REGIMES[(1 if a >= 0 else -1, 1 if b >= 0 else -1)] for a, b in zip(sinal.dc, sinal.di)]
     R = retornos_mensais()
-    reg_conhecido = sinal.reg.shift(2)                              # regime publicado 2 meses depois
+    reg_conhecido = sinal.reg.shift(3)
     tab = []
     for reg in REGIMES.values():
         meses = reg_conhecido[reg_conhecido == reg].index
-        linha = {"regime": reg, "meses": int(len(meses)), "ativos": {}}
+        comum = R.reindex(meses).dropna()  # meses em que todas as classes têm dado: só neles dá para dizer qual foi a melhor
+        linha = {"regime": reg, "meses": int(len(meses)), "ativos": {}, "comum": {"meses": int(len(comum)), "inicio": str(comum.index[0]) if len(comum) else None,
+                 "sobre_cdi": {a: _r((np.prod(1 + comum[a] / 100) / np.prod(1 + comum["CDI"] / 100)) ** (12 / len(comum)) * 100 - 100, 1)
+                               for a in R.columns if a != "CDI"} if len(comum) >= 12 else {}}}
         for a in R.columns:
             r = R[a].reindex(meses).dropna()
             c = R["CDI"].reindex(r.index)

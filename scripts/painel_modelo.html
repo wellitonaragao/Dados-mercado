@@ -5764,7 +5764,7 @@ function visaoAnalise() {
     };
     pinta();
     const notas = [];
-    if (rep.size) notas.push(`* ${[...rep].join(", ")} repete as premissas do Focus de ${RE.ultimo_focus}: o Focus vai até 4 anos à frente.`);
+    if (rep.size) notas.push(`* ${[...rep].join(", ")} repete ${(RE.repetidos || []).join(" e ")} do Focus de ${RE.ultimo_focus}, porque a pesquisa ainda não publica esse ano.`);
     const B = RE.bolsa;
     if (B) notas.push(`Ações: lucro/preço de ${f1(B.ey)}% (P/L de ${f1(B.pl)} vezes${B.pl_sem_commodities ? `; sem commodities, ${f1(B.pl_sem_commodities)} vezes, o que daria ${f1(100 / B.pl_sem_commodities)}% real` : ""}). O lucro de commodities é cíclico, e o P/L próprio da página ainda tem pouco histórico.`);
     notas.push(`Média 5 anos: média geométrica. Prêmio sobre o CDI em pontos percentuais. Datas dos dados: Focus de ${fd(RE.datas.focus)}, ETTJ e IMA de ${fd(RE.datas.ettj)}, curvas de crédito de ${fd(RE.datas.credito)}${RE.datas.eua ? `, Treasuries de ${fd(RE.datas.eua)}` : ""}.`);
@@ -5783,6 +5783,7 @@ function visaoAnalise() {
     const POS = {2: ["azul cheio", "arrow-up", "Acima"], 1: ["azul", "arrow-up-right", "Levemente acima"], 0: ["neutro", "minus", "Neutro"], [-1]: ["amarelo", "arrow-down-right", "Levemente abaixo"], [-2]: ["amarelo cheio", "arrow-down", "Abaixo"]};
     const pillPos = (n) => { if (n == null) return el("span", {class: "pill neutro apagado", text: "Sem sugestão"}); const [c, ic, t] = POS[n];
       return el("span", {class: "pill " + c + " pos-aloc"}, el("i", {"data-lucide": ic, "aria-hidden": "true"}), t); };
+    const contra = (x) => x.sinal * ({"Favorável": 1, "Cautela": -1}[x.visao] || 0) < 0, pos0 = (x) => (x.sugestao || "neutro").toLowerCase();
     const sinalTxt = (x) => x.sinal == null ? "–" : x.sinal > 0 ? "a favor" : x.sinal < 0 ? "contra" : "neutro";
     const s = bloco("Sugestão de alocação por classe", `Onde ficar acima, neutro ou abaixo do peso normal de cada classe, juntando o que os preços de hoje mostram e o que o cenário da análise de ${fd(A.analise_em)} espera. Não é recomendação: é uma leitura para discussão, relativa a uma carteira neutra (por exemplo, a alocação-alvo da política de investimentos de cada plano).`);
     explica(s, "cada classe recebe dois sinais. O sinal de preço compara um número do dia com dois limites (por exemplo, a inflação implícita de 3 anos contra o IPCA que o Focus espera: se o prefixado embute muito mais inflação do que o consenso, ele ganha da NTN-B do mesmo prazo). A visão do cenário vem das ideias de investimento da análise (favorável, neutra ou cautela). Somados, dão a sugestão: os dois a favor = acima; um a favor e outro neutro = levemente acima; um a favor e outro contra = neutro.",
@@ -5797,14 +5798,14 @@ function visaoAnalise() {
     ]));
     const c = bloco("Como cada sinal de preço é lido", `Limites revisados em ${fd(A.atualizado_em)}. São regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos.`);
     c.appendChild(recolhe("Ver a regra de cada classe", el("ul", {class: "fontes-lista"}, LS.map((x) => el("li", {}, el("b", {text: x.classe + ": "}), x.regra)))));
-    const p = bloco("Por que o cenário pensa assim", "O argumento da análise para cada classe que tem visão (texto completo em Ideias no Brasil e Ideias no mundo).");
-    LS.filter((x) => x.porque).forEach((x) => p.appendChild(el("div", {class: "diag"}, el("div", {class: "diag-cab"}, el("h3", {text: x.classe}), pillPos(x.nota)), el("p", {text: x.porque}))));
+    const p = bloco("Por que o cenário pensa assim", "O argumento da análise para cada classe que tem visão (texto completo em Ideias no Brasil e Ideias no mundo). Quando o texto ordena as ideias, ele também pesa risco e convicção, que não entram na soma do quadro acima; por isso as duas leituras podem não coincidir.");
+    LS.filter((x) => x.porque).forEach((x) => p.appendChild(el("div", {class: "diag"}, el("div", {class: "diag-cab"}, el("h3", {text: x.classe}), pillPos(x.nota)), contra(x) ? el("p", {class: "mut", text: `Fica ${pos0(x)} porque os dois sinais se anulam: o preço está ${sinalTxt(x)} e a visão do cenário é ${x.visao.toLowerCase()}.`}) : null, el("p", {text: x.porque}))));
   }
   function abaIdeias(r) {
     const L0 = (AN.ideias || {})[r] || [];
     const s = bloco(`Ideias de investimento – ${r}`, "Favorável = o cenário ajuda; Neutra = sem vantagem clara; Cautela = o risco não está bem pago. Convicção: quanto o cenário depende de poucas hipóteses.");
     const cont = d3.rollup(L0, (v) => v.length, (x) => x.visao);
-    s.appendChild(el("div", {class: "atalhos"}, ["Favorável", "Neutra", "Cautela"].map((v) => el("span", {class: `pill ${COR_VISAO[v]}`, text: `${cont.get(v) || 0} ${v.toLowerCase()}${(cont.get(v) || 0) === 1 ? "" : "s"}`}))));
+    s.appendChild(el("div", {class: "atalhos"}, ["Favorável", "Neutra", "Cautela"].map((v) => el("span", {class: `pill ${COR_VISAO[v]}`, text: `${cont.get(v) || 0} ${(cont.get(v) || 0) === 1 ? v.toLowerCase() : v === "Favorável" ? "favoráveis" : v.toLowerCase() + "s"}`}))));
     L0.forEach((x) => s.appendChild(el("article", {class: "ideia"},
       el("div", {class: "ideia-cab"}, el("h3", {text: x.classe}), el("span", {class: "ideia-tags"}, el("span", {class: `pill ${COR_VISAO[x.visao] || "azul"} cheio`, text: x.visao}), el("span", {class: "conv", text: "Convicção " + (x.conviccao || "–").toLowerCase()}))),
       el("p", {}, el("b", {text: "Por quê: "}), x.porque), el("p", {}, el("b", {text: "Riscos: "}), x.riscos), el("p", {class: "muda"}, el("b", {text: "O que mudaria a visão: "}), x.muda))));
@@ -6132,7 +6133,7 @@ const BOL = D.bolsa || {};
 // ============================================================ gráficos de mercado (pedido de 21/12/2026)
 // Um gráfico grande por ativo, com período, moeda, médias e comparação, e a tabela de desempenho de todos. A tabela vem pronta de
 // scripts/graficos_mercado.py; o histórico diário fica em mercados/<id>.json e só é buscado quando o gráfico do ativo abre.
-const GR = BOL.graficos || {}, GR_AT = GR.ativos || {}, GR_HIST = {};
+const GR = BOL.graficos || {}, GR_AT = Object.assign(Object.create(null), GR.ativos), GR_HIST = {};
 const GR_PER = {"1M": "em 1 mês", "3M": "em 3 meses", "6M": "em 6 meses", "YTD": "no ano", "1A": "em 12 meses", "3A": "em 3 anos", "5A": "em 5 anos", "10A": "em 10 anos", "Máx.": "em todo o histórico"};
 const GR_COLS = [["d", "Dia", 1], ["s", "Semana", 5], ["m", "Mês", 21], ["a", "No ano", 0], ["a1", "12 meses", 252], ["a5", "5 anos", 1260]];  // chave, título, pregões
 const GR_MOEDAS = {BRL: "R$", USD: "US$", EUR: "Euro", GBP: "Libra", CHF: "Franco suíço", JPY: "Iene", HKD: "Dólar de Hong Kong", CNY: "Yuan", KRW: "Won", TWD: "Dólar de Taiwan",
@@ -6361,12 +6362,15 @@ function visaoGraficos() {
 }
 function visaoBolsa(d) {
   const FL = BOL.fluxo || {}, MK = BOL.mercado || {}, FU = BOL.fundos || {}, PL = BOL.pl || {};
-  const PLu = PL.ultimo || null, fX = (v) => v == null ? "–" : f1(v) + "x";
+  // P/L e prêmio da data escolhida; na última data, os números completos do dia
+  const PS = PL.serie || {}, iPL = (PS.d || []).filter((x) => x <= d).length - 1;
+  const PLu = !PL.ultimo ? null : PL.ultimo.data <= d ? PL.ultimo : iPL < 0 ? null : Object.fromEntries(Object.keys(PS).map((k) => [k === "d" ? "data" : k, PS[k][iPL]])), fX = (v) => v == null ? "–" : f1(v) + "x";
   const EB = ESTADO.bolsa || (ESTADO.bolsa = {});
   const fBi1 = L.format("+,.1f"), bi = (v) => fBi1(v / 1000) + " bi";
   const dF = (FL.d || []).filter((x) => x <= d), tipos = FL.tipos || [];
   const soma = (k, de, ate = d) => d3.sum((FL.d || []).map((x, i) => x > de && x <= ate ? FL[k][i] : 0));
-  const anoIni = `${d.slice(0, 4) - 1}-12-31`, mesIni = menosDias(d.slice(0, 8) + "01", 1);
+  // ano e mês contados pela última data do fluxo, que chega 2 dias úteis depois: na virada, os cartões seguem no período que tem dado
+  const dU = dF[dF.length - 1] || d, anoIni = `${dU.slice(0, 4) - 1}-12-31`, mesIni = menosDias(dU.slice(0, 8) + "01", 1), ibIni = `${d.slice(0, 4) - 1}-12-31`;
   const ibS = (MK.d || []).map((x, i) => ({data: x, v: MK.ibov[i]})).filter((o) => o.v != null && o.data <= d);
   const ibU = (MK.d || []).map((x, i) => ({data: x, v: MK.ibov_usd[i]})).filter((o) => o.v != null && o.data <= d);
   const ret = (r, de) => { const u = r[r.length - 1], b = r.filter((o) => o.data <= de).pop(); return u && b ? (u.v / b.v - 1) * 100 : null; };
@@ -6374,11 +6378,11 @@ function visaoBolsa(d) {
   if (dF.length) {
     const ult5 = dF.slice(-5)[0];
     cartoes([
-      {rot: "Estrangeiro no ano", val: bi(soma("estrangeiro", anoIni)), var: `até ${fd(dF[dF.length - 1])} · B3`, serie: (() => { let a = 0; return FL.d.map((x, i) => x > anoIni && x <= d ? (a += FL.estrangeiro[i]) : null); })()},
-      {rot: "Estrangeiro no mês", val: bi(soma("estrangeiro", mesIni)), var: `desde ${fd(menosDias(mesIni, -1))}`},
+      {rot: `Estrangeiro em ${dU.slice(0, 4)}`, val: bi(soma("estrangeiro", anoIni)), var: `até ${fd(dF[dF.length - 1])} · B3`, serie: (() => { let a = 0; return FL.d.map((x, i) => x > anoIni && x <= d ? (a += FL.estrangeiro[i]) : null); })()},
+      {rot: `Estrangeiro em ${mesAno(dU)}`, val: bi(soma("estrangeiro", mesIni)), var: `desde ${fd(menosDias(mesIni, -1))}`},
       {rot: "Estrangeiro, 5 pregões", val: bi(soma("estrangeiro", menosDias(ult5, 1))), var: `de ${fd(ult5)} a ${fd(dF[dF.length - 1])}`},
-      ...(ibS.length ? [{rot: "Ibovespa no ano", val: fPct(ret(ibS, anoIni)) + "%", var: `${L.format(",.0f")(ibS[ibS.length - 1].v)} pontos`, serie: ibS.slice(-120).map((o) => o.v)},
-        {rot: "Ibovespa no ano em US$", val: fPct(ret(ibU, anoIni)) + "%", var: "convertido pela PTAX"}] : []),
+      ...(ibS.length ? [{rot: "Ibovespa no ano", val: fPct(ret(ibS, ibIni)) + "%", var: `${L.format(",.0f")(ibS[ibS.length - 1].v)} pontos`, serie: ibS.slice(-120).map((o) => o.v)},
+        {rot: "Ibovespa no ano em US$", val: fPct(ret(ibU, ibIni)) + "%", var: "convertido pela PTAX"}] : []),
       ...(PLu ? [{rot: "P/L do Ibovespa", val: fX(PLu.pl), var: `12 meses; sem extremos ${fX(PLu.pl_sem_extremos)}; sem commodities ${fX(PLu.pl_sem_commodities)}`, serie: (PL.serie || {}).pl},
         {rot: "Prêmio de risco da bolsa", val: L.format("+.1f")(PLu.premio) + " p.p.", var: `lucro/preço ${f1(PLu.lucro_preco)}% − NTN-B 10a ${f1(PLu.juro_real_10a)}%`, serie: (PL.serie || {}).premio}] : []),
     ]);
@@ -10632,7 +10636,7 @@ function visaoProgresso() {
 
 // ================================================================ Research (etapa 12)
 // Briefing macro diário montado por regras fixas (scripts/research.py, config/research.json), monitor da comunicação do Copom e do Fed
-// e assistente de pesquisa com consultas prontas. Nenhum texto é escrito por IA: os fatos vêm das séries do site com fonte e data,
+// e assistente de pesquisa com consultas prontas. Os fatos vêm das séries do site com fonte e data,
 // hipóteses e manchetes de terceiros aparecem marcadas, e cada briefing fica guardado em dados/research/briefings.
 const RS = (D && D.rs) || {};
 const RS_ST = {data: null, area: "todas", q: null, cons: null, fed: null, fedAta: null};
@@ -10858,7 +10862,7 @@ const VISOES = {
     rodape: "Consultas calculadas por regras fixas sobre as séries do site, com fontes, metodologia e limitações. A busca escolhe a consulta mais parecida; não há IA interpretando a pergunta."},
   conceitos: {titulo: "Macro Academy – entenda o momento", datas: () => [HOJE_PAG], desenhar: visaoConceitos,
     cobertura: () => `${((RS.briefing || {}).entenda || []).length} temas · referência ${(RS.briefing || {}).data ? fd(RS.briefing.data) : "–"} · página gerada em ${D.gerado}`,
-    rodape: "Temas ligados a gatilhos fixos nas séries do site (config/research.json); mecanismos e cadeias de transmissão revisados no projeto; hipóteses marcadas como tais. Sem uso de inteligência artificial. Material educativo: não é recomendação de investimento."},
+    rodape: "Temas ligados a gatilhos fixos nas séries do site (config/research.json); mecanismos e cadeias de transmissão revisados no projeto; hipóteses marcadas como tais. Material educativo: não é recomendação de investimento."},
   academia: {titulo: "Macro Academy – trilhas e aulas", datas: () => [HOJE_PAG], desenhar: visaoAcademia,
     cobertura: () => `${acAulas().length} aulas em ${(ACC.trilhas || []).length} trilhas · ${(ACC.laboratorios || []).length} laboratórios · ${(ACC.casos || []).length} estudos de caso · página gerada em ${D.gerado}`,
     rodape: "Conteúdo original do projeto (config/academia/). Os gráficos usam as séries públicas do site (docs/quantlab.json), com a fonte de cada uma. Material educativo: não é recomendação de investimento."},

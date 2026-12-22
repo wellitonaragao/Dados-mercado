@@ -9,6 +9,7 @@ import json
 import re
 from datetime import date
 
+import numpy as np
 import pandas as pd
 
 from comum import DADOS
@@ -87,6 +88,10 @@ def calcular(juros_prob: dict | None = None) -> dict:
         put("focus_selic_b", foc("Selic", ano + 1), 2, dF, f"Focus: Selic no fim de {ano + 1}")
         put("focus_selic_c", foc("Selic", ano + 2), 2, dF, f"Focus: Selic no fim de {ano + 2}")
         put("focus_pib_b", foc("PIB Total", ano + 1), 1, dF, f"Focus: PIB {ano + 1}")
+        # o mesmo número com o ano na chave, para frases que citam um ano: na virada, "_b" passa a ser o ano seguinte
+        for a in range(ano, ano + 4):
+            for chave, ind, casas in (("ipca", "IPCA", 1), ("selic", "Selic", 2), ("pib", "PIB Total", 1), ("primario", "Resultado primário", 2)):
+                put(f"focus_{chave}_{a}", foc(ind, a), casas, dF, f"Focus: {ind} {a}")
         put("focus_divida_b", foc("Dívida bruta do governo geral", ano + 1), 1, dF, f"Focus: dívida bruta {ano + 1} (% do PIB)")
 
     # curva ANBIMA (ETTJ)
@@ -116,8 +121,13 @@ def calcular(juros_prob: dict | None = None) -> dict:
         if n1 and n2:
             fwd = ((1 + n2 / 100) ** 2 / (1 + n1 / 100) - 1) * 100
             put("fwd_1a1a", fwd, 2, dE, "Taxa a termo: 1 ano daqui a 1 ano")
-            if "focus_selic_c" in out:
-                put("gap_selic_c", fwd - out["focus_selic_c"][0], 1, dE)
+            # CDI médio que o Focus vê no mesmo período da taxa a termo (de 1 a 2 anos à frente), pela linha reta entre as Selics de
+            # fim de ano menos 0,10 p.p.; comparar com a Selic do fim do ano somaria ao prêmio os cortes que ainda estão por vir
+            pt = [(date(a, 12, 31).toordinal(), out[f"focus_selic_{a}"][0]) for a in range(ano, ano + 4) if f"focus_selic_{a}" in out]
+            ini = date.fromisoformat(str(dE)[:10]).toordinal() + 365
+            if len(pt) >= 2 and pt[-1][0] >= ini + 330:
+                dias = np.arange(ini, ini + 365)
+                put("gap_selic_c", fwd - (float(np.interp(dias, *zip(*pt)).mean()) - 0.10), 1, dE, "Taxa a termo de 1 ano daqui a 1 ano menos o CDI médio do Focus no mesmo período (p.p.)")
 
     # juro real da Selic: descontando a inflação esperada (Focus, 12 meses) e a passada (IPCA em 12 meses)
     if "selic" in out:

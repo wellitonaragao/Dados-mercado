@@ -94,8 +94,11 @@ def montar(N: dict, analise: dict, RE: dict | None) -> dict:
         if regra and regra in S:
             valor, numero, data = S[regra]
             if regra == "treasury_hedge":
-                valor -= c.get("custo_b3", 0.0)
-                numero += f" − {_f(c.get('custo_b3', 0), 1)} p.p. de hedge na B3"
+                custo = ((RE or {}).get("eua") or {}).get("custo_hedge")
+                if custo is None:
+                    custo = c.get("custo_b3", 0.0)
+                valor -= custo
+                numero += f" − {_f(custo)} p.p. de hedge na B3"
             sinal = 1 if valor >= c["alto"] else -1 if valor <= c["baixo"] else 0
             if c.get("inverte"):
                 sinal = -sinal
