@@ -80,9 +80,10 @@ def main(args: list[str]) -> int:
             indices_anbima.ima_resumo_lote(datas)  # série histórica: em paralelo
             continue
         gravados = 0
+        # DI1 e DAP do último pregão guardado são sempre baixados de novo: em 16/12/2026 a B3 serviu o arquivo pela metade às 18h43
+        refazer = [d for d in datas[:-1] if ja_tem(base, d)][-1:] + datas[-1:] if base in ("di1", "dap") else []
         for d in datas:
-            # DI1 e DAP dos dois últimos dias são sempre baixados de novo: em 16/12/2026 a B3 serviu o arquivo pela metade às 18h43
-            if so_faltantes and ja_tem(base, d) and not (base in ("di1", "dap") and d >= datas[-2]):
+            if so_faltantes and ja_tem(base, d) and d not in refazer:
                 continue
             if base in ("di1", "dap", "ajustes_b3") and d == hoje_brasilia() and agora_brasilia() < (18, 30):
                 print(f"  {d}: pregão ainda aberto, fica para a próxima execução")

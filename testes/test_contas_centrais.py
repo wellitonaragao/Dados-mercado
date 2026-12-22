@@ -10,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import analises_macro  # noqa: E402
 import b3_futuros  # noqa: E402
 import comum  # noqa: E402
 import indice_8020  # noqa: E402
@@ -61,6 +62,22 @@ def test_filtro_hp():
     assert macro_painel.filtro_hp(reta) == pytest.approx(reta, abs=1e-6)
     # três pontos: y = (0, 1, 0) e lambda 1; (I + d'd)t = y com d = (1, −2, 1) dá t = (2/7, 3/7, 2/7)
     assert macro_painel.filtro_hp(np.array([0.0, 1.0, 0.0]), 1.0) == pytest.approx([2 / 7, 3 / 7, 2 / 7])
+
+
+def test_hp_do_hiato():
+    reta = np.arange(12.0)
+    assert analises_macro.hp(reta, 1600) == pytest.approx(reta, abs=1e-6)
+    y, lam = np.array([0.0, 3.0, 1.0, 4.0, 1.0, 5.0]), 10.0
+    custo = lambda t: ((y - t) ** 2).sum() + lam * (np.diff(t, 2) ** 2).sum()  # noqa: E731 - a definição do filtro
+    t = analises_macro.hp(y, lam)
+    assert custo(t) < custo(y) and all(custo(t) < custo(t + p) for e in np.eye(6) for p in (e * 0.01, -e * 0.01))
+
+
+def test_juro_real_da_pagina_macro(monkeypatch):
+    focus = pd.DataFrame({"data": ["2026-12-18"], "indicador": ["IPCA"], "mediana": [4.0]})
+    monkeypatch.setattr(macro_painel, "ler", lambda nome: focus)
+    sgs = pd.DataFrame({"codigo": [432], "serie": ["Selic"], "data": ["2026-12-17"], "valor": [13.75]})
+    assert macro_painel.juro_real(sgs)["linhas"][0][-1] == pytest.approx(9.375, abs=0.01)  # 1,1375 ÷ 1,04 − 1
 
 
 def test_fator_de_juros_em_252_dias_uteis():
