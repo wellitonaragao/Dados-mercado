@@ -252,6 +252,18 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
 - Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto. Só entram meses fechados; o mês em andamento aparece quando o informe chega ao último dia útil (com tolerância de 2 dias úteis).
 
+### Gráficos de mercado (aba Gráficos)
+
+Calculados por `scripts/graficos_mercado.py`, que lê só o que a coleta já guardou e grava `docs/mercados/<ativo>.json` (um por ativo, todos os fechamentos) e a tabela de desempenho da página.
+
+- Fontes: índices da B3 em `dados/b3/indices.csv` (`scripts/indices_b3.py`, estatísticas históricas da B3, um ano por consulta; ano que volta vazio no meio da série é pedido de novo); dólar pela PTAX (SGS 1, desde julho de 1994); VIX e dólar contra 26 moedas pelo FRED; o resto pelo Yahoo Finance (`dados/macro/mercados_globais.csv`).
+- Dividendos: os índices da B3 e o DAX já são de retorno total. Nos ETFs, o dividendo é reinvestido na data ex e a série é ajustada para terminar na cotação de hoje. Nos outros índices não há dividendos.
+- Moeda: o valor em US$ usa o câmbio do dia no Yahoo e o valor em R$, a PTAX. Sem câmbio no dia, vale o último de até dez pregões antes; depois disso, o dia fica sem valor. Câmbio do Yahoo que foge mais de 5% dos dois dias vizinhos para o mesmo lado é erro de cotação e sai.
+- Prazos: dia, semana (7 dias), mês (mesma data do mês anterior) e ano (último fechamento do ano anterior) como no monitor; 12 meses e 5 anos são acumulados. "Do recorde" compara com o maior fechamento da série guardada e não vale para câmbio e VIX. Volatilidade: desvio-padrão dos retornos diários (log) de 252 pregões × √252.
+- Cor: variação do prazo dividida pela volatilidade do ativo levada ao mesmo prazo (raiz do tempo).
+- Comparação: todos partem de zero no começo do período ou, se algum ativo for mais novo, na data em que ele passa a ter dados.
+- Limites: petróleo, metais e grãos são o futuro mais próximo, sem ajuste na troca de contrato; o WTI negativo de 20/04/2020 fica ausente. Soja e milho em US$ por bushel. O CSI 300 ficou fora porque o Yahoo não guarda o histórico.
+
 ### P/L, dividend yield e prêmio de risco do Ibovespa
 
 Calculados por `scripts/bolsa_pl.py` (chamado pela rotina em `macro.py`, depois do Ibovespa e da ETTJ do dia). Não há série pública pronta; a conta segue a ponderação do próprio índice.

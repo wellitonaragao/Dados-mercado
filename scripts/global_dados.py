@@ -51,9 +51,13 @@ ATIVOS = {
     "BZ=F": ("Petróleo Brent – futuro mais próximo (US$/barril)", "Outros", "USD", "preco"),  # ICE; troca de vencimento todo mês
     "IVVB11.SA": ("IVVB11 – S&P 500 em reais na B3", "Outros", "BRL", "preco"),
 }
+# só para a aba Gráficos (scripts/graficos_mercado.py, pedido de 21/12/2026); os nomes e grupos ficam lá
+GRAFICOS = ["^DJI", "^IXIC", "^RUT", "^SOX", "^STOXX", "^FCHI", "^IBEX", "FTSEMIB.MI", "^SSMI", "^KS11", "^TWII",
+            "^NSEI", "^AXJO", "^GSPTSE", "^MXX", "EWZ", "DX-Y.NYB", "CL=F", "SI=F", "HG=F", "ZS=F", "ZC=F"]
 # câmbio para levar tudo a US$: (ticker, True se o ticker é "US$ por 1 unidade da moeda")
 CAMBIO = {"EUR": ("EURUSD=X", True), "GBP": ("GBPUSD=X", True), "JPY": ("JPY=X", False),
-          "HKD": ("HKD=X", False), "CNY": ("CNY=X", False)}
+          "HKD": ("HKD=X", False), "CNY": ("CNY=X", False), "CHF": ("CHF=X", False), "KRW": ("KRW=X", False), "TWD": ("TWD=X", False),
+          "INR": ("INR=X", False), "AUD": ("AUDUSD=X", True), "CAD": ("CAD=X", False), "MXN": ("MXN=X", False)}
 
 BIS_PAISES = {"US": "EUA", "XM": "Zona do Euro", "GB": "Reino Unido", "JP": "Japão", "CA": "Canadá", "CH": "Suíça",
               "AU": "Austrália", "BR": "Brasil", "MX": "México", "CL": "Chile", "CO": "Colômbia", "PE": "Peru",
@@ -89,13 +93,15 @@ def _get(url: str, **kw) -> requests.Response:
 # ---------------------------------------------------------------- mercados (Yahoo)
 def sem_pregao_aberto(fecha: pd.DataFrame, agora: datetime) -> pd.DataFrame:
     """Tira o dia de hoje quando a coleta roda antes do fechamento de São Paulo e Nova York (18h em Brasília): o Yahoo
-    devolve o preço do momento, e o arquivo é de fechamentos. O dia entra na rodada da noite."""
-    return fecha[fecha.index < agora.strftime("%Y-%m-%d")] if agora.strftime("%H:%M") < "18:15" else fecha
+    devolve o preço do momento, e o arquivo é de fechamentos. O dia entra na rodada da noite. À noite, tira o dia seguinte, que o
+    Yahoo já abre para o câmbio."""
+    hoje = agora.strftime("%Y-%m-%d")
+    return fecha[fecha.index < hoje] if agora.strftime("%H:%M") < "18:15" else fecha[fecha.index <= hoje]
 
 
 def mercados() -> None:
     import yfinance as yf
-    tick = list(ATIVOS) + [t for t, _ in CAMBIO.values()]
+    tick = list(ATIVOS) + GRAFICOS + [t for t, _ in CAMBIO.values()]
     x = yf.download(tick, start="2000-01-01", progress=False, auto_adjust=False, actions=True, threads=True)
     fecha = x["Close"].copy()
     fecha.index = fecha.index.strftime("%Y-%m-%d")
@@ -121,12 +127,12 @@ def mercados() -> None:
     fecha = fecha[~fecha.index.duplicated(keep="last")]
     # O Yahoo às vezes devolve uma cotação de câmbio no sábado ou no domingo; o painel trabalha só com dias de semana.
     fecha = fecha[pd.to_datetime(fecha.index).dayofweek < 5]
-    fecha = sem_pregao_aberto(fecha, datetime.now(timezone(timedelta(hours=-3))))
     caminho = PASTA / "mercados_globais.csv"
     if caminho.exists():  # se o Yahoo falhar em um ticker hoje, mantém o histórico guardado
         antigo = pd.read_csv(caminho, index_col="data")
         antigo = antigo[pd.to_datetime(antigo.index).dayofweek < 5]
         fecha = fecha.combine_first(antigo)
+    fecha = sem_pregao_aberto(fecha, datetime.now(timezone(timedelta(hours=-3))))
     fecha = fecha.sort_index().dropna(how="all")
     vazios = [t for t in tick if t not in fecha or fecha[t].notna().sum() == 0]
     fecha = fecha.apply(lambda s: s.map(lambda v: float(f"{v:.6g}") if pd.notna(v) else v))

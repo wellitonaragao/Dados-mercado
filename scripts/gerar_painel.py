@@ -299,10 +299,16 @@ def bolsa_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
-        return bolsa_painel.montar()
+        out = bolsa_painel.montar()
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"página Bolsa: {e}")
-        return {}
+        out = {}
+    try:  # aba Gráficos: a tabela vai na página e o histórico de cada ativo em docs/mercados/, buscado só ao abrir o gráfico
+        import graficos_mercado
+        out["graficos"] = graficos_mercado.montar(SAIDA.parent / "mercados")
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"aba Gráficos: {e}")
+    return out
 
 
 def agregados_seguro() -> dict:

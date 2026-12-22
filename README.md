@@ -53,6 +53,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM); termômetro de recessão do Brasil |
 | `fiscal.html` | Fiscal | ver abaixo; inclui os leilões de NTN-B |
 | `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, termômetro de recessão dos EUA, risco, commodities, índice 80/20 com o custo real do hedge (cupom cambial da B3) |
+| `bolsa.html` | Bolsa | Aba Gráficos (`#graficos`): histórico diário de bolsas, moedas, commodities e renda fixa global, com comparação, moeda e tabela de desempenho; `bolsa.html?ativo=sp500#graficos` abre direto num ativo. Aba Fluxo, Ibovespa e fundos: quem compra e vende na B3, P/L e fundos de ações |
 
 Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` ou `index.html#di1` levam para a página nova.
 
@@ -91,7 +92,8 @@ Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os d
 | `dados/macro/cvm_fluxo_fundos.csv` | Fundos por dia e classe: captação, resgate, líquida e PL (R$ milhões) |
 | `dados/macro/focus_mensais.csv` | Focus: projeções mensais de IPCA e IGP-M (mediana e média) |
 | `dados/macro/externo_fred.csv` | Séries do FRED (código, nome, data, valor) |
-| `dados/macro/mercados_globais.csv` | Fechamento diário dos índices, ETFs e câmbios do Yahoo (uma coluna por ticker; sem ajuste de dividendos) |
+| `dados/b3/indices.csv` | Fechamento diário de 16 índices de ações da B3 (uma coluna por código; retorno total), para a aba Gráficos |
+| `dados/macro/mercados_globais.csv` | Fechamento diário dos índices, ETFs, câmbios e commodities do Yahoo (uma coluna por ticker; sem ajuste de dividendos) |
 | `dados/macro/mercados_globais_dividendos.csv` | Dividendos dos ETFs na data ex (para o retorno total) |
 | `dados/macro/juros_bancos_centrais.csv` | Juro básico mensal por país (BIS) |
 | `dados/macro/zona_euro_bce.csv` | Taxa de depósito do BCE, curva AAA 2 e 10 anos e inflação HICP |

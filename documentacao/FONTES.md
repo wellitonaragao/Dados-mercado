@@ -21,7 +21,7 @@
 | Ipeadata | EMBI+ (encerrado em 07/2024) | API pública | Sim | Dado de terceiro (JP Morgan) redistribuído pelo Ipea | Médio |
 | FGV IBRE (Observatório fiscal) | Séries longas fiscais | Página pública | Sim | A verificar | Médio |
 | Congresso, Agência Brasil | Pauta, votações, notícias | APIs e RSS públicos | Sim | Dados abertos | Baixo |
-| Yahoo Finance (via yfinance) | Bolsas globais, ETFs, ouro | Não oficial, sem contrato | Sim | Termos do Yahoo não permitem redistribuição; biblioteca não oficial | **Alto** e frágil. Manter marcado como "fonte não oficial" |
+| Yahoo Finance (via yfinance) | Bolsas globais, ETFs, moedas e commodities | Não oficial, sem contrato | Sim | Termos do Yahoo não permitem redistribuição; biblioteca não oficial | **Alto** e frágil. Manter marcado como "fonte não oficial" |
 | Nasdaq (via OpenBB) | Calendário com consenso | Não oficial | Sim | A verificar | Médio |
 | ICE (Brent futuro) | Brent futuro | Via Yahoo | Sim | Dado proprietário da ICE | Alto |
 | g1, Valor, Investidor Institucional e FGV IBRE (RSS) | Títulos, links e fotos das "Últimas notícias" do Resumo | Feeds RSS públicos, a cada hora no Actions (`ultimas_noticias.py`) | Sim, a partir da primeira rodada de `noticias.yml` | A verificar. O site mostra só título, fonte, horário, foto do próprio veículo (carregada do servidor dele) e link, sem copiar texto | Médio: fotos e títulos são do veículo; se algum pedir, tirar a fonte da lista `FEEDS` |

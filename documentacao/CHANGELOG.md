@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: gráficos de mercado (índices, moedas e commodities)
+
+Pedido de 21/12/2026: ver o gráfico de um índice específico, como o S&P 500, que o site não tinha.
+
+- Aba nova "Gráficos: índices, moedas e commodities" na página Bolsa (`bolsa.html#graficos`), com 67 ativos em nove grupos. Um gráfico grande com todos os fechamentos, de 1 mês a todo o histórico, em moeda original, R$ ou US$, com médias de 50 e 200 dias e comparação com quantos ativos quiser (todos partem de zero). Embaixo, a tabela de desempenho por prazo, que ordena por coluna e abre o gráfico no clique.
+- Coleta nova: 16 índices de ações da B3 (`scripts/indices_b3.py`, fonte oficial, desde 2000) e 29 cotações do Yahoo (`global_dados.GRAFICOS` e câmbios): Dow Jones, Nasdaq Composite, Russell 2000, Stoxx 600, CAC, IBEX, Kospi, Taiwan, Índia, Austrália, Canadá, México, EWZ, DXY, WTI, prata, cobre, soja e milho, entre outras.
+- O histórico de cada ativo fica em `docs/mercados/` e só é baixado quando a pessoa abre o gráfico; a página Bolsa cresceu 41 kB.
+- A faixa de cotações, o monitor e os Números do dia levam ao gráfico completo de Ibovespa, dólar, S&P 500, VIX, Brent, ouro e dólar global. A busca do site acha cada ativo pelo nome.
+- Corrigido: a coleta da noite gravava uma cotação do câmbio do dia seguinte, que o Yahoo já abre às 19h (`global_dados.sem_pregao_aberto`).
+- Corrigido em todas as páginas: ao imprimir com a página rolada, o cabeçalho fixo cobria parte do conteúdo.
+- `seletorVertices` aceita outra cor inicial, outro nome no botão e os atalhos dentro da lista. Testes novos: `testes/test_graficos_mercado.py` e a aba nova no teste de fumaça.
+
 ## 21/12/2026: relógio das coletas, monitor de mercado, faixa de cotações e resumo do dia
 
 Pedido de 21/12/2026: resolver o atraso das coletas, deixar o monitor útil e bonito, abrir o gráfico ao clicar na faixa e tirar a repetição do resumo diário.
