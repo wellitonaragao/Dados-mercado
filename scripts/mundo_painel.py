@@ -5,7 +5,7 @@ import json
 
 import pandas as pd
 
-from comum import DADOS
+from comum import DADOS, inflacao_paises
 
 RAIZ = DADOS.parent
 PASTA = DADOS / "macro"
@@ -27,8 +27,8 @@ def _series(df: pd.DataFrame, chave: str, col: str, desde: str) -> dict:
 
 
 def inflacao() -> dict:
-    c = PASTA / "inflacao_paises.csv"
-    return _series(pd.read_csv(c), "pais", "inflacao", "2000-01-01") if c.exists() else {}
+    d = inflacao_paises(PASTA)
+    return _series(d, "pais", "inflacao", "2000-01-01") if len(d) else {}
 
 
 def atividade() -> dict:
