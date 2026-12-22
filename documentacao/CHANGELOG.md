@@ -14,6 +14,10 @@ Depois:
 
 Como: códigos novos nas listas SGS e FRED de `macro.py`; `coleta_extra.py` (Focus, SEP e GPR); `extra_painel.py` (quadros). As fontes sem chave foram testadas de fato no GitHub Actions em 22/12; as do FRED entram na primeira coleta. Ficaram fora: o cronograma de vencimentos do swap (o endereço aberto do BC deixou de entregar o arquivo).
 
+## 22/12/2026: aviso de leilões parados em 10 dias
+
+- Leilões de Treasuries: a página avisa que a base do Tesouro parou depois de 10 dias sem resultado, e não mais de 30. Há leilão toda semana; o maior intervalo desde 2000 é de 8 dias.
+
 ## 22/12/2026: segunda leva das correções da revisão
 
 Continuação da primeira leva, com os achados que ficaram para depois.
