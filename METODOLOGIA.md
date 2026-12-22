@@ -137,7 +137,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 ## Calendário econômico e surpresas
 
-- **Fonte:** calendário econômico da Nasdaq, lido pela biblioteca aberta OpenBB (`scripts/calendario.py`).
+- **Fonte:** calendário econômico da Nasdaq, lido pelo cliente da biblioteca aberta OpenBB (`scripts/calendario.py`). A Nasdaq guarda sob a data D o que sai no dia D−1: a coleta pede o dia seguinte e grava o dia em que o dado saiu. Até 22/12/2026 o site gravava a data da consulta, então tudo aparecia um dia depois, e o que sai na sexta (como o emprego dos EUA) faltava, porque a consulta pulava o sábado.
 - **Arquivo:** `dados/cenario/calendario_economico.csv`, com histórico desde 2023. Todo dia a coleta relê 10 dias para trás e 10 para frente.
 - **Cobertura:** EUA, Zona do Euro, Alemanha, França, Itália, Reino Unido, Japão, China e Brasil.
 - **Horários:** convertidos de Nova York para Brasília.
@@ -146,10 +146,11 @@ O campo `situacao_manual` fixa a situação à mão.
   - atividade acima do esperado = verde;
   - inflação, desemprego ou pedidos de seguro-desemprego acima do esperado = vermelho.
   - Ficam de fora leilões, discursos, balanças, estoques e juros.
-  - Sem surpresa quando consenso e resultado vêm em unidades diferentes ou quando o consenso parece ser de outra base (o feed junta na mesma linha a variação no mês e a em 12 meses): em percentual, consenso longe do anterior e do resultado, mais que o dobro da distância entre os dois, e em outra escala (para inflação, um mais que 2,5 vezes o outro; para atividade, a diferença precisa ser bem maior). Nesses casos a célula fica com traço em vez de um número sem sentido.
+  - Sem surpresa quando consenso e resultado vêm em unidades diferentes ou quando o consenso parece ser de outra base (o feed junta na mesma linha a variação no mês e a em 12 meses): em percentual, consenso longe do anterior e do resultado, mais que o dobro da distância entre os dois, e em outra escala (para inflação, um mais que 2,5 vezes o outro; para atividade, a diferença precisa ser bem maior). Vale também quando, na inflação ao consumidor, o consenso tem sinal contrário ao do anterior e do resultado, que andaram juntos. Nesses casos a célula fica com traço em vez de um número sem sentido.
 - **Índice de surpresas** (página Exterior):
   - por região (EUA, Zona do Euro, China, Brasil) e por tipo (atividade, inflação);
-  - média dos últimos 30 dias de +1 (acima do consenso) ou −1 (abaixo), de −100 a +100;
+  - média dos últimos 30 dias de +1 (acima do consenso) ou −1 (abaixo), de −100 a +100, quando há pelo menos 4 divulgações com consenso na janela;
+  - inflação da China e do Brasil fica de fora: na mediana são 2 e 3 divulgações em 30 dias, e uma só levaria o índice de 0 a ±100;
   - em atividade, o desemprego entra com sinal trocado.
 - **Calendário da semana** (página Resumo) e **agenda do Brasil com consenso** (página Brasil): só as divulgações principais, dos últimos 3 dias úteis aos próximos 7 dias.
 

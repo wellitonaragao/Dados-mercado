@@ -270,7 +270,7 @@ def bloco_leiloes() -> dict:
            "emissoes_mes": tab(em, ["data", *emis.columns], 1), "leiloes_ultima_data": d.data.max().strftime("%Y-%m-%d")}
     a = _csv(GLOBAL / "tesouro_leiloes_anunciados.csv")
     if not a.empty:
-        a = a.assign(titulo=a.apply(lambda r: titulo_leilao(pd.Series({**r, "inflation_index_security": None, "floating_rate": None})), axis=1))
+        a = a.assign(titulo=a.apply(titulo_leilao, axis=1))
         out["leiloes_anunciados"] = [[r.auction_date, r.titulo, r.security_term, "sim" if r.reopening == "Yes" else "não",
                                       _r(r.offering_amt, 1) if pd.notna(r.offering_amt) else None, r.announcemt_date if pd.notna(r.announcemt_date) else None]
                                      for r in a.itertuples()]

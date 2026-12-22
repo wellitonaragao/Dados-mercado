@@ -20,6 +20,7 @@ Saídas em dados/macro/:
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import sys
@@ -501,6 +502,8 @@ def calendario() -> None:
         txt = _get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm").text
         meses = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September",
                                              "October", "November", "December"], 1)}
+        # a página do Fed lista também reunião sem decisão de juros (26-27/10/2027); quais têm decisão está em config/fomc.json
+        decisoes = json.loads((DADOS.parent / "config" / "fomc.json").read_text(encoding="utf-8"))["decisoes"]
         for ano in (hoje.year, hoje.year + 1):
             i = txt.find(f"{ano} FOMC Meetings")
             if i < 0:
@@ -509,9 +512,9 @@ def calendario() -> None:
             for mes, dias in re.findall(r"fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<", seg, re.S):
                 m = meses.get(mes.split("/")[-1].strip())
                 dia = re.findall(r"\d+", dias)
-                if m and dia:
-                    linhas.append({"data": f"{ano}-{m:02d}-{int(dia[-1]):02d}", "evento": "Decisão do Fed (FOMC)", "pais": "EUA",
-                                   "fonte": "Federal Reserve"})
+                data = f"{ano}-{m:02d}-{int(dia[-1]):02d}" if m and dia else ""
+                if data and (data in decisoes or data > max(decisoes)):
+                    linhas.append({"data": data, "evento": "Decisão do Fed (FOMC)", "pais": "EUA", "fonte": "Federal Reserve"})
     except Exception as e:
         print(f"  calendário do Fed: {e}")
     df = pd.DataFrame(linhas)

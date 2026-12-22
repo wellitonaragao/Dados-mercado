@@ -3767,15 +3767,15 @@ function visaoMacro(d, parte = null) {
 
   // ---------------- Surpresas econômicas (calendário com consenso)
   if (CALE.indices && Object.keys(CALE.indices).length) {
-    const ss = secao("Surpresas econômicas – dados acima ou abaixo do esperado", `Para cada divulgação com consenso, conta +1 quando o resultado vem acima do esperado e −1 quando vem abaixo; o índice é a média dos últimos 30 dias, de −100 a +100. Atividade inclui PIB, produção, vendas, PMIs, confiança e emprego (desemprego entra com sinal trocado); inflação inclui CPI, PPI, PCE e salários. Fonte: ${CALE.fonte}.`);
+    const ss = secao("Surpresas econômicas – dados acima ou abaixo do esperado", `Para cada divulgação com consenso, conta +1 quando o resultado vem acima do esperado e −1 quando vem abaixo; o índice é a média dos últimos 30 dias, de −100 a +100, quando há pelo menos 4 divulgações na janela (inflação da China e do Brasil não chega a isso e fica de fora). Atividade inclui PIB, produção, vendas, PMIs, confiança e emprego (desemprego entra com sinal trocado); inflação inclui CPI, PPI, PCE e salários. Fonte: ${CALE.fonte}.`);
     explica(ss, "acima de zero, os dados estão vindo melhores (atividade) ou mais quentes (inflação) do que o mercado esperava; abaixo de zero, piores ou mais frios. A linha verde é atividade e a azul, inflação.",
       "surpresas de atividade positivas com inflação também acima do esperado costumam empurrar os juros para cima; atividade fraca com inflação abaixo do esperado abre espaço para cortes.");
     const IX = CALE.indices;
-    const ult = (k, g) => { const o = IX[k] && IX[k][g]; if (!o) return null; const i = o.d.map((x) => x <= d).lastIndexOf(true); return i >= 0 ? o.v[i] : null; };
+    const ult = (k, g) => { const o = IX[k] && IX[k][g]; if (!o) return null; const i = o.d.map((x) => x <= d).lastIndexOf(true); return i >= 0 && pData(d) - pData(o.d[i]) <= 30 * 864e5 ? o.v[i] : null; };
     const fr = (v) => v == null ? "sem dado" : (v > 0 ? "+" : "") + L.format(".0f")(v);
-    leitura(ss, Object.keys(IX).map((k) => `${k}: atividade ${fr(ult(k, "atividade"))}, inflação ${fr(ult(k, "inflacao"))}`).join(" · ") + ".");
+    leitura(ss, Object.keys(IX).map((k) => `${k}: ` + [["atividade", "atividade"], ["inflacao", "inflação"]].filter(([g]) => IX[k][g]).map(([g, n]) => `${n} ${fr(ult(k, g))}`).join(", ")).join(" · ") + ".");
     const serie = (k, g) => IX[k] && IX[k][g] ? IX[k][g].d.map((x, i) => ({data: x, v: IX[k][g].v[i]})) : [];
-    blocoSeries(ss, EM.surpresas || (EM.surpresas = {}), Object.keys(IX).map((k) => [k, k, () => [{nome: "Atividade", cor: COR[1], rows: serie(k, "atividade")}, {nome: "Inflação", cor: COR[0], rows: serie(k, "inflacao")}]]),
+    blocoSeries(ss, EM.surpresas || (EM.surpresas = {}), Object.keys(IX).map((k) => [k, k, () => [{nome: "Atividade", cor: COR[1], rows: serie(k, "atividade")}, {nome: "Inflação", cor: COR[0], rows: serie(k, "inflacao")}].filter((s) => s.rows.length)]),
       d, {preset: "24 meses", fy: (v) => L.format("+.0f")(v), fTip: (v) => L.format("+.0f")(v), zero: true, H: 260, aria: "Índice de surpresas econômicas"});
     const U = (CALE.ultimas || []).filter((r) => r[0].slice(0, 10) <= d).slice(0, 15);
     if (U.length) {

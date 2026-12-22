@@ -150,40 +150,37 @@ def juros_eua() -> None:
     print(f"  Tesouro EUA, juros da dívida: até {out.mes.max()[:7]}")
 
 
-CAMPOS_LEILAO = ["auction_date", "issue_date", "security_type", "security_term", "inflation_index_security", "floating_rate",
-                 "cash_management_bill_cmb", "reopening", "high_yield", "high_investment_rate", "high_discnt_rate", "bid_to_cover_ratio",
-                 "offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_accepted", "direct_bidder_accepted", "primary_dealer_accepted"]
+# coluna do nosso arquivo -> campo da base "Treasury Securities Auctions Data (Updated)", que substituiu a auctions_query (parada em
+# 10/2026). Conferido em 22/12/2026: nos 7.898 leilões que estão nas duas bases, todos os campos são iguais.
+LEILOES = "/v1/accounting/od/treasury_securities_auctions_v2"
+CAMPOS_LEILAO = {"auction_date": "comp_auction_close_date", "issue_date": "issue_date", "security_type": "security_type",
+                 "security_term": "security_term", "inflation_index_security": "inflation_protected", "floating_rate": "floating_rate",
+                 "cash_management_bill_cmb": "cash_management_bill", "reopening": "reopening", "high_yield": "high_yield",
+                 "high_investment_rate": "investment_rate", "high_discnt_rate": "high_rate", "bid_to_cover_ratio": "bid_to_cover_ratio",
+                 "offering_amt": "offering_amt", "total_accepted": "grand_total_par_awarded", "comp_accepted": "subtot_comp_inside_awrd",
+                 "indirect_bidder_accepted": "indir_bid_comp_par_awarded", "direct_bidder_accepted": "dir_bid_comp_par_awarded",
+                 "primary_dealer_accepted": "prim_deal_comp_par_awarded"}
+BILHOES = ["offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_accepted", "direct_bidder_accepted", "primary_dealer_accepted"]
 
 
 def leiloes_eua() -> None:
-    d = pd.DataFrame(_fd("/v1/accounting/od/auctions_query", {"filter": "auction_date:gte:2000-01-01", "fields": ",".join(CAMPOS_LEILAO)}))
-    d = d.replace("null", pd.NA)
-    d = d[d.bid_to_cover_ratio.notna()]  # só leilões já realizados
-    for c in CAMPOS_LEILAO[8:]:
+    t = pd.DataFrame(_fd(LEILOES, {"filter": "comp_auction_close_date:gte:2000-01-01",
+                                   "fields": ",".join([*CAMPOS_LEILAO.values(), "announcemt_date"])}))
+    t = t.rename(columns={v: k for k, v in CAMPOS_LEILAO.items()}).replace("null", pd.NA)
+    sim_nao = ["inflation_index_security", "floating_rate", "cash_management_bill_cmb"]
+    t[sim_nao] = t[sim_nao].fillna("No")  # a base nova deixa em branco onde a pergunta não se aplica
+    d = t[t.bid_to_cover_ratio.notna()].copy()  # só leilões já realizados
+    for c in list(CAMPOS_LEILAO)[8:]:
         d[c] = pd.to_numeric(d[c], errors="coerce")
-    for c in ["offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_accepted", "direct_bidder_accepted", "primary_dealer_accepted"]:
-        d[c] = (d[c] / 1e9).round(4)
-    _gravar("tesouro_leiloes.csv", d[CAMPOS_LEILAO], ["auction_date", "security_type", "security_term"])
-    # Anunciados e ainda sem resultado na fonte: linhas do auctions_query sem bid-to-cover mais o upcoming_auctions,
-    # só com data de leilão depois do último resultado publicado (o upcoming_auctions também devolve anúncios antigos).
-    ultimo = d.auction_date.max()
-    a = pd.DataFrame(_fd("/v1/accounting/od/auctions_query", {"filter": f"auction_date:gt:{ultimo}"}))
-    try:
-        u = pd.DataFrame(_fd("/v1/accounting/od/upcoming_auctions", {}))
-    except Exception as e:  # noqa: BLE001
-        print(f"  aviso: upcoming_auctions: {e}")
-        u = pd.DataFrame()
-    cols = ["security_type", "security_term", "reopening", "offering_amt", "announcemt_date", "auction_date", "issue_date"]
-    p = pd.concat([x.reindex(columns=cols) for x in (a, u) if not x.empty], ignore_index=True) if not (a.empty and u.empty) else pd.DataFrame(columns=cols)
+    d[BILHOES] = (d[BILHOES] / 1e9).round(4)
+    _gravar("tesouro_leiloes.csv", d[list(CAMPOS_LEILAO)], ["auction_date", "security_type", "security_term"])
+    # Anunciados e ainda sem resultado: a base traz as duas coisas. Data passada sem resultado (o leilão cancelado de 11/09/2001) não é agenda.
+    p = t[t.bid_to_cover_ratio.isna() & (t.auction_date >= hoje_brasilia().isoformat())].copy()
+    p["offering_amt"] = (pd.to_numeric(p.offering_amt, errors="coerce") / 1e9).round(3)
+    cols = ["security_type", "security_term", "inflation_index_security", "floating_rate", "reopening", "offering_amt", "announcemt_date",
+            "auction_date", "issue_date"]
     if not p.empty:
-        p = p.replace("null", pd.NA)
-        hoje = hoje_brasilia().isoformat()
-        p = p[(p.auction_date > ultimo) & (p.auction_date >= hoje)]  # a base atrasa; anúncio com data passada não é agenda
-        p["offering_amt"] = (pd.to_numeric(p.offering_amt, errors="coerce") / 1e9).round(3)
-        p = p.sort_values("offering_amt", na_position="first").drop_duplicates(["auction_date", "security_type", "security_term"], keep="last")
-        p = p.sort_values(["auction_date", "security_type", "security_term"])
-    if not p.empty:
-        p[cols].to_csv(PASTA / "tesouro_leiloes_anunciados.csv", index=False)
+        p.sort_values(["auction_date", "security_type", "security_term"])[cols].to_csv(PASTA / "tesouro_leiloes_anunciados.csv", index=False)
     elif (PASTA / "tesouro_leiloes_anunciados.csv").exists():
         (PASTA / "tesouro_leiloes_anunciados.csv").unlink()  # nada anunciado à frente: não deixar lista velha
     print(f"  Tesouro EUA, leilões: {len(d)} realizados desde 2000, {len(p)} anunciados sem resultado")
