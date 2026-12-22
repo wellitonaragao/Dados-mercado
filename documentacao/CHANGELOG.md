@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: consertos da primeira leva
+
+Uma conferência independente do que foi publicado às 11h04 achou três defeitos no ar e um na rotina do resumo.
+
+- Sugestão de alocação: em telas de 900 px ou mais, a frase "Fica neutro porque os dois sinais se anulam" era impressa em cima do argumento em três classes. Agora fica acima dele.
+- Leilões: a regra da oferta conjunta vale só para LFT e NTN-B. LTN e NTN-F tinham ofertas iguais, mas separadas, e a regra dobrava a colocação nas semanas de demanda fraca (NTN-F em outubro de 2015: 100% na página, 38% certo).
+- Proventos: `dados/b3/proventos.csv` refeito com a regra que já estava no código. Dividendo em 12 meses da CPFE3 de 17,6% para 8,8%. O do índice vai de 4,7% para 5,0%, porque entram também os proventos com data de 21/12, como os da Petrobras.
+- `resumo_diario.py conferir`: não barra mais "Minha Casa, Minha Vida", "Meu INSS" nem "o mercado espera que o Banco Central compre dólares"; barra "vale a pena comprar", "hora de vender" e "acho que"; o número do dia é comparado inteiro, com o sinal.
+- As tabelas dos comunicados do Copom se corrigem na próxima coleta completa, que baixa os textos de novo.
+
 ## 22/12/2026: segunda leva das correções da revisão
 
 Continuação da entrada abaixo, com os achados que ficaram para depois.

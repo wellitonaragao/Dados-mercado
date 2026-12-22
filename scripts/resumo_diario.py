@@ -131,9 +131,17 @@ def gastos(anteriores: list[dict]) -> set[str]:
 
 
 PROIBIDO = (
-    (re.compile(r"\b(eu|meus?|minhas?)\b", re.I), "primeira pessoa"),
-    (re.compile(r"\b(compre|venda já|invista|aplique em|recomendamos|recomendo)\b", re.I), "conselho de compra ou venda"),
+    # nomes de programa ("Minha Casa, Minha Vida", "Meu INSS") não são primeira pessoa
+    (re.compile(r"\b(eu|acho|achamos|(?!minha (casa|vida)\b|meu inss\b)(meus?|minhas?))\b", re.I), "primeira pessoa"),
+    # só o imperativo, no começo da frase: "o mercado espera que o BC compre dólares" é notícia
+    (re.compile(r"(?:^|[.!?:;]\s+)(compre|venda já|invista|aplique em)\b|\b(recomendamos|recomendo|vale a pena (comprar|vender)|hora de (comprar|vender))\b", re.I | re.M),
+     "conselho de compra ou venda"),
 )
+
+
+def com_sinal(t: str) -> list[str]:
+    """Números inteiros do texto, com o sinal de menos: 2,84 não é 12,84 nem −2,84."""
+    return [x.replace("−", "-") for x in re.findall(r"(?:(?<![\w,.])[-−])?\d+(?:[.,]\d+)*", t)]
 
 
 def avisos(nova: dict) -> list[str]:
@@ -165,7 +173,7 @@ def conferir(nova: dict, hist: list[dict], ids: set[str] | dict[str, str]) -> li
     erros = []
     if not titulo or len(titulo) > 90:
         erros.append("edicao.titulo: escreva um título de até 90 letras (e edicao.data igual a atualizado_em).")
-    if titulo.endswith(".") or re.search(r"\d{1,2}/\d{1,2}", titulo):
+    if titulo.endswith(".") or re.search(r"\b(?!24/7\b)(0?[1-9]|[12]\d|3[01])/(0?[1-9]|1[0-2])\b", titulo):
         erros.append("edicao.titulo: sem data e sem ponto final.")
     if nova.get("formato") not in FORMATOS:
         erros.append(f"edicao.formato: use um destes: {', '.join(FORMATOS)}.")
@@ -208,7 +216,7 @@ def conferir(nova: dict, hist: list[dict], ids: set[str] | dict[str, str]) -> li
         erros.append("edicao.numero: precisa de valor, texto e indicador (um id de config/visao_geral.json, para o gráfico).")
     elif num["indicador"] in [(h.get("numero") or {}).get("indicador") for h in ant]:
         erros.append(f"edicao.numero: o indicador '{num['indicador']}' já foi o número do dia nas últimas {JANELA} edições; escolha outro.")
-    elif isinstance(ids, dict) and (na_pagina := re.findall(r"\d+(?:[.,]\d+)*", ids[num["indicador"]] or "")) and na_pagina[0] not in str(num["valor"]):
+    elif isinstance(ids, dict) and (na_pagina := com_sinal(ids[num["indicador"]] or "")) and na_pagina[0] not in com_sinal(str(num["valor"])):
         erros.append(f"edicao.numero: a página mostra {ids[num['indicador']]} para '{num['indicador']}', e a edição diz {num['valor']}.")
     quando = [a["quando"] for a in atento if a.get("quando")]
     if not ATENTO[0] <= len(atento) <= ATENTO[1] or not all(a.get("texto") for a in atento) or not quando or not all(re.fullmatch(r"\d{4}-\d\d-\d\d", q) for q in quando):

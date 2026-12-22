@@ -74,6 +74,9 @@ def test_oferta_conjunta_do_leilao_conta_uma_vez():
     l = pd.DataFrame({"data": ["2022-01-04"] * 2 + ["2024-01-04"] * 2, "titulo": "LFT", "tipo": "Venda", "volta": 1,
                       "oferta": [100.0] * 4, "quantidade_aceita": [60.0, 30.0, 60.0, 30.0]})
     assert comum.oferta_uma_vez(l).oferta.tolist() == [100.0, 0.0, 100.0, 100.0]  # desde jul/2023 cada linha tem a sua oferta
+    # NTN-F de 28/04/2022: ofertas iguais e separadas; a 2029 não vendeu nada e a colocação do dia é 50%, não 100%
+    f = pd.DataFrame({"data": "2022-04-28", "titulo": "NTN-F", "tipo": "Venda", "volta": 1, "oferta": [150.0, 150.0], "quantidade_aceita": [0.0, 150.0]})
+    assert comum.oferta_uma_vez(f).oferta.tolist() == [150.0, 150.0]
 
 
 def test_tabela_da_ata_nao_cola_os_numeros():
@@ -151,3 +154,13 @@ def test_conferencia_pega_formato_numero_data_e_conselho():
     assert any("as datas precisam" in e for e in rd.conferir(_ed(atento=[{"texto": "a", "quando": "2025-12-23"}, {"texto": "b"}]), [], {"sp500"}))
     e = " ".join(rd.conferir(_ed(titulo="Compre a safra de 23/12."), [], {"sp500"}))
     assert "conselho de compra" in e and "sem data e sem ponto" in e
+
+
+def test_conferencia_do_resumo_nao_barra_noticia():
+    def acusa(t):
+        return [n for p, n in rd.PROIBIDO if p.search(t)]
+    for t in ("O Minha Casa, Minha Vida muda.", "O Meu INSS saiu do ar.", "O mercado espera que o Banco Central compre dólares.", "O plano quer que o Estado invista mais."):
+        assert acusa(t) == [], t
+    for t in ("Caiu. Compre agora.", "Vale a pena comprar prefixados.", "É hora de vender bolsa.", "Acho que a bolsa sobe.", "Na minha conta, sobe."):
+        assert acusa(t), t
+    assert rd.com_sinal("12,84% e −2,84%") == ["12,84", "-2,84"] and rd.com_sinal("2,84%") == ["2,84"]
