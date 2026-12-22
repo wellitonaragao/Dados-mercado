@@ -88,3 +88,21 @@ def test_indice_de_surpresas_para_quando_faltam_divulgacoes():
     assert set(x) == {"EUA"}
     v = dict(zip(x["EUA"]["atividade"]["d"], x["EUA"]["atividade"]["v"]))
     assert v["2026-02-03"] == 100 and v["2026-03-16"] is None and v["2026-05-05"] == 100  # o buraco fica vazio, não vira linha reta
+
+
+def test_ocde_com_resposta_parcial_nao_apaga_o_guardado(monkeypatch, tmp_path):
+    f = tmp_path / "cli.csv"
+    pd.DataFrame({"mes": ["2014-11-01", "2014-12-01"], "pais": "EUA", "cli": [99.0, 99.1]}).to_csv(f, index=False)
+    monkeypatch.setattr(calendario, "ARQ_CLI", f)
+    monkeypatch.setattr(calendario, "CLI_PAISES", {"united_states": "EUA"})
+    parte = pd.DataFrame({"date": ["1961-01-01", "2014-12-01", "2015-01-01"], "value": [98.0, 99.2, 99.3]}).set_index("date")
+
+    class Falso:  # obb.economy.composite_leading_indicator(...).to_df()
+        economy = property(lambda s: s)
+        composite_leading_indicator = lambda s, **kw: s  # noqa: E731
+        to_df = lambda s: parte  # noqa: E731
+
+    monkeypatch.setattr(calendario, "_obb", Falso)
+    calendario.cli()
+    d = pd.read_csv(f)
+    assert d.mes.tolist() == ["2014-11-01", "2014-12-01", "2015-01-01"] and d.cli.tolist() == [99.0, 99.2, 99.3]

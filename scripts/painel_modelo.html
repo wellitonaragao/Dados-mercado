@@ -8312,7 +8312,7 @@ function visaoGlobal(d) {
     else leitura(s, `Dos ${LC.linhas.length} leilões mais recentes, ${fracos} tiveram bid-to-cover mais de 0,1 abaixo da média dos 6 anteriores do mesmo título. ${fracos > LC.linhas.length / 3 ? "É um número alto, que sugere demanda mais fraca." : "Não há sinal geral de demanda fraca."}`);
     if (FI.emissoes_mes) {
       const E0 = FI.emissoes_mes.linhas.slice(-1)[0];
-      s.appendChild(el("p", {class: "sub", text: "Valor emitido por mês e tipo de título, US$ bilhões (inclui rolagem de Bills; últimos 24 meses)" + (FI.leiloes_ultima_data.slice(0, 7) === E0[0].slice(0, 7) && menosDias(FI.leiloes_ultima_data, -4).slice(0, 7) === E0[0].slice(0, 7) ? `. ${mesAno(FI.leiloes_ultima_data)} só tem os leilões até ${fd(FI.leiloes_ultima_data)}` : "")}));
+      s.appendChild(el("p", {class: "sub", text: "Valor emitido por mês e tipo de título, US$ bilhões (inclui rolagem de Bills; últimos 24 meses; mês com leilões faltando fica de fora)" + (FI.leiloes_ultima_data.slice(0, 7) === E0[0].slice(0, 7) && menosDias(FI.leiloes_ultima_data, -4).slice(0, 7) === E0[0].slice(0, 7) ? `. ${mesAno(FI.leiloes_ultima_data)} só tem os leilões até ${fd(FI.leiloes_ultima_data)}` : "")}));
       const E = FI.emissoes_mes, nomes = E.colunas.slice(1);
       const rows = E.linhas.slice(-24).map((r) => ({x: r[0], vals: r.slice(1), total: d3.sum(r.slice(1).filter((v) => v != null))}));
       const cores = nomes.map((n, i) => COR[i % COR.length]);

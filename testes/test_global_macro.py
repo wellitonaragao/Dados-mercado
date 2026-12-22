@@ -102,13 +102,16 @@ def test_leiloes_da_base_nova(monkeypatch, tmp_path):
     vazio = {v: "null" for v in gm.CAMPOS_LEILAO.values()}
     linha = lambda dia, **k: vazio | {"comp_auction_close_date": dia, "issue_date": dia, "security_type": "Note", "announcemt_date": "2026-10-15"} | k
     base = [linha("2026-12-10", security_term="10-Year", bid_to_cover_ratio="2.5", offering_amt="39000000000", grand_total_par_awarded="40000000000"),
+            linha("2026-12-22", security_type="Bill", security_term="364-Day", bid_to_cover_ratio="3.25"),  # no dia, em dias
+            linha("2026-12-22", security_type="Bill", security_term="90-Day", bid_to_cover_ratio="2.8"),
+            linha("2026-12-22", security_type="Bill", security_term="42-Day", cash_management_bill="Yes", bid_to_cover_ratio="2.7"),
             linha("2001-09-11", security_term="4-Week"),  # leilão cancelado: data passada, sem resultado
             linha("2099-01-10", security_term="4-Year 10-Month", inflation_protected="Yes", offering_amt="24000000000")]
     monkeypatch.setattr(gm, "_fd", lambda endpoint, params: base)
     monkeypatch.setattr(gm, "PASTA", tmp_path)
     gm.leiloes_eua()
     d = pd.read_csv(tmp_path / "tesouro_leiloes.csv")
-    assert d.auction_date.tolist() == ["2026-12-10"] and d.offering_amt[0] == 39 and d.total_accepted[0] == 40
+    assert d.security_term.tolist() == ["10-Year", "13-Week", "42-Day", "52-Week"] and d.offering_amt[0] == 39 and d.total_accepted[0] == 40
     assert d.floating_rate[0] == "No"  # em branco na base nova = não se aplica
     a = pd.read_csv(tmp_path / "tesouro_leiloes_anunciados.csv")
     assert a.auction_date.tolist() == ["2099-01-10"] and gp.titulo_leilao(a.iloc[0]) == "TIPS 5 anos"

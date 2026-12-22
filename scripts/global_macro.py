@@ -169,6 +169,10 @@ def leiloes_eua() -> None:
     t = t.rename(columns={v: k for k, v in CAMPOS_LEILAO.items()}).replace("null", pd.NA)
     sim_nao = ["inflation_index_security", "floating_rate", "cash_management_bill_cmb"]
     t[sim_nao] = t[sim_nao].fillna("No")  # a base nova deixa em branco onde a pergunta não se aplica
+    # no dia, a Bill vem em dias ("364-Day"; "90-Day" em semana de feriado) e depois passa a semanas ("52-Week", "13-Week"):
+    # vai logo em semanas, para o mesmo leilão não entrar duas vezes. A CMB fica em dias, como na base.
+    bill = (t.security_type == "Bill") & (t.cash_management_bill_cmb != "Yes") & t.security_term.str.fullmatch(r"\d+-Day")
+    t.loc[bill, "security_term"] = [f"{round(int(x.split('-')[0]) / 7)}-Week" for x in t.security_term[bill]]
     d = t[t.bid_to_cover_ratio.notna()].copy()  # só leilões já realizados
     for c in list(CAMPOS_LEILAO)[8:]:
         d[c] = pd.to_numeric(d[c], errors="coerce")
