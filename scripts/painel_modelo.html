@@ -7310,7 +7310,7 @@ function pmFamilias(est) {
   erGrafico(s, est, "famJuros", [{nome: "Pessoas físicas", cor: COR[3], pts: erSer(F, "juros_pf")}, {nome: "Empresas", cor: COR[4], pts: erSer(F, "juros_pj")}], {aria: "Juros do crédito livre", fTip: (v) => f1(v) + "%"}, "10");
   const c = erSer(F, "comprometimento"), u = erUlt(c), pf = erUlt(erSer(F, "juros_pf"));
   if (u) { const max = Math.max(...c.map((p) => p.y)), ano = c.find((p) => p.d === `${+u.d.slice(0, 4) - 1}${u.d.slice(4)}`);
-    leitura(s, `Em ${mesAno(u.d)}, as famílias gastavam ${erPct(u.y)} da renda com dívidas${ano ? `, ${u.y >= ano.y ? "alta" : "queda"} de ${erN(Math.abs(u.y - ano.y), 2)} ponto em 12 meses` : ""}; o maior valor da série é ${erPct(max)}.${pf ? ` O crédito livre custava ${erPct(pf.y, 1)} ao ano para pessoas físicas em ${mesAno(pf.d)}.` : ""}`); }
+    leitura(s, `Em ${mesAno(u.d)}, as famílias gastavam ${erPct(u.y)} da renda com dívidas${ano ? `, ${u.y >= ano.y ? "alta" : "queda"} de ${erN(Math.abs(u.y - ano.y), 2)} ponto em 12 meses` : ""}${u.y >= max ? ", o maior valor da série" : `; o maior valor da série é ${erPct(max)}`}.${pf ? ` O crédito livre custava ${erPct(pf.y, 1)} ao ano para pessoas físicas em ${mesAno(pf.d)}.` : ""}`); }
   explica(s, "a parcela comprometida mede o aperto do mês (juros e amortização sobre a renda); o endividamento mede o estoque. O crédito livre é o de taxa negociada entre banco e cliente, onde a Selic chega mais rápido.",
     "renda comprometida alta costuma anteceder mais atraso e menos consumo, o que afeta bancos, varejo e crédito privado.");
 }
@@ -7319,7 +7319,7 @@ function pmSwap(est) {
   if (!W) return;
   const s = secao("Swap cambial e linhas de dólar do Banco Central", "Valor em aberto dos contratos de swap cambial (SGS 29723) e saldo das linhas de dólar com compromisso de recompra (SGS 29722), em US$ bilhões, diários. O cronograma de vencimentos não entra: o BC não oferece mais um arquivo aberto para ele.");
   erGrafico(s, est, "swap", [{nome: "Swap cambial", cor: COR[0], largura: 2.5, pts: erSer(W, "swap")}, {nome: "Linhas com recompra", cor: COR[1], pts: erSer(W, "linhas")}], {aria: "Swap cambial e linhas de dólar", fTip: (v) => "US$ " + f1(v) + " bi", zero: true}, "10");
-  const p = erSer(W, "swap"), u = erUlt(p), l = erUlt(erSer(W, "linhas"));
+  const p = erSer(W, "swap"), u = erUlt(p), l = u && erSer(W, "linhas").find((x) => x.d === u.d);
   if (u) { const ref = d3.utcYear.offset(u.x, -1), a = p.filter((x) => x.x <= ref).slice(-1)[0];
     leitura(s, `Em ${fd(u.d)}, o BC tinha US$ ${erN(u.y, 1)} bilhões em swaps cambiais${a ? ` (US$ ${erN(a.y, 1)} bilhões um ano antes)` : ""}${l ? ` e US$ ${erN(l.y, 1)} bilhões em linhas com recompra` : ""}.`); }
   explica(s, "no swap cambial o BC paga a variação do dólar e recebe juros: equivale a vender proteção em dólar sem gastar reservas. Nas linhas com recompra ele entrega dólares e os recebe de volta na data combinada.",

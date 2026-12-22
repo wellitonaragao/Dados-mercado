@@ -42,9 +42,17 @@ def familias(pasta: Path = DADOS) -> dict:
     return _quadro(d) if len(d.columns) else {}
 
 
+def sem_buraco(s: pd.Series, dias: int = 40) -> pd.Series:
+    """Só o trecho contínuo mais recente: um ano ainda não coletado viraria uma reta inventada no gráfico."""
+    x = s.dropna()
+    saltos = pd.to_datetime(x.index).to_series().diff().dt.days.to_numpy()
+    cortes = [i for i, d in enumerate(saltos) if d > dias]
+    return s.where(s.index >= x.index[cortes[-1]]) if cortes else s
+
+
 def swap(pasta: Path = DADOS) -> dict:
     d = _codigos(pasta / "macro" / "bcb_sgs.csv", {29723: "swap", 29722: "linhas"})
-    return _quadro(d / 1e3, 1) if len(d.columns) else {}
+    return _quadro(d.apply(sem_buraco) / 1e3, 1) if len(d.columns) else {}
 
 
 def focus(pasta: Path = DADOS) -> dict:

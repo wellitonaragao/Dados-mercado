@@ -51,3 +51,18 @@ def test_swap_pede_so_o_que_falta():
     cheio = [f"2016-{m:02d}-{d:02d}" for m in range(1, 13) for d in range(1, 29)][:300] + ["2016-12-30"]
     janelas = macro.anos_a_pedir(2016, date(2018, 3, 1), cheio + ["2017-05-02"])
     assert janelas == [(date(2017, 1, 1), date(2017, 12, 31)), (date(2018, 1, 1), date(2018, 3, 1))]
+
+
+def test_swap_nao_liga_anos_faltantes():
+    import extra_painel
+    s = pd.Series([1.0, 2.0, 3.0, 4.0], index=["2017-12-28", "2017-12-29", "2026-01-02", "2026-01-05"])
+    assert extra_painel.sem_buraco(s).dropna().tolist() == [3.0, 4.0]
+
+
+def test_mediana_do_cpi_nao_preenche_mes_ausente():
+    import extra_painel
+    meses = pd.date_range("2024-01-01", periods=25, freq="MS").strftime("%Y-%m-%d")
+    s = pd.Series(12.682503013196977, index=meses).drop("2025-03-01")  # 1% ao mês em taxa anualizada
+    r = extra_painel.doze_de_anualizada(s)
+    assert r.loc["2024-12-01"] == pytest.approx(12.682503, abs=1e-6)
+    assert pd.Timestamp("2025-03-01") not in r.index and pd.Timestamp("2026-01-01") not in r.index
