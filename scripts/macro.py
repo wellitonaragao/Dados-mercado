@@ -16,6 +16,7 @@ Saídas em dados/macro/:
     leiloes_tesouro.csv       resultado de todos os leilões de títulos públicos (Tesouro Nacional)
     focus_mensais.csv         Focus: projeções mensais de IPCA e IGP-M (mediana)
     externo_fred.csv          cenário externo pelo FRED (Fed de St. Louis): Treasuries, Fed Funds, dólar global, VIX e Brent
+Focus por grupo do IPCA, projeções do Fed e risco geopolítico: ver coleta_extra.py.
 """
 from __future__ import annotations
 
@@ -93,7 +94,16 @@ SGS = {  # código: (nome, periodicidade)
     1: ("Dólar PTAX venda (R$)", "D"),
     13621: ("Reservas internacionais (US$ milhões)", "D"),
     11752: ("Câmbio real efetivo – índice (jun/1994 = 100; alta = real mais fraco)", "M"),
+    29034: ("Comprometimento de renda das famílias com dívidas (% da renda)", "M"),
+    29037: ("Endividamento das famílias (% da renda de 12 meses)", "M"),
+    29038: ("Endividamento das famílias sem crédito imobiliário (% da renda de 12 meses)", "M"),
+    20740: ("Juros do crédito livre – pessoas físicas (% a.a.)", "M"),
+    20718: ("Juros do crédito livre – pessoas jurídicas (% a.a.)", "M"),
+    29723: ("Swap cambial – valor em aberto (US$ milhões)", "D"),
+    29722: ("Linhas de dólar com recompra – saldo (US$ milhões)", "D"),
 }
+# diárias curtas que vêm sempre inteiras: assim uma janela que falhar na primeira coleta é completada depois
+SGS_INTEIRAS = {29722: date(2016, 1, 1), 29723: date(2016, 1, 1)}
 OLINDA = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
 INDICADORES_FOCUS = ["IPCA", "Selic", "Câmbio", "PIB Total", "IGP-M",
                      "Resultado primário", "Resultado nominal", "Dívida bruta do governo geral", "Dívida líquida do setor público"]
@@ -196,6 +206,11 @@ FRED = {
     "GFDEBTN": "Dívida pública federal EUA (US$ milhões)",
     "WTREGEN": "Conta do Tesouro no Fed – TGA (US$ milhões, média da semana até quarta-feira)",
     "CPIAUCNS": "CPI EUA sem ajuste sazonal (índice)",
+    # inflação subjacente e custo do emprego
+    "MEDCPIM158SFRBCLE": "CPI mediano EUA (variação do mês anualizada, %; Fed de Cleveland)",
+    "CORESTICKM159SFRBATL": "Núcleo do CPI de preços rígidos EUA (12 meses, %; Fed de Atlanta)",
+    "PCETRIM12M159SFRBDAL": "PCE de média aparada EUA (12 meses, %; Fed de Dallas)",
+    "ECIWAG": "Custo do emprego EUA: salários do setor privado (índice; BLS)",
 }
 
 
@@ -218,7 +233,7 @@ def sgs(desde: date) -> None:
     hoje = hoje_brasilia()
     partes = []
     for cod, (nome, per) in SGS.items():
-        ini = date(2000, 1, 1) if per == "M" else desde
+        ini = date(2000, 1, 1) if per == "M" else SGS_INTEIRAS.get(cod, desde)
         while ini <= hoje:
             fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
             url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
@@ -672,6 +687,10 @@ def atualizar(historico: bool = False) -> int:
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
+        ("Focus de preços, emprego e contas externas",
+         lambda: __import__("coleta_extra").focus(date(2021, 1, 1) if historico else hoje - timedelta(days=21))),
+        ("Projeções do Fed (SEP)", lambda: __import__("coleta_extra").fed_sep()),
+        ("Risco geopolítico (GPR)", lambda: __import__("coleta_extra").gpr()),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
         # EMBI+ (embi) fora da coleta: a série parou em 07/2024
         ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
