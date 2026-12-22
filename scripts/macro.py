@@ -56,6 +56,7 @@ SGS = {  # código: (nome, periodicidade)
     27838: ("Núcleo IPCA – exclusão EX2", "M"),
     27839: ("Núcleo IPCA – exclusão EX3", "M"),
     24364: ("IBC-Br dessazonalizado (índice)", "M"),
+    24363: ("IBC-Br sem ajuste sazonal (índice)", "M"),
     13762: ("Dívida bruta do governo geral (% PIB)", "M"),
     4513: ("Dívida líquida do setor público (% PIB)", "M"),
     5793: ("NFSP primário 12 meses (% PIB; positivo = déficit)", "M"),

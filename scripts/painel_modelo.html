@@ -2643,6 +2643,8 @@ function visaoIndices(d) {
 
 // ============================================================ visão Macro
 const MC = D.macro || {};
+// juro real neutro que o Banco Central usava nos modelos em cada data (config/referencias.json)
+const neutroBC = (data) => { const R = MC.referencias || {}, h = (R.juro_neutro_historico || []).filter((r) => r[0] <= data).pop(); return h ? h[1] : R.juro_neutro_real; };
 const SG = MC.sgs || {};
 const tabObj = (t) => (t && t.colunas && t.colunas.length) ? objetos(t) : [];
 const MACRO = {
@@ -3404,17 +3406,17 @@ function visaoMacro(d, parte = null) {
     {nome: "Ex-ante (Selic ÷ Focus 12 meses)", cor: COR[0], rows: MACRO.juroReal.map((r) => ({data: r.data, v: r.real}))},
     {nome: "Ex-post (CDI 12 meses ÷ IPCA 12 meses)", cor: COR[2], pontilhada: true, largura: 2.5, rows: serieSG("juro_real_expost")},
     {nome: "Taxa real 1 ano (ETTJ)", cor: COR[1], pontos: true, soPontos: true, rows: MACRO.infl12.map((r) => ({data: r.data, v: r.real}))},
-    ...((MC.referencias || {}).juro_neutro_real != null ? [{nome: `Juro neutro de referência (${f1(MC.referencias.juro_neutro_real)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true,
-      rows: MACRO.juroReal.map((r) => ({data: r.data, v: MC.referencias.juro_neutro_real}))}] : [])]]],
+    ...((MC.referencias || {}).juro_neutro_real != null ? [{nome: `Juro neutro do Banco Central (hoje ${f1(MC.referencias.juro_neutro_real)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true,
+      rows: MACRO.juroReal.map((r) => ({data: r.data, v: neutroBC(r.data)}))}] : [])]]],
     d, {preset: "10 anos", fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Juro real ex-ante e ex-post"});
 
-  { const jr2 = MACRO.juroReal.filter((r) => r.data <= d).pop(), rn = (MC.referencias || {}).juro_neutro_real;
+  { const jr2 = MACRO.juroReal.filter((r) => r.data <= d).pop(), rn = neutroBC(d);
     if (jr2 && rn != null) leitura(s5, `Juro real ex-ante de ${f2(jr2.real)}%, ${jr2.real > rn + 1 ? `${f1(jr2.real - rn)} p.p. acima do juro neutro: política monetária bem restritiva` : jr2.real > rn ? "um pouco acima do juro neutro: política restritiva" : "abaixo do juro neutro: política estimulativa"}.`); }
 
   // ---------------- 5b. Regra de Taylor
   const TY = tabObj(MC.taylor), PT = (MC.taylor || {}).parametros || {};
   if (TY.length) {
-    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = juro neutro real (${f1(PT.juro_neutro_real || 5)}%) + inflação esperada (Focus 12 meses) + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25).`);
+    const s5b = secao("Regra de Taylor", `Selic \"recomendada\" = (1 + juro neutro real) × (1 + inflação esperada) − 1 + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Juro neutro = o que o Banco Central usava nos modelos em cada época (hoje ${f1(PT.juro_neutro_real || 5)}%; 3,0% antes de dez/21, valor que tende a ser baixo para os anos mais antigos). Inflação esperada = Focus para 12 meses. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25).`);
     explica(s5b, "a regra de Taylor é uma conta simples de quanto a Selic \"deveria\" estar, dados a inflação esperada e o ritmo da economia. Selic acima da linha da regra = Banco Central mais duro do que a regra pede; abaixo = mais leve. Em \"Hiato\", acima de zero a economia roda acima do potencial (pressiona a inflação).",
       "ajuda a julgar se há espaço para cortes de juros (bom para prefixados e NTN-B longas) ou risco de alta. É uma referência, não uma previsão: o hiato do filtro HP é revisado quando saem novos dados, e o juro neutro é incerto.");
     const tU = TY.filter((r) => r.data <= d && r.taylor != null).pop();
@@ -3977,7 +3979,10 @@ const pctRank = (hist, v) => hist.length ? hist.filter((x) => x <= v).length / h
 function visaoFiscal(d) {
   const ano = +d.slice(0, 4), EF = ESTADO.fiscal;
   const ult = (rows) => ateData(rows, d);
-  const ultM = (c) => ult(fM(c)), ultD = (c) => ult(fD(c));
+  // a estatística fiscal de um mês só sai no fim do mês seguinte: numa data passada vale a que já estava publicada (dois meses antes)
+  const hojeFis = (FIS.diario[FIS.diario.length - 1] || {data: ""}).data;
+  const publicado = (rows, x) => x >= hojeFis ? rows[rows.length - 1] || null : ateData(rows, menosDias(x.slice(0, 7) + "-01", 35).slice(0, 7) + "-01");
+  const ultM = (c) => publicado(fM(c), d), ultD = (c) => ult(fD(c));
   const umAnoAntes = (rows, r) => r ? ateData(rows, menosDias(r.data, 365)) : null;
   const fpp = (v) => v == null ? "–" : L.format("+.1f")(v);
   const fp1 = (v) => v == null ? "–" : f1(v) + "%";
@@ -4009,7 +4014,8 @@ function visaoFiscal(d) {
     return {data: c.data, v: c.v, p, dDI, dDol, dir, cor};
   };
   function regrasEm(dx) {
-    const uM = (c) => ateData(fM(c), dx), uD = (c) => ateData(fD(c), dx), fU = (ind, a) => ateData(fFocus(ind, a), dx);
+    // indicador mensal: três meses antes do último publicado (e não o que valia 91 dias atrás, que seria só um ou dois meses antes)
+    const uM = (c) => { const u = ultM(c); return dx === d || !u ? u : ateData(fM(c), menosDias(u.data, 80).slice(0, 7) + "-01"); }, uD = (c) => ateData(fD(c), dx), fU = (ind, a) => ateData(fFocus(ind, a), dx);
     const out = [];
     // num = número comparável no tempo; maiorMelhor = sentido de melhora
     const add = (grupo, nome, r, num, fmt, ref, cor, maiorMelhor, comoLer = "") => { if (r) out.push({grupo, nome, data: r.data, num, val: fmt, ref, cor, maiorMelhor, comoLer}); };
@@ -4018,7 +4024,7 @@ function visaoFiscal(d) {
       "Conta conjuntural: usa o juro efetivamente pago e o crescimento do PIB nos últimos 12 meses, por isso dá um número maior que o da IFI, que projeta juros caindo no longo prazo.");
     const pr12 = uM("prim12");
     if (pr12 && IFI.primario_estabiliza != null) add("Fundamentos", `Primário contra o que a IFI estima para estabilizar (${f1(IFI.primario_estabiliza)}% do PIB)`, pr12, pr12.v - IFI.primario_estabiliza,
-      fpp(pr12.v - IFI.primario_estabiliza) + " p.p. do PIB", "verde ≥ 0; amarelo até −1", sem(pr12.v - IFI.primario_estabiliza, 0, -1, true), true, IFI.fonte || "");
+      fpp(pr12.v - IFI.primario_estabiliza) + " p.p. do PIB", "verde ≥ 0; amarelo até −1", sem(pr12.v - IFI.primario_estabiliza, 0, -1, true), true, (IFI.fonte ? IFI.fonte + ". " : "") + "A IFI faz a conta para a dívida no nível do ano-base do relatório; com a dívida de hoje, maior, a mesma conta pede um pouco mais.");
     const dv = uM("dbgg_var12");
     if (dv) add("Fundamentos", "Dívida bruta: variação em 12 meses", dv, dv.v, fpp(dv.v) + " p.p. do PIB", "verde ≤ 0; amarelo até +2", sem(dv.v, 0, 2), false);
     const a = +dx.slice(0, 4), f0 = fU("Dívida bruta do governo geral", a), f3 = fU("Dívida bruta do governo geral", a + 3);
@@ -4104,7 +4110,7 @@ function visaoFiscal(d) {
     explica(s, "a dívida para de crescer quando o primário cobre a diferença entre os juros pagos sobre ela e o crescimento do PIB nominal. A linha \"primário que estabiliza\" é esse número: primário abaixo dela = dívida subindo. A conta usa os juros efetivamente pagos nos últimos 12 meses sobre a dívida bruta; a versão com a dívida líquida dá um número maior, porque os ativos do governo (como as reservas) rendem menos que a dívida.",
       "dívida em alta sem fim leva a juros mais altos por mais tempo e, no limite, a inflação (dominância fiscal). É o principal motor do prêmio dos títulos longos.");
     if (pr && pe) { const db0 = umAnoAntes(fM("dbgg"), db);
-      leitura(s, `Em ${mesAno(pr.data)}, o setor público teve ${pr.v >= 0 ? "superávit" : "déficit"} primário de ${f2(Math.abs(pr.v))}% do PIB em 12 meses; para estabilizar a dívida bruta seria preciso ${pe.v >= 0 ? "superávit" : "déficit"} de ${f1(Math.abs(pe.v))}% (juro implícito de ${f1(ultM("i_impl_bruta").v)}% contra PIB nominal crescendo ${f1(ultM("g_nom").v)}%)` + (ultM("p_estab_dlsp") ? `; pela dívida líquida, ${f1(ultM("p_estab_dlsp").v)}%.` : ".") +
+      leitura(s, `Em ${mesAno(pr.data)}, o setor público teve ${pr.v >= 0 ? "superávit" : "déficit"} primário de ${f2(Math.abs(pr.v))}% do PIB em 12 meses; para estabilizar a dívida bruta seria preciso ${pe.v >= 0 ? "superávit" : "déficit"} de ${f1(Math.abs(pe.v))}% (juro implícito de ${f1(ultM("i_impl_bruta").v)}% contra PIB nominal crescendo ${f1(ateData(fM("g_nom"), pr.data).v)}%)` + (ultM("p_estab_dlsp") ? `; pela dívida líquida, ${f1(ultM("p_estab_dlsp").v)}%.` : ".") +
         (IFI.primario_estabiliza != null ? ` É uma conta com os juros e o crescimento de agora; a IFI, que projeta juros mais baixos no longo prazo, estima ${f1(IFI.primario_estabiliza)}% do PIB` +
           (IFI.primario_estabiliza_juros_altos != null ? ` (${f1(IFI.primario_estabiliza_juros_altos)}% se os juros ficarem mais altos)` : "") + (IFI.automatico ? ` – número lido do relatório da IFI de ${mesAno(IFI.desde)}.` : ".") : "") +
         (db && db0 ? ` A dívida bruta foi de ${f1(db0.v)}% para ${f1(db.v)}% do PIB em 12 meses.` : "")); }
@@ -4120,7 +4126,7 @@ function visaoFiscal(d) {
         {nome: "Benefícios da Previdência", cor: COR[2], rows: fM("real12_beneficios_previdencia")},
         {nome: `Teto do arcabouço (${f1(lim[1])}%)`, cor: CINZA, tracejada: true, referencia: true, rows: fM("real12_despesa_total").filter((o) => o.data >= "2024-01-01").map((o) => ({data: o.data, v: lim[1]}))}]],
     ], d, {preset: "10 anos", mensal: true, fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Dívida e primário"});
-    s.appendChild(el("p", {class: "sub nota", text: "O limite de 0,6% a 2,5% de crescimento real do arcabouço vale para a despesa sujeita ao teto, não para a despesa total; a comparação é aproximada. Meta: LDO 2025 e 2026 e PLDO 2027."}));
+    s.appendChild(el("p", {class: "sub nota", text: "O limite de 0,6% a 2,5% de crescimento real do arcabouço vale para a despesa sujeita ao teto, não para a despesa total; a comparação é aproximada. Meta: LDO de 2025, 2026 e 2027 (a de 2027 foi aprovada pelo Congresso em 17/12/2026)."}));
   }
 
   // ---------------- o que está fazendo a dívida subir
@@ -4228,7 +4234,7 @@ function visaoFiscal(d) {
         (lu ? `. A LFT mais longa paga Selic + ${f2(lu.lft_longa)}% no Tesouro Direto (${fd(lu.data)})${lu.lft_longa > 0.15 ? ": deságio alto, sinal de fuga do risco fiscal." : "."}` : ".")); }
     blocoSeries(s, EF.merc, [
       ["real", "Juro real 10 anos: Brasil × EUA", () => [{nome: "NTN-B 10 anos", cor: COR[0], rows: fD("real10")}, {nome: "TIPS 10 anos (EUA)", cor: COR[1], rows: fD("tips10")},
-        {nome: "Prêmio Brasil − EUA", cor: COR[2], rows: fD("premio_real")}, {nome: "Juro neutro (referência)", cor: CINZA, tracejada: true, referencia: true, rows: fD("real10").map((o) => ({data: o.data, v: FCFG.juro_neutro_real || 5}))}]],
+        {nome: "Prêmio Brasil − EUA", cor: COR[2], rows: fD("premio_real")}, {nome: "Juro neutro (referência)", cor: CINZA, tracejada: true, referencia: true, rows: fD("real10").map((o) => ({data: o.data, v: neutroBC(o.data)}))}]],
       ["be", "Inflação implícita 10 anos", () => [{nome: "Implícita 10 anos", cor: COR[0], rows: fD("be10")}, {nome: "Média de 5 anos", cor: COR[1], tracejada: true, rows: fD("be10_med5a")},
         {nome: "Meta de inflação", cor: CINZA, tracejada: true, referencia: true, rows: fD("be10").map((o) => ({data: o.data, v: FCFG.meta_inflacao || 3}))}]],
       ["incl", "Inclinação DI 10 − 2 anos", () => [{nome: "DI 10 anos − DI 2 anos (p.p.)", cor: COR[0], rows: fD("inclinacao")}]],
@@ -4345,17 +4351,30 @@ function visaoFiscal(d) {
 
   // ---------------- simulador da dívida
   {
-    const s = secao("Simulador da dívida bruta", "Projeção anual da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + custo nominal) ÷ [(1 + PIB real) × (1 + inflação)] − primário + ajuste estoque-fluxo. Valores iniciais: dívida bruta mais recente (BCB), juro real implícito da dívida bruta em 12 meses convertido em custo nominal pela inflação, crescimento, inflação e primário projetados pelo Focus (anos seguintes repetem o último). Os cenários otimista e adverso são hipóteses de sensibilidade, não projeções. Ignora câmbio e operações do Banco Central fora do ajuste estoque-fluxo.");
+    const s = secao("Simulador da dívida bruta", "Projeção anual da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + custo nominal) ÷ [(1 + PIB real) × (1 + inflação)] − primário + ajuste estoque-fluxo. Base do Focus: dívida bruta mais recente (BCB), crescimento, inflação e primário projetados pelo Focus (anos seguintes repetem o último) e o custo constante que leva a dívida ao número que o Focus projeta para o último ano disponível. Em \"Juros de hoje mantidos\", o custo é o juro real pago nos últimos 12 meses, bem mais alto, repetido em todos os anos. Os cenários otimista e adverso são hipóteses de sensibilidade, não projeções. Ignora câmbio e operações do Banco Central fora do ajuste estoque-fluxo.");
     explica(s, "arraste os controles ou escolha um cenário pronto. O número em destaque é o primário que mantém a dívida estável com o custo, o crescimento e a inflação escolhidos. A tabela de sensibilidade mostra a dívida no fim do horizonte para custos e crescimentos um pouco diferentes, e a decomposição mostra quanto cada parte empurrou a dívida a cada ano.",
       "mostra quanto esforço fiscal falta, em % do PIB, para a dívida parar de subir: a principal pergunta por trás do prêmio dos juros longos. Não existe um nível de dívida que sirva de limite universal; o que pesa é a trajetória, o custo, o prazo e a credibilidade.");
     const E = EF.sim, PFS = PF.sim || {}, CEN = (PF.cfg || {}).cenarios || {};
     const fP = (a) => { const r = focusUlt("Resultado primário", a); return r ? r.v : null; };
     const fG = (a) => { const r = focusUlt("PIB Total", a); return r ? r.v : null; };
     const fI = (a) => { const r = focusUlt("IPCA", a); return r ? r.v : null; };
-    const media3 = (f, pad) => +(d3.mean([f(ano + 1), f(ano + 2), f(ano + 3)].filter((v) => v != null)) || pad).toFixed(1);
-    const iniciais = () => { const o = {d0: db ? +db.v.toFixed(1) : 80}; const ir = ultM("i_real_bruta"); const r = ir ? ir.v : 6;
-      o.g = media3(fG, 2); o.pi = media3(fI, 3.5); o.i = +(((1 + r / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(1);
-      o.p = [1, 2, 3].map((k) => fP(ano + k) != null ? +fP(ano + k).toFixed(2) : 0); o.pLongo = o.p[2]; o.sfa = 0;
+    // ponto de partida: do segundo semestre em diante, a dívida mais recente vale como a do ano; no primeiro, a de dezembro do ano anterior
+    const anoDb = db ? +db.data.slice(0, 4) : ano, cheio = !db || +db.data.slice(5, 7) >= 7, ano0 = cheio ? anoDb : anoDb - 1;
+    const db0 = cheio ? db : ateData(fM("dbgg"), `${ano0}-12-01`);
+    const Gde = (o) => (1 + o.g / 100) * (1 + o.pi / 100);
+    const primarioAno = (o, k) => k <= 3 ? o.p[k - 1] : o.pLongo;
+    const media3 = (f, pad) => +(d3.mean([f(ano0 + 1), f(ano0 + 2), f(ano0 + 3)].filter((v) => v != null)) || pad).toFixed(1);
+    const realHoje = (ultM("i_real_bruta") || {v: 6}).v;
+    const divFocus = d3.range(ano0 + 1, ano0 + 11).map((a) => focusUlt("Dívida bruta do governo geral", a)).filter(Boolean).length
+      ? d3.range(ano0 + 10, ano0, -1).map((a) => [a, focusUlt("Dívida bruta do governo geral", a)]).find((x) => x[1]) : null;
+    // custo constante que leva a dívida ao número do Focus no último ano projetado (busca binária)
+    const custoFocus = (o) => { let lo = 0, hi = 40;
+      for (let j = 0; j < 40; j++) { const m = (lo + hi) / 2; let v = o.d0; for (let k = 1; k <= divFocus[0] - ano0; k++) v = v * (1 + m / 100) / Gde(o) - primarioAno(o, k); if (v < divFocus[1].v) lo = m; else hi = m; }
+      return +lo.toFixed(2); };
+    const iniciais = () => { const o = {d0: db0 ? +db0.v.toFixed(1) : 80};
+      o.g = media3(fG, 2); o.pi = media3(fI, 3.5);
+      o.p = [1, 2, 3].map((k) => fP(ano0 + k) != null ? +fP(ano0 + k).toFixed(2) : 0); o.pLongo = o.p[2]; o.sfa = 0;
+      o.i = divFocus ? custoFocus(o) : +(((1 + realHoje / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(1);
       o.flut = PFS.pct_flutuante != null ? +PFS.pct_flutuante.toFixed(0) : 45; o.choque = 0; o.h = 10; return o; };
     const I0 = iniciais();
     const CAMPOS = ["d0", "i", "g", "pi", "p", "pLongo", "sfa", "flut", "choque", "h"];
@@ -4363,16 +4382,15 @@ function visaoFiscal(d) {
     const aplicar = (o) => Object.assign(E, copia(o));
     if (E.ref !== d || E.i == null) { E.ref = d; aplicar(I0); E.cen = "focus"; }
     const iEf = (o) => o.i + (o.flut / 100) * o.choque;  // custo efetivo: choque na Selic repassado à parte flutuante
-    const Gde = (o) => (1 + o.g / 100) * (1 + o.pi / 100);
     const pEstDe = (o) => o.d0 * ((1 + iEf(o) / 100) - Gde(o)) / Gde(o) + o.sfa;
     const rReal = (o) => ((1 + iEf(o) / 100) / (1 + o.pi / 100) - 1) * 100;
     const deR = (o, r) => +(((1 + r / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(2);  // juro real → custo nominal
-    const primarioAno = (o, k) => k <= 3 ? o.p[k - 1] : o.pLongo;
     const cenDelta = (c) => () => ({...copia(I0), g: +(I0.g + (c.pib_real_pp || 0)).toFixed(1), i: +(I0.i + (c.custo_pp || 0)).toFixed(1),
       p: I0.p.map((v) => +(v + (c.primario_pp || 0)).toFixed(2)), pLongo: +(I0.pLongo + (c.primario_pp || 0)).toFixed(2)});
     const controles = [];
     const CENARIOS = [
-      ["focus", "Base (valores iniciais, Focus)", () => copia(I0)],
+      ["focus", divFocus ? "Base do Focus" : "Base", () => copia(I0)],
+      ...(divFocus ? [["hoje", "Juros de hoje mantidos", () => ({...copia(I0), i: deR(I0, realHoje)})]] : []),
       ...(CEN.otimista ? [["otimista", CEN.otimista.nome || "Otimista", cenDelta(CEN.otimista)]] : []),
       ...(CEN.adverso ? [["adverso", CEN.adverso.nome || "Adverso", cenDelta(CEN.adverso)]] : []),
       ...(r10 ? [["ntnb", "Juro real da NTN-B 10 anos", () => ({...copia(I0), i: deR(I0, r10.v)})]] : []),
@@ -4400,7 +4418,7 @@ function visaoFiscal(d) {
     s.appendChild(el("div", {class: "sim-cen"}, el("span", {text: "Cenários prontos:"}), ...botoesCen.map(([, bt]) => bt), btPers));
     s.appendChild(el("div", {class: "sim-campos"}, campo("Dívida inicial (% do PIB)", "d0"), campo("Custo nominal da dívida (% a.a.)", "i"), campo("PIB real (% a.a.)", "g"),
       campo("Inflação, deflator (% a.a.)", "pi"),
-      campo(`Primário ${ano + 1} (% do PIB)`, "p", 0), campo(`Primário ${ano + 2} (% do PIB)`, "p", 1), campo(`Primário ${ano + 3} (% do PIB)`, "p", 2), campo("Primário depois (% do PIB)", "pLongo"),
+      campo(`Primário ${ano0 + 1} (% do PIB)`, "p", 0), campo(`Primário ${ano0 + 2} (% do PIB)`, "p", 1), campo(`Primário ${ano0 + 3} (% do PIB)`, "p", 2), campo("Primário depois (% do PIB)", "pLongo"),
       campo("Ajuste estoque-fluxo (p.p. do PIB por ano)", "sfa"), campo("Dívida atrelada à Selic (%)", "flut"), campo("Choque na Selic (p.p.)", "choque"), campo("Horizonte (anos)", "h")));
     s.appendChild(el("p", {class: "nota", text: `Composição: ${PFS.pct_flutuante != null ? `${f1(PFS.pct_flutuante)}% da Dívida Pública Federal estava em taxa flutuante (LFT e afins) no último Relatório Mensal da Dívida` : "sem dado do Relatório Mensal da Dívida nesta versão; valor inicial de 45%"}. O choque na Selic entra só nessa parte do custo, de uma vez (na prática o repasse é gradual, conforme a dívida é refinanciada). A inflação deve ser a do deflator do PIB; o Focus só traz o IPCA, usado aqui como aproximação.`}));
     pintarCen();
@@ -4408,20 +4426,20 @@ function visaoFiscal(d) {
     s.append(destaque, leg, g, tw,
       el("p", {class: "sub", text: "Sensibilidade: dívida no fim do horizonte (% do PIB) com custo e crescimento diferentes dos escolhidos"}), ts,
       el("p", {class: "sub", text: "Decomposição ano a ano (pontos percentuais do PIB)"}), td);
-    const traj = (o) => { const pts = [{a: ano, v: o.d0, dec: null}]; const ie = iEf(o), G = Gde(o);
+    const traj = (o) => { const pts = [{a: ano0, v: o.d0, dec: null}]; const ie = iEf(o), G = Gde(o);
       for (let k = 1; k <= o.h; k++) { const dv = pts[k - 1].v, p = primarioAno(o, k);
         const dec = {juros: dv * (ie / 100) / G, inflacao: -dv * (o.pi / 100) * (1 + o.g / 100) / G, crescimento: -dv * (o.g / 100) / G, primario: -p, ajuste: o.sfa};
         dec.total = dec.juros + dec.inflacao + dec.crescimento + dec.primario + dec.ajuste;
-        pts.push({a: ano + k, v: dv + dec.total, dec}); }
+        pts.push({a: ano0 + k, v: dv + dec.total, dec}); }
       return pts; };
     function desenhar() {
       const pts = traj(E), base = traj({...copia(I0), h: E.h}), pEst = pEstDe(E), fim = pts[pts.length - 1];
       const mudou = JSON.stringify(copia(E)) !== JSON.stringify({...copia(I0), h: E.h});
       destaque.replaceChildren(el("b", {text: "Resultado: "}), `com custo nominal de ${f1(iEf(E))}% (juro real equivalente de ${f1(rReal(E))}%), PIB real de ${f1(E.g)}% e inflação de ${f1(E.pi)}%, a dívida vai de ${f1(E.d0)}% para ${f1(fim.v)}% do PIB em ${fim.a}` +
-        (mudou ? ` (com os valores iniciais, iria para ${f1(base[base.length - 1].v)}%)` : "") + `. Para estabilizar, seria preciso primário de ${L.format("+.2f")(pEst)}% do PIB por ano. Esse número é uma conta com as hipóteses acima, não uma previsão.`);
+        (mudou ? ` (na base, iria para ${f1(base[base.length - 1].v)}%)` : "") + `. Para estabilizar, seria preciso primário de ${L.format("+.2f")(pEst)}% do PIB por ano. Esse número é uma conta com as hipóteses acima, não uma previsão.`);
       const dt = (a) => new Date(Date.UTC(a, 0, 1));
       const ser = [{nome: "Dívida bruta simulada", cor: COR[0], largura: 2.5, pts: pts.map((o) => ({x: dt(o.a), y: o.v}))},
-        ...(mudou ? [{nome: "Com os valores iniciais (Focus)", cor: COR[1], pontilhada: true, pts: base.map((o) => ({x: dt(o.a), y: o.v}))}] : []),
+        ...(mudou ? [{nome: divFocus ? "Base do Focus" : "Base", cor: COR[1], pontilhada: true, pts: base.map((o) => ({x: dt(o.a), y: o.v}))}] : []),
         {nome: "Dívida estável", cor: CINZA, tracejada: true, pts: pts.map((o) => ({x: dt(o.a), y: E.d0}))}];
       leg.replaceChildren(); legenda(leg, ser.map((x) => [x.nome, x]));
       linhas(g, {fx: d3.utcFormat("%Y"), nx: () => Math.min(E.h, 10), fy: (v) => f1(v), fTip: (v) => f1(v) + "% PIB", H: 280, aria: "Simulação da dívida", series: ser,
@@ -4441,14 +4459,14 @@ function visaoFiscal(d) {
   // ---------------- comparação com episódios
   {
     const eps = Object.entries(FCFG.episodios || {});
-    const s = secao("Comparação com outros momentos", "Os mesmos indicadores em episódios de estresse fiscal e na data escolhida. Dados mensais: último mês disponível até a data; diários: o dia (ou o anterior).");
+    const s = secao("Comparação com outros momentos", "Os mesmos indicadores em episódios de estresse fiscal e na data escolhida. Dados mensais: último mês já publicado na data (o Banco Central divulga cerca de um mês depois); diários: o dia (ou o anterior).");
     explica(s, "ajuda a calibrar o tamanho do problema: hoje está mais perto de qual episódio?", "dá referência histórica para comparar o momento atual.");
     const datas = [...eps, ["Data escolhida", d]];
     const at = (rows, x) => { const r = ateData(rows, x); return r ? r.v : null; };
     const lin = [["Dívida bruta (% PIB)", "dbgg", "m", f1], ["Primário 12 meses (% PIB)", "prim12", "m", f2], ["Primário que estabiliza (% PIB)", "p_estab", "m", f2],
       ["Juro real NTN-B 10 anos (%)", "real10", "d", f2], ["Prêmio real Brasil − EUA (p.p.)", "premio_real", "d", f2], ["Implícita 10 anos (%)", "be10", "d", f2],
       ["Dólar (PTAX)", "ptax", "d", f2], ["Correlação DI 1 ano × dólar", "corr_di1_dolar", "d", f2]];
-    tabela(s, ["Indicador", ...datas.map(([n, x]) => `${n}`)], lin.map(([n, c, t, f]) => [n, ...datas.map(([, x]) => { const v = at(t === "m" ? fM(c) : fD(c), x); return v == null ? "–" : f(v); })]));
+    tabela(s, ["Indicador", ...datas.map(([n, x]) => `${n}`)], lin.map(([n, c, t, f]) => [n, ...datas.map(([, x]) => { const v = t === "m" ? (publicado(fM(c), x) || {}).v : at(fD(c), x); return v == null ? "–" : f(v); })]));
   }
 }
 
@@ -7041,7 +7059,7 @@ function visaoCurvaRF() {
     s10.appendChild(el("p", {class: "nota", text: "Títulos com menos de 63 dias úteis ficam fora do ajuste. A taxa das NTN-B curtas é muito sensível à inflação já conhecida dos próximos meses (a ANBIMA projeta o IPCA do mês para corrigir o valor nominal), por isso o vértice real de 1 ano oscila mais e deve ser lido com cautela."}));
 
     const s11 = secao("Vértices reais, taxas a termo reais e histórico", "Juro real zero-cupom em prazos fixos, com o percentil desde o início do histórico de cada vértice, e taxas a termo reais entre vértices.");
-    tabela(s11, ["Prazo", "Juro real", "Percentil", "Início do histórico"], R.vertices.map((v) => { const h = (R.historico || {})[`real${v.anos}`]; return [`${v.anos} ${v.anos > 1 ? "anos" : "ano"}`, f3(v.real), nPt(v.percentil, 0), h && h.length ? fd(h[0][0]) : "–"]; }));
+    tabela(s11, ["Prazo", "Juro real", "Percentil", "Início do histórico"], R.vertices.map((v) => [`${v.anos} ${v.anos > 1 ? "anos" : "ano"}`, f3(v.real), nPt(v.percentil, 0), v.inicio ? fd(v.inicio) : "–"]));
     tabela(s11, ["Termo real", "Taxa (% a.a. acima do IPCA)"], (R.termos || []).map((t) => [`${t.de} → ${t.ate} anos`, f3(t.taxa)]));
     const g11 = el("div", {class: "grafico"}), leg11 = el("div");
     const des11 = () => { const H = R.historico || {}, pre = est.hist === "real" ? "real" : "be";
@@ -7086,7 +7104,7 @@ function visaoCurvaRF() {
   const sCalc = secao("Calculadora de títulos públicos", "Preço, duration, convexidade e DV01 de um título com prazo e taxa que você escolhe. Prazo em anos de 252 dias úteis e cupons semestrais exatos; o Tesouro usa o calendário real de pagamentos e regras de truncamento, então o preço oficial difere um pouco.");
   if (est.taxa == null) est.taxa = +(spotDI(est.anos * 252)).toFixed(2);
   selectEm(sCalc, "Título", [["ltn", "LTN (prefixado sem cupom)"], ["ntnf", "NTN-F (prefixado, cupom 10% a.a.)"], ["ntnb", "NTN-B (IPCA+, cupom 6% a.a.)"]], est.bond, (v) => {
-    est.bond = v; const rv = v === "ntnb" ? (R.vertices || []).find((o) => o.anos === 5) : null; est.taxa = rv ? +rv.real.toFixed(2) : +(spotDI(est.anos * 252)).toFixed(2); montaCalc(); });
+    est.bond = v; const rv = v === "ntnb" ? [...(R.vertices || [])].sort((a, b) => Math.abs(a.anos - est.anos) - Math.abs(b.anos - est.anos))[0] : null; est.taxa = rv ? +rv.real.toFixed(2) : +(spotDI(est.anos * 252)).toFixed(2); montaCalc(); });
   const boxCalc = el("div"); sCalc.appendChild(boxCalc);
   const montaCalc = () => {
     boxCalc.replaceChildren();
@@ -7253,7 +7271,7 @@ function visaoPoliticaMonetaria(d) {
 
   // ---------------------------------------------------------- 2. juro real × neutro
   if ((JR.exante || []).length) {
-    const s2 = secao("Juro real ex-ante contra o juro neutro", `Juro real ex-ante = (1 + Selic meta) ÷ (1 + IPCA esperado pelo Focus nos 12 meses seguintes) − 1. Como medida de mercado do juro neutro, a Selic real esperada pelo Focus para daqui a três anos (Selic ÷ IPCA do mesmo ano). Estimativas publicadas do juro neutro aparecem como pontos de referência. O juro ex-post e a comparação com outras estimativas estão na aba Brasil – juros e inflação.`);
+    const s2 = secao("Juro real ex-ante contra o juro neutro", `Juro real ex-ante = (1 + Selic meta) ÷ (1 + IPCA esperado pelo Focus nos 12 meses seguintes) − 1. Como medida de mercado do juro neutro, a Selic real esperada pelo Focus para daqui a três anos (Selic ÷ IPCA do mesmo ano). Estimativas publicadas do juro neutro aparecem como pontos de referência. O juro ex-post e a comparação com outras estimativas estão na aba Brasil – juros e inflação. O ano-alvo do Focus avança em cada 1º de janeiro, e essa medida pode saltar na virada sem notícia nova.`);
     const refs = JR.referencias || [];
     const ser2 = [{nome: "Juro real ex-ante", cor: COR[0], largura: 2.5, pts: pmSer(JR.exante)},
       {nome: "Juro real de longo prazo no Focus (aproximação do neutro)", cor: COR[1], tracejada: true, pts: pmSer(JR.neutro_focus)},
@@ -7743,8 +7761,8 @@ function visaoPoliticaFiscal(d) {
       s.appendChild(box); des();
       s.appendChild(el("p", {class: "nota", text: "Últimos 5 anos. A comparação com o secundário só existe para NTN-B desde 2009 e para LTN e NTN-F desde 26/11/2026 (início da coleta diária da ANBIMA neste projeto); antes disso a linha fica vazia."})); }
     const ult = R.linhas.filter((r) => r[0] === LE.ultima_data);
-    if (ult.length) { const fin = d3.sum(ult, (r) => r[ix("financeiro")]), col = d3.mean(ult.filter((r) => r[ix("colocacao")] != null), (r) => r[ix("colocacao")]), dif = d3.mean(ult.filter((r) => r[ix("dif_bps")] != null), (r) => r[ix("dif_bps")]);
-      leitura(s, `No leilão de ${fd(LE.ultima_data)}, o Tesouro vendeu R$ ${fPMi(fin)} milhões${col != null ? `, com colocação média de ${f1(col)}% da oferta na primeira volta` : ""}${dif != null ? ` e taxa de corte em média ${L.format("+.1f")(dif)} bps contra o secundário` : ""}.`); }
+    if (ult.length) { const fin = d3.sum(ult, (r) => r[ix("financeiro")]), cOf = ult.filter((r) => r[ix("oferta")] > 0), col = cOf.length ? d3.sum(cOf, (r) => r[ix("aceita")]) / d3.sum(cOf, (r) => r[ix("oferta")]) * 100 : null, dif = d3.mean(ult.filter((r) => r[ix("dif_bps")] != null), (r) => r[ix("dif_bps")]);
+      leitura(s, `No leilão de ${fd(LE.ultima_data)}, o Tesouro vendeu R$ ${fPMi(fin)} milhões${col != null ? `, com ${f1(col)}% da oferta vendida na primeira volta` : ""}${dif != null ? ` e taxa de corte em média ${L.format("+.1f")(dif)} bps contra o secundário` : ""}.`); }
     explica(s, "colocação alta e taxa de corte perto do secundário = demanda firme. Segunda volta cheia costuma indicar que o preço melhorou depois do leilão, porque o dealer compra à taxa que já saiu. Colocação baixa ou corte bem acima do mercado = o Tesouro teve de pagar mais ou vender menos. A comparação com o secundário é aproximada: a taxa indicativa da ANBIMA é do fim do dia, e o leilão acontece no meio dele.",
       "o leilão é o termômetro mais direto de quanto o mercado está disposto a financiar o governo, e a que preço. Sinais de demanda fraca costumam aparecer antes nos leilões do que nos números fiscais.");
   }
@@ -7794,8 +7812,8 @@ function visaoPoliticaFiscal(d) {
     if ((CF.notas || {}).limite) sEd.appendChild(el("p", {class: "nota", text: CF.notas.limite}));
     if (cu || dbgg) {
       // exemplo com os números do dia: decomposição de um ano com a dívida e o custo mais recentes
-      const dd = dbgg ? dbgg.y : 80, i = cu ? cu.y : 12, gg = 2, pp = 3.5, G = (1 + gg / 100) * (1 + pp / 100), pst = dd * ((1 + i / 100) - G) / G;
-      sEd.appendChild(el("p", {class: "nota", text: `Com os números mais recentes (dívida bruta de ${f1(dd)}% do PIB e custo médio da dívida em mercado de ${f2(i)}%) e hipóteses de PIB real de ${f1(gg)}% e inflação de ${f1(pp)}%, o primário que estabiliza a dívida seria de ${f2(pst)}% do PIB. É uma conta ilustrativa: a DBGG inclui dívidas com custo diferente do da DPMFi.`}));
+      const dd = dbgg ? dbgg.y : 80, i = cu ? cu.y : 12, foc = (ind) => { const a = +d.slice(0, 4) + 1, r = FIS.focus.filter((x) => x.indicador === ind && x.ano === a && x.data <= d).pop(); return r ? r.mediana : null; }, gg = foc("PIB Total") ?? 2, pp = foc("IPCA") ?? 3.5, G = (1 + gg / 100) * (1 + pp / 100), pst = dd * ((1 + i / 100) - G) / G;
+      sEd.appendChild(el("p", {class: "nota", text: `Com os números mais recentes (dívida bruta de ${f1(dd)}% do PIB e custo médio da dívida em mercado de ${f2(i)}%) e o crescimento de ${f1(gg)}% e a inflação de ${f1(pp)}% que o Focus espera para ${+d.slice(0, 4) + 1}, o primário que estabiliza a dívida seria de ${f1(pst)}% do PIB. É uma conta ilustrativa: a DBGG inclui dívidas com custo diferente do da DPMFi, e o número muda bastante conforme o juro, o crescimento e a inflação usados (compare com a página Fiscal).`}));
     }
   }
   if ((CF.fontes || []).length) {
@@ -8010,7 +8028,7 @@ function visaoEconomia(d) {
       legenda(s, [["Saldo do mês", {cor: COR[2], tipo: "colunas"}], ["Média de 3 meses", {cor: COR[0]}]]); const g = el("div", {class: "grafico"}); s.appendChild(g);
       pmLinhas(g, [{nome: "Saldo do mês", tipo: "colunas", cor: COR[2], pts: erPar(TR.caged_saldo).map((p) => ({...p, y: p.y / 1000}))}, {nome: "Média de 3 meses", cor: COR[0], largura: 2.5, pts: erPar(TR.caged_mm3).map((p) => ({...p, y: p.y / 1000}))}], {aria: "Saldo do Novo Caged", H: 240, fTip: (v) => f1(v) + " mil", zero: true}); }
     const rd = erUlt(erPar(TR.rendimento)), cg = erUlt(erPar(TR.caged_mm3));
-    if (rd) leitura(s, `O rendimento médio real era R$ ${erN(rd.y, 0)} no trimestre até ${mesAno(rd.d)}${cg ? `; o Novo Caged criou em média ${erN(cg.y / 1000, 1)} mil vagas formais por mês nos 3 meses até ${mesAno(cg.d)}` : ""}.`);
+    if (rd) leitura(s, `O rendimento médio real era R$ ${erN(rd.y, 0)} no trimestre até ${mesAno(rd.d)}${cg ? `; o Novo Caged ${cg.y >= 0 ? "criou" : "fechou"} em média ${erN(Math.abs(cg.y) / 1000, 1)} mil vagas formais por mês nos 3 meses até ${mesAno(cg.d)}` : ""}.`);
     erNota(s, "caged");
     explica(s, "a massa real soma a renda de todos os ocupados e mostra o poder de compra total das famílias; o Caged mostra só o emprego com carteira.", "renda real em alta sustenta o consumo e pode pressionar a inflação de serviços.");
   }
@@ -10908,7 +10926,7 @@ const VISOES = {
     datas: () => FIS.diario.length ? FIS.diario.map((r) => r.data) : FIS.mensal.map((r) => r.mes), maxDatas: 260, desenhar: (d) => { visaoFiscal(d); if (MC.leiloes_ntnb) visaoMacro(d, "fiscal"); },
     cobertura: () => { const m = [...FIS.mensal].reverse().find((r) => r.dbgg != null), n = (FI.noticias || []).length;
       return [m ? `dados do BCB até ${mesAno(m.mes)}` : null, FIS.diario.length ? `mercado até ${fd(FIS.diario[FIS.diario.length - 1].data)}` : null, `${n} notícias guardadas`, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: Banco Central (estatísticas fiscais no SGS: dívida bruta e líquida, NFSP primário e nominal, PIB em 12 meses; Focus), Tesouro Nacional (Resultado do Tesouro Nacional e estoque da Dívida Pública Federal no Tesouro Transparente; resultado dos leilões), ANBIMA (NTN-B), B3 (DI1, taxas de ajuste), FRED (TIPS, dólar global, Brent, Fed Funds, spread América Latina), feeds públicos da Agência Brasil, Agência Senado e Agência Câmara. Metas fiscais: LDO 2025 e 2026 e PLDO 2027. Os semáforos usam regras fixas descritas na tabela; não são recomendação de investimento."},
+    rodape: "Fontes: Banco Central (estatísticas fiscais no SGS: dívida bruta e líquida, NFSP primário e nominal, PIB em 12 meses; Focus), Tesouro Nacional (Resultado do Tesouro Nacional e estoque da Dívida Pública Federal no Tesouro Transparente; resultado dos leilões), ANBIMA (NTN-B), B3 (DI1, taxas de ajuste), FRED (TIPS, dólar global, Brent, Fed Funds, spread América Latina), feeds públicos da Agência Brasil, Agência Senado e Agência Câmara. Metas fiscais: LDO 2025 e 2026 e LDO 2027. Os semáforos usam regras fixas descritas na tabela; não são recomendação de investimento."},
   indices: {titulo: "Índices ANBIMA – IMA e IDA",
     cobertura: () => `IMA desde ${fd(B.ima.datas[0])} · IDA desde ${B.ida.datas.length ? fd(B.ida.datas[0]) : "–"} · dados até ${fd(B.ima.datas[B.ima.datas.length - 1])} · página gerada em ${D.gerado}`,
     datas: () => Array.from(new Set([...B.ima.datas, ...B.ida.datas])).sort(), maxDatas: 260, desenhar: visaoIndices,

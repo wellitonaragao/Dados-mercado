@@ -5,6 +5,7 @@ import io
 import json
 import os
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -50,6 +51,23 @@ def var_meses(s: pd.Series, n: int = 12) -> pd.Series:
     v = (x / x.shift(n, freq="MS").reindex(x.index) - 1) * 100
     v.index = s.index
     return v.dropna()
+
+
+@lru_cache(maxsize=None)
+def juro_neutro_bc(data: str) -> float:
+    """Juro real neutro (% a.a.) que o Banco Central usava nos modelos em `data` (config/referencias.json)."""
+    ref = json.loads((RAIZ / "config" / "referencias.json").read_text(encoding="utf-8"))
+    return float([v for d, v, _ in ref["juro_neutro_historico"] if d <= data][-1])
+
+
+def oferta_uma_vez(l: pd.DataFrame) -> pd.DataFrame:
+    """Até meados de 2023 o Tesouro oferecia um volume único para vários vencimentos, e a planilha dos leilões repete esse
+    volume em cada linha. Quando os vencimentos do mesmo leilão têm todos a mesma oferta e, somados, não venderam mais que
+    uma, a oferta fica só na primeira linha (zero nas outras), para a colocação não sair pela metade."""
+    k = ["data", "titulo", "tipo", "volta"]
+    g = l.groupby(k, dropna=False)
+    conjunta = (l.data < "2023-07-01") & (g.oferta.transform("nunique") == 1) & (g.quantidade_aceita.transform("sum") <= l.oferta * 1.0001)
+    return l.assign(oferta=l.oferta.mask(conjunta & l.duplicated(k), 0))
 
 
 def dias_uteis(ini: date, fim: date) -> list[date]:

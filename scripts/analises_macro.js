@@ -36,25 +36,25 @@
         {nome: "Juro real ex-ante (Selic ÷ Focus 12 meses)", cor: COR[0], rows: serie(N.exante)},
         {nome: "Focus: Selic ÷ IPCA daqui a 4 anos", cor: COR[1], rows: serie(N.focus)},
         {nome: "NTN-B: real a termo 5 anos daqui a 5", cor: COR[2], rows: serie(N.ntnb)},
-        {nome: `Banco Central (${f1(N.site)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: serie(N.exante).map((r) => ({data: r.data, v: N.site}))}]]],
+        {nome: `Banco Central (hoje ${f1(N.site)}%)`, cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: serie(N.exante).map((r) => ({data: r.data, v: neutroBC(r.data)}))}]]],
         d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", H: 300, banda, rotBanda: "Faixa das estimativas", aria: "Juro real ex-ante contra a faixa do juro neutro"});
       tabela(s, ["Estimativa", "% a.a.", "Data", "Fonte"], R.map((r) => [r.nome, r.v == null ? "–" : f2(r.v), r.data ? fd(r.data) : "–", r.fonte || ""]));
       // regra de Taylor com o neutro em faixa (a regra é linear no neutro: desloca a linha do site)
       const TY = tabObj(MC.taylor);
       if (TY.length) {
         const bmap = new Map(banda().map((b) => [b.data.slice(0, 7), b]));
-        const faixaT = TY.filter((r) => r.taylor != null && bmap.has(r.data.slice(0, 7))).map((r) => { const b = bmap.get(r.data.slice(0, 7)); return {data: r.data, lo: r.taylor - N.site + b.lo, hi: r.taylor - N.site + b.hi}; });
+        const faixaT = TY.filter((r) => r.taylor != null && bmap.has(r.data.slice(0, 7))).map((r) => { const b = bmap.get(r.data.slice(0, 7)); const e = 1 + r.focus12 / 100; return {data: r.data, lo: r.taylor + (b.lo - r.neutro) * e, hi: r.taylor + (b.hi - r.neutro) * e}; });
         const sT = el("div");
         s.appendChild(el("h3", {text: "Regra de Taylor com o juro neutro em faixa"}));
         s.appendChild(sT);
         blocoSeries(sT, est("taylorFaixa"), [["t", "Selic × regra", () => [
           {nome: "Selic meta", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.selic}))},
-          {nome: `Regra de Taylor (neutro ${f1(N.site)}%)`, cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))}]]],
+          {nome: "Regra de Taylor (neutro do Banco Central em cada época)", cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))}]]],
           d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", H: 280, banda: () => faixaT, rotBanda: "Regra com o neutro na faixa", aria: "Regra de Taylor com faixa de juro neutro"});
         const tu = TY.filter((r) => r.taylor != null).pop(), fu = faixaT[faixaT.length - 1];
         if (tu && fu) leitura(s, `Em ${mesAno(tu.data)}, com o neutro entre ${pct(N.faixa.lo)} e ${pct(N.faixa.hi)}, a regra pede Selic entre ${pct(fu.lo)} e ${pct(fu.hi)}, contra ${f2(tu.selic)}% praticados.`);
       }
-      nota(s, `NTN-B a termo só desde 2021: antes disso a base tem só NTN-B longas, sem vértice de 5 anos. A estimativa da IFI foi lida em reportagem sobre a nota técnica, não na nota.`);
+      nota(s, `NTN-B a termo só desde 2022: antes disso faltava NTN-B com menos de 5 anos de duration na base. A linha do Banco Central muda nas datas em que ele mudou a hipótese: 3,5% em dez/21, 4,0% em jun/22, 4,5% em jun/23, 4,75% em jun/24 e 5,0% em dez/24; antes disso vale 3,0%, o número que ele usava até dez/21, e por isso a comparação com anos mais antigos é só aproximada. No Focus, o ano-alvo avança em cada 1º de janeiro, e a medida pode saltar sem notícia nova. A estimativa da IFI foi lida em reportagem sobre a nota técnica, não na nota.`);
       out.push(s);
     }
     const G = A.ancoragem || {};
@@ -127,7 +127,7 @@
         {nome: "PIB (IBGE)", cor: COR[0], pontos: true, rows: rows.map((r) => ({data: r.data, v: r.pib}))},
         {nome: "Nowcast (fator dos indicadores)", cor: COR[1], rows: rows.map((r) => ({data: r.data, v: r.prev}))}]]],
         d, {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Nowcast do PIB"});
-      tabela(s, ["Indicador", "Último mês", "Variação em 12 meses", "Contra a média (desvios-padrão)"], W.indicadores.map((r) => [r.nome, mesAno(r.mes + "-01"), r.yoy == null ? "–" : fSin(r.yoy) + "%", r.z == null ? "–" : fSin2(r.z)]));
+      tabela(s, ["Indicador", "Último mês", "Contra um ano antes, com ajuste sazonal", "Contra a média (desvios-padrão)"], W.indicadores.map((r) => [r.nome, mesAno(r.mes + "-01"), r.yoy == null ? "–" : fSin(r.yoy) + "%", r.z == null ? "–" : fSin2(r.z)]));
       nota(s, "PIB sem ajuste sazonal (IBGE, tabela 6612), comparado ao mesmo trimestre do ano anterior. Faixa: 1,64 erro-padrão do ajuste (cerca de 90%).");
       out.push(s);
     }

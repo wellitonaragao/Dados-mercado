@@ -155,9 +155,13 @@ def focus(historico: bool = False) -> None:
 def texto_limpo(h: str) -> str:
     """HTML do site do BCB para texto: um parágrafo por linha, sem marcação."""
     h = re.sub(r"(?is)<sup>.*?</sup>", "", h or "")
+    h = re.sub(r"(?i)</t[dh]>", "\x1f", h)                  # tabela: célula vira " | " e linha vira linha
+    h = re.sub(r"(?i)</tr>", "\x1e", h)
     h = re.sub(r"(?i)</(p|h\d|li|div)>|<br\s*/?>", "\n", h)
     h = re.sub(r"<[^>]+>", "", h)
     h = html.unescape(h).replace("​", "").replace("\xa0", " ")
+    h = re.sub(r"\s*\x1f?\s*\x1e", "\n", h)
+    h = re.sub(r"\s*\x1f\s*", " | ", h)
     linhas = [re.sub(r"[ \t]+", " ", x).strip() for x in h.split("\n")]
     return "\n".join(x for x in linhas if x)
 
@@ -165,11 +169,14 @@ def texto_limpo(h: str) -> str:
 def textos_copom() -> None:
     caminho = PASTA / "copom_textos.json"
     atual = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {"comunicados": {}, "atas": {}}
+    # os textos gravados antes de 22/12/2026 tinham as tabelas coladas ("202620272º tri"): baixa de novo, uma vez, os que têm tabela
+    colados = set() if atual.get("tabelas_separadas") else {n for n, c in atual["comunicados"].items() if "Índice de preços" in c["texto"]}
+    atas_coladas = set() if atual.get("tabelas_separadas") else set(atual["atas"])
     lista = _get(COPOM + "comunicados?quantidade=400").json().get("conteudo", [])
     novos = 0
     for c in lista:
         n = str(c.get("nro_reuniao"))
-        if n in atual["comunicados"]:
+        if n in atual["comunicados"] and n not in colados:
             continue
         det = _get(COPOM + f"comunicados_detalhes?nro_reuniao={n}").json().get("conteudo", [])
         if det:
@@ -180,7 +187,7 @@ def textos_copom() -> None:
     atas = _get(COPOM + f"atas?quantidade={ATAS_GUARDADAS}").json().get("conteudo", [])
     for a in atas:
         n = str(a.get("nroReuniao"))
-        if n in atual["atas"]:
+        if n in atual["atas"] and n not in atas_coladas:
             continue
         det = _get(COPOM + f"atas_detalhes?nro_reuniao={n}").json().get("conteudo", [])
         if det:
@@ -190,6 +197,7 @@ def textos_copom() -> None:
             novos += 1
     manter = sorted(atual["atas"], key=int)[-ATAS_GUARDADAS:]
     atual["atas"] = {k: atual["atas"][k] for k in manter}
+    atual["tabelas_separadas"] = True
     atual["fonte"] = "Banco Central do Brasil, site do Copom (comunicados e atas)"
     caminho.write_text(json.dumps(atual, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     print(f"  Copom textos: {len(atual['comunicados'])} comunicados, {len(atual['atas'])} atas ({novos} novos)")

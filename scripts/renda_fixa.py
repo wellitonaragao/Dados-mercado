@@ -740,7 +740,7 @@ def curva_real(a: pd.DataFrame, pasta: Path = DADOS, desde="2015-01-01") -> dict
         if k not in H.columns or not math.isfinite(H[k].iloc[-1] if pd.notna(H[k].iloc[-1]) else float("nan")):
             continue
         v = float(H[k].iloc[-1])
-        linha = {"anos": ano, "real": r6(v, 3), "percentil": r6(percentil(uma_por_semana(H[k]), v), 1)}
+        linha = {"anos": ano, "real": r6(v, 3), "inicio": H[k].first_valid_index(), "percentil": r6(percentil(uma_por_semana(H[k]), v), 1)}
         if f"be{ano}" in H.columns and pd.notna(H[f"be{ano}"].iloc[-1]):
             b = float(H[f"be{ano}"].iloc[-1])
             linha.update({"nominal": r6(H[f"nom{ano}"].iloc[-1], 3), "implicita": r6(b, 3), "percentil_impl": r6(percentil(uma_por_semana(H[f"be{ano}"]), b), 1)})

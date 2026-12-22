@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from comum import juro_neutro_bc, oferta_uma_vez
+
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
 CFG = json.loads((RAIZ / "config" / "fiscal.json").read_text(encoding="utf-8"))
@@ -171,7 +173,7 @@ def mercado(macro: dict) -> pd.DataFrame:
     x = x.reindex(todas)
     x["tips10"] = fr["DFII10"]
     x["premio_real"] = x.real10 - x.tips10
-    x["real10_neutro"] = x.real10 - REF.get("juro_neutro_real", 5.0)
+    x["real10_neutro"] = x.real10 - np.array([juro_neutro_bc(str(d)[:10]) for d in x.index])
     x["inclinacao"] = x.di10 - x.di2
     x["ptax"] = sd[1]
     x["spread_latam"] = fr.get("BAMLEMRLCRPILAOAS")
@@ -323,14 +325,15 @@ def focus() -> pd.DataFrame:
     f["sem"] = pd.to_datetime(f.data).dt.to_period("W")
     f = f.sort_values("data").groupby(["indicador", "ano", "sem"]).tail(1)
     hoje = int(f.data.max()[:4])
-    f = f[(f.ano >= 2018) & (f.ano <= hoje + 4)]
+    longo = f.indicador == "Dívida bruta do governo geral"      # o simulador usa a dívida até o último ano do Focus
+    f = f[(f.ano >= 2018) & (f.ano <= hoje + np.where(longo, 9, 4))]
     return f[["data", "indicador", "ano", "mediana"]]
 
 
 # ------------------------------------------------------------------ leilões do Tesouro
 def leiloes() -> pd.DataFrame:
     l = pd.read_csv(DADOS / "macro" / "leiloes_tesouro.csv")
-    l = l[l.tipo.str.contains("Venda") & (l.data >= "2010-01-01")].copy()
+    l = oferta_uma_vez(l[l.tipo.str.contains("Venda") & (l.data >= "2010-01-01")])
     l["mes"] = l.data.str[:7] + "-01"
     l["grupo"] = l.titulo.map({"LFT": "lft", "LTN": "pre", "NTN-F": "pre", "NTN-B": "ntnb"}).fillna("outros")
     fin = l.pivot_table(index="mes", columns="grupo", values="financeiro", aggfunc="sum").fillna(0) / 1e9

@@ -86,8 +86,9 @@ def contribuicoes(Z: pd.DataFrame, pesos: dict) -> pd.DataFrame:
     return Z.mul(w, axis=1).div(den, axis=0)
 
 
-def sensibilidade(Z: pd.DataFrame, minimo: int, n: int = 1000, semente: int = 10) -> dict:
-    """Pesos sorteados (Dirichlet(1,…,1)): faixa de 10% a 90% do índice em cada data e quanto o sinal atual é robusto."""
+def sensibilidade(Z: pd.DataFrame, minimo: int, n: int = 1000, semente: int = 10, completos: int | None = None) -> dict:
+    """Pesos sorteados (Dirichlet(1,…,1)): faixa de 10% a 90% do índice em cada data e quanto o sinal é robusto no último
+    mês, contando só as primeiras `completos` linhas (deixa de fora o mês em curso)."""
     rng = np.random.default_rng(semente)
     W = rng.dirichlet(np.ones(Z.shape[1]), n)                    # n × k
     A = Z.to_numpy(float)
@@ -98,7 +99,7 @@ def sensibilidade(Z: pd.DataFrame, minimo: int, n: int = 1000, semente: int = 10
         I = num / den
     I[tem.sum(axis=1) < minimo] = np.nan
     p10, p50, p90 = (np.nanpercentile(I, q, axis=1) if np.isfinite(I).any() else np.full(len(A), np.nan) for q in (10, 50, 90))
-    ult = np.where(np.isfinite(I).all(axis=1))[0]
+    ult = np.where(np.isfinite(I[:completos]).all(axis=1))[0]
     mesmo_sinal = None
     if len(ult):
         v = I[ult[-1]]
@@ -232,6 +233,19 @@ def mes(s: pd.Series, como: str = "last") -> pd.Series:
     return g.last() if como == "last" else g.mean()
 
 
+def var12(s: pd.Series) -> pd.Series:
+    """Variação em 12 meses (%) do último dado de cada mês. No mês em curso compara com a mesma data do ano anterior, e
+    não com o fim do mês, que ainda não chegou."""
+    s = s.dropna().sort_index()
+    m = mes(s)
+    r = (m / m.shift(12) - 1) * 100
+    if len(s) and s.index[-1].to_period("M") == pd.Period(date.today(), "M"):
+        antes = s[: s.index[-1] - pd.DateOffset(years=1)]
+        if len(antes):
+            r.iloc[-1] = (s.iloc[-1] / antes.iloc[-1] - 1) * 100
+    return r
+
+
 def sgs_mes(cod: int, como: str = "last") -> pd.Series:
     return mes(sgs(cod), como)
 
@@ -329,13 +343,12 @@ def custo_emissao_dpmfi() -> pd.Series:
 # ================================================================== 1. ICF-BR
 def componentes_icf() -> pd.DataFrame:
     selic = sgs_mes(432)
-    real = selic - focus_12m("IPCA")
+    real = ((1 + selic / 100) / (1 + focus_12m("IPCA") / 100) - 1) * 100   # a mesma conta do resto do site
     di = curva_di_mensal()
-    ptax = sgs_mes(1)
-    cambio = (ptax / ptax.shift(12) - 1) * 100
+    cambio = var12(sgs(1))
     spread = monetario(20783)
     ib = ibov_diario()
-    bolsa = -(mes(ib) / mes(ib).shift(12) - 1) * 100
+    bolsa = -var12(ib)
     vol = mes(vol_realizada(ib, 63))
     conc = monetario(20631)
     ipc = ipca_indice()
@@ -344,6 +357,17 @@ def componentes_icf() -> pd.DataFrame:
     credito = -(c3 / c3.shift(12) - 1) * 100
     return pd.DataFrame({"juro_real": real, "juro_2a": di.get("di2"), "cambio": cambio, "spread": spread,
                          "bolsa": bolsa, "volatilidade": vol, "credito": credito}).sort_index()
+
+
+def _conhecido(X: pd.DataFrame, c: dict, minimo_z: int) -> tuple[pd.DataFrame, pd.Series]:
+    """Os z e o índice como seriam conhecidos no fim de cada mês, para os testes de previsão: o componente que só sai depois
+    do mês entra atrasado em `atraso_divulgacao` meses (config). Sem isso o teste usaria dado que ainda não existia."""
+    comps = c["componentes"]
+    ult = X.index.max()
+    X = pd.DataFrame({k["chave"]: X[k["chave"]].shift(k.get("atraso_divulgacao", 0)) for k in comps})
+    Z = X.apply(lambda s: z_expandido(s.dropna(), minimo_z).reindex(X.index))
+    idx, _ = composto(Z, {k["chave"]: k["peso"] for k in comps}, c["minimo_componentes"])
+    return Z.loc[idx.first_valid_index():ult] if idx.notna().any() else Z.iloc[0:0], idx
 
 
 def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> dict:
@@ -356,7 +380,7 @@ def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> di
     Z = Z.loc[idx.first_valid_index():] if idx.notna().any() else Z.iloc[0:0]
     X = X.loc[Z.index]
     idx, n = idx.loc[Z.index], n.loc[Z.index]
-    sens = sensibilidade(Z, c["minimo_componentes"])
+    sens = sensibilidade(Z, c["minimo_componentes"], completos=int((Z.index < pd.Period(date.today(), "M")).sum()))
     contr = contribuicoes(Z, pesos)
     ult = idx.last_valid_index()
     estab = {}
@@ -408,10 +432,11 @@ def icf() -> dict:
     m3 = ib.rolling(3).mean()
     g = (m3 / m3.shift(12) - 1) * 100
     conhecido = g.shift(2)                                  # IBC-Br sai cerca de 45 dias depois do mês
+    Z_c, idx_c = _conhecido(X, c, C["janela_minima_meses"])
     out["validacao"] = {"alvo": "crescimento do IBC-Br (média de 3 meses sobre um ano antes), 6 meses à frente",
                         "referencia": "autorregressivo: constante + último crescimento conhecido (2 meses antes)",
-                        "pesos_iguais": oos(g, pd.DataFrame({"g": conhecido}), idx, 6, defasagem=2),
-                        "pca": oos(g, pd.DataFrame({"g": conhecido}), pca, 6, defasagem=2)}
+                        "pesos_iguais": oos(g, pd.DataFrame({"g": conhecido}), idx_c, 6, defasagem=2),
+                        "pca": oos(g, pd.DataFrame({"g": conhecido}), pca_expandido(Z_c)[0], 6, defasagem=2)}
     out["comparacoes"] = []
     return out
 
@@ -448,8 +473,9 @@ def componentes_fiscal() -> pd.DataFrame:
 def estresse_fiscal() -> dict:
     C = cfg()
     c = C["indicadores"]["fiscal"]
-    r = _composto_completo("fiscal", componentes_fiscal(), c, C["janela_minima_meses"])
-    idx, out = r["serie"], r["out"]
+    X = componentes_fiscal()
+    out = _composto_completo("fiscal", X, c, C["janela_minima_meses"])["out"]
+    _, idx = _conhecido(X, c, C["janela_minima_meses"])
     dbgg = sgs_mes(13762)
     alvo = dbgg - dbgg.shift(12)                             # variação da dívida bruta em 12 meses
     conhecido = alvo.shift(2)
@@ -686,19 +712,19 @@ def componentes_pressao() -> pd.DataFrame:
     serv12 = ((1 + serv / 100).rolling(12).apply(np.prod, raw=True) - 1) * 100
     meta_s = pd.Series([meta_ano(p.year) for p in serv12.index], index=serv12.index, dtype=float)
     icbr = sgs_mes(27574)
-    ptax = sgs_mes(1)
     f12 = focus_12m("IPCA")
     meta_f = pd.Series([meta_ano(p.year + 1) for p in f12.index], index=f12.index, dtype=float)
     return pd.DataFrame({"nucleos": n3 - meta, "difusao": sgs_mes(21379).rolling(3).mean(), "servicos": serv12 - meta_s,
-                         "commodities": (icbr / icbr.shift(12) - 1) * 100, "cambio": (ptax / ptax.shift(12) - 1) * 100,
+                         "commodities": (icbr / icbr.shift(12) - 1) * 100, "cambio": var12(sgs(1)),
                          "expectativas": f12 - meta_f}).sort_index()
 
 
 def pressao_inflacionaria() -> dict:
     C = cfg()
     c = C["indicadores"]["pressao"]
-    r = _composto_completo("pressao", componentes_pressao(), c, C["janela_minima_meses"])
-    idx, out = r["serie"], r["out"]
+    X = componentes_pressao()
+    out = _composto_completo("pressao", X, c, C["janela_minima_meses"])["out"]
+    _, idx = _conhecido(X, c, C["janela_minima_meses"])
     i = sgs_mes(433)
     p12 = ((1 + i / 100).rolling(12).apply(np.prod, raw=True) - 1) * 100
     # alvo: inflação em 12 meses daqui a 6 meses menos a última conhecida (IPCA do mês sai no mês seguinte)
