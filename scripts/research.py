@@ -823,14 +823,14 @@ def consulta_regimes(ip: dict | None) -> dict:
             "palavras": ["regime", "regimes", "estagflacao", "reflacao", "goldilocks", "recessao", "ciclo economico", "ativos", "comportaram"],
             "resposta": ("Melhor classe em cada regime do Brasil, em retorno anualizado contra o CDI dos mesmos meses: " + "; ".join(melhor) + ".") if melhor else "Tabela de regimes indisponível.",
             "tipo_resposta": "fato calculado (regimes classificados pelo site)",
-            "tabela": {"colunas": ["Regime", "Meses"] + [f"{a} (% ao ano)" if a == "CDI" else f"{a} (% ao ano além do CDI)" for a in ativos], "linhas": linhas},
+            "tabela": {"colunas": ["Regime", "Meses"] + [f"{a} (% ao ano)" if a == "CDI" else f"{a} − CDI" for a in ativos], "linhas": linhas},
             "fontes": ["OCDE: indicador antecedente do Brasil", "BIS: inflação ao consumidor", "ANBIMA, B3 e Yahoo Finance (fonte não oficial) para os retornos"],
             "metodologia": (f"Regime do mês pela direção do indicador antecedente da OCDE (atividade) e da inflação em 12 meses, com limiares de {p.get('limiar_atividade')} e {p.get('limiar_inflacao')} "
                             f"e persistência de {p.get('persistencia_meses')} meses; o retorno usa o regime conhecido {p.get('defasagem_publicacao_meses')} meses antes (defasagem de publicação). Desde {p.get('desde')}."),
             "periodo": f"desde {p.get('desde')}" if p.get("desde") else "",
             "limitacoes": ["Alguns regimes têm poucos meses; nesses casos a média é instável.",
                            "As classes começam em datas diferentes (IDA em 2009, Índice 80/20 em 2008): a coluna Meses conta o regime inteiro, e cada classe é comparada com o CDI só nos meses em que existe.", "Classificação feita depois dos fatos, com dados revisados.",
-                           "Retornos brutos, sem custos nem impostos.", "O passado não garante o comportamento futuro."],
+                           "Colunas \"− CDI\": retorno da classe menos o do CDI nos mesmos meses, em pontos percentuais ao ano.", "Retornos brutos, sem custos nem impostos.", "O passado não garante o comportamento futuro."],
             "links": [["Indicadores do site (regimes)", "brasil.html#indicadores"], ["NTN-Bs em regimes no Quant Lab", "academia.html?ql=ntnb_regimes#quantlab"]],
             "aulas": ["f-ciclos", "inv-macroalocacao"]}
 

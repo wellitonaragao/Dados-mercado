@@ -259,17 +259,27 @@ def politica_seguro() -> dict:
 
 
 
+RE_PROJETO = re.compile(r"\b(PEC|PLP|PLN|PL|MPV?|PDL|PRS) ([\d.]+)/(\d{4})")
+
+
 def andou_depois(pol: dict, ap: dict) -> list:
     """Projetos acompanhados no texto que foram a voto, sancionados ou vetados no dia do texto ou depois dele: [item, casa, data, situação].
-    O texto da página é escrito uma vez por dia; em 21/12/2026 ele dizia "pode votar hoje" de um projeto já aprovado."""
-    texto, ids = (ap or {}).get("atualizado_em") or "9999", {str(p.get("id")) for p in (ap or {}).get("projetos", []) if p.get("id")}
+    O texto da página é escrito uma vez por dia; em 21/12/2026 ele dizia "pode votar hoje" de um projeto já aprovado.
+    Câmara e Senado dão ids diferentes ao mesmo projeto, e um cartão pode juntar dois: vale o id ou o número citado no cartão.
+    atalho: voto do mesmo dia que o texto já conta também aparece; some quando o texto guardar a hora."""
+    chave = lambda m: (m[1].replace("MPV", "MP"), m[2].replace(".", ""), m[3])  # noqa: E731
+    projetos = (ap or {}).get("projetos", [])
+    texto, ids = (ap or {}).get("atualizado_em") or "9999", {str(p["id"]): p.get("item") for p in projetos if p.get("id")}
+    citados = {chave(m): m[0] for p in projetos for m in RE_PROJETO.finditer(p.get("item") or "")}
     out = []
     for x in pol.get("propostas") or []:
         datas = [e["data"] for e in x.get("eventos") or []]
         datas += [p["data"] for p in x.get("passos") or [] if re.search(r"sancionad|promulgad|vetad", p.get("passo") or "", re.I)]
-        if str(x.get("id")) in ids and datas and max(datas) >= texto:
+        m = RE_PROJETO.search(x.get("item") or "")
+        nome = citados.get(chave(m)) if m else None  # como está no cartão, para a página achar o cartão
+        if (nome or str(x.get("id")) in ids) and datas and max(datas) >= texto:
             s = (x.get("situacao") or "").strip()
-            out.append([x["item"], x["casa"], max(datas), s.capitalize() if s.isupper() else s])
+            out.append([nome or ids[str(x["id"])] or x["item"], x["casa"], max(datas), s.capitalize() if s.isupper() else s])
     return out
 
 
