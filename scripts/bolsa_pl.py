@@ -151,6 +151,16 @@ def _razao(prov: list[dict], isin_a: str | None, isin_b: str | None) -> float | 
     return float(np.median(r)) if r else None
 
 
+def juntar_proventos(antigo: pd.DataFrame | None, novo: pd.DataFrame) -> pd.DataFrame:
+    """Dentro da janela que a B3 devolve para cada papel, vale só a resposta de hoje: quando ela remarca o pagamento ou
+    arredonda o valor, a versão velha contaria o mesmo provento duas vezes. O que é anterior à janela continua guardado."""
+    novo = novo.dropna(subset=["isin", "data_com"])
+    if antigo is not None:
+        inicio = antigo["isin"].map(novo.groupby("isin").data_com.min())
+        novo = pd.concat([antigo[inicio.isna() | (antigo.data_com < inicio)], novo])
+    return novo.dropna(subset=["isin", "data_com"]).drop_duplicates(["isin", "data_com", "pagamento", "tipo", "valor"])
+
+
 def cadastro_e_proventos(cart: pd.DataFrame, hoje: date, orcamento_min: float = ORCAMENTO_B3_MIN) -> pd.DataFrame:
     antigo = pd.read_csv(ARQ_EMPRESAS, dtype=str) if ARQ_EMPRESAS.exists() else pd.DataFrame()
     refazer = antigo.empty or not set(cart.cod) <= set(antigo.cod) or (
@@ -210,9 +220,7 @@ def cadastro_e_proventos(cart: pd.DataFrame, hoje: date, orcamento_min: float = 
     if refazer:
         emp.to_csv(ARQ_EMPRESAS, index=False)
     novo = pd.DataFrame(provs, columns=["isin", "data_com", "pagamento", "tipo", "valor", "referente", "aprovado"])
-    if ARQ_PROVENTOS.exists():
-        novo = pd.concat([pd.read_csv(ARQ_PROVENTOS, dtype={"valor": float}), novo])
-    novo = novo.dropna(subset=["isin", "data_com"]).drop_duplicates(["isin", "data_com", "pagamento", "tipo", "valor"])
+    novo = juntar_proventos(pd.read_csv(ARQ_PROVENTOS, dtype={"valor": float}) if ARQ_PROVENTOS.exists() else None, novo)
     novo.sort_values(["isin", "data_com", "pagamento"]).to_csv(ARQ_PROVENTOS, index=False)
     ev = pd.DataFrame(evs, columns=["isin", "data_com", "tipo", "fator"])
     if ARQ_EVENTOS.exists():
@@ -253,7 +261,7 @@ def _ler_zip(doc: str, ano: int) -> dict[str, pd.DataFrame]:
 
 _ATRIB = re.compile(r"Atribu[íi]do\s+a(?:os)?\s+S[óo]cios\s+da\s+Empresa\s+Controladora", re.I)
 _NAO_CONTR = re.compile(r"Atribu[íi]do\s+a(?:os)?\s+S[óo]cios\s+N[ãa]o\s+Controladores", re.I)
-_LUCRO = re.compile(r"Lucro\s*/?\s*Preju[íi]zo\s+(?:Consolidado\s+)?do\s+Per[íi]odo", re.I)
+_LUCRO = re.compile(r"Lucro\s*(?:/|ou)?\s*Preju[íi]zo\s+(?:L[íi]quido\s+)?(?:Consolidado\s+)?do\s+Per[íi]odo", re.I)
 
 
 def _lucro_doc(dre: pd.DataFrame, consolidado: bool) -> pd.DataFrame:
@@ -264,11 +272,16 @@ def _lucro_doc(dre: pd.DataFrame, consolidado: bool) -> pd.DataFrame:
     d = d[d.VERSAO == d.groupby(["CD_CVM", "DT_REFER"]).VERSAO.transform("max")]
     nivel = d.CD_CONTA.str.count(r"\.")
     chave = ["CD_CVM", "CNPJ_CIA", "DT_REFER", "ORDEM_EXERC", "DT_INI_EXERC", "DT_FIM_EXERC"]
-    tot = d[d.DS_CONTA.str.contains(_LUCRO, na=False) & (nivel == 1)].groupby(chave).VL.first()
+    total = d[d.DS_CONTA.str.contains(_LUCRO, na=False) & (nivel == 1)].drop_duplicates(chave)
+    tot = total.set_index(chave).VL
     if not consolidado:
         return tot.rename("lucro").reset_index()
-    atr = d[d.DS_CONTA.str.contains(_ATRIB, na=False) & (nivel == 2)].groupby(chave).VL.first()
-    nc = d[d.DS_CONTA.str.contains(_NAO_CONTR, na=False) & (nivel == 2)].groupby(chave).VL.first()
+    # só as linhas dentro da conta do lucro do período: a mesma divisão também existe nas operações continuadas (3.09.01),
+    # que o Banco do Brasil preenche com zero
+    filhas = d[nivel == 2].merge(total[chave + ["CD_CONTA"]].rename(columns={"CD_CONTA": "conta_total"}), on=chave, how="left")
+    filhas = filhas[filhas.conta_total.isna() | (filhas.CD_CONTA.str.rpartition(".")[0] == filhas.conta_total)]
+    atr = filhas[filhas.DS_CONTA.str.contains(_ATRIB, na=False)].groupby(chave).VL.first()
+    nc = filhas[filhas.DS_CONTA.str.contains(_NAO_CONTR, na=False)].groupby(chave).VL.first()
     t = pd.concat({"atr": atr, "nc": nc, "tot": tot}, axis=1)
     # algumas empresas preenchem o atribuído com zero e só o total; aí usa total − minoritários
     v = t.atr.where(t.atr.notna() & ((t.atr != 0) | (t.tot.fillna(0) == 0)), t.tot - t.nc.fillna(0))
@@ -430,7 +443,8 @@ def atualizar(hoje: date | None = None, forcar_cvm: bool = False) -> int:
     cart = carteira()
     emp = cadastro_e_proventos(cart, hoje)
     luc = lucros_cvm(hoje, forcar_cvm)
-    res, det = calcular(cart, emp, luc)
+    # a participação de cada papel na carteira de um dia usa os preços do fechamento anterior: o Ibovespa tem de ser o desse fechamento
+    res, det = calcular(cart, emp, luc, (date.fromisoformat(cart.data.iloc[0]) - timedelta(days=1)).isoformat())
     sem = det[det.lpa.isna()].cod.tolist()
     if sem:
         print(f"  aviso: sem lucro da CVM para {', '.join(sem)} (ficam fora do P/L)")
