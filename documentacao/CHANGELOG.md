@@ -16,7 +16,7 @@ Uma conferência independente do que foi publicado às 11h04 achou três defeito
 
 Continuação da entrada abaixo, com os achados que ficaram para depois.
 
-- Calendário econômico: a Nasdaq guarda sob a data D o que saiu em D−1. A coleta pede o dia seguinte, e o histórico foi corrigido em um dia. As divulgações de sexta, como o payroll, não vinham e foram buscadas desde 2023 (7.765 eventos a mais). A hora também estava errada em uma hora durante o horário de verão dos EUA (o IPCA aparecia às 8h).
+- Calendário econômico: a Nasdaq guarda sob a data D o que saiu em D−1. A coleta pede o dia seguinte, e o histórico foi corrigido em um dia. As divulgações de sexta, como o payroll, não vinham e foram buscadas desde 2023 (7.899 eventos a mais). Em 10 sextas a própria Nasdaq não tem nada guardado, entre elas 06/03/2026, o payroll de fevereiro. A hora também estava errada em uma hora durante o horário de verão dos EUA (o IPCA aparecia às 8h).
 - Índice de surpresas: só com pelo menos 4 divulgações em 30 dias. Onde faltam, a linha se interrompe em vez de ligar os dois lados. Consenso de outra base na inflação ao consumidor não vira surpresa. A reunião do Fed de outubro de 2027, sem decisão de juros, saiu da agenda.
 - Leilões do Tesouro americano: a base antiga parou em 16/10/2026. A nova traz os 78 resultados que faltavam e os 5 já anunciados. Prazos em português ("19 anos e 11 meses").
 - Coletas: pregão de 16/12 recuperado; falhas que passavam em silêncio agora contam como falha. Testes das contas centrais com valores calculados à mão.
