@@ -3,8 +3,8 @@
     python scripts/resumo_diario.py pauta      o que já foi dito, os formatos livres e o que saiu do normal
     python scripts/resumo_diario.py conferir   confere config/cenario.json; se passar, registra a edição
 
-O texto continua em config/cenario.json: "resumo_geral" é o corpo e "edicao" traz formato, título, abertura, intertítulos,
-número do dia, retomada e pergunta. As regras de escrita ficam no "_estilo" do mesmo arquivo. As edições publicadas ficam em
+O texto continua em config/cenario.json: "resumo_geral" é a história e "edicao" traz formato, título, abertura, notas curtas,
+número do dia e "Fique atento". As regras de escrita ficam no "_estilo" do mesmo arquivo. As edições publicadas ficam em
 dados/cenario/edicoes.json (só acrescenta; a do dia pode ser refeita). A coleta diária também registra
 (macro.atualizar), para o histórico não depender da conferência.
 """
@@ -43,9 +43,11 @@ ASSUNTOS = {
 ABERTURAS_GASTAS = ("no brasil", "lá fora", "para acompanhar", "no exterior", "no fiscal", "aqui,", "enquanto isso")
 JANELA = 5            # edições anteriores que contam
 MAX_NUMEROS = 8       # os números do dia já estão no quadro ao lado
-PALAVRAS = (110, 210)
-PARAGRAFOS = (3, 4)
-PALAVRAS_ABERTURA = (12, 45)
+PALAVRAS = (150, 290)
+PARAGRAFOS = (3, 5)
+PALAVRAS_ABERTURA = (40, 100)
+PALAVRAS_NOTA = (12, 90)
+NOTAS, ATENTO = (3, 5), (2, 5)
 MAX_IGUAIS = 0.04     # parte das sequências de 4 palavras que já apareceu em alguma das edições da janela
 
 
@@ -95,6 +97,11 @@ def sequencias(texto: str) -> set[tuple]:
     return set(zip(*(p[i:] for i in range(4))))
 
 
+def corrido(e: dict) -> str:
+    """Tudo o que a pessoa lê na edição, para comparar uma com a outra."""
+    return "\n\n".join([e.get("abertura") or "", e["texto"], *(n.get("texto") or "" for n in e.get("notas") or [])])
+
+
 def gastos(anteriores: list[dict]) -> set[str]:
     """Assuntos que estiveram em pelo menos 3 das últimas 5 edições."""
     vistos = [assuntos(e["texto"]) for e in anteriores[-JANELA:]]
@@ -114,45 +121,46 @@ def conferir(nova: dict, hist: list[dict], ids: set[str]) -> list[str]:
         erros.append(f"edicao.formato: '{nova['formato']}' já foi usado numa das duas últimas edições; troque.")
     n = len(texto.split())
     if not PALAVRAS[0] <= n <= PALAVRAS[1] or not PARAGRAFOS[0] <= len(pars) <= PARAGRAFOS[1]:
-        erros.append(f"resumo_geral: {n} palavras em {len(pars)} parágrafos; o tamanho é de {PALAVRAS[0]} a {PALAVRAS[1]} palavras em {PARAGRAFOS[0]} ou {PARAGRAFOS[1]} parágrafos.")
-    abre, inter = nova.get("abertura") or "", nova.get("intertitulos") or []
-    if not PALAVRAS_ABERTURA[0] <= len(abre.split()) <= PALAVRAS_ABERTURA[1] or re.match(r"(bom dia|boa tarde|boa noite|olá|oi)\b", abre, re.I):
-        erros.append(f"edicao.abertura: de {PALAVRAS_ABERTURA[0]} a {PALAVRAS_ABERTURA[1]} palavras, sem cumprimento (a página põe o da hora de quem lê).")
+        erros.append(f"resumo_geral: {n} palavras em {len(pars)} parágrafos; o tamanho é de {PALAVRAS[0]} a {PALAVRAS[1]} palavras em {PARAGRAFOS[0]} a {PARAGRAFOS[1]} parágrafos.")
+    abre, notas, atento = nova.get("abertura") or "", nova.get("notas") or [], nova.get("atento") or []
+    if not PALAVRAS_ABERTURA[0] <= len(abre.split()) <= PALAVRAS_ABERTURA[1] or len(paragrafos(abre)) != 2 or re.match(r"(bom dia|boa tarde|boa noite|olá|oi)\b", abre, re.I):
+        erros.append(f"edicao.abertura: 2 parágrafos, de {PALAVRAS_ABERTURA[0]} a {PALAVRAS_ABERTURA[1]} palavras, sem cumprimento (a página põe o da hora de quem lê).")
     elif numeros(abre):
         erros.append("edicao.abertura: sem números; eles entram no corpo.")
     elif abertura(abre) in {abertura(h.get("abertura") or "") for h in ant}:
         erros.append("edicao.abertura: começa como a de uma edição recente; mude.")
-    if len(inter) != len(pars) or not all(i and len(i) <= 45 for i in inter):
-        erros.append("edicao.intertitulos: um por parágrafo do resumo_geral, de até 45 letras.")
-    velhos = {i.lower() for h in ant for i in h.get("intertitulos") or []}
-    for i in inter:
-        if i.lower() in velhos:
-            erros.append(f"edicao.intertitulos: '{i}' já apareceu nas últimas {JANELA} edições; escreva outro.")
+    if not NOTAS[0] <= len(notas) <= NOTAS[1]:
+        erros.append(f"edicao.notas: de {NOTAS[0]} a {NOTAS[1]} notas; esta tem {len(notas)}.")
+    velhos = {(n.get("titulo") or "").lower() for h in ant for n in h.get("notas") or []}
+    for n in notas:
+        t, k = n.get("titulo") or "", len((n.get("texto") or "").split())
+        if not t or len(t) > 45 or not PALAVRAS_NOTA[0] <= k <= PALAVRAS_NOTA[1]:
+            erros.append(f"edicao.notas: '{t}' precisa de título de até 45 letras e texto de {PALAVRAS_NOTA[0]} a {PALAVRAS_NOTA[1]} palavras (tem {k}).")
+        if t.lower() in velhos:
+            erros.append(f"edicao.notas: '{t}' já foi título nas últimas {JANELA} edições; escreva outro.")
     if len(numeros(texto)) > MAX_NUMEROS:
         erros.append(f"resumo_geral: {len(numeros(texto))} números; fique com até {MAX_NUMEROS}, os que a história precisa.")
     usadas = {abertura(p) for h in ant for p in paragrafos(h["texto"])}
     for p in pars:
         if p.lower().startswith(ABERTURAS_GASTAS) or abertura(p) in usadas:
             erros.append(f"resumo_geral: parágrafo começa como outro recente (\"{' '.join(p.split()[:3])}…\"); mude a abertura.")
-    retomada = nova.get("retomada") or []
     for a in sorted(gastos(ant) & assuntos(texto) - assuntos(titulo)):
-        erros.append(f"resumo_geral: '{a}' já esteve em 3 das últimas {JANELA} edições; só volta se for o tema do título, ou então em edicao.retomada, com o que mudou.")
-    seqs = sequencias(texto)
+        erros.append(f"resumo_geral: '{a}' já esteve em 3 das últimas {JANELA} edições; só volta se for o tema do título, ou então numa nota, com o que mudou.")
+    seqs = sequencias(corrido(nova))
     for h in ant:
-        iguais = len(seqs & sequencias(h["texto"])) / max(1, len(seqs))
+        iguais = len(seqs & sequencias(corrido(h))) / max(1, len(seqs))
         if iguais > MAX_IGUAIS:
-            erros.append(f"resumo_geral: {iguais:.0%} das frases repetem a edição de {h['data']}; reescreva.")
+            erros.append(f"{iguais:.0%} das frases repetem a edição de {h['data']}; reescreva.")
     num = nova.get("numero") or {}
     if num.get("indicador") not in ids or not num.get("valor") or not num.get("texto"):
         erros.append("edicao.numero: precisa de valor, texto e indicador (um id de config/visao_geral.json, para o gráfico).")
     elif num["indicador"] in [(h.get("numero") or {}).get("indicador") for h in ant]:
         erros.append(f"edicao.numero: o indicador '{num['indicador']}' já foi o número do dia nas últimas {JANELA} edições; escolha outro.")
-    if ant and not all(r.get("antes") and r.get("agora") for r in retomada or [{}]):
-        erros.append("edicao.retomada: traga de 1 a 3 assuntos de edições anteriores, com 'antes' e 'agora'.")
-    if not (nova.get("pergunta") or {}).get("texto") or not re.fullmatch(r"\d{4}-\d\d-\d\d", (nova.get("pergunta") or {}).get("quando") or ""):
-        erros.append("edicao.pergunta: precisa de texto e de 'quando' (AAAA-MM-DD), a data em que a resposta deve sair.")
-    if re.search(r"[–—]", " ".join([titulo, abre, *inter, texto])):
-        erros.append("Sem travessão no título, na abertura, nos intertítulos e no texto.")
+    quando = [a["quando"] for a in atento if a.get("quando")]
+    if not ATENTO[0] <= len(atento) <= ATENTO[1] or not all(a.get("texto") for a in atento) or not quando or not all(re.fullmatch(r"\d{4}-\d\d-\d\d", q) for q in quando):
+        erros.append(f"edicao.atento: de {ATENTO[0]} a {ATENTO[1]} itens com texto, e 'quando' (AAAA-MM-DD) nos que têm data; pelo menos um tem.")
+    if re.search(r"[–—]", " ".join([titulo, corrido(nova), *(n.get("titulo") or "" for n in notas), *(a.get("texto") or "" for a in atento)])):
+        erros.append("Sem travessão no título, na abertura, na história, nas notas e no 'Fique atento'.")
     return erros
 
 
@@ -162,11 +170,11 @@ def pauta(hist: list[dict], hoje: date) -> str:
     usados = [h.get("formato") for h in ant[-2:]]
     ind = [i for i in visao_geral.montar()["indicadores"] if not i.get("sem_dados")]
     lin = ["FORMATOS LIVRES HOJE"] + [f"- {k}: {v}" for k, v in FORMATOS.items() if k not in usados]
-    lin += ["", f"ASSUNTOS GASTOS (3 ou mais das últimas {JANELA} edições): só no título ou na retomada, com o que mudou",
+    lin += ["", f"ASSUNTOS GASTOS (3 ou mais das últimas {JANELA} edições): só no título ou numa nota, com o que mudou",
             "- " + (", ".join(sorted(gastos(ant))) or "nenhum")]
     lin += ["", "JÁ USADOS", *(f"- {h['data']}: {h.get('titulo') or h['texto'][:90]} | número: {(h.get('numero') or {}).get('indicador') or 'nenhum'}" for h in ant)]
-    lin += ["", "PERGUNTAS QUE FICARAM (responda na retomada as que venceram)",
-            *(f"- {h['data']}, para {h['pergunta']['quando']}: {h['pergunta']['texto']}" for h in ant if h.get("pergunta"))]
+    lin += ["", "FIQUE ATENTO DAS EDIÇÕES ANTERIORES (conte o que aconteceu com o que venceu)",
+            *(f"- {h['data']}, para {a.get('quando') or 'sem data'}: {a['texto']}" for h in ant for a in h.get("atento") or [])]
     for k, nome in (("d", "NO DIA"), ("s", "NA SEMANA")):
         mov = sorted((i for i in ind if i["var_z"].get(k)), key=lambda i: -abs(i["var_z"][k]))[:6]
         lin += ["", f"MAIS FORA DO NORMAL {nome}", *(f"- {i['nome']} ({i['id']}): {i['var_txt'][k]}, {abs(i['var_z'][k]):.1f} vez(es) a oscilação típica, dado de {i['data']}" for i in mov)]
