@@ -208,3 +208,49 @@ def test_prisma_usa_o_mes_da_aba():
     ], dtype=object)
     assert fd.ler_prisma_aba(df, "Ago2024").envio.unique().tolist() == ["2024-08-01"]
     assert fd.ler_prisma_aba(df).envio.unique().tolist() == ["2024-07-01"]
+
+
+# ---------------------------------------------------------------- projeções da IFI no RAF
+RAF_MP = """Dívida Bruta do Governo Geral (% do PIB)  82,5 82,8 ▲ 86,4 86,2 ▼
+MÉDIO PRAZO
+  Projeções
+2025 2026 2027 2028 2029
+PIB – crescimento real (% a.a.) 2,51 1,71 0,87 1,67 2,29
+PIB – nominal (R$ bilhões) 12.818 13.706 14.621 15.566 16.596
+IPCA – acum. (% no ano) 4,26 5,17 5,14 3,92 3,46
+Taxa de câmbio – fim de período
+(R$/US$) 5,50 5,65 5,71 5,76 5,86
+Ocupação – crescimento (%) 1,79 1,00 0,35 0,54 0,78
+Massa salarial – crescimento (%) 6,07 4,43 2,61 1,67 2,29
+Selic – fim de período (% a.a.) 15,00 13,75 12,25 10,50 9,50
+Juros reais ex ante (% a.a.) 9,60 6,96 6,38 5,55 5,53
+Resultado Primário do Setor Público
+Consolidado (% do PIB) −0,43 −0,47 −0,26 -0,23 0,10
+dos quais Governo Central −0,48 −0,37 −0,20 −0,18 0,10
+Juros Nominais Líquidos (% do PIB) 7,86 9,04 8,77 8,08 7,61
+Resultado Nominal (% do PIB) −8,29 −9,51 −9,03 −8,30 −7,51
+Dívida Bruta do Governo Geral (%
+do PIB) 78,2 82,8 86,2 89,4 91,5
+"""  # recorte do RAF 119 (dez/2026), com os dois sinais de menos que os relatórios usam
+
+
+def test_ler_raf_medio_prazo():
+    df = fd.ler_raf(RAF_MP, "2026-12-01")
+    v = df.set_index(["variavel", "ano"]).valor
+    assert len(df) == 13 * 5 and set(df.atualizacao) == {"2026-12-01"}
+    assert v[("Dívida Bruta do Governo Geral (% do PIB)", 2029)] == 91.5
+    assert v[("PIB – nominal (R$ bilhões)", 2026)] == 13706
+    assert v[(pf.IFI_NOMES["primario"], 2026)] == -0.47 and v[(pf.IFI_NOMES["primario"], 2028)] == -0.23
+    assert v[(pf.IFI_NOMES["primario_central"], 2029)] == 0.10
+
+
+def test_ler_raf_sem_tabela_ou_com_linha_faltando():
+    assert fd.ler_raf("Relatório de novembro, só com o curto prazo", "2026-11-01").empty
+    with pytest.raises(RuntimeError, match="Selic"):
+        fd.ler_raf(RAF_MP.replace("Selic", "Taxa básica"), "2026-12-01")
+
+
+@pytest.mark.skipif(not (FIS / "ifi_projecoes.csv").exists(), reason="sem dados coletados")
+def test_projecoes_ifi_mesmas_variaveis_em_cada_atualizacao():
+    d = pd.read_csv(FIS / "ifi_projecoes.csv")
+    assert d.groupby("atualizacao").variavel.apply(lambda x: tuple(sorted(set(x)))).nunique() == 1

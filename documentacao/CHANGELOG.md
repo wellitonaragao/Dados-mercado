@@ -2,6 +2,15 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: projeções da IFI, publicação depois dos testes e páginas mais leves
+
+Pedido de 21/12/2026: fazer o que tinha ficado na lista do que faltava.
+
+- Projeções da IFI: a planilha que o site lê não é atualizada desde 18/12/2025. O coletor (`fiscal_divida.ifi`) passou a ler também a tabela "Médio prazo" do Relatório de Acompanhamento Fiscal, que sai em junho e dezembro. Entraram as revisões de 06/2026 e 12/2026 (`dados/fiscal/ifi_projecoes.csv`). Em "Expectativas fiscais", o primário de 2026 passou de −0,72% para −0,47% do PIB e a dívida bruta de 2028, de 90,1% para 89,4%.
+- Publicação: `pagina.yml` só publica se os testes e o teste de fumaça passarem. `coleta-diaria.yml` faz o teste de fumaça antes de publicar; se ele falhar, os dados são gravados e o site fica na versão anterior. A conferência dos dados coletados (`test_integridade_dados.py`) continua em `testes.yml` e não segura a publicação.
+- Páginas mais leves: os dados embutidos vão em formato menor (`scripts/compacta.py`) e voltam iguais ao abrir. Exterior passou de 9,8 para 5,7 MB, Brasil de 8,5 para 5,1, Juros de 8,0 para 6,2 e Atividade de 6,1 para 3,5.
+- Testes novos: `testes/test_compacta.py` e a leitura do RAF em `testes/test_fiscal_divida.py`.
+
 ## 21/12/2026: gráficos de mercado (índices, moedas e commodities)
 
 Pedido de 21/12/2026: ver o gráfico de um índice específico, como o S&P 500, que o site não tinha.

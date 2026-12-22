@@ -1321,7 +1321,22 @@ select{max-width:100%;text-overflow:ellipsis}
 <dialog id="secoes-dlg" aria-labelledby="secoes-tit" data-lenis-prevent><div class="cab"><h2 id="secoes-tit">Nesta página</h2><button type="button" class="fechar" aria-label="Fechar a lista de seções"><i data-lucide="x"></i></button></div><nav class="lista" aria-label="Seções desta página"></nav></dialog>
 
 <script>
-const D = /*__DADOS__*/null;
+// refaz os dados guardados em formato menor por scripts/compacta.py
+function expandir(p) {
+  if (!p || !p["§d"]) return p;
+  const dia = new Map(), data = (n) => { let t = dia.get(n); if (!t) dia.set(n, t = new Date(n * 864e5).toISOString().slice(0, 10)); return t; };
+  const datas = p["§d"].map(([t, passos]) => { let n = Date.parse(t) / 864e5; return [t, ...passos.map((x) => data(n += x))]; });
+  const abre = (o) => {
+    if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) if (o[i] !== null && typeof o[i] === "object") o[i] = abre(o[i]); return o; }
+    if (o["§"] !== undefined) return datas[o["§"]].slice();
+    if (o["§v"]) return o["§i"].map((i) => o["§v"][i]);
+    if (o["§c"]) { const c = o["§c"].map(abre); return c[0].map((_, i) => c.map((x) => x[i])); }
+    for (const k in o) if (o[k] !== null && typeof o[k] === "object") o[k] = abre(o[k]);
+    return o;
+  };
+  return abre(p.dados);
+}
+const D = expandir(/*__DADOS__*/null);
 /*__QUANTLAB__*/
 
 // ============================================================ utilidades

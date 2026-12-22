@@ -31,9 +31,18 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r requirements-testes.txt
       - name: Gerar página
         run: python scripts/gerar_painel.py
+      # Só publica se os testes passarem; se falharem, o site fica na versão anterior. A conferência dos dados coletados
+      # (test_integridade_dados) fica de fora: um dado fora do esperado aparece em testes.yml, mas não segura o resumo do dia.
+      - name: Rodar testes
+        run: python -m pytest testes -q --ignore=testes/test_integridade_dados.py
+      - name: Teste de fumaça das páginas
+        working-directory: testes/fumaca
+        run: |
+          npm install --no-audit --no-fund
+          node fumaca.js ../../docs
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
           path: docs
