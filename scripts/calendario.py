@@ -146,7 +146,10 @@ def cli() -> None:
             print(f"  OCDE CLI {nome}: {e}")
     if not linhas:
         raise RuntimeError("a OCDE não devolveu o indicador antecedente")
-    out = pd.DataFrame(linhas, columns=["mes", "pais", "cli"]).drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
+    out = pd.DataFrame(linhas, columns=["mes", "pais", "cli"])
+    if ARQ_CLI.exists():  # a OCDE às vezes devolve só parte dos meses: o que já estava guardado fica
+        out = pd.concat([pd.read_csv(ARQ_CLI), out], ignore_index=True)
+    out = out[out.mes >= "1995-01-01"].drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
     ARQ_CLI.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(ARQ_CLI, index=False)
     print(f"  OCDE CLI: {out.pais.nunique()} países, até {out.mes.max()}")

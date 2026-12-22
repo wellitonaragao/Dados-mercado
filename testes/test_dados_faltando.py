@@ -7,6 +7,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import comum  # noqa: E402
+import global_painel as gp  # noqa: E402
 import macro  # noqa: E402
 
 
@@ -25,3 +26,8 @@ def test_serie_do_fred_tem_um_nome_so(tmp_path):
     pd.DataFrame({"codigo": ["WTREGEN", "WTREGEN"], "serie": ["nome antigo", macro.FRED["WTREGEN"]], "data": ["2026-10-21", "2026-10-28"], "valor": [1, 2]}).to_csv(f, index=False)
     macro._nomes_atuais(f)
     assert set(pd.read_csv(f).serie) == {macro.FRED["WTREGEN"]}
+
+
+def test_mes_com_buraco_nao_entra_no_total():
+    datas = pd.Series(["2026-09-29", "2026-10-06", "2026-10-13", "2026-11-30", "2026-12-07", "2026-12-14"])
+    assert gp.meses_incompletos(datas) == {pd.Timestamp("2026-10-01"), pd.Timestamp("2026-11-01")}
