@@ -17,6 +17,11 @@ def test_dia_parcial_no_fim_sai():
     assert list(sem_dias_parciais(df).data) == ["2026-12-08", "2026-12-09", "2026-12-10"]
 
 
+def test_primeiro_dia_do_mes_parcial_sai():
+    dez = [_dia(f"2026-12-{d:02d}", 4000) for d in range(1, 31)]
+    assert sem_dias_parciais(pd.DataFrame([*dez, _dia("2027-01-04", 120)])).data.max() == "2026-12-30"
+
+
 def test_feriado_no_meio_fica():
     # feriados têm poucos fundos de verdade e não podem sumir da base
     df = pd.DataFrame([_dia("2026-12-08", 4000), _dia("2026-12-09", 30), _dia("2026-12-10", 3950)])

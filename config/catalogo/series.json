@@ -8,7 +8,7 @@
    "fonte": "ANBIMA",
    "coletor": "scripts/anbima.py",
    "tipo": "realizado",
-   "unidade": "% a.a. (spread sobre o DI)",
+   "unidade": "% a.a. (spread sobre a curva de títulos públicos)",
    "frequencia": "diária",
    "revisoes": "não",
    "exportacao_liberada": false
@@ -280,7 +280,7 @@
   {
    "arquivo": "dados/cenario/calendario_economico.csv",
    "nome": "Calendário econômico com consenso",
-   "fonte": "Nasdaq, via OpenBB (não oficial)",
+   "fonte": "Nasdaq, pelo cliente do OpenBB (não oficial)",
    "coletor": "scripts/calendario.py",
    "tipo": "expectativa e realizado",
    "unidade": "unidade de cada indicador",
@@ -1330,12 +1330,23 @@
   {
    "arquivo": "dados/global/tesouro_leiloes.csv",
    "nome": "Resultados dos leilões de títulos do Tesouro americano",
-   "fonte": "U.S. Treasury (Auctions Query e comunicados de resultado em PDF, Fiscal Data)",
+   "fonte": "U.S. Treasury (Treasury Securities Auctions Data, Fiscal Data)",
    "coletor": "scripts/global_macro.py",
    "tipo": "registro",
    "unidade": "US$ bilhões, %, razão",
-   "frequencia": "por evento",
+   "frequencia": "semanal",
    "revisoes": "não",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/global/tesouro_leiloes_anunciados.csv",
+   "nome": "Leilões de títulos do Tesouro americano já anunciados, sem resultado",
+   "fonte": "U.S. Treasury (Treasury Securities Auctions Data, Fiscal Data)",
+   "coletor": "scripts/global_macro.py",
+   "tipo": "calendário",
+   "unidade": "US$ bilhões",
+   "frequencia": "diária",
+   "revisoes": "arquivo regravado a cada coleta",
    "exportacao_liberada": true
   },
   {

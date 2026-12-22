@@ -1,6 +1,9 @@
 """Falhas na coleta: contrato da B3 sem negócio e orçamento de tempo da coleta macro."""
 import sys
+from datetime import date
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -58,7 +61,7 @@ def test_fonte_lenta_nao_segura_as_outras_tarefas(monkeypatch):
             gravou.append(list(ex.map(consulta, range(20))))
 
     for nome in ("sgs focus focus_mensal externo copom pib leiloes premio_prazo atividade_ibge calendario _global _mundo _fiscal _fiscal_divida "
-                 "_economia_real _global_macro _liquidez _credito_privado _b3_participacao _bolsa_pl _indices_b3 _anbima_projecoes _leituras _calendario").split():
+                 "_economia_real _global_macro _liquidez _credito_privado _b3_participacao _bolsa_pl _indices_b3 _anbima_projecoes _leituras _calendario _focus_extra _fed_sep _gpr").split():
         monkeypatch.setattr(macro, nome, lambda *a: seguintes.append(1))
     for modulo in ("cvm_fluxos", "monetario", "cenario_prob", "resumo_diario"):
         monkeypatch.setattr(importlib.import_module(modulo), "atualizar", lambda *a: seguintes.append(1))
@@ -71,3 +74,87 @@ def test_fonte_lenta_nao_segura_as_outras_tarefas(monkeypatch):
     assert macro.atualizar() == 1 and macro.FALHAS == ["Política (Câmara e Senado)"]
     assert len(gravou) == 1 and len(seguintes) == 2 * n
     assert requests.get("https://exemplo.invalid") == "ok"  # o limite acaba junto com a tarefa
+
+
+def _sgs(monkeypatch, tmp_path, falha):
+    import macro
+
+    class R:
+        def json(self):
+            return [{"data": "01/12/2026", "valor": "1.5"}]
+
+    pedidos = []
+
+    def _get(url, **kw):
+        cod = int(url.split("bcdata.sgs.")[1].split("/")[0])
+        pedidos.append(cod)
+        if falha(cod):
+            raise RuntimeError("falha ao acessar")
+        return R()
+
+    monkeypatch.setattr(macro, "PASTA", tmp_path)
+    monkeypatch.setattr(macro, "SGS", {c: (f"série {c}", "M") for c in (1, 2, 3, 4, 5)})
+    monkeypatch.setattr(macro, "_get", _get)
+    return macro, pedidos
+
+
+def test_serie_do_bcb_sem_resposta_nao_passa_em_silencio(monkeypatch, tmp_path):
+    import pandas as pd
+    macro, _ = _sgs(monkeypatch, tmp_path, lambda c: c == 3)
+    pd.DataFrame({"codigo": [3], "serie": ["série 3"], "data": ["2026-11-01"], "valor": [9.0]}).to_csv(tmp_path / "bcb_sgs.csv", index=False)
+    with pytest.raises(RuntimeError, match="1 de 5 séries"):
+        macro.sgs(date(2026, 10, 20))
+    x = pd.read_csv(tmp_path / "bcb_sgs.csv")
+    assert x.codigo.tolist() == [1, 2, 3, 4, 5]
+    assert x.valor[x.codigo == 3].item() == 9.0  # a que falhou mantém o dado anterior
+
+
+def test_limite_de_tempo_nao_perde_as_series_que_ja_vieram(monkeypatch, tmp_path):
+    import pandas as pd
+    macro, _ = _sgs(monkeypatch, tmp_path, lambda c: False)
+    normal = macro._get
+
+    def _get(url, **kw):
+        if ".4/" in url:
+            raise macro.TempoEsgotado()
+        return normal(url, **kw)
+
+    monkeypatch.setattr(macro, "_get", _get)
+    with pytest.raises(macro.TempoEsgotado):
+        macro.sgs(date(2026, 10, 20))
+    assert pd.read_csv(tmp_path / "bcb_sgs.csv").codigo.tolist() == [1, 2, 3]
+
+
+def test_pagina_de_erro_com_codigo_200_e_pedida_de_novo(monkeypatch):
+    import macro
+    import requests
+    respostas = [b"<html>erro</html>", b"[1]"]
+
+    def get(*a, **k):
+        r = requests.Response()
+        r.status_code, r._content = 200, respostas.pop(0)
+        return r
+
+    monkeypatch.setattr(macro.requests, "get", get)
+    monkeypatch.setattr(macro.time, "sleep", lambda s: None)
+    assert macro._get("https://exemplo.test", js=True).json() == [1]
+
+
+def test_bcb_fora_do_ar_para_depois_de_tres_series(monkeypatch, tmp_path):
+    macro, pedidos = _sgs(monkeypatch, tmp_path, lambda c: True)
+    with pytest.raises(RuntimeError, match="5 de 5 séries"):
+        macro.sgs(date(2026, 10, 20))
+    assert pedidos == [1, 2, 3]
+
+
+def test_rotina_rebaixa_os_ultimos_pregoes_e_acusa_dia_vazio(monkeypatch):
+    """O pregão de 16/12/2026 foi gravado pela metade e nunca mais conferido."""
+    import rotina
+    monkeypatch.setattr(rotina, "hoje_brasilia", lambda: date(2026, 12, 21))
+    monkeypatch.setattr(rotina, "agora_brasilia", lambda: (19, 0))
+    monkeypatch.setattr(rotina, "ja_tem", lambda base, d: base == "di1" or d.day != 15)
+    monkeypatch.setattr(b3_futuros, "ja_coletado", lambda prod, d: True)
+    pedidos = []
+    monkeypatch.setattr(rotina, "coletar", lambda base, d: pedidos.append((base, d.day)) or base == "di1")
+    assert rotina.main(["di1", "ettj"]) == 1  # a ANBIMA respondeu sem dado num dia com pregão
+    assert pedidos == [("di1", 18), ("di1", 21), ("ettj", 15)]

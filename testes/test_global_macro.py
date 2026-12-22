@@ -51,7 +51,8 @@ def test_titulo_leilao_agrupa_reaberturas_no_prazo_padrao():
     t = pd.Series({"security_type": "Note", "security_term": "4-Year 10-Month", "inflation_index_security": "Yes", "floating_rate": "No"})
     assert gp.titulo_leilao(t) == "TIPS 5 anos"
     b = pd.Series({"security_type": "Bill", "security_term": "13-Week", "inflation_index_security": "No", "floating_rate": "No"})
-    assert gp.titulo_leilao(b) == "Bill 13-Week"
+    assert gp.titulo_leilao(b) == "Bill 13 semanas"
+    assert gp.prazo_pt("19-Year 11-Month") == "19 anos e 11 meses" and gp.prazo_pt("1-Year 1-Month") == "1 ano e 1 mês"
 
 
 def test_decisoes_fed_so_mudancas(monkeypatch):
@@ -97,18 +98,20 @@ def test_montar_tem_textos_e_fontes():
     json.dumps(m)  # serializável para a página
 
 
-def test_leiloes_anunciados_ignora_datas_passadas(monkeypatch, tmp_path):
-    realizados = [{c: None for c in gm.CAMPOS_LEILAO} | {"auction_date": "2026-10-15", "issue_date": "2026-10-20", "security_type": "Note", "security_term": "10-Year", "bid_to_cover_ratio": "2.5"}]
-    anunciados = [{"security_type": "Note", "security_term": "5-Year", "reopening": "No", "offering_amt": "26000000000", "announcemt_date": "2026-10-15", "auction_date": "2026-10-22", "issue_date": "2026-10-30"},
-                  {"security_type": "Bond", "security_term": "30-Year", "reopening": "No", "offering_amt": "25000000000", "announcemt_date": "2099-01-02", "auction_date": "2099-01-10", "issue_date": "2099-01-15"}]
-    def fd(endpoint, params):
-        if "upcoming" in endpoint:
-            return []
-        return realizados if params.get("filter", "").startswith("auction_date:gte") else anunciados
-    monkeypatch.setattr(gm, "_fd", fd)
+def test_leiloes_da_base_nova(monkeypatch, tmp_path):
+    vazio = {v: "null" for v in gm.CAMPOS_LEILAO.values()}
+    linha = lambda dia, **k: vazio | {"comp_auction_close_date": dia, "issue_date": dia, "security_type": "Note", "announcemt_date": "2026-10-15"} | k
+    base = [linha("2026-12-10", security_term="10-Year", bid_to_cover_ratio="2.5", offering_amt="39000000000", grand_total_par_awarded="40000000000"),
+            linha("2026-12-22", security_type="Bill", security_term="364-Day", bid_to_cover_ratio="3.25"),  # no dia, em dias
+            linha("2026-12-22", security_type="Bill", security_term="90-Day", bid_to_cover_ratio="2.8"),
+            linha("2026-12-22", security_type="Bill", security_term="42-Day", cash_management_bill="Yes", bid_to_cover_ratio="2.7"),
+            linha("2001-09-11", security_term="4-Week"),  # leilão cancelado: data passada, sem resultado
+            linha("2099-01-10", security_term="4-Year 10-Month", inflation_protected="Yes", offering_amt="24000000000")]
+    monkeypatch.setattr(gm, "_fd", lambda endpoint, params: base)
     monkeypatch.setattr(gm, "PASTA", tmp_path)
-    monkeypatch.setattr(gm, "_gravar", lambda *a, **k: None)
-    monkeypatch.setattr(gm, "resultados_pdf", lambda dias: [])
     gm.leiloes_eua()
+    d = pd.read_csv(tmp_path / "tesouro_leiloes.csv")
+    assert d.security_term.tolist() == ["10-Year", "13-Week", "42-Day", "52-Week"] and d.offering_amt[0] == 39 and d.total_accepted[0] == 40
+    assert d.floating_rate[0] == "No"  # em branco na base nova = não se aplica
     a = pd.read_csv(tmp_path / "tesouro_leiloes_anunciados.csv")
-    assert list(a.auction_date) == ["2099-01-10"]
+    assert a.auction_date.tolist() == ["2099-01-10"] and gp.titulo_leilao(a.iloc[0]) == "TIPS 5 anos"

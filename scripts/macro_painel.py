@@ -975,8 +975,11 @@ def fluxo_fundos() -> dict:
         return {"colunas": [], "linhas": []}
     f["mes"] = f.data.str[:7] + "-01"
     m = f.groupby(["mes", "grupo"]).agg(liquida=("liquida", "sum"), dias=("data", "nunique")).reset_index()
-    pl = f.sort_values("data").groupby(["mes", "grupo"]).pl.last().reset_index()
-    m = m.merge(pl, on=["mes", "grupo"])
+    # patrimônio só de dia completo: nos mais recentes faltam fundos grandes, e a soma caía 5% em dois dias (18/12/2026)
+    n = f.groupby("data").fundos.sum()
+    cheios = n.index[n >= 0.985 * n.rolling(30, min_periods=1).median()]
+    pl = f[f.data.isin(cheios)].sort_values("data").groupby(["mes", "grupo"]).pl.last().reset_index()
+    m = m.merge(pl, on=["mes", "grupo"], how="left")
     m["liquida"] = (m.liquida / 1000).round(2)  # R$ bilhões
     m["pl"] = (m.pl / 1e6).round(3)  # R$ trilhões
     return tab(m.sort_values(["grupo", "mes"]), ["mes", "grupo", "liquida", "pl", "dias"])

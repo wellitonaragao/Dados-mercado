@@ -809,26 +809,28 @@ def consulta_regimes(ip: dict | None) -> dict:
         lin = [l["regime"], l["meses"]]
         for a in ativos:
             x = l["ativos"].get(a)
-            lin.append(None if not x else x["anual"])
+            lin.append(None if not x else x["anual"] if a == "CDI" else x["sobre_cdi"])
         linhas.append(lin)
     melhor = []
     for l in ret.get("tabela", []):
-        xs = [(a, l["ativos"][a]["anual"]) for a in ativos if l["ativos"].get(a) and a != "CDI" and l["ativos"][a]["anual"] is not None]
+        # cada classe tem um início (IDA em 2009, 80/20 em 2008): só o retorno contra o CDI dos mesmos meses é comparável entre elas
+        xs = [(a, l["ativos"][a]["sobre_cdi"]) for a in ativos if l["ativos"].get(a) and a != "CDI" and l["ativos"][a]["sobre_cdi"] is not None]
         if xs:
             a, v = max(xs, key=lambda z: z[1])
-            melhor.append(f"{l['regime']}: {a} ({_br(v, 1)}% ao ano)")
+            melhor.append(f"{l['regime']}: {a} ({'+' if v > 0 else ''}{_br(v, 1)}% ao ano além do CDI, em {l['ativos'][a]['n']} meses)")
     p = reg.get("parametros", {})
     return {"id": "regimes", "pergunta": "Como os ativos se comportaram durante diferentes regimes macroeconômicos?",
             "palavras": ["regime", "regimes", "estagflacao", "reflacao", "goldilocks", "recessao", "ciclo economico", "ativos", "comportaram"],
-            "resposta": ("Melhor classe (fora o CDI) em cada regime do Brasil, em retorno anualizado: " + "; ".join(melhor) + ".") if melhor else "Tabela de regimes indisponível.",
+            "resposta": ("Melhor classe em cada regime do Brasil, em retorno anualizado contra o CDI dos mesmos meses: " + "; ".join(melhor) + ".") if melhor else "Tabela de regimes indisponível.",
             "tipo_resposta": "fato calculado (regimes classificados pelo site)",
-            "tabela": {"colunas": ["Regime", "Meses"] + [f"{a} (% ao ano)" for a in ativos], "linhas": linhas},
+            "tabela": {"colunas": ["Regime", "Meses"] + [f"{a} (% ao ano)" if a == "CDI" else f"{a} − CDI" for a in ativos], "linhas": linhas},
             "fontes": ["OCDE: indicador antecedente do Brasil", "BIS: inflação ao consumidor", "ANBIMA, B3 e Yahoo Finance (fonte não oficial) para os retornos"],
             "metodologia": (f"Regime do mês pela direção do indicador antecedente da OCDE (atividade) e da inflação em 12 meses, com limiares de {p.get('limiar_atividade')} e {p.get('limiar_inflacao')} "
                             f"e persistência de {p.get('persistencia_meses')} meses; o retorno usa o regime conhecido {p.get('defasagem_publicacao_meses')} meses antes (defasagem de publicação). Desde {p.get('desde')}."),
             "periodo": f"desde {p.get('desde')}" if p.get("desde") else "",
-            "limitacoes": ["Alguns regimes têm poucos meses; nesses casos a média é instável.", "Classificação feita depois dos fatos, com dados revisados.",
-                           "Retornos brutos, sem custos nem impostos.", "O passado não garante o comportamento futuro."],
+            "limitacoes": ["Alguns regimes têm poucos meses; nesses casos a média é instável.",
+                           "As classes começam em datas diferentes (IDA em 2009, Índice 80/20 em 2008): a coluna Meses conta o regime inteiro, e cada classe é comparada com o CDI só nos meses em que existe.", "Classificação feita depois dos fatos, com dados revisados.",
+                           "Colunas \"− CDI\": retorno da classe menos o do CDI nos mesmos meses, em pontos percentuais ao ano.", "Retornos brutos, sem custos nem impostos.", "O passado não garante o comportamento futuro."],
             "links": [["Indicadores do site (regimes)", "brasil.html#indicadores"], ["NTN-Bs em regimes no Quant Lab", "academia.html?ql=ntnb_regimes#quantlab"]],
             "aulas": ["f-ciclos", "inv-macroalocacao"]}
 

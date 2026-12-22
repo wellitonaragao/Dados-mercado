@@ -37,6 +37,8 @@ function abrir(arquivo, hash) {
           mudou: d.querySelectorAll(".vg-mudou").length, curvas: d.querySelectorAll(".vg-curva svg").length, entenda: d.querySelectorAll(".vg-ent").length,
           carta: !!d.querySelector("article.carta"), abas: dom.window.getComputedStyle(d.querySelector(".rn-abas") || d.body).display, politica: !!d.getElementById("politica-resumo")};
         const bi = d.querySelector(".vg-info"); if (bi) { bi.click(); r.vg.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; d.getElementById("painel-ed").close(); }
+        const nf = d.querySelector('button.mm-nm[data-id="nfci"]');  // "Entenda" no painel do gráfico (22/12/2026)
+        if (nf) { nf.click(); r.vg.entendaPainel = d.querySelector("#ed-corpo details.qh-ent")?.textContent || ""; d.getElementById("painel-ed").close(); }
         const cb = d.querySelector(".vg-pers-in input[data-id]"), salvar = [...d.querySelectorAll(".vg-pers-in button")].find((x) => x.textContent === "Salvar");
         if (cb && salvar) { cb.checked = !cb.checked; salvar.click(); try { r.vg.pref = JSON.parse(dom.window.localStorage.getItem("visao_geral") || "{}"); } catch (e) { r.vg.pref = null; } }
       }
@@ -118,7 +120,7 @@ function abrir(arquivo, hash) {
       if (hash === "economia") {  // inflação, atividade, trabalho e nowcasts (etapa 06)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
         const tem = (t) => tits.some((x) => x.startsWith(t));
-        r.er = {divulg: tem("Últimas divulgações"), doze: tem("Inflação em 12 meses"), saar: tem("Ritmo recente"), nucleos: tem("Os sete núcleos"), cat: tem("Serviços, bens industriais"),
+        r.er = {divulg: tem("Últimas divulgações"), doze: tem("Inflação em 12 meses"), saar: tem("Ritmo recente"), nucleos: tem("Sete dos nove núcleos"), cat: tem("Serviços, bens industriais"),
           contrib: tem("Contribuição de cada grupo"), dif: tem("Difusão"), saz: tem("Sazonalidade do IPCA"), pib: tem("PIB por componente"), mensais: tem("Indicadores mensais"),
           energia: tem("Energia e comércio exterior"), conf: tem("Confiança de famílias e empresas"), credito: tem("Concessões de crédito com ajuste sazonal"), anp: tem("Vendas de combustíveis (ANP)"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
           entenda: tem("Entenda: inflação"), fontes: tem("Fontes, limitações"), temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
@@ -216,6 +218,7 @@ if (process.argv[2] === "--pagina") {
       if (!(v.linhas >= 15)) problemas.push(`monitor de mercado com ${v.linhas || 0} linhas`);
       if (!(v.mapa >= 15)) problemas.push("mapa de calor vazio");
       if (!v.ficha) problemas.push("ficha do monitor não abriu");
+      if (!/O que mede: .+média desde 1971/.test(v.entendaPainel || "")) problemas.push("painel do NFCI sem o Entenda");
       if (!v.pref || !Array.isArray(v.pref.ocultos) || !v.pref.ocultos.length) problemas.push("personalização não foi salva");
     }
     if (p === "juros.html#curva") {

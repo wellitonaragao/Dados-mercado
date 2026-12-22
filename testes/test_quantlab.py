@@ -232,6 +232,29 @@ def test_backtest_sem_olhar_o_futuro_e_custos():
 
 
 @precisa_node
+def test_backtest_so_comeca_quando_ha_caixa():
+    r = js("return Q.backtest([1,2,3,4],[null,null,1,1],[0,0,0,0])")
+    assert r["estrategia"][:2] == [None, None]  # sem CDI não vale 0%
+    assert r["estrategia"][-1] == pytest.approx(1.01 ** 2)
+    assert r["comprado"][-1] == pytest.approx(1.03 * 1.04)  # mesmo período para os dois
+    assert r["periodos"] == 2
+
+
+@precisa_node
+def test_doze_meses_contados_pela_data():
+    r = js("return {t:Q.transformar([100,101,102,103,110],'var12',12,['2024-03','2024-06','2024-09','2024-12','2025-03']),"
+           "b:Q.transformar([1,2,9,10],'dif',12,['2024-01','2024-02','2024-05','2024-06'])}")
+    assert r["t"][:4] == [None] * 4 and r["t"][4] == pytest.approx(10)  # série trimestral: 4 observações, não 12
+    assert r["b"] == [None, 1, None, 1]  # não atravessa o buraco de março e abril
+
+
+@precisa_node
+def test_cornish_fisher_so_no_dominio_de_validade():
+    r = js("const n=Array.from({length:400},(_,i)=>Q.normInv((i+.5)/400));return [Q.cornishValido(n),Q.cornishValido(n.concat([40,-5]))]")
+    assert r == [True, False]
+
+
+@precisa_node
 def test_estudo_de_eventos_detecta_efeito_plantado():
     rng = np.random.default_rng(13)
     ret = rng.normal(0, 1, 2000)

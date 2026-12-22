@@ -21,6 +21,7 @@ Focus por grupo do IPCA, projeções do Fed e risco geopolítico: ver coleta_ext
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import sys
@@ -214,11 +215,13 @@ FRED = {
 }
 
 
-def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
+def _get(url: str, cab: dict | None = None, js: bool = False, **kw) -> requests.Response:
     for tentativa in range(5):
         try:
             r = requests.get(url, headers=CAB if cab is None else cab, timeout=120, **kw)
             if r.status_code == 200:
+                if js:
+                    r.json()  # o BCB às vezes responde 200 com uma página de erro: cai no except e tenta de novo
                 return r
         except requests.RequestException:
             pass
@@ -236,45 +239,52 @@ def anos_a_pedir(inicio: int, hoje: date, datas: list[str]) -> list[tuple[date, 
 
 def sgs(desde: date) -> None:
     """As séries mensais vêm sempre inteiras: o BCB revisa o passado (ajuste sazonal, PIB, dívida), e baixar só os últimos meses
-    misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim."""
+    misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim.
+    Grava o que veio e, no fim, acusa as séries sem resposta. Três falhas seguidas indicam o BCB fora do ar: para ali."""
     hoje = hoje_brasilia()
-    partes = []
+    partes, faltam, seguidas = [], [], 0
     caminho = PASTA / "bcb_sgs.csv"
-    antigo = pd.read_csv(caminho, dtype={"data": str}) if caminho.exists() else pd.DataFrame(columns=["codigo", "serie", "data", "valor"])
-    for cod, (nome, per) in SGS.items():
-        if cod in SGS_ANO_A_ANO:
-            janelas = anos_a_pedir(SGS_ANO_A_ANO[cod], hoje, antigo[antigo.codigo == cod].data.tolist())
-        else:
-            janelas, ini = [], date(2000, 1, 1) if per == "M" else desde
-            while ini <= hoje:
-                fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
-                janelas.append((ini, fim))
-                ini = fim + timedelta(days=1)
-        for ini, fim in janelas:
-            url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
-                   f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
-            try:
-                dados = _get(url).json()
-            except Exception as e:  # série sem dados no intervalo responde com erro
-                print(f"  SGS {cod}: {e}")
-                dados = []
-            if dados:
-                df = pd.DataFrame(dados)
-                df["data"] = pd.to_datetime(df.data, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")
-                df["valor"] = pd.to_numeric(df.valor, errors="coerce")
-                df.insert(0, "codigo", cod)
-                df.insert(1, "serie", nome)
-                partes.append(df)
-    if not partes:
-        return
-    novo = pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last")
-    if len(antigo):
-        chave = set(zip(novo.codigo, novo.data))
-        antigo = antigo[[k not in chave for k in zip(antigo.codigo, antigo.data)]]
-        novo = pd.concat([antigo, novo], ignore_index=True)
-    PASTA.mkdir(parents=True, exist_ok=True)
-    novo.sort_values(["codigo", "data"]).to_csv(caminho, index=False)
-    print(f"  SGS: {len(SGS)} séries, {len(novo)} linhas")
+    antigo = pd.read_csv(caminho, dtype={"data": str}) if caminho.exists() else pd.DataFrame(columns=["codigo", "data"])
+    try:
+        for cod, (nome, per) in SGS.items():
+            if seguidas >= 3:
+                faltam.append(cod)
+                continue
+            if cod in SGS_ANO_A_ANO:
+                janelas = anos_a_pedir(SGS_ANO_A_ANO[cod], hoje, antigo[antigo.codigo == cod].data.tolist())
+            else:
+                janelas, ini = [], date(2000, 1, 1) if per == "M" else desde
+                while ini <= hoje:
+                    fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
+                    janelas.append((ini, fim))
+                    ini = fim + timedelta(days=1)
+            for ini, fim in janelas:
+                url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
+                       f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
+                try:
+                    dados = _get(url, js=True).json()
+                    seguidas = 0
+                except Exception as e:  # no meio do histórico, erro pode ser só um intervalo sem dados; no mais recente, é falha
+                    print(f"  SGS {cod}: {e}")
+                    dados = []
+                    if fim == hoje:
+                        faltam.append(cod)
+                        seguidas += 1
+                if dados:
+                    df = pd.DataFrame(dados)
+                    df["data"] = pd.to_datetime(df.data, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")
+                    df["valor"] = pd.to_numeric(df.valor, errors="coerce")
+                    df.insert(0, "codigo", cod)
+                    df.insert(1, "serie", nome)
+                    partes.append(df)
+    finally:  # também quando a tarefa passa do limite de tempo: o que já veio não se perde
+        if partes:
+            _upsert("bcb_sgs.csv", pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last"),
+                    ["codigo", "data"], ["codigo", "data"])
+            print(f"  SGS: {len(SGS) - len(faltam)} séries")
+    if faltam:
+        raise RuntimeError(f"SGS sem resposta para {len(faltam)} de {len(SGS)} séries ({', '.join(map(str, faltam[:5]))}"
+                           f"{'...' if len(faltam) > 5 else ''}); o arquivo mantém o dado anterior delas")
 
 
 # ---------------------------------------------------------------- Focus
@@ -427,7 +437,7 @@ def focus_mensal(desde: date) -> None:
 
 
 # ---------------------------------------------------------------- cenário externo (FRED)
-FRED_REVISAO_TOTAL = {"NFCI"}
+FRED_REVISAO_TOTAL = {"NFCI", "STLFSI4"}
 
 
 def externo(desde: date) -> None:
@@ -435,30 +445,35 @@ def externo(desde: date) -> None:
     Três falhas seguidas indicam que o FRED está recusando a coleta: para ali, para não gastar a rodada em novas tentativas."""
     partes, faltam, seguidas = [], [], 0
     c = PASTA / "externo_fred.csv"
-    ja = set(pd.read_csv(c, usecols=["codigo"]).codigo) if c.exists() else set()
-    for cod, nome in FRED.items():
-        if seguidas >= 3:
-            faltam.append(cod)
-            continue
-        # série nova: baixa o histórico inteiro na primeira vez; o NFCI é revisto por inteiro toda semana
-        ini = desde if cod in ja and cod not in FRED_REVISAO_TOTAL else date(1971, 1, 1)
-        # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
-        try:
-            df = fred_serie(cod, lambda u: _get(u, cab={}).text, ini.isoformat())
-        except Exception as e:  # noqa: BLE001
-            print(f"  {e}")
-            faltam.append(cod)
-            seguidas += 1
-            continue
-        seguidas = 0
-        df.insert(0, "codigo", cod)
-        df.insert(1, "serie", nome)
-        partes.append(df)
-    if partes:
-        novo = pd.concat(partes, ignore_index=True)
-        _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
-        _nomes_atuais(c)
-        print(f"  Externo (FRED): {len(partes)} séries, {len(novo)} linhas novas ou revistas")
+    # dias entre as observações guardadas: 1 na diária, 7 na semanal, 28 ou mais na mensal e na trimestral
+    x = pd.read_csv(c, usecols=["codigo", "data"], parse_dates=["data"]) if c.exists() else pd.DataFrame({"codigo": [], "data": []})
+    passo = {cod: g.diff().median().days for cod, g in x.groupby("codigo").data if len(g) > 1}
+    try:
+        for cod, nome in FRED.items():
+            if seguidas >= 3:
+                faltam.append(cod)
+                continue
+            # série nova vem inteira na primeira vez. As mensais e trimestrais (payroll, PCE, PIB) e os índices de condições financeiras vêm sempre inteiros:
+            # são revisados, e só o fim novo misturaria duas versões na variação do mês
+            ini = desde if passo.get(cod, 99) < 28 and cod not in FRED_REVISAO_TOTAL else date(1900, 1, 1)
+            # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
+            try:
+                df = fred_serie(cod, lambda u: _get(u, cab={}).text, ini.isoformat())
+            except Exception as e:  # noqa: BLE001
+                print(f"  {e}")
+                faltam.append(cod)
+                seguidas += 1
+                continue
+            seguidas = 0
+            df.insert(0, "codigo", cod)
+            df.insert(1, "serie", nome)
+            partes.append(df)
+    finally:  # também quando a tarefa passa do limite de tempo: o que já veio não se perde
+        if partes:
+            novo = pd.concat(partes, ignore_index=True)
+            _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
+            _nomes_atuais(c)
+            print(f"  Externo (FRED): {len(partes)} séries, {len(novo)} linhas novas ou revistas")
     if faltam:
         raise RuntimeError(f"FRED sem resposta para {len(faltam)} de {len(FRED)} séries ({', '.join(faltam[:5])}"
                            f"{'...' if len(faltam) > 5 else ''}){'; parou após 3 falhas seguidas' if seguidas >= 3 else ''}"
@@ -534,6 +549,8 @@ def calendario() -> None:
         txt = _get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm").text
         meses = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September",
                                              "October", "November", "December"], 1)}
+        # a página do Fed lista também reunião sem decisão de juros (26-27/10/2027); quais têm decisão está em config/fomc.json
+        decisoes = json.loads((DADOS.parent / "config" / "fomc.json").read_text(encoding="utf-8"))["decisoes"]
         for ano in (hoje.year, hoje.year + 1):
             i = txt.find(f"{ano} FOMC Meetings")
             if i < 0:
@@ -542,9 +559,9 @@ def calendario() -> None:
             for mes, dias in re.findall(r"fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<", seg, re.S):
                 m = meses.get(mes.split("/")[-1].strip())
                 dia = re.findall(r"\d+", dias)
-                if m and dia:
-                    linhas.append({"data": f"{ano}-{m:02d}-{int(dia[-1]):02d}", "evento": "Decisão do Fed (FOMC)", "pais": "EUA",
-                                   "fonte": "Federal Reserve"})
+                data = f"{ano}-{m:02d}-{int(dia[-1]):02d}" if m and dia else ""
+                if data and (data in decisoes or data > max(decisoes)):
+                    linhas.append({"data": data, "evento": "Decisão do Fed (FOMC)", "pais": "EUA", "fonte": "Federal Reserve"})
     except Exception as e:
         print(f"  calendário do Fed: {e}")
     df = pd.DataFrame(linhas)
@@ -581,6 +598,18 @@ def _global_macro() -> None:
     import global_macro
     if global_macro.atualizar():
         raise RuntimeError("uma ou mais fontes do Global Macro falharam (ver acima)")
+
+
+def _focus_extra(desde: date) -> None:
+    __import__("coleta_extra").focus(desde)
+
+
+def _fed_sep() -> None:
+    __import__("coleta_extra").fed_sep()
+
+
+def _gpr() -> None:
+    __import__("coleta_extra").gpr()
 
 
 def _liquidez() -> None:
@@ -699,10 +728,9 @@ def atualizar(historico: bool = False) -> int:
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Focus mensal", lambda: focus_mensal(date(2020, 1, 1) if historico else hoje - timedelta(days=21))),
         ("Externo", lambda: externo(date(1990, 1, 1) if historico else hoje - timedelta(days=60))),
-        ("Focus de preços, emprego e contas externas",
-         lambda: __import__("coleta_extra").focus(date(2021, 1, 1) if historico else hoje - timedelta(days=21))),
-        ("Projeções do Fed (SEP)", lambda: __import__("coleta_extra").fed_sep()),
-        ("Risco geopolítico (GPR)", lambda: __import__("coleta_extra").gpr()),
+        ("Focus de preços, emprego e contas externas", lambda: _focus_extra(date(2021, 1, 1) if historico else hoje - timedelta(days=21))),
+        ("Projeções do Fed (SEP)", lambda: _fed_sep()),
+        ("Risco geopolítico (GPR)", lambda: _gpr()),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
         # EMBI+ (embi) fora da coleta: a série parou em 07/2024
         ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -174,6 +175,11 @@ HORA_OFICIAL = {"IBGE": "09:00", "Banco Central": "18:30", "Federal Reserve": "1
 FOCUS_MENSAL = {"IPCA": "IPCA", "IGP-M": "IGP-M"}
 
 
+# começo do nome no calendário do IBGE → como a mesma divulgação aparece no da Nasdaq
+MESMA_DIVULGACAO = {"IPCA": ("ipca", "inflação ao", "cpi"), "INPC": ("ipca", "inflação ao", "cpi"), "Desemprego": ("desemprego",), "Produção industrial": ("produção industrial",),
+                    "Serviços": ("(pms)",), "Varejo": ("varejo",), "PIB": ("pib",)}
+
+
 def oficiais_na_semana(macro: dict, semana: list) -> list:
     """Junta ao calendário da Nasdaq as datas oficiais (IBGE, Copom e Fed) da mesma janela, com o consenso do Focus para o IPCA."""
     import pandas as pd
@@ -188,13 +194,14 @@ def oficiais_na_semana(macro: dict, semana: list) -> list:
         df = df[(df.data >= ini) & (df.data < fim)].drop_duplicates(["data", "evento"])
         sgs = pd.read_csv(RAIZ / "dados" / "macro" / "bcb_sgs.csv", dtype={"data": str})
         foc = pd.read_csv(RAIZ / "dados" / "macro" / "focus_mensais.csv", dtype={"data": str, "mes": str})
-        ja = {(r[0][:10], r[1]) for r in semana}
-        txt = {(r[0][:10], r[1]): r[2].lower() for r in semana}
+        txt = {}
+        for r in semana:
+            txt[(r[0][:10], r[1])] = txt.get((r[0][:10], r[1]), "") + "; " + r[2].lower()
         novos = []
         for r in df.itertuples():
             ev = r.evento
             # o feed já trouxe a mesma divulgação (depois de publicada, com resultado): fica a linha da Nasdaq
-            if (r.data, r.pais) in ja and any(k in txt[(r.data, r.pais)] for k in ("ipca", "inflação", "cpi")) and ev.startswith(("IPCA", "INPC")):
+            if any(ev.startswith(of) and any(k in txt.get((r.data, r.pais), "") for k in ks) for of, ks in MESMA_DIVULGACAO.items()):
                 continue
             anterior = consenso = resultado = ""
             base = ev.split(" (")[0]
@@ -258,6 +265,30 @@ def politica_seguro() -> dict:
 
 
 
+RE_PROJETO = re.compile(r"\b(PEC|PLP|PLN|PL|MPV?|PDL|PRS) ([\d.]+)/(\d{4})")
+
+
+def andou_depois(pol: dict, ap: dict) -> list:
+    """Projetos acompanhados no texto que foram a voto, sancionados ou vetados no dia do texto ou depois dele: [item, casa, data, situação].
+    O texto da página é escrito uma vez por dia; em 21/12/2026 ele dizia "pode votar hoje" de um projeto já aprovado.
+    Câmara e Senado dão ids diferentes ao mesmo projeto, e um cartão pode juntar dois: vale o id ou o número citado no cartão.
+    atalho: voto do mesmo dia que o texto já conta também aparece; some quando o texto guardar a hora."""
+    chave = lambda m: (m[1].replace("MPV", "MP"), m[2].replace(".", ""), m[3])  # noqa: E731
+    projetos = (ap or {}).get("projetos", [])
+    texto, ids = (ap or {}).get("atualizado_em") or "9999", {str(p["id"]): p.get("item") for p in projetos if p.get("id")}
+    citados = {chave(m): m[0] for p in projetos for m in RE_PROJETO.finditer(p.get("item") or "")}
+    out = []
+    for x in pol.get("propostas") or []:
+        datas = [e["data"] for e in x.get("eventos") or []]
+        datas += [p["data"] for p in x.get("passos") or [] if re.search(r"sancionad|promulgad|vetad", p.get("passo") or "", re.I)]
+        m = RE_PROJETO.search(x.get("item") or "")
+        nome = citados.get(chave(m)) if m else None  # como está no cartão, para a página achar o cartão
+        if (nome or str(x.get("id")) in ids) and datas and max(datas) >= texto:
+            s = (x.get("situacao") or "").strip()
+            out.append([nome or ids[str(x["id"])] or x["item"], x["casa"], max(datas), s.capitalize() if s.isupper() else s])
+    return out
+
+
 def politica_recente(pol: dict, ap: dict) -> dict:
     """Resumo automático da política para o Resumo e para a aba Em evidência: notícias com tema econômico dos últimos 3 dias,
     votações dos últimos 7 dias e a pauta dos próximos dias (tudo da coleta diária), mais a manchete e a síntese escritas."""
@@ -291,7 +322,7 @@ def politica_recente(pol: dict, ap: dict) -> dict:
         sint = (ap or {}).get("sintese") or ""
         return {"atualizado": pol.get("atualizado"), "texto_em": (ap or {}).get("atualizado_em"), "manchete": (ap or {}).get("manchete"),
                 "sintese": sint, "resumo_mercado": (ap or {}).get("resumo_mercado") or [], "agenda": (ap or {}).get("agenda") or [],
-                "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8]}
+                "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8], "depois": andou_depois(pol, ap)}
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"resumo da política: {e}")
         return {}
@@ -829,10 +860,10 @@ def _br(txt: str) -> str:
     return txt.replace(",", "\0").replace(".", ",").replace("\0", ".")
 
 
-def _ultimo_csv(p: Path) -> tuple | None:
-    """Último (data, valor) de um CSV de data/."""
-    d = pd.read_csv(p, dtype={"data": str}).dropna(subset=["valor"]) if p.exists() else pd.DataFrame()
-    return (d.data.iloc[-1], float(d.valor.iloc[-1])) if len(d) else None
+def _ultimo_csv(p: Path, col: str = "valor") -> tuple | None:
+    """Último (data, valor) de um CSV com coluna data."""
+    d = pd.read_csv(p, dtype={"data": str}).dropna(subset=[col]) if p.exists() else pd.DataFrame()
+    return (d.data.iloc[-1], float(d[col].iloc[-1])) if len(d) else None
 
 
 def _num(rot: str, ult, fmt: str, var: str = "", fonte: str = "") -> dict | None:
@@ -899,7 +930,7 @@ def cenario(macro: dict, fis: dict) -> dict:
                 _num("Juro do BCE (depósito)", _ult((gl.get("euro") or {}).get("dfr")), "{:.2f}%", var12((gl.get("euro") or {}).get("dfr")), "BCE"),
                 _num("Inflação da Zona do Euro", _ult((gl.get("euro") or {}).get("hicp")), "{:.1f}%", "", "Eurostat"),
                 # o preço é o do ETF; a variação usa a série com dividendos, a mesma dos gráficos e do índice 80/20
-                _num("Bolsas globais (ETF ACWI, US$)", _ultimo_csv(RAIZ / "data" / "etf_acwi_fechamento.csv"), "{:.2f}", var12(ativo("ACWI"), "em 12 meses, com dividendos", pct=True), "Yahoo"),
+                _num("Bolsas globais (ETF ACWI, US$)", _ultimo_csv(RAIZ / "dados" / "macro" / "mercados_globais.csv", "ACWI"), "{:.2f}", var12(ativo("ACWI"), "em 12 meses, com dividendos", pct=True), "Yahoo"),
                 # Brent do dia = futuro mais próximo da ICE (o mesmo que os gráficos de mercado mostram). O Brent à vista
                 # (Dated Brent, EIA via FRED) sai uma vez por semana, com atraso, e em crise fica bem acima do futuro.
                 _num("Petróleo Brent (futuro)", _ult(ativo("BZ=F")), "US$ {:.1f}", var12(ativo("BZ=F"), pct=True), "ICE via Yahoo"),

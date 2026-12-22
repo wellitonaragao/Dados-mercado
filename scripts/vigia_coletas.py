@@ -30,9 +30,13 @@ ESPERA_MINIMA = 10                       # minutos: sem a espera configurada no 
 
 
 def devidas(agora: datetime) -> list[tuple[str, str, datetime]]:
-    """Rodadas cujo horário já passou hoje."""
+    """Rodadas cujo horário já passou hoje, mais a última do dia útil anterior: se a noite falhou, sem ela os ajustes da B3 e
+    as curvas da véspera esperariam até as 18h40 (na sexta, até segunda)."""
     hora = agora.replace(minute=7, second=0, microsecond=0)
-    lista = [(NOTICIAS, "", hora if agora >= hora else hora - timedelta(hours=1))]
+    vespera = agora.replace(hour=21, minute=30, second=0, microsecond=0) - timedelta(days=1)
+    while vespera.weekday() >= 5:
+        vespera -= timedelta(days=1)
+    lista = [(NOTICIAS, "", hora if agora >= hora else hora - timedelta(hours=1)), (DIARIA, "completa", vespera)]
     if agora.weekday() < 5:
         for wf, modo, hhmm in AGENDA:
             h, m = map(int, hhmm.split(":"))

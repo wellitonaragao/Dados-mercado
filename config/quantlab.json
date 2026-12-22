@@ -122,12 +122,12 @@
    "descricao": "Correlação entre todos os pares de séries escolhidas, num mapa de cores.",
    "tutorial": {
     "definicao": "Tabela com a correlação de cada par de séries, útil para ver de uma vez quais andam juntas.",
-    "formula": "M_ij = correlação(x_i, x_j), usando só as datas em que as duas séries têm dado (pares completos) ou só as datas em que todas têm dado (casos completos), à sua escolha.",
+    "formula": "M_ij = correlação(x_i, x_j), usando só as datas em que as duas séries têm dado (pares completos).",
     "exemplo": "Com Ibovespa, IMA-B, PTAX e S&P 500 em retornos mensais, a matriz mostra, por exemplo, se o IMA-B se aproxima mais do Ibovespa ou do CDI.",
     "aplicacao": "Montar e revisar carteiras, encontrar redundâncias entre indicadores e preparar uma análise de componentes principais.",
     "hipoteses": "As da correlação simples para cada par.",
     "interpretacao": "Blocos de cores fortes indicam grupos de ativos expostos ao mesmo fator. A diagonal é sempre 1.",
-    "limitacoes": "Com pares completos, cada célula pode usar um período diferente, e a matriz pode deixar de ser coerente (positiva semidefinida). Com casos completos, a amostra encolhe para o período comum.",
+    "limitacoes": "Cada célula pode usar um período diferente, e a matriz pode deixar de ser coerente (positiva semidefinida). Para comparar no mesmo período, escolha uma data inicial em que todas as séries já existam.",
     "erros_comuns": "Comparar células calculadas em períodos diferentes; esquecer que a matriz muda com o tempo."
    }
   },
@@ -170,7 +170,7 @@
    "descricao": "Regressão recalculada numa janela que anda no tempo, mostrando como o beta e o R² mudam.",
    "tutorial": {
     "definicao": "É a regressão linear estimada repetidamente sobre as últimas N observações.",
-    "formula": "β_t = (X′X)⁻¹X′y usando só as observações de t − N + 1 a t. Banda de ±1,96 erro-padrão em volta de cada estimativa.",
+    "formula": "β_t = (X′X)⁻¹X′y usando só as observações de t − N + 1 a t.",
     "exemplo": "Beta móvel de 104 semanas do Ibovespa contra o S&P 500: valores perto de 1 indicam que a bolsa brasileira acompanhou a americana na proporção de um para um no período.",
     "aplicacao": "Ver se uma sensibilidade está aumentando ou caindo e ajustar hedges que dependem de beta.",
     "hipoteses": "As da regressão, dentro de cada janela.",
@@ -269,9 +269,9 @@
     "formula": "Histórico: VaR = −quantil_α dos retornos; ES = −média dos retornos ≤ quantil. Normal: VaR = −(μ + z_α·σ); ES = −(μ − σ·φ(z_α)/α). Cornish-Fisher ajusta z_α pela assimetria S e curtose K: z + (z² − 1)S/6 + (z³ − 3z)K/24 − (2z³ − 5z)S²/36. Kupiec: LR = −2·ln[(1 − p)^(n−x)·p^x / (1 − x/n)^(n−x)·(x/n)^x], qui-quadrado com 1 grau de liberdade.",
     "exemplo": "VaR diário de 95% de 2% quer dizer que, em 95% dos dias do histórico, a perda não passou de 2%; em 1 de cada 20 dias passou. Se o ES for 3%, nesses dias a perda média foi de 3%.",
     "aplicacao": "Limites de risco, comunicação de risco de carteira e comparação de ativos.",
-    "hipoteses": "Histórico: o passado representa o futuro. Normal: retornos normais. Cornish-Fisher: desvios moderados da normal. Kupiec: excessos independentes.",
-    "interpretacao": "O teste de Kupiec compara o número de dias em que a perda passou do VaR com o esperado; valor-p baixo indica VaR mal calibrado. Os resultados estão em % do valor e no horizonte da frequência escolhida.",
-    "limitacoes": "O VaR não diz o tamanho da perda além dele (por isso o ES). O VaR normal subestima o risco de cauda em ativos com caudas pesadas. Aqui o teste de Kupiec é feito dentro da própria amostra, o que o torna otimista.",
+    "hipoteses": "Histórico: o passado representa o futuro. Normal: retornos normais. Cornish-Fisher: desvios moderados da normal; com assimetria ou curtose altas demais ele não se aplica, e a tabela mostra um traço. Kupiec: excessos independentes.",
+    "interpretacao": "O teste de Kupiec compara o número de dias em que a perda passou do VaR com o esperado; valor-p baixo indica VaR mal calibrado. Os resultados estão no horizonte da frequência escolhida: em % do valor para preços e em pontos-base para taxas, em que a perda é a alta do juro.",
+    "limitacoes": "O VaR não diz o tamanho da perda além dele (por isso o ES). O VaR normal subestima o risco de cauda em ativos com caudas pesadas. Aqui o teste de Kupiec é feito fora da amostra: cada dia é comparado com o VaR calculado só com a janela anterior.",
     "erros_comuns": "Somar VaRs de ativos como se fossem aditivos; converter VaR diário em anual com √252 quando há autocorrelação; tratar o VaR como pior perda possível."
    }
   },
@@ -283,7 +283,7 @@
    "tutorial": {
     "definicao": "Gera muitos caminhos possíveis para a carteira e resume a distribuição dos resultados: mediana, faixas de 5% a 95% e probabilidade de perda.",
     "formula": "Bootstrap em blocos: sorteia blocos de B meses consecutivos do histórico (preserva correlação entre ativos, caudas e parte da autocorrelação). Normal: r ~ N(μ, Σ), gerada por decomposição de Cholesky. Valor da carteira: V_{t+1} = V_t·(1 + Σw_i·r_i). Semente fixa para reprodutibilidade.",
-    "exemplo": "Carteira 50% Ibovespa e 50% IMA-B, 12 meses, 5.000 trajetórias: a mediana, os percentis 5 e 95 e a fração de trajetórias que terminam abaixo do valor inicial resumem a incerteza.",
+    "exemplo": "Carteira 50% Ibovespa e 50% IMA-B, 12 meses, 4.000 trajetórias: a mediana, os percentis 5 e 95 e a fração de trajetórias que terminam abaixo do valor inicial resumem a incerteza.",
     "aplicacao": "Visualizar a faixa de resultados de uma alocação e comparar riscos de carteiras em vez de olhar só a média.",
     "hipoteses": "O futuro se parece com o passado reamostrado (bootstrap) ou segue uma normal com médias e covariâncias históricas. Pesos rebalanceados a cada período.",
     "interpretacao": "O leque não é previsão: é a distribuição que resulta das hipóteses. Probabilidade de perda de 20% quer dizer que, nas trajetórias simuladas, 1 em cada 5 terminou abaixo do valor inicial.",
@@ -301,7 +301,7 @@
     "formula": "Posição s_t ∈ {0, 1} definida com dados até t e aplicada ao retorno de t + 1: r_estratégia = s_{t−1}·r_ativo + (1 − s_{t−1})·r_caixa − custo × |s_t − s_{t−1}|. Média móvel: s = 1 se preço > média de N períodos. Momento: s = 1 se o retorno dos últimos N períodos > 0.",
     "exemplo": "Regra de média móvel de 10 meses no Ibovespa com CDI como caixa: a estratégia fica no CDI quando o índice está abaixo da média; o teste mostra retorno, volatilidade, drawdown e número de trocas.",
     "aplicacao": "Verificar se uma ideia simples teria funcionado e quanto o custo de transação pesa.",
-    "hipoteses": "Execução no preço de fechamento do período seguinte ao sinal; custo fixo por troca; sem impostos.",
+    "hipoteses": "O sinal sai com o fechamento de um período, a troca é feita nesse mesmo fechamento e vale a partir do período seguinte; custo fixo por troca; sem impostos.",
     "interpretacao": "Compare retorno anualizado, volatilidade, índice de Sharpe e drawdown com a referência. Poucas trocas e diferenças pequenas costumam ser ruído.",
     "limitacoes": "Um único histórico não basta para provar que a regra funciona. Testar muitos parâmetros e escolher o melhor gera sobreajuste. Índices sem dividendos distorcem o resultado.",
     "erros_comuns": "Escolher o parâmetro depois de ver o resultado; ignorar custos; usar o sinal do mesmo período em que o retorno é medido (viés de antecipação)."
@@ -346,7 +346,7 @@
    "descricao": "Variação de cada série e de uma carteira hipotética em episódios históricos de estresse escolhidos pelo site.",
    "tutorial": {
     "definicao": "Mostra o que aconteceu com cada ativo e com uma carteira em períodos reais de crise.",
-    "formula": "Preços e índices: variação % entre o primeiro dado no início do episódio e o último no fim, além da maior queda dentro do episódio. Taxas: variação em pontos percentuais. Carteira: soma ponderada das variações dos ativos de preço (sem rebalanceamento dentro do episódio).",
+    "formula": "Preços e índices: variação % entre o primeiro dado no início do episódio e o último no fim, além da maior queda dentro do episódio. Taxas: variação em pontos-base. Carteira: soma ponderada das variações dos ativos de preço (sem rebalanceamento dentro do episódio).",
     "exemplo": "Na crise da covid (19/02 a 23/03/2020), o teste mostra quanto cada ativo caiu e quanto uma carteira 60% Ibovespa e 40% IMA-B teria perdido.",
     "aplicacao": "Entender riscos de cauda concretos e comunicar o risco de carteiras com exemplos reais.",
     "hipoteses": "O próximo choque pode se parecer com os do passado; os episódios foram escolhidos por datas públicas e conhecidas.",

@@ -230,14 +230,20 @@ def classe_leilao(r) -> str:
     return {"Bill": "Bills", "CMB": "Bills", "Note": "Notes", "Bond": "Bonds"}.get(str(r.get("security_type")), "Outros")
 
 
+def prazo_pt(t: str) -> str:
+    """Prazo da base em português: "19-Year 11-Month" vira "19 anos e 11 meses"."""
+    nomes = {"Year": ("ano", "anos"), "Month": ("mês", "meses"), "Week": ("semana", "semanas"), "Day": ("dia", "dias")}
+    return " e ".join(f"{n} {nomes[u][n != '1']}" for n, u in re.findall(r"(\d+)-(Year|Month|Week|Day)", str(t))) or str(t)
+
+
 def titulo_leilao(r) -> str:
     """Nome padronizado: reaberturas (ex.: 9 anos e 10 meses) vão para o prazo de emissão mais próximo (10 anos)."""
     c = classe_leilao(r)
     if c == "Bills":
-        return f"Bill {r.security_term}"
+        return f"Bill {prazo_pt(r.security_term)}"
     a = _anos(r.security_term)
     if a is None:
-        return f"{c} {r.security_term}"
+        return f"{c} {prazo_pt(r.security_term)}"
     p = min(PRAZOS_PADRAO, key=lambda x: abs(x - a))
     return f"{'TIPS' if c == 'TIPS' else 'FRN' if c == 'FRN' else 'Treasury'} {p} anos"
 
@@ -278,8 +284,8 @@ def bloco_leiloes() -> dict:
            "emissoes_mes": tab(em, ["data", *emis.columns], 1), "leiloes_ultima_data": d.data.max().strftime("%Y-%m-%d")}
     a = _csv(GLOBAL / "tesouro_leiloes_anunciados.csv")
     if not a.empty:
-        a = a.assign(titulo=a.apply(lambda r: titulo_leilao(pd.Series({**r, "inflation_index_security": None, "floating_rate": None})), axis=1))
-        out["leiloes_anunciados"] = [[r.auction_date, r.titulo, r.security_term, "sim" if r.reopening == "Yes" else "não",
+        a = a.assign(titulo=a.apply(titulo_leilao, axis=1))
+        out["leiloes_anunciados"] = [[r.auction_date, r.titulo, prazo_pt(r.security_term), "sim" if r.reopening == "Yes" else "não",
                                       _r(r.offering_amt, 1) if pd.notna(r.offering_amt) else None, r.announcemt_date if pd.notna(r.announcemt_date) else None]
                                      for r in a.itertuples()]
     return out
@@ -366,7 +372,7 @@ def _desemprego_brasil() -> pd.Series:
     return s[~s.index.duplicated(keep="last")].dropna()
 
 
-COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS"),
+COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS; Brasil: IBGE"),
                 ("juro_real", "Juro real ex-post", "% a.a.", "cálculo do site (BIS)"), ("juro_10a", "Juro de 10 anos", "% a.a.", "OCDE; Brasil: curva prefixada da ANBIMA"),
                 ("pib", "PIB contra 1 ano antes", "%", "OCDE / Eurostat"), ("producao", "Produção industrial, 12 meses", "%", "OCDE"),
                 ("desemprego", "Desemprego", "%", "OCDE / Eurostat / IBGE"), ("credito", "Crédito ao setor privado", "% do PIB", "BIS"),
@@ -389,6 +395,9 @@ def bloco_comparacoes() -> dict:
     for cod, (nome, iso2, cod_fmi) in PAISES.items():
         cel: dict[str, list | None] = {}
         jb, inf = _serie_bis("juros_bancos_centrais.csv", "taxa", iso2), _serie_bis("inflacao_paises.csv", "inflacao", iso2)
+        if cod == "BRA":  # o BIS publica o IPCA com atraso de semanas; o do Banco Central já está na base
+            s = _csv(MACRO / "bcb_sgs.csv", dtype={"data": str}).query("codigo == 13522")
+            inf = pd.Series(s.valor.values, index=pd.to_datetime(s.data)).sort_index() if len(s) else inf
         cel["juro_basico"], cel["inflacao"] = _ult(jb), _ult(inf)
         jr = (jb - inf.reindex(jb.index)).dropna()
         cel["juro_real"] = _ult(jr)

@@ -144,6 +144,8 @@ def test_edicao_malformada_nao_derruba_a_pagina():
     s = rd.segura(CFG)
     assert s["atualizado_em"] == s["edicao"]["data"] == "2026-12-22" and s["edicao"]["abertura"] == "" and "numero" not in s["edicao"]
     assert s["edicao"]["notas"] == [{"titulo": "A", "texto": "b"}] and s["edicao"]["atento"] == [{"texto": "c"}, {"quando": "2026-12-23", "texto": "d"}]
+    r = rd.segura({**CFG, "mudancas": "texto solto", "focos": {"id": "brasil"}})
+    assert r["mudancas"] == [] and r["focos"] == [] and rd.segura({**CFG, "focos": [{"id": "brasil", "temas": "x"}]})["focos"] == [{"id": "brasil", "temas": []}]
     assert "edicao" not in rd.segura({**CFG, "edicao": ["x"]}) and rd.segura({"resumo_geral": None})["resumo_geral"] == ""
 
 
@@ -164,3 +166,13 @@ def test_conferencia_do_resumo_nao_barra_noticia():
     for t in ("Caiu. Compre agora.", "Vale a pena comprar prefixados.", "É hora de vender bolsa.", "Acho que a bolsa sobe.", "Na minha conta, sobe."):
         assert acusa(t), t
     assert rd.com_sinal("12,84% e −2,84%") == ["12,84", "-2,84"] and rd.com_sinal("2,84%") == ["2,84"]
+
+
+def test_divulgacao_do_ibge_nao_sai_duas_vezes_na_semana():
+    import gerar_painel
+    hoje = pd.Timestamp.now(tz="America/Sao_Paulo").strftime("%Y-%m-%d")
+    cal = {"colunas": ["data", "evento", "pais", "fonte"], "linhas": [[hoje, "Desemprego (PNAD Contínua)", "Brasil", "IBGE"], [hoje, "Serviços (PMS)", "Brasil", "IBGE"]]}
+    semana = [[f"{hoje} 09:00", "Brasil", "Taxa de desemprego", "", "", "", "", ""], [f"{hoje} 10:00", "Brasil", "PMI de serviços", "", "", "", "", ""],
+              [f"{hoje} 15:00", "Brasil", "Reunião do CMN", "", "", "", "", ""]]
+    r = [x[2] for x in gerar_painel.oficiais_na_semana({"calendario": cal}, semana)]
+    assert "Desemprego (PNAD Contínua)" not in r and "Serviços (PMS)" in r

@@ -1,4 +1,4 @@
-"""Calendário econômico com consenso (via OpenBB, fonte Nasdaq) e indicadores antecedentes da OCDE (via OpenBB).
+"""Calendário econômico com consenso (fonte Nasdaq, pelo cliente do OpenBB) e indicadores antecedentes da OCDE (via OpenBB).
 
 - dados/cenario/calendario_economico.csv: divulgações de EUA, Zona do Euro (e Alemanha, França, Itália),
   Reino Unido, Japão, China e Brasil, com valor anterior, consenso e resultado. Atualiza a janela de
@@ -11,9 +11,10 @@ Uso:  python scripts/calendario.py              (atualização diária)
 """
 from __future__ import annotations
 
+import asyncio
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -23,7 +24,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQ_CAL = RAIZ / "dados" / "cenario" / "calendario_economico.csv"
 ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
 BR = ZoneInfo("America/Sao_Paulo")
-NY = ZoneInfo("America/New_York")
+NASDAQ = timezone(timedelta(hours=-5))  # a Nasdaq não muda no horário de verão dos EUA: o IPCA das 9h de Brasília vem sempre como 07:00
+PAUSA = 5  # segundos antes de repetir um pedido que voltou vazio
 PAISES = {"United States": "EUA", "Euro Zone": "Zona do Euro", "Germany": "Alemanha", "France": "França",
           "Italy": "Itália", "United Kingdom": "Reino Unido", "Japan": "Japão", "China": "China", "Brazil": "Brasil"}
 CLI_PAISES = {"united_states": "EUA", "brazil": "Brasil", "china": "China", "germany": "Alemanha", "japan": "Japão", "g20": "G20"}
@@ -35,28 +37,52 @@ def _obb():
     return obb
 
 
-def _semana(obb, ini: date, fim: date) -> pd.DataFrame:
+def _semana(ini: date, fim: date) -> pd.DataFrame:
+    """Eventos de `ini` a `fim`. A Nasdaq devolve em `date=D` o que sai no dia D−1 (os pedidos de seguro-desemprego dos EUA,
+    sempre na quinta, vinham na sexta), então a consulta pede o dia seguinte. A consulta é direta, sem obb.economy.calendar,
+    porque ele pula sábado e domingo e com isso perdia o que sai na sexta, como o payroll."""
+    from openbb_nasdaq.utils.helpers import get_nasdaq_data
+
+    async def dia(d: date) -> list[dict]:
+        url = f"calendar/economicevents?date={d + timedelta(days=1)}"
+        try:
+            r = await asyncio.wait_for(get_nasdaq_data(url, use_cache=False), 20)
+        except Exception:  # noqa: BLE001 - às vezes a chamada fica pendurada por minutos: desiste cedo e pede de novo uma vez
+            r = await asyncio.wait_for(get_nasdaq_data(url, use_cache=False), 40)
+        if (r or {}).get("rows") is None and d.weekday() < 5:  # com muitos pedidos seguidos, a Nasdaq responde vazio em vez de recusar
+            await asyncio.sleep(PAUSA)
+            r = await asyncio.wait_for(get_nasdaq_data(url, use_cache=False), 40)
+            if (r or {}).get("rows") is None:
+                raise RuntimeError(f"resposta vazia para {d}")
+        return [{**x, "date": f"{d} {x['gmt'] if ':' in str(x.get('gmt')) else '00:00'}"} for x in (r or {}).get("rows") or []]
+
+    async def todos() -> list[list[dict]]:
+        ls = await asyncio.gather(*[dia(ini + timedelta(days=k)) for k in range((fim - ini).days + 1)], return_exceptions=True)
+        falhas = [x for x in ls if isinstance(x, BaseException)]
+        if len(falhas) == len(ls):
+            raise falhas[0]
+        if falhas:
+            print(f"  Calendário: {len(falhas)} dia(s) sem resposta entre {ini} e {fim} ({str(falhas[0])[:80]})")
+        return [x for x in ls if not isinstance(x, BaseException)]
+
     for i in range(3):
         try:
-            df = obb.economy.calendar(provider="nasdaq", start_date=ini.isoformat(), end_date=fim.isoformat()).to_df()
+            df = pd.DataFrame([x for ls in asyncio.run(todos()) for x in ls])
             break
-        except Exception as e:  # noqa: BLE001
-            if "No results" in str(e) or "empty" in str(e).lower():
-                return pd.DataFrame(columns=COLUNAS)
+        except Exception:  # noqa: BLE001
             if i == 2:
                 raise
             time.sleep(10 * (i + 1))
-    df = df.reset_index()
-    df = df[df.country.isin(PAISES)]
-    if df.empty:
+    if df.empty or not df.country.isin(PAISES).any():
         return pd.DataFrame(columns=COLUNAS)
-    # horários da Nasdaq vêm no fuso de Nova York; guardamos no de Brasília
+    df = df[df.country.isin(PAISES)]
+    # guardamos no horário de Brasília
     dt = pd.to_datetime(df["date"])
-    dt = dt.dt.tz_localize(NY, ambiguous="NaT", nonexistent="shift_forward").dt.tz_convert(BR).dt.strftime("%Y-%m-%d %H:%M")
-    out = pd.DataFrame({"data_hora": dt, "pais": df.country.map(PAISES), "evento": df.event.astype(str).str.strip(),
+    dt = dt.dt.tz_localize(NASDAQ).dt.tz_convert(BR).dt.strftime("%Y-%m-%d %H:%M")
+    out = pd.DataFrame({"data_hora": dt, "pais": df.country.map(PAISES), "evento": df.eventName.astype(str).str.strip(),
                         "anterior": df.previous, "consenso": df.consensus, "resultado": df.actual})
     for c in ("anterior", "consenso", "resultado"):
-        out[c] = out[c].astype(str).str.strip().replace({"": None, "-": None, "nan": None, "None": None})
+        out[c] = out[c].astype(str).str.replace("&nbsp;", "").str.strip().replace({"": None, "-": None, "nan": None, "None": None})
     out["coletado_em"] = datetime.now(BR).strftime("%Y-%m-%d")
     return out.dropna(subset=["data_hora"])
 
@@ -81,7 +107,6 @@ def _gravar(novos: pd.DataFrame) -> int:
 
 
 def calendario(desde: date | None = None) -> None:
-    obb = _obb()
     hoje = datetime.now(BR).date()
     ini = desde or (hoje - timedelta(days=10))
     fim = hoje + timedelta(days=10)
@@ -92,7 +117,7 @@ def calendario(desde: date | None = None) -> None:
         d += timedelta(days=7)
     # em paralelo e com prazo: uma chamada da Nasdaq às vezes fica pendurada sem resposta
     ex = ThreadPoolExecutor(4)
-    fut = [ex.submit(_semana, obb, a, b) for a, b in semanas]
+    fut = [ex.submit(_semana, a, b) for a, b in semanas]
     feitos, pend = wait(fut, timeout=900)
     ex.shutdown(wait=False, cancel_futures=True)
     partes = []
@@ -121,7 +146,10 @@ def cli() -> None:
             print(f"  OCDE CLI {nome}: {e}")
     if not linhas:
         raise RuntimeError("a OCDE não devolveu o indicador antecedente")
-    out = pd.DataFrame(linhas, columns=["mes", "pais", "cli"]).drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
+    out = pd.DataFrame(linhas, columns=["mes", "pais", "cli"])
+    if ARQ_CLI.exists():  # a OCDE às vezes devolve só parte dos meses: o que já estava guardado fica
+        out = pd.concat([pd.read_csv(ARQ_CLI), out], ignore_index=True)
+    out = out[out.mes >= "1995-01-01"].drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
     ARQ_CLI.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(ARQ_CLI, index=False)
     print(f"  OCDE CLI: {out.pais.nunique()} países, até {out.mes.max()}")
