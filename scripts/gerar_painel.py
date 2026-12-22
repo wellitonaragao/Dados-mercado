@@ -840,9 +840,6 @@ def cenario(macro: dict, fis: dict) -> dict:
         cfg_c = RAIZ / "config" / "cenario.json"
         resumo = json.loads(cfg_c.read_text(encoding="utf-8")) if cfg_c.exists() else {}
         resumo = {k: v for k, v in resumo.items() if not k.startswith("_")}  # instruções de escrita não vão para a página
-        if resumo.get("edicao"):
-            import resumo_diario
-            resumo["edicao"]["anterior"] = max((h["data"] for h in resumo_diario.ler() if h["data"] < resumo["edicao"].get("data", "")), default=None)
         if resumo.get("mostrar_implicacoes") is not True:
             resumo.pop("implicacoes", None)  # bloco desligado não vai para a página publicada
         sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}

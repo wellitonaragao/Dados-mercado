@@ -2,6 +2,15 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: resumo do dia no formato de newsletter de colunista
+
+Pedido de 21/12/2026: o resumo com o jeito de uma newsletter de colunista, enviada como referência de tom e estrutura (nada dela foi copiado).
+
+- Página: carta de abertura (cumprimento, tese do dia, o que mais vem na edição e "Boa leitura"), a história, índice "Nesta edição" ao lado, notas curtas com título próprio e "Fique atento", com as datas à frente. Saem o intertítulo por parágrafo, "O que andou" e a pergunta única.
+- Escrita (`config/cenario.json`, `_estilo`): voz de quem entende e conta a um amigo, com ponto de vista sobre os fatos, sem conselho de investimento, torcida política, primeira pessoa ou bastidor inventado.
+- `edicao.notas` (3 a 5) e `edicao.atento` (2 a 5) entram no lugar de `intertitulos`, `retomada` e `pergunta`. `resumo_diario.py conferir` cobra o formato novo e compara a edição inteira com as anteriores, não só a história; `pauta` mostra o que venceu do "Fique atento".
+- A edição de 21/12 foi reescrita no formato novo. Um fato foi acrescentado: Felipe Salto foi o primeiro diretor-executivo da IFI (site do Senado).
+
 ## 21/12/2026: gráficos lado a lado, retorno mês a mês, resumo em newsletter e leilões por volta
 
 Pedido de 21/12/2026: sugestões de melhoria já montadas para ver, e o resumo do dia mais humano, como uma newsletter.

@@ -1183,20 +1183,23 @@ table.gr-meses{width:100%}.tabela-wrap:has(.gr-meses)+.opcao{margin-top:10px}tab
   #graficos-de-mercado .qh-per:first-child{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#graficos-de-mercado .qh-per:first-child button{flex:none}
   #graficos-de-mercado .controles>.qh-per:first-child{width:100%}#graficos-de-mercado .controles>.qh-per:first-child button{flex:1;padding:5px 2px}
   table.vg-tab.gr-tab [data-k=d],table.vg-tab.gr-tab [data-k=a],table.vg-tab.gr-tab [data-k=a1]{display:table-cell}}
-/* leitura do dia: newsletter com abertura, intertítulos, número do dia ao lado e o que andou em lista */
+/* leitura do dia: newsletter com carta de abertura, história, índice e número do dia ao lado, notas curtas e "Fique atento" */
 .rn-corpo:has(.ld){max-width:none}.rn-corpo:has(.ld) .rn-p:not(.rn-rex){max-width:78ch}
 .ld{display:grid;grid-template-columns:minmax(0,1fr) 264px;column-gap:var(--e-8);align-items:start}
 .rn-corpo .ld-tit{grid-column:1/-1;margin:4px 0 14px;font-size:26px;line-height:1.22;font-weight:600;letter-spacing:-.015em;color:var(--texto);max-width:26ch;text-wrap:balance}
-.ld-txt{grid-column:1;grid-row:2}.rn-rex .carta .ld-txt p{margin:0 0 14px;font-size:16.5px;line-height:1.65;max-width:68ch}.rn-rex .carta .ld-txt p:last-child{margin-bottom:0}
-.ld-num{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 16px 12px;text-align:left;font:inherit;color:var(--texto-2);border:1px solid var(--linha);border-radius:var(--raio-2);background:var(--superficie)}
+.ld-txt{grid-column:1;grid-row:2}.rn-rex .carta .ld-txt p{margin:0 0 14px;font-size:16.5px;line-height:1.65;max-width:68ch}.rn-rex .carta .ld-txt>p:last-child{margin-bottom:0}
+.rn-rex .carta .ld-abre{margin-bottom:22px;padding-bottom:8px;border-bottom:1px solid var(--linha);max-width:62ch}.rn-rex .carta .ld-txt .ld-abre p{font-size:18px;line-height:1.55;margin-bottom:12px}
+.ld-lado{grid-column:2;grid-row:2;display:grid;gap:22px}.rn-rex h4{margin:0 0 4px;font-size:16.5px;font-weight:600;line-height:1.35;color:var(--texto)}
+.ld-idx ul{list-style:none;margin:0;padding:0}.ld-idx li{border-top:1px solid var(--linha)}.ld-idx li:first-child{border-top:0}
+.ld-idx button{display:block;width:100%;border:0;background:none;padding:7px 0;min-height:32px;text-align:left;font:inherit;font-size:14.5px;color:var(--marca-2);cursor:pointer}.ld-idx button:hover{text-decoration:underline;text-underline-offset:3px}
+.ld-num{display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 16px 12px;text-align:left;font:inherit;color:var(--texto-2);border:1px solid var(--linha);border-radius:var(--raio-2);background:var(--superficie)}
 button.ld-num{cursor:pointer;transition:border-color var(--transicao)}button.ld-num:hover{border-color:var(--texto-2)}
 .ld-num b{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.02em;color:var(--texto);font-variant-numeric:tabular-nums lining-nums}.ld-num span{font-size:14px;line-height:1.45}
 .ld-num .qd-sp{width:100%;height:56px;margin-top:4px}.ld-num small{font-size:12px;color:var(--marca-2)}
-.rn-rex .carta .ld-txt p.ld-abre{font-size:19px;line-height:1.5;margin-bottom:20px}.ld-txt h4,.ld-ret h4,.ld-perg h4{margin:0 0 4px;font-size:16.5px;font-weight:600;line-height:1.35;color:var(--texto)}
-.ld-ret{margin-top:24px;padding-top:18px;border-top:1px solid var(--linha)}
-.ld-ret ul{margin:0;padding-left:18px}.ld-ret li{margin:8px 0;font-size:15.5px;line-height:1.55;max-width:72ch}.ld-ret li span{color:var(--texto-2)}
-.ld-perg{margin:18px 0 0;padding:16px 18px;border-radius:var(--raio-2);background:var(--superficie-2)}.ld-perg p{margin:0;font-size:15.5px;line-height:1.55;max-width:72ch}
-@media (max-width:899.98px){.ld{display:flex;flex-direction:column}.rn-corpo .ld-tit{font-size:22px}.ld-num{order:1;margin:18px 0 0}.rn-abas{flex-wrap:nowrap}.rn-abas button{padding:6px 4px;font-size:12.5px}.rn-rex .carta .ld-txt p.ld-abre{font-size:18px}}
+.ld-notas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px var(--e-8);margin-top:26px;padding-top:22px;border-top:1px solid var(--linha)}.ld-notas p{margin:0;font-size:15.5px;line-height:1.6;max-width:62ch}.ld-notas>div:focus{outline:0}
+.ld-atento{margin-top:26px;padding:18px 20px;border-radius:var(--raio-2);background:var(--superficie-2)}.ld-atento ul{margin:0;padding-left:18px}.ld-atento li{margin:8px 0 0;font-size:15.5px;line-height:1.55;max-width:80ch}
+.ld-atento b{display:inline-block;margin-right:.35em;font-weight:600}.ld-atento b::first-letter{text-transform:uppercase}
+@media (max-width:899.98px){.ld{display:flex;flex-direction:column}.rn-corpo .ld-tit{font-size:22px}.ld-lado{order:1;width:100%;margin-top:20px}.ld-idx{display:none}.ld-notas{grid-template-columns:minmax(0,1fr)}.rn-abas{flex-wrap:nowrap}.rn-abas button{padding:6px 4px;font-size:12.5px}.rn-rex .carta .ld-txt .ld-abre p{font-size:17px}}
 .rn-reg>div{padding:12px 0;border-top:1px solid var(--linha)}.rn-reg>div:first-child{border-top:0;padding-top:0}
 .rn-reg h3,.rn-riscos h3{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--marca-2)}
 .rn-reg p{margin:0 0 6px}
@@ -1258,7 +1261,7 @@ select{max-width:100%;text-overflow:ellipsis}
   .qr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm vl" "vr sp" "st id";padding:10px var(--e-4)}.qr .nm{font-size:14px;color:var(--texto)}.qr .vl{justify-self:end;font-size:20px}.qr .qd-sp{width:96px;max-height:24px}
 }
 /* toque: vem por último para valer sobre as alturas de cada componente */
-@media (pointer:coarse){.atalhos .grupo button.opcao,.rn-abas button,.nt-fl button,.qh-per button,button.pick,.link-botao,.tema-cab .link-botao,.cat-filtros select,.cat-filtros .gl-busca,.rn-ir,.resumo-link{min-height:44px}.vg-info{position:relative}.vg-info::after{content:"";position:absolute;inset:-10px}.atalhos .grupo button.opcao{padding:4px 12px}.resumo-link{padding:12px 0}}
+@media (pointer:coarse){.atalhos .grupo button.opcao,.rn-abas button,.ld-idx button,.nt-fl button,.qh-per button,button.pick,.link-botao,.tema-cab .link-botao,.cat-filtros select,.cat-filtros .gl-busca,.rn-ir,.resumo-link{min-height:44px}.vg-info{position:relative}.vg-info::after{content:"";position:absolute;inset:-10px}.atalhos .grupo button.opcao{padding:4px 12px}.resumo-link{padding:12px 0}}
 </style>
 <script>(function(){try{var tema=localStorage.getItem('tema');if(tema==='escuro'||(!tema&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='escuro'}catch(e){}})();</script>
 </head>
@@ -4996,9 +4999,11 @@ function resumoNiveis(R, alvo = conteudo) {
   sec.appendChild(el("div", {class: "rn-cab"}, el("h2", {text: "Resumo do dia"}), quando ? el("span", {class: "rn-data", text: quando}) : null));
   const paras = (R.resumo_geral || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const focos = REGIOES.map(([id, nome]) => [id, nome, (R.focos || []).find((x) => x.id === id) || {}]).filter(([, , f]) => f.manchete || (f.temas || []).length);
-  // leitura do dia (21/12/2026): título, número do dia com gráfico, o que andou desde a última edição e a pergunta em aberto.
+  // leitura do dia (21/12/2026): título, abertura, história, número do dia com gráfico, notas curtas e "Fique atento".
   // Sem o bloco "edicao" do mesmo dia, fica o texto corrido de antes.
   const ED = R.edicao && R.edicao.data === R.atualizado_em && R.edicao.titulo ? R.edicao : null;
+  const irPara = (s) => { const top = Math.round(s.getBoundingClientRect().top + scrollY - topoFixo());
+    if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true, immediate: REDUZIDO}); } else scrollTo({top, behavior: REDUZIDO ? "auto" : "smooth"}); s.setAttribute("tabindex", "-1"); s.focus({preventScroll: true}); };
   const leitura = () => {
     const nm = ED.numero || {}, ind = nm.indicador && qdInd(nm.indicador), diaSem = (d) => { const t = pData(d); return `${DIAS[t.getUTCDay()]} (${d.slice(8, 10)}/${d.slice(5, 7)})`; };
     let num = null;
@@ -5006,13 +5011,15 @@ function resumoNiveis(R, alvo = conteudo) {
       num = el(ind ? "button" : "div", {class: "ld-num"}, el("b", {text: nm.valor}), el("span", {text: nm.texto || ""}), ind ? qdSpark(ind.spark, 232, 56) : null, ind ? el("small", {text: `${ind.nome}, 12 meses. Ver o gráfico`}) : null);
       if (ind) { num.type = "button"; num.onclick = () => qdHistorico(qdObj(ind, "Número do dia"), num); }
     }
-    // no tom de newsletter (21/12/2026): cumprimento pela hora de quem lê, abertura em conversa e um intertítulo por parágrafo
-    const h = new Date().getHours(), oi = h < 5 || h >= 18 ? "Boa noite. " : h < 12 ? "Bom dia. " : "Boa tarde. ", IT = ED.intertitulos || [];
-    return [el("article", {class: "carta ld"}, el("h3", {class: "ld-tit", text: ED.titulo}), num, el("div", {class: "ld-txt"}, ED.abertura ? el("p", {class: "ld-abre", text: oi + ED.abertura}) : null,
-      paras.flatMap((x, i) => [IT[i] ? el("h4", {text: IT[i]}) : null, el("p", {text: x})]))),
-      (ED.retomada || []).length ? el("div", {class: "ld-ret"}, el("h4", {text: ED.anterior ? "O que andou desde " + diaSem(ED.anterior) : "O que andou desde a última edição"}),
-        el("ul", {}, ED.retomada.map((r) => el("li", {}, el("span", {text: r.antes + " "}), r.agora)))) : null,
-      ED.pergunta ? el("div", {class: "ld-perg"}, el("h4", {text: `Fique de olho: ${diaSem(ED.pergunta.quando)}`}), el("p", {text: ED.pergunta.texto})) : null].filter(Boolean);
+    // no formato de newsletter (21/12/2026): carta de abertura com o que vem na edição, a história, notas curtas e "Fique atento"
+    const h = new Date().getHours(), oi = h < 5 || h >= 18 ? "Boa noite," : h < 12 ? "Bom dia," : "Boa tarde,", partes = (t) => (t || "").split(/\n\s*\n/).filter(Boolean);
+    const notas = (ED.notas || []).map((n) => el("div", {}, el("h4", {text: n.titulo}), partes(n.texto).map((x) => el("p", {text: x}))));
+    const indice = notas.length ? el("nav", {class: "ld-idx", "aria-label": "Nesta edição"}, el("h4", {text: "Nesta edição"}), el("ul", {}, notas.map((n, i) => {
+      const b = el("button", {type: "button", text: ED.notas[i].titulo}); b.onclick = () => irPara(n); return el("li", {}, b); }))) : null;
+    return [el("article", {class: "carta ld"}, el("h3", {class: "ld-tit", text: ED.titulo}), indice || num ? el("div", {class: "ld-lado"}, indice, num) : null, el("div", {class: "ld-txt"},
+      ED.abertura ? el("div", {class: "ld-abre"}, el("p", {text: oi}), partes(ED.abertura).map((x) => el("p", {text: x})), el("p", {text: "Boa leitura."})) : null, paras.map((x) => el("p", {text: x})))),
+      notas.length ? el("div", {class: "ld-notas"}, notas) : null,
+      (ED.atento || []).length ? el("div", {class: "ld-atento"}, el("h4", {text: "Fique atento"}), el("ul", {}, ED.atento.map((a) => el("li", {}, a.quando ? el("b", {text: diaSem(a.quando) + " "}) : null, a.texto)))) : null].filter(Boolean);
   };
   const NIV = [
     ["r30", "Em 30 segundos", (R.mudancas || []).length ? () => [el("ol", {class: "rn-30"}, R.mudancas.map((x) => el("li", {text: x}))),
@@ -5021,8 +5028,7 @@ function resumoNiveis(R, alvo = conteudo) {
       return [el("article", {class: "carta"}, el("p", {}, i > 0 ? el("span", {class: "lead", text: g0.slice(0, i + 1)}) : null, i > 0 ? g0.slice(i + 2) : g0), paras.slice(1).map((x) => el("p", {text: x})))]; } : null],
     ["rco", "Análise completa", focos.length || (R.riscos || []).length ? () => [
       focos.length ? el("div", {class: "rn-reg"}, focos.map(([id, nome, f]) => { const b = el("button", {type: "button", class: "rn-ir", text: `Ler os ${(f.temas || []).length} temas de ${nome}, com fontes`});
-        b.onclick = () => { const s = document.getElementById("regiao-" + id); if (!s) return; s.querySelectorAll("details.tema").forEach((x) => { x.open = true; }); const top = Math.round(s.getBoundingClientRect().top + scrollY - topoFixo());
-          if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true, immediate: REDUZIDO}); } else scrollTo({top, behavior: REDUZIDO ? "auto" : "smooth"}); s.setAttribute("tabindex", "-1"); s.focus({preventScroll: true}); };
+        b.onclick = () => { const s = document.getElementById("regiao-" + id); if (!s) return; s.querySelectorAll("details.tema").forEach((x) => { x.open = true; }); irPara(s); };
         return el("div", {}, el("h3", {text: nome}), f.manchete ? el("p", {text: f.manchete}) : null, (f.temas || []).length ? b : null); })) : null,
       (R.riscos || []).length ? el("div", {class: "rn-riscos"}, el("h3", {text: "Riscos a acompanhar"}), el("ul", {}, R.riscos.map((r) => el("li", {}, typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null])))) : null] : null],
   ].filter((n) => n[2]);

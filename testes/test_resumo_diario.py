@@ -16,10 +16,11 @@ CORPO = ("A safra recorde de soja virou assunto de todos os produtores do Centro
 
 def _ed(**k):
     return {"data": "2026-12-22", "texto": CORPO, "titulo": "A safra muda a conta da ração", "formato": "historia",
-            "abertura": "Se você achou o frango caro no mercado, a explicação começa bem longe da prateleira, numa lavoura do Centro-Oeste.",
-            "intertitulos": ["A safra", "O caminhão", "O frango"],
-            "numero": {"indicador": "sp500", "valor": "6%", "texto": "x"}, "retomada": [{"antes": "a", "agora": "b"}],
-            "pergunta": {"texto": "E o frete?", "quando": "2026-12-23"}, **k}
+            "abertura": "Se você achou o frango caro no mercado, a explicação começa bem longe da prateleira, numa lavoura do Centro-Oeste.\n\n"
+                        "Nesta edição, você vê também por que o caminhão parado virou o item mais caro da viagem e quem ganha com a espera na fila do porto.",
+            "notas": [{"titulo": x, "texto": "Uma frase curta conta o que mudou, e outra diz por que isso importa para quem lê."} for x in ("O caminhão", "O porto", "O frango")],
+            "atento": [{"texto": "Sai o preço do frete.", "quando": "2026-12-23"}, {"texto": "A chuva no Centro-Oeste."}],
+            "numero": {"indicador": "sp500", "valor": "6%", "texto": "x"}, **k}
 
 
 def _hist(n=5, texto="Texto antigo sobre outro tema qualquer.", **k):
@@ -36,12 +37,12 @@ def test_barra_formato_numero_e_abertura_repetidos():
     assert "edicao.formato" in e and "número do dia" in e and "começa como outro" in e
 
 
-def test_assunto_gasto_so_no_titulo_ou_na_retomada():
+def test_assunto_gasto_so_no_titulo_ou_em_nota():
     h = _hist(texto="O Brent subiu com o Irã no noticiário.")
     com = _ed(texto=CORPO + " O Brent subiu.")
     assert any("petróleo e Irã" in e for e in r.conferir(com, h, IDS))
     assert not any("petróleo e Irã" in e for e in r.conferir({**com, "titulo": "O petróleo volta a mandar no dia"}, h, IDS))
-    assert not any("petróleo e Irã" in e for e in r.conferir(_ed(retomada=[{"antes": "Brent a US$ 90", "agora": "Brent a US$ 80"}]), h, IDS))
+    assert not any("petróleo e Irã" in e for e in r.conferir(_ed(notas=[*_ed()["notas"], {"titulo": "O barril", "texto": "O Brent caiu para US$ 80, depois de passar a semana inteira acima de US$ 90."}]), h, IDS))
 
 
 def test_barra_texto_copiado_e_excesso_de_numeros():
@@ -50,12 +51,18 @@ def test_barra_texto_copiado_e_excesso_de_numeros():
     assert any("números" in x for x in r.conferir(_ed(texto=CORPO + " Foram 1,2, 3,4, 5,6, 7,8, 9,1, 2,3, 4,5, 6,7 e 8,9."), [], IDS))
 
 
-def test_newsletter_abertura_e_intertitulos():
+def test_newsletter_abertura_notas_e_atento():
     assert any("sem cumprimento" in e for e in r.conferir(_ed(abertura="Bom dia. " + _ed()["abertura"]), [], IDS))
     assert any("sem números" in e for e in r.conferir(_ed(abertura=_ed()["abertura"] + " Subiu 5,9%."), [], IDS))
-    assert any("um por parágrafo" in e for e in r.conferir(_ed(intertitulos=["Só um"]), [], IDS))
-    e = " ".join(r.conferir(_ed(), _hist(abertura="Se você dormiu tarde", intertitulos=["O FRANGO"]), IDS))
-    assert "começa como a de uma edição recente" in e and "'O frango' já apareceu" in e
+    assert any("esta tem 1" in e for e in r.conferir(_ed(notas=_ed()["notas"][:1]), [], IDS))
+    assert any("edicao.atento" in e for e in r.conferir(_ed(atento=[{"texto": "a"}, {"texto": "b"}]), [], IDS))
+    e = " ".join(r.conferir(_ed(), _hist(abertura="Se você dormiu tarde", notas=[{"titulo": "O FRANGO", "texto": "x"}]), IDS))
+    assert "começa como a de uma edição recente" in e and "'O frango' já foi título" in e
+
+
+def test_nota_copiada_conta_como_repeticao():
+    velha = {"data": "2026-12-21", "texto": "Outro assunto.", "notas": _ed()["notas"]}
+    assert any("repetem a edição de 2026-12-21" in e for e in r.conferir(_ed(), [velha], IDS))
 
 
 def test_datas_prazos_e_nomes_nao_contam_como_numero():
