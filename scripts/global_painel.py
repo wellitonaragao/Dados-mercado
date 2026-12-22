@@ -364,7 +364,7 @@ def _desemprego_brasil() -> pd.Series:
     return s[~s.index.duplicated(keep="last")].dropna()
 
 
-COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS"),
+COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS; Brasil: IBGE"),
                 ("juro_real", "Juro real ex-post", "% a.a.", "cálculo do site (BIS)"), ("juro_10a", "Juro de 10 anos", "% a.a.", "OCDE; Brasil: curva prefixada da ANBIMA"),
                 ("pib", "PIB contra 1 ano antes", "%", "OCDE / Eurostat"), ("producao", "Produção industrial, 12 meses", "%", "OCDE"),
                 ("desemprego", "Desemprego", "%", "OCDE / Eurostat / IBGE"), ("credito", "Crédito ao setor privado", "% do PIB", "BIS"),
@@ -387,6 +387,9 @@ def bloco_comparacoes() -> dict:
     for cod, (nome, iso2, cod_fmi) in PAISES.items():
         cel: dict[str, list | None] = {}
         jb, inf = _serie_bis("juros_bancos_centrais.csv", "taxa", iso2), _serie_bis("inflacao_paises.csv", "inflacao", iso2)
+        if cod == "BRA":  # o BIS publica o IPCA com atraso de semanas; o do Banco Central já está na base
+            s = _csv(MACRO / "bcb_sgs.csv", dtype={"data": str}).query("codigo == 13522")
+            inf = pd.Series(s.valor.values, index=pd.to_datetime(s.data)).sort_index() if len(s) else inf
         cel["juro_basico"], cel["inflacao"] = _ult(jb), _ult(inf)
         jr = (jb - inf.reindex(jb.index)).dropna()
         cel["juro_real"] = _ult(jr)
