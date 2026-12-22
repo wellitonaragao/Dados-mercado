@@ -41,12 +41,12 @@ def focus():
 
 
 def swap():
-    # parâmetros documentados no PDF de metadados do próprio BC
-    base = "https://www4.bcb.gov.br/pom/demab/cronogramacambiais/vencdata.asp"
-    for data, ab in [("18%2F12%2F2026", "A"), ("18%2F12%2F2026", "M"), ("02%2F01%2F2015", "A"), ("21%2F12%2F2026", "A")]:
-        r = get(f"{base}?data={data}&abertura={ab}&indice=S&formato=A")
-        r.encoding = r.apparent_encoding
-        print(r.text[:1500])
+    for c in (29722, 29723, 29724):
+        r = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados/ultimos/4?formato=json")
+        print("  ", r.text[:400])
+        r = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados?formato=json&dataInicial=01/01/2017&dataFinal=31/12/2026")
+        d = r.json()
+        print("  ", c, len(d), d[:2], d[-2:])
 
 
 def gpr():
@@ -56,5 +56,5 @@ def gpr():
         print("  licença:", " ".join(texto[max(0, m.start() - 200):m.end() + 250].split()))
 
 
-for nome, f in [("Swap", swap), ("GPR", gpr)]:
+for nome, f in [("Swap", swap)]:
     bloco(nome, f)
