@@ -27,6 +27,12 @@ def test_config_valida():
             assert c["alto"] > c["baixo"], c["classe"]
 
 
+def test_cdi_usa_o_juro_neutro_do_banco_central():
+    neutro = json.loads((RAIZ / "config" / "referencias.json").read_text(encoding="utf-8"))["juro_neutro_real"]
+    x = _por_classe()["Pós-fixado (CDI)"]
+    assert x["valor"] == round(7.8 - neutro, 2) and "Banco Central" in x["numero"] and "IFI" in x["numero"]
+
+
 def test_par_prefixado_ntnb_espelhado():
     L = _por_classe()
     pre, ntnb = L["Prefixado curto (até 3 anos)"], L["NTN-B curta (IMA-B 5)"]

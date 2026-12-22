@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: gráficos lado a lado, retorno mês a mês, resumo em newsletter e leilões por volta
+
+Pedido de 21/12/2026: sugestões de melhoria já montadas para ver, e o resumo do dia mais humano, como uma newsletter.
+
+- Gráficos de mercado: "Lado a lado" mostra o grupo inteiro em quadros pequenos no período e na moeda escolhidos; "Meus" junta os ativos guardados no navegador; "Retorno mês a mês" traz a tabela por ano e mês do ativo aberto; "Quem andou junto" traz a correlação semanal de 12 meses com dez representantes, em cada moeda.
+- Resumo do dia: cumprimento pela hora de quem lê, abertura em conversa (`edicao.abertura`), um intertítulo por parágrafo (`edicao.intertitulos`), o que andou em lista corrida e "Fique de olho". `resumo_diario.py conferir` cobra os campos novos e barra abertura e intertítulo repetidos. Edições antigas, sem esses campos, continuam aparecendo.
+- Juro neutro: o sinal do CDI na sugestão de alocação passa a usar os 5% do Banco Central, como a regra de Taylor e a página Fiscal; antes usava os 6,1% da IFI, que continua ao lado para comparar. Em 21/12/2026 a sugestão não muda (juro real de 7,8%). A tabela de estimativas cita a ata do Copom como fonte dos 5%.
+- Leilões do Tesouro: a colocação passa a ser só a da primeira volta, e a segunda ganha coluna. Antes a conta juntava as duas sobre a oferta da primeira e passava de 100%. Muda o histórico mensal de colocação; financeiro e taxas não mudam.
+- Testes novos: correlação semanal, retorno mensal contra o pandas, juro neutro do CDI, voltas do leilão e formato da newsletter; o teste de fumaça confere as três vistas novas dos gráficos.
+
 ## 21/12/2026: estilo do resumo do dia de volta
 
 - A publicação da aba Gráficos apagou por engano 17 linhas de CSS do resumo do dia e do gráfico rápido da faixa (`.rn-*`, `.ini-resumo`, `.qh-g`, `.qh-ir`): as abas "Leitura do dia", "Em 30 segundos" e "Análise completa" viraram botões soltos. As linhas voltaram iguais, e o teste de fumaça agora falha se as abas perderem o estilo.

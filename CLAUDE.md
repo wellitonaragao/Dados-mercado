@@ -23,7 +23,7 @@ Pedido de 17/12/2026: as tarefas agendadas da manhã não devem pedir permissão
 Pedido de 21/12/2026: o resumo não pode ficar repetitivo de um dia para o outro. Vale para quem escreve `config/cenario.json`.
 
 1. Antes de escrever: `python scripts/resumo_diario.py pauta` (formatos livres, assuntos gastos, perguntas que venceram e o que saiu do normal).
-2. Escrever `resumo_geral` e o bloco `edicao` seguindo o `_estilo` do próprio arquivo: uma história por dia, em formato diferente dos dois últimos.
+2. Escrever `resumo_geral` e o bloco `edicao` seguindo o `_estilo` do próprio arquivo: uma história por dia, em formato diferente dos dois últimos e no tom de newsletter (pedido de 21/12/2026: mais humana, com `edicao.abertura` e `edicao.intertitulos`).
 3. Depois de escrever: `python scripts/resumo_diario.py conferir`, ajustando o texto até passar. Ele registra a edição em `dados/cenario/edicoes.json`; gravar os dois arquivos no mesmo commit.
 
 ## UI/UX skills

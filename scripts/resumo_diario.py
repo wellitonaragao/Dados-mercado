@@ -3,8 +3,8 @@
     python scripts/resumo_diario.py pauta      o que já foi dito, os formatos livres e o que saiu do normal
     python scripts/resumo_diario.py conferir   confere config/cenario.json; se passar, registra a edição
 
-O texto continua em config/cenario.json: "resumo_geral" é o corpo e "edicao" traz formato, título, número do dia,
-retomada e pergunta. As regras de escrita ficam no "_estilo" do mesmo arquivo. As edições publicadas ficam em
+O texto continua em config/cenario.json: "resumo_geral" é o corpo e "edicao" traz formato, título, abertura, intertítulos,
+número do dia, retomada e pergunta. As regras de escrita ficam no "_estilo" do mesmo arquivo. As edições publicadas ficam em
 dados/cenario/edicoes.json (só acrescenta; a do dia pode ser refeita). A coleta diária também registra
 (macro.atualizar), para o histórico não depender da conferência.
 """
@@ -43,7 +43,9 @@ ASSUNTOS = {
 ABERTURAS_GASTAS = ("no brasil", "lá fora", "para acompanhar", "no exterior", "no fiscal", "aqui,", "enquanto isso")
 JANELA = 5            # edições anteriores que contam
 MAX_NUMEROS = 8       # os números do dia já estão no quadro ao lado
-PALAVRAS = (110, 200)
+PALAVRAS = (110, 210)
+PARAGRAFOS = (3, 4)
+PALAVRAS_ABERTURA = (12, 45)
 MAX_IGUAIS = 0.04     # parte das sequências de 4 palavras que já apareceu em alguma das edições da janela
 
 
@@ -111,8 +113,21 @@ def conferir(nova: dict, hist: list[dict], ids: set[str]) -> list[str]:
     elif nova["formato"] in [h.get("formato") for h in ant[-2:]]:
         erros.append(f"edicao.formato: '{nova['formato']}' já foi usado numa das duas últimas edições; troque.")
     n = len(texto.split())
-    if not PALAVRAS[0] <= n <= PALAVRAS[1] or not 2 <= len(pars) <= 3:
-        erros.append(f"resumo_geral: {n} palavras em {len(pars)} parágrafos; o tamanho é de {PALAVRAS[0]} a {PALAVRAS[1]} palavras em 2 ou 3 parágrafos.")
+    if not PALAVRAS[0] <= n <= PALAVRAS[1] or not PARAGRAFOS[0] <= len(pars) <= PARAGRAFOS[1]:
+        erros.append(f"resumo_geral: {n} palavras em {len(pars)} parágrafos; o tamanho é de {PALAVRAS[0]} a {PALAVRAS[1]} palavras em {PARAGRAFOS[0]} ou {PARAGRAFOS[1]} parágrafos.")
+    abre, inter = nova.get("abertura") or "", nova.get("intertitulos") or []
+    if not PALAVRAS_ABERTURA[0] <= len(abre.split()) <= PALAVRAS_ABERTURA[1] or re.match(r"(bom dia|boa tarde|boa noite|olá|oi)\b", abre, re.I):
+        erros.append(f"edicao.abertura: de {PALAVRAS_ABERTURA[0]} a {PALAVRAS_ABERTURA[1]} palavras, sem cumprimento (a página põe o da hora de quem lê).")
+    elif numeros(abre):
+        erros.append("edicao.abertura: sem números; eles entram no corpo.")
+    elif abertura(abre) in {abertura(h.get("abertura") or "") for h in ant}:
+        erros.append("edicao.abertura: começa como a de uma edição recente; mude.")
+    if len(inter) != len(pars) or not all(i and len(i) <= 45 for i in inter):
+        erros.append("edicao.intertitulos: um por parágrafo do resumo_geral, de até 45 letras.")
+    velhos = {i.lower() for h in ant for i in h.get("intertitulos") or []}
+    for i in inter:
+        if i.lower() in velhos:
+            erros.append(f"edicao.intertitulos: '{i}' já apareceu nas últimas {JANELA} edições; escreva outro.")
     if len(numeros(texto)) > MAX_NUMEROS:
         erros.append(f"resumo_geral: {len(numeros(texto))} números; fique com até {MAX_NUMEROS}, os que a história precisa.")
     usadas = {abertura(p) for h in ant for p in paragrafos(h["texto"])}
@@ -136,8 +151,8 @@ def conferir(nova: dict, hist: list[dict], ids: set[str]) -> list[str]:
         erros.append("edicao.retomada: traga de 1 a 3 assuntos de edições anteriores, com 'antes' e 'agora'.")
     if not (nova.get("pergunta") or {}).get("texto") or not re.fullmatch(r"\d{4}-\d\d-\d\d", (nova.get("pergunta") or {}).get("quando") or ""):
         erros.append("edicao.pergunta: precisa de texto e de 'quando' (AAAA-MM-DD), a data em que a resposta deve sair.")
-    if re.search(r"[–—]", titulo + texto):
-        erros.append("Sem travessão no título e no texto.")
+    if re.search(r"[–—]", " ".join([titulo, abre, *inter, texto])):
+        erros.append("Sem travessão no título, na abertura, nos intertítulos e no texto.")
     return erros
 
 

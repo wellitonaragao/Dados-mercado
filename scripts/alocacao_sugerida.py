@@ -41,22 +41,24 @@ def _data(N, *ks):
     return min(ds) if ds else ""
 
 
-def _juro_neutro():
+def _ref_ifi():
+    """Estimativa publicada mais nova (IFI), só para comparar."""
     p = RAIZ / "config" / "juro_neutro.json"
     try:
         r = json.loads(p.read_text(encoding="utf-8"))["referencias"]
-        return float(r[-1]["valor"]), r[-1]["nome"]
+        return f"; na IFI, {_f(float(r[-1]['valor']), 1)}%"
     except Exception:  # noqa: BLE001
-        return None, ""
+        return ""
 
 
 def _sinais(N: dict, RE: dict | None) -> dict:
     """{regra: (valor, texto do número, data)}; só entra o que tem dado."""
     out = {}
-    jn, _ = _juro_neutro()
+    # o mesmo juro neutro do resto do site: a hipótese do Banco Central (config/referencias.json)
+    jn = json.loads((RAIZ / "config" / "referencias.json").read_text(encoding="utf-8")).get("juro_neutro_real")
     jr = _num(N, "juro_real_exante")
     if jr is not None and jn is not None:
-        out["juro_real_vs_neutro"] = (jr - jn, f"{_f(jr, 1)}% − {_f(jn, 1)}% (neutro)", _data(N, "juro_real_exante"))
+        out["juro_real_vs_neutro"] = (jr - jn, f"{_f(jr, 1)}% − {_f(jn, 1)}% (neutro do Banco Central{_ref_ifi()})", _data(N, "juro_real_exante"))
     ipca = (RE or {}).get("ipca") or []
     i3 = _num(N, "impl_3a")
     if i3 is not None and len(ipca) >= 3:

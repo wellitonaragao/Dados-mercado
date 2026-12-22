@@ -112,6 +112,8 @@ GRUPOS = {
 }
 # o que vem junto do número: "pontos" nos índices, "US$" nos preços, nada nas outras moedas
 UNIDADES = {"Mundo": "US$", "Renda fixa global": "US$", "Commodities": "US$", "Moedas": "", "dolar": "R$", "euro": "US$", "libra": "US$"}
+# com quem cada ativo é comparado em "Quem andou junto": um representante de cada tipo de investimento
+REFS = ["ibovespa", "sp500", "stoxx600", "xangai", "emergentes", "treasury20", "highyield", "dolar", "ouro", "brent"]
 CENTAVOS = {"ZS=F", "ZC=F"}  # Chicago cota em centavos de dólar
 
 
@@ -178,13 +180,33 @@ def desempenho(s: pd.Series, recorde: bool = True) -> dict:
     return out
 
 
+def semanal(s: pd.Series, ultima: pd.Timestamp) -> pd.Series:
+    """Variação de sexta a sexta, só com semanas completas: na semana, as bolsas que fecham em horas diferentes ficam comparáveis."""
+    r = s.resample("W-FRI").last().pct_change(fill_method=None)
+    return r[r.index <= ultima]
+
+
+def correlacoes(series: dict[str, dict[str, pd.Series]], semanas: int = 52, minimo: int = 40) -> dict[str, dict[str, list]]:
+    """{id: {moeda: [correlação com cada um de REFS]}} das variações semanais de 12 meses, os dois ativos na mesma moeda (ou na
+    original de cada um, quando não se converte). None no próprio ativo e quando há menos de `minimo` semanas em comum."""
+    ultima = max((f["v"].index[-1] for f in series.values()), default=None)
+    out: dict = {i: {} for i in series}
+    for m in ("v", "brl", "usd"):
+        t = pd.DataFrame({i: semanal(f.get(m, f["v"]), ultima).tail(semanas) for i, f in series.items()})
+        c = t.corr(min_periods=minimo)
+        for i, f in series.items():
+            if m in f:
+                out[i][m] = [None if r == i or r not in c or pd.isna(c.at[i, r]) else round(float(c.at[i, r]), 2) for r in REFS]
+    return out
+
+
 def _n(x, algarismos=6):
     return None if x is None or not np.isfinite(x) else float(f"{x:.{algarismos}g}")
 
 
 def montar(saida: Path | None = None, pasta: Path = vg.DADOS) -> dict:
     """Devolve o que vai na página (grupos e tabela) e, com `saida`, grava um arquivo por ativo nessa pasta."""
-    fontes, grupos, ativos = vg.Fontes(pasta=pasta), [], {}
+    fontes, grupos, ativos, series = vg.Fontes(pasta=pasta), [], {}, {}
     if saida:
         saida.mkdir(parents=True, exist_ok=True)
     for grupo, itens in GRUPOS.items():
@@ -196,6 +218,7 @@ def montar(saida: Path | None = None, pasta: Path = vg.DADOS) -> dict:
                 continue
             formas = {k: f for k, f in converter(s, moeda, fontes).items() if f.notna().any()}
             ids.append(i)
+            series[i] = formas
             ativos[i] = {"n": nome, "moeda": moeda, "fonte": FONTES.get(origem) or FONTES.get(cod, "Yahoo Finance (não oficial)"), "desc": desc, "un": UNIDADES.get(i, UNIDADES.get(grupo, "pontos")),
                          "data": s.index[-1].strftime("%Y-%m-%d"), "ini": s.index[0].strftime("%Y-%m-%d"),
                          **{k: {c: _n(x) for c, x in desempenho(f, moeda is not None and grupo != "Moedas").items()} for k, f in formas.items()}}
@@ -205,4 +228,7 @@ def montar(saida: Path | None = None, pasta: Path = vg.DADOS) -> dict:
                 (saida / f"{i}.json").write_text(json.dumps(arq, separators=(",", ":")), encoding="utf-8")
         if ids:
             grupos.append([grupo, ids])
-    return {"grupos": grupos, "ativos": ativos}
+    for i, c in correlacoes(series).items():
+        for m, v in c.items():
+            ativos[i][m]["co"] = v
+    return {"grupos": grupos, "ativos": ativos, "refs": REFS}
