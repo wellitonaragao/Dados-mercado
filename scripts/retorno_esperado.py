@@ -4,7 +4,7 @@ Fontes (última data de cada arquivo):
     Focus (BCB)          Selic e câmbio no fim de cada ano, IPCA do ano          dados/macro/focus_anuais.csv
     ETTJ (ANBIMA)        taxas a termo pré e real de cada ano (curva de Svensson) dados/anbima/ettj_parametros.csv
     IMA (ANBIMA)         taxa interna (redemption yield) de IRF-M, IMA-B 5 e 5+   dados/anbima/ima_resumo.csv
-    Curvas de crédito    spread AAA e AA sobre o DI no prazo médio do IDA-DI      dados/anbima/curvas_credito.csv
+    Curvas de crédito    spread AAA e AA sobre a curva soberana no prazo médio do IDA-DI      dados/anbima/curvas_credito.csv
     P/L próprio          lucro/preço do Ibovespa (carteira teórica + CVM)         dados/b3/pl_ibovespa.csv
     FRED                 Treasuries e Fed Funds efetiva                           dados/macro/externo_fred.csv
 
@@ -165,10 +165,10 @@ def montar() -> dict:
         if k in IMA:
             add(f"Inflação – {k}", k, "Renda fixa", f"Carrego: taxa real do {k} hoje + IPCA do Focus no ano. A termo: juro real a termo do ano + IPCA do Focus.",
                 {a: nom(IMA[k][0], a) for a in anos}, {a: nom(T[a][1], a) for a in anos})
-    add("Crédito CDI+ – AAA", "Crédito AAA", "Crédito privado", f"CDI do ano + spread AAA da ANBIMA no prazo médio do IDA-DI ({prazo_cred:.1f} anos). Sem desconto de perda por calote.".replace(".", ",", 1),
-        {a: cdi[a] + SP["aaa"] for a in anos})
-    add("Crédito CDI+ – AA", "Crédito AA", "Crédito privado", f"CDI do ano + spread AA da ANBIMA no mesmo prazo. Sem desconto de perda por calote.",
-        {a: cdi[a] + SP["aa"] for a in anos})
+    add("Crédito CDI+ – AAA", "Crédito AAA", "Crédito privado", f"CDI do ano composto com o spread AAA da ANBIMA no prazo médio do IDA-DI ({prazo_cred:.1f} anos). Sem desconto de perda por calote.".replace(".", ",", 1),
+        {a: ((1 + cdi[a] / 100) * (1 + SP["aaa"] / 100) - 1) * 100 for a in anos})
+    add("Crédito CDI+ – AA", "Crédito AA", "Crédito privado", f"CDI do ano composto com o spread AA da ANBIMA no mesmo prazo. Sem desconto de perda por calote.",
+        {a: ((1 + cdi[a] / 100) * (1 + SP["aa"] / 100) - 1) * 100 for a in anos})
     if B:
         add("Ações Brasil (Ibovespa)", "Ações Brasil", "Renda variável", "Lucro/preço do Ibovespa hoje (P/L próprio da página) como retorno real de longo prazo + IPCA do Focus. Supõe P/L estável e lucro crescendo com a economia.",
             {a: nom(B["ey"], a) for a in anos})

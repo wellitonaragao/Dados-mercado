@@ -8649,7 +8649,17 @@ function cpNormInv(p) { // Acklam
   q = p - 0.5; r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
 }
 function cpNormCdf(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), y = 0.3989422804014327 * Math.exp(-x * x / 2) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x >= 0 ? 1 - y : y; }
-const cpVasicek = (pd, rho, q) => cpNormCdf((cpNormInv(pd) + Math.sqrt(rho) * cpNormInv(q)) / Math.sqrt(1 - rho));
+// fração de emissores em default que só é superada com probabilidade 1 − q: dado o fator comum, cada um dos n emissores quebra com
+// probabilidade p(z), e o número de quebras é binomial; a mistura é integrada em z de −8 a 8 (modelo de um fator de Vasicek)
+function cpDefaults(pd, rho, n, qs) {
+  const pk = new Float64Array(n + 1), a = cpNormInv(pd), h = 0.05;
+  for (let z = -8; z <= 8.0001; z += h) {
+    const p = Math.min(1 - 1e-12, Math.max(1e-12, cpNormCdf((a + Math.sqrt(rho) * z) / Math.sqrt(1 - rho)))), w = 0.3989422804014327 * Math.exp(-z * z / 2) * h, r = Math.log(p / (1 - p));
+    let l = n * Math.log(1 - p); pk[0] += w * Math.exp(l);
+    for (let k = 1; k <= n; k++) { l += Math.log((n - k + 1) / k) + r; pk[k] += w * Math.exp(l); }
+  }
+  return qs.map((q) => { let s = 0; for (let k = 0; k <= n; k++) { s += pk[k]; if (s >= q) return k; } return n; });
+}
 function cpSimulador(s, est) {
   const v = est.sim || (est.sim = {ead: 10, pd: 2, lgd: 60, rho: 15, n: 20});
   const box = el("div", {class: "sim-campos"}), res = el("div", {"aria-live": "polite"});
@@ -8668,15 +8678,15 @@ function cpSimulador(s, est) {
     const linhasT = [["Perda esperada em 1 ano (PD × LGD × EAD)", `R$ ${erN(el_ * 1000, 1)} mil (${erN(pd * lgd * 100, 2)}% da exposição)`],
       ["Spread que só cobre a perda esperada", `${erN(sp, 0)} bps ao ano (aprox. contínua: ${erN(spAprox, 0)} bps)`]];
     if (n > 1) {
-      const exp = v.ead * n, p = (q) => cpVasicek(pd, rho, q) * lgd * 100;
+      const exp = v.ead * n, ks = cpDefaults(pd, rho, n, [0.95, 0.99, 0.999]), p = (i) => `${erN(ks[i] / n * lgd * 100, 1)}% da carteira (${ks[i]} de ${n} emissores em default)`;
       linhasT.push(["Carteira (exposição total)", `R$ ${erN(exp, 1)} milhões em ${n} emissores`],
-        ["Perda da carteira num ano ruim (1 em 20)", `${erN(p(0.95), 2)}% da carteira`],
-        ["Perda da carteira num ano muito ruim (1 em 100)", `${erN(p(0.99), 2)}% da carteira`],
-        ["Perda da carteira no pior ano em 1.000", `${erN(p(0.999), 2)}% da carteira`]);
+        ["Perda da carteira num ano ruim (1 em 20)", p(0)],
+        ["Perda da carteira num ano muito ruim (1 em 100)", p(1)],
+        ["Perda da carteira no pior ano em 1.000", p(2)]);
     }
     res.replaceChildren();
     tabela(res, ["Resultado", "Valor"], linhasT);
-    res.appendChild(el("p", {class: "nota", text: n > 1 ? `Com ${n} emissores, a média da perda continua ${erN(pd * lgd * 100, 2)}% ao ano; o que muda com a correlação é o tamanho do ano ruim. Teste ρ = 0 e ρ = 40% para ver a diferença. O modelo supõe carteira bem pulverizada (muitos emissores pequenos e iguais); com poucos nomes, um só default pesa mais do que o cálculo mostra.` : "Aumente o número de emissores para ver a perda da carteira em anos ruins."}));
+    res.appendChild(el("p", {class: "nota", text: n > 1 ? `Com ${n} emissores, a média da perda continua ${erN(pd * lgd * 100, 2)}% ao ano; o que muda com a correlação é o tamanho do ano ruim. Teste ρ = 0 e ρ = 40% para ver a diferença. A conta considera o número de emissores escolhido, todos do mesmo tamanho: com poucos nomes, um só default já pesa, e aumentar o número deles reduz o ano ruim.` : "Aumente o número de emissores para ver a perda da carteira em anos ruins."}));
   };
   calc();
 }
@@ -8760,7 +8770,7 @@ function visaoCreditoPrivado(d) {
     s.appendChild(g); des();
     tabela(s, ["Instrumento", "Últimos 12 meses", "Ofertas", "12 meses anteriores", "Variação"], (OF.resumo || []).map((r) => [r.tipo, cpBi(r.valor_12m), String(r.n_12m), cpBi(r.valor_12m_ant), r.var == null ? "–" : gmSinal(r.var, 1, "%")]));
     const PF = OF.perfil || {};
-    if (PF.incentivadas_pct != null) leitura(s, `Nos últimos 12 meses, ${erN(PF.incentivadas_pct, 0)}% do valor das debêntures da Resolução 160 foi de debêntures incentivadas (Lei 12.431) e ${erN(PF.sustentaveis_pct, 0)}% das ofertas foram classificadas pelo emissor como sustentáveis. ${Object.keys(PF.publico || {}).length ? "Por público-alvo: " + Object.entries(PF.publico).map(([k, v]) => `${k}, ${cpBi(v)}`).join("; ") + "." : ""}`);
+    if (PF.incentivadas_pct != null) leitura(s, `Nos 12 meses até ${mesAno(PF.incentivadas_ate + "-01")}, ${erN(PF.incentivadas_pct, 0)}% do valor das debêntures da Resolução 160 foi de debêntures incentivadas (Lei 12.431)${PF.incentivadas_em_dia ? "" : "; depois disso a CVM deixou de preencher esse campo na maior parte das ofertas, e o número não pode ser atualizado"}. Nos últimos 12 meses, ${erN(PF.sustentaveis_pct, 0)}% das ofertas foram classificadas pelo emissor como sustentáveis. ${Object.keys(PF.publico || {}).length ? "Por público-alvo: " + Object.entries(PF.publico).map(([k, v]) => `${k}, ${cpBi(v)}`).join("; ") + "." : ""}`);
     if ((OF.top_emissores || []).length) { s.appendChild(el("p", {class: "sub", text: "Maiores emissores nos últimos 12 meses"})); tabela(s, ["Emissor", "Valor", "% do total"], OF.top_emissores.map((r) => [r[0], cpBi(r[1], 2), erPct(r[2], 1)])); }
     if ((OF.recentes || []).length) {
       const det = el("details", {class: "explica"}, el("summary", {}, el("i", {"data-lucide": "list"}), "Ofertas mais recentes"));
@@ -8816,9 +8826,9 @@ function visaoCreditoPrivado(d) {
 
   // ---------------------------------------------------------- 6. indicadores dos emissores
   if ((EM.linhas || []).length) {
-    const s = secao("Indicadores financeiros dos emissores do IDA", `Demonstrações financeiras padronizadas (DFP) entregues à CVM, consolidadas, dos emissores do IDA que são companhias abertas não financeiras e cujo nome bateu com o cadastro: ${EM.n_casados} emissores, ${erN(EM.pct_valor_casado, 0)}% do valor do índice. Cálculo do site.`);
+    const s = secao("Indicadores financeiros dos emissores do IDA", `Demonstrações financeiras padronizadas (DFP) entregues à CVM, consolidadas, dos emissores do IDA que são companhias abertas não financeiras e foram achados no cadastro (pelo nome ou por apelido): ${EM.n_casados} emissores, ${erN(EM.pct_valor_casado, 0)}% do valor do índice. Cálculo do site.`);
     tabela(s, ["Emissor", "Setor", "Exercício", "Debêntures no IDA (R$ bi)", "Dívida líquida (R$ bi)", "Dívida líquida / PL", "Dívida líquida / EBIT", "EBIT / despesas financeiras"], EM.linhas.map((r) => [r[0], r[1], String(r[2]), erN(r[3], 2), erN(r[4], 2), erN(r[5], 2), erN(r[6], 1), erN(r[7], 1)]));
-    leitura(s, `Mediana de dívida líquida sobre EBIT: ${erN(EM.mediana_dl_ebit, 1)} vezes; mediana da cobertura (EBIT sobre despesas financeiras): ${erN(EM.mediana_cobertura, 1)} vezes. Muitos emissores do IDA são sociedades de propósito específico ou empresas fechadas e não entram aqui.`);
+    leitura(s, `Mediana de dívida líquida sobre EBIT: ${erN(EM.mediana_dl_ebit, 1)} vezes; mediana da cobertura (EBIT sobre despesas financeiras): ${erN(EM.mediana_cobertura, 1)} vezes. Bancos, sociedades de propósito específico e empresas sem demonstrações na CVM não entram aqui.`);
     cpNota(s, "emissores");
     explica(s, "dívida líquida sobre EBIT mostra quantos anos de lucro operacional pagariam a dívida; cobertura mostra quantas vezes o lucro operacional paga os juros. Números altos de alavancagem e baixos de cobertura indicam mais risco. O EBIT da DFP não é o EBITDA que as empresas divulgam, e os critérios mudam entre setores.",
       "o spread deveria refletir a saúde financeira do emissor. Comparar os dois ajuda a ver papéis que pagam pouco para o risco ou muito para um emissor sólido.");
@@ -8866,7 +8876,7 @@ function visaoCreditoPrivado(d) {
     s.appendChild(box); des();
     if ((CI.correlacoes || []).length) tabela(s, ["Relação", "Correlação", "Meses", "Desde"], CI.correlacoes.map((r) => [r.par, erN(r.corr, 2), String(r.n), r.desde]));
     const U = CI.ultimo || {};
-    if (U.inad_pj != null) leitura(s, `Em ${mesAno(U.data)}, a inadimplência das empresas estava em ${erN(U.inad_pj, 2)}%, percentil ${cpPerc(U.percentil)} da série. Correlações perto de zero mostram que a relação entre essas variáveis muda de um ciclo para outro.`);
+    if (U.inad_pj != null) leitura(s, `Em ${mesAno(U.data)}, a inadimplência das empresas estava em ${erN(U.inad_pj, 2)}%, percentil ${cpPerc(U.percentil)} da série. A tabela mostra a correlação no mesmo mês: perto de 1, as duas variáveis andam juntas; perto de zero, não há relação linear no período.`);
     explica(s, "juros altos encarecem a dívida das empresas e, com alguns meses de atraso, aumentam a inadimplência. Spreads costumam abrir quando o mercado antecipa esse movimento, e às vezes também depois de cortes de juros, se os cortes vierem por causa de uma economia fraca. A correlação mede só relação linear no mesmo mês, não causa.",
       "ajuda a situar o crédito privado no ciclo: inadimplência subindo com spreads ainda apertados é um sinal de que o mercado pode estar cobrando pouco pelo risco.");
   }

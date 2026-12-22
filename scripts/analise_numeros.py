@@ -148,8 +148,8 @@ def calcular(juros_prob: dict | None = None) -> dict:
     if len(c):
         cu = c[(c.data == c.data.max()) & (c.prazo_anos == 2.0)]
         if len(cu):
-            put("cred_aaa_2a", cu.aaa.iloc[0], 2, c.data.max(), "Spread de crédito AAA, 2 anos (p.p. sobre o DI)")
-            put("cred_aa_2a", cu.aa.iloc[0], 2, c.data.max(), "Spread de crédito AA, 2 anos (p.p. sobre o DI)")
+            put("cred_aaa_2a", cu.aaa.iloc[0], 2, c.data.max(), "Spread de crédito AAA, 2 anos (p.p. sobre a curva soberana)")
+            put("cred_aa_2a", cu.aa.iloc[0], 2, c.data.max(), "Spread de crédito AA, 2 anos (p.p. sobre a curva soberana)")
     ima = _ler(DADOS / "anbima" / "ima_resumo.csv")
     if len(ima):
         iu = ima[ima.data == ima.data.max()].set_index("indice")
