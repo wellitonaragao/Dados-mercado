@@ -4362,7 +4362,7 @@ function visaoFiscal(d) {
 
   // ---------------- simulador da dívida
   {
-    const s = secao("Simulador da dívida bruta", "Projeção anual da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + custo nominal) ÷ [(1 + PIB real) × (1 + inflação)] − primário + ajuste estoque-fluxo. Base do Focus: dívida bruta mais recente (BCB), crescimento, inflação e primário que o Focus projeta para cada ano e, em cada um, o custo que leva a dívida ao número do Focus. Os controles mostram a média desses anos; mexer neles desloca o caminho inteiro. Em \"Juros de hoje mantidos\", o custo é o juro real pago nos últimos 12 meses, bem mais alto, repetido em todos os anos. Os cenários otimista e adverso são hipóteses de sensibilidade, não projeções. Ignora câmbio e operações do Banco Central fora do ajuste estoque-fluxo.");
+    const s = secao("Simulador da dívida bruta", "Projeção anual da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + custo nominal) ÷ [(1 + PIB real) × (1 + inflação)] − primário + ajuste estoque-fluxo. Base do Focus: dívida bruta mais recente (BCB), crescimento, inflação e primário que o Focus projeta para cada ano e, em cada um, o custo que leva a dívida ao número do Focus. Depois do último ano do Focus, vale a média dos três últimos. Os controles mostram a média de todos; mexer neles desloca o caminho inteiro. Em \"Juros de hoje mantidos\", o custo é o juro real pago nos últimos 12 meses, bem mais alto, repetido em todos os anos. Os cenários otimista e adverso são hipóteses de sensibilidade, não projeções. Ignora câmbio e operações do Banco Central fora do ajuste estoque-fluxo.");
     explica(s, "arraste os controles ou escolha um cenário pronto. O número em destaque é o primário que mantém a dívida estável com o custo, o crescimento e a inflação escolhidos. A tabela de sensibilidade mostra a dívida no fim do horizonte para custos e crescimentos um pouco diferentes, e a decomposição mostra quanto cada parte empurrou a dívida a cada ano.",
       "mostra quanto esforço fiscal falta, em % do PIB, para a dívida parar de subir: a principal pergunta por trás do prêmio dos juros longos. Não existe um nível de dívida que sirva de limite universal; o que pesa é a trajetória, o custo, o prazo e a credibilidade.");
     const E = EF.sim, PFS = PF.sim || {}, CEN = (PF.cfg || {}).cenarios || {};
@@ -4394,8 +4394,10 @@ function visaoFiscal(d) {
     const iEf = (o) => o.i + (o.flut / 100) * o.choque;  // custo efetivo: choque na Selic repassado à parte flutuante
     const pEstDe = (o) => o.d0 * ((1 + iEf(o) / 100) - Gde(o)) / Gde(o) + o.sfa;
     const rReal = (o) => ((1 + iEf(o) / 100) / (1 + o.pi / 100) - 1) * 100;
-    // hipóteses do ano k: os controles mais o que o Focus se afasta da própria média naquele ano
-    const noK = (o, k) => { const x = divFocus && FOC[k - 1] || {g: I0.g, pi: I0.pi, r: rReal(I0), p: k <= 3 ? I0.p[k - 1] : I0.pLongo};
+    // hipóteses do ano k: os controles mais o que o Focus se afasta da própria média naquele ano;
+    // depois do último ano do Focus, a média dos três últimos (a média de todos traria de volta o juro alto do começo)
+    const FIM = Object.fromEntries(["g", "pi", "r", "p"].map((c) => [c, d3.mean(FOC.slice(-3), (x) => x[c])]));
+    const noK = (o, k) => { const x = divFocus && (FOC[k - 1] || FIM) || {g: I0.g, pi: I0.pi, r: rReal(I0), p: k <= 3 ? I0.p[k - 1] : I0.pLongo};
       const g = o.g + x.g - I0.g, pi = o.pi + x.pi - I0.pi, r = rReal(o) + (o.camR ? x.r - rReal(I0) : 0);
       return {g, pi, i: ((1 + r / 100) * (1 + pi / 100) - 1) * 100, p: (k <= 3 ? o.p[k - 1] : o.pLongo) + (o.camP ? x.p - (k <= 3 ? I0.p[k - 1] : I0.pLongo) : 0)}; };
     const deR = (o, r) => +(((1 + r / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(2);  // juro real → custo nominal
