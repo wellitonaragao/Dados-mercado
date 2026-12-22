@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 21/12/2026: estilo do resumo do dia de volta
+
+- A publicação da aba Gráficos apagou por engano 17 linhas de CSS do resumo do dia e do gráfico rápido da faixa (`.rn-*`, `.ini-resumo`, `.qh-g`, `.qh-ir`): as abas "Leitura do dia", "Em 30 segundos" e "Análise completa" viraram botões soltos. As linhas voltaram iguais, e o teste de fumaça agora falha se as abas perderem o estilo.
+
 ## 21/12/2026: projeções da IFI, publicação depois dos testes e páginas mais leves
 
 Pedido de 21/12/2026: fazer o que tinha ficado na lista do que faltava.
