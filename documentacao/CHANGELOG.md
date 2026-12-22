@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: seis pacotes de dados abertos
+
+Antes: o site não mostrava as projeções do Fed, o peso da dívida das famílias, as expectativas do Focus para preços por grupo, emprego e contas externas, outras medidas de núcleo dos EUA, o swap cambial do BC nem um índice de risco geopolítico.
+
+Depois:
+
+- **Exterior, Global Macro**: projeções do Fed (SEP) contra os futuros de Fed funds; inflação subjacente (CPI mediano, preços rígidos, PCE de média aparada) e custo do emprego; risco geopolítico (índice GPR).
+- **Brasil, Política monetária**: dívida e renda das famílias e juros do crédito livre; swap cambial e linhas de dólar com recompra; Focus de IPCA por grupo, desocupação, conta corrente, balança e investimento direto.
+- Cinco fichas novas no catálogo e a ficha do Focus ampliada.
+
+Como: códigos novos nas listas SGS e FRED de `macro.py`; `coleta_extra.py` (Focus, SEP e GPR); `extra_painel.py` (quadros). As fontes sem chave foram testadas de fato no GitHub Actions em 22/12; as do FRED entram na primeira coleta. Ficaram fora: o cronograma de vencimentos do swap (o endereço aberto do BC deixou de entregar o arquivo).
+
 ## 22/12/2026: aviso de leilões parados em 10 dias
 
 - Leilões de Treasuries: a página avisa que a base do Tesouro parou depois de 10 dias sem resultado, e não mais de 30. Há leilão toda semana; o maior intervalo desde 2000 é de 8 dias.

@@ -146,6 +146,18 @@ Nenhum coletor novo. A página usa séries já coletadas: ANBIMA (IMA, IDA e tax
 - **Normas** (`config/regulatorio.json`): Coletânea de Normas da Previdência Complementar – Entidades Fechadas, Ministério da Previdência Social/SRPC, edição 2026, texto consolidado das Resoluções CMN nº 4.994/2022 e nº 5.202/2025, CNPC nº 30/2018, Previc nº 23/2023 e da Portaria Previc nº 324/2026 (pontos da ETTJ). Normas públicas. Revisão manual: o ambiente de desenvolvimento não alcança gov.br nem o Diário Oficial, então não há monitoramento automático e nenhum link de norma foi adicionado sem teste.
 - **Não integrados**: IHFA (ANBIMA, fonte ainda não testada) e IFMM (índice de banco privado, sem fonte pública e gratuita testada).
 
+## Pacotes de 22/12/2026
+
+Testadas de fato no GitHub Actions em 22/12/2026, abertas, gratuitas e sem chave:
+
+- **Banco Central, SGS**: 29034 (comprometimento de renda), 29037 e 29038 (endividamento), 20740 e 20718 (juros do crédito livre), mensais; 29723 (swap cambial) e 29722 (linhas com recompra), diárias. Licença ODbL (conferida no portal de dados abertos para o 29037). O BC recusa pedidos longos ou seguidos demais das séries 29722 e 29723; a coleta pede um ano por vez e repete o que faltar.
+- **Banco Central, Expectativas (Olinda)**: IPCA Serviços, Livres, Administrados e Alimentação no domicílio, Taxa de desocupação, Conta corrente, Balança comercial (só o saldo) e Investimento direto no país, anuais, desde 2021.
+- **Índice GPR** (Dario Caldara e Matteo Iacoviello, matteoiacoviello.com/gpr.htm): arquivos diário e mensal em formato Stata. Licença Creative Commons com atribuição.
+
+Pela API do FRED com a chave já configurada (primeira coleta depois da publicação; códigos conferidos nas páginas do FRED): FEDTARMD, FEDTARMDLR, GDPC1MD, UNRATEMD, PCECTPIMD, JCXFEMD (projeções do Fed, com as versões publicadas), MEDCPIM158SFRBCLE, CORESTICKM159SFRBATL, PCETRIM12M159SFRBDAL e ECIWAG. Exportação bloqueada, como o resto do FRED.
+
+Não integrado: cronograma de vencimentos de instrumentos cambiais do BC (o endereço documentado devolve a página do site no lugar do arquivo).
+
 ## Fontes pedidas e ainda não integradas
 
 Serão testadas na etapa 15 (infraestrutura) antes de qualquer uso; nada aqui está classificado como operacional.
