@@ -65,6 +65,11 @@ def edicao(cfg: dict) -> dict:
 def segura(cfg: dict) -> dict:
     """O config sem as partes da edição em formato errado, para um campo malformado não derrubar a página inicial."""
     cfg = {**cfg, "atualizado_em": str(cfg.get("atualizado_em") or "")[:10]}
+    if "mudancas" in cfg:
+        cfg["mudancas"] = [x for x in cfg["mudancas"] if isinstance(x, str)] if isinstance(cfg["mudancas"], list) else []
+    if "focos" in cfg:
+        cfg["focos"] = [{**x, "temas": [t for t in x["temas"] if isinstance(t, dict)] if isinstance(x.get("temas"), list) else []}
+                        for x in (cfg["focos"] if isinstance(cfg["focos"], list) else []) if isinstance(x, dict)]
     e = cfg.get("edicao")
     if not isinstance(e, dict) or not isinstance(e.get("titulo"), str) or not isinstance(cfg.get("resumo_geral"), str):
         return {**{k: v for k, v in cfg.items() if k != "edicao"}, "resumo_geral": cfg.get("resumo_geral") if isinstance(cfg.get("resumo_geral"), str) else ""}

@@ -144,6 +144,8 @@ def test_edicao_malformada_nao_derruba_a_pagina():
     s = rd.segura(CFG)
     assert s["atualizado_em"] == s["edicao"]["data"] == "2026-12-22" and s["edicao"]["abertura"] == "" and "numero" not in s["edicao"]
     assert s["edicao"]["notas"] == [{"titulo": "A", "texto": "b"}] and s["edicao"]["atento"] == [{"texto": "c"}, {"quando": "2026-12-23", "texto": "d"}]
+    r = rd.segura({**CFG, "mudancas": "texto solto", "focos": {"id": "brasil"}})
+    assert r["mudancas"] == [] and r["focos"] == [] and rd.segura({**CFG, "focos": [{"id": "brasil", "temas": "x"}]})["focos"] == [{"id": "brasil", "temas": []}]
     assert "edicao" not in rd.segura({**CFG, "edicao": ["x"]}) and rd.segura({"resumo_geral": None})["resumo_geral"] == ""
 
 

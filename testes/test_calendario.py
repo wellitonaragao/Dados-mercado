@@ -33,6 +33,15 @@ def test_semana_grava_o_dia_em_que_o_dado_sai(monkeypatch):
     assert s.anterior.isna().all() and set(s.resultado) == {"227K"} and set(s.pais) == {"EUA"}
 
 
+def test_hora_nao_muda_no_verao_dos_eua(monkeypatch):
+    async def falso(caminho):
+        return {"rows": [linha("CPI", "07:00", "Brazil")]} if caminho.endswith(("2026-07-11", "2026-12-12")) else {"rows": []}
+
+    monkeypatch.setattr(helpers, "get_nasdaq_data", falso)
+    for d in (date(2026, 7, 10), date(2026, 12, 11)):  # o IPCA sai às 9h o ano inteiro
+        assert calendario._semana(d, d).data_hora.tolist() == [f"{d} 09:00"]
+
+
 def test_semana_com_um_dia_falho_guarda_o_resto(monkeypatch):
     async def falso(caminho):
         if caminho.endswith("2026-12-04"):
@@ -55,6 +64,7 @@ def test_calendario_guardado_esta_no_dia_certo():
     d = pd.read_csv(calendario.ARQ_CAL, dtype=str)
     dias = pd.to_datetime(d[d.evento.str.startswith("Initial Jobless Claims") & d.pais.eq("EUA")].data_hora).dt.dayofweek
     assert (dias == 3).mean() > 0.9  # sai na quinta; fora disso, só em semana de feriado
+    assert d[d.evento.eq("Nonfarm Payrolls") & d.pais.eq("EUA")].data_hora.str[:4].value_counts().get("2026", 0) >= 9  # o payroll sai às sextas
 
 
 def test_indice_de_surpresas_para_quando_faltam_divulgacoes():

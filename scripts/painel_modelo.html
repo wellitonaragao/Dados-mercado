@@ -4362,7 +4362,7 @@ function visaoFiscal(d) {
 
   // ---------------- simulador da dívida
   {
-    const s = secao("Simulador da dívida bruta", "Projeção anual da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + custo nominal) ÷ [(1 + PIB real) × (1 + inflação)] − primário + ajuste estoque-fluxo. Base do Focus: dívida bruta mais recente (BCB), crescimento, inflação e primário projetados pelo Focus (anos seguintes repetem o último) e o custo constante que leva a dívida ao número que o Focus projeta para o último ano disponível. Em \"Juros de hoje mantidos\", o custo é o juro real pago nos últimos 12 meses, bem mais alto, repetido em todos os anos. Os cenários otimista e adverso são hipóteses de sensibilidade, não projeções. Ignora câmbio e operações do Banco Central fora do ajuste estoque-fluxo.");
+    const s = secao("Simulador da dívida bruta", "Projeção anual da dívida bruta em % do PIB: dívida do ano seguinte = dívida × (1 + custo nominal) ÷ [(1 + PIB real) × (1 + inflação)] − primário + ajuste estoque-fluxo. Base do Focus: dívida bruta mais recente (BCB), crescimento, inflação e primário que o Focus projeta para cada ano e, em cada um, o custo que leva a dívida ao número do Focus. Os controles mostram a média desses anos; mexer neles desloca o caminho inteiro. Em \"Juros de hoje mantidos\", o custo é o juro real pago nos últimos 12 meses, bem mais alto, repetido em todos os anos. Os cenários otimista e adverso são hipóteses de sensibilidade, não projeções. Ignora câmbio e operações do Banco Central fora do ajuste estoque-fluxo.");
     explica(s, "arraste os controles ou escolha um cenário pronto. O número em destaque é o primário que mantém a dívida estável com o custo, o crescimento e a inflação escolhidos. A tabela de sensibilidade mostra a dívida no fim do horizonte para custos e crescimentos um pouco diferentes, e a decomposição mostra quanto cada parte empurrou a dívida a cada ano.",
       "mostra quanto esforço fiscal falta, em % do PIB, para a dívida parar de subir: a principal pergunta por trás do prêmio dos juros longos. Não existe um nível de dívida que sirva de limite universal; o que pesa é a trajetória, o custo, o prazo e a credibilidade.");
     const E = EF.sim, PFS = PF.sim || {}, CEN = (PF.cfg || {}).cenarios || {};
@@ -4373,42 +4373,45 @@ function visaoFiscal(d) {
     const anoDb = db ? +db.data.slice(0, 4) : ano, cheio = !db || +db.data.slice(5, 7) >= 7, ano0 = cheio ? anoDb : anoDb - 1;
     const db0 = cheio ? db : ateData(fM("dbgg"), `${ano0}-12-01`);
     const Gde = (o) => (1 + o.g / 100) * (1 + o.pi / 100);
-    const primarioAno = (o, k) => k <= 3 ? o.p[k - 1] : o.pLongo;
-    const media3 = (f, pad) => +(d3.mean([f(ano0 + 1), f(ano0 + 2), f(ano0 + 3)].filter((v) => v != null)) || pad).toFixed(1);
     const realHoje = (ultM("i_real_bruta") || {v: 6}).v;
-    const divFocus = d3.range(ano0 + 1, ano0 + 11).map((a) => focusUlt("Dívida bruta do governo geral", a)).filter(Boolean).length
-      ? d3.range(ano0 + 10, ano0, -1).map((a) => [a, focusUlt("Dívida bruta do governo geral", a)]).find((x) => x[1]) : null;
-    // custo constante que leva a dívida ao número do Focus no último ano projetado (busca binária)
-    const custoFocus = (o) => { let lo = 0, hi = 40;
-      for (let j = 0; j < 40; j++) { const m = (lo + hi) / 2; let v = o.d0; for (let k = 1; k <= divFocus[0] - ano0; k++) v = v * (1 + m / 100) / Gde(o) - primarioAno(o, k); if (v < divFocus[1].v) lo = m; else hi = m; }
-      return +lo.toFixed(2); };
-    const iniciais = () => { const o = {d0: db0 ? +db0.v.toFixed(1) : 80};
-      o.g = media3(fG, 2); o.pi = media3(fI, 3.5);
-      o.p = [1, 2, 3].map((k) => fP(ano0 + k) != null ? +fP(ano0 + k).toFixed(2) : 0); o.pLongo = o.p[2]; o.sfa = 0;
-      o.i = divFocus ? custoFocus(o) : +(((1 + realHoje / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(1);
+    // caminho do Focus: anos seguidos com dívida projetada; sem projeção de PIB, inflação ou primário no ano, vale a anterior
+    const fD = (a) => { const r = focusUlt("Dívida bruta do governo geral", a); return r ? r.v : null; };
+    let nF = 0; while (nF < 10 && fD(ano0 + nF + 1) != null) nF++;
+    const divFocus = nF > 0, noAno = (f, k, pad) => { for (let j = k; j > 0; j--) { const v = f(ano0 + j); if (v != null) return v; } return pad; };
+    const FOC = d3.range(1, (nF || 3) + 1).map((k) => ({g: noAno(fG, k, 2), pi: noAno(fI, k, 3.5), p: noAno(fP, k, 0)}));
+    const iniciais = () => { const o = {d0: db0 ? +db0.v.toFixed(1) : 80, camR: true, camP: true};
+      o.g = +d3.mean(FOC, (x) => x.g).toFixed(1); o.pi = +d3.mean(FOC, (x) => x.pi).toFixed(1);
+      o.p = [0, 1, 2].map((k) => +(FOC[Math.min(k, FOC.length - 1)].p).toFixed(2)); o.pLongo = +(d3.mean(FOC.slice(3), (x) => x.p) ?? o.p[2]).toFixed(2); o.sfa = 0;
+      // juro real de cada ano: o que leva a dívida de um número do Focus ao seguinte, com o PIB e o primário dele
+      FOC.forEach((x, k) => { x.r = divFocus ? ((fD(ano0 + k + 1) + x.p) * (1 + x.g / 100) / (k ? fD(ano0 + k) : o.d0) - 1) * 100 : realHoje; });
+      o.i = +(((1 + d3.mean(FOC, (x) => x.r) / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(2);
       o.flut = PFS.pct_flutuante != null ? +PFS.pct_flutuante.toFixed(0) : 45; o.choque = 0; o.h = 10; return o; };
     const I0 = iniciais();
-    const CAMPOS = ["d0", "i", "g", "pi", "p", "pLongo", "sfa", "flut", "choque", "h"];
+    const CAMPOS = ["d0", "i", "g", "pi", "p", "pLongo", "sfa", "flut", "choque", "h", "camR", "camP"];
     const copia = (o) => Object.fromEntries(CAMPOS.map((k) => [k, Array.isArray(o[k]) ? o[k].slice() : o[k]]));
     const aplicar = (o) => Object.assign(E, copia(o));
     if (E.ref !== d || E.i == null) { E.ref = d; aplicar(I0); E.cen = "focus"; }
     const iEf = (o) => o.i + (o.flut / 100) * o.choque;  // custo efetivo: choque na Selic repassado à parte flutuante
     const pEstDe = (o) => o.d0 * ((1 + iEf(o) / 100) - Gde(o)) / Gde(o) + o.sfa;
     const rReal = (o) => ((1 + iEf(o) / 100) / (1 + o.pi / 100) - 1) * 100;
+    // hipóteses do ano k: os controles mais o que o Focus se afasta da própria média naquele ano
+    const noK = (o, k) => { const x = divFocus && FOC[k - 1] || {g: I0.g, pi: I0.pi, r: rReal(I0), p: k <= 3 ? I0.p[k - 1] : I0.pLongo};
+      const g = o.g + x.g - I0.g, pi = o.pi + x.pi - I0.pi, r = rReal(o) + (o.camR ? x.r - rReal(I0) : 0);
+      return {g, pi, i: ((1 + r / 100) * (1 + pi / 100) - 1) * 100, p: (k <= 3 ? o.p[k - 1] : o.pLongo) + (o.camP ? x.p - (k <= 3 ? I0.p[k - 1] : I0.pLongo) : 0)}; };
     const deR = (o, r) => +(((1 + r / 100) * (1 + o.pi / 100) - 1) * 100).toFixed(2);  // juro real → custo nominal
     const cenDelta = (c) => () => ({...copia(I0), g: +(I0.g + (c.pib_real_pp || 0)).toFixed(1), i: +(I0.i + (c.custo_pp || 0)).toFixed(1),
       p: I0.p.map((v) => +(v + (c.primario_pp || 0)).toFixed(2)), pLongo: +(I0.pLongo + (c.primario_pp || 0)).toFixed(2)});
     const controles = [];
     const CENARIOS = [
       ["focus", divFocus ? "Base do Focus" : "Base", () => copia(I0)],
-      ...(divFocus ? [["hoje", "Juros de hoje mantidos", () => ({...copia(I0), i: deR(I0, realHoje)})]] : []),
+      ...(divFocus ? [["hoje", "Juros de hoje mantidos", () => ({...copia(I0), i: deR(I0, realHoje), camR: false})]] : []),
       ...(CEN.otimista ? [["otimista", CEN.otimista.nome || "Otimista", cenDelta(CEN.otimista)]] : []),
       ...(CEN.adverso ? [["adverso", CEN.adverso.nome || "Adverso", cenDelta(CEN.adverso)]] : []),
-      ...(r10 ? [["ntnb", "Juro real da NTN-B 10 anos", () => ({...copia(I0), i: deR(I0, r10.v)})]] : []),
+      ...(r10 ? [["ntnb", "Juro real da NTN-B 10 anos", () => ({...copia(I0), i: deR(I0, r10.v), camR: false})]] : []),
       ["juro2", "Juro real 2 p.p. maior", () => ({...copia(I0), i: deR(I0, ((1 + I0.i / 100) / (1 + I0.pi / 100) - 1) * 100 + 2)})],
-      ...(IFI.primario_estabiliza != null ? [["ifi", `Primário da IFI (${f1(IFI.primario_estabiliza)}%)`, () => ({...copia(I0), p: [0, 1, 2].map(() => IFI.primario_estabiliza), pLongo: IFI.primario_estabiliza})]] : []),
-      ["gradual", "Ajuste de 0,5 p.p. por ano", () => ({...copia(I0), p: [0, 1, 2].map((k) => +(I0.p[0] + 0.5 * k).toFixed(2)), pLongo: +(I0.p[0] + 1.5).toFixed(2)})],
-      ["estavel", "Primário que estabiliza", () => { const pe = +pEstDe(I0).toFixed(2); return {...copia(I0), p: [pe, pe, pe], pLongo: pe}; }],
+      ...(IFI.primario_estabiliza != null ? [["ifi", `Primário da IFI (${f1(IFI.primario_estabiliza)}%)`, () => ({...copia(I0), p: [0, 1, 2].map(() => IFI.primario_estabiliza), pLongo: IFI.primario_estabiliza, camP: false})]] : []),
+      ["gradual", "Ajuste de 0,5 p.p. por ano", () => ({...copia(I0), p: [0, 1, 2].map((k) => +(I0.p[0] + 0.5 * k).toFixed(2)), pLongo: +(I0.p[0] + 1.5).toFixed(2), camP: false})],
+      ["estavel", "Primário que estabiliza", () => { const pe = +pEstDe(I0).toFixed(2); return {...copia(I0), p: [pe, pe, pe], pLongo: pe, camP: false}; }],
     ];
     const botoesCen = CENARIOS.map(([id, t, f]) => { const bt = el("button", {type: "button", class: "opcao", text: t});
       bt.onclick = () => { aplicar(f()); E.cen = id; controles.forEach((ler) => ler()); pintarCen(); desenhar(); }; return [id, bt]; });
@@ -4427,9 +4430,9 @@ function visaoFiscal(d) {
       return el("div", {class: "campo-sim"}, el("label", {for: id, text: rot}), el("div", {class: "cs-ctl"}, r, nu));
     };
     s.appendChild(el("div", {class: "sim-cen"}, el("span", {text: "Cenários prontos:"}), ...botoesCen.map(([, bt]) => bt), btPers));
-    s.appendChild(el("div", {class: "sim-campos"}, campo("Dívida inicial (% do PIB)", "d0"), campo("Custo nominal da dívida (% a.a.)", "i"), campo("PIB real (% a.a.)", "g"),
-      campo("Inflação, deflator (% a.a.)", "pi"),
-      campo(`Primário ${ano0 + 1} (% do PIB)`, "p", 0), campo(`Primário ${ano0 + 2} (% do PIB)`, "p", 1), campo(`Primário ${ano0 + 3} (% do PIB)`, "p", 2), campo("Primário depois (% do PIB)", "pLongo"),
+    s.appendChild(el("div", {class: "sim-campos"}, campo("Dívida inicial (% do PIB)", "d0"), campo("Custo nominal da dívida (média, % a.a.)", "i"), campo("PIB real (média, % a.a.)", "g"),
+      campo("Inflação, deflator (média, % a.a.)", "pi"),
+      campo(`Primário ${ano0 + 1} (% do PIB)`, "p", 0), campo(`Primário ${ano0 + 2} (% do PIB)`, "p", 1), campo(`Primário ${ano0 + 3} (% do PIB)`, "p", 2), campo("Primário depois (média, % do PIB)", "pLongo"),
       campo("Ajuste estoque-fluxo (p.p. do PIB por ano)", "sfa"), campo("Dívida atrelada à Selic (%)", "flut"), campo("Choque na Selic (p.p.)", "choque"), campo("Horizonte (anos)", "h")));
     s.appendChild(el("p", {class: "nota", text: `Composição: ${PFS.pct_flutuante != null ? `${f1(PFS.pct_flutuante)}% da Dívida Pública Federal estava em taxa flutuante (LFT e afins) no último Relatório Mensal da Dívida` : "sem dado do Relatório Mensal da Dívida nesta versão; valor inicial de 45%"}. O choque na Selic entra só nessa parte do custo, de uma vez (na prática o repasse é gradual, conforme a dívida é refinanciada). A inflação deve ser a do deflator do PIB; o Focus só traz o IPCA, usado aqui como aproximação.`}));
     pintarCen();
@@ -4437,16 +4440,16 @@ function visaoFiscal(d) {
     s.append(destaque, leg, g, tw,
       el("p", {class: "sub", text: "Sensibilidade: dívida no fim do horizonte (% do PIB) com custo e crescimento diferentes dos escolhidos"}), ts,
       el("p", {class: "sub", text: "Decomposição ano a ano (pontos percentuais do PIB)"}), td);
-    const traj = (o) => { const pts = [{a: ano0, v: o.d0, dec: null}]; const ie = iEf(o), G = Gde(o);
-      for (let k = 1; k <= o.h; k++) { const dv = pts[k - 1].v, p = primarioAno(o, k);
-        const dec = {juros: dv * (ie / 100) / G, inflacao: -dv * (o.pi / 100) * (1 + o.g / 100) / G, crescimento: -dv * (o.g / 100) / G, primario: -p, ajuste: o.sfa};
+    const traj = (o) => { const pts = [{a: ano0, v: o.d0, dec: null}]; 
+      for (let k = 1; k <= o.h; k++) { const dv = pts[k - 1].v, x = noK(o, k), G = Gde(x);
+        const dec = {juros: dv * (x.i / 100) / G, inflacao: -dv * (x.pi / 100) * (1 + x.g / 100) / G, crescimento: -dv * (x.g / 100) / G, primario: -x.p, ajuste: o.sfa};
         dec.total = dec.juros + dec.inflacao + dec.crescimento + dec.primario + dec.ajuste;
         pts.push({a: ano0 + k, v: dv + dec.total, dec}); }
       return pts; };
     function desenhar() {
       const pts = traj(E), base = traj({...copia(I0), h: E.h}), pEst = pEstDe(E), fim = pts[pts.length - 1];
       const mudou = JSON.stringify(copia(E)) !== JSON.stringify({...copia(I0), h: E.h});
-      destaque.replaceChildren(el("b", {text: "Resultado: "}), `com custo nominal de ${f1(iEf(E))}% (juro real equivalente de ${f1(rReal(E))}%), PIB real de ${f1(E.g)}% e inflação de ${f1(E.pi)}%, a dívida vai de ${f1(E.d0)}% para ${f1(fim.v)}% do PIB em ${fim.a}` +
+      destaque.replaceChildren(el("b", {text: "Resultado: "}), `com custo nominal médio de ${f1(iEf(E))}% (juro real equivalente de ${f1(rReal(E))}%), PIB real de ${f1(E.g)}% e inflação de ${f1(E.pi)}%, a dívida vai de ${f1(E.d0)}% para ${f1(fim.v)}% do PIB em ${fim.a}` +
         (mudou ? ` (na base, iria para ${f1(base[base.length - 1].v)}%)` : "") + `. Para estabilizar, seria preciso primário de ${L.format("+.2f")(pEst)}% do PIB por ano. Esse número é uma conta com as hipóteses acima, não uma previsão.`);
       const dt = (a) => new Date(Date.UTC(a, 0, 1));
       const ser = [{nome: "Dívida bruta simulada", cor: COR[0], largura: 2.5, pts: pts.map((o) => ({x: dt(o.a), y: o.v}))},
@@ -7215,7 +7218,8 @@ function visaoCurvaRF() {
       campos.append(campoNum("CDI médio no período (% a.a.)", "rf-cdi", 2, 25, 0.05, est.cdiM, (x) => { est.cdiM = x; desCmp(); }), campoNum("IPCA médio no período (% a.a.)", "rf-ipca", 0, 15, 0.05, est.ipcaM, (x) => { est.ipcaM = x; desCmp(); }));
       boxCmp.append(campos, res, tw);
       const desCmp = () => {
-        const n = est.prazo, pre = ((1 + v.nominal / 100) ** n - 1) * 100, pos = ((1 + est.cdiM / 100) ** n - 1) * 100, ipca = (((1 + v.real / 100) * (1 + est.ipcaM / 100)) ** n - 1) * 100;
+        const n = est.prazo, cdi = Math.abs(est.cdiM - v.nominal) < 0.006 ? v.nominal : est.cdiM;  // o campo mostra 2 casas: igual à curva é igual
+        const pre = ((1 + v.nominal / 100) ** n - 1) * 100, pos = ((1 + cdi / 100) ** n - 1) * 100, ipca = (((1 + v.real / 100) * (1 + est.ipcaM / 100)) ** n - 1) * 100;
         const ops = [["Prefixado", pre, v.nominal], ["Pós-fixado (100% CDI)", pos, est.cdiM], ["IPCA+", ipca, ((1 + v.real / 100) * (1 + est.ipcaM / 100) - 1) * 100]].sort((a, b) => b[1] - a[1]);
         res.replaceChildren(el("div", {class: "leitura"}, el("b", {text: "Resultado: "}), (Math.abs(ops[0][2] - ops[1][2]) < 0.01 ? `com essas hipóteses, ${ops[0][0]} e ${ops[1][0]} empatam em ${n} ${n > 1 ? "anos" : "ano"} (${f2(ops[0][1])}% acumulado).` : `com essas hipóteses, ${ops[0][0]} rende mais em ${n} ${n > 1 ? "anos" : "ano"} (${f2(ops[0][1])}% acumulado).`) + ` O IPCA+ empata com o prefixado se a inflação média ficar em ${f2(v.implicita)}% (a implícita); o pós-fixado empata se o CDI médio ficar em ${f2(v.nominal)}%.`));
         tw.replaceChildren(); tabela(tw, ["Escolha", "Taxa usada", "Retorno acumulado", "Retorno ao ano", "Empata com o prefixado se"],
