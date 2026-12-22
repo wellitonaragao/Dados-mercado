@@ -156,6 +156,8 @@ def var12_indice(s: pd.Series) -> pd.Series:  # índice mensal -> variação em 
 
 def liquidez_fed() -> pd.Series:  # ativos do Fed − conta do Tesouro − reverse repo, em US$ bilhões, fim do mês
     a, t, r = mensal(fred("WALCL")) / 1000, mensal(fred("WTREGEN")) / 1000, mensal(fred("RRPONTSYD"))
+    r = r.reindex(a.index)
+    r = r.where(r.notna() | (r.index > r.last_valid_index()), 0)  # mês sem operação reversa vale zero (2003 a 2013), não ausente
     return (a - t - r).dropna()
 
 
@@ -283,6 +285,7 @@ def lista_series(ip: dict | None) -> list[dict]:
         m("ipca_mes", "Brasil mensal", "IPCA no mês", "M", lambda: sgs(433), S, BCB, "% no mês", "var"),
         m("ipca12", "Brasil mensal", "IPCA em 12 meses", "M", lambda: mensal(sgs(13522)), S, BCB, "%", "taxa"),
         m("nucleo_ms", "Brasil mensal", "Núcleo do IPCA, médias aparadas (MS) no mês", "M", lambda: mensal(sgs(4466)), S, BCB, "% no mês", "var"),
+        m("nucleo_ms12", "Brasil mensal", "Núcleo do IPCA, médias aparadas (MS) em 12 meses", "M", lambda: acum12(sgs(4466)), S, "Banco Central (SGS 4466), acumulado pelo site", "%", "taxa"),
         m("focus_ipca12", "Brasil mensal", "Focus: IPCA esperado para os próximos 12 meses", "M", focus_ipca12, "dados/macro/focus_inflacao_12m.csv",
           "Banco Central (Focus)", "%", "taxa", nota="Expectativa, não dado realizado. Mediana no último dia do mês."),
         m("focus_primario", "Brasil mensal", "Focus: resultado primário esperado para o ano seguinte", "M", lambda: focus_ano("Resultado primário", 1),
@@ -336,9 +339,9 @@ def lista_series(ip: dict | None) -> list[dict]:
         m("surpresa_atividade", "Indicadores do site", "Surpresas de atividade (site)", "M", lambda: _mens_ip(ip, "surpresas", "atividade"), "dados/indicadores/publicados.csv",
           "Calculado pelo site (etapa 10)", "índice", "nivel", nota="Indicador próprio, aproximação; não oficial."),
         m("regime_br", "Regimes", "Regime macro do Brasil (site)", "M", lambda: regime_br(ip), "dados/indicadores/publicados.csv", "Calculado pelo site (etapa 10)", "categoria", "categoria",
-          nota="Quadrantes de crescimento (indicador antecedente da OCDE) e inflação. Classificação em tempo real, com persistência."),
+          nota="Quadrantes de crescimento (indicador antecedente da OCDE) e inflação. Cada mês usa só os dados até ele, na versão atual das séries (não a da época), com persistência."),
         m("ciclo_selic", "Regimes", "Fase do ciclo da Selic", "M", ciclo_selic, S, "Banco Central (SGS 432), classificado pelo site", "categoria", "categoria",
-          nota="Aperto se a Selic meta subiu mais de 0,25 p.p. nos 6 meses até o fim do mês; afrouxamento se caiu; pausa nos demais casos."),
+          nota="Aperto se a Selic meta subiu 0,25 p.p. ou mais nos 6 meses até o fim do mês; afrouxamento se caiu 0,25 p.p. ou mais; pausa nos demais casos."),
     ]
     return L
 

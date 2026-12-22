@@ -309,6 +309,12 @@ const QL = (function () {
     const zcf = z + (z * z - 1) * S / 6 + (z ** 3 - 3 * z) * K / 24 - (2 * z ** 3 - 5 * z) * S * S / 36;
     return {var: -(m + zcf * s), es: null, n: v.length, zcf};
   }
+  // Cornish-Fisher só vale enquanto o quantil ajustado cresce com z (Maillard, 2012); fora disso o VaR sai pequeno demais ou negativo
+  function cornishValido(ret) {
+    const v = limpar(ret), S = assimetria(v), K = curtoseExcesso(v); if (!ok(S) || !ok(K)) return false;
+    for (let z = -3; z <= 3; z += 0.05) if (1 + S * z / 3 + K * (z * z - 1) / 8 - S * S * (6 * z * z - 5) / 36 <= 0) return false; // ±3 desvios cobre até 99,8%
+    return true;
+  }
   function kupiec(excessos, n, nivel) { // teste de proporção de falhas (POF)
     const p = 1 - nivel, x = excessos; if (n <= 0) return null; const ph = x / n;
     const l0 = (n - x) * Math.log(1 - p) + x * Math.log(p), l1 = (x > 0 && x < n) ? (n - x) * Math.log(1 - ph) + x * Math.log(ph) : 0;
@@ -380,8 +386,9 @@ const QL = (function () {
     const n = ret.length, eq = [], bh = []; let v = 1, b = 1, trocas = 0, ant = 0, dentro = 0, m = 0;
     for (let t = 0; t < n; t++) {
       const s = t > 0 && ok(sinal[t - 1]) ? sinal[t - 1] : null;
-      if (!ok(ret[t]) || s == null) { eq.push(null); bh.push(ok(ret[t]) ? (b *= 1 + ret[t] / 100) : null); continue; }
-      const rc = ok(caixa[t]) ? caixa[t] : 0, r = s * ret[t] + (1 - s) * rc, giro = Math.abs(s - ant);
+      // sem rendimento do caixa não há teste: contar 0% puniria a regra (o CDI da base começa em 2008)
+      if (!ok(ret[t]) || s == null || !ok(caixa[t])) { eq.push(null); bh.push(m && ok(ret[t]) ? (b *= 1 + ret[t] / 100) : null); continue; }
+      const r = s * ret[t] + (1 - s) * caixa[t], giro = Math.abs(s - ant);
       v *= (1 + r / 100) * (1 - giro * custoBps / 1e4); b *= 1 + ret[t] / 100; if (giro > 0) trocas++; ant = s; dentro += s; m++;
       eq.push(v); bh.push(b);
     }
@@ -418,17 +425,22 @@ const QL = (function () {
   }
 
   // ------------------------------------------------------------------ transformações e frequência
-  function transformar(v, tipo, periodosAno = 12) {
+  // com as datas ("AAAA-MM"), as variações em 12 meses comparam com o mesmo mês do ano anterior, e não com 12 observações
+  // atrás (3 anos, numa série trimestral), e a variação simples não atravessa buraco maior que o intervalo normal da série
+  function transformar(v, tipo, periodosAno = 12, datas = null) {
+    const mes = datas && datas.map((k) => +k.slice(0, 4) * 12 + +k.slice(5, 7)), pos = mes && new Map(mes.map((m, i) => [m, i]));
+    const passos = mes ? mes.slice(1).map((m, i) => m - mes[i]).sort((a, b) => a - b) : [], normal = passos[passos.length >> 1];
+    const ha12 = (i) => (mes ? v[pos.get(mes[i] - 12)] : i >= periodosAno ? v[i - periodosAno] : null);
     const out = new Array(v.length).fill(null);
     for (let i = 0; i < v.length; i++) {
-      const a = v[i], b = i > 0 ? v[i - 1] : null;
+      const a = v[i], b = i > 0 && !(mes && mes[i] - mes[i - 1] > normal) ? v[i - 1] : null;
       if (tipo === "nivel") out[i] = ok(a) ? a : null;
       else if (tipo === "dif") out[i] = ok(a) && ok(b) ? a - b : null;
       else if (tipo === "dif_bps") out[i] = ok(a) && ok(b) ? (a - b) * 100 : null;
       else if (tipo === "var") out[i] = ok(a) && ok(b) && b !== 0 ? (a / b - 1) * 100 : null;
       else if (tipo === "log") out[i] = ok(a) && ok(b) && a > 0 && b > 0 ? Math.log(a / b) * 100 : null;
-      else if (tipo === "var12") { const c = i >= periodosAno ? v[i - periodosAno] : null; out[i] = ok(a) && ok(c) && c !== 0 ? (a / c - 1) * 100 : null; }
-      else if (tipo === "dif12") { const c = i >= periodosAno ? v[i - periodosAno] : null; out[i] = ok(a) && ok(c) ? a - c : null; }
+      else if (tipo === "var12") { const c = ha12(i); out[i] = ok(a) && ok(c) && c !== 0 ? (a / c - 1) * 100 : null; }
+      else if (tipo === "dif12") { const c = ha12(i); out[i] = ok(a) && ok(c) ? a - c : null; }
     }
     if (tipo === "z") return zscores(v);
     return out;
@@ -453,7 +465,7 @@ const QL = (function () {
   return {ok, limpar, media, variancia, desvio, covariancia, correlacao, spearman, testeCorrelacao, intervaloCorrelacao, quantil, percentilDe,
     assimetria, curtoseExcesso, jarqueBera, zscores, zExpandido, histograma, normCdf, normInv, tCdf, fCdf, chi2Cdf, betaInc, lnGama,
     transp, mult, inversa, autoSimetrica, mqo, vif, rolante, correlacaoMovel, betaMovel, correlacaoDefasada, tabelasMacKinnon, mackinnonP,
-    mackinnonCrit, adf, kpss, engleGranger, pca, volatilidade, volMovel, volEwma, drawdown, var_es, kupiec, semente, monteCarlo, cholesky,
+    mackinnonCrit, adf, kpss, engleGranger, pca, volatilidade, volMovel, volEwma, drawdown, var_es, cornishValido, kupiec, semente, monteCarlo, cholesky,
     projetarSimplexLimitado, otimizarMV, minimaVariancia, fronteira, backtest, metricas, estudoEventos, transformar, chavePeriodo, reamostrar, alinhar};
 })();
 if (typeof module !== "undefined") module.exports = QL;

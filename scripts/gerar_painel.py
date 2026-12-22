@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -258,6 +259,20 @@ def politica_seguro() -> dict:
 
 
 
+def andou_depois(pol: dict, ap: dict) -> list:
+    """Projetos acompanhados no texto que foram a voto, sancionados ou vetados no dia do texto ou depois dele: [item, casa, data, situação].
+    O texto da página é escrito uma vez por dia; em 21/12/2026 ele dizia "pode votar hoje" de um projeto já aprovado."""
+    texto, ids = (ap or {}).get("atualizado_em") or "9999", {str(p.get("id")) for p in (ap or {}).get("projetos", []) if p.get("id")}
+    out = []
+    for x in pol.get("propostas") or []:
+        datas = [e["data"] for e in x.get("eventos") or []]
+        datas += [p["data"] for p in x.get("passos") or [] if re.search(r"sancionad|promulgad|vetad", p.get("passo") or "", re.I)]
+        if str(x.get("id")) in ids and datas and max(datas) >= texto:
+            s = (x.get("situacao") or "").strip()
+            out.append([x["item"], x["casa"], max(datas), s.capitalize() if s.isupper() else s])
+    return out
+
+
 def politica_recente(pol: dict, ap: dict) -> dict:
     """Resumo automático da política para o Resumo e para a aba Em evidência: notícias com tema econômico dos últimos 3 dias,
     votações dos últimos 7 dias e a pauta dos próximos dias (tudo da coleta diária), mais a manchete e a síntese escritas."""
@@ -291,7 +306,7 @@ def politica_recente(pol: dict, ap: dict) -> dict:
         sint = (ap or {}).get("sintese") or ""
         return {"atualizado": pol.get("atualizado"), "texto_em": (ap or {}).get("atualizado_em"), "manchete": (ap or {}).get("manchete"),
                 "sintese": sint, "resumo_mercado": (ap or {}).get("resumo_mercado") or [], "agenda": (ap or {}).get("agenda") or [],
-                "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8]}
+                "noticias": noticias[:8], "votacoes": vot[:6], "pauta": pauta[:8], "depois": andou_depois(pol, ap)}
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"resumo da política: {e}")
         return {}
