@@ -2,6 +2,15 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: dados que faltavam no site
+
+- Leilões de Treasuries: a base Auctions Query (Fiscal Data) não traz resultado desde 15/10/2026. A coleta passa a ler os comunicados de resultado em PDF do próprio Tesouro, no Fiscal Data, para os dias que a base não traz; só entra o comunicado cujo bid-to-cover fecha com a conta que ele mostra, e a fatia por comprador fica vazia quando o quadro não fecha.
+- Mapa da inflação e mapa da atividade: na última coluna, o país sem o mês de referência mostra o último dado dele, em cinza e com o mês escrito. A "Leitura da data" diz o mês de quem está em outro mês (antes dizia "até out/26" e citava os EUA com o número de set/26).
+- Inflação dos EUA: os meses que o BIS ainda não traz vêm do CPI sem ajuste sazonal (FRED `CPIAUCNS`, série nova). Out/2026 não tem conta de 12 meses porque out/2025 não foi divulgado.
+- TGA: as linhas antigas passam a ter o mesmo nome das novas (a série parecia duas, uma parada em 21/10). Valores iguais.
+- P/L do Ibovespa: quando a B3 responde com uma página no lugar da carteira (falha da manhã de 22/12), a coleta tenta de novo.
+- Câmbio real (BCB 11752): sem mudança; a API do BC entregou dados até set/26 na coleta de 22/12.
+
 ## 22/12/2026: consertos da primeira leva
 
 Uma conferência independente do que foi publicado às 11h04 achou três defeitos no ar e um na rotina do resumo.
