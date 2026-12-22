@@ -180,10 +180,10 @@ def ler_resultado(txt: str) -> dict | None:
         return f"{x[6:]}-{x[:2]}-{x[3:5]}" if x else None
 
     prazo = um(r"Security Term\D{0,3}?(\d+-(?:Year|Month|Week|Day)(?:\s+\d+-Month)?)")
-    descricao = um(r"Security Description[ \t]+([^\n]+)") or um(r"Term and Type of Security[ \t]+([^\n]+)") or ""
-    tipo = um(r"Security Type\s+(Bill|Note|Bond|CMB)\b") or next((t for t in ("Bill", "Note", "Bond") if t in descricao), None)
+    descricao = um(r"Security Description[ \t]*([^\n.]+)") or um(r"Term and Type of Security[ \t]*([^\n.]+)") or ""
+    tipo = um(r"Security Type\s*(Bill|Note|Bond|CMB)") or next((t for t in ("Bill", "Note", "Bond") if t in descricao), None)
     oferta = um(r"Offering Amount\s*\(\$\)\D{0,3}?([\d,]{7,})")
-    taxa = um(r"(?<!at )\bHigh\d?[ \t]+(-?\d+\.\d+)")
+    taxa = um(r"(?<!at )\bHigh\d?[ \t]*(-?\d+\.\d{3})")
     cobertura = re.search(r"Bid-to-Cover Ratio:\s*\$([\d,]+)\s*/\s*\$([\d,]+)\s*=\s*(\d+\.\d+)", txt)
     leilao, emissao = data("For Immediate Release"), data(r"(?<!Original )Issue Date")
     frn = "FRN" in descricao or "Floating" in descricao
@@ -204,7 +204,7 @@ def ler_resultado(txt: str) -> dict | None:
              "cash_management_bill_cmb": "Yes" if "CMB" in descricao or "Cash Management" in descricao else "No",
              "reopening": "Yes" if original and original != emissao else "No",
              "high_yield": None if tipo in ("Bill", "CMB") else taxa,
-             "high_investment_rate": float(x) if (x := um(r"\bInvestment\s*(?:Rate)?\d?[ \t]+(\d+\.\d+)")) else None,
+             "high_investment_rate": float(x) if (x := um(r"\bInvestment\s*(?:Rate)?\d?[ \t]*(\d+\.\d{3})")) else None,
              "high_discnt_rate": taxa if tipo in ("Bill", "CMB") else None,
              "bid_to_cover_ratio": bc, "offering_amt": round(valor(oferta) / 1e9, 4), "total_accepted": round(total / 1e9, 4)}
     # quadro de compradores: (não competitivo, competitivo) oferecido e aceito, numa linha só ou um quadro depois do outro
