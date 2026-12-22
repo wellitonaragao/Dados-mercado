@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from comum import DADOS, RAIZ, var_meses
+from comum import DADOS, RAIZ, juro_neutro_bc, var_meses
 
 M = DADOS / "macro"
 CONFIG = RAIZ / "config" / "metas_atuariais.json"
@@ -506,8 +506,8 @@ def filtro_hp(y: np.ndarray, lam: float = 129600.0) -> np.ndarray:
 
 
 def regra_taylor(s: pd.DataFrame) -> dict:
-    """Selic pela regra de Taylor: juro neutro real + inflação esperada + 0,5 x (inflação esperada - meta) + 0,5 x hiato.
-    Inflação esperada = Focus IPCA 12 meses à frente; meta = centro do ano; hiato = desvio do IBC-Br da tendência (filtro HP)."""
+    """Selic pela regra de Taylor: (1 + juro neutro real) x (1 + inflação esperada) - 1 + 0,5 x (inflação esperada - meta)
+    + 0,5 x hiato. Juro neutro = o que o Banco Central usava em cada mês (config/referencias.json). Inflação esperada = Focus IPCA 12 meses à frente; meta = centro do ano; hiato = desvio do IBC-Br da tendência (filtro HP)."""
     ref = json.loads(REFERENCIAS.read_text(encoding="utf-8")) if REFERENCIAS.exists() else {}
     rn = float(ref.get("juro_neutro_real", 5.0))
     a_inf, a_hiato = float(ref.get("taylor_peso_inflacao", 0.5)), float(ref.get("taylor_peso_hiato", 0.5))
@@ -535,14 +535,15 @@ def regra_taylor(s: pd.DataFrame) -> dict:
         h = hiato.get(m, np.nan)
         if np.isnan(h):  # IBC-Br sai com 2 meses de atraso: usa o último hiato conhecido
             h = asof(hiato, [m], 100)[0]
-        base = ((1 + rn / 100) * (1 + pe / 100) - 1) * 100 + a_inf * (pe - meta)
         fim_mes = (pd.Timestamp(m) + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")
+        neutro = juro_neutro_bc(fim_mes)
+        base = ((1 + neutro / 100) * (1 + pe / 100) - 1) * 100 + a_inf * (pe - meta)
         hb = hiato_bc(fim_mes)
         linhas.append({"data": m, "selic": asof(selic, [fim_mes])[0], "taylor": base + a_hiato * h if not np.isnan(h) else np.nan,
-                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta,
+                       "taylor_sem_hiato": base, "hiato": h, "focus12": pe, "meta": meta, "neutro": neutro,
                        "hiato_bc": hb, "taylor_bc": base + a_hiato * hb if not np.isnan(hb) else np.nan})
     df = pd.DataFrame(linhas)
-    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta", "hiato_bc", "taylor_bc"])
+    out = tab(df, ["data", "selic", "taylor", "taylor_sem_hiato", "hiato", "focus12", "meta", "hiato_bc", "taylor_bc", "neutro"])
     out["rpm"] = [[r["publicado"], r["trimestre"], r["hiato"]] for r in rpm]
     out["parametros"] = {"juro_neutro_real": rn, "peso_inflacao": a_inf, "peso_hiato": a_hiato}
     return out
@@ -643,19 +644,19 @@ def curva_di_constante() -> dict:
 
 
 def surpresas(s: pd.DataFrame) -> dict:
-    """Surpresa = índice divulgado − mediana do Focus mensal da última pesquisa antes da divulgação."""
+    """Surpresa = índice divulgado − mediana do Focus mensal da última pesquisa antes da divulgação. O Banco Central para
+    de publicar a expectativa de um mês na véspera de o índice sair, então a última pesquisa do mês já é a da véspera."""
     m = ler("focus_mensais.csv")
     if m.empty:
         return {"colunas": [], "linhas": []}
     linhas = []
-    for ind, cod, dia_corte, mes_seg in [("IPCA", 433, 9, 1), ("IGP-M", 189, 27, 0)]:
+    for ind, cod in [("IPCA", 433), ("IGP-M", 189)]:
         real = serie(s, cod)
         f = m[m.indicador == ind].sort_values("data")
         for mes, v in real.items():
             if mes < "2020-02-01":
                 continue
-            corte = (pd.Timestamp(mes) + pd.DateOffset(months=mes_seg)).replace(day=dia_corte).strftime("%Y-%m-%d")
-            fm = f[(f.mes == mes) & (f.data < corte)]
+            fm = f[f.mes == mes]
             if fm.empty:
                 continue
             u = fm.iloc[-1]
@@ -846,7 +847,6 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
     # Brasil
     ibc = sgs_m(24364)
     des = sgs_m(24369)
-    des3 = des.rolling(3).mean()
     cg = sgs_m(28763).diff()
     cg12 = cg.rolling(12).sum() / 1000
     inad = sgs_m(21082)
@@ -864,8 +864,8 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
          "alerta abaixo de 0", "pp", "Juro de 1 ano acima do de 5 anos: Selic apertada que o mercado espera cortar. Costuma vir antes de desaceleração."),
         ("ibc", "IBC-Br em queda", (ibc.rolling(3).mean() / ibc.shift(3).rolling(3).mean() - 1) * 100, lambda x: x < 0,
          "alerta abaixo de 0%", "pct", "Média de 3 meses do IBC-Br (prévia do PIB do BC, com ajuste sazonal) contra os 3 meses anteriores."),
-        ("desemprego", "Desemprego subindo (regra de Sahm adaptada)", des3 - des3.rolling(12).min().shift(1), lambda x: x >= 0.5,
-         "alerta a partir de 0,5 p.p.", "pp", "Média de 3 meses da desocupação da PNAD acima do menor nível dos 12 meses anteriores."),
+        ("desemprego", "Desemprego subindo", des - des.shift(12), lambda x: x >= 0.5,
+         "alerta a partir de +0,5 p.p. em 12 meses", "pp", "Desocupação da PNAD contra o mesmo trimestre do ano anterior. A série sobe todo começo de ano, e comparar com o mesmo trimestre evita confundir essa alta normal com piora do emprego."),
         ("caged", "Emprego formal perdendo força (Caged)", cg12, lambda x: x < 0.5 * x.shift(12),
          "alerta se o saldo de 12 meses cair à metade do de um ano antes", "mil", "Saldo de vagas formais em 12 meses, em milhares."),
         ("inad", "Inadimplência subindo", inad - inad.shift(12), lambda x: x >= 0.5,

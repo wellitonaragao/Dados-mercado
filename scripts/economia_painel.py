@@ -429,7 +429,7 @@ def bloco_atividade() -> dict:
             resumo.append([nome, s.index.max().strftime("%Y-%m-%d"), _r((s.iloc[-1] / s.iloc[-2] - 1) * 100, 1),
                            _r((s.iloc[-3:].mean() / s.iloc[-6:-3].mean() - 1) * 100, 1), _r((s.iloc[-1] / s.iloc[-13] - 1) * 100, 1),
                            _r((s.iloc[-1] / s.max() - 1) * 100, 1)])
-        out["resumo"] = {"colunas": ["Indicador", "Mês", "No mês (%)", "3 meses contra 3 anteriores (%)", "Contra 12 meses antes (%)", "Distância do recorde (%)"], "linhas": resumo}
+        out["resumo"] = {"colunas": ["Indicador", "Mês", "No mês (%)", "3 meses contra 3 anteriores (%)", "Contra um ano antes, com ajuste (%)", "Distância do recorde (%)"], "linhas": resumo}
     en = _csv(ECO / "energia_carga.csv")
     if not en.empty:
         en = en.sort_values("data")
@@ -553,7 +553,7 @@ def divulgacoes(meta: dict) -> list[dict]:
         saz = fatores_sazonais(ipca, t - pd.DateOffset(months=1))[t.month]
         out.append({"id": "ipca", "nome": "IPCA", "ref": t.strftime("%Y-%m-%d"), "valor": _r(v, 2), "unidade": "% no mês", "doze": _r(v12, 2),
                     "percentil": percentil(a12.loc["2004-01-01":], v12),
-                    "interpretacao": f"O IPCA subiu {_fmt(v)}% no mês, {'acima' if v > saz + 0.05 else 'abaixo' if v < saz - 0.05 else 'perto'} da média de {_fmt(saz)}% para o mesmo mês nos últimos 10 anos. Em 12 meses, {_fmt(v12)}%.",
+                    "interpretacao": f"O IPCA {'subiu' if v >= 0 else 'caiu'} {_fmt(abs(v))}% no mês, {'acima' if v > saz + 0.05 else 'abaixo' if v < saz - 0.05 else 'perto'} da média de {_fmt(saz)}% para o mesmo mês nos últimos 10 anos. Em 12 meses, {_fmt(v12)}%.",
                     "implicacao": f"Em 12 meses, a inflação está {'acima do teto' if v12 > teto else 'acima do centro, dentro do intervalo' if v12 > centro else 'abaixo ou no centro'} da meta ({_fmt(centro, 1)}%, teto de {_fmt(teto, 1)}%). "
                                   f"{'Inflação acima do teto costuma manter o Copom cauteloso para cortar juros.' if v12 > teto else 'Inflação dentro do intervalo dá mais espaço ao Copom, que olha sobretudo as expectativas e os núcleos.'}"})
     nuc = pd.DataFrame({k: acumulado(sgs(c)) for c, k in NUCLEOS.items()}).mean(axis=1, skipna=False).dropna()
@@ -580,10 +580,12 @@ def divulgacoes(meta: dict) -> list[dict]:
         s = m[k].dropna() if k in m else pd.Series(dtype=float)
         if len(s) > 14:
             mm = (s.iloc[-1] / s.iloc[-2] - 1) * 100
-            yy = (s / s.shift(12) - 1).dropna() * 100
+            bruta = sgs(24363) if k == "ibc" else pd.Series(dtype=float)   # contra um ano antes, o usual é a série sem ajuste
+            base, aviso = (bruta, "") if len(bruta) and bruta.index[-1] == s.index[-1] else (s, ", na série com ajuste sazonal")
+            yy = (base / base.shift(12) - 1).dropna() * 100
             out.append({"id": k, "nome": nome, "ref": s.index[-1].strftime("%Y-%m-%d"), "valor": _r(mm, 1), "unidade": "% no mês, com ajuste",
                         "doze": None, "percentil": percentil(yy, yy.iloc[-1]) if len(yy) else None,
-                        "interpretacao": f"{nome}: {_fmt(mm, 1)}% no mês e {_fmt(yy.iloc[-1], 1)}% contra o mesmo mês do ano anterior.", "implicacao": ""})
+                        "interpretacao": f"{nome}: {_fmt(mm, 1)}% no mês e {_fmt(yy.iloc[-1], 1)}% contra o mesmo mês do ano anterior{aviso}.", "implicacao": ""})
     d = sgs(24369)
     if len(d) > 12:
         out.append({"id": "desocupacao", "nome": "Desocupação (PNAD Contínua)", "ref": d.index[-1].strftime("%Y-%m-%d"), "valor": _r(d.iloc[-1], 1),

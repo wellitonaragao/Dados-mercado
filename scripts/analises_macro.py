@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import DADOS, RAIZ  # noqa: E402
+from comum import DADOS, RAIZ, juro_neutro_bc  # noqa: E402
 from macro_painel import META_INFLACAO, NUCLEOS, acum12, du  # noqa: E402
 
 M = DADOS / "macro"
@@ -127,6 +127,7 @@ def juro_neutro() -> dict:
     f = f[f.k == 4]
     p = f.pivot_table(index="dt", columns="indicador", values="mediana", aggfunc="last").dropna()
     focus_lp = ((1 + p["Selic"] / 100) / (1 + p["IPCA"] / 100) - 1) * 100
+    data_focus = str(focus_lp.index.max())[:10]
     focus_lp = mensal_fim(focus_lp)
 
     # 2) NTN-B: juro real a termo de 5 anos começando daqui a 5 (taxa por duration, interpolação linear)
@@ -161,12 +162,12 @@ def juro_neutro() -> dict:
 
     idx = focus_lp.index.union(ntnb.index)
     df = pd.DataFrame({"focus": focus_lp.reindex(idx), "ntnb": ntnb.reindex(idx)})
-    df["site"] = ref_site
+    df["site"] = [juro_neutro_bc(str(i + pd.offsets.MonthEnd(0))[:10]) for i in df.index]
     df["lo"] = df[["focus", "ntnb", "site"]].min(axis=1)
     df["hi"] = df[["focus", "ntnb", "site"]].max(axis=1)
     ult = df.dropna(subset=["focus"]).iloc[-1]
-    atuais = [("Focus: Selic menos IPCA daqui a 4 anos", _r(ult.focus, 2), str(df.focus.dropna().index[-1])[:10], "BCB, Focus"),
-              ("NTN-B: juro real a termo 5 anos daqui a 5", _r(df.ntnb.dropna().iloc[-1], 2), str(df.ntnb.dropna().index[-1])[:10], "ANBIMA (inclui prêmio de prazo)"),
+    atuais = [("Focus: Selic menos IPCA daqui a 4 anos", _r(ult.focus, 2), data_focus, "BCB, Focus"),
+              ("NTN-B: juro real a termo 5 anos daqui a 5", _r(df.ntnb.dropna().iloc[-1], 2), str(max(fwd))[:10], "ANBIMA (inclui prêmio de prazo)"),
               ("Banco Central: hipótese dos modelos do Copom", ref_site, cfg.get("juro_neutro_data"), cfg.get("juro_neutro_fonte"))]
     atuais += [(r["nome"], r["valor"], r.get("data"), r.get("fonte")) for r in refs.get("referencias", [])]
     vals = [a[1] for a in atuais if a[1] is not None]
@@ -525,14 +526,21 @@ def leque_divida(n_sim: int = 5000, semente: int = 7) -> dict:
         g = fa[fa.indicador == ind]
         return {int(a): float(v) for a, v in zip(g.ano, g.mediana)}
     d_f, p_f, pib_f, ipca_f = foc("Dívida bruta do governo geral"), foc("Resultado primário"), foc("PIB Total"), foc("IPCA")
-    ano0 = int(ult[:4])
-    anos = [a for a in range(ano0, ano0 + 6) if a in d_f and a in p_f and a in pib_f and a in ipca_f]
+    # ponto de partida: do segundo semestre em diante, o ano do último dado do BCB (a dívida de dezembro pelo Focus); no
+    # primeiro semestre, o ano anterior, já fechado. Assim a virada do ano não troca a partida por uma projeção.
+    dbgg, um = f.dbgg.dropna(), f.dbgg.dropna().index[-1]
+    ano0 = um.year if um.month >= 7 else um.year - 1
+    fechado = dbgg.get(pd.Timestamp(ano0, 12, 1))
+    if fechado is not None:
+        d_f[ano0] = float(fechado)
+    d_f.setdefault(ano0, float(dbgg.iloc[-1]))
+    anos = [ano0, *[a for a in range(ano0 + 1, ano0 + 6) if a in d_f and a in p_f and a in pib_f and a in ipca_f]]
     if len(anos) < 4:
         raise ValueError("Focus sem horizonte suficiente para o leque")
     d0 = float(h.dbgg.iloc[-1])
     mes0 = str(h.index[-1])[:7]
-    g_b = {a: ((1 + pib_f[a] / 100) * (1 + ipca_f[a] / 100) - 1) * 100 for a in anos}   # deflator ~ IPCA
-    p_b = {a: p_f[a] for a in anos}
+    g_b = {a: ((1 + pib_f[a] / 100) * (1 + ipca_f[a] / 100) - 1) * 100 for a in anos[1:]}   # deflator ~ IPCA
+    p_b = {a: p_f[a] for a in anos[1:]}
     # juros implícitos que reproduzem a trajetória do Focus: d_t = d_{t-1}(1+i)/(1+g) - p
     i_b, ant = {}, None
     for a in anos:

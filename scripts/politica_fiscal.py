@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import hoje_brasilia  # noqa: E402
+from comum import hoje_brasilia, oferta_uma_vez  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
@@ -192,7 +192,7 @@ def leiloes(dias_recentes: int = 45) -> dict:
     l = _csv(DADOS / "macro" / "leiloes_tesouro.csv", dtype={"data": str, "vencimento": str})
     if l.empty:
         return {}
-    l = l[l.tipo.isin(["Venda", "Extra Venda"])].copy()
+    l = oferta_uma_vez(l[l.tipo.isin(["Venda", "Extra Venda"])])
     l["primeira"] = l.volta.astype(str).str.startswith("1")
     g = l.groupby(["data", "titulo", "vencimento"])
     a = pd.DataFrame({
