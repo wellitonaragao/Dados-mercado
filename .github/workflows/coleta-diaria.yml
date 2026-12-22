@@ -60,7 +60,7 @@ jobs:
           cache: pip
 
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r requirements-testes.txt
 
       # Rodadas curtas só buscam o que acabou de sair; a completa (e a manual) busca tudo.
       - name: Escolher o que coletar
@@ -118,6 +118,12 @@ jobs:
           done
           echo "::error::Não foi possível gravar os dados no repositório depois de 4 tentativas."
           exit 1
+
+      # Só avisa: um dado fora do esperado não segura a publicação do dia. O teste roda aqui porque o push da coleta,
+      # feito com o GITHUB_TOKEN, não dispara o testes.yml.
+      - name: Conferir os dados coletados
+        if: always()
+        run: python -m pytest testes/test_integridade_dados.py -q || echo "::warning::Dado coletado fora do esperado (detalhe no passo 'Conferir os dados coletados')"
 
       # Gera a página depois de gravar: se o código mudou durante a coleta, a página já sai com a versão nova.
       - name: Gerar página

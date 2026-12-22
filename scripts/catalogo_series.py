@@ -16,7 +16,7 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[1]
 CATALOGO = RAIZ / "config" / "catalogo" / "series.json"
-COLUNAS_DATA = ("data", "mes", "trimestre", "data_hora", "data_com", "dt_refer", "ano")
+COLUNAS_DATA = ("data", "mes", "trimestre", "data_hora", "data_com", "dt_refer", "auction_date", "ano")
 # Quantos dias corridos depois da última data a série ainda conta como em dia, pela frequência.
 # Fontes trimestrais costumam publicar com um trimestre ou mais de defasagem; por isso a folga maior.
 TOLERANCIA = {"diária": 6, "semanal": 11, "mensal": 75, "trimestral": 200, "quadrimestral": 160, "semestral": 250, "anual": 500}

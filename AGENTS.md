@@ -84,4 +84,4 @@ O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `teste
 
 ## Fluxo de entrega
 
-Branch por etapa (`etapa-NN-nome`), PR com o modelo Antes/Depois, merge na `main` só com testes passando e o site gerado sem erro. O `pagina.yml` republica o site sozinho quando `scripts/` muda na `main`, e só depois de os testes e o teste de fumaça passarem; se falharem, o site fica na versão anterior.
+Branch por etapa (`etapa-NN-nome`), PR com o modelo Antes/Depois, merge na `main` só com testes passando e o site gerado sem erro. O `pagina.yml` republica o site sozinho quando `scripts/` muda na `main`, e só depois de os testes e o teste de fumaça passarem; se falharem, o site fica na versão anterior. A coleta diária também publica, depois só do teste de fumaça: código que não passa nos testes não pode ficar na `main`.

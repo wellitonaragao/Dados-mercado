@@ -65,6 +65,8 @@ def main(args: list[str]) -> int:
         hoje = hoje_brasilia()
         datas, so_faltantes = dias_uteis(hoje - timedelta(days=10), hoje), True
 
+    # a B3 e a ANBIMA guardam poucos pregões: dia com pregão há dois dias úteis ou mais e ainda sem dado é falha, não feriado
+    conferir = datas[-7:-2] if so_faltantes else []
     erros, avisos, falhas_hoje = [], [], set()
     for base in bases:
         print(f"[{base}]")
@@ -79,13 +81,17 @@ def main(args: list[str]) -> int:
             continue
         gravados = 0
         for d in datas:
-            if so_faltantes and ja_tem(base, d):
+            # DI1 e DAP dos dois últimos dias são sempre baixados de novo: em 16/12/2026 a B3 serviu o arquivo pela metade às 18h43
+            if so_faltantes and ja_tem(base, d) and not (base in ("di1", "dap") and d >= datas[-2]):
                 continue
             if base in ("di1", "dap", "ajustes_b3") and d == hoje_brasilia() and agora_brasilia() < (18, 30):
                 print(f"  {d}: pregão ainda aberto, fica para a próxima execução")
                 continue
             try:
-                gravados += coletar(base, d)
+                gravou = coletar(base, d)
+                gravados += gravou
+                if not gravou and d in conferir and b3_futuros.ja_coletado("DI1", d):
+                    erros.append(f"{base} {d}: a fonte respondeu sem dado, e houve pregão")
             except Exception as e:  # uma base com problema não derruba as outras
                 erros.append(f"{base} {d}: {e}")
                 print(f"  ERRO {base} {d}: {e}")

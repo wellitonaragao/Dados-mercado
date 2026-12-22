@@ -82,3 +82,20 @@ def test_tres_falhas_seguidas_param_a_coleta(monkeypatch, tmp_path):
         macro.externo(date(2026, 12, 1))
     assert chamadas == ["A", "B", "C", "D"]  # E e F nem são tentadas
     assert pd.read_csv(tmp_path / "externo_fred.csv").codigo.tolist() == ["A"]
+
+
+def test_mensais_vem_inteiras_e_diarias_so_o_fim(monkeypatch, tmp_path):
+    """O payroll de meses passados é revisado: baixar só o fim misturaria a versão nova com a antiga na variação do mês."""
+    monkeypatch.setattr(macro, "PASTA", tmp_path)
+    monkeypatch.setattr(macro, "FRED", {"DGS10": "diária", "PAYEMS": "mensal", "NOVA": "ainda sem histórico"})
+    pd.DataFrame({"codigo": ["DGS10"] * 3 + ["PAYEMS"] * 3, "serie": "x", "valor": 1.0,
+                  "data": ["2026-12-16", "2026-12-17", "2026-12-18", "2026-09-01", "2026-10-01", "2026-11-01"]}).to_csv(tmp_path / "externo_fred.csv", index=False)
+    desde = {}
+
+    def fred_serie(cod, baixar, ini):
+        desde[cod] = ini
+        return pd.DataFrame({"data": ["2026-12-18"], "valor": [1.0]})
+
+    monkeypatch.setattr(macro, "fred_serie", fred_serie)
+    macro.externo(date(2026, 10, 20))
+    assert desde == {"DGS10": "2026-10-20", "PAYEMS": "1900-01-01", "NOVA": "1900-01-01"}
