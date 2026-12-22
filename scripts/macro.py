@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import time
+from contextlib import contextmanager
 from datetime import date, timedelta
 from urllib.parse import quote
 
@@ -626,6 +627,32 @@ def sem_tempo(inicio: float, agora: float, orcamento_min: float = ORCAMENTO_MIN)
     return orcamento_min > 0 and (agora - inicio) / 60 > orcamento_min
 
 
+# Tempo máximo de uma tarefa. A mais lenta (Política) leva de 2 a 8 min; em 22/12/2026 a rodada
+# bateu nos 75 min com uma tarefa aberta, porque o orçamento acima só é conferido entre uma tarefa e outra.
+LIMITE_TAREFA_MIN = 12
+
+
+class TempoEsgotado(BaseException):
+    """Não é Exception de propósito: os coletores tratam Exception item a item e gravariam o arquivo pela metade."""
+
+
+@contextmanager
+def limite_de_tempo(minutos: float):
+    """Passado o limite, a próxima consulta à internet interrompe a tarefa. Nunca corta uma gravação de arquivo no meio."""
+    fim, original = time.monotonic() + minutos * 60, requests.Session.request
+
+    def request(self, *args, **kwargs):
+        if time.monotonic() > fim:
+            raise TempoEsgotado(f"passou de {minutos:.0f} min; fica para a próxima rodada")
+        return original(self, *args, **kwargs)
+
+    requests.Session.request = request
+    try:
+        yield
+    finally:
+        requests.Session.request = original
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
@@ -667,8 +694,9 @@ def atualizar(historico: bool = False) -> int:
             print(f"  PULADA {nome}: coleta macro passou de {ORCAMENTO_MIN:.0f} min; fica para a próxima rodada")
             continue
         try:
-            f()
-        except Exception as e:  # uma fonte com problema não derruba as outras
+            with limite_de_tempo(float("inf") if historico else LIMITE_TAREFA_MIN):  # a carga completa demora mesmo
+                f()
+        except (Exception, TempoEsgotado) as e:  # uma fonte com problema não derruba as outras
             erros += 1
             FALHAS.append(nome)
             print(f"  ERRO {nome}: {e}")

@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: limite de tempo por tarefa na coleta
+
+- Em 22/12/2026 a coleta das 3h54 bateu no limite de 75 minutos da rodada com uma tarefa ainda aberta: gravou o que já tinha coletado, mas não fez as tarefas seguintes nem publicou a página. O registro da rodada se perdeu; pelo que foi gravado, a tarefa mais provável é a de Política, que consulta a API da Câmara proposta por proposta. O orçamento de 45 minutos do `scripts/macro.py` só era conferido entre uma tarefa e outra.
+- Agora cada tarefa tem até 12 minutos (a mais lenta, a de Política, leva de 2 a 8). Passado esse tempo, a próxima consulta à internet interrompe a tarefa, que conta como falha do dia; o arquivo anterior fica valendo e as outras tarefas seguem. A carga completa (`macro.py historico`) não tem esse limite.
+- Teste novo em `testes/test_coleta_falhas.py`.
+
 ## 22/12/2026: resumo do dia no formato de newsletter de colunista
 
 Pedido de 21/12/2026: o resumo com o jeito de uma newsletter de colunista, enviada como referência de tom e estrutura (nada dela foi copiado).

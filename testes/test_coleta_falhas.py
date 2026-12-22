@@ -35,3 +35,39 @@ def test_orcamento_da_coleta_macro():
     assert not macro.sem_tempo(0, 44 * 60, 45)
     assert macro.sem_tempo(0, 46 * 60, 45)
     assert not macro.sem_tempo(0, 999 * 60, 0)  # 0 desliga o limite
+
+
+def test_fonte_lenta_nao_segura_as_outras_tarefas(monkeypatch):
+    """Passado o limite, a tarefa para sem gravar, mesmo tratando erro item a item e em paralelo; as outras rodam."""
+    import importlib
+    from concurrent.futures import ThreadPoolExecutor
+
+    import macro
+    import requests
+
+    gravou, seguintes = [], []
+
+    def consulta(i):
+        try:
+            return requests.get(f"https://exemplo.invalid/{i}")
+        except Exception:  # noqa: BLE001
+            return None
+
+    def lenta():
+        with ThreadPoolExecutor(2) as ex:
+            gravou.append(list(ex.map(consulta, range(20))))
+
+    for nome in ("sgs focus focus_mensal externo copom pib leiloes premio_prazo atividade_ibge calendario _global _mundo _fiscal _fiscal_divida "
+                 "_economia_real _global_macro _liquidez _credito_privado _b3_participacao _bolsa_pl _indices_b3 _anbima_projecoes _leituras _calendario").split():
+        monkeypatch.setattr(macro, nome, lambda *a: seguintes.append(1))
+    for modulo in ("cvm_fluxos", "monetario", "cenario_prob", "resumo_diario"):
+        monkeypatch.setattr(importlib.import_module(modulo), "atualizar", lambda *a: seguintes.append(1))
+    monkeypatch.setattr(macro, "_politica", lenta)
+    monkeypatch.setattr(requests.Session, "request", lambda self, *a, **k: "ok")
+
+    assert macro.atualizar() == 0 and gravou == [["ok"] * 20]  # dentro do limite nada muda
+    n = len(seguintes)
+    monkeypatch.setattr(macro, "LIMITE_TAREFA_MIN", -1)
+    assert macro.atualizar() == 1 and macro.FALHAS == ["Política (Câmara e Senado)"]
+    assert len(gravou) == 1 and len(seguintes) == 2 * n
+    assert requests.get("https://exemplo.invalid") == "ok"  # o limite acaba junto com a tarefa
