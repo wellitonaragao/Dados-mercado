@@ -2,6 +2,22 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: segunda leva das correções da revisão
+
+Continuação da entrada abaixo, com os achados que ficaram para depois.
+
+- Calendário econômico: a Nasdaq guarda sob a data D o que saiu em D−1. A coleta pede o dia seguinte, e o histórico foi corrigido em um dia. As divulgações de sexta, como o payroll, não vinham e foram buscadas desde 2023.
+- Índice de surpresas: só com pelo menos 4 divulgações em 30 dias. Consenso de outra base na inflação ao consumidor não vira surpresa. A reunião do Fed de outubro de 2027, sem decisão de juros, saiu da agenda.
+- Leilões do Tesouro americano: a base antiga parou em 16/10/2026. A nova traz os 78 resultados que faltavam e os 5 já anunciados.
+- Coletas: pregão de 16/12 recuperado; falhas que passavam em silêncio agora contam como falha. Testes das contas centrais com valores calculados à mão.
+- Política: três trechos suprimidos pela Câmara, corte de 20% nos benefícios tributários e data do PL 4.632 na comissão. A página avisa quando uma proposta andou depois de o texto ser escrito.
+- Telas: eixos sem ano repetido e meses em português; projeção da "Dívida pública no mundo" pontilhada; nove cores para os grupos do IPCA; a busca avisa quando o índice não carrega; tabelas largas cabem na folha A4.
+- Quant Lab: o backtest só começa quando o caixa tem dado (antes, o CDI anterior a 2008 valia 0%) e usa as datas do ativo; no estresse, choques diários não somem quando há série mensal; no VaR de taxas, a perda é a alta da taxa; Cornish-Fisher só aparece quando vale; 12 meses contados pela data; tutoriais iguais ao que a ferramenta faz; o Ibovespa não é mais descrito como sem dividendos.
+- Academia: núcleo do IPCA em 12 meses no gráfico da aula de inflação (série nova `nucleo_ms12`); lastro de FIDC conferido pelo gestor na compra (Resolução CVM 175); casos Light e Banco Master atualizados; laboratório de títulos com prazo quebrado; laboratório de diversificação só fala em ganho quando ele existe; números de reservas, primário e dívida conferidos com as séries.
+- Assistente: ativos por regime comparados com o CDI dos mesmos meses.
+- Entenda e glossário: nove núcleos do IPCA; Fed funds efetivo é mediana; contagens de aulas e laboratórios que envelheciam saíram.
+- Fica de fora: prazo de atualização por série no catálogo e a suíte completa de testes dentro da coleta.
+
 ## 22/12/2026: correções da tentativa de falsear o site
 
 Revisão pedida em 21/12/2026: refazer as contas por outro caminho e conferir com a fonte original, tentando provar que cada número está errado. Os números abaixo são de 21 e 22/12/2026, antes e depois.
