@@ -41,14 +41,18 @@ def focus():
 
 
 def swap():
-    for c in (29722, 29723, 29724):
-        for ini, fim in (("01/01/2008", "31/12/2015"), ("01/01/2021", "22/12/2026")):
-            r = get(f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados?formato=json&dataInicial={ini}&dataFinal={fim}")
+    # o mesmo caminho do coletor do repositório (cabeçalhos e endereço)
+    sys.path.insert(0, "scripts")
+    import time, macro
+    for c in (13621, 29722, 29723, 29724):
+        for ini, fim in (("01/01/2026", "22/12/2026"), ("01/01/2017", "31/12/2025")):
+            time.sleep(5)
+            u = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{c}/dados?formato=json&dataInicial={ini}&dataFinal={fim}"
             try:
-                d = r.json()
-                print("  ", c, len(d), d[:2], d[-2:])
-            except ValueError:
-                print("  ", c, re.sub(r"<[^>]+>|\s+", " ", r.text)[:300])
+                d = macro._get(u).json()
+                print("  ", c, ini, len(d), d[:2], d[-2:])
+            except Exception as e:
+                print("  ", c, ini, "ERRO", str(e)[:150])
 
 
 def gpr():
