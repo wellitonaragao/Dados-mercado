@@ -63,13 +63,14 @@ def _get(url: str) -> requests.Response:
 
 # ---------------------------------------------------------------- SGS
 def sgs(historico: bool = False) -> None:
+    """Mensais sempre inteiras (o BCB revisa o passado); a diária, só o fim."""
     caminho = PASTA / "monetario_sgs.csv"
     antigo = pd.read_csv(caminho, dtype={"data": str}) if caminho.exists() else pd.DataFrame()
     hoje = hoje_brasilia()
     partes = []
     for cod, (nome, unid, per) in SGS.items():
         tem = antigo[antigo.codigo == cod] if len(antigo) else antigo
-        ini = date(2000, 1, 1) if historico or not len(tem) else pd.Timestamp(tem.data.max()).date() - timedelta(days=150)
+        ini = date(2000, 1, 1) if historico or per == "M" or not len(tem) else pd.Timestamp(tem.data.max()).date() - timedelta(days=150)
         while ini <= hoje:
             fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
             url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"

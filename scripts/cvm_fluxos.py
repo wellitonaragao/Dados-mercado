@@ -1,8 +1,11 @@
 """Captação líquida da indústria de fundos por classe (dados abertos da CVM).
 
-Fonte: informe diário (https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_AAAAMM.zip) e cadastro de
-classes RCVM 175 (registro_fundo_classe.zip). Para não contar o mesmo dinheiro duas vezes, ficam de fora as classes de
-cotas (FIC), que só aplicam em outros fundos.
+Fonte: informe diário (https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_AAAAMM.zip), cadastro de
+classes RCVM 175 (registro_fundo_classe.zip) e cadastro histórico (cad_fi_hist.zip). Para não contar o mesmo dinheiro duas
+vezes, ficam de fora as classes de cotas (FIC), que só aplicam em outros fundos.
+
+O cadastro de classes só traz as que existem hoje. Os fundos encerrados são classificados pelo cadastro histórico ou, na
+falta dele, pelo nome: sem isso, o resgate final de um fundo encerrado some e a entrada no fundo que o recebeu fica.
 
 Grava dados/macro/cvm_fluxo_fundos.csv: data, grupo, captacao, resgate, liquida, pl (R$ milhões) e fundos.
 Uso: python scripts/cvm_fluxos.py [AAAA-MM inicial]   (sem argumento: mês atual e anterior, para a rotina diária)
@@ -38,23 +41,46 @@ def _baixar(url: str) -> bytes:
     raise RuntimeError(f"falha ao baixar {url}")
 
 
+CLASSES = {"Renda Fixa": "Renda fixa", "Referenciado": "Renda fixa", "Curto Prazo": "Renda fixa", "Dívida Externa": "Renda fixa",
+           "Multimercado": "Multimercado", "Ações": "Ações", "Cambial": "Cambial"}
+NOME_PREV = r"PREV|\bFIFE\b|PGBL|VGBL"
+NOMES = [(r"RENDA FIXA|\bRF\b|REFERENCIAD", "Renda fixa"), (r"MULTIM|\bMULT\b", "Multimercado"), (r"A[ÇC][ÕO]ES|\bFIA\b", "Ações"),
+         ("CAMBIAL", "Cambial"), (NOME_PREV, "Previdência")]  # vale a última que casar
+NOME_FIC = r"EM COTAS|\b(?:FIC|FC|CIC|FICFI)\b"
+
+
+def _cnpj(s: pd.Series) -> pd.Series:
+    return s.str.replace(r"\D", "", regex=True).str.zfill(14)
+
+
 def grupos() -> pd.DataFrame:
-    """CNPJ da classe (só dígitos) -> grupo. FICs marcadas para sair da soma."""
+    """CNPJ da classe (só dígitos) -> grupo, incluindo as encerradas. FICs marcadas para sair da soma."""
     z = zipfile.ZipFile(io.BytesIO(_baixar(f"{BASE}/CAD/DADOS/registro_fundo_classe.zip")))
-    nome = [n for n in z.namelist() if "classe" in n.lower()][0]
-    r = pd.read_csv(z.open(nome), sep=";", encoding="latin1", dtype=str)
-    r["cnpj"] = r.CNPJ_Classe.str.replace(r"\D", "", regex=True).str.zfill(14)
-    anb = r.Classificacao_Anbima.fillna("")
-    cls = r.Classificacao.fillna("")
-    g = pd.Series("Outros", index=r.index)
-    g[cls == "Renda Fixa"] = "Renda fixa"
-    g[cls == "Multimercado"] = "Multimercado"
-    g[cls == "Ações"] = "Ações"
-    g[cls == "Cambial"] = "Cambial"
-    g[anb.str.startswith("Previdência")] = "Previdência"
-    g[r.Tipo_Classe.fillna("").str.contains("FIDC")] = "FIDC"
-    fic = r.Classe_Cotas.fillna("N").str.upper().str.startswith("S")
-    return pd.DataFrame({"cnpj": r.cnpj, "grupo": g, "fic": fic}).drop_duplicates("cnpj")
+    h = zipfile.ZipFile(io.BytesIO(_baixar(f"{BASE}/CAD/DADOS/cad_fi_hist.zip")))
+
+    def ler(zf, nome):
+        return pd.read_csv(zf.open(nome), sep=";", encoding="latin1", dtype=str)
+    return montar_grupos(ler(z, "registro_classe.csv"), ler(z, "registro_fundo.csv"), ler(h, "cad_fi_hist_classe.csv"), ler(h, "cad_fi_hist_fic.csv"))
+
+
+def montar_grupos(classe: pd.DataFrame, fundo: pd.DataFrame, hist: pd.DataFrame, hist_fic: pd.DataFrame) -> pd.DataFrame:
+    """Vale a primeira fonte que tiver o CNPJ: cadastro atual, cadastro histórico (última classe registrada) e nome do fundo."""
+    atual = pd.DataFrame({"cnpj": _cnpj(classe.CNPJ_Classe), "grupo": classe.Classificacao.map(CLASSES).fillna("Outros"),
+                          "fic": classe.Classe_Cotas.fillna("N").str.upper().str.startswith("S")})
+    atual.loc[classe.Classificacao_Anbima.fillna("").str.startswith("Previdência"), "grupo"] = "Previdência"
+    atual.loc[classe.Tipo_Classe.fillna("").str.contains("FIDC"), "grupo"] = "FIDC"
+
+    nome = fundo.assign(cnpj=_cnpj(fundo.CNPJ_Fundo)).drop_duplicates("cnpj").set_index("cnpj").Denominacao_Social.fillna("").str.upper()
+    por_nome = pd.DataFrame({"grupo": "Outros", "fic": nome.str.contains(NOME_FIC)})
+    for padrao, g in NOMES:
+        por_nome.loc[nome.str.contains(padrao), "grupo"] = g
+
+    cotas = hist_fic.sort_values("DT_INI_ST_COTAS").drop_duplicates("CNPJ_FUNDO", keep="last").set_index("CNPJ_FUNDO").FUNDO_COTAS
+    antigo = hist.sort_values("DT_INI_CLASSE").drop_duplicates("CNPJ_FUNDO", keep="last")
+    antigo = pd.DataFrame({"cnpj": _cnpj(antigo.CNPJ_FUNDO), "grupo": antigo.CLASSE.map(CLASSES).fillna("Outros"),
+                           "fic": antigo.CNPJ_FUNDO.map(cotas).eq("S")})
+    antigo.loc[antigo.cnpj.map(nome).fillna("").str.contains(NOME_PREV), "grupo"] = "Previdência"
+    return pd.concat([atual, antigo, por_nome.reset_index()]).drop_duplicates("cnpj")
 
 
 def mes(aaaamm: str, mapa: pd.DataFrame) -> pd.DataFrame:
@@ -64,9 +90,11 @@ def mes(aaaamm: str, mapa: pd.DataFrame) -> pd.DataFrame:
     z = zipfile.ZipFile(io.BytesIO(conteudo))
     df = pd.concat([pd.read_csv(z.open(n), sep=";", encoding="latin1", dtype=str) for n in z.namelist()])
     col = "CNPJ_FUNDO_CLASSE" if "CNPJ_FUNDO_CLASSE" in df else "CNPJ_FUNDO"
-    if "ID_SUBCLASSE" in df:  # subclasses repetem a classe
-        df = df[df.ID_SUBCLASSE.isna()]
-    df["cnpj"] = df[col].str.replace(r"\D", "", regex=True).str.zfill(14)
+    # a classe dividida em subclasses só aparece nas linhas das subclasses, então todas as linhas entram na soma
+    df["cnpj"] = _cnpj(df[col])
+    if "ID_SUBCLASSE" in df:  # se um dia a CVM publicar também o total da classe, vale o total
+        total = df.ID_SUBCLASSE.isna()
+        df = df[total | ~(df.cnpj + df.DT_COMPTC).isin((df.cnpj + df.DT_COMPTC)[total])]
     for c in ["CAPTC_DIA", "RESG_DIA", "VL_PATRIM_LIQ"]:
         df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
     df = df.merge(mapa, on="cnpj", how="left")

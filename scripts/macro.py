@@ -209,16 +209,13 @@ def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
 
 
 # ---------------------------------------------------------------- SGS
-# Séries que o BCB revisa por inteiro a cada divulgação (ajuste sazonal refeito): sempre baixa o histórico todo,
-# senão o arquivo mistura a versão nova dos últimos meses com a antiga do resto.
-SGS_REVISAO_TOTAL = {24364}
-
-
 def sgs(desde: date) -> None:
+    """As séries mensais vêm sempre inteiras: o BCB revisa o passado (ajuste sazonal, PIB, dívida), e baixar só os últimos meses
+    misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim."""
     hoje = hoje_brasilia()
     partes = []
     for cod, (nome, per) in SGS.items():
-        ini = date(2000, 1, 1) if cod in SGS_REVISAO_TOTAL else desde
+        ini = date(2000, 1, 1) if per == "M" else desde
         while ini <= hoje:
             fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
             url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"

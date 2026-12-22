@@ -3673,10 +3673,10 @@ function visaoMacro(d, parte = null) {
     // ---------------- Fluxo da indústria de fundos (CVM)
     const FF = tabObj(MC.fluxo_fundos);
     if (FF.length) {
-      const sFF = secao("Fluxo da indústria de fundos (CVM)", "Captação líquida (aplicações − resgates) e patrimônio dos fundos brasileiros por classe, somados a partir do informe diário da CVM. Fundos de cotas ficam de fora para não contar o mesmo dinheiro duas vezes. Desde 2021.");
+      const sFF = secao("Fluxo da indústria de fundos (CVM)", "Captação líquida (aplicações − resgates) e patrimônio dos fundos brasileiros por classe, somados a partir do informe diário da CVM. Fundos de cotas ficam de fora para não contar o mesmo dinheiro duas vezes, e os encerrados continuam na conta da sua classe. FIDC não aparece porque só informa à CVM uma vez por mês. Desde 2021.");
       explica(sFF, "mostra para onde o investidor local está levando o dinheiro: resgates seguidos em multimercados e ações e entrada em renda fixa indicam aversão a risco ou atração do CDI alto.",
         "é a principal leitura de posicionamento do investidor brasileiro, um complemento ao fluxo cambial (estrangeiro). Fluxo forte para renda fixa ajuda a sustentar a demanda por títulos públicos e crédito privado.");
-      const GR = ["Renda fixa", "Multimercado", "Ações", "Previdência", "Cambial", "FIDC"];
+      const GR = ["Renda fixa", "Multimercado", "Ações", "Previdência", "Cambial"];
       const porG = (g, k) => FF.filter((r) => r.grupo === g).map((r) => ({data: r.mes, v: r[k]}));
       const acum12 = (g) => { const r = porG(g, "liquida"); return r.map((o, i) => ({data: o.data, v: i >= 11 ? d3.sum(r.slice(i - 11, i + 1), (z) => z.v) : null})); };
       { const u = (g) => acum12(g).filter((o) => o.data < d.slice(0, 7) + "-01" && o.v != null).pop();
@@ -6944,7 +6944,7 @@ function visaoCurvaRF() {
   explica(s3, "bull = taxas caindo (preço dos títulos subindo); bear = taxas subindo. Steepening = curva mais inclinada (longos sobem mais ou caem menos que os curtos); flattening = menos inclinada. Abaixo de 5 bps de diferença entre as pontas, o movimento é tratado como paralelo.",
     "a forma do movimento ajuda a separar notícias de política monetária (que mexem mais nos curtos) de notícias de risco fiscal ou de prêmio (que mexem mais nos longos). É uma pista, não uma prova da causa.");
 
-  const s4 = secao("Inclinações e borboleta da curva de DI", "Diferenças entre vértices, em bps, com o percentil e o z-score nos últimos 10 anos (semanal antes do último ano). Borboleta 2-5-10 = 2 × 5 anos − 2 anos − 10 anos: positiva quando o meio da curva está acima da média das pontas.");
+  const s4 = secao("Inclinações e borboleta da curva de DI", "Diferenças entre vértices, em bps, com o percentil e o z-score nos últimos 10 anos. No gráfico, um a cada cinco pregões. Borboleta 2-5-10 = 2 × 5 anos − 2 anos − 10 anos: positiva quando o meio da curva está acima da média das pontas.");
   tabela(s4, ["Medida", "Hoje (bps)", "Variação no mês", "Percentil 10 anos", "Z-score"],
     (M.inclinacoes || []).map((x) => [x.nome, nPt(x.bps), fmtBps(x.var_mes), nPt(x.percentil, 0), f2(x.z)]));
   const g4 = el("div", {class: "grafico"}), leg4 = el("div");
@@ -7065,7 +7065,7 @@ function visaoCurvaRF() {
     if (R.anbima && R.anbima.length) tabela(s12, ["Conferência com a ETTJ da ANBIMA", "Real ANBIMA", "Real aqui", "Implícita ANBIMA", "Implícita aqui"],
       R.anbima.map((a) => { const v = R.vertices.find((o) => o.anos === a.anos) || {}; return [`${a.anos} anos`, a.real != null ? f3(a.real) : "–", f3(v.real), a.implicita != null ? f3(a.implicita) : "–", v.implicita != null ? f3(v.implicita) : "–"]; }));
     s12.appendChild(el("div", {class: "leitura"}, el("b", {text: "O que a diferença contém: "}), "implícita acima do Focus não quer dizer que o mercado espera mais inflação do que os economistas. A diferença junta prêmio de risco de inflação, diferença de liquidez entre DI e NTN-B, efeitos de convexidade e de método. Separar essas partes exige um modelo próprio, que esta página não estima."));
-    s12.appendChild(el("p", {class: "nota", text: `Focus de ${R.focus && R.focus.doze_meses != null ? "IPCA 12 meses e medianas anuais" : "–"} até ${R.focus ? R.focus.ultimo_ano : "–"}; prazos além do último ano do Focus repetem a mediana desse ano. A ANBIMA usa outra interpolação e outros títulos na curva nominal (LTN e NTN-F, em vez do DI), por isso os números diferem alguns bps.`}));
+    s12.appendChild(el("p", {class: "nota", text: `Focus de ${R.focus && R.focus.doze_meses != null ? "IPCA 12 meses e medianas anuais" : "–"} até ${R.focus ? R.focus.ultimo_ano : "–"}; prazos além do último ano do Focus repetem a mediana desse ano. A ANBIMA usa outra interpolação e outros títulos na curva nominal (LTN e NTN-F, em vez do DI), por isso os números diferem: a implícita costuma ficar de 10 a 30 bps distante da dela.`}));
     explica(s12, "a implícita é a inflação que iguala o retorno de um prefixado e de um título IPCA+ do mesmo prazo. Se a inflação realizada vier acima dela, o IPCA+ rende mais; abaixo, o prefixado rende mais.",
       "é a medida de mercado das expectativas de inflação, com prêmio embutido. Junto com o Focus, ajuda a avaliar a credibilidade da meta e a escolher entre prefixados e títulos atrelados à inflação.");
 
@@ -7175,8 +7175,8 @@ function visaoCurvaRF() {
       boxCmp.append(campos, res, tw);
       const desCmp = () => {
         const n = est.prazo, pre = ((1 + v.nominal / 100) ** n - 1) * 100, pos = ((1 + est.cdiM / 100) ** n - 1) * 100, ipca = (((1 + v.real / 100) * (1 + est.ipcaM / 100)) ** n - 1) * 100;
-        const ops = [["Prefixado", pre], ["Pós-fixado (100% CDI)", pos], ["IPCA+", ipca]].sort((a, b) => b[1] - a[1]);
-        res.replaceChildren(el("div", {class: "leitura"}, el("b", {text: "Resultado: "}), `com essas hipóteses, ${ops[0][0]} rende mais em ${n} ${n > 1 ? "anos" : "ano"} (${f2(ops[0][1])}% acumulado). O IPCA+ empata com o prefixado se a inflação média ficar em ${f2(v.implicita)}% (a implícita); o pós-fixado empata se o CDI médio ficar em ${f2(v.nominal)}%.`));
+        const ops = [["Prefixado", pre, v.nominal], ["Pós-fixado (100% CDI)", pos, est.cdiM], ["IPCA+", ipca, ((1 + v.real / 100) * (1 + est.ipcaM / 100) - 1) * 100]].sort((a, b) => b[1] - a[1]);
+        res.replaceChildren(el("div", {class: "leitura"}, el("b", {text: "Resultado: "}), (Math.abs(ops[0][2] - ops[1][2]) < 0.01 ? `com essas hipóteses, ${ops[0][0]} e ${ops[1][0]} empatam em ${n} ${n > 1 ? "anos" : "ano"} (${f2(ops[0][1])}% acumulado).` : `com essas hipóteses, ${ops[0][0]} rende mais em ${n} ${n > 1 ? "anos" : "ano"} (${f2(ops[0][1])}% acumulado).`) + ` O IPCA+ empata com o prefixado se a inflação média ficar em ${f2(v.implicita)}% (a implícita); o pós-fixado empata se o CDI médio ficar em ${f2(v.nominal)}%.`));
         tw.replaceChildren(); tabela(tw, ["Escolha", "Taxa usada", "Retorno acumulado", "Retorno ao ano", "Empata com o prefixado se"],
           [["Prefixado", `${f2(v.nominal)}% a.a.`, f2(pre) + "%", f2(v.nominal) + "%", "–"],
             ["Pós-fixado (100% CDI)", `CDI de ${f2(est.cdiM)}% a.a. (hipótese)`, f2(pos) + "%", f2(est.cdiM) + "%", `CDI médio = ${f2(v.nominal)}%`],

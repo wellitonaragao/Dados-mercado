@@ -221,6 +221,12 @@ def classificar(d_curto: float, d_longo: float, limiar: float) -> tuple[str, str
     return f"{lado} {forma}", expl
 
 
+def uma_por_semana(serie: pd.Series) -> pd.Series:
+    """Última observação de cada semana: onde a série é semanal no passado e diária no último ano, o percentil ficaria torto."""
+    s = serie.dropna()
+    return s[~pd.to_datetime(s.index).to_period("W-FRI").duplicated(keep="last")]
+
+
 def percentil(serie: pd.Series, valor: float, anos=10) -> float | None:
     s = serie.dropna()
     if not len(s) or valor is None or not math.isfinite(valor):
@@ -267,7 +273,7 @@ def movimentos(V: pd.DataFrame, conf: dict) -> dict:
             continue
         incl.append({"nome": nome, "bps": r6(hoje, 1), "var_mes": r6(hoje - s.loc[ref_m], 1) if ref_m and math.isfinite(s.loc[ref_m]) else None,
                      "percentil": r6(percentil(s, hoje), 1), "z": r6(zscore(s, hoje), 2),
-                     "serie": [[x, r6(v, 1)] for x, v in s.dropna().iloc[::5].items()]})
+                     "serie": [[x, r6(v, 1)] for x, v in s.dropna().iloc[::-5][::-1].items()]})
     return {"data": d, "vertices": ROT_VERT, "calor": calor, "inclinacoes": incl}
 
 
@@ -512,10 +518,13 @@ def selic_implicita(a: pd.DataFrame, pasta: Path = DADOS, conf: dict | None = No
         cdi, sel = asof(cdi_s, d), asof(selic_s, d, 40)
         if cdi is None or sel is None:
             return None
+        # o CDI chega um dia depois: a diferença usa a meta do dia dele, e o CDI de hoje sai da meta de hoje
+        dif = asof(selic_s, cdi_s[cdi_s.index <= d].index[-1], 40) - cdi
+        cdi = sel - dif
         g = curva_dia(a, d)
-        r = selic_implicita_dia(g, d, reun, cdi, sel - cdi, suav)
+        r = selic_implicita_dia(g, d, reun, cdi, dif, suav)
         if r and bruta:  # mesma conta sem a suavização, para comparação
-            b = selic_implicita_dia(g, d, reun, cdi, sel - cdi, 0.0)
+            b = selic_implicita_dia(g, d, reun, cdi, dif, 0.0)
             por = {x["reuniao"]: x for x in (b or {}).get("reunioes", [])}
             for x in r["reunioes"]:
                 x["selic_sem_suav"] = por.get(x["reuniao"], {}).get("selic")
@@ -731,10 +740,10 @@ def curva_real(a: pd.DataFrame, pasta: Path = DADOS, desde="2015-01-01") -> dict
         if k not in H.columns or not math.isfinite(H[k].iloc[-1] if pd.notna(H[k].iloc[-1]) else float("nan")):
             continue
         v = float(H[k].iloc[-1])
-        linha = {"anos": ano, "real": r6(v, 3), "percentil": r6(percentil(H[k], v), 1)}
+        linha = {"anos": ano, "real": r6(v, 3), "percentil": r6(percentil(uma_por_semana(H[k]), v), 1)}
         if f"be{ano}" in H.columns and pd.notna(H[f"be{ano}"].iloc[-1]):
             b = float(H[f"be{ano}"].iloc[-1])
-            linha.update({"nominal": r6(H[f"nom{ano}"].iloc[-1], 3), "implicita": r6(b, 3), "percentil_impl": r6(percentil(H[f"be{ano}"], b), 1)})
+            linha.update({"nominal": r6(H[f"nom{ano}"].iloc[-1], 3), "implicita": r6(b, 3), "percentil_impl": r6(percentil(uma_por_semana(H[f"be{ano}"]), b), 1)})
         vert.append(linha)
     # termos reais
     termos = []
@@ -762,7 +771,7 @@ def inflacao_focus(pasta: Path, d: str, anos_horiz=(1, 2, 3, 5, 10)) -> dict:
         c = f12[f12.data <= d]
         col = "indicador" if "indicador" in c.columns else None
         if col:
-            c = c[c[col].astype(str).str.contains("IPCA")]
+            c = c[c[col] == "IPCA"]  # o arquivo também traz administrados, livres, serviços etc.
         if "suavizada" in c.columns:
             c = c[c.suavizada.astype(str).str.upper().isin(["S", "SIM", "TRUE"])] if c.suavizada.astype(str).str.upper().isin(["S", "SIM", "TRUE"]).any() else c
         if len(c):

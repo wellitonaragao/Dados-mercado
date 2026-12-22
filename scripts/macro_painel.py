@@ -721,9 +721,10 @@ def extras(s: pd.DataFrame) -> dict:
             continue
         x.index = pd.to_datetime(x.index)
         mens = x.resample("MS").sum() / 1000
+        aberto = np.busday_count(x.index[-1].date(), (x.index[-1] + pd.offsets.MonthBegin()).date()) > 2  # mês em andamento
         mens.index = mens.index.strftime("%Y-%m-%d")
         put(f"fluxo_{cod}_mes", f"{nome} – no mês (US$ bi)", mens)
-        put(f"fluxo_{cod}_12m", f"{nome} – 12 meses (US$ bi)", mens.rolling(12).sum())
+        put(f"fluxo_{cod}_12m", f"{nome} – 12 meses (US$ bi)", (mens.iloc[:-1] if aberto else mens).rolling(12).sum())
     for cod, nome in [(22701, "Transações correntes"), (22707, "Balança comercial")]:
         x = serie(s, cod)
         if len(x):
