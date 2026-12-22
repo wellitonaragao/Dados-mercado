@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import hoje_brasilia  # noqa: E402
+from comum import hoje_brasilia, var_meses  # noqa: E402
 from economia_painel import _r  # noqa: E402
 from global_painel import _csv, fred, mensal, quadro  # noqa: E402
 
@@ -66,6 +66,12 @@ def _pct(s: pd.Series, dias: int) -> float | None:
     s = s.dropna()
     ant = s[s.index <= s.index[-1] - pd.Timedelta(days=dias)] if len(s) else s
     return _r((s.iloc[-1] / ant.iloc[-1] - 1) * 100, 2) if len(ant) and ant.iloc[-1] else None
+
+
+def _mes(s: pd.Series, n: int) -> float | None:
+    """Variação (%) sobre n meses antes, pelo calendário, de uma média mensal (contar dias trocaria o mês da base)."""
+    v = var_meses(s.dropna(), n)
+    return _r(v.iloc[-1], 2) if len(v) and v.index[-1] == s.dropna().index[-1] else None
 
 
 def _serie(df: pd.DataFrame, col: str, data: str = "data") -> pd.Series:
@@ -258,13 +264,17 @@ def bloco_cot() -> dict:
             continue
         liq, oi = e.liquido.astype(float), e.contratos_em_aberto.astype(float)
         pct_oi = liq / oi * 100
+        # desde 16/12/2026 a CFTC publica duas vezes por semana: a variação usa a posição de cerca de 7 dias antes, e os
+        # percentis usam uma data por semana, para as semanas novas não pesarem em dobro
+        antes = liq[liq.index <= liq.index[-1] - pd.Timedelta(days=6)].iloc[-1]
+        liq_s = liq.groupby(liq.index.to_period("W")).tail(1)
         j3 = liq[liq.index >= liq.index[-1] - pd.Timedelta(weeks=SEMANAS_3A)]
         indice = (liq.iloc[-1] - j3.min()) / (j3.max() - j3.min()) * 100 if j3.max() > j3.min() else None
         linha = {"codigo": cod, "contrato": nome, "relatorio": rel, "categoria": nome_cat,
                  "data": liq.index[-1].strftime("%Y-%m-%d"), "liquido": int(liq.iloc[-1]),
-                 "var_semana": int(liq.iloc[-1] - liq.iloc[-2]), "pct_oi": _r(pct_oi.iloc[-1], 1),
+                 "var_semana": int(liq.iloc[-1] - antes), "pct_oi": _r(pct_oi.iloc[-1], 1),
                  "contratos_em_aberto": int(oi.iloc[-1]), "var_oi_52s": _pct(oi, 364),
-                 "percentil_3a": percentil(liq, 3), "percentil_10a": percentil(liq, 10), "indice_cot_3a": _r(indice, 0)}
+                 "percentil_3a": percentil(liq_s, 3), "percentil_10a": percentil(liq_s, 10), "indice_cot_3a": _r(indice, 0)}
         if rel == "tff":
             ga = g[g.categoria == "gestores_ativos"].set_index("data").sort_index()
             if len(ga):
@@ -285,7 +295,7 @@ def bloco_commodities() -> dict:
             s = _serie(g, "preco")
             d = diarios.get(nome, pd.Series(dtype=float))
             linha = {"nome": nome, "unidade": g.unidade.iloc[0], "data": s.index[-1].strftime("%Y-%m-%d"), "preco": _r(s.iloc[-1], 2),
-                     "var_1m": _pct(s, 31), "var_12m": _pct(s, 366), "percentil_10a": percentil(s, 10), "fonte": "Banco Mundial (média do mês)"}
+                     "var_1m": _mes(s, 1), "var_12m": _mes(s, 12), "percentil_10a": percentil(s, 10), "fonte": "Banco Mundial (média do mês)"}
             if len(d):
                 linha.update({"diario": _r(d.iloc[-1], 2), "diario_data": d.index[-1].strftime("%Y-%m-%d")})
             tabela.append(linha)
@@ -307,8 +317,8 @@ def estoques_eia() -> dict:
         s = _serie(e[e.serie == serie], "valor") if len(e) else pd.Series(dtype=float)
         if s.empty:
             continue
-        sem = s.index.isocalendar().week.clip(upper=52).values
-        df = pd.DataFrame({"v": s.values, "ano": s.index.year, "semana": sem}, index=s.index)
+        iso = s.index.isocalendar()  # ano e semana ISO: 01/01/2027 é da última semana de 2026
+        df = pd.DataFrame({"v": s.values, "ano": iso.year.values.astype(int), "semana": iso.week.clip(upper=52).values.astype(int)}, index=s.index)
         ult_ano = df.ano.iloc[-1]
         hist = df[(df.ano >= ult_ano - 5) & (df.ano < ult_ano)]
         faixa = hist.groupby("semana").v.agg(["min", "max", "mean"])

@@ -328,6 +328,27 @@ def _indicador(df: pd.DataFrame, pais: str, ind: str) -> pd.Series:
     return s[~s.index.duplicated(keep="last")].dropna()
 
 
+def _juro10_brasil() -> list | None:
+    """Prefixada de 10 anos da ANBIMA. A série da OCDE para o Brasil é a TJLP (SGS 256), não um título de 10 anos."""
+    from macro_painel import completar_ettj
+    e = completar_ettj(pd.read_csv(RAIZ / "dados" / "anbima" / "ettj.csv", dtype={"data": str}))
+    e = e[e.dias_uteis == 2520].dropna(subset=["nominal"]).sort_values("data")
+    return [e.data.iloc[-1], _r(e.nominal.iloc[-1], 2)] if len(e) else None
+
+
+def _juro_basico_recente() -> dict[str, list]:
+    """Última decisão de EUA (meio da banda, como no BIS), Zona do Euro e Brasil. O BIS é mensal e só fecha o mês depois que ele acaba."""
+    hoje, out = hoje_brasilia().isoformat(), {}
+    if dec := decisoes_fed():
+        out["USA"] = [dec[-1][0], _r((dec[-1][1] + dec[-1][2]) / 2, 3)]
+    eu, sgs = _csv(MACRO / "zona_euro_bce.csv"), _csv(MACRO / "bcb_sgs.csv")
+    for pais, d in (("EA20", eu[eu.serie == "dfr"] if len(eu) else eu), ("BRA", sgs[sgs.codigo == 432] if len(sgs) else sgs)):
+        d = d[d.data.astype(str) <= hoje].sort_values("data") if len(d) else d
+        if len(d):
+            out[pais] = [str(d.data.iloc[-1]), _r(float(d.valor.iloc[-1]), 3)]
+    return out
+
+
 def _desemprego_brasil() -> pd.Series:
     d = _csv(MACRO / "bcb_sgs.csv")
     if d.empty:
@@ -338,7 +359,7 @@ def _desemprego_brasil() -> pd.Series:
 
 
 COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS"),
-                ("juro_real", "Juro real ex-post", "% a.a.", "cálculo do site (BIS)"), ("juro_10a", "Juro de 10 anos", "% a.a.", "OCDE"),
+                ("juro_real", "Juro real ex-post", "% a.a.", "cálculo do site (BIS)"), ("juro_10a", "Juro de 10 anos", "% a.a.", "OCDE; Brasil: curva prefixada da ANBIMA"),
                 ("pib", "PIB contra 1 ano antes", "%", "OCDE / Eurostat"), ("producao", "Produção industrial, 12 meses", "%", "OCDE"),
                 ("desemprego", "Desemprego", "%", "OCDE / Eurostat / IBGE"), ("credito", "Crédito ao setor privado", "% do PIB", "BIS"),
                 ("conta_corrente", "Conta corrente", "% do PIB", "FMI (estimativa do ano)"), ("divida", "Dívida bruta do governo", "% do PIB", "FMI (estimativa do ano)"),
@@ -355,6 +376,7 @@ def bloco_comparacoes() -> dict:
     pares = _csv(RAIZ / "dados" / "fiscal" / "fmi_pares.csv")
     res = _csv(GLOBAL / "bm_reservas.csv")
     ano = hoje_brasilia().year
+    recente = _juro_basico_recente()
     linhas, series_moeda, series_reer, series_cred, series_jreal = [], {}, {}, {}, {}
     for cod, (nome, iso2, cod_fmi) in PAISES.items():
         cel: dict[str, list | None] = {}
@@ -362,9 +384,13 @@ def bloco_comparacoes() -> dict:
         cel["juro_basico"], cel["inflacao"] = _ult(jb), _ult(inf)
         jr = (jb - inf.reindex(jb.index)).dropna()
         cel["juro_real"] = _ult(jr)
+        if cod in recente and len(jb) and recente[cod][0] > jb.index[-1].strftime("%Y-%m-%d"):
+            cel["juro_basico"] = recente[cod]
+            if len(inf):
+                cel["juro_real"] = [inf.index[-1].strftime("%Y-%m-%d"), _r(recente[cod][1] - inf.iloc[-1], 2)]
         if cod in PRIORITARIOS:
             series_jreal[cod] = jr
-        cel["juro_10a"] = _ult(_indicador(pi, cod, "juro_10a"))
+        cel["juro_10a"] = _juro10_brasil() if cod == "BRA" else _ult(_indicador(pi, cod, "juro_10a"))
         cel["pib"] = _ult(_indicador(pi, cod, "pib_aa"))
         cel["producao"] = _ult(_indicador(pi, cod, "producao_industrial"))
         de = _desemprego_brasil() if cod == "BRA" else _indicador(pi, cod, "desemprego")
@@ -411,7 +437,7 @@ def bloco_comparacoes() -> dict:
         ser = {}
         for cod in PAISES:
             s = _desemprego_brasil() if (cod == "BRA" and ind == "desemprego") else _indicador(pi, cod, ind)
-            if len(s):
+            if len(s) and (cod, ind) != ("BRA", "juro_10a"):  # a série da OCDE para o Brasil é a TJLP
                 ser[cod] = s
         por_ind[ind] = quadro(ser, "2005-01-01", 2)
     return {"paises": {k: v[0] for k, v in PAISES.items()}, "colunas": [{"id": i, "nome": n, "unidade": u, "fonte": f} for i, n, u, f in COLUNAS_COMP],

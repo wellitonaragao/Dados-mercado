@@ -3590,9 +3590,10 @@ function visaoMacro(d, parte = null) {
         if (df) partes.push(`BCE em ${f2(df.v)}% no depósito${prox && prox.v !== df.v ? ` (${f2(prox.v)}% a partir de ${fd(prox.data).slice(0, 5)})` : ""}`);
         if (gb) partes.push(`Banco da Inglaterra com ${f2(gb.v)}%${noMes(gb)}`);
         if (jp) partes.push(`Banco do Japão com ${f2(jp.v)}%${noMes(jp)}`);
+        const atrasado = [gb, jp].some((o) => o && noMes(o)) ? " Fora dos EUA e da Zona do Euro, a fonte (BIS) é mensal: decisões tomadas depois do mês indicado ainda não aparecem." : "";
         const u10 = J10.map(([c, n]) => [n, ateD(ex(c), d)]).filter((x) => x[1]);
         const t10 = u10.length ? ` Juros de 10 anos em ${mesAno(d3.max(u10, (x) => x[1].data))} (média do mês): ${u10.map(([n, o]) => `${n} ${f2(o.v)}%`).join(", ")}.` : "";
-        if (partes.length) leitura(sJ, partes.join(", ") + "." + (hi ? ` Inflação da Zona do Euro em ${f1(hi.v)}% em 12 meses (${mesAno(hi.data)}), contra meta de 2%.` : "") + t10); }
+        if (partes.length) leitura(sJ, partes.join(", ") + "." + atrasado + (hi ? ` Inflação da Zona do Euro em ${f1(hi.v)}% em 12 meses (${mesAno(hi.data)}), contra meta de 2%.` : "") + t10); }
       { const lin = Object.keys(JB).map((p) => { const r = jb(p), u = ateD(r, d); if (!u) return null; const a = ateD(r, menosDias(u.data, 360));
           return [JB[p].n, mesAno(u.data), f2(u.v) + "%", a ? f2(a.v) + "%" : "–", a ? L.format("+.2f")(u.v - a.v) : "–", u.v]; }).filter(Boolean).sort((x, y) => y[5] - x[5]);
         tabela(sJ, ["País", "Mês", "Juro básico", "Há 12 meses", "Variação (p.p.)"], lin.map((r) => r.slice(0, 5))); }
@@ -8255,11 +8256,15 @@ function visaoGlobal(d) {
   if (FI.leiloes_cupom) {
     const s = secao("Leilões de Treasuries: demanda e emissões", `Últimos leilões de Notes, Bonds, TIPS e FRN, com bid-to-cover, fatia de compradores indiretos e de primary dealers, comparados à média dos 6 leilões anteriores do mesmo prazo (Tesouro, Auctions Query; último resultado na fonte: ${fd(FI.leiloes_ultima_data)}).`);
     const LC = FI.leiloes_cupom;
-    tabela(s, ["Data", "Título", "US$ bi", "Taxa", "Bid-to-cover", "Média anterior", "Indiretos", "Média anterior", "Dealers"], LC.linhas.slice().reverse().map((r) => [fd(r[0]), r[1] + (r[2] === "sim" ? " (reab.)" : ""), erN(r[3], 0), r[4] == null ? "–" : erN(r[4], 3) + "%", erN(r[5], 2), erN(r[6], 2), r[7] == null ? "–" : erN(r[7], 1) + "%", r[8] == null ? "–" : erN(r[8], 1) + "%", r[9] == null ? "–" : erN(r[9], 1) + "%"]));
+    tabela(s, ["Data", "Título", "US$ bi", "Taxa", "Bid-to-cover", "Média anterior", "Indiretos", "Média anterior", "Dealers"], LC.linhas.map((r) => [fd(r[0]), r[1] + (r[2] === "sim" ? " (reab.)" : ""), erN(r[3], 0), r[4] == null ? "–" : erN(r[4], 3) + "%", erN(r[5], 2), erN(r[6], 2), r[7] == null ? "–" : erN(r[7], 1) + "%", r[8] == null ? "–" : erN(r[8], 1) + "%", r[9] == null ? "–" : erN(r[9], 1) + "%"]));
     const fracos = LC.linhas.filter((r) => r[5] != null && r[6] != null && r[5] < r[6] - 0.1).length;
-    leitura(s, `Dos ${LC.linhas.length} leilões mais recentes, ${fracos} tiveram bid-to-cover mais de 0,1 abaixo da média dos 6 anteriores do mesmo título. ${fracos > LC.linhas.length / 3 ? "É um número alto, que sugere demanda mais fraca." : "Não há sinal geral de demanda fraca."}`);
+    // a base do Tesouro às vezes fica semanas parada: com mais de 30 dias, a página avisa em vez de concluir sobre a demanda de agora
+    const velho = menosDias(HOJE_PAG, 30) > FI.leiloes_ultima_data;
+    if (velho) leitura(s, `A base do Tesouro americano está parada em ${fd(FI.leiloes_ultima_data)}. Os leilões feitos depois disso não aparecem aqui, então a tabela não diz como está a demanda agora.`);
+    else leitura(s, `Dos ${LC.linhas.length} leilões mais recentes, ${fracos} tiveram bid-to-cover mais de 0,1 abaixo da média dos 6 anteriores do mesmo título. ${fracos > LC.linhas.length / 3 ? "É um número alto, que sugere demanda mais fraca." : "Não há sinal geral de demanda fraca."}`);
     if (FI.emissoes_mes) {
-      s.appendChild(el("p", {class: "sub", text: "Valor emitido por mês e tipo de título, US$ bilhões (inclui rolagem de Bills; últimos 24 meses)"}));
+      const E0 = FI.emissoes_mes.linhas.slice(-1)[0];
+      s.appendChild(el("p", {class: "sub", text: "Valor emitido por mês e tipo de título, US$ bilhões (inclui rolagem de Bills; últimos 24 meses)" + (FI.leiloes_ultima_data.slice(0, 7) === E0[0].slice(0, 7) && menosDias(FI.leiloes_ultima_data, -4).slice(0, 7) === E0[0].slice(0, 7) ? `. ${mesAno(FI.leiloes_ultima_data)} só tem os leilões até ${fd(FI.leiloes_ultima_data)}` : "")}));
       const E = FI.emissoes_mes, nomes = E.colunas.slice(1);
       const rows = E.linhas.slice(-24).map((r) => ({x: r[0], vals: r.slice(1), total: d3.sum(r.slice(1).filter((v) => v != null))}));
       const cores = nomes.map((n, i) => COR[i % COR.length]);
@@ -8278,7 +8283,7 @@ function visaoGlobal(d) {
     tabela(s, ["País (custodiante)", "US$ bilhões", "Em 12 meses"], FI.tic_paises.map((r) => [r[0], erN(r[1], 1), gmSinal(r[2], 1)]));
     if (FI.estrangeiros_pct) erGrafico(s, est, "estr", [{nome: "Estrangeiros (% da dívida em poder do público)", cor: COR[0], largura: 2.5, pts: erSer(FI.estrangeiros_pct, "pct")}], {aria: "Participação estrangeira na dívida americana", fTip: (v) => f1(v) + "%"}, "99");
     const T = FI.tic_total || {}, ep = erUlt(erSer(FI.estrangeiros_pct, "pct"));
-    if (T.total) leitura(s, `Estrangeiros tinham US$ ${erN(T.total, 0)} bilhões em Treasuries em ${mesAno(FI.tic_mes)}, dos quais US$ ${erN(T.oficial, 0)} bilhões com governos e bancos centrais. ${ep ? `Isso equivalia a ${erPct(ep.y, 0)} da dívida em poder do público no trimestre até ${mesAno(ep.d)}, fatia bem menor que a do início dos anos 2010.` : ""}`);
+    if (T.total) leitura(s, `Estrangeiros tinham US$ ${erN(T.total, 0)} bilhões em Treasuries em ${mesAno(FI.tic_mes)}, dos quais US$ ${erN(T.oficial, 0)} bilhões com governos e bancos centrais. ${ep ? `Isso equivalia a ${erPct(ep.y, 0)} da dívida em poder do público no trimestre encerrado em ${mesAno(d3.utcFormat("%Y-%m-%d")(d3.utcMonth.offset(pData(ep.d), 2)))}, fatia bem menor que a do início dos anos 2010.` : ""}`);
     gmNota(s, "estrangeiros");
   }
 
@@ -8395,7 +8400,7 @@ function visaoLiquidez(d) {
     selectEm(s, "Mostrar", [["liquida", "Liquidez líquida e componentes"], ["reservas", "Reservas bancárias"], ["carteira", "Treasuries e MBS"]], est.fedv, (k) => { est.fedv = k; des(); });
     s.appendChild(box); des();
     tabela(s, ["Item", `Em ${FU.data ? fd(FU.data) : "–"}`], [["Ativos totais", lqBi(FU.ativos)], ["− TGA (conta do Tesouro)", lqBi(FU.tga)], ["− Reverse repo overnight", lqBi(FU.rrp, 1)], ["= Liquidez líquida", lqBi(FU.liquida)], ["Reservas bancárias", lqBi(FU.reservas)]]);
-    if (FU.liquida != null) leitura(s, `Em ${fd(FU.data)}, o Fed tinha ${lqBi(FU.ativos)} em ativos, ${erN((1 - FU.ativos / FU.pico_ativos) * 100, 0)}% abaixo do pico de ${lqBi(FU.pico_ativos)} (${fd(FU.pico_ativos_data)}). Descontadas a TGA (${lqBi(FU.tga)}) e o reverse repo (${lqBi(FU.rrp, 1)}), a liquidez líquida estava em ${lqBi(FU.liquida)}, ${FU.var_liquida_4s >= 0 ? "alta" : "queda"} de ${lqBi(Math.abs(FU.var_liquida_4s))} em 4 semanas. ${FU.rrp != null && FU.rrp < 50 ? "Com o reverse repo quase zerado, a redução do balanço passa a sair direto das reservas bancárias." : ""}`);
+    if (FU.liquida != null) leitura(s, `Em ${fd(FU.data)}, o Fed tinha ${lqBi(FU.ativos)} em ativos, ${erN((1 - FU.ativos / FU.pico_ativos) * 100, 0)}% abaixo do pico de ${lqBi(FU.pico_ativos)} (${fd(FU.pico_ativos_data)}). Descontadas a TGA (${lqBi(FU.tga)}) e o reverse repo (${lqBi(FU.rrp, 1)}), a liquidez líquida estava em ${lqBi(FU.liquida)}, ${FU.var_liquida_4s >= 0 ? "alta" : "queda"} de ${lqBi(Math.abs(FU.var_liquida_4s))} em 4 semanas. ${FU.rrp != null && FU.rrp < 50 ? "Com o reverse repo quase zerado, uma nova redução do balanço sairia direto das reservas bancárias." : ""}`);
     lqNota(s, "fed");
     if (BC.ritmo) {
       s.appendChild(el("p", {class: "sub", text: "Ritmo do balanço: variação de Treasuries + MBS em 4 semanas, em US$ bilhões"}));
@@ -8466,8 +8471,8 @@ function visaoLiquidez(d) {
 
   // ---------------------------------------------------------- 5. posicionamento (CFTC)
   if ((CT.tabela || []).length) {
-    const s = secao("Posicionamento em futuros nos EUA (CFTC)", "Posição líquida da categoria mais especulativa em cada mercado (gestores de recursos em commodities; fundos alavancados em juros, moedas e índices), percentis e índice COT. Relatórios Commitments of Traders, posições de terça-feira.");
-    tabela(s, ["Contrato", "Categoria", "Data", "Posição líquida", "Na semana", "% da posição em aberto", "Percentil 3 anos", "Percentil 10 anos", "Índice COT 3 anos"],
+    const s = secao("Posicionamento em futuros nos EUA (CFTC)", "Posição líquida da categoria mais especulativa em cada mercado (gestores de recursos em commodities; fundos alavancados em juros, moedas e índices), percentis e índice COT. Relatórios Commitments of Traders; desde 16/12/2026, duas vezes por semana (antes, posições de terça-feira).");
+    tabela(s, ["Contrato", "Categoria", "Data", "Posição líquida", "Em uma semana", "% da posição em aberto", "Percentil 3 anos", "Percentil 10 anos", "Índice COT 3 anos"],
       CT.tabela.map((r) => [r.contrato, r.categoria.replace(/ \(.*\)/, ""), fd(r.data), erN(r.liquido, 0), gmSinal(r.var_semana, 0), erPct(r.pct_oi, 1), lqPerc(r.percentil_3a), lqPerc(r.percentil_10a), lqPerc(r.indice_cot_3a)]));
     const ext = CT.tabela.filter((r) => r.percentil_3a != null && (r.percentil_3a >= 90 || r.percentil_3a <= 10));
     leitura(s, ext.length ? `Posições nos extremos dos últimos 3 anos: ${ext.map((r) => `${r.contrato} (${r.percentil_3a >= 90 ? "muito compradas" : "muito vendidas"}, percentil ${lqPerc(r.percentil_3a)})`).join("; ")}. Extremos indicam posições concentradas, que podem acelerar o movimento contrário se forem desfeitas; não dizem quando isso acontece.` : "Nenhuma posição está nos extremos dos últimos 3 anos.");
