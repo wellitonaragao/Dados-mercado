@@ -72,6 +72,30 @@ def test_le_comunicado_de_bill_em_quadros_separados():
     assert (x["total_accepted"], x["comp_accepted"]) == (120.8597, 107.3327)
 
 
+# trecho como o pypdf entrega no modo "layout" (registro da coleta de 22/12): rótulo colado no valor
+COLADO = """                 Department of the Treasury | Bureau of the Fiscal Service          For Immediate Release: 12/21/2026
+   ...........Security Description13-Week Bill.......................
+   ...........Security Term91-Day....................
+   ...........Security TypeBill......................
+   ...........Offering Amount ($)95,000,000,000PRICE ($)
+   ...........High14.345
+   ...........Allotted at High4.00
+   ...........Issue Date12/24/2026
+     Primary Dealers5                                  0      179,765,000,000                  0       30,924,000,000
+     Direct Bidders5                             500,000       15,500,000,000            500,000        7,174,000,000
+     Indirect Bidders5                     1,060,396,000       69,711,743,000      1,060,396,000       54,221,743,000
+     Total Par Recognized6     267,657,803,900      Total Par Awarded6      95,000,803,900
+     Grand Total      Par Recognized   275,848,623,200           Par Awarded      103,191,623,200
+6Bid-to-Cover Ratio: $267,657,803,900/$95,000,803,900 = 2.82
+"""
+
+
+def test_le_o_texto_com_rotulo_colado():
+    x = gm.ler_resultado(COLADO)
+    assert (x["security_type"], x["security_term"], x["high_discnt_rate"], x["issue_date"]) == ("Bill", "13-Week", 4.345, "2026-12-24")
+    assert (x["total_accepted"], x["comp_accepted"], x["indirect_bidder_accepted"], x["primary_dealer_accepted"]) == (103.1916, 92.3197, 54.2217, 30.924)
+
+
 def test_comunicado_que_nao_fecha_nao_entra():
     assert gm.ler_resultado(NOTE.replace("= 2.64", "= 3.10")) is None
     x = gm.ler_resultado(NOTE.replace("0 1,552,000,000\n", "0 99,000,000,000\n"))  # compradores somam mais que o aceito
