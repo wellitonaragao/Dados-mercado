@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -24,7 +24,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQ_CAL = RAIZ / "dados" / "cenario" / "calendario_economico.csv"
 ARQ_CLI = RAIZ / "dados" / "macro" / "oecd_cli.csv"
 BR = ZoneInfo("America/Sao_Paulo")
-NY = ZoneInfo("America/New_York")
+NASDAQ = timezone(timedelta(hours=-5))  # a Nasdaq não muda no horário de verão dos EUA: o IPCA das 9h de Brasília vem sempre como 07:00
 PAISES = {"United States": "EUA", "Euro Zone": "Zona do Euro", "Germany": "Alemanha", "France": "França",
           "Italy": "Itália", "United Kingdom": "Reino Unido", "Japan": "Japão", "China": "China", "Brazil": "Brasil"}
 CLI_PAISES = {"united_states": "EUA", "brazil": "Brasil", "china": "China", "germany": "Alemanha", "japan": "Japão", "g20": "G20"}
@@ -70,9 +70,9 @@ def _semana(ini: date, fim: date) -> pd.DataFrame:
     if df.empty or not df.country.isin(PAISES).any():
         return pd.DataFrame(columns=COLUNAS)
     df = df[df.country.isin(PAISES)]
-    # horários da Nasdaq vêm no fuso de Nova York; guardamos no de Brasília
+    # guardamos no horário de Brasília
     dt = pd.to_datetime(df["date"])
-    dt = dt.dt.tz_localize(NY, ambiguous="NaT", nonexistent="shift_forward").dt.tz_convert(BR).dt.strftime("%Y-%m-%d %H:%M")
+    dt = dt.dt.tz_localize(NASDAQ).dt.tz_convert(BR).dt.strftime("%Y-%m-%d %H:%M")
     out = pd.DataFrame({"data_hora": dt, "pais": df.country.map(PAISES), "evento": df.eventName.astype(str).str.strip(),
                         "anterior": df.previous, "consenso": df.consensus, "resultado": df.actual})
     for c in ("anterior", "consenso", "resultado"):
