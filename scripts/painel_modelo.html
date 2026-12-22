@@ -4452,7 +4452,7 @@ function visaoFiscal(d) {
         dI.map((x) => [`${f1(iEf(E) + x)}%${x === 0 ? " (escolhido)" : ""}`, ...dG.map((y) => { const t = traj({...copia(E), i: E.i + x, g: E.g + y}); return f1(t[t.length - 1].v); })]));
       const linhasDec = pts.slice(1).filter((o, k) => k < 5 || k === pts.length - 2);
       td.replaceChildren(); tabela(td, ["Ano", "Juros", "Inflação", "Crescimento real", "Primário", "Ajuste", "Variação"],
-        linhasDec.map((o) => [String(o.a), ...["juros", "inflacao", "crescimento", "primario", "ajuste", "total"].map((k) => L.format("+.2f")(o.dec[k]))]));
+        linhasDec.map((o) => [String(o.a), ...["juros", "inflacao", "crescimento", "primario", "ajuste", "total"].map((k) => sinalVar(L.format("+.2f")(o.dec[k])))]));
     }
     desenhar();
   }
@@ -6276,7 +6276,7 @@ function visaoGraficos() {
     guardar.onclick = () => { try { localStorage.setItem("dm_graficos_meus", JSON.stringify(tem ? grMeus().filter((x) => x !== E.id) : [...grMeus(), E.id])); } catch (e) { aviso("Este navegador não guarda preferências"); return; }
       ativo(); topo.querySelector(".gr-guardar").focus(); };
     topo.replaceChildren(el("h3", {text: a.n}), el("div", {class: "qh-v", text: grVal(a, m, x.v)}), el("b", {class: x.d > 0 ? "sobe" : x.d < 0 ? "desce" : "", text: grPct(x.d, 2) + " no dia"}), guardar,
-      el("p", {class: "nota", text: `${a.desc[0].toUpperCase() + a.desc.slice(1)}. Fechamento de ${fd(a.data)}${a.un === "pontos" ? m === "v" ? ", em pontos" : ", em pontos convertidos para " + (m === "brl" ? "R$" : "US$") : ""}. Fonte: ${a.fonte}.`}));
+      el("p", {class: "nota", text: `${a.desc[0].toUpperCase() + a.desc.slice(1)}. Fechamento de ${fd(a.data)}${a.un === "pontos" ? m === "v" ? ", em pontos" : ", em pontos convertidos para " + (m === "brl" ? "R$" : "US$") : ""}. Fonte: ${a.fonte}.${grupoDe(E.id) === "Commodities" ? " Na troca de um contrato futuro pelo seguinte, o preço pode saltar sem que o mercado tenha se mexido: isso entra no retorno do mês, na maior queda e na volatilidade." : ""}`}));
     const op = [["v", GR_MOEDAS[a.moeda]], ["brl", "R$"], ["usd", "US$"]].filter(([k]) => a[k]);
     moeda.replaceChildren(...op.map(([k, r]) => chip(r, k, () => { E.m = k; ativo(); tabela2(); }))); moeda.hidden = op.length < 2; marcar(moeda, m);
     const semp = (L) => () => new Set(L.filter((id) => GR_AT[id] && id !== E.id));
@@ -6507,7 +6507,7 @@ function visaoBolsa(d) {
         ["dy", "Dividend yield", () => [{nome: "Dividend yield 12 meses", cor: COR[0], rows: sr("dy")}]],
       ], d, {preset: "Tudo", fy: (v) => f1(v), fTip: (v) => f1(v), H: 280, aria: "P/L, prêmio de risco e dividend yield do Ibovespa"});
     } else s.appendChild(el("p", {class: "nota", text: `A série histórica começa em ${fd(SR.d[0])} e cresce a cada dia útil; o gráfico no tempo aparece quando houver uma semana de dados.`}));
-    s.appendChild(el("p", {class: "nota", text: "Lucro de 12 meses: último ITR (acumulado no ano) mais a DFP do ano anterior menos o mesmo período do ano anterior; demonstração consolidada. Units e preferenciais com direito econômico múltiplo convertidos em ações ordinárias equivalentes pela razão dos proventos (ex.: KLBN11 = 5, IGTI11 = 7). Proventos com data-com antes de desdobramento, grupamento ou bonificação ajustados para a base atual de ações. Valores brutos (juros sobre capital próprio antes do imposto)."}));
+    s.appendChild(el("p", {class: "nota", text: "Lucro de 12 meses: último ITR (acumulado no ano) mais a DFP do ano anterior menos o mesmo período do ano anterior; demonstração consolidada. Units e preferenciais com direito econômico múltiplo convertidos em ações ordinárias equivalentes pela razão dos proventos (ex.: KLBN11 = 5, IGTI11 = 7). Proventos com data-com antes de desdobramento, grupamento ou bonificação ajustados para a base atual de ações. Valores brutos (juros sobre capital próprio antes do imposto). DY de 0,0% = nenhum provento com data-com nos últimos 12 meses."}));
   }
   // 6. fundos de ações (CVM)
   if ((FU.m || []).length) {
