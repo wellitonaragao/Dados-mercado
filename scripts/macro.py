@@ -212,10 +212,14 @@ def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
 # ---------------------------------------------------------------- SGS
 def sgs(desde: date) -> None:
     """As séries mensais vêm sempre inteiras: o BCB revisa o passado (ajuste sazonal, PIB, dívida), e baixar só os últimos meses
-    misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim."""
+    misturaria a versão nova com a antiga nas contas de 12 meses. As diárias, que não são revisadas, vêm só do fim.
+    Grava o que veio e, no fim, acusa as séries sem resposta. Três falhas seguidas indicam o BCB fora do ar: para ali."""
     hoje = hoje_brasilia()
-    partes = []
+    partes, faltam, seguidas = [], [], 0
     for cod, (nome, per) in SGS.items():
+        if seguidas >= 3:
+            faltam.append(cod)
+            continue
         ini = date(2000, 1, 1) if per == "M" else desde
         while ini <= hoje:
             fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
@@ -223,9 +227,13 @@ def sgs(desde: date) -> None:
                    f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
             try:
                 dados = _get(url).json()
-            except Exception as e:  # série sem dados no intervalo responde com erro
+                seguidas = 0
+            except Exception as e:  # no meio do histórico, erro pode ser só um intervalo sem dados; no mais recente, é falha
                 print(f"  SGS {cod}: {e}")
                 dados = []
+                if fim == hoje:
+                    faltam.append(cod)
+                    seguidas += 1
             if dados:
                 df = pd.DataFrame(dados)
                 df["data"] = pd.to_datetime(df.data, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")
@@ -234,18 +242,13 @@ def sgs(desde: date) -> None:
                 df.insert(1, "serie", nome)
                 partes.append(df)
             ini = fim + timedelta(days=1)
-    if not partes:
-        return
-    novo = pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last")
-    caminho = PASTA / "bcb_sgs.csv"
-    if caminho.exists():
-        antigo = pd.read_csv(caminho, dtype={"data": str})
-        chave = set(zip(novo.codigo, novo.data))
-        antigo = antigo[[k not in chave for k in zip(antigo.codigo, antigo.data)]]
-        novo = pd.concat([antigo, novo], ignore_index=True)
-    PASTA.mkdir(parents=True, exist_ok=True)
-    novo.sort_values(["codigo", "data"]).to_csv(caminho, index=False)
-    print(f"  SGS: {len(SGS)} séries, {len(novo)} linhas")
+    if partes:
+        _upsert("bcb_sgs.csv", pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last"),
+                ["codigo", "data"], ["codigo", "data"])
+        print(f"  SGS: {len(SGS) - len(faltam)} séries")
+    if faltam:
+        raise RuntimeError(f"SGS sem resposta para {len(faltam)} de {len(SGS)} séries ({', '.join(map(str, faltam[:5]))}"
+                           f"{'...' if len(faltam) > 5 else ''}); o arquivo mantém o dado anterior delas")
 
 
 # ---------------------------------------------------------------- Focus
@@ -406,13 +409,16 @@ def externo(desde: date) -> None:
     Três falhas seguidas indicam que o FRED está recusando a coleta: para ali, para não gastar a rodada em novas tentativas."""
     partes, faltam, seguidas = [], [], 0
     c = PASTA / "externo_fred.csv"
-    ja = set(pd.read_csv(c, usecols=["codigo"]).codigo) if c.exists() else set()
+    # dias entre as observações guardadas: 1 na diária, 7 na semanal, 28 ou mais na mensal e na trimestral
+    x = pd.read_csv(c, usecols=["codigo", "data"], parse_dates=["data"]) if c.exists() else pd.DataFrame({"codigo": [], "data": []})
+    passo = {cod: g.diff().median().days for cod, g in x.groupby("codigo").data if len(g) > 1}
     for cod, nome in FRED.items():
         if seguidas >= 3:
             faltam.append(cod)
             continue
-        # série nova: baixa o histórico inteiro na primeira vez; o NFCI é revisto por inteiro toda semana
-        ini = desde if cod in ja and cod not in FRED_REVISAO_TOTAL else date(1971, 1, 1)
+        # série nova vem inteira na primeira vez. As mensais e trimestrais (payroll, PCE, PIB) e o NFCI vêm sempre inteiros:
+        # são revisados, e só o fim novo misturaria duas versões na variação do mês
+        ini = desde if passo.get(cod, 99) < 28 and cod not in FRED_REVISAO_TOTAL else date(1900, 1, 1)
         # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
         try:
             df = fred_serie(cod, lambda u: _get(u, cab={}).text, ini.isoformat())

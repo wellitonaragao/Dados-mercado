@@ -20,9 +20,13 @@ def _r(hhmm, modo="", estado="ok", dia=21):
     return {"criada": _t(hhmm, dia), "modo": modo, "estado": estado}
 
 
+NOITE = {"coleta-diaria.yml": [{"criada": datetime(2026, 12, 18, 21, 35, tzinfo=v.BRT), "modo": "completa", "estado": "ok"}]}  # sexta
+
+
 def _dia(**diaria):
-    return {"noticias.yml": [_r("08:30"), _r("09:10"), _r("13:10"), _r("20:10")], "leituras-textos.yml": [_r("05:30")],
+    base = {"noticias.yml": [_r("08:30"), _r("09:10"), _r("13:10"), _r("20:10")], "leituras-textos.yml": [_r("05:30")],
             "coleta-exterior.yml": [_r("11:31")], **diaria}
+    return {**base, "coleta-diaria.yml": NOITE["coleta-diaria.yml"] + base.get("coleta-diaria.yml", [])}
 
 
 def test_dispara_a_rodada_que_faltou():
@@ -53,7 +57,14 @@ def test_falha_tenta_mais_uma_vez_e_cancelada_nao_conta():
 
 
 def test_fim_de_semana_so_noticias():
-    assert v.decidir(_t("15:00", 19), {}) == [("noticias.yml", "")]
+    assert v.decidir(_t("15:00", 19), NOITE) == [("noticias.yml", "")]
+
+
+def test_noite_que_falhou_e_refeita_no_dia_seguinte():
+    canc = {"noticias.yml": [_r("00:10", dia=19)], "coleta-diaria.yml": [{**NOITE["coleta-diaria.yml"][0], "estado": "cancelada"}]}
+    assert v.decidir(_t("00:20", 19), canc) == [("coleta-diaria.yml", "completa")]  # sábado: não espera a segunda
+    canc["coleta-diaria.yml"].append(_r("00:21", "completa", dia=19))
+    assert v.decidir(_t("00:40", 19), canc) == []
 
 
 def test_agenda_bate_com_os_workflows():
