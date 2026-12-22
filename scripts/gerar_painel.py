@@ -828,6 +828,12 @@ def _br(txt: str) -> str:
     return txt.replace(",", "\0").replace(".", ",").replace("\0", ".")
 
 
+def _ultimo_csv(p: Path) -> tuple | None:
+    """Último (data, valor) de um CSV de data/."""
+    d = pd.read_csv(p, dtype={"data": str}).dropna(subset=["valor"]) if p.exists() else pd.DataFrame()
+    return (d.data.iloc[-1], float(d.valor.iloc[-1])) if len(d) else None
+
+
 def _num(rot: str, ult, fmt: str, var: str = "", fonte: str = "") -> dict | None:
     if not ult:
         return None
@@ -839,7 +845,7 @@ def cenario(macro: dict, fis: dict) -> dict:
     try:
         cfg_c = RAIZ / "config" / "cenario.json"
         resumo = json.loads(cfg_c.read_text(encoding="utf-8")) if cfg_c.exists() else {}
-        resumo = {k: v for k, v in resumo.items() if not k.startswith("_")}  # instruções de escrita não vão para a página
+        resumo = {k: v for k, v in __import__("resumo_diario").segura(resumo).items() if not k.startswith("_")}  # instruções de escrita não vão para a página
         if resumo.get("mostrar_implicacoes") is not True:
             resumo.pop("implicacoes", None)  # bloco desligado não vai para a página publicada
         sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}
@@ -891,7 +897,8 @@ def cenario(macro: dict, fis: dict) -> dict:
             "mundo": [
                 _num("Juro do BCE (depósito)", _ult((gl.get("euro") or {}).get("dfr")), "{:.2f}%", var12((gl.get("euro") or {}).get("dfr")), "BCE"),
                 _num("Inflação da Zona do Euro", _ult((gl.get("euro") or {}).get("hicp")), "{:.1f}%", "", "Eurostat"),
-                _num("Bolsas globais (ACWI, US$)", _ult(ativo("ACWI")), "{:.2f}", var12(ativo("ACWI"), pct=True), "Yahoo"),
+                # o preço é o do ETF; a variação usa a série com dividendos, a mesma dos gráficos e do índice 80/20
+                _num("Bolsas globais (ETF ACWI, US$)", _ultimo_csv(RAIZ / "data" / "etf_acwi_fechamento.csv"), "{:.2f}", var12(ativo("ACWI"), "em 12 meses, com dividendos", pct=True), "Yahoo"),
                 # Brent do dia = futuro mais próximo da ICE (o mesmo que os gráficos de mercado mostram). O Brent à vista
                 # (Dated Brent, EIA via FRED) sai uma vez por semana, com atraso, e em crise fica bem acima do futuro.
                 _num("Petróleo Brent (futuro)", _ult(ativo("BZ=F")), "US$ {:.1f}", var12(ativo("BZ=F"), pct=True), "ICE via Yahoo"),

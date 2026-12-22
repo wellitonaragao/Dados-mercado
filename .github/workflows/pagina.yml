@@ -32,6 +32,10 @@ jobs:
           cache: pip
       - name: Instalar dependências
         run: pip install -r requirements.txt -r requirements-testes.txt
+      # Só avisa: a página já ignora partes da edição em formato errado, então um texto fora da regra não segura o site
+      - name: Conferir a edição do resumo do dia
+        continue-on-error: true
+        run: python scripts/resumo_diario.py conferir
       - name: Gerar página
         run: python scripts/gerar_painel.py
       # Só publica se os testes passarem; se falharem, o site fica na versão anterior. A conferência dos dados coletados
