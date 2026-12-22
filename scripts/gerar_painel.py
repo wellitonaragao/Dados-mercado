@@ -175,6 +175,11 @@ HORA_OFICIAL = {"IBGE": "09:00", "Banco Central": "18:30", "Federal Reserve": "1
 FOCUS_MENSAL = {"IPCA": "IPCA", "IGP-M": "IGP-M"}
 
 
+# começo do nome no calendário do IBGE → como a mesma divulgação aparece no da Nasdaq
+MESMA_DIVULGACAO = {"IPCA": ("ipca", "inflação ao", "cpi"), "INPC": ("ipca", "inflação ao", "cpi"), "Desemprego": ("desemprego",), "Produção industrial": ("produção industrial",),
+                    "Serviços": ("(pms)",), "Varejo": ("varejo",), "PIB": ("pib",)}
+
+
 def oficiais_na_semana(macro: dict, semana: list) -> list:
     """Junta ao calendário da Nasdaq as datas oficiais (IBGE, Copom e Fed) da mesma janela, com o consenso do Focus para o IPCA."""
     import pandas as pd
@@ -189,13 +194,14 @@ def oficiais_na_semana(macro: dict, semana: list) -> list:
         df = df[(df.data >= ini) & (df.data < fim)].drop_duplicates(["data", "evento"])
         sgs = pd.read_csv(RAIZ / "dados" / "macro" / "bcb_sgs.csv", dtype={"data": str})
         foc = pd.read_csv(RAIZ / "dados" / "macro" / "focus_mensais.csv", dtype={"data": str, "mes": str})
-        ja = {(r[0][:10], r[1]) for r in semana}
-        txt = {(r[0][:10], r[1]): r[2].lower() for r in semana}
+        txt = {}
+        for r in semana:
+            txt[(r[0][:10], r[1])] = txt.get((r[0][:10], r[1]), "") + "; " + r[2].lower()
         novos = []
         for r in df.itertuples():
             ev = r.evento
             # o feed já trouxe a mesma divulgação (depois de publicada, com resultado): fica a linha da Nasdaq
-            if (r.data, r.pais) in ja and any(k in txt[(r.data, r.pais)] for k in ("ipca", "inflação", "cpi")) and ev.startswith(("IPCA", "INPC")):
+            if any(ev.startswith(of) and any(k in txt.get((r.data, r.pais), "") for k in ks) for of, ks in MESMA_DIVULGACAO.items()):
                 continue
             anterior = consenso = resultado = ""
             base = ev.split(" (")[0]

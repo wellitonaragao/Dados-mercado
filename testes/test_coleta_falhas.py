@@ -109,6 +109,37 @@ def test_serie_do_bcb_sem_resposta_nao_passa_em_silencio(monkeypatch, tmp_path):
     assert x.valor[x.codigo == 3].item() == 9.0  # a que falhou mantém o dado anterior
 
 
+def test_limite_de_tempo_nao_perde_as_series_que_ja_vieram(monkeypatch, tmp_path):
+    import pandas as pd
+    macro, _ = _sgs(monkeypatch, tmp_path, lambda c: False)
+    normal = macro._get
+
+    def _get(url, **kw):
+        if ".4/" in url:
+            raise macro.TempoEsgotado()
+        return normal(url, **kw)
+
+    monkeypatch.setattr(macro, "_get", _get)
+    with pytest.raises(macro.TempoEsgotado):
+        macro.sgs(date(2026, 10, 20))
+    assert pd.read_csv(tmp_path / "bcb_sgs.csv").codigo.tolist() == [1, 2, 3]
+
+
+def test_pagina_de_erro_com_codigo_200_e_pedida_de_novo(monkeypatch):
+    import macro
+    import requests
+    respostas = [b"<html>erro</html>", b"[1]"]
+
+    def get(*a, **k):
+        r = requests.Response()
+        r.status_code, r._content = 200, respostas.pop(0)
+        return r
+
+    monkeypatch.setattr(macro.requests, "get", get)
+    monkeypatch.setattr(macro.time, "sleep", lambda s: None)
+    assert macro._get("https://exemplo.test", js=True).json() == [1]
+
+
 def test_bcb_fora_do_ar_para_depois_de_tres_series(monkeypatch, tmp_path):
     macro, pedidos = _sgs(monkeypatch, tmp_path, lambda c: True)
     with pytest.raises(RuntimeError, match="5 de 5 séries"):

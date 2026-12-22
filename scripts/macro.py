@@ -198,11 +198,13 @@ FRED = {
 }
 
 
-def _get(url: str, cab: dict | None = None, **kw) -> requests.Response:
+def _get(url: str, cab: dict | None = None, js: bool = False, **kw) -> requests.Response:
     for tentativa in range(5):
         try:
             r = requests.get(url, headers=CAB if cab is None else cab, timeout=120, **kw)
             if r.status_code == 200:
+                if js:
+                    r.json()  # o BCB às vezes responde 200 com uma página de erro: cai no except e tenta de novo
                 return r
         except requests.RequestException:
             pass
@@ -217,36 +219,38 @@ def sgs(desde: date) -> None:
     Grava o que veio e, no fim, acusa as séries sem resposta. Três falhas seguidas indicam o BCB fora do ar: para ali."""
     hoje = hoje_brasilia()
     partes, faltam, seguidas = [], [], 0
-    for cod, (nome, per) in SGS.items():
-        if seguidas >= 3:
-            faltam.append(cod)
-            continue
-        ini = date(2000, 1, 1) if per == "M" else desde
-        while ini <= hoje:
-            fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
-            url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
-                   f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
-            try:
-                dados = _get(url).json()
-                seguidas = 0
-            except Exception as e:  # no meio do histórico, erro pode ser só um intervalo sem dados; no mais recente, é falha
-                print(f"  SGS {cod}: {e}")
-                dados = []
-                if fim == hoje:
-                    faltam.append(cod)
-                    seguidas += 1
-            if dados:
-                df = pd.DataFrame(dados)
-                df["data"] = pd.to_datetime(df.data, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")
-                df["valor"] = pd.to_numeric(df.valor, errors="coerce")
-                df.insert(0, "codigo", cod)
-                df.insert(1, "serie", nome)
-                partes.append(df)
-            ini = fim + timedelta(days=1)
-    if partes:
-        _upsert("bcb_sgs.csv", pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last"),
-                ["codigo", "data"], ["codigo", "data"])
-        print(f"  SGS: {len(SGS) - len(faltam)} séries")
+    try:
+        for cod, (nome, per) in SGS.items():
+            if seguidas >= 3:
+                faltam.append(cod)
+                continue
+            ini = date(2000, 1, 1) if per == "M" else desde
+            while ini <= hoje:
+                fim = min(hoje, date(ini.year + 9, 12, 31)) if per == "D" else hoje
+                url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
+                       f"&dataInicial={ini:%d/%m/%Y}&dataFinal={fim:%d/%m/%Y}")
+                try:
+                    dados = _get(url, js=True).json()
+                    seguidas = 0
+                except Exception as e:  # no meio do histórico, erro pode ser só um intervalo sem dados; no mais recente, é falha
+                    print(f"  SGS {cod}: {e}")
+                    dados = []
+                    if fim == hoje:
+                        faltam.append(cod)
+                        seguidas += 1
+                if dados:
+                    df = pd.DataFrame(dados)
+                    df["data"] = pd.to_datetime(df.data, format="%d/%m/%Y").dt.strftime("%Y-%m-%d")
+                    df["valor"] = pd.to_numeric(df.valor, errors="coerce")
+                    df.insert(0, "codigo", cod)
+                    df.insert(1, "serie", nome)
+                    partes.append(df)
+                ini = fim + timedelta(days=1)
+    finally:  # também quando a tarefa passa do limite de tempo: o que já veio não se perde
+        if partes:
+            _upsert("bcb_sgs.csv", pd.concat(partes, ignore_index=True).drop_duplicates(["codigo", "data"], keep="last"),
+                    ["codigo", "data"], ["codigo", "data"])
+            print(f"  SGS: {len(SGS) - len(faltam)} séries")
     if faltam:
         raise RuntimeError(f"SGS sem resposta para {len(faltam)} de {len(SGS)} séries ({', '.join(map(str, faltam[:5]))}"
                            f"{'...' if len(faltam) > 5 else ''}); o arquivo mantém o dado anterior delas")
@@ -402,7 +406,7 @@ def focus_mensal(desde: date) -> None:
 
 
 # ---------------------------------------------------------------- cenário externo (FRED)
-FRED_REVISAO_TOTAL = {"NFCI"}
+FRED_REVISAO_TOTAL = {"NFCI", "STLFSI4"}
 
 
 def externo(desde: date) -> None:
@@ -413,29 +417,31 @@ def externo(desde: date) -> None:
     # dias entre as observações guardadas: 1 na diária, 7 na semanal, 28 ou mais na mensal e na trimestral
     x = pd.read_csv(c, usecols=["codigo", "data"], parse_dates=["data"]) if c.exists() else pd.DataFrame({"codigo": [], "data": []})
     passo = {cod: g.diff().median().days for cod, g in x.groupby("codigo").data if len(g) > 1}
-    for cod, nome in FRED.items():
-        if seguidas >= 3:
-            faltam.append(cod)
-            continue
-        # série nova vem inteira na primeira vez. As mensais e trimestrais (payroll, PCE, PIB) e o NFCI vêm sempre inteiros:
-        # são revisados, e só o fim novo misturaria duas versões na variação do mês
-        ini = desde if passo.get(cod, 99) < 28 and cod not in FRED_REVISAO_TOTAL else date(1900, 1, 1)
-        # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
-        try:
-            df = fred_serie(cod, lambda u: _get(u, cab={}).text, ini.isoformat())
-        except Exception as e:  # noqa: BLE001
-            print(f"  {e}")
-            faltam.append(cod)
-            seguidas += 1
-            continue
-        seguidas = 0
-        df.insert(0, "codigo", cod)
-        df.insert(1, "serie", nome)
-        partes.append(df)
-    if partes:
-        novo = pd.concat(partes, ignore_index=True)
-        _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
-        print(f"  Externo (FRED): {len(partes)} séries, {len(novo)} linhas novas ou revistas")
+    try:
+        for cod, nome in FRED.items():
+            if seguidas >= 3:
+                faltam.append(cod)
+                continue
+            # série nova vem inteira na primeira vez. As mensais e trimestrais (payroll, PCE, PIB) e os índices de condições financeiras vêm sempre inteiros:
+            # são revisados, e só o fim novo misturaria duas versões na variação do mês
+            ini = desde if passo.get(cod, 99) < 28 and cod not in FRED_REVISAO_TOTAL else date(1900, 1, 1)
+            # o FRED recusa User-Agent de navegador vindo de servidores; vai com o padrão do requests
+            try:
+                df = fred_serie(cod, lambda u: _get(u, cab={}).text, ini.isoformat())
+            except Exception as e:  # noqa: BLE001
+                print(f"  {e}")
+                faltam.append(cod)
+                seguidas += 1
+                continue
+            seguidas = 0
+            df.insert(0, "codigo", cod)
+            df.insert(1, "serie", nome)
+            partes.append(df)
+    finally:  # também quando a tarefa passa do limite de tempo: o que já veio não se perde
+        if partes:
+            novo = pd.concat(partes, ignore_index=True)
+            _upsert("externo_fred.csv", novo, ["codigo", "data"], ["codigo", "data"])
+            print(f"  Externo (FRED): {len(partes)} séries, {len(novo)} linhas novas ou revistas")
     if faltam:
         raise RuntimeError(f"FRED sem resposta para {len(faltam)} de {len(FRED)} séries ({', '.join(faltam[:5])}"
                            f"{'...' if len(faltam) > 5 else ''}){'; parou após 3 falhas seguidas' if seguidas >= 3 else ''}"

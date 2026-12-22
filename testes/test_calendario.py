@@ -20,7 +20,7 @@ def linha(evento, gmt, pais="United States"):
 def test_semana_grava_o_dia_em_que_o_dado_sai(monkeypatch):
     pedidos = []
 
-    async def falso(caminho):
+    async def falso(caminho, **kw):
         pedidos.append(caminho[-10:])
         return {"rows": {"2026-12-04": [linha("Initial Jobless Claims", "08:30")],
                          "2026-12-05": [linha("Nonfarm Payrolls", "08:30"), linha("Feriado", "All Day"), linha("Outro", "08:30", "Peru")]}.get(caminho[-10:])}
@@ -34,7 +34,7 @@ def test_semana_grava_o_dia_em_que_o_dado_sai(monkeypatch):
 
 
 def test_hora_nao_muda_no_verao_dos_eua(monkeypatch):
-    async def falso(caminho):
+    async def falso(caminho, **kw):
         return {"rows": [linha("CPI", "07:00", "Brazil")]} if caminho.endswith(("2026-07-11", "2026-12-12")) else {"rows": []}
 
     monkeypatch.setattr(helpers, "get_nasdaq_data", falso)
@@ -43,7 +43,7 @@ def test_hora_nao_muda_no_verao_dos_eua(monkeypatch):
 
 
 def test_semana_com_um_dia_falho_guarda_o_resto(monkeypatch):
-    async def falso(caminho):
+    async def falso(caminho, **kw):
         if caminho.endswith("2026-12-04"):
             raise RuntimeError("sem resposta")
         return {"rows": [linha("Nonfarm Payrolls", "08:30")]}
@@ -51,13 +51,26 @@ def test_semana_com_um_dia_falho_guarda_o_resto(monkeypatch):
     monkeypatch.setattr(helpers, "get_nasdaq_data", falso)
     assert calendario._semana(date(2026, 12, 3), date(2026, 12, 4)).data_hora.tolist() == ["2026-12-04 10:30"]
 
-    async def nada(caminho):
+    async def nada(caminho, **kw):
         raise RuntimeError("sem resposta")
 
     monkeypatch.setattr(helpers, "get_nasdaq_data", nada)
     monkeypatch.setattr(calendario.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError):
         calendario._semana(date(2026, 12, 3), date(2026, 12, 4))
+
+
+def test_dia_util_vazio_e_pedido_de_novo_e_depois_conta_como_falha(monkeypatch, capsys):
+    vazias = {"2026-12-04": 1, "2026-12-05": 9}  # a Nasdaq responde vazio quando recebe muitos pedidos seguidos
+
+    async def falso(caminho, **kw):
+        vazias[caminho[-10:]] = vazias.get(caminho[-10:], 0) - 1
+        return None if vazias[caminho[-10:]] >= 0 else {"rows": [linha("CPI", "07:00", "Brazil")]}
+
+    monkeypatch.setattr(helpers, "get_nasdaq_data", falso)
+    monkeypatch.setattr(calendario, "PAUSA", 0)
+    assert calendario._semana(date(2026, 12, 3), date(2026, 12, 4)).data_hora.tolist() == ["2026-12-03 09:00"]
+    assert "1 dia(s) sem resposta" in capsys.readouterr().out
 
 
 def test_calendario_guardado_esta_no_dia_certo():
