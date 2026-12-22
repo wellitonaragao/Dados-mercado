@@ -8345,8 +8345,9 @@ function visaoGlobal(d) {
       erGrafico(box, est, "mcP", X.colunas.slice(1).map((p, i) => ({nome: (CP.paises || {})[p] || p, cor: COR[i % COR.length], largura: p === "BRA" ? 2.5 : 1.5, pts: erSer(X, p)})), {aria: "Comparação entre países", fTip: (v) => f1(v), zero: est.mc === "juro_real"}, est.mc === "credito" ? "99" : "10"); };
     selectEm(s, "Mostrar", [["moedas", "Moedas contra o dólar"], ["cambio_real", "Câmbio real efetivo"], ["juro_real", "Juro real"], ["credito", "Crédito / PIB"]], est.mc, (k) => { est.mc = k; des(); });
     s.appendChild(box); des();
-    const jr = (CP.juro_real || {linhas: []}).linhas, ub = jr.length ? jr.filter((r) => r[CP.juro_real.colunas.indexOf("BRA")] != null).slice(-1)[0] : null;
-    if (ub) leitura(s, `Em ${mesAno(ub[0])}, o juro real ex-post do Brasil era ${erPct(ub[CP.juro_real.colunas.indexOf("BRA")], 1)}, contra ${CP.juro_real.colunas.slice(1).filter((p) => p !== "BRA" && ub[CP.juro_real.colunas.indexOf(p)] != null).map((p) => `${CP.paises[p]} ${erPct(ub[CP.juro_real.colunas.indexOf(p)], 1)}`).join(", ")}.`);
+    // cada país no último dado, como na tabela acima: a inflação do Brasil sai semanas antes da dos outros na fonte
+    const jr = (CP.tabela || []).filter((l) => (l.celulas || {}).juro_real), jb = jr.find((l) => l.pais === "BRA"), jo = jr.filter((l) => l.pais !== "BRA");
+    if (jb && jo.length) leitura(s, `Com a última inflação de cada país, o juro real ex-post do Brasil é de ${erPct(jb.celulas.juro_real[1], 1)} (${mesAno(jb.celulas.juro_real[0])}), contra ${jo.map((l) => `${l.nome} ${erPct(l.celulas.juro_real[1], 1)}`).join(", ")}.`);
     gmNota(s, "moedas"); gmNota(s, "credito");
     explica(s, "moedas que se valorizam juntas contra o dólar costumam indicar dólar fraco no mundo; uma moeda que destoa reflete fatores locais. O câmbio real efetivo desconta inflação e pesa todos os parceiros comerciais.",
       "o diferencial de juro real atrai ou afasta capital e é um dos principais motores do câmbio de emergentes como o Brasil.");
