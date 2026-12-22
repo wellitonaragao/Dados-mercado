@@ -209,9 +209,10 @@ def excesso_ida_ipca() -> dict:
     if len(df) < 300:
         return {}
     df.index = pd.to_datetime(df.index)
-    me = df.resample("ME").last().dropna()
-    ex = ((me.ida / me.ida.shift(12)) - (me.imab / me.imab.shift(12))) * 100
-    ex = ex.dropna()
+    # último dia de cada mês contra a mesma data de um ano antes (o mês em curso também fica com 12 meses cheios)
+    ult = df.groupby(df.index.to_period("M")).tail(1)
+    ant = df.reindex(ult.index - pd.DateOffset(years=1), method="ffill").set_axis(ult.index)
+    ex = ((ult.ida / ant.ida) - (ult.imab / ant.imab)).dropna() * 100
     return {"colunas": ["data", "excesso_12m"], "linhas": [[d.strftime("%Y-%m-%d"), _r(v, 2)] for d, v in ex.items()],
             "percentil": percentil(ex.values, ex.iloc[-1]), "media": _r(ex.mean()), "minimo": [ex.idxmin().strftime("%Y-%m"), _r(ex.min())]}
 
@@ -241,13 +242,21 @@ def ofertas() -> dict:
         res.append({"tipo": t, "valor_12m": _r(a.valor.sum() / 1e9, 1), "n_12m": int(len(a)),
                     "valor_12m_ant": _r(b.valor.sum() / 1e9, 1), "var": _r((a.valor.sum() / b.valor.sum() - 1) * 100, 1) if b.valor.sum() else None})
     r160 = ult12[ult12.base == "RCVM 160"]
-    deb160 = r160[r160.tipo == "Debêntures"]
+    # a CVM deixou de preencher "título incentivado" em mar/2026, e vazio não é "não": usa os 12 meses até o último mês com
+    # o campo preenchido em pelo menos 90% do valor
+    deb = o[(o.base == "RCVM 160") & (o.tipo == "Debêntures")]
+    cheio = deb.valor.where(deb.incentivado.isin(["S", "N"]), 0).groupby(deb.mes).sum() / deb.valor.groupby(deb.mes).sum()
+    fim = cheio[cheio >= 0.9].index.max() if (cheio >= 0.9).any() else None
+    jan = deb[(deb.mes <= fim) & (deb.mes > str(pd.Period(fim, "M") - 12)) & deb.incentivado.isin(["S", "N"])] if fim else deb.iloc[0:0]
     perfil = {
-        "incentivadas_pct": _r((deb160[deb160.incentivado == "S"].valor.sum() / deb160.valor.sum()) * 100, 1) if deb160.valor.sum() else None,
+        "incentivadas_pct": _r((jan[jan.incentivado == "S"].valor.sum() / jan.valor.sum()) * 100, 1) if jan.valor.sum() else None,
+        "incentivadas_ate": fim, "incentivadas_em_dia": bool(fim and fim >= cheio.index.max()),
         "sustentaveis_pct": _r((r160[r160.sustentavel == "S"].valor.sum() / r160.valor.sum()) * 100, 1) if r160.valor.sum() else None,
         "publico": {k: _r(v / 1e9, 1) for k, v in r160.groupby("publico").valor.sum().sort_values(ascending=False).items() if k},
     }
-    top = ult12.groupby("emissor").valor.sum().sort_values(ascending=False).head(15)
+    # agrupa por CNPJ, com o nome mais recente: a empresa que mudou de nome aparece uma vez só
+    ult12 = ult12.sort_values("data").assign(chave=lambda x: x.cnpj.fillna("").where(x.cnpj.fillna("").str.len() > 0, x.emissor))
+    top = ult12.groupby("chave").agg(emissor=("emissor", "last"), valor=("valor", "sum")).set_index("emissor").valor.sort_values(ascending=False).head(15)
     total12 = ult12.valor.sum()
     recentes = o.sort_values("data").tail(30).iloc[::-1]
     return {
@@ -261,12 +270,15 @@ def ofertas() -> dict:
 
 
 # ---------------------------------------------------------------- estoque, concentração e vencimentos (IDA)
-def _setores() -> pd.DataFrame:
+def _cadastro(c: pd.DataFrame) -> pd.DataFrame:
+    """CNPJ e setor de cada emissor do IDA: pela tabela de apelidos (config) ou, sem ela, pelo nome no cadastro da CVM."""
     p = CRED / "setores_cvm.csv"
     if not p.exists():
-        return pd.DataFrame(columns=["nome_normalizado", "setor"])
+        return c.assign(cnpj=None, setor=None)
     s = pd.read_csv(p, dtype=str)
-    return s.drop_duplicates("nome_normalizado")[["nome_normalizado", "setor"]]
+    apelidos = json.loads(CFG.read_text(encoding="utf-8")).get("apelidos_emissores", {})
+    cnpj = c.emissor.map(apelidos).fillna(c.emissor.map(_norm).map(s.drop_duplicates("nome_normalizado").set_index("nome_normalizado").cnpj))
+    return c.assign(cnpj=cnpj, setor=cnpj.map(s.drop_duplicates("cnpj").set_index("cnpj").setor))
 
 
 def estoque(ida: pd.DataFrame, an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
@@ -279,9 +291,7 @@ def estoque(ida: pd.DataFrame, an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
     muro = c.pivot_table(index="ano", columns="indexador", values="valor_mercado_mi", aggfunc="sum").fillna(0) / 1e3
     em = c.groupby("emissor").valor_mercado_mi.sum().sort_values(ascending=False)
     hhi = float(((em / tot * 100) ** 2).sum())
-    set_ = _setores()
-    c["nome_normalizado"] = c.emissor.map(_norm)
-    c = c.merge(set_, on="nome_normalizado", how="left")
+    c = _cadastro(c)
     c["setor"] = c.setor.fillna("Sem correspondência no cadastro da CVM")
     st = c.groupby("setor").valor_mercado_mi.sum().sort_values(ascending=False)
     # monitor de refinanciamento: o que vence em até 24 meses, com o sinal de preço do mercado secundário
@@ -316,11 +326,9 @@ def emissores(ida: pd.DataFrame) -> dict:
     if ida.empty or not p.exists():
         return {}
     e = pd.read_csv(p, dtype={"cnpj": str})
-    e["nome_normalizado"] = e.denominacao.map(_norm)
-    c = ida[ida.data == ida.data.max()].copy()
-    c["nome_normalizado"] = c.emissor.map(_norm)
-    v = c.groupby(["nome_normalizado", "emissor"]).valor_mercado_mi.sum().reset_index().sort_values("valor_mercado_mi", ascending=False)
-    m = v.merge(e.drop_duplicates("nome_normalizado"), on="nome_normalizado", how="inner")
+    c = _cadastro(ida[ida.data == ida.data.max()].copy()).drop(columns="setor")
+    v = c.groupby(["cnpj", "emissor"], dropna=False).valor_mercado_mi.sum().reset_index().sort_values("valor_mercado_mi", ascending=False)
+    m = v.dropna(subset=["cnpj"]).merge(e.drop_duplicates("cnpj"), on="cnpj", how="inner")
     if m.empty:
         return {}
     num = lambda k: m[k] if k in m else pd.Series(np.nan, index=m.index)
