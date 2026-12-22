@@ -195,6 +195,7 @@ def _br(x: float, casas: int = 2) -> str:
 def fmt_var(x: float | None, tipo: str) -> str:
     if x is None:
         return "–"
+    x = round(x, {"taxa": 0, "preco": 1}.get(tipo, 2)) + 0.0  # sem "−0,00": o zero arredondado não leva sinal
     if tipo == "taxa":
         return f"{'+' if x > 0 else ''}{_br(x, 0)} bps"
     if tipo == "preco":
@@ -212,6 +213,122 @@ def fmt_val(v: float, unidade: str) -> str:
     if unidade.startswith("%") or unidade == "p.p.":
         return _br(v, 2) + ("%" if unidade.startswith("%") else " p.p.")
     return _br(v, 2)
+
+
+# ------------------------------------------------------------------ o que o número de hoje quer dizer (botão "Entenda")
+def meta_br() -> dict:
+    return json.loads((RAIZ / "config" / "metas_inflacao.json").read_text(encoding="utf-8"))["paises"]["BR"]
+
+
+def _meta_txt(v: float, meta: dict) -> str:
+    pos = "acima do teto da" if v > meta["teto"] else "abaixo do piso da" if v < meta["piso"] else \
+        "dentro da faixa, acima do centro da" if v > meta["centro"] else "dentro da faixa, até o centro da"
+    return f"{pos} meta de {_br(meta['centro'], 1)}% ao ano (faixa de {_br(meta['piso'], 1)}% a {_br(meta['teto'], 1)}%)"
+
+
+def _no_ano(i: dict) -> str:
+    a = (i.get("var") or {}).get("a")
+    if a is None:
+        return ""
+    a = round(a, 1)
+    return "No ano está estável." if not a else f"No ano, {'subiu' if a > 0 else 'caiu'} {_br(abs(a), 1)}%."
+
+
+def leitura(i: dict, por_id: dict, meta: dict) -> list[str]:
+    """Frases sobre o nível atual de um indicador, montadas só com os números do dia e regras fixas. Sem previsão."""
+    iid, v, p = i["id"], i["valor"], i.get("percentil")
+    val = lambda k: (por_id.get(k) or {}).get("valor")  # noqa: E731
+    pct = _br(v, 2)
+    if iid in ("selic", "cdi"):
+        out = [f"O dinheiro de um dia está em {pct}% ao ano."]
+        ipca = val("ipca12")
+        if ipca is not None:
+            real = ((1 + v / 100) / (1 + ipca / 100) - 1) * 100
+            out.append(f"Descontada a inflação dos últimos 12 meses ({_br(ipca, 2)}%), sobra um juro real perto de {_br(real, 1)}% ao ano. "
+                       "É uma conta olhando para trás, não o juro real esperado.")
+        return out
+    if iid == "ipca12":
+        return [f"Os preços subiram {pct}% em 12 meses: {_meta_txt(v, meta)}."]
+    if iid.startswith("focus_ipca"):
+        quando = "nos próximos 12 meses" if iid == "focus_ipca12" else "em " + i["nome"].split()[-1]
+        return [f"O mercado projeta IPCA de {pct}% {quando}: {_meta_txt(v, meta)}.", "É a mediana das projeções, que muda de semana para semana."]
+    if iid in ("di1", "di2", "di5", "di10"):
+        selic = val("selic")
+        if selic is None:
+            return [f"A taxa está em {pct}% ao ano."]
+        d = v - selic
+        if abs(d) < 0.25:
+            return [f"Os {pct}% ao ano estão perto da Selic de hoje ({_br(selic, 2)}%)."]
+        lado = "abaixo" if d < 0 else "acima"
+        junto = "juros menores à frente" if d < 0 else "juros mais altos à frente ou um prêmio maior por risco"
+        return [f"Os {pct}% ao ano estão {_br(abs(d), 2)} ponto percentual {lado} da Selic de hoje ({_br(selic, 2)}%).",
+                f"Isso costuma refletir {junto}. A taxa mistura expectativa e prêmio por risco, e este número sozinho não separa os dois."]
+    if iid in ("real5", "real10"):
+        return [f"Um título desse prazo levado até o vencimento pagaria perto de IPCA + {pct}% ao ano, antes de impostos e custos.",
+                "Antes do vencimento o preço oscila: se esta taxa sobe, o título vale menos."]
+    if iid in ("be5", "be10"):
+        anos = "5" if iid == "be5" else "10"
+        return [f"Os preços dos títulos embutem inflação média de {pct}% ao ano por {anos} anos, contra meta de {_br(meta['centro'], 1)}%.",
+                "Parte disso é prêmio pelo risco de inflação, então não é exatamente a inflação que o mercado prevê."]
+    if iid in ("ibov", "sp500"):
+        return [f"São {_br(v, 0)} pontos. {_no_ano(i)}".strip(),
+                "Os pontos sozinhos não dizem se a bolsa está cara ou barata. Um índice de preços tende a subir com o tempo, "
+                "então estar perto do topo da própria história é comum."]
+    if iid == "ptax":
+        a = round((i.get("var") or {}).get("a") or 0, 1)
+        ano = "" if not a else (f" No ano, o dólar {'subiu' if a > 0 else 'caiu'} {_br(abs(a), 1)}%, "
+                                f"ou seja, o real {'perdeu' if a > 0 else 'ganhou'} valor.")
+        return [f"1 dólar custa {i['valor_txt']}.{ano}"]
+    if iid == "dolar_global":
+        d = v - 100
+        return [f"A base é 100 em janeiro de 2006: em {pct}, o dólar está {_br(abs(d), 0)}% {'mais forte' if d >= 0 else 'mais fraco'} que naquela data "
+                "contra essa cesta, sem descontar a inflação.", _no_ano(i)]
+    if iid in ("brent", "minerio", "ouro"):
+        un = {"brent": "por barril", "minerio": "por tonelada", "ouro": "por onça"}[iid]
+        return [f"{i['valor_txt']} {un}. {_no_ano(i)}".strip(), "É preço em dólar corrente, sem descontar a inflação."]
+    if iid == "fed_funds":
+        return [f"O teto da faixa fixada pelo Fed para o juro de um dia está em {pct}% ao ano."]
+    if iid == "ust2":
+        ff = val("fed_funds")
+        if ff is None:
+            return [f"A taxa está em {pct}% ao ano."]
+        d = v - ff
+        return [f"Os {pct}% ao ano estão {_br(abs(d), 2)} ponto percentual {'acima' if d >= 0 else 'abaixo'} do teto do Fed ({_br(ff, 2)}%).",
+                "Costuma refletir o que o mercado espera para o juro do Fed nos próximos dois anos, mais um prêmio por prazo."]
+    if iid == "ust10":
+        u2 = val("ust2")
+        if u2 is None:
+            return [f"A taxa está em {pct}% ao ano."]
+        d = v - u2
+        forma = "a curva está positiva: o prazo longo paga mais que o curto" if d >= 0 else \
+            "a curva está invertida: o prazo curto paga mais que o longo"
+        return [f"Os {pct}% ao ano ficam {_br(abs(d), 2)} ponto percentual {'acima' if d >= 0 else 'abaixo'} da taxa de 2 anos, ou seja, {forma}."]
+    if iid == "tips10":
+        return [f"Quem leva o título até o vencimento recebe a inflação americana mais cerca de {pct}% ao ano."]
+    if iid == "vix":
+        return [f"Um VIX de {pct} equivale a uma oscilação esperada do S&P 500 perto de {_br(v / 12 ** 0.5, 1)}% em um mês, para cima ou para baixo.",
+                "Mede quanto se paga por proteção, não a direção da bolsa."]
+    if iid in ("hy", "ig", "latam"):
+        out = [f"Essas empresas pagam em média {_br(v, 2)} {'pontos percentuais' if v >= 2 else 'ponto percentual'} ao ano a mais que o governo dos EUA."]
+        if p is not None and (p <= 25 or p >= 75):
+            curto = ", um período curto para julgar" if i.get("hist_curto") else ""
+            out.append(f"Nos últimos {_br(i['anos_hist'], 0)} anos{curto}, isso é cobrar " +
+                       ("pouco por esse risco." if p <= 25 else "caro por esse risco."))
+        return out
+    if iid == "nfci":
+        sv = _br(v, 2).replace("-", "−")
+        lado = "folgadas" if v < 0 else "apertadas"
+        out = [f"Zero é a média desde 1971. Os {sv} indicam condições mais {lado} que essa média: "
+               + ("dinheiro e risco mais fáceis que o normal." if v < 0 else "dinheiro e risco mais difíceis que o normal.")]
+        if p is not None:
+            anos = _br(i["anos_hist"], 0)
+            if v < 0 and p >= 60:
+                out.append(f"Mesmo assim, estão mais apertadas que em {p:.0f}% do tempo nos últimos {anos} anos: "
+                           "folgadas na comparação longa, menos folgadas que o comum recente.")
+            elif v > 0 and p <= 40:
+                out.append(f"Mesmo assim, estão mais folgadas que em {100 - p:.0f}% do tempo nos últimos {anos} anos.")
+        return out
+    return []
 
 
 def _fd(d: pd.Timestamp) -> str:
@@ -283,6 +400,10 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
                       "hist_curto": anos < c["historico_minimo_anos"], "z_dia": None if z is None else round(z, 2),
                       "atrasado": atrasado, "spark": spark})
     por_id = {i["id"]: i for i in itens}
+    meta, mede = meta_br(), {ind["id"]: ind["mede"] for ind in c["indicadores"]}
+    for i in itens:
+        if not i.get("sem_dados"):
+            i["mede"], i["leitura"] = mede[i["id"]], [f for f in leitura(i, por_id, meta) if f]
     hist = {}
     for ind in c["indicadores"]:
         if ind["id"] in series:
