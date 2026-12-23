@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: conferência dos rótulos de todos os gráficos
+
+Antes: no mesmo gráfico, a etiqueta do último valor saía em formatos diferentes ("US$ 66,8 bi" ao lado de "−54"), e duas linhas perto do topo podiam trocar a ordem das etiquetas. Séries mensais curtas (FIDC, captação dos fundos) mostravam dias no eixo ("06/09, 13/09"). Os contratos futuros dos EUA apareciam como "−81,465k". O botão "No mês" deixava vazios os gráficos de dado mensal. No celular, os diagramas de transmissão encolhiam até a letra sumir, e os meses da sazonalidade do IPCA e os regimes do Quant Lab ficavam grudados.
+
+Depois: as etiquetas de um gráfico usam todas o mesmo formato e seguem a ordem das linhas. Série mensal mostra "abr/26" embaixo de cada mês. Milhares aparecem como "−81,5 mil". "No mês" some quando o dado é mensal, e "No ano", quando é anual. No celular, os diagramas correm para o lado, e os nomes que se encostariam são alternados ou ficam em duas alturas. Zero não leva mais sinal. O texto do histórico das expectativas diz onde está o número de respondentes. Nenhum dado ou cálculo mudou.
+
 ## 23/12/2026: trajetória da Selic com os valores num quadro
 
 Antes: em "Explorar trajetória", os valores do DI e do termo de cada ano ficavam ao lado dos pontos e se sobrepunham, porque as duas curvas andam quase juntas.

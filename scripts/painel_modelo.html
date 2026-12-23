@@ -851,6 +851,7 @@ table.extremos{width:100%}.ext-pos{display:inline-grid;grid-template-columns:min
 .pm-diff ins{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--verde-700);background:color-mix(in srgb,var(--verde-700) 12%,transparent)}
 .pm-diff del{color:var(--cinza-600);text-decoration-color:var(--neg)}
 .pm-diag svg{width:100%;height:auto;max-height:360px;color:var(--cinza-400)}
+@media (max-width:767.98px){.pm-diag svg{width:860px;max-width:none}}  /* no celular o desenho corre de lado, em vez de encolher até a letra sumir */
 .pm-diag .pm-no{cursor:pointer;outline:none}.pm-diag .pm-no rect{fill:var(--cinza-50);stroke:var(--azul-600);stroke-width:1.5}
 .pm-diag .pm-no text{fill:var(--cinza-900);font-size:12.5px}.pm-diag .pm-no.ativo rect,.pm-diag .pm-no:focus-visible rect{fill:var(--azul-100);stroke:var(--azul-900);stroke-width:2.5}
 .pm-diag .pm-lig{stroke:currentColor;stroke-width:1.4}.pm-diag .pm-lig.ativa{stroke:var(--azul-600);stroke-width:2.6;color:var(--azul-600)}.pm-diag .pm-lig.apagada{opacity:.35}
@@ -1623,7 +1624,7 @@ function semSobrepor(gx) {
   gx.selectAll(".tick").each(function () {
     const tx = this.querySelector("text"); if (!tx) return;
     const m = /translate\(([-\d.]+)/.exec(this.getAttribute("transform") || ""), x = m ? +m[1] : 0;
-    const w = (tx.textContent || "").length * 6.2, esq = x - w / 2;
+    const w = (tx.getComputedTextLength && tx.getComputedTextLength()) || (tx.textContent || "").length * 6.2, esq = x - w / 2;  // sem medida quando o gráfico ainda não está na tela
     if (esq < ult + 6) tx.setAttribute("display", "none"); else ult = x + w / 2;
   });
   return gx;
@@ -1657,11 +1658,12 @@ function linhas(g, cfg) {
   const xs = todos.map((p) => p.x);
   // último valor de cada linha numa etiqueta no eixo direito (só em séries no tempo, com até 6 linhas)
   const emDatas = cfg.tipoX !== "linear" && xs.some((v) => v instanceof Date);
-  const fUlt = (v, p) => { const a = (cfg.fTip || cfg.fy)(v, p); return a && String(a).length <= 11 ? String(a) : String(cfg.fy(v)); };
   const ultimos = !emDatas || cfg.ultimo === false || W < 420 ? [] : series.filter((s) => s.tipo !== "colunas" && !s.soPontos).map((s) => {
     const vs = s.pts.filter((p) => p.y != null); if (!vs.length) return null;
-    const p = vs.reduce((a, b) => +b.x > +a.x ? b : a); return {s, p, t: fUlt(p.y, p)};
+    const p = vs.reduce((a, b) => +b.x > +a.x ? b : a); return {s, p, t: sinalVar((cfg.fTip || cfg.fy)(p.y, p))};
   }).filter(Boolean);
+  // o mesmo formato em todas as etiquetas do gráfico: o da dica se couber em todas; senão, o do eixo
+  if (ultimos.some((u) => !u.t || u.t.length > 13)) ultimos.forEach((u) => { u.t = sinalVar(cfg.fy(u.p.y)); });
   if (ultimos.length > 6) ultimos.length = 0;
   const largEt = (t) => t.length * 6.6 + (t.includes("%") ? 4 : 0);  // o % é mais largo que um algarismo
   if (ultimos.length) m.r = Math.max(m.r, 14 + d3.max(ultimos, (u) => largEt(u.t)));
@@ -1709,7 +1711,12 @@ function linhas(g, cfg) {
   if (anuais.length > 1) eixoX.tickValues(marcasX = anuais.filter((_, i) => i % Math.ceil(anuais.length / nx) === 0).map((t) => new Date(t)));
   else if (cfg.ticks) { const [x0, x1] = x.domain().map(Number); eixoX.tickValues(marcasX = cfg.ticks.filter((t) => +t >= x0 && +t <= x1)); } else eixoX.ticks(nx);
   // série mais curta que o período escolhido: o ano se repetia em cada marca ("2026" 13 vezes)
-  if (emDatas && cfg.tipoX !== "time" && cfg.fx && new Set(marcasX.map((t) => cfg.fx(t))).size < marcasX.length) eixoX.tickFormat(dom[1] - dom[0] < 200 * 864e5 ? fDataC : fMesAnoT);
+  if (emDatas && cfg.tipoX !== "time" && cfg.fx && new Set(marcasX.map((t) => cfg.fx(t))).size < marcasX.length) {
+    const meses = [...new Set(xs.map(Number))].sort(d3.ascending).map((t) => new Date(t));
+    if (meses.length > 1 && meses.every((t) => t.getUTCDate() === 1)) {  // dado mensal, datado no dia 1º: marca em cima de cada mês, como "abr/26"
+      const passo = Math.ceil(meses.length / nx); eixoX.tickFormat(fMesAnoT).tickValues(meses.filter((_, i) => (meses.length - 1 - i) % passo === 0));
+    } else eixoX.tickFormat(dom[1] - dom[0] < 200 * 864e5 ? fDataC : fMesAnoT);
+  }
   semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(eixoX));
   const eixoY = d3.axisLeft(y).ticks(6).tickFormat(fEixo(y.ticks(6), cfg.fy)).tickSize(0).tickPadding(8);
   svg.append("g").attr("class", "grade").attr("aria-hidden", "true").selectAll("line").data(y.ticks(6)).join("line")
@@ -1760,7 +1767,7 @@ function linhas(g, cfg) {
     // empurra as etiquetas para não se sobreporem, mantendo a ordem vertical
     const alt = 17, lo = m.t + alt / 2, hi = H - m.b - alt / 2;
     ultimos.forEach((u) => { u.y0 = y(u.p.y); u.yy = Math.max(lo, Math.min(hi, u.y0)); });
-    ultimos.sort((a, b) => a.yy - b.yy);
+    ultimos.sort((a, b) => a.y0 - b.y0);
     for (let i = 1; i < ultimos.length; i++) ultimos[i].yy = Math.max(ultimos[i].yy, ultimos[i - 1].yy + alt + 1);
     const exc = ultimos.length ? ultimos[ultimos.length - 1].yy - hi : 0;
     if (exc > 0) { ultimos.forEach((u) => { u.yy -= exc; }); for (let i = ultimos.length - 2; i >= 0; i--) ultimos[i].yy = Math.min(ultimos[i].yy, ultimos[i + 1].yy - alt - 1); }
@@ -1894,7 +1901,12 @@ function barraPeriodo(s, est, datas, d, aoMudar, inicioComum, dica, opc = {}) {
   s.appendChild(ctrl);
   return {
     ctrl, bOt,
-    aplicar() {
+    // rows: séries à vista. "No mês" com dado mensal (e "No ano" com dado anual) só mostraria um gráfico vazio, e o botão some
+    aplicar(rows) {
+      if (rows) {
+        const vs = rows.filter((r) => r.length > 1), dist = d3.min(vs, (r) => (pData(r[r.length - 1].data) - pData(r[r.length - 2].data)) / 864e5) || 0;
+        botoes.forEach(([b, t]) => { if (t === "No mês") b.hidden = dist > 25; if (t === "No ano") b.hidden = dist > 300; if (b.hidden && est.preset === t) est.preset = dist > 300 ? "5 anos" : "12 meses"; });
+      }
       if (curto) { est.ate = d; if (!est.otimo) est.preset = "Tudo"; }
       if (est.otimo) { const ini = inicioComum(); if (ini) est.de = ini; }
       else if (est.preset && PRESETS[est.preset]) est.de = PRESETS[est.preset]();
@@ -2729,6 +2741,7 @@ const ateData = (rows, d, campo = "data") => { let r = null; for (const o of row
 const mesAno = (s) => `${MES[+s.slice(5, 7) - 1]}/${s.slice(2, 4)}`;
 const fMesAnoT = (t) => `${MES[t.getUTCMonth()]}/${String(t.getUTCFullYear()).slice(2)}`;
 const fPP = L.format("+.2f"), f1 = L.format(",.1f");
+const fMil = (v) => Math.abs(v) >= 1000 ? L.format(",.1~f")(v / 1000) + " mil" : L.format(",.0f")(v);
 const menosDias = (d, n) => d3.utcFormat("%Y-%m-%d")(d3.utcDay.offset(pData(d), -n));
 const fimDoMes = (m) => d3.utcFormat("%Y-%m-%d")(d3.utcDay.offset(d3.utcMonth.offset(pData(m), 1), -1));
 const META_INF = new Map((MC.meta_inflacao || []).map(([a, c, b]) => [a, {c, b}]));
@@ -2784,8 +2797,8 @@ function blocoSeries(s, est, opcoes, d, cfg) {
   const g = el("div", {class: "grafico"}), leg = el("div"), lp = el("div");
   s.append(g, leg, lp);
   redes = () => {
-    bar.aplicar();
     const ser = atual();
+    bar.aplicar(ser.map((x) => x.rows));
     let iCor = 0;
     const emBase = !!(cfg.base100 && est.b100);
     const principal = ser.find((x) => !x.referencia), rowsP = principal ? principal.rows.filter((r) => r.data >= est.de && r.data <= est.ate) : [];
@@ -2864,7 +2877,7 @@ function barrasDesvio(s, itens, cfg) {
   lin.append("rect").attr("x", (i) => x(Math.min(0, i.v))).attr("width", (i) => Math.abs(x(i.v) - x(0))).attr("y", (i) => y(i.rot)).attr("height", y.bandwidth()).attr("fill", (i) => i.cor)
     .append("title").text((i) => i.titulo);
   lin.append("text").attr("x", (i) => i.v >= 0 ? x(i.v) + 4 : x(0) + 4).attr("y", (i) => y(i.rot) + y.bandwidth() / 2).attr("dy", "0.35em")
-    .attr("text-anchor", "start").attr("fill", "#465768").attr("font-size", 11).text((i) => i.txt);
+    .attr("text-anchor", "start").attr("fill", "#465768").attr("font-size", 11).text((i) => i.txt == null ? "" : sinalVar(i.txt));
 }
 
 // Colunas pequenas (small multiples): um valor por mês, positivo em azul e negativo em laranja, com a escala do próprio gráfico.
@@ -2895,7 +2908,7 @@ function graficoSazonal(g, SZ, cfg) {
   const vals = rows.flatMap((r) => [r[1], r[2], r[3]]).filter((v) => v != null);
   const y = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [H - m.b, m.t]).nice();
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.aria || "");
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickSize(0)).call((a) => a.select(".domain").remove());
+  semSobrepor(svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickSize(0)).call((a) => a.select(".domain").remove()));
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => L.format(",.1~f")(v)).tickSizeOuter(0));
   svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
   svg.append("g").selectAll("rect").data(rows.filter((r) => r[1] != null)).join("rect").attr("x", (r) => x(MES[r[0] - 1].slice(0, 3))).attr("width", x.bandwidth())
@@ -8114,12 +8127,12 @@ function visaoPoliticaMonetaria(d) {
     pmFocusGrupos(est);
 
     // histórico com faixa mínimo–máximo
-    const s6 = secao("Histórico das expectativas: mediana, média e dispersão", "Evolução semanal da projeção para um ano escolhido (horizonte fixo): mediana, média e a faixa entre a menor e a maior projeção. Embaixo, o desvio-padrão e o número de respondentes.");
+    const s6 = secao("Histórico das expectativas: mediana, média e dispersão", "Evolução semanal da projeção para um ano escolhido (horizonte fixo): mediana, média e a faixa entre a menor e a maior projeção. Embaixo, o desvio-padrão; o quadro de cada ponto traz o número de respondentes.");
     const inds = Array.from(new Set(EX.tabela.map((r) => r.indicador)));
     if (!est.ano || !(EX.anos || []).includes(est.ano)) est.ano = (EX.anos || [])[1] || (EX.anos || [])[0];
     selectEm(s6, "Indicador", inds.map((i) => [i, NOMEI[i] || i]), est.ind, (v) => { est.ind = v; des6(); });
     selectEm(s6, "Ano", (EX.anos || []).map((a) => [String(a), String(a)]), String(est.ano), (v) => { est.ano = +v; des6(); });
-    const leg6 = el("div"), g6 = el("div", {class: "grafico"}), g6b = el("div", {class: "grafico"}); s6.append(leg6, g6, el("p", {class: "sub", text: "Desvio-padrão das projeções e número de respondentes"}), g6b);
+    const leg6 = el("div"), g6 = el("div", {class: "grafico"}), g6b = el("div", {class: "grafico"}); s6.append(leg6, g6, el("p", {class: "sub", text: "Desvio-padrão das projeções"}), g6b);
     const des6 = () => {
       const H = (EX.historico || {})[`${est.ind}|${est.ano}`] || [];
       const ser = [{nome: "Mediana", cor: COR[0], largura: 2.5, pts: H.map((r) => ({x: pData(r[0]), y: r[1]}))}, {nome: "Média", cor: COR[1], tracejada: true, pts: H.map((r) => ({x: pData(r[0]), y: r[2]}))}];
@@ -8128,7 +8141,7 @@ function visaoPoliticaMonetaria(d) {
       leg6.replaceChildren(); legenda(leg6, [...ser.map((o) => [o.nome, o]), ["Mínimo a máximo", {faixa: true}]]);
       linhas(g6, {fx: fMesAnoT, fy: f2, fTip: (v) => f2(v), aria: "Histórico da projeção do Focus", series: ser, H: 300, marcos: false,
         banda: H.filter((r) => r[3] != null && r[4] != null).map((r) => ({x: pData(r[0]), lo: r[3], hi: r[4]})), tituloTip: (xv) => "Semana de " + fData(new Date(xv))});
-      linhas(g6b, {fx: fMesAnoT, fy: f2, aria: "Desvio-padrão e respondentes", H: 180, marcos: false, variacao: false, tituloTip: (xv) => "Semana de " + fData(new Date(xv)),
+      linhas(g6b, {fx: fMesAnoT, fy: f2, aria: "Desvio-padrão das projeções", H: 180, marcos: false, variacao: false, tituloTip: (xv) => "Semana de " + fData(new Date(xv)),
         fTip: (v, p) => p && p.resp != null ? `${f2(v)} (${p.resp} respondentes)` : f2(v),
         series: [{nome: "Desvio-padrão", cor: COR[4], pts: H.filter((r) => r[5] != null).map((r) => ({x: pData(r[0]), y: r[5], resp: r[6]}))}]});
     };
@@ -8303,12 +8316,12 @@ function visaoPoliticaMonetaria(d) {
   const TR = PM.transmissao || {};
   if ((TR.nos || []).length) {
     const s16 = secao("Mecanismos de transmissão: diagrama interativo", "Caminhos pelos quais uma mudança da Selic chega à economia e à inflação. Clique (ou use Tab e Enter) em um quadro para ver as ligações que saem dele, com o sentido esperado e as condições em que o efeito vale.");
-    const W = 900, H = 330, cx = el("div", {class: "pm-diag"}), info = el("div", {class: "pm-diag-info", "aria-live": "polite"});
+    const W = 900, H = 330, cx = el("div", {class: "pm-diag tabela-wrap"}), info = el("div", {class: "pm-diag-info", "aria-live": "polite"});
     s16.append(cx, info);
     const svg = d3.select(cx).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "group").attr("aria-label", "Diagrama de transmissão da política monetária");
     svg.append("defs").append("marker").attr("id", "pm-seta").attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5).attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
       .append("path").attr("d", "M0,0L10,5L0,10z").attr("fill", "currentColor");
-    const mx = d3.max(TR.nos, (n) => n.x) || 1, my = d3.max(TR.nos, (n) => n.y) || 1, bw = 150, bh = 46;
+    const mx = d3.max(TR.nos, (n) => n.x) || 1, my = d3.max(TR.nos, (n) => n.y) || 1, bw = 160, bh = 46;
     const P = new Map(TR.nos.map((n) => [n.id, Object.assign({}, n, {x: (bw / 2 + 8 + n.x * (W - bw - 16) / mx) / W, y: (bh / 2 + 8 + n.y * (H - bh - 16) / my) / H})]));
     const quebra = (t) => { if (t.length <= 20) return [t]; const ws = t.split(" "); let best = 1, dif = 1e9;
       for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(" ").length, b = ws.slice(i).join(" ").length; if (Math.abs(a - b) < dif) { dif = Math.abs(a - b); best = i; } }
@@ -9174,7 +9187,7 @@ const lqPerc = (v) => v == null ? "–" : L.format(".0f")(v);
 const lqBi = (v, k = 0) => v == null ? "–" : `US$ ${erN(v, k)} bi`;
 // Diagrama de transmissão: mesmo desenho do diagrama da política monetária, com dados de config/liquidez.json.
 function lqDiagrama(s, est, TR) {
-  const W = 900, H = 380, cx = el("div", {class: "pm-diag"}), info = el("div", {class: "pm-diag-info", "aria-live": "polite"});
+  const W = 900, H = 380, cx = el("div", {class: "pm-diag tabela-wrap"}), info = el("div", {class: "pm-diag-info", "aria-live": "polite"});
   s.append(cx, info);
   const svg = d3.select(cx).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "group").attr("aria-label", "Diagrama de transmissão de choques externos aos ativos brasileiros");
   svg.append("defs").append("marker").attr("id", "lq-seta").attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5).attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
@@ -9309,7 +9322,7 @@ function visaoLiquidez(d) {
     if (!CT.tabela.some((r) => r.codigo === est.cot)) est.cot = CT.tabela[0].codigo;
     const box = el("div");
     const des = () => { box.replaceChildren(); const r = CT.tabela.find((x) => x.codigo === est.cot), t = (CT.series || {})[est.cot];
-      erGrafico(box, est, "cotP", [{nome: `${r.contrato}: posição líquida (contratos)`, cor: COR[0], largura: 2, pts: erSer(t, "liquido")}], {aria: `Posição líquida em ${r.contrato}`, fTip: (v) => erN(v, 0) + " contratos", fy: (v) => L.format("~s")(v), zero: "sempre"}, "10");
+      erGrafico(box, est, "cotP", [{nome: `${r.contrato}: posição líquida (contratos)`, cor: COR[0], largura: 2, pts: erSer(t, "liquido")}], {aria: `Posição líquida em ${r.contrato}`, fTip: (v) => erN(v, 0) + " contratos", fy: fMil, zero: "sempre"}, "10");
       box.appendChild(el("p", {class: "sub", text: "Posição líquida em % da posição em aberto"}));
       erGrafico(box, est, "cotP2", [{nome: "% da posição em aberto", cor: COR[2], pts: erSer(t, "pct_oi")}], {aria: `Posição líquida em % da posição em aberto em ${r.contrato}`, fTip: (v) => erPct(v, 1), zero: "sempre"}, "10"); };
     selectEm(s, "Contrato", CT.tabela.map((r) => [r.codigo, r.contrato]), est.cot, (k) => { est.cot = k; des(); });
@@ -9347,7 +9360,7 @@ function visaoLiquidez(d) {
         {nome: `${E.ano - 1}`, cor: COR[2], largura: 1.5, pts: E.linhas.filter((r) => r[i("ano_anterior")] != null).map((r) => ({x: r[0], y: r[i("ano_anterior")]}))},
         {nome: "Média de 5 anos", cor: CINZA, tracejada: true, pts: E.linhas.filter((r) => r[i("media_5a")] != null).map((r) => ({x: r[0], y: r[i("media_5a")]}))}];
       leg.replaceChildren(); legenda(leg, [...ser.map((o) => [o.nome, o]), ["Mínimo a máximo de 5 anos", {faixa: true}]]);
-      linhas(g, {tipoX: "linear", fx: (v) => `sem. ${v}`, fy: (v) => L.format("~s")(v), fTip: (v) => `${erN(v, 0)} ${E.unidade}`, aria: "Estoques semanais contra a faixa de 5 anos", series: ser, H: 300, rotX: "Semana do ano", tituloTip: (xv) => `Semana ${xv}`,
+      linhas(g, {tipoX: "linear", fx: (v) => `sem. ${v}`, fy: fMil, fTip: (v) => `${erN(v, 0)} ${E.unidade}`, aria: "Estoques semanais contra a faixa de 5 anos", series: ser, H: 300, rotX: "Semana do ano", tituloTip: (xv) => `Semana ${xv}`,
         banda: E.linhas.filter((r) => r[i("min_5a")] != null).map((r) => ({x: r[0], lo: r[i("min_5a")], hi: r[i("max_5a")]}))});
       const t = el("p", {class: "nota", text: `Último dado: ${fd(E.data)}, ${erN(E.valor, 0)} ${E.unidade} (${gmSinal(E.var_semana, 0)} na semana), ${erN(Math.abs(E.vs_media_5a), 1)}% ${E.vs_media_5a >= 0 ? "acima" : "abaixo"} da média dos 5 anos anteriores para a semana.`});
       leg.appendChild(t); };
@@ -10480,10 +10493,12 @@ const QL_FERR = {
 // ---------------------------------------------------------------- desenho dos resultados
 function qlColunasGrupo(g, cfg) {
   g.replaceChildren(); const W = Math.max(300, g.clientWidth || 640), H = 280, m = {t: 12, r: 12, b: 30, l: 52};
+  const aperta = d3.max(cfg.cats, (c) => c.length) * 6.6 > (W - m.l - m.r) / cfg.cats.length; if (aperta) m.b += 14;  // nomes que se encostariam ficam em duas alturas
   const x0 = d3.scaleBand(cfg.cats, [m.l, W - m.r]).padding(0.2), x1 = d3.scaleBand(cfg.series.map((s) => s.nome), [0, x0.bandwidth()]).padding(0.08);
   const ys = [0, ...cfg.series.flatMap((s) => s.v.filter((v) => v != null))], y = d3.scaleLinear(d3.extent(ys), [H - m.b, m.t]).nice();
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", cfg.titulo);
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSizeOuter(0))
+    .selectAll(".tick text").attr("dy", (c, i) => aperta && i % 2 ? "2em" : "0.71em");
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => L.format(",.0f")(v)).tickSizeOuter(0));
   svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#8FA1B2");
   cfg.series.forEach((s, i) => svg.append("g").selectAll("rect").data(cfg.cats.map((c, k) => [c, s.v[k]]).filter(([, v]) => v != null)).join("rect")
