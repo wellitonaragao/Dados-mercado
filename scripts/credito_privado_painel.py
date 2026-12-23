@@ -115,6 +115,8 @@ def ler_ida() -> pd.DataFrame:
     if not arqs:
         return pd.DataFrame()
     x = pd.concat([pd.read_csv(a, dtype={"codigo": str}) for a in arqs], ignore_index=True)
+    # papel que a ANBIMA deixou de precificar aparece na carteira com taxa e duration zero: é ausência, não zero
+    x.loc[x.duration_du == 0, ["taxa_indicativa", "duration_du"]] = np.nan
     x["indexador"] = np.where(x.indexador == "DI", np.where(x.taxa_indicativa > 50, "% do DI", "DI+"),
                               np.where(x.indexador == "PREFIXADO", "Prefixado", x.indexador))
     return x
@@ -209,11 +211,19 @@ def excesso_ida_ipca() -> dict:
     if len(df) < 300:
         return {}
     df.index = pd.to_datetime(df.index)
-    # último dia de cada mês contra a mesma data de um ano antes (o mês em curso também fica com 12 meses cheios)
-    ult = df.groupby(df.index.to_period("M")).tail(1)
-    ant = df.reindex(ult.index - pd.DateOffset(years=1), method="ffill").set_axis(ult.index)
-    ex = ((ult.ida / ant.ida) - (ult.imab / ant.imab)).dropna() * 100
-    return {"colunas": ["data", "excesso_12m"], "linhas": [[d.strftime("%Y-%m-%d"), _r(v, 2)] for d, v in ex.items()],
+
+    def doze_meses(t):  # último dia de cada mês contra a mesma data de um ano antes (o mês em curso também fica com 12 meses cheios)
+        ult = t.groupby(t.index.to_period("M")).tail(1)
+        ant = t.reindex(ult.index - pd.DateOffset(years=1), method="ffill").set_axis(ult.index)
+        return ((ult.ida / ant.ida) - (ult.imab / ant.imab)).dropna() * 100
+
+    ex = doze_meses(df)
+    infra = x[x.indice == "IDA - IPCA Infraestrutura"].set_index("data").numero_indice.astype(float).sort_index()
+    dfi = pd.DataFrame({"ida": infra, "imab": imab}).dropna()
+    dfi.index = pd.to_datetime(dfi.index)
+    exi = doze_meses(dfi).reindex(ex.index)
+    return {"colunas": ["data", "excesso_12m", "excesso_infra_12m"],
+            "linhas": [[d.strftime("%Y-%m-%d"), _r(v, 2), _r(i, 2)] for d, v, i in zip(ex.index, ex.values, exi.values)],
             "percentil": percentil(ex.values, ex.iloc[-1]), "media": _r(ex.mean()), "minimo": [ex.idxmin().strftime("%Y-%m"), _r(ex.min())]}
 
 
@@ -308,7 +318,7 @@ def estoque(ida: pd.DataFrame, an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
     return {
         "data": ult, "valor_total_bi": _r(tot / 1e3, 1), "n_papeis": int(len(c)), "n_emissores": int(em.size),
         "por_indexador": {k: _r(v / 1e3, 1) for k, v in c.groupby("indexador").valor_mercado_mi.sum().items()},
-        "duration_media_anos": _r((c.duration_du * c.valor_mercado_mi).sum() / tot / 252, 2) if tot else None,
+        "duration_media_anos": _r((c.duration_du * c.valor_mercado_mi).sum() / c.loc[c.duration_du.notna(), "valor_mercado_mi"].sum() / 252, 2) if c.duration_du.notna().any() else None,
         "muro": {"colunas": ["ano"] + list(muro.columns), "linhas": [[i] + [_r(v, 2) for v in r] for i, r in muro.iterrows()]},
         "top_emissores": [[e, _r(v / 1e3, 2), _r(v / tot * 100, 2)] for e, v in em.head(15).items()],
         "top10_pct": _r(em.head(10).sum() / tot * 100, 1), "hhi": _r(hhi, 0),
@@ -441,6 +451,145 @@ def ciclo() -> dict:
                                             "percentil": percentil(df.inad_pj, df.inad_pj.iloc[-1])}}
 
 
+# ---------------------------------------------------------------- índice de spread do site, índices IDA e carteira dos fundos
+APARO = 0.025  # fração de papéis cortada em cada ponta antes da média
+
+
+def media_aparada(g: pd.DataFrame) -> float:
+    """Média dos spreads ponderada pelo valor de mercado, sem os papéis abaixo do percentil 2,5 e acima do 97,5."""
+    g = g.dropna(subset=["spread", "valor_mercado_mi"])
+    g = g[g.spread.between(g.spread.quantile(APARO), g.spread.quantile(1 - APARO))]
+    return float(np.average(g.spread, weights=g.valor_mercado_mi)) if len(g) >= 20 and g.valor_mercado_mi.sum() > 0 else np.nan
+
+
+def indice_spread(ida: pd.DataFrame, an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
+    """Spread médio das debêntures da carteira do IDA: DI+ (p.p. sobre o DI) e IPCA (bps sobre a NTN-B), e a diferença
+    entre os dois em p.p. As debêntures em IPCA do IDA são quase todas incentivadas (ver `part_infra`)."""
+    if ida.empty or an.empty:
+        return {}
+    ref = an.dropna(subset=["ref_ntnb"]).drop_duplicates("codigo", keep="last").set_index("codigo").ref_ntnb
+    s = spreads(ida.assign(ref_ntnb=ida.codigo.map(ref)), ntnb)
+    linhas = []
+    for dt, g in s.groupby("data"):
+        di, ip = media_aparada(g[g.indexador == "DI+"]), media_aparada(g[g.indexador == "IPCA"])
+        if pd.isna(di) and pd.isna(ip):
+            continue
+        linhas.append({"data": dt, "di": di, "ipca": ip, "dif": di - ip / 100,
+                       "n_di": int(g[g.indexador == "DI+"].spread.notna().sum()), "n_ipca": int(g[g.indexador == "IPCA"].spread.notna().sum())})
+    if not linhas:
+        return {}
+    d = pd.DataFrame(linhas).sort_values("data").reset_index(drop=True)
+    fim = d.groupby(d.data.str[:7]).tail(1)
+    delta = lambda k, m: [_r(v, 0) for v in fim[k].diff() * m]
+    mensal = [[r.data[:7], r.data, _r(r.di), a, _r(r.ipca, 0), b, _r(r.dif), c]
+              for r, a, b, c in zip(fim.itertuples(), delta("di", 100), delta("ipca", 1), delta("dif", 100))]
+    ult = d.iloc[-1]
+    return {"colunas": ["data", "di", "ipca", "ipca_pp", "dif"],
+            "linhas": [[r.data, _r(r.di), _r(r.ipca, 0), _r(r.ipca / 100), _r(r.dif)] for r in d.itertuples()],
+            "mensal": mensal, "desde": d.data.iloc[0], "n_dias": int(len(d)),
+            "ultimo": {"data": ult.data, "di": _r(ult.di), "ipca": _r(ult.ipca, 0), "dif": _r(ult.dif),
+                       "n_di": int(ult.n_di), "n_ipca": int(ult.n_ipca)},
+            "part_infra": parte_infra()}
+
+
+INDICES_IDA = ["IDA - GERAL", "IDA - DI", "IDA - IPCA", "IDA - IPCA Infraestrutura", "IDA - IPCA ex-Infraestrutura"]
+
+
+def parte_infra() -> float | None:
+    """Quanto do valor do IDA-IPCA é IDA-IPCA Infraestrutura (debêntures da Lei 12.431), no último dia, em %."""
+    x = pd.read_csv(DADOS / "anbima" / "ida_resumo.csv", usecols=["data", "indice", "valor_mercado_mi"])
+    v = x[x.indice.isin(["IDA - IPCA", "IDA - IPCA Infraestrutura"])].dropna().pivot_table(index="data", columns="indice", values="valor_mercado_mi")
+    v = v.dropna()
+    return _r(v["IDA - IPCA Infraestrutura"].iloc[-1] / v["IDA - IPCA"].iloc[-1] * 100, 1) if len(v) else None
+
+
+def indices_ida() -> dict:
+    x = pd.read_csv(DADOS / "anbima" / "ida_resumo.csv")
+    x = x[x.indice.isin(INDICES_IDA)]
+    ult = x.data.max()
+    u = x[x.data == ult].set_index("indice")
+    return {"data": ult, "linhas": [[i, _r(u.var_mes[i]), _r(u.var_ano[i]), _r(u.var_12m[i]),
+                                     _r(u.duration_du[i] / 252, 1), _r(u.valor_mercado_mi[i] / 1e3, 1)] for i in INDICES_IDA if i in u.index]}
+
+
+def classe_ativo(tp_aplic: str, tp_ativo: str) -> str | None:
+    """Crédito corporativo, crédito bancário ou ações, a partir dos textos do CDA da CVM; None = resto."""
+    a, t = (_norm(x) for x in (tp_aplic, tp_ativo))
+    if re.search(r"OBRIGAC|A PAGAR|VENDID|LANCAD", a):  # passivos e posições vendidas não entram
+        return None
+    if re.search(r"DEBENTURE|NOTAS? PROMISS|NOTAS? COMERC", a + " " + t):
+        return "corporativo"
+    if re.search(r"^ACAO|^ACOES|UNITS|DEPOSITO DE ACOES", t) or a == "ACOES":
+        return "acoes"
+    if re.search(r"IMOBILI|AGRONEG", t):
+        return None
+    if re.search(r"\b(CDB|RDB|DPGE)\b|LETRA FINANCEIRA|DEPOSITO BANCARIO|DEPOSITO A PRAZO", t) or a.startswith("DEPOSITOS A PRAZO"):
+        return "bancario"
+    return None
+
+
+def carteira_fundos(arquivo: Path | None = None) -> dict:
+    """Participação de crédito corporativo, crédito bancário e ações no PL dos fundos (CVM, CDA). O PL é o somado de todos
+    os fundos menos as cotas de outros fundos, para não contar duas vezes o dinheiro que passa por fundo de fundos."""
+    p = arquivo or CRED / "fundos_carteira_cvm.csv"
+    if not p.exists():
+        return {}
+    f = pd.read_csv(p, dtype={"mes": str, "tp_aplic": str, "tp_ativo": str}, keep_default_na=False)
+    if f.empty:
+        return {}
+    f["classe"] = [("pl" if a == "_PL" else "cotas" if _norm(a).startswith("COTAS DE FUNDO") else classe_ativo(a, t) or "resto")
+                   for a, t in zip(f.tp_aplic, f.tp_ativo)]
+    v = f.pivot_table(index="mes", columns="classe", values="valor", aggfunc="sum").reindex(columns=["pl", "cotas", "corporativo", "bancario", "acoes"])
+    v["base"] = v.pl - v.cotas.fillna(0)
+    v = v[(v.base > 0) & v[["corporativo", "bancario", "acoes"]].notna().all(axis=1)]
+    if v.empty:
+        return {}
+    ks = ["corporativo", "bancario", "acoes"]
+    return {"colunas": ["mes"] + [k + "_pct" for k in ks] + [k + "_bi" for k in ks] + ["base_bi"],
+            "linhas": [[m] + [_r(r[k] / r.base * 100, 2) for k in ks] + [_r(r[k] / 1e9, 1) for k in ks] + [_r(r.base / 1e9, 0)]
+                       for m, r in v.sort_index().iterrows()]}
+
+
+def fidcs(arquivo: Path | None = None) -> dict:
+    """FIDC (CVM, informe mensal): patrimônio, direitos creditórios, parcela vencida e não paga e setor do lastro."""
+    p = arquivo or CRED / "fidc_cvm.csv"
+    if not p.exists():
+        return {}
+    f = pd.read_csv(p, dtype={"mes": str}).sort_values("mes")
+    # mês com entregas faltando (menos de 90% dos fundos do anterior) fica de fora até completar
+    while len(f) > 1 and f.n_fundos.iloc[-1] < 0.9 * f.n_fundos.iloc[-2]:
+        f = f.iloc[:-1]
+    if f.empty:
+        return {}
+    pct = f.atrasados / f.direitos.where(f.direitos > 0) * 100
+    u = f.iloc[-1]
+    seg = {k[4:]: u[k] for k in f.columns if k.startswith("seg_") and pd.notna(u[k]) and u[k] > 0}
+    total = sum(seg.values())
+    return {"colunas": ["mes", "pl_bi", "direitos_bi", "atraso_pct", "n_fundos"],
+            "linhas": [[r.mes, _r(r.pl / 1e9, 1), _r(r.direitos / 1e9, 1), _r(a), int(r.n_fundos)] for r, a in zip(f.itertuples(), pct)],
+            "setores_mes": u.mes,
+            "setores": [[k, _r(v / 1e9, 1), _r(v / total * 100, 1)] for k, v in sorted(seg.items(), key=lambda x: -x[1])]}
+
+
+def fluxo_credito(arquivo: Path | None = None) -> dict:
+    """Captação líquida mensal e patrimônio dos fundos de crédito privado e de infraestrutura (CVM, informe diário)."""
+    p = arquivo or CRED / "fluxo_fundos_credito_cvm.csv"
+    if not p.exists():
+        return {}
+    f = pd.read_csv(p, dtype={"mes": str, "ultimo_dia": str})
+    if f.empty:
+        return {}
+    liq = f.pivot_table(index="mes", columns="grupo", values="liquida", aggfunc="sum") / 1e3
+    pl = f.pivot_table(index="mes", columns="grupo", values="pl", aggfunc="sum") / 1e3
+    grupos = list(liq.columns)
+    ult = f.ultimo_dia.max()
+    u = f[f.mes == ult[:7]]
+    return {"grupos": grupos, "ultimo_dia": ult,
+            "liquida": {"colunas": ["mes"] + grupos, "linhas": [[m] + [_r(r[g]) for g in grupos] for m, r in liq.iterrows()]},
+            "resumo": [[g, _r(pl[g].iloc[-1], 1), _r(liq[g].iloc[-1]), _r(liq[g].tail(12).sum()), int(min(len(liq[g].dropna()), 12)),
+                        int(u[u.grupo == g].fundos.sum())] for g in grupos]}
+
+
 # ---------------------------------------------------------------- tudo
 def montar() -> dict:
     ntnb = ntnb_por_data()
@@ -449,7 +598,9 @@ def montar() -> dict:
     out = {"gerado_com": date.today().isoformat()}
     for nome, f in [("secundario", lambda: secundario(an, ntnb)), ("historico", lambda: historico_spreads(an, ida, ntnb)),
                     ("excesso_ipca", excesso_ida_ipca), ("ofertas", ofertas), ("estoque", lambda: estoque(ida, an, ntnb)), ("emissores", lambda: emissores(ida)),
-                    ("exterior", exterior), ("ciclo", ciclo)]:
+                    ("exterior", exterior), ("ciclo", ciclo),
+                    ("indice_spread", lambda: indice_spread(ida, an, ntnb)), ("indices_ida", indices_ida), ("fundos", carteira_fundos),
+                    ("fidc", fidcs), ("fluxo", fluxo_credito)]:
         try:
             out[nome] = f()
         except Exception as e:  # noqa: BLE001  um bloco com problema não derruba a aba
