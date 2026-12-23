@@ -1597,8 +1597,18 @@ function selectEm(s, rotulo, opcoes, valor, aoMudar) {
 }
 function vazio(g, msg) { g.replaceChildren(el("div", {class: "vazio", text: msg})); }
 
+// Faixa estreita com formato de poucas casas repetia o rótulo ("10 · 10 · 11"): entram as casas que separam as marcas ("10,0 · 10,2").
+function maisCasas(vals, f) {
+  const t = vals.map((v) => String(f(v))), re = /[+−-]?\d[\d.]*(,\d+)?/;
+  if (new Set(t).size === t.length) return f;
+  const lido = (x) => +(re.exec(x) || [NaN])[0].replace("−", "-").replace(/\./g, "").replace(",", ".");
+  if (!t.every((x, i) => Math.abs(lido(x) - vals[i]) <= 0.5)) return f;  // formato em outra escala (mil, bi): fica como está
+  const num = L.format((t.some((x) => /^\+/.test(x)) ? "+" : "") + `,.${d3.precisionFixed(vals[1] - vals[0])}f`);
+  return (v) => String(f(v)).replace(re, num(v));
+}
 // Rótulos do eixo sem casas que não informam nada: "16,00 · 15,00" vira "16 · 15" e "+0,10 · +0,00", "+0,1 · 0".
 function fEixo(vals, f) {
+  f = maisCasas(vals, f);
   const t = vals.map((v) => String(f(v))), dec = t.map((x) => (/,(\d+)(?!.*\d)/.exec(x) || [])[1]);
   const zero = (x) => x.replace(/^[+−-](0(,0+)?)(?![\d,])/, "$1");
   if (!t.length || dec.some((d) => d == null || d.length !== dec[0].length)) return (v) => zero(String(f(v)));
@@ -1632,6 +1642,7 @@ function ligarLegenda(g, nomes) {  // depois de desenhar: os nomes da legenda qu
         OCULTAS.has(k) ? OCULTAS.delete(k) : OCULTAS.add(k); render(); };
       sp.onclick = vai; sp.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vai(); } }; }); }, 0);
 }
+const zeroNoEixo = (lo, hi, zero, escondeu) => (zero === "sempre" && !escondeu) || (lo <= 0.5 * (hi - lo) && (!escondeu || hi >= -0.5 * (hi - lo)));
 function linhas(g, cfg) {
   const todas = cfg.series.filter((s) => s.pts.length);
   let series = todas.filter((s) => !OCULTAS.has(chaveSerie(g, s.nome)));
@@ -1660,7 +1671,8 @@ function linhas(g, cfg) {
   if (cfg.banda) cfg.banda.forEach((b) => ys.push(b.lo, b.hi));
   // zero no eixo só quando ajuda a leitura: a série cruza o zero ou fica perto dele.
   // Séries longe do zero (DI de 13% a 15%, dívida de 70% a 80% do PIB) usam a faixa dos dados, para a linha não ficar achatada.
-  if (cfg.zero) { const [lo, hi] = d3.extent(ys.filter((v) => v != null)); if (lo != null && (lo <= 0 || hi <= 0 || lo < 0.5 * (hi - lo) || cfg.zero === "sempre")) ys.push(0); }
+  // Com alguma linha escondida pela legenda, o eixo se ajusta às que ficaram, mesmo com zero: "sempre" (pedido de 23/12/2026).
+  if (cfg.zero) { const [lo, hi] = d3.extent(ys.filter((v) => v != null)); if (lo != null && zeroNoEixo(lo, hi, cfg.zero, series.length < todas.length)) ys.push(0); }
   // colunas e áreas sempre partem do zero (a altura da coluna é o valor)
   const temBase = series.some((s) => s.tipo === "colunas" || s.tipo === "area");
   if (temBase) ys.push(0);
