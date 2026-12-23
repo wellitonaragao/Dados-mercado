@@ -4,6 +4,7 @@ O agendamento do GitHub não garante horário: em 21/12/2026 a coleta das 8h com
 Aqui o horário vale como "a partir de": a primeira conferência depois dele dispara a coleta, se ela ainda não rodou.
 A rodada que falhou, ou que terminou deixando algo para tentar de novo (arquivos de PENDENCIAS), é tentada mais uma vez;
 a que foi cancelada na fila é disparada de novo.
+A de pendência sai uma hora depois da rodada anterior.
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ AGENDA = [
 ]
 NOTICIAS = "noticias.yml"                # todo dia, uma vez por hora
 TENTATIVAS = 2
+INTERVALO_PENDENCIA = timedelta(minutes=60)  # fonte fora não volta em um minuto: a nova tentativa espera
 ESPERA_MINIMA = 10                       # minutos: sem a espera configurada no GitHub, a corrente não continua
 RAIZ = Path(__file__).resolve().parents[1]
 # {rodada: dia} gravado pela coleta que terminou verde mas sem todo o dado (rotina.py e coletar.py)
@@ -61,7 +63,8 @@ def decidir(agora: datetime, rodadas: dict[str, list[dict]], pendentes: dict[str
             continue
         ok, falhas = (sum(r["estado"] == e for r in servem) for e in ("ok", "falhou"))
         precisa = 2 if (pendentes or {}).get(wf, {}).get(modo) == desde.date().isoformat() else 1
-        if ok < precisa and ok + falhas < TENTATIVAS:
+        cedo = ok and any(agora - r["criada"] < INTERVALO_PENDENCIA for r in servem)
+        if ok < precisa and ok + falhas < TENTATIVAS and not cedo:
             faltam.setdefault(wf, set()).add(modo)
     # a fila da coleta guarda uma rodada só: com duas pendentes, a completa resolve as duas
     return [(wf, modos.pop() if len(modos) == 1 else "completa") for wf, modos in faltam.items()]

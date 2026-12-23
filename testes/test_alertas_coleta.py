@@ -98,6 +98,9 @@ def test_vigia_repete_a_rodada_que_deixou_pendencia():
             v.DIARIA: [{**ok, "criada": datetime(2026, 12, 18, 21, 35, tzinfo=v.BRT), "modo": "completa"}, ok]}
     pend = {v.DIARIA: {"manha": "2026-12-21"}}
     assert v.decidir(agora, base) == []
-    assert v.decidir(agora, base, pend) == [(v.DIARIA, "manha")]
+    assert v.decidir(agora, base, pend) == []  # a nova tentativa espera uma hora
+    depois = agora.replace(hour=9, minute=40)
+    base["noticias.yml"] = [{**ok, "criada": depois, "modo": ""}]
+    assert v.decidir(depois, base, pend) == [(v.DIARIA, "manha")]
     base[v.DIARIA].append(ok)  # só mais uma tentativa
-    assert v.decidir(agora, base, pend) == []
+    assert v.decidir(depois, base, pend) == []
