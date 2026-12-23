@@ -249,7 +249,7 @@ Tudo é buscado pelo navegador quando a aba é aberta e repetido a cada minuto; 
 - **B3** (`cotacao.b3.com.br/mds/api/v1`, até 15 minutos de atraso): `instrumentQuotation` (preço, variação, mínima e máxima de cada ação da carteira do Ibovespa, `dados/b3/ibov_carteira.csv`), `DailyFluctuationHistory` (negócios do pregão mais recente, minuto a minuto, para o gráfico do dia) e `DerivativeQuotation` (DI1, DAP e dólar futuro). Fechamento anterior = preço ÷ (1 + variação). Em DI e DAP a variação é taxa de agora − taxa de ajuste anterior, em pontos-base; o dólar futuro é o preço ÷ 1.000.
 - **Maiores altas e baixas** do Brasil: ordem da variação no dia entre as ações do Ibovespa com cotação (não é o mercado todo).
 - **AwesomeAPI**: dólar à vista.
-- **TradingView** (quadros incorporados, atraso de cada bolsa): ações e ETFs dos EUA, índices, moedas, commodities, cripto e mapas de calor. Índices de fora e commodities são CFDs que acompanham o ativo, e o nível pode diferir do oficial.
+- **TradingView** (quadros incorporados, atraso de cada bolsa): ações e ETFs dos EUA, índices, moedas, commodities, cripto e mapas de calor. O gráfico do dia usa o quadro `symbol-overview` com as cores do site; a variação é a do dia. Índices de fora e commodities são CFDs que acompanham o ativo, e o nível pode diferir do oficial.
 
 ## Metas atuariais por ano
 
