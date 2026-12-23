@@ -100,6 +100,17 @@ jobs:
         continue-on-error: true
         run: python scripts/coletar_analises.py
 
+      # Crédito privado na CVM (FIDC, captação dos fundos de crédito e carteira dos fundos): arquivos grandes, então passo
+      # próprio, com limite de tempo e poucos arquivos por rodada; o histórico se completa em alguns dias.
+      - name: Coletar crédito privado dos fundos (CVM)
+        if: ${{ !cancelled() && steps.modo.outputs.modo == 'completa' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          python scripts/fidc.py || echo "::warning::FIDC com falha"
+          python scripts/fluxo_credito.py || echo "::warning::fluxo dos fundos de crédito com falha"
+          python scripts/fundos_carteira.py || echo "::warning::carteira dos fundos com falha"
+
       # Grava os dados antes de gerar a página. Se alguém publicou no main durante a coleta, traz essas mudanças
       # (rebase; em conflito de dados vale o que acabou de ser coletado) e tenta de novo, para não perder a rodada.
       - name: Gravar os dados no repositório

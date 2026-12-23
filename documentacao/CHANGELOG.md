@@ -10,6 +10,17 @@ Depois: nova página em Mercados (`aovivo.html`), abaixo de "Fluxo, Ibovespa e f
 
 Como: B3 (cotação e negócios do dia), AwesomeAPI (dólar à vista) e quadros do TradingView, todos buscados pelo navegador de quem abre; nada é gravado no repositório. Limites: fora do Brasil os índices e as commodities são contratos (CFDs) que acompanham o ativo; minério de ferro não tem cotação ao vivo gratuita; o S&P 500 oficial e o VIX oficial não são liberados nos quadros.
 
+## 23/12/2026: crédito privado com spread médio, incentivadas, FIDC, captação e carteira dos fundos
+
+Antes: a aba Crédito privado mostrava medianas do mercado todo, sem separar as incentivadas, sem índices lado a lado e sem dados de FIDC ou dos fundos.
+
+Depois:
+
+- Spread médio em DI+ e nas incentivadas, o diferencial entre os dois e a variação de fim de mês.
+- Tabela dos índices IDA e a linha das incentivadas no prêmio de 12 meses sobre o IMA-B.
+- FIDC (patrimônio, direitos creditórios, atraso e setor), captação dos fundos de crédito e de infraestrutura e participação de crédito e ações no patrimônio dos fundos, com três coletores novos (`fidc.py`, `fluxo_credito.py`, `fundos_carteira.py`) na coleta completa. Os blocos aparecem quando a primeira coleta gravar os dados; o histórico se completa em alguns dias.
+- Correção: papel sem preço na carteira do IDA (taxa e duration zero) deixou de ser lido como taxa zero.
+
 ## 23/12/2026: página Índices globais
 
 Antes: os ETFs de ações e renda fixa globais só apareciam soltos na aba Gráficos e na página Exterior, sem explicar o que cada índice é.
