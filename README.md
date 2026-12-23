@@ -53,6 +53,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM); termômetro de recessão do Brasil |
 | `fiscal.html` | Fiscal | ver abaixo; inclui os leilões de NTN-B |
 | `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, termômetro de recessão dos EUA, risco, commodities, índice 80/20 com o custo real do hedge (cupom cambial da B3) |
+| `indicesglobais.html` | Índices globais | MSCI ACWI, MSCI World, FTSE All-World, Global e US Aggregate: o que cada um tem, no que diferem e o que foi melhor, em R$ e US$, por prazo e ano a ano |
 | `bolsa.html` | Bolsa | Aba Gráficos (`#graficos`): histórico diário de bolsas, moedas, commodities e renda fixa global, com comparação, moeda e tabela de desempenho; `bolsa.html?ativo=sp500#graficos` abre direto num ativo. Aba Fluxo, Ibovespa e fundos: quem compra e vende na B3, P/L e fundos de ações |
 
 Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` ou `index.html#di1` levam para a página nova.

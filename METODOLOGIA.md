@@ -253,6 +253,16 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
 - Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto. A classe dividida em subclasses só aparece nas linhas das subclasses, e todas entram na soma. Os fundos encerrados são classificados pelo cadastro histórico da CVM ou, na falta dele, pelo nome; sem eles, o resgate final sumia e a entrada no fundo que os recebeu ficava. Fundos de cotas ficam fora. Só entram meses fechados; o mês em andamento aparece quando o informe chega ao último dia útil (com tolerância de 2 dias úteis).
 
+### Índices globais (página `indicesglobais.html`)
+
+Calculados por `scripts/indices_globais.py`, sobre as mesmas séries da aba Gráficos. Cada índice é representado por um ETF que o segue, porque os índices são licenciados: ACWI (MSCI ACWI), URTH (MSCI World), VWRA (FTSE All-World, desde 2019), VT (FTSE Global All Cap), EEM (MSCI Emergentes), AGG (US Aggregate), BNDW e AGGG (Global Aggregate com e sem hedge para o dólar), BNDX (Global Aggregate fora dos EUA, com hedge), TLT, TIP, EMB e HYG.
+
+- Retorno total: dividendo ou juro reinvestido na data ex. Em R$, o valor em US$ vezes a PTAX do dia, sem proteção.
+- Prazos: 1 mês e no ano como no monitor; 12 meses, 3, 5 e 10 anos acumulados, a partir do último fechamento de até 10 dias antes do começo do prazo. Sem histórico, o número fica ausente.
+- Ano a ano: fechamento do fim de um ano contra o do anterior; o ano corrente vai até o último dado.
+- Com proteção para o real (AGG e BNDW): estimativa pela conta do índice 80/20, (1 + retorno em US$) × (1 + CDI de t-1) ÷ (1 + juro dos EUA de t-1 × dias ÷ 360) − 1, sem custo de hedge nem impostos.
+- Composição dos índices (número de empresas, peso dos EUA): texto escrito na página, com a data e a fonte ao lado; não se atualiza sozinho.
+
 ### Gráficos de mercado (aba Gráficos)
 
 Calculados por `scripts/graficos_mercado.py`, que lê só o que a coleta já guardou e grava `docs/mercados/<ativo>.json` (um por ativo, todos os fechamentos) e a tabela de desempenho da página.
@@ -581,6 +591,16 @@ Cálculos em `scripts/credito_privado_painel.py`, coleta em `scripts/credito_pri
 **Exterior.** OAS dos índices ICE BofA (FRED), em p.p. sobre Treasuries, com percentil desde o início da série gratuita (três anos); curva por prazo do grau de investimento com o valor de hoje e o de um ano antes; Moody's: médias mensais de Baa − Aaa e de Baa − Treasury de 10 anos desde 1986; SLOOS: saldo líquido de bancos que apertaram as condições para empresas, trimestral.
 
 **Ciclo no Brasil.** Mensal: inadimplência das empresas (SGS 21083), Selic meta (432, fim do mês), IBC-Br em 12 meses (24364) e prêmio do IDA-DI sobre o CDI em 12 meses. Correlação de Pearson entre os níveis ou as variações em 12 meses indicados em cada linha da tabela; exige 36 meses. Correlação não é causa e muda entre ciclos.
+
+**Spread médio em DI+ e incentivadas.** Debêntures da carteira do IDA-GERAL, dia a dia. DI+: a taxa indicativa. IPCA (tratadas como incentivadas): taxa indicativa menos a da NTN-B de referência, em bps. Em cada grupo, média ponderada pelo valor de mercado, sem os papéis abaixo do percentil 2,5 e acima do 97,5 do spread; grupo com menos de 20 papéis fica vazio. Diferencial (p.p.) = DI+ − IPCA ÷ 100. Variação mensal entre o último dado de um mês e o do mês anterior, em bps. A página informa quanto do valor do IDA-IPCA é IDA-IPCA Infraestrutura, porque o restante não tem o benefício da Lei 12.431. Papel que a ANBIMA deixa de precificar vem na carteira com taxa e duration zero e é tratado como ausente. A composição muda a média.
+
+**Índices de debêntures e prêmio das incentivadas.** Retornos e duration dos índices IDA direto do quadro resumo da ANBIMA. No prêmio em 12 meses sobre o IMA-B há também a linha do IDA-IPCA Infraestrutura, com o mesmo cálculo do IDA-IPCA.
+
+**Carteira dos fundos (CVM, CDA).** `scripts/fundos_carteira.py` soma, por mês, o valor de mercado por tipo de aplicação e de ativo e o patrimônio líquido de todos os fundos. Participação = posições da classe ÷ (PL somado − cotas de fundos) × 100. Crédito corporativo: debêntures, notas comerciais e promissórias; crédito bancário: CDB, RDB, DPGE, letras financeiras e a categoria de depósitos a prazo (sem letras imobiliárias e do agronegócio); ações: ações e units. Passivos e posições vendidas ficam fora. A classificação está em `classe_ativo` (`scripts/credito_privado_painel.py`).
+
+**Captação dos fundos de crédito.** `scripts/fluxo_credito.py`: informe diário da CVM, classes que não investem em cotas, agrupadas pelo nome ("crédito privado"; "infra" ou "incentivado", exceto classe de ações). Soma mensal de captação e resgate; PL e número de fundos do último dia. Fundo sem cadastro atual não entra.
+
+**FIDC.** `scripts/fidc.py`: informe mensal da CVM, soma de todos os fundos. PL = TAB_IV_A_VL_PL; direitos creditórios = TAB_I2A_VL_DIRCRED_RISCO + TAB_I2B_VL_DIRCRED_SEM_RISCO; vencidos e não pagos = TAB_I2A3_VL_CRED_INAD + TAB_I2B3_VL_CRED_INAD; setor do lastro = tabela II. Valor acima de R$ 500 bilhões num só fundo é tratado como erro de preenchimento e fica vazio. O mês em que entregaram menos de 90% dos fundos do anterior não aparece.
 
 **Percentis.** Participação dos valores da série menores que o último, mais metade dos iguais, × 100. Exige pelo menos 20 observações.
 

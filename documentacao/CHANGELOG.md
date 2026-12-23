@@ -17,6 +17,27 @@ Depois:
 - Explicação dos núcleos EX0, EX3, MS e DP ao passar o mouse ou tocar.
 - Legendas sobre os gráficos do maior para o menor valor, a cada ponto.
 
+## 23/12/2026: crédito privado com spread médio, incentivadas, FIDC, captação e carteira dos fundos
+
+Antes: a aba Crédito privado mostrava medianas do mercado todo, sem separar as incentivadas, sem índices lado a lado e sem dados de FIDC ou dos fundos.
+
+Depois:
+
+- Spread médio em DI+ e nas incentivadas, o diferencial entre os dois e a variação de fim de mês.
+- Tabela dos índices IDA e a linha das incentivadas no prêmio de 12 meses sobre o IMA-B.
+- FIDC (patrimônio, direitos creditórios, atraso e setor), captação dos fundos de crédito e de infraestrutura e participação de crédito e ações no patrimônio dos fundos, com três coletores novos (`fidc.py`, `fluxo_credito.py`, `fundos_carteira.py`) na coleta completa. Os blocos aparecem quando a primeira coleta gravar os dados; o histórico se completa em alguns dias.
+- Correção: papel sem preço na carteira do IDA (taxa e duration zero) deixou de ser lido como taxa zero.
+
+## 23/12/2026: página Índices globais
+
+Antes: os ETFs de ações e renda fixa globais só apareciam soltos na aba Gráficos e na página Exterior, sem explicar o que cada índice é.
+
+Depois:
+
+- Nova página no menu Mercados, `indicesglobais.html`: ranking por prazo, tabela por prazo e ano a ano, gráfico de comparação, em R$ e US$, e guia do que cada índice tem e das diferenças.
+- Coleta ganha VT, VWRA (FTSE All-World) e BNDX; eles aparecem na página e na aba Gráficos depois da primeira coleta completa.
+- Duas fichas novas no catálogo (índices de ações e de renda fixa).
+
 ## 23/12/2026: alerta de falha só quando o dado não chega
 
 Antes: qualquer fonte fora numa rodada intermediária mandava o e-mail de falha, mesmo que o dado chegasse horas depois, e o motivo só aparecia no log. Uma rodada que esperava na fila trabalhava com os dados de antes da anterior. Um pedido lento à B3 derrubava a coleta exterior inteira.
