@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: Índices globais com as duas contas da proteção para o real
+
+Antes: a linha protegida usava só CDI − juro dos EUA, que rendeu mais que a conta com o custo de mercado.
+
+Depois: US Aggregate e Global Aggregate protegidos aparecem nas duas contas (CDI − juro dos EUA e custo da B3). A frase-resumo considera a do custo da B3. O índice 80/20 não mudou.
+
 ## 23/12/2026: página Mercado agora – ao vivo
 
 Antes: as cotações ao vivo apareciam só como números soltos no Resumo (Ibovespa, dólar, DI e DAP), sem lugar para ver várias ações nem o gráfico do dia.

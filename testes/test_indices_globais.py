@@ -41,3 +41,15 @@ def test_montar_deixa_fora_etf_sem_dado(tmp_path):
     pd.DataFrame({"data": d, "codigo": 1, "valor": 5.0}).to_csv(tmp_path / "macro/bcb_sgs.csv", index=False)
     linhas = ig.montar(pasta=tmp_path, com_hedge=())["linhas"]
     assert [x["id"] for x in linhas] == ["acwi"]
+
+
+def test_protecao_pelo_custo_da_b3_para_onde_a_curva_para(monkeypatch):
+    import indice_8020 as ix
+    d = pd.bdate_range("2026-01-05", periods=12).strftime("%Y-%m-%d")
+    curvas = d[:8]  # a curva da B3 para quatro dias antes das outras séries
+    series = {n: pd.Series(5.0, index=d) for n in ("ptax_venda", "cdi_diario", "sofr", "fed_funds")}
+    series.update({n: pd.Series(5.0, index=curvas) for n in ("pre_30d", "cupom_limpo_30d")})
+    monkeypatch.setattr(ix, "serie", series.__getitem__)
+    usd = pd.Series(100.0, index=pd.to_datetime(d))
+    assert ig.hedge_real(usd, "misto").index[-1] == pd.Timestamp(d[8])  # o dia seguinte usa a curva de t-1
+    assert ig.hedge_real(usd, "sofr").index[-1] == pd.Timestamp(d[-1])

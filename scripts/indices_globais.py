@@ -2,7 +2,8 @@
 
 Cada índice é acompanhado por um ETF que o segue (os índices são licenciados). As séries, com dividendos e juros reinvestidos, são as
 mesmas da aba Gráficos (scripts/graficos_mercado.py, dados/macro/mercados_globais.csv). Aqui só se calcula a tabela por prazo e por
-ano. "Com proteção para o real" é uma estimativa: a mesma conta do índice 80/20 (+ CDI - juro dos EUA), sem custos.
+ano. A proteção para o real é uma estimativa, em duas contas lado a lado: a do índice 80/20 (+ CDI - juro dos EUA) e a com o custo de
+mercado da B3 (+ DI x pré - cupom cambial de 30 dias), que costuma render menos. Nenhuma inclui corretagem nem impostos.
 ETF sem dado na coleta fica fora da lista.
 """
 from __future__ import annotations
@@ -34,8 +35,10 @@ INDICES = {
 }
 PRAZOS = {"a1": 1, "a3": 3, "a5": 5, "a10": 10}  # chave: anos (variação acumulada)
 ANOS = 10  # anos fechados na tabela ano a ano, fora o corrente
-# só estes ganham a linha estimada com proteção para o real: são os que já têm hedge para o dólar (ou são só em dólar)
+# só estes ganham as linhas com proteção para o real: são os que já têm hedge para o dólar (ou são só em dólar)
 COM_HEDGE_BRL = ("rfeua", "rfglobalhedge")
+# (sufixo do id, conta do indice_8020.hedge_brl, como aparece no nome)
+CONTAS = (("_h", "sofr", "CDI − juro dos EUA"), ("_hb3", "misto", "custo da B3"))
 
 
 def _definicoes() -> dict:
@@ -68,10 +71,13 @@ def retornos(s: pd.Series) -> dict:
     return out
 
 
-def hedge_real(usd: pd.Series) -> pd.Series:
+def hedge_real(usd: pd.Series, conta: str = "sofr") -> pd.Series:
     import indice_8020 as ix
     s = usd.dropna()
-    h = ix.hedge_brl(pd.Series(s.values, index=s.index.strftime("%Y-%m-%d"))).dropna()
+    h = ix.hedge_brl(pd.Series(s.values, index=s.index.strftime("%Y-%m-%d")), hedge=conta).dropna()
+    if conta == "misto":  # hedge_brl repete a última curva da B3; aqui a série para onde a curva para (usa a de t-1)
+        lim = min(ix.serie("pre_30d").index[-1], ix.serie("cupom_limpo_30d").index[-1])
+        h = h[np.r_[True, h.index[:-1] <= lim]]
     return pd.Series(h.values, index=pd.to_datetime(h.index))
 
 
@@ -90,19 +96,20 @@ def montar(saida: Path | None = None, pasta: Path = vg.DADOS, com_hedge=COM_HEDG
                  "data": s.index[-1].strftime("%Y-%m-%d"), "ini": s.index[0].strftime("%Y-%m-%d"), "usd": retornos(formas["v"]),
                  "brl": retornos(brl) if len(brl) else None}
         linhas.append(linha)
-        if i not in com_hedge:
-            continue
-        try:
-            h = hedge_real(formas["v"])
-        except Exception as e:  # noqa: BLE001
-            print(f"  página Índices globais: proteção para o real de {indice} não calculada: {e}")
-            continue
-        if len(h) < gm.MINIMO:
-            continue
-        linhas.append({**linha, "id": i + "_h", "n": indice.replace(" com hedge em US$", "").replace(" (EUA)", "") + ", com proteção para o real",
-                       "data": h.index[-1].strftime("%Y-%m-%d"), "ini": h.index[0].strftime("%Y-%m-%d"), "usd": None, "brl": retornos(h)})
-        if saida:
-            saida.mkdir(parents=True, exist_ok=True)
-            dias = np.diff(h.index.values).astype("timedelta64[D]").astype(int).tolist()
-            (saida / f"{i}_h.json").write_text(json.dumps({"t0": h.index[0].strftime("%Y-%m-%d"), "dd": dias, "brl": [gm._n(x) for x in h]}, separators=(",", ":")), encoding="utf-8")
+        for sufixo, conta, rotulo in CONTAS if i in com_hedge else ():
+            try:
+                h = hedge_real(formas["v"], conta)
+            except Exception as e:  # noqa: BLE001
+                print(f"  página Índices globais: proteção para o real ({rotulo}) de {indice} não calculada: {e}")
+                continue
+            if len(h) < gm.MINIMO:
+                continue
+            nome = indice.replace(" com hedge em US$", "").replace(" (EUA)", "")
+            linhas.append({**linha, "id": i + sufixo, "n": f"{nome}, protegido em R$: {rotulo}", "prot": conta,
+                           "data": h.index[-1].strftime("%Y-%m-%d"), "ini": h.index[0].strftime("%Y-%m-%d"), "usd": None, "brl": retornos(h)})
+            if saida:
+                saida.mkdir(parents=True, exist_ok=True)
+                dias = np.diff(h.index.values).astype("timedelta64[D]").astype(int).tolist()
+                arq = {"t0": h.index[0].strftime("%Y-%m-%d"), "dd": dias, "brl": [gm._n(x) for x in h]}
+                (saida / f"{i}{sufixo}.json").write_text(json.dumps(arq, separators=(",", ":")), encoding="utf-8")
     return {"linhas": linhas}
