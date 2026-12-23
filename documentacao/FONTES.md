@@ -111,6 +111,13 @@ Testadas de fato por sondas no GitHub Actions em 15/12/2026. Todas gratuitas e o
 - **FRED**: 17 séries novas (OAS ICE BofA por rating, prazo e emergentes, últimos 3 anos na versão gratuita; Moody's DAAA e DBAA; SLOOS), com exportação bloqueada como o resto do arquivo do FRED.
 - **Avaliadas e não integradas**, com o motivo na página: SND da ANBIMA (debentures.com.br, só páginas HTML de consulta), CRI e CRA no secundário da B3 (sem arquivo público estável testado), recuperações judiciais da Serasa (empresa privada, sem licença de redistribuição) e ratings por emissor (as agências não publicam base aberta).
 
+Acrescentadas em 23/12/2026 (crédito privado). Os três coletores foram escritos a partir da listagem pública e das colunas usadas em código aberto de terceiros, com testes em exemplos hipotéticos; a primeira conferência contra os arquivos reais é a da primeira coleta, que grava só se o total parecer completo.
+
+- **CVM, informe mensal de FIDC** (`dados.cvm.gov.br/dados/FIDC/DOC/INF_MENSAL/DADOS/`, anuais em `HIST/`): `scripts/fidc.py`.
+- **CVM, informe diário e cadastro de fundos**: captação dos fundos de crédito privado e de infraestrutura (`scripts/fluxo_credito.py`).
+- **CVM, Composição e Diversificação das Aplicações** (`dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/`): participação de crédito e ações no patrimônio dos fundos (`scripts/fundos_carteira.py`).
+- **Ainda não integradas**: crédito ampliado do Banco Central (códigos do SGS não conferidos), informes de securitizadoras de CRI e CRA (formato não conferido), taxas de CRI e CRA da ANBIMA (redistribuição não conferida).
+
 ## Indicadores próprios (etapa 10)
 
 Nenhuma fonte nova: os índices usam arquivos que a coleta diária já grava. Banco Central (SGS e Focus), B3 (DI1), ANBIMA e Tesouro Nacional (NTN-B e RMD), FRED (VIX, Moody's, Treasuries e STLFSI4), OCDE (CLI), Ipeadata (EMBI+, só comparação histórica) e Yahoo Finance (Ibovespa, fonte não oficial, marcada na página). Os índices são cálculos do site, de uso livre com citação das fontes originais. O Banco Central mostra índices de condições financeiras em boxes do Relatório de Inflação, mas não encontrei a série no SGS nem em arquivo aberto; por isso não há comparação direta com o índice oficial.
