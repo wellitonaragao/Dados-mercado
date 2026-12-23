@@ -8,7 +8,7 @@ Antes: qualquer fonte fora numa rodada intermediária mandava o e-mail de falha,
 
 Depois:
 
-- A coleta diária só fica vermelha se o dado não chegar até a completa das 21h30, ou se a falha já vier de um dia anterior. Antes disso vira aviso e o `vigia_coletas.py` tenta de novo (`dados/pendencias_coleta.json`).
+- A coleta diária só fica vermelha se o dado não chegar até a completa das 21h30, ou se a falha já vier de um dia anterior. Antes disso vira aviso e o `vigia_coletas.py` tenta de novo uma hora depois (`dados/pendencias_coleta.json`).
 - A coleta exterior fica vermelha na segunda falha seguida de download (`data/pendencia_coleta.json`); a falha de validação continua vermelha na hora. A B3 ganha 4 tentativas.
 - Cada falha mostra o motivo no resumo e nas anotações da rodada.
 - As coletas partem da ponta do branch no momento em que começam.
