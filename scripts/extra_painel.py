@@ -106,32 +106,33 @@ def nucleos(pasta: Path = DADOS) -> dict:
 
 def fed_sep(pasta: Path = DADOS) -> dict:
     """Projeções (mediana) por versão publicada e o que os futuros de Fed funds indicam para dezembro de cada ano."""
-    d = _csv(pasta / "macro" / "fed_sep.csv", dtype={"data": str, "desde": str, "ate": str})
+    d = _csv(pasta / "macro" / "fed_sep.csv", dtype={"ref": str, "data": str, "ate": str})
     if d.empty:
         return {}
-    datas = sorted(d[d.codigo == "FEDTARMDLR"].data.unique()) or sorted(d.desde.unique())
-    atual = d.sort_values("desde").groupby(["codigo", "data"]).tail(1)
+    datas = sorted(d[d.codigo == "FEDTARMDLR"].ref.unique()) or sorted(d.data.unique())
+    atual = d.sort_values("data").groupby(["codigo", "ref"]).tail(1)
     ultima = datas[-1]
     anos = list(range(int(ultima[:4]), int(ultima[:4]) + 4))
     nomes = {"FEDTARMD": "Fed funds no fim do ano (%)", "GDPC1MD": "PIB real, 4º tri contra 4º tri (%)",
              "UNRATEMD": "Desemprego no 4º tri (%)", "PCECTPIMD": "Inflação PCE (%)", "JCXFEMD": "Núcleo do PCE (%)"}
     tabela = []
     for cod, nome in nomes.items():
-        x = atual[atual.codigo == cod].set_index(atual[atual.codigo == cod].data.str[:4])
+        x = atual[atual.codigo == cod].set_index(atual[atual.codigo == cod].ref.str[:4])
         if len(x):
             tabela.append([nome, *[_r(x.valor.get(str(a)), 2) for a in anos]])
-    lr = atual[atual.codigo == "FEDTARMDLR"].sort_values("data")
+    lr = atual[atual.codigo == "FEDTARMDLR"].sort_values("ref")
     fut = _csv(pasta / "macro" / "fed_funds_futuros.csv", dtype={"data": str, "mes": str})
     mercado, futuros_data = [], None
+    alvo = anos[1]  # o ano seguinte: como o Fed mudou de ideia sobre ele, e o que o mercado dizia
     if len(fut):
-        futuros_data = fut.data.max()
+        com_alvo = fut[fut.mes == f"{alvo}-12"].data  # a coleta do dia pode ainda não ter os contratos longos
+        futuros_data = com_alvo.max() if len(com_alvo) else fut.data.max()
         u = fut[fut.data == futuros_data].set_index("mes").preco
         mercado = [_r(100 - u[f"{a}-12"], 2) if f"{a}-12" in u.index else None for a in anos]
-    alvo = anos[1]  # o ano seguinte: como o Fed mudou de ideia sobre ele, e o que o mercado dizia
-    x = d[(d.codigo == "FEDTARMD") & (d.data.str[:4] == str(alvo))]
+    x = d[(d.codigo == "FEDTARMD") & (d.ref.str[:4] == str(alvo))]
     fed = []
     for r in datas:
-        v = x[(x.desde <= r) & (x.ate >= r)]
+        v = x[(x.data <= r) & (x.ate >= r)]
         if len(v):
             fed.append([r, _r(v.valor.iloc[-1], 2)])
     hist = fut[fut.mes == f"{alvo}-12"].sort_values("data") if len(fut) else fut

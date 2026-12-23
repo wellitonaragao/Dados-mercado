@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: correções nos pacotes de dados abertos
+
+Antes: a tabela das projeções do Fed ficava sem os futuros de 2027 quando a coleta do dia ainda não tinha os contratos longos; a página de dados mostraria as projeções como se fossem dados de 2029; e o eixo do risco geopolítico do Brasil repetia rótulos.
+
+Depois:
+
+- Projeções do Fed: os futuros são do último dia que tem o contrato de dezembro do ano seguinte.
+- `dados/macro/fed_sep.csv`: `ref` é o ano projetado (ou a reunião, no longo prazo) e `data` é o dia da publicação.
+- Risco geopolítico do Brasil: eixo com duas casas e nota dizendo que o gráfico do Brasil é mensal.
+
 ## 22/12/2026: o mesmo tom em todos os textos do dia
 
 Antes: só a leitura do dia tinha voz de newsletter. "Em 30 segundos" era uma lista de percentuais, "Análise completa" trazia uma manchete por região, e as aberturas de Política e de Posicionamento eram um bloco só, cheio de números.

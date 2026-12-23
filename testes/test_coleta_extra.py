@@ -9,6 +9,7 @@ from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
 import coleta_extra  # noqa: E402
+import extra_painel  # noqa: E402
 
 
 def test_focus_balanca_so_o_saldo():
@@ -22,8 +23,18 @@ def test_sep_guarda_as_versoes_e_descarta_ausente():
            {"date": "2027-01-01", "value": "4.6", "realtime_start": "2026-12-09", "realtime_end": "9999-12-31"},
            {"date": "2028-01-01", "value": ".", "realtime_start": "2026-12-09", "realtime_end": "9999-12-31"}]
     d = coleta_extra.sep_linhas("FEDTARMD", json.dumps({"observations": obs}))
-    assert d.valor.tolist() == [3.1, 4.6] and d.desde.tolist() == ["2026-09-16", "2026-12-09"]
+    assert d.valor.tolist() == [3.1, 4.6] and d.data.tolist() == ["2026-09-16", "2026-12-09"]
+    assert d.ref.tolist() == ["2027-01-01"] * 2  # o ano projetado não é a data do dado
 
+
+def test_sep_usa_o_ultimo_dia_com_o_contrato_do_ano_seguinte(tmp_path):
+    (tmp_path / "macro").mkdir()
+    pd.DataFrame({"codigo": ["FEDTARMD", "FEDTARMDLR"], "ref": ["2027-01-01", "2026-12-09"], "valor": [4.6, 3.4],
+                  "data": ["2026-12-09"] * 2, "ate": ["9999-12-31"] * 2}).to_csv(tmp_path / "macro" / "fed_sep.csv", index=False)
+    pd.DataFrame({"data": ["2026-12-22", "2026-12-22", "2026-12-23"], "mes": ["2026-12", "2027-12", "2026-12"],
+                  "preco": [95.93, 95.31, 95.93]}).to_csv(tmp_path / "macro" / "fed_funds_futuros.csv", index=False)
+    s = extra_painel.fed_sep(tmp_path)
+    assert s["futuros_data"] == "2026-12-22" and s["mercado"][:2] == [4.07, 4.69]
 
 def test_gpr_colunas_e_ausentes():
     d = pd.DataFrame({"date": pd.to_datetime(["2026-12-20", "2026-12-21"]), "GPRD": [None, 214.869],

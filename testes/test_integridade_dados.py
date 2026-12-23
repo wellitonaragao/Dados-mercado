@@ -20,7 +20,7 @@ CSVS = sorted(
 )
 JSONS = sorted((RAIZ / "config").rglob("*.json")) + sorted((RAIZ / "dados").glob("*.json"))
 # Arquivos em que datas futuras são esperadas (agenda de divulgações).
-COM_DATAS_FUTURAS = {"dados/macro/calendario.csv", "dados/macro/fed_sep.csv"}  # agenda e projeções do Fed por ano
+COM_DATAS_FUTURAS = {"dados/macro/calendario.csv"}
 
 # Taxas do BCE são datadas pelo dia em que passam a valer, até uma semana depois da
 # reunião (ex.: decisão de 17/12/2026, vigência em 23/12/2026). Folga de 10 dias só aqui.
