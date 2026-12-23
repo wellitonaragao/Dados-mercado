@@ -50,10 +50,13 @@ SEP = ["FEDTARMD", "FEDTARMDLR", "GDPC1MD", "UNRATEMD", "PCECTPIMD", "JCXFEMD"]
 
 
 def sep_linhas(codigo: str, texto: str) -> pd.DataFrame:
-    """Resposta da API do FRED com todas as versões: cada linha é um valor e o intervalo em que ele foi o publicado."""
+    """Resposta da API do FRED com todas as versões: cada linha é um valor e o intervalo em que ele foi o publicado.
+
+    ref é a observação (ano projetado, ou a reunião no longo prazo) e data é o dia da publicação.
+    """
     obs = json.loads(texto)["observations"]
-    d = pd.DataFrame({"codigo": codigo, "data": [o["date"] for o in obs], "valor": [o["value"] for o in obs],
-                      "desde": [o["realtime_start"] for o in obs], "ate": [o["realtime_end"] for o in obs]})
+    d = pd.DataFrame({"codigo": codigo, "ref": [o["date"] for o in obs], "valor": [o["value"] for o in obs],
+                      "data": [o["realtime_start"] for o in obs], "ate": [o["realtime_end"] for o in obs]})
     d["valor"] = pd.to_numeric(d.valor, errors="coerce")
     return d.dropna(subset=["valor"])
 
@@ -73,7 +76,7 @@ def fed_sep() -> None:
             print(f"  SEP {cod}: {str(e).replace(chave, '***')}")
             faltam.append(cod)
     if partes:
-        macro._upsert("fed_sep.csv", pd.concat(partes, ignore_index=True), ["codigo", "data", "desde"], ["codigo", "data", "desde"])
+        macro._upsert("fed_sep.csv", pd.concat(partes, ignore_index=True), ["codigo", "ref", "data"], ["codigo", "ref", "data"])
         print(f"  SEP: {len(partes)} séries")
     if faltam:
         raise RuntimeError(f"SEP sem resposta: {', '.join(faltam)}")

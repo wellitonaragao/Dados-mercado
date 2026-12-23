@@ -8269,12 +8269,12 @@ function gmNucleos(est) {
 function gmRiscoGeopolitico(est) {
   const G = (GM.extra || {}).gpr;
   if (!G || !G.diario) return;
-  const s = secao("Risco geopolítico (índice GPR)", "Índice de Caldara e Iacoviello: proporção de notícias sobre tensões, ameaças e conflitos em grandes jornais (1985 a 2019 = 100). Média de 30 dias. Fonte: matteoiacoviello.com/gpr.htm, licença Creative Commons com crédito aos autores.");
+  const s = secao("Risco geopolítico (índice GPR)", "Índice de Caldara e Iacoviello: proporção de notícias sobre tensões, ameaças e conflitos em grandes jornais (1985 a 2019 = 100). O gráfico diário usa média de 30 dias; o do Brasil é mensal. Fonte: matteoiacoviello.com/gpr.htm, licença Creative Commons com crédito aos autores.");
   erGrafico(s, est, "gpr", [{nome: "Índice geral", cor: COR[0], largura: 2.5, pts: erSer(G.diario, "gpr")}, {nome: "Ameaças", cor: COR[1], pts: erSer(G.diario, "ameacas")}, {nome: "Atos", cor: COR[3], pts: erSer(G.diario, "atos")}], {aria: "Índice de risco geopolítico, média de 30 dias", fTip: (v) => erN(v, 0)}, "5");
   if (G.ultimo) leitura(s, `Em ${fd(G.ultimo[0])}, a média de 30 dias era ${erN(G.ultimo[2], 0)}, contra ${erN(G.ultimo[3], 0)} na média desde 1985: risco ${G.ultimo[2] > G.ultimo[3] * 1.25 ? "claramente acima" : G.ultimo[2] < G.ultimo[3] * 0.8 ? "abaixo" : "perto"} do normal da série.`);
   if (G.mensal) {
     s.appendChild(el("p", {class: "sub", text: "Brasil: parcela das notícias que citam risco geopolítico ligado ao país, em %, mensal"}));
-    erGrafico(s, est, "gprBR", [{nome: "Brasil", cor: COR[2], pts: erSer(G.mensal, "brasil")}], {aria: "Risco geopolítico do Brasil", fTip: (v) => f2(v) + "%"}, "10");
+    erGrafico(s, est, "gprBR", [{nome: "Brasil", cor: COR[2], pts: erSer(G.mensal, "brasil")}], {aria: "Risco geopolítico do Brasil", fy: f2, fTip: (v) => f2(v) + "%"}, "10");
   }
   explica(s, "o índice conta notícias, não mede preço: sobe quando a imprensa fala mais de guerra, sanções e terrorismo. É preliminar no dia e pode ser revisado.",
     "ajuda a separar um movimento de petróleo, ouro ou dólar de origem geopolítica de um movimento explicado pela economia. Não prova causa.");
