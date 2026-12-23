@@ -36,7 +36,7 @@ jobs:
           git add -f .verificacao/telas dados/b3/ajustes_dol.csv
           git commit -q -m "Telas da conferência"
           for i in 1 2 3 4; do
-            git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && exit 0
+            git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && exit 0
             sleep $((i * 15))
           done
           exit 1

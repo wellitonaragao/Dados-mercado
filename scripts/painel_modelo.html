@@ -4861,7 +4861,8 @@ function qdComSetas(base, origem) {
     if (!L.length || !PAINEL.open || ED_CORPO.firstChild !== marca) return;
     // lista: no dólar, o primeiro item é o à vista; nos demais, um item por vencimento ou prazo
     const itens = L.map((v) => ({v, grupo: v.grupo || "", obj: () => v.id === QD_VERT_PADRAO[chave] ? sem : qdVertObj(chave, v, sem), rot: v.id === QD_VERT_PADRAO[chave] && chave === "ust" ? "Treasury 10 anos" : v.rot}));
-    if (chave === "dolar") itens.unshift({v: {id: "avista"}, grupo: "", obj: () => sem, rot: "À vista"});
+    if (chave === "dolar") { const f = (VIVO.d || {}).dolar;  // sem a cotação à vista, o quadro mostra o 1º futuro
+      itens.unshift({v: {id: "avista"}, grupo: "", obj: () => sem, rot: f && f.fonte !== "à vista" ? "Dólar " + f.fonte : "À vista"}); }
     let k = Math.max(0, itens.findIndex((i) => i.v.id === (QD_VERT_PADRAO[chave] || "")));
     if (chave === "di" || chave === "dap") { const ref = (chave === "di" ? diRef : dapRef)((VIVO.d || {})[chave] || []);
       const alvo = ref ? ref.symb : chave === "di" ? "DI1F" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0") : null;

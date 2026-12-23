@@ -92,7 +92,7 @@ def rodar(b, w, h, suf, tema=None, so_painel=False):
         pg.keyboard.press("Escape")
         pg.wait_for_timeout(500)
 
-    for linha, arq, extra in (("DI ", "di", None), ("Juro real", "dap", None), ("NTN-B", "ntnb", "Por vencimento"), ("Dólar à vista", "dolar", None), ("Treasury", "ust", None)):
+    for linha, arq, extra in (("DI ", "di", None), ("Juro real", "dap", None), ("NTN-B", "ntnb", "Por vencimento"), ("Dólar", "dolar", None), ("Treasury", "ust", None)):
         passo("painel " + linha, lambda: painel(linha, arq, extra))
 
     def extremos():
