@@ -26,7 +26,7 @@ import os
 import re
 import sys
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import quote
@@ -683,6 +683,25 @@ def _leituras() -> None:
 
 
 FALHAS: list[str] = []  # nomes das tarefas que falharam na última chamada de atualizar() (a rotina decide o que é grave)
+MOTIVOS: dict[str, str] = {}  # por que cada uma falhou, para o relato da rodada
+
+
+class _Copia:
+    """Repassa a saída e guarda as linhas: os coletores com várias fontes só dizem qual falhou no texto impresso."""
+    def __init__(self, saida):
+        self.saida, self.texto = saida, []
+
+    def write(self, s):
+        self.texto.append(s)
+        return self.saida.write(s)
+
+    def __getattr__(self, nome):  # flush, isatty, encoding...: o que a saída original tem
+        return getattr(self.saida, nome)
+
+
+def _motivo(e: BaseException, texto: str) -> str:
+    detalhe = [x.strip() for x in texto.splitlines() if re.search(r"erro|falh", x, re.I)]
+    return f"{e}".replace("(ver acima)", "") + ("" if "(ver acima)" not in f"{e}" or not detalhe else ": " + " | ".join(detalhe[-3:]))
 # Tempo máximo da coleta macro. Passado o limite, as tarefas que faltam ficam para a próxima rodada
 # (contam como falha do dia), para a rodada do GitHub (limite de 75 min) ter tempo de gravar o que já coletou.
 ORCAMENTO_MIN = float(os.environ.get("ORCAMENTO_MACRO_MIN", "45"))
@@ -723,6 +742,7 @@ def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
     erros = 0
     FALHAS.clear()
+    MOTIVOS.clear()
     tarefas = [
         ("SGS", lambda: sgs(date(2000, 1, 1) if historico else hoje - timedelta(days=120))),
         ("Focus", lambda: focus(date(2015, 1, 1) if historico else hoje - timedelta(days=21))),
@@ -760,14 +780,17 @@ def atualizar(historico: bool = False) -> int:
         if nome not in ("SGS", "Focus") and sem_tempo(inicio, t0):
             erros += 1
             FALHAS.append(nome)
+            MOTIVOS[nome] = f"não houve tempo: a coleta macro passou de {ORCAMENTO_MIN:.0f} min"
             print(f"  PULADA {nome}: coleta macro passou de {ORCAMENTO_MIN:.0f} min; fica para a próxima rodada")
             continue
+        copia = _Copia(sys.stdout)
         try:
-            with limite_de_tempo(float("inf") if historico else LIMITE_TAREFA_MIN):  # a carga completa demora mesmo
+            with limite_de_tempo(float("inf") if historico else LIMITE_TAREFA_MIN), redirect_stdout(copia):  # a carga completa demora mesmo
                 f()
         except (Exception, TempoEsgotado) as e:  # uma fonte com problema não derruba as outras
             erros += 1
             FALHAS.append(nome)
+            MOTIVOS[nome] = _motivo(e, "".join(copia.texto))
             print(f"  ERRO {nome}: {e}")
         print(f"    ({nome}: {time.monotonic() - t0:.0f} s)", flush=True)
     return erros

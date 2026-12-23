@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -42,6 +43,27 @@ def fred_serie(cod: str, baixar, desde: str | None = None) -> pd.DataFrame:
 
 def hoje_brasilia() -> date:
     return datetime.now(timezone(timedelta(hours=-3))).date()
+
+
+SITUACOES = {"alerta": ("error", "ALERTA: o dado não chegou"), "pendente": ("warning", "Sem alerta: a próxima rodada tenta de novo"),
+             "aviso": ("warning", "Só aviso: alerta se falhar de novo em outro dia")}
+
+
+def relatar(falhas: list[tuple[str, str, str]]) -> None:
+    """Diz o que falhou e por quê no alto da página da rodada (anotações e resumo do GitHub Actions), sem precisar
+    abrir o log. falhas: (situação, item, motivo); a situação é uma chave de SITUACOES."""
+    falhas = sorted(falhas, key=lambda f: list(SITUACOES).index(f[0]))
+    linhas = ["| Situação | O que falhou | Motivo |", "|---|---|---|"]
+    for situacao, item, motivo in falhas:
+        nivel, texto = SITUACOES[situacao]
+        motivo = re.sub(r"(api_?key=)[^&\s]+", r"\1***", " ".join(str(motivo).split()), flags=re.I)[:600]  # o repositório é público
+        print(f"::{nivel} title={texto.split(':')[0]}::{item} – {motivo}".replace("%", "%25"))
+        linha_motivo = motivo.replace("|", "/")
+        linhas.append(f"| {texto} | {item} | {linha_motivo} |")
+    arq = os.environ.get("GITHUB_STEP_SUMMARY")
+    if arq and falhas:
+        with open(arq, "a", encoding="utf-8") as f:
+            f.write("\n".join(["### Falhas da coleta", "", *linhas, ""]) + "\n")
 
 
 def var_meses(s: pd.Series, n: int = 12) -> pd.Series:
