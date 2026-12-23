@@ -188,3 +188,12 @@ def test_eixo_se_ajusta_quando_a_legenda_esconde_linhas():
     js = f"{f}\nconsole.log(JSON.stringify({json.dumps(casos)}.map((c) => zeroNoEixo(...c))));"
     r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert r == [True, False, True, True, False, True, False]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node não instalado")
+def test_eixo_de_milhares_em_portugues_e_zero_sem_sinal():
+    f = "\n".join(re.search(rf"^const {n} = .*$", MODELO, re.M).group(0) for n in ("fMil", "sinalVar"))
+    fmt = 'const L = {format: (f) => (v) => v.toLocaleString("pt-BR", {maximumFractionDigits: f.includes(".1") ? 1 : 0}).replace("-", "−")};'
+    js = f'{fmt}\n{f}\nconsole.log(JSON.stringify([-81465, 50000, 0, 850].map(fMil).concat(["−0,0", "+0", "−0,5 bps", "US$ 0,0 bi"].map(sinalVar))));'
+    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert r == ["−81,5 mil", "50 mil", "0", "850", "0,0", "0", "−0,5 bps", "US$ 0,0 bi"]
