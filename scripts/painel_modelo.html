@@ -8881,6 +8881,30 @@ function visaoCreditoPrivado(d) {
     {rot: hy ? `High yield EUA – ${fd(hy.data)}` : "High yield EUA", val: hy ? `${erN(hy.valor, 2)} p.p.` : "–", var: hy ? `OAS ICE BofA; percentil ${cpPerc(hy.percentil)} desde ${mesAno(hy.desde)}` : "", serie: (hy ? hy.serie : []).slice(-260).map((p) => p[1])},
   ]);
 
+  // ---------------------------------------------------------- spread médio, diferencial e índices (pedido de 23/12/2026)
+  const IS = CPV.indice_spread || {}, ID = CPV.indices_ida || {};
+  if ((IS.linhas || []).length) {
+    const U = IS.ultimo, s = secao("Debêntures em DI+ e incentivadas: spread médio e diferencial", `Média das debêntures da carteira do IDA, ponderada pelo valor de mercado, sem os 2,5% de spread mais baixo e os 2,5% mais alto. DI+: sobretaxa ao DI. Incentivadas: debêntures em IPCA do IDA${IS.part_infra != null ? ` (${erN(IS.part_infra, 0)}% do valor é do IDA-IPCA Infraestrutura, da Lei 12.431)` : ""}, spread sobre a NTN-B. Diferencial = DI+ menos incentivadas, em p.p. Cálculo do site, desde ${fd(IS.desde)}.`);
+    s.appendChild(el("p", {class: "sub", text: "Spread médio e diferencial, em p.p. ao ano"}));
+    erGrafico(s, est, "isP", [["di", "DI+ (sobre o DI)", 0], ["ipca_pp", "Incentivadas (sobre a NTN-B)", 2], ["dif", "Diferencial", 1]].map(([k, nome, c]) => ({nome, cor: COR[c], largura: 2, pontos: IS.n_dias < 60, pts: erSer(IS, k)})), {aria: "Spread médio das debêntures em DI+ e incentivadas e a diferença entre eles", fTip: (v) => `${erN(v, 2)} p.p.`, fy: (v) => erN(v, 2), zero: "sempre"}, "99");
+    leitura(s, `Em ${fd(U.data)}, as debêntures em DI+ pagavam DI + ${erN(U.di, 2)}% (${U.n_di} papéis) e as incentivadas, ${erN(U.ipca, 0)} bps sobre a NTN-B (${U.n_ipca} papéis). O diferencial era de ${gmSinal(U.dif, 2, " p.p.")}${U.dif < 0 ? ": as incentivadas pagavam mais spread que as DI+" : ""}.`);
+    s.appendChild(el("p", {class: "sub", text: "Fim de cada mês e variação contra o fim do mês anterior (o mês em curso vai até o último dado)"}));
+    const vb = (v) => v == null ? "–" : gmSinal(v, 0, " bps");
+    tabela(s, ["Mês", "DI+ (% a.a.)", "Variação", "Incentivadas (bps)", "Variação", "Diferencial (p.p.)", "Variação"],
+      IS.mensal.slice(-13).reverse().map((r) => [mesAno(r[0]), erN(r[2], 2), vb(r[3]), erN(r[4], 0), vb(r[5]), erN(r[6], 2), vb(r[7])]));
+    s.appendChild(el("p", {class: "nota", text: "Os dois spreads têm bases diferentes (DI e NTN-B), então o diferencial serve para acompanhar a direção, não para dizer qual paga mais depois de impostos. A entrada e a saída de papéis da carteira, ou a ANBIMA deixar de precificar um emissor, mudam a média sem que o resto do mercado tenha mudado. A ANBIMA só mantém no site os dias mais recentes, por isso o histórico começa em novembro de 2026."}));
+    explica(s, "diferencial caindo significa que o spread das incentivadas subiu em relação ao das DI+ (ou que o das DI+ caiu); subindo, o contrário.",
+      "a relação entre os dois mostra onde o mercado está pagando mais pelo risco de crédito e ajuda a comparar o resultado de uma carteira com a média do mercado.");
+  }
+  if ((ID.linhas || []).length) {
+    const s = secao("Índices de debêntures para acompanhar (IDA ANBIMA)", `Retorno dos índices em ${fd(ID.data)}. IDA-IPCA Infraestrutura é o índice das incentivadas; IDA-DI, o das atreladas ao DI. O histórico e os gráficos estão em Índices ANBIMA.`);
+    const pc = (v) => v == null ? "–" : gmSinal(v, 2, "%");
+    tabela(s, ["Índice", "No mês", "No ano", "12 meses", "Duration (anos)", "Valor de mercado (R$ bi)"],
+      ID.linhas.map((r) => [r[0].replace("IDA - ", "IDA-"), pc(r[1]), pc(r[2]), pc(r[3]), erN(r[4], 1), erN(r[5], 1)]));
+    explica(s, "o retorno junta o que a debênture paga com a variação de preço: spreads abrindo ou juros subindo derrubam o índice.",
+      "são as referências públicas mais usadas para comparar o resultado de fundos e carteiras de debêntures.");
+  }
+
   // ---------------------------------------------------------- 1. secundário
   if (SC.data) {
     const s = secao("Spreads no mercado secundário de debêntures", `Taxas indicativas da ANBIMA em ${fd(SC.data)} para ${SC.n_total} debêntures. Debêntures em IPCA: spread = taxa da debênture − taxa da NTN-B que a própria ANBIMA indica como referência, em pontos-base (bps; 100 bps = 1 p.p.). Debêntures DI+: a sobretaxa ao DI. Cada ponto é um papel; a linha escura liga as medianas por faixa de duration. Cálculo do site.`);
@@ -8921,8 +8945,8 @@ function visaoCreditoPrivado(d) {
       cpNota(s, "historico");
     }
     if ((EX.linhas || []).length) {
-      s.appendChild(el("p", {class: "sub", text: "IDA-IPCA menos IMA-B: diferença de retorno em 12 meses, em p.p. (ANBIMA; cálculo do site)"}));
-      erGrafico(s, est, "exP", [{nome: "IDA-IPCA − IMA-B em 12 meses", cor: COR[1], largura: 2, pts: erSer(EX, "excesso_12m")}], {aria: "Retorno do IDA-IPCA menos o do IMA-B em 12 meses", fTip: (v) => gmSinal(v, 2, " p.p."), zero: "sempre"}, "99");
+      s.appendChild(el("p", {class: "sub", text: "IDA-IPCA e IDA-IPCA Infraestrutura (incentivadas) menos IMA-B: diferença de retorno em 12 meses, em p.p. (ANBIMA; cálculo do site)"}));
+      erGrafico(s, est, "exP", [{nome: "IDA-IPCA − IMA-B em 12 meses", cor: COR[1], largura: 2, pts: erSer(EX, "excesso_12m")}, {nome: "Incentivadas (IDA-IPCA Infraestrutura) − IMA-B", cor: COR[2], largura: 1.5, pts: erSer(EX, "excesso_infra_12m")}], {aria: "Retorno do IDA-IPCA menos o do IMA-B em 12 meses", fTip: (v) => gmSinal(v, 2, " p.p."), zero: "sempre"}, "99");
       const u = erUlt(erSer(EX, "excesso_12m"));
       if (u) leitura(s, `Em 12 meses até ${mesAno(u.d)}, as debêntures em IPCA renderam ${gmSinal(u.y, 2, " p.p.")} em relação às NTN-B, percentil ${cpPerc(EX.percentil)} desde 2010 (média ${gmSinal(EX.media, 2, " p.p.")}). ${EX.minimo ? `O pior momento foi ${EX.minimo[0].split("-").reverse().join("/")}, com ${gmSinal(EX.minimo[1], 2, " p.p.").replace(/\.$/, "")}.` : ""} A diferença mistura o spread recebido com ganhos e perdas por abertura ou fechamento de spreads e por diferença de duration entre os dois índices.`);
     }
@@ -8958,6 +8982,46 @@ function visaoCreditoPrivado(d) {
     cpNota(s, "ofertas");
     explica(s, "volume alto de emissões indica mercado aberto e apetite dos investidores; queda forte costuma vir com spreads abrindo e empresas adiando captações. A troca da Instrução 476 pela Resolução 160 em 2023 muda a forma de registro, então compare 2023 em diante com cuidado.",
       "o mercado primário mostra quanto as empresas conseguem se financiar fora dos bancos, e a que custo. É também a fonte de novos papéis para as carteiras de renda fixa.");
+  }
+
+  // ---------------------------------------------------------- crédito e ações na carteira dos fundos (CVM, CDA)
+  const FU = CPV.fundos || {};
+  if ((FU.linhas || []).length) {
+    const s = secao("Crédito privado e ações na carteira dos fundos", "Quanto do patrimônio dos fundos de investimento está em crédito corporativo (debêntures, notas comerciais e promissórias), crédito bancário (CDB, RDB, DPGE e letras financeiras) e ações. CVM, Composição e Diversificação das Aplicações; o patrimônio desconta as cotas de outros fundos. Cálculo do site.");
+    const NOMES_CL = [["corporativo", "Crédito corporativo"], ["bancario", "Crédito bancário"], ["acoes", "Ações"]];
+    erGrafico(s, est, "fuP", NOMES_CL.map(([k, nome], i) => ({nome, cor: COR[i], largura: 2, pontos: true, pts: erSer(FU, k + "_pct")})), {aria: "Participação de crédito e ações no patrimônio dos fundos", fTip: (v) => erPct(v, 1), fy: (v) => erN(v, 0), zero: "sempre"}, "99");
+    const col = (r, k) => r[FU.colunas.indexOf(k)];
+    // dezembro de cada ano e o mês mais novo
+    const anos = FU.linhas.filter((r, i) => r[0].endsWith("-12") || i === FU.linhas.length - 1).slice(-12).reverse();
+    tabela(s, ["Mês"].concat(...NOMES_CL.map(([, n]) => [`${n} (R$ bi)`, "% do PL"])),
+      anos.map((r) => [mesAno(r[0])].concat(...NOMES_CL.map(([k]) => [erN(col(r, k + "_bi"), 0), erPct(col(r, k + "_pct"), 1)]))));
+    s.appendChild(el("p", {class: "nota", text: "Os meses mais recentes podem mudar: fundos podem manter posições em sigilo por até 90 dias e há entregas atrasadas. A série não é a mesma do boletim da ANBIMA, que usa outra base de fundos."}));
+    explica(s, "compare a participação, não só o valor em reais: o valor cresce com o tamanho da indústria.",
+      "mostra para onde vai o dinheiro dos fundos. Muito dinheiro entrando em crédito costuma comprimir os spreads; saída costuma abrir.");
+  }
+
+  // ---------------------------------------------------------- captação dos fundos de crédito e FIDC (CVM)
+  const FX = CPV.fluxo || {};
+  if (((FX.liquida || {}).linhas || []).length) {
+    const s = secao("Captação dos fundos de crédito privado e de infraestrutura", `Entradas menos saídas de dinheiro por mês, em R$ bilhões (CVM, informe diário; último dia ${fd(FX.ultimo_dia)}, o mês em curso é parcial). O grupo sai do nome do fundo ("crédito privado"; "infra" ou "incentivado"), e os fundos em cotas ficam fora. Cálculo do site.`);
+    erGrafico(s, est, "fxP", FX.grupos.map((g, i) => ({nome: g, cor: COR[i], largura: 2, pts: erSer(FX.liquida, g)})), {aria: "Captação líquida mensal dos fundos de crédito", fTip: (v) => `R$ ${erN(v, 1)} bi`, fy: (v) => erN(v, 0), zero: "sempre"}, "5");
+    tabela(s, ["Grupo", "Patrimônio (R$ bi)", "Captação no mês (R$ bi)", "Acumulada (R$ bi)", "Meses somados", "Fundos"],
+      FX.resumo.map((r) => [r[0], erN(r[1], 0), erN(r[2], 1), erN(r[3], 1), String(r[4]), String(r[5])]));
+    explica(s, "acima de zero, entrou mais dinheiro do que saiu. Meses seguidos de saída obrigam os fundos a vender papéis.",
+      "o fluxo dos fundos é um dos motores do spread: captação forte costuma comprimir, resgate costuma abrir.");
+  }
+  const FD = CPV.fidc || {};
+  if ((FD.linhas || []).length) {
+    const u = FD.linhas[FD.linhas.length - 1], NOMES_SEG = {industria: "Indústria", imobiliario: "Imobiliário", comercio: "Comércio", servicos: "Serviços", agronegocio: "Agronegócio", financeiro: "Financeiro", cartao: "Cartão de crédito", factoring: "Factoring", setor_publico: "Setor público", judicial: "Ações judiciais", marcas: "Marcas e patentes"};
+    const s = secao("FIDC: tamanho, atraso e setor dos direitos creditórios", `Soma dos informes mensais dos FIDC entregues à CVM. Em ${mesAno(u[0])}: ${erN(u[4], 0)} fundos, patrimônio de R$ ${erN(u[1], 0)} bilhões e direitos creditórios de R$ ${erN(u[2], 0)} bilhões. Atraso = vencidos e não pagos sobre os direitos creditórios, como cada fundo declara. Cálculo do site.`);
+    s.appendChild(el("p", {class: "sub", text: "Patrimônio e direitos creditórios, R$ bilhões"}));
+    erGrafico(s, est, "fdP", [{nome: "Patrimônio", cor: COR[0], largura: 2, pts: erSer(FD, "pl_bi")}, {nome: "Direitos creditórios", cor: COR[2], largura: 2, pts: erSer(FD, "direitos_bi")}], {aria: "Patrimônio e direitos creditórios dos FIDC", fTip: (v) => `R$ ${erN(v, 0)} bi`, fy: (v) => erN(v, 0)}, "99");
+    s.appendChild(el("p", {class: "sub", text: "Vencidos e não pagos, % dos direitos creditórios"}));
+    erGrafico(s, est, "fdA", [{nome: "Atraso", cor: COR[1], largura: 2, pts: erSer(FD, "atraso_pct")}], {aria: "Atraso dos direitos creditórios dos FIDC", fTip: (v) => erPct(v, 2), fy: (v) => erN(v, 1), zero: "sempre"}, "99");
+    if ((FD.setores || []).length) tabela(s, [`Setor do lastro em ${mesAno(FD.setores_mes)}`, "R$ bilhões", "% do total"], FD.setores.map((r) => [NOMES_SEG[r[0]] || r[0], erN(r[1], 1), erPct(r[2], 1)]));
+    s.appendChild(el("p", {class: "nota", text: "Os valores são os declarados pelos fundos, sem revisão do site. FIDC que investe em cotas de outro FIDC faz parte do patrimônio aparecer duas vezes. Os meses mais recentes podem mudar."}));
+    explica(s, "atraso subindo pede atenção ao lastro e à proteção das cotas subordinadas; a média esconde diferenças grandes entre fundos e setores.",
+      "o FIDC é uma das principais formas de crédito privado e não aparece nos índices de debêntures.");
   }
 
   // ---------------------------------------------------------- 4. estoque, concentração e vencimentos
@@ -11083,7 +11147,7 @@ const VISOES = {
     rodape: "Fonte: ANBIMA, Sistema Curvas de Crédito: spreads zero-cupom sobre a curva soberana, por rating (AAA, AA e A), estimados a partir de debêntures precificadas pela ANBIMA. A base começa em 26/11/2026."},
   creditoprivado: {titulo: "Crédito privado – spreads, emissões, estoque e vencimentos", datas: () => [CPV.gerado_com || HOJE_PAG], desenhar: visaoCreditoPrivado,
     cobertura: () => { const S = CPV.secundario || {}, O = CPV.ofertas || {}, E = CPV.estoque || {}; return [S.data ? `debêntures ANBIMA de ${fd(S.data)}` : null, E.data ? `IDA de ${fd(E.data)}` : null, O.ultima_data ? `ofertas CVM até ${fd(O.ultima_data)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: ANBIMA (taxas indicativas de debêntures no mercado secundário, IDA, IMA-B e carteira teórica do IDA-GERAL), CVM (ofertas públicas de distribuição, cadastro de companhias abertas e demonstrações financeiras padronizadas), Banco Central – SGS (inadimplência 21083, Selic 432, IBC-Br 24364) e FRED (ICE BofA OAS, Moody's Aaa e Baa, SLOOS). Cálculos em scripts/credito_privado_painel.py; métodos em METODOLOGIA.md. Arquivos da ANBIMA não são redistribuídos pelo site. Conteúdo educacional e analítico: não é recomendação de investimento."},
+    rodape: "Fontes: ANBIMA (taxas indicativas de debêntures no mercado secundário, IDA, IMA-B e carteira teórica do IDA-GERAL), CVM (ofertas públicas de distribuição, cadastro de companhias abertas, demonstrações financeiras padronizadas, informe mensal de FIDC, informe diário e composição das carteiras dos fundos), Banco Central – SGS (inadimplência 21083, Selic 432, IBC-Br 24364) e FRED (ICE BofA OAS, Moody's Aaa e Baa, SLOOS). Cálculos em scripts/credito_privado_painel.py; métodos em METODOLOGIA.md. Arquivos da ANBIMA não são redistribuídos pelo site. Conteúdo educacional e analítico: não é recomendação de investimento."},
   brasil: {titulo: "Brasil – juros e inflação", datas: () => (SG["1"] || SG["432"] || {d: []}).d, maxDatas: 260, desenhar: (d) => { visaoMacro(d, "brasil"); visaoAgregados(d); },
     cobertura: () => { const ultI = (SG["433"] || {d: []}).d.slice(-1)[0], ultP = (SG["1"] || {d: []}).d.slice(-1)[0], ultF = MACRO.focus.length ? d3.max(MACRO.focus, (r) => r.data) : null;
       return [ultF ? `Focus até ${fd(ultF)}` : null, ultI ? `IPCA até ${mesAno(ultI)}` : null, ultP ? `PTAX até ${fd(ultP)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },

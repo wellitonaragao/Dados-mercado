@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: crédito privado com spread médio, incentivadas, FIDC, captação e carteira dos fundos
+
+Antes: a aba Crédito privado mostrava medianas do mercado todo, sem separar as incentivadas, sem índices lado a lado e sem dados de FIDC ou dos fundos.
+
+Depois:
+
+- Spread médio em DI+ e nas incentivadas, o diferencial entre os dois e a variação de fim de mês.
+- Tabela dos índices IDA e a linha das incentivadas no prêmio de 12 meses sobre o IMA-B.
+- FIDC (patrimônio, direitos creditórios, atraso e setor), captação dos fundos de crédito e de infraestrutura e participação de crédito e ações no patrimônio dos fundos, com três coletores novos (`fidc.py`, `fluxo_credito.py`, `fundos_carteira.py`) na coleta completa. Os blocos aparecem quando a primeira coleta gravar os dados; o histórico se completa em alguns dias.
+- Correção: papel sem preço na carteira do IDA (taxa e duration zero) deixou de ser lido como taxa zero.
+
 ## 23/12/2026: alerta de falha só quando o dado não chega
 
 Antes: qualquer fonte fora numa rodada intermediária mandava o e-mail de falha, mesmo que o dado chegasse horas depois, e o motivo só aparecia no log. Uma rodada que esperava na fila trabalhava com os dados de antes da anterior. Um pedido lento à B3 derrubava a coleta exterior inteira.
