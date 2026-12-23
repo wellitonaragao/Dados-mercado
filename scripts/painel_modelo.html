@@ -436,10 +436,10 @@ html,body{overflow-x:clip}
 .sl-barras{display:flex;gap:8px;margin-top:24px}
 .sl-barras i{display:block;width:34px;height:3px;border-radius:var(--raio-1);background:var(--banda-barra)}
 .sl-barras i.on{background:var(--banda-verde)}
-.sl-dupla{display:flex;gap:32px;margin-top:16px;opacity:0}
+.sl-dupla{display:flex;align-items:flex-end;gap:clamp(16px,2vw,32px);margin-top:16px;opacity:0}
 .sl-dupla .dif b{color:var(--sobre-marca)}
 .sl-dupla div{font-size:13px;color:var(--banda-azul)}
-.sl-dupla b{display:block;font-size:30px;color:var(--sobre-marca);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sl-dupla b{display:block;white-space:nowrap;font-size:clamp(21px,2.2vw,30px);color:var(--sobre-marca);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sl-dupla .foc b{color:var(--banda-azul)}.sl-dupla .mer b{color:var(--banda-verde)}
 .sl-svg{width:100%;height:auto;max-height:72svh;overflow:visible}
 .sl-svg text{fill:var(--banda-cinza);font-size:18px;font-family:var(--fonte)}
@@ -5346,17 +5346,22 @@ function palcoSelic(S) {
     const mAcima = mUlt[1] >= fUlt[1], rot = (txt, x, y, acima, cor) => { const t = mk("text", {x, y: y + (acima ? -12 : 12), "text-anchor": "end", "dominant-baseline": acima ? "auto" : "hanging", opacity: 0}); t.textContent = txt; t.style.fill = cor; return t; };
     const rotF = rot("Focus", X(fUlt[0]), Y(fUlt[1]), !mAcima, "#98BFE7");
     const rotM = rot("Termo do ano", X(mUlt[0]), Y(mUlt[1]), mAcima, "#69B186");
-    // DI do vértice, pontilhado, com os dois valores escritos em cada dezembro (o maior em cima, o menor embaixo)
+    // DI do vértice, pontilhado; os valores de cada dezembro vão num quadro abaixo das linhas, uma coluna por ano,
+    // porque as duas curvas andam quase juntas e números ao lado dos pontos ficam uns sobre os outros
+    // atalho: o quadro fica entre 0% e 6% do eixo; rever se a Selic ou o Focus chegarem perto de 7%
     const gDI = mk("g", {opacity: 0});
     const emG = (tag, at, txt) => { const e = mk(tag, at); gDI.appendChild(e); if (txt) { e.textContent = txt; } return e; };
     if (DI.length) {
       emG("path", {d: caminho(DI), fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "2 5", "stroke-linecap": "round"});
-      S.di.forEach(([d, v]) => {
-        const m = (S.mercado.find((q) => q[0] === d) || [d, v])[1];
-        emG("circle", {cx: X(d), cy: Y(v), r: 4.5, fill: "none", stroke: "#fff", "stroke-width": 1.5});
-        emG("circle", {cx: X(d), cy: Y(m), r: 3.5, fill: "#69B186"});
-        const t1 = emG("text", {x: X(d), y: Y(Math.max(v, m)) - 14, "text-anchor": "middle"}, (v >= m ? "DI " + br(v) : "termo " + br(m))); t1.style.fill = v >= m ? "#fff" : "#69B186";
-        const t2 = emG("text", {x: X(d), y: Y(Math.min(v, m)) + 22, "text-anchor": "middle"}, (v >= m ? "termo " + br(m) : "DI " + br(v))); t2.style.fill = v >= m ? "#69B186" : "#fff";
+      const linhas = [["DI do vértice", S.di, "#fff"], ["Termo do ano", S.mercado, "#69B186"], ["Focus", S.focus, "#98BFE7"]], yq = (i) => 330 + i * 40;
+      linhas.forEach(([nome, , cor], i) => { emG("text", {x: X(ult[0]) - 14, y: yq(i + 1), "text-anchor": "end"}, nome).style.fill = cor; });
+      S.di.forEach(([d], k) => {
+        const cls = (S.di.length - 1 - k) % 2 ? "par" : "";  // no celular, um ano sim, outro não, sempre com o último
+        emG("text", {x: X(d), y: yq(0), "text-anchor": "middle", class: cls}, ma(d).replace("/20", "/"));
+        linhas.forEach(([, L, cor], i) => {
+          const q = L.find((v) => v[0] === d); if (q && i < 2) emG("circle", {cx: X(d), cy: Y(q[1]), r: i ? 3.5 : 4.5, fill: i ? cor : "none", stroke: i ? "none" : cor, "stroke-width": 1.5});
+          emG("text", {x: X(d), y: yq(i + 1), "text-anchor": "middle", class: cls}, q ? br(q[1]) : "–").style.fill = cor;
+        });
       });
     }
     const rider = document.createElementNS(NS, "g"); rider.innerHTML = '<circle r="12" fill="#69B186" opacity=".25"/><circle r="5" fill="#fff"/>'; svg.appendChild(rider);
@@ -5385,7 +5390,7 @@ function palcoSelic(S) {
           const h = valorEm(pernas[i], kk); num.textContent = br(h[1]); quando.textContent = ma(h[0]); } });
       const k4 = saida3(limitar(u - 3));
       pf.style.strokeDashoffset = String(1 - k4); pm.style.strokeDashoffset = String(1 - k4);
-      // o rótulo do fim da linha da curva daria lugar aos valores de cada ponto
+      // com o quadro de valores, o nome da curva já está na linha dele
       rotF.setAttribute("opacity", k4 > .95 ? 1 : 0); rotM.setAttribute("opacity", k4 > .95 && !DI.length ? 1 : 0); gDI.setAttribute("opacity", k4 > .95 ? 1 : 0);
       dupla.style.opacity = String(faixaDe(k4, .2, .8));
       const vf = valorEm(S.focus, k4)[1], vm = valorEm(S.mercado, k4)[1];

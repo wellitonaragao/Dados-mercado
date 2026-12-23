@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: trajetória da Selic com os valores num quadro
+
+Antes: em "Explorar trajetória", os valores do DI e do termo de cada ano ficavam ao lado dos pontos e se sobrepunham, porque as duas curvas andam quase juntas.
+
+Depois: as linhas ficam só com os pontos, e os valores vão num quadro no mesmo gráfico, com uma coluna por dezembro e uma linha para DI do vértice, termo do ano e Focus. No celular, o quadro mostra um ano sim, outro não; a tabela do Resumo continua com todos. Os três números à esquerda não quebram mais de linha.
+
 ## 23/12/2026: eixo dos gráficos se ajusta quando a legenda esconde linhas
 
 Antes: nos gráficos que partem sempre do zero (ex.: spread das debêntures), esconder uma linha pela legenda não mudava o eixo, e a que ficava aparecia achatada.
