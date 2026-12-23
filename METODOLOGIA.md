@@ -229,7 +229,7 @@ Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e
 
 ## Página Resumo: trajetória da Selic, números do dia e faixa fixa
 
-- **Trajetória da Selic que se desenha com a rolagem** (topo do Resumo): Selic meta mensal desde 2021 (SGS 432, último valor de cada mês), Selic do Focus no fim de cada um dos próximos três anos e taxa a termo da curva prefixada da ANBIMA (ETTJ) para 1, 2 e 3 anos à frente: (1 + taxa de n anos)ⁿ ÷ (1 + taxa de n−1 anos)ⁿ⁻¹ − 1. Montada em `scripts/mundo_painel.py` (`selic_trajetoria`). As quatro etapas (choque, alívio, novo ciclo, dois caminhos) são cortadas nos pontos de virada da própria série (o pico do primeiro ciclo e o fundo seguinte), e os textos são montados com os números.
+- **Trajetória da Selic que se desenha com a rolagem** (topo do Resumo): Selic meta mensal desde 2021 (SGS 432, último valor de cada mês), Selic do Focus no fim dos quatro próximos anos e o que a curva de DI1 da B3 embute para cada um deles, com as taxas de ajuste do último pregão. **DI do vértice**: a taxa do contrato de janeiro seguinte (F28 para dez/27), média de hoje até lá. **Taxa a termo do ano**: a média só daquele ano, ((1 + DI do fim)^(du₂/252) ÷ (1 + DI do começo)^(du₁/252))^(252/(du₂ − du₁)) − 1, entre o contrato de janeiro do ano e o do ano seguinte; se o contrato do começo já venceu, vale o próprio DI. As duas incluem prêmio de risco e são médias do período, não a Selic do último dia do ano, que é o que o Focus informa. Montada em `scripts/mundo_painel.py` (`selic_trajetoria`). As quatro etapas (choque, alívio, novo ciclo, dois caminhos) são cortadas nos pontos de virada da própria série (o pico do primeiro ciclo e o fundo seguinte), e os textos são montados com os números.
 - **Números do dia**: oito indicadores do resumo (`cenario.numeros`), com a variação em 12 meses. Quando o painel sai da tela, uma faixa fina com os mesmos números fica presa no alto.
 - **Rolagem**: um laço só de `requestAnimationFrame` com Lenis (suavização da roda do mouse). Com "reduzir movimento" ativado no sistema, não há suavização e o desenho acompanha a rolagem sem animação extra.
 
@@ -447,7 +447,10 @@ O que mede: onde estão os principais preços e taxas, quanto andaram e se o ní
 - Movimento fora do comum: variação do dia dividida pelo desvio-padrão das 252 variações anteriores; aparece a partir de 2.
 - Mapa de calor: variação da janela dividida pelo desvio-padrão de uma variação de um passo vezes a raiz do número de passos.
 - Revisões do Focus: mediana de hoje contra a de 4 semanas antes, para o ano corrente e o seguinte; limiares de 0,10 p.p. (IPCA, PIB), 0,25 p.p. (Selic) e R$ 0,05 (câmbio).
+- Extremos históricos: mesma conta de percentil, na janela de 5 (padrão) ou 10 anos, escolhida na própria seção. Ficam fora as expectativas e as séries com menos de 5 anos.
 - Tudo está em `config/visao_geral.json` e é calculado por `scripts/visao_geral.py`, testado em `testes/test_visao_geral.py`.
+
+**Setas no painel dos Números do dia.** Cada vencimento ou prazo tem valor, variações e histórico próprios, gerados por `scripts/numeros_vertices.py` em `numeros_vertices.json`, que a página busca só quando o painel abre. DI: contratos de janeiro, com a taxa de ajuste do próprio contrato. DAP: um vencimento por ano, o de mais contratos em aberto entre os que tiveram em média ao menos 10 negócios nos últimos 20 pregões. NTN-B: prazo constante (2 a 30 anos, interpolação linear por dias úteis entre as taxas indicativas da ANBIMA, desde 2015, a mesma conta do número de 10 anos) ou cada título. Dólar: ajuste de cada contrato futuro (`dados/b3/ajustes_dol.csv`, desde 16/11/2021), em reais por dólar, com os negócios do último pregão. Treasuries: 3 meses a 30 anos (FRED, DGS). Contratos longos com poucos negócios têm preço de ajuste calculado pela bolsa e devem ser lidos com cuidado.
 
 ## Política monetária (página Brasil, etapa 04)
 
