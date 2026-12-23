@@ -23,7 +23,7 @@ NIVEIS = {
     "avancado": ["formula", "limitacoes", "erros_comuns", "referencias"],
 }
 METADADOS = ["id", "nome", "visoes", "secoes", "fonte", "unidade", "frequencia", "data_base", "licenca", "revisao"]
-VISOES = {"cenario", "posicionamento", "politica", "di1", "ntnb", "ettj", "curva", "credito", "indices", "monetaria", "divida", "economia", "global", "liquidez", "creditoprivado", "indicadores",
+VISOES = {"cenario", "posicionamento", "politica", "indicesglobais", "di1", "ntnb", "ettj", "curva", "credito", "indices", "monetaria", "divida", "economia", "global", "liquidez", "creditoprivado", "indicadores",
           "brasil", "atividade", "fiscal", "exterior", "bolsa", "quantlab", "dados",
           "academia", "laboratorios", "casos", "progresso", "conceitos", "bancoscentrais", "assistente"}  # Sobre, Research e Institucional saíram em 15/12/2026
 
