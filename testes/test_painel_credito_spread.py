@@ -49,6 +49,8 @@ def test_indice_do_site_tem_diferencial_e_variacao_mensal():
     ("Ações", "Ação preferencial", "acoes"),
     ("Ações e outros TVM cedidos em empréstimo", "Ação ordinária", "acoes"),
     ("Obrigações por ações recebidas em empréstimo", "Ação ordinária", None),
+    ("Ações e outros TVM cedidos em empréstimo", "", "acoes"),
+    ("Certificado ou recibo de depósito de valores mobiliários", "", "acoes"),
     ("Títulos Públicos", "LFT", None),
 ])
 def test_classifica_o_tipo_de_ativo(aplic, ativo, classe):
@@ -112,3 +114,10 @@ def test_fluxo_mensal_soma_o_mes_e_usa_o_patrimonio_do_ultimo_dia():
                       "liquida": [8.0, -4.0], "pl": [100.0, 110.0], "fundos": [3, 4]})
     r = fx.mensal(d, "2026-10").iloc[0]
     assert (r.liquida, r.pl, r.fundos, r.ultimo_dia) == (4.0, 110.0, 4, "2026-10-02")
+
+
+def test_fluxo_ignora_dias_finais_incompletos():
+    d = pd.DataFrame({"data": ["2026-12-01", "2026-12-02"], "grupo": [fx.CREDITO] * 2, "captacao": [10.0, 5.0], "resgate": [2.0, 9.0],
+                      "liquida": [8.0, -4.0], "pl": [100.0, 40.0], "fundos": [100, 60]})
+    r = fx.mensal(d, "2026-12").iloc[0]
+    assert (r.liquida, r.pl, r.ultimo_dia) == (8.0, 100.0, "2026-12-01")

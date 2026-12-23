@@ -43,6 +43,10 @@ def mapa() -> pd.DataFrame:
 def mensal(diario: pd.DataFrame, mes: str) -> pd.DataFrame:
     """Soma os fluxos do mês; PL e número de fundos são os do último dia."""
     d = diario[diario.grupo.isin([INFRA, CREDITO]) & diario.data.str.startswith(mes)].sort_values("data")
+    # os últimos dias chegam aos poucos: fica fora o fim do mês com menos de 95% dos fundos do grupo, senão o PL cai sozinho
+    cheio = d.fundos >= 0.95 * d.groupby("grupo").fundos.transform("max")
+    ultimo = d[cheio].groupby("grupo").data.max()
+    d = d[d.data <= d.grupo.map(ultimo)]
     if d.empty:
         return pd.DataFrame(columns=COLUNAS[:-1])
     g = d.groupby("grupo")
