@@ -7015,19 +7015,25 @@ function avEscolha(rotulo, itens, marcado, aoMudar) {
 }
 // ---------------------------------------------------------------- quadros do TradingView
 function avQuadro(c, quadro, cfg, altura, titulo) {
-  const tema = ESCURO() ? "dark" : "light", conf = {...cfg, locale: "br", width: "100%", height: altura, ...(quadro === "advanced-chart" ? {theme: tema} : {colorTheme: tema})};
+  const tema = ESCURO() ? "dark" : "light", conf = {...cfg, locale: "br", width: "100%", height: altura, colorTheme: tema};
   const f = el("iframe", {class: "av-quadro", title: titulo, loading: "lazy", referrerpolicy: "no-referrer-when-downgrade",
     src: `https://www.tradingview-widget.com/embed-widget/${quadro}/?locale=br#${encodeURIComponent(JSON.stringify(conf))}`});
   f.style.height = altura + "px"; c.replaceChildren(f);
 }
 const avNotaTV = (s) => s.appendChild(el("p", {class: "nota", text: "Quadro do TradingView, com o atraso de cada bolsa. Se ficar em branco, confira a conexão ou o bloqueador de anúncios."}));
-const AV_CANDLE = {interval: "5", range: "1D", timezone: "America/Sao_Paulo", style: "3", hide_top_toolbar: true, allow_symbol_change: false, save_image: false};
+// gráfico do dia com o mesmo desenho dos gráficos da B3 (avGrafico): linha da marca, sem grade, sem volume, preço em cima e eixo à esquerda
+function avDiaTV(c, sim, nome) {
+  const cor = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  avQuadro(c, "symbol-overview", {symbols: [[nome, sim + "|1D"]], chartType: "line", lineWidth: 2, lineType: 0, color: COR[0], lineColor: COR[0], gridLineColor: "rgba(0,0,0,0)",
+    fontColor: cor("--texto-2"), widgetFontColor: cor("--texto"), backgroundColor: cor("--superficie"), fontFamily: "Inter, sans-serif", fontSize: "12", hideVolume: true, hideDateRanges: true,
+    hideSymbolLogo: true, scalePosition: "left", scaleMode: "Normal", valuesTracking: "1", changeMode: "price-and-percent", dateRanges: ["1d|1"]}, CELULAR() ? 320 : 360, `Gráfico do dia: ${nome}`);
+}
 // escolher um ativo e ver o dia dele, com a tabela de todos logo abaixo
 function avAtivos(c, chave, titulo, sub, grupos, opcoes = {}) {
   const E = ESTADO.vivo, todos = grupos.flatMap(([, L]) => L), sel = todos.some(([x]) => x === E[chave]) ? E[chave] : todos[0][0];
   const s = secao(titulo, sub); c.appendChild(s);
   const g = el("div", {class: "av-grafico"});
-  const ver = (sim) => { E[chave] = sim; avQuadro(g, "advanced-chart", {...AV_CANDLE, symbol: sim}, CELULAR() ? 340 : 440, "Gráfico do dia"); };
+  const ver = (sim) => { E[chave] = sim; avDiaTV(g, sim, todos.find(([x]) => x === sim)[1]); };
   const caixa = el("select", {"aria-label": "Ativo do gráfico"});
   grupos.forEach(([nome, L]) => { const og = el("optgroup", {label: nome}); L.forEach(([sim, t]) => og.appendChild(new Option(t, sim))); caixa.appendChild(og); });
   caixa.value = sel; caixa.onchange = () => ver(caixa.value);
@@ -7170,7 +7176,7 @@ function avDolar(c) {
   const num = el("p", {class: "av-num", "aria-live": "polite", text: "Buscando…"}), nota = el("p", {class: "nota"});
   const g = el("div", {class: "av-grafico"});
   s.append(el("h3", {class: "av-nome", text: "Dólar à vista"}), num, nota, g);
-  avQuadro(g, "advanced-chart", {...AV_CANDLE, symbol: "FX_IDC:USDBRL"}, CELULAR() ? 300 : 400, "Dólar à vista: gráfico do dia"); avNotaTV(s);
+  avDiaTV(g, "FX_IDC:USDBRL", "Dólar à vista"); avNotaTV(s);
   const f = secao("Dólar futuro", "Escolha um contrato na tabela para ver o dia dele. Os vencimentos longos quase não negociam."); c.appendChild(f);
   const painel = avPainelDia(f), tab = avTabela(f, ["Contrato", "Vencimento", "Agora (R$/US$)", "No dia", "Negócios", "Em aberto"]);
   let L = [];

@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: Mercado agora com o mesmo desenho em todas as abas
+
+Antes: Bolsa EUA, Dólar à vista, Moedas, Índices do mundo, Commodities e Cripto usavam o quadro completo do TradingView (área azul, grade, volume). A variação ao lado do preço era a do último minuto, não a do dia.
+
+Depois: o gráfico do dia dessas abas segue o da Bolsa Brasil: linha na cor da marca, sem grade nem volume, preço grande em cima e eixo à esquerda. A variação passou a ser a do dia, igual à da tabela.
+
+Como: quadro `symbol-overview` do TradingView (função `avDiaTV`). Os dados continuam vindo dele, porque a B3 só cobre o Brasil. Limites: o selo do TradingView fica no gráfico e não há linha tracejada do fechamento anterior.
+
 ## 23/12/2026: Índices globais com as duas contas da proteção para o real
 
 Antes: a linha protegida usava só CDI − juro dos EUA, que rendeu mais que a conta com o custo de mercado.
