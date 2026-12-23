@@ -347,10 +347,15 @@ def vivo_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
-        return {"acoes": bolsa_painel.carteira_viva()}
+        out = {"acoes": bolsa_painel.carteira_viva()}
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"Mercado ao vivo: {e}")
-        return {}
+        out = {}
+    try:  # prazos acima de 1 dia nos gráficos de DI, DAP e dólar futuro
+        bolsa_painel.historico_futuros(SAIDA.parent / "mercados")
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"Mercado ao vivo, histórico dos contratos: {e}")
+    return out
 
 
 def indices_globais_seguro() -> dict:
