@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: página Mercado agora – ao vivo
+
+Antes: as cotações ao vivo apareciam só como números soltos no Resumo (Ibovespa, dólar, DI e DAP), sem lugar para ver várias ações nem o gráfico do dia.
+
+Depois: nova página em Mercados (`aovivo.html`), abaixo de "Fluxo, Ibovespa e fundos", com onze abas que só carregam quando abertas: Bolsa Brasil (76 ações do Ibovespa, com o dia de cada uma), Bolsa EUA, DI, DAP, Dólar, Moedas, Índices do mundo, Mapa de calor, Maiores altas e baixas, Commodities e Cripto.
+
+Como: B3 (cotação e negócios do dia), AwesomeAPI (dólar à vista) e quadros do TradingView, todos buscados pelo navegador de quem abre; nada é gravado no repositório. Limites: fora do Brasil os índices e as commodities são contratos (CFDs) que acompanham o ativo; minério de ferro não tem cotação ao vivo gratuita; o S&P 500 oficial e o VIX oficial não são liberados nos quadros.
+
 ## 23/12/2026: ajustes no Resumo e nos gráficos
 
 Antes: a Selic mostrava três anos de uma taxa a termo da ANBIMA; cada número do quadro abria um só histórico; Política e Posicionamento ficavam em blocos recolhidos no pé do resumo; os extremos olhavam 10 anos; as legendas sobre os gráficos seguiam a ordem das séries.

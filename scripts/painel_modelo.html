@@ -603,6 +603,19 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 .kpi .selo.ok{background:var(--pos-suave);color:var(--pos)}.kpi .selo.atraso{background:var(--linha);color:var(--texto-2)}.kpi .selo.parado{background:var(--alerta-suave);color:var(--alerta)}
 .kpi.vivo .v{color:var(--texto)}
 .mundo-agora .tradingview-widget-container{min-height:72px}
+/* ===== Mercado agora – ao vivo (23/12/2026) ===== */
+.av-corpo{min-width:0}.av-abas{margin-bottom:var(--e-6)}
+.av-quadro{display:block;width:100%;border:0;color-scheme:light}
+.av-grafico{margin-top:12px}
+.av-nome{margin:16px 0 0;font-size:15px}
+.av-num{margin:2px 0 0;font-size:14px;color:var(--texto);font-variant-numeric:tabular-nums}.av-num b{font-size:24px;font-weight:600}.av-num span{margin-left:8px}
+.av-alta{color:var(--pos)}.av-baixa{color:var(--neg)}.av-alta::before{content:"▲ ";font-size:.75em}.av-baixa::before{content:"▼ ";font-size:.75em}
+.grafico .av-ref{stroke:var(--texto-3);stroke-width:1.2;stroke-dasharray:4 4}
+.av-tab.av-curta>tbody>tr:nth-child(n+16){display:none}.av-tab .link-botao{min-height:32px;font-weight:600}
+.av-busca{font:inherit;font-size:14px;min-height:40px;padding:4px 12px;width:min(320px,100%);background:var(--superficie);color:var(--texto);border:1px solid var(--linha-forte);border-radius:var(--raio-2)}
+.av-busca+*{margin-left:8px}
+.av-duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 var(--e-6)}.av-duas h3{margin:12px 0 0;font-size:15px}
+@media (max-width:767.98px){.av-busca{font-size:16px}.av-tab .link-botao{min-height:44px}}
 /* ===== modo noturno (botão no topo; escolha guardada no navegador) ===== */
 #btn-tema{flex:none;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;justify-content:center;background:transparent;color:var(--banda-texto-2);border:1px solid var(--banda-borda);border-radius:var(--raio-2);padding:0 12px;font-weight:500;font-size:14px;margin-right:8px}
 #btn-tema:hover{color:var(--banda-texto);border-color:var(--banda-borda);background:var(--banda-hover)}
@@ -1339,6 +1352,7 @@ select{max-width:100%;text-overflow:ellipsis}
           <option value="liquidez">Liquidez global – bancos centrais, condições financeiras, fluxos e commodities</option>
           <option value="graficos">Gráficos – índices de bolsa, moedas e commodities</option>
           <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
+          <option value="aovivo">Mercado agora – Ao vivo</option>
           <option value="indicesglobais">Índices globais – ações e renda fixa do mundo</option>
           </optgroup>
           <optgroup label="Macro Academy">
@@ -6906,6 +6920,310 @@ const PERGUNTAS = {
 };
 const PAINEL = document.getElementById("painel-ed"), ED_CORPO = document.getElementById("ed-corpo");
 let PAINEL_ORIGEM = null;
+// ============================================================ Mercado agora – ao vivo (pedido de 23/12/2026)
+// Tudo é buscado pelo navegador de quem abre a página, e cada aba só carrega quando é aberta. B3 (ações, índice e futuros):
+// consulta pública, com até 15 minutos de atraso. Dólar à vista: AwesomeAPI. Bolsas de fora, moedas, commodities, cripto e
+// mapas de calor: quadros do TradingView, com o atraso de cada bolsa.
+const AV_ABAS = [["brasil", "Bolsa Brasil"], ["eua", "Bolsa EUA"], ["di", "DI"], ["dap", "DAP"], ["dolar", "Dólar"], ["moedas", "Moedas"],
+  ["mundo", "Índices do mundo"], ["calor", "Mapa de calor"], ["destaques", "Maiores altas e baixas"], ["commodities", "Commodities"], ["cripto", "Cripto"]];
+const AV_PARAR = [];  // desliga relógios e ouvintes da aba que está aberta
+const AV_COT = new Map();  // última cotação de cada ação, para as abas Bolsa Brasil e Maiores altas e baixas
+const avParar = () => AV_PARAR.splice(0).forEach((f) => f());
+function avRelogio(f) { f(); const t = setInterval(() => { if (!document.hidden) f(); }, 60000); AV_PARAR.push(() => clearInterval(t)); }
+const avJson = (u) => fetch(u, {cache: "no-store"}).then((r) => r.ok ? r.json() : null).catch(() => null);
+async function avCotacao(sim) {
+  const j = await avJson(B3API + "instrumentQuotation/" + sim), s = j && j.Trad && j.Trad[0] && j.Trad[0].scty && j.Trad[0].scty.SctyQtn;
+  if (s && s.curPrc != null) AV_COT.set(sim, {v: s.curPrc, var: s.prcFlcn ?? null, min: s.minPric ?? null, max: s.maxPric ?? null, hora: j.Msg && j.Msg.dtTm});
+  return AV_COT.get(sim) || null;
+}
+// uma cotação por pedido à B3: no máximo 8 ao mesmo tempo
+async function avCotacoes(sims, pintar) {
+  const fila = sims.slice();
+  await Promise.all(Array.from({length: 8}, async () => { while (fila.length) { const s = fila.shift(); await avCotacao(s); pintar(s); } }));
+}
+// negócios do dia, minuto a minuto (o pregão mais recente que a B3 tiver)
+async function avDia(sim) {
+  const j = await avJson(B3API + "DailyFluctuationHistory/" + sim), T = j && j.TradgFlr, L = T && T.scty && T.scty.lstQtn;
+  if (!L) return null;
+  return {data: T.date, pts: L.filter((q) => q.closPric != null && q.dtTm).map((q) => ({m: +q.dtTm.slice(0, 2) * 60 + +q.dtTm.slice(3, 5), h: q.dtTm.slice(0, 5), v: q.closPric}))};
+}
+const avData = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "";
+const avSeta = (v) => v == null || isNaN(v) ? "–" : sinalPct(v).replace(/^-/, "−");  // a seta de alta e queda entra pelo CSS, para a coluna ordenar como número
+const avTom = (v) => v > 0 ? "av-alta" : v < 0 ? "av-baixa" : "";
+// gráfico do dia: hora no eixo, linha tracejada na referência (fechamento ou ajuste anterior)
+function avGrafico(g, pts, ref, refNome, fy, dif, aria) {
+  g.replaceChildren();
+  if (!pts || pts.length < 2) { vazio(g, "Ainda não há negócios suficientes para desenhar o dia."); return; }
+  const W = Math.max(260, g.clientWidth || 600), H = 260, m = {t: 12, r: 12, b: 26};
+  const todos = pts.map((p) => p.v).concat(ref != null ? [ref] : []), [a, b] = d3.extent(todos), f = (b - a) * 0.1 || Math.abs(a) * 0.002 || 1;
+  const y = d3.scaleLinear([a - f, b + f], [H - m.b, m.t]).nice(4);
+  m.l = 10 + 7 * Math.max(...y.ticks(4).map((v) => fy(v).length));
+  const x = d3.scaleLinear(d3.extent(pts, (p) => p.m), [m.l, W - m.r]);
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
+  svg.append("g").attr("class", "eixo eixo-y").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
+  const [h0, h1] = x.domain(), passo = Math.max(60, Math.ceil((h1 - h0) / Math.max(2, Math.floor((W - m.l) / 80)) / 60) * 60);
+  svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(h0 / 60) * 60, h1 + 1, passo)).tickSize(0).tickPadding(8).tickFormat((v) => Math.floor(v / 60) + "h")).call((e) => e.select(".domain").remove());
+  if (ref != null) svg.append("line").attr("class", "av-ref").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(ref)).attr("y2", y(ref));
+  svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 1.8).attr("stroke-linejoin", "round").attr("d", d3.line((p) => x(p.m), (p) => y(p.v))(pts));
+  const ult = pts[pts.length - 1];
+  svg.append("circle").attr("cx", x(ult.m)).attr("cy", y(ult.v)).attr("r", 3.4).attr("fill", COR[0]);
+  const guia = svg.append("line").attr("class", "mira").attr("y1", m.t).attr("y2", H - m.b).attr("visibility", "hidden");
+  const tip = el("div", {class: "tip"}); tip.hidden = true; g.appendChild(tip);
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent").style("touch-action", "pan-y")
+    .on("pointermove pointerdown", (ev) => {
+      const [px, py] = d3.pointer(ev, g), k = Math.min(pts.length - 1, d3.bisectCenter(pts.map((p) => p.m), x.invert(px))), p = pts[k];
+      guia.attr("x1", x(p.m)).attr("x2", x(p.m)).attr("visibility", "visible");
+      tip.replaceChildren(el("div", {class: "th", text: p.h}), el("div", {class: "tr"}, el("span", {text: "Valor"}), el("span", {text: fy(p.v)})),
+        ref != null ? el("div", {class: "tr"}, el("span", {text: refNome}), el("span", {text: dif(p.v, ref)})) : null);
+      tip.hidden = false;
+      const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, py - 10) + "px";
+    }).on("pointerleave", () => { tip.hidden = true; guia.attr("visibility", "hidden"); });
+}
+// cartão do gráfico do dia: mostrar(sim, meta) troca o ativo; atualizar() busca de novo
+function avPainelDia(s) {
+  const nome = el("h3", {class: "av-nome"}), num = el("p", {class: "av-num", "aria-live": "polite"}), nota = el("p", {class: "nota"}), g = el("div", {class: "grafico"});
+  s.append(nome, num, g, nota);
+  let atual = null, pedido = 0;
+  const atualizar = async () => {
+    if (!atual) return;
+    const {sim, meta} = atual, n = ++pedido, [dia, c] = await Promise.all([avDia(sim), meta.cotacao ? meta.cotacao() : avCotacao(sim)]);
+    if (n !== pedido || !g.isConnected) return;  // a pessoa já escolheu outro ativo
+    if (dia && meta.escala) dia.pts.forEach((p) => { p.v /= meta.escala; });  // o dólar futuro vem cotado por US$ 1.000
+    const ref = meta.ref ? meta.ref(c) : c && c.var != null ? c.v / (1 + c.var / 100) : null;
+    const fy = meta.fy || ((v) => fBR(v, 2)), dif = meta.dif || ((v, r) => avSeta((v / r - 1) * 100));
+    nome.textContent = meta.nome;
+    const v = c ? c.v : dia && dia.pts.length ? dia.pts[dia.pts.length - 1].v : null, d = v != null && ref != null ? dif(v, ref) : "";
+    num.replaceChildren(el("b", {text: v == null ? "–" : fy(v)}), d ? el("span", {class: meta.neutro ? "" : avTom(v - ref), text: " " + d}) : null);
+    avGrafico(g, dia && dia.pts, ref, meta.refNome || "Sobre o fechamento anterior", fy, dif, `${meta.nome}: negócios do dia`);
+    nota.textContent = dia ? `Pregão de ${avData(dia.data)}. Linha tracejada: ${meta.refLinha || "fechamento anterior"}. B3, com até 15 minutos de atraso.` : "A B3 não respondeu agora. A página tenta de novo em um minuto.";
+  };
+  return {atualizar, mostrar: (sim, meta) => { atual = {sim, meta}; nome.textContent = meta.nome; num.textContent = ""; nota.textContent = ""; vazio(g, "Buscando na B3…"); return atualizar(); }};
+}
+function avTabela(s, cab, ordena = false) {  // ordena: cabeçalhos clicáveis, só onde as linhas não são refeitas a cada minuto
+  const corpo = el("tbody"), t = el("table", {class: "av-tab", "data-compacta": "0", ...(ordena ? {} : {"data-ordem": "0"})}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), corpo);
+  s.appendChild(el("div", {class: "tabela-wrap"}, t));
+  return {t, corpo};
+}
+function avEscolha(rotulo, itens, marcado, aoMudar) {
+  const box = el("div", {class: "qh-per", role: "group", "aria-label": rotulo}, itens.map(([v, t]) => { const b = el("button", {type: "button", text: t, "data-v": v, "aria-pressed": String(v === marcado)});
+    b.onclick = () => { box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); aoMudar(v); }; return b; }));
+  return box;
+}
+// ---------------------------------------------------------------- quadros do TradingView
+function avQuadro(c, quadro, cfg, altura, titulo) {
+  const tema = ESCURO() ? "dark" : "light", conf = {...cfg, locale: "br", width: "100%", height: altura, ...(quadro === "advanced-chart" ? {theme: tema} : {colorTheme: tema})};
+  const f = el("iframe", {class: "av-quadro", title: titulo, loading: "lazy", referrerpolicy: "no-referrer-when-downgrade",
+    src: `https://www.tradingview-widget.com/embed-widget/${quadro}/?locale=br#${encodeURIComponent(JSON.stringify(conf))}`});
+  f.style.height = altura + "px"; c.replaceChildren(f);
+}
+const avNotaTV = (s) => s.appendChild(el("p", {class: "nota", text: "Quadro do TradingView, com o atraso de cada bolsa. Se ficar em branco, confira a conexão ou o bloqueador de anúncios."}));
+const AV_CANDLE = {interval: "5", range: "1D", timezone: "America/Sao_Paulo", style: "3", hide_top_toolbar: true, allow_symbol_change: false, save_image: false};
+// escolher um ativo e ver o dia dele, com a tabela de todos logo abaixo
+function avAtivos(c, chave, titulo, sub, grupos, opcoes = {}) {
+  const E = ESTADO.vivo, todos = grupos.flatMap(([, L]) => L), sel = todos.some(([x]) => x === E[chave]) ? E[chave] : todos[0][0];
+  const s = secao(titulo, sub); c.appendChild(s);
+  const g = el("div", {class: "av-grafico"});
+  const ver = (sim) => { E[chave] = sim; avQuadro(g, "advanced-chart", {...AV_CANDLE, symbol: sim}, CELULAR() ? 340 : 440, "Gráfico do dia"); };
+  const caixa = el("select", {"aria-label": "Ativo do gráfico"});
+  grupos.forEach(([nome, L]) => { const og = el("optgroup", {label: nome}); L.forEach(([sim, t]) => og.appendChild(new Option(t, sim))); caixa.appendChild(og); });
+  caixa.value = sel; caixa.onchange = () => ver(caixa.value);
+  s.append(el("div", {class: "controles"}, el("label", {class: "controle"}, "Gráfico do dia de ", caixa)), g);
+  ver(sel);
+  if (!opcoes.semTabela) {
+    const t = secao("Todos agora"); c.appendChild(t);
+    const q = el("div"); t.appendChild(q);
+    avQuadro(q, "market-quotes", {showSymbolLogo: false, symbolsGroups: grupos.map(([nome, L]) => ({name: nome, symbols: L.map(([name, displayName]) => ({name, displayName}))}))},
+      60 + 36 * (todos.length + grupos.length), titulo + ": cotações");
+    avNotaTV(t);
+  }
+}
+const avSim = (prefixo, lista) => lista.split(" ").map((x) => [prefixo + ":" + x, x]);
+const AV_EUA = [["Tecnologia", [...avSim("NASDAQ", "AAPL MSFT NVDA AMZN GOOGL META TSLA AVGO NFLX AMD INTC ADBE"), ...avSim("NYSE", "ORCL CRM UBER")]],
+  ["Finanças", avSim("NYSE", "BRK.B JPM BAC GS MS V MA")], ["Saúde", avSim("NYSE", "UNH LLY JNJ PFE MRK")],
+  ["Consumo", [...avSim("NASDAQ", "WMT COST PEP"), ...avSim("NYSE", "PG KO HD MCD NKE DIS")]], ["Energia e indústria", avSim("NYSE", "XOM CVX CAT BA")],
+  ["ETFs", [["AMEX:SPY", "SPY (S&P 500)"], ["NASDAQ:QQQ", "QQQ (Nasdaq 100)"], ["AMEX:IWM", "IWM (empresas menores)"], ["AMEX:EEM", "EEM (emergentes)"], ["NASDAQ:TLT", "TLT (Treasuries longos)"], ["AMEX:AGG", "AGG (renda fixa dos EUA)"]]]];
+const AV_MUNDO = [["Américas", [["BMFBOVESPA:IBOV", "Ibovespa"], ["FOREXCOM:SPXUSD", "S&P 500"], ["FOREXCOM:NSXUSD", "Nasdaq 100"], ["FOREXCOM:DJI", "Dow Jones"], ["OANDA:US2000USD", "Russell 2000"]]],
+  ["Europa", [["OANDA:EU50EUR", "Euro Stoxx 50"], ["OANDA:DE30EUR", "DAX (Alemanha)"], ["OANDA:UK100GBP", "FTSE 100 (Reino Unido)"], ["OANDA:FR40EUR", "CAC 40 (França)"]]],
+  ["Ásia e Oceania", [["OANDA:JP225USD", "Nikkei 225 (Japão)"], ["OANDA:HK33HKD", "Hang Seng (Hong Kong)"], ["OANDA:CN50USD", "China A50"], ["OANDA:AU200AUD", "ASX 200 (Austrália)"]]],
+  ["Volatilidade", [["CAPITALCOM:VIX", "VIX"]]]];
+const AV_COMM = [["Energia", [["OANDA:BCOUSD", "Petróleo Brent"], ["OANDA:WTICOUSD", "Petróleo WTI"], ["OANDA:NATGASUSD", "Gás natural"]]],
+  ["Metais", [["OANDA:XAUUSD", "Ouro"], ["OANDA:XAGUSD", "Prata"], ["OANDA:XPTUSD", "Platina"], ["OANDA:XCUUSD", "Cobre"]]],
+  ["Agrícolas", [["OANDA:SOYBNUSD", "Soja"], ["OANDA:CORNUSD", "Milho"], ["OANDA:WHEATUSD", "Trigo"], ["OANDA:SUGARUSD", "Açúcar"], ["CAPITALCOM:COFFEEARABICA", "Café arábica"]]]];
+const AV_CRIPTO = [["Em dólar", [["BITSTAMP:BTCUSD", "Bitcoin"], ["BITSTAMP:ETHUSD", "Ethereum"], ["BINANCE:SOLUSDT", "Solana"], ["BINANCE:XRPUSDT", "XRP"], ["BINANCE:BNBUSDT", "BNB"], ["BINANCE:ADAUSDT", "Cardano"], ["BINANCE:DOGEUSDT", "Dogecoin"]]],
+  ["Em real e participação", [["BINANCE:BTCBRL", "Bitcoin em reais"], ["CRYPTOCAP:BTC.D", "Peso do bitcoin no mercado (%)"]]]];
+const AV_MOEDAS = [["Contra o real", ["USD Dólar", "EUR Euro", "GBP Libra", "JPY Iene", "CHF Franco suíço", "CNY Iuan", "ARS Peso argentino", "MXN Peso mexicano"].map((x) => ["FX_IDC:" + x.slice(0, 3) + "BRL", x.slice(4)])],
+  ["Principais", [["FX:EURUSD", "Euro em dólar"], ["FX:USDJPY", "Dólar em iene"], ["FX:GBPUSD", "Libra em dólar"], ["CAPITALCOM:DXY", "Índice do dólar (DXY)"]]],
+  ["Emergentes, contra o dólar", [["FX_IDC:USDMXN", "Peso mexicano"], ["FX_IDC:USDZAR", "Rand sul-africano"], ["FX_IDC:USDCLP", "Peso chileno"], ["FX_IDC:USDCOP", "Peso colombiano"], ["FX_IDC:USDTRY", "Lira turca"], ["FX_IDC:USDINR", "Rúpia indiana"]]]];
+// ---------------------------------------------------------------- abas com dados da B3
+function avBrasil(c) {
+  const E = ESTADO.vivo, acoes = ((D.vivo || {}).acoes || []).slice(), info = new Map(acoes.map((a) => [a[0], a]));
+  E.acao = info.has(E.acao) ? E.acao : "IBOV";
+  const s = secao("Bolsa brasileira", "O Ibovespa e as ações que compõem o índice. Escolha uma na lista ou na tabela para ver o dia dela.");
+  c.appendChild(s);
+  const caixa = el("select", {"aria-label": "Ação do gráfico"}, new Option("Ibovespa", "IBOV"));
+  acoes.map((a) => a[0]).sort().forEach((cod) => caixa.add(new Option(`${cod} – ${info.get(cod)[1]}`, cod)));
+  s.appendChild(el("div", {class: "controles"}, el("label", {class: "controle"}, "Gráfico do dia de ", caixa)));
+  const painel = avPainelDia(s);
+  const ver = (cod) => { E.acao = cod; caixa.value = cod;
+    painel.mostrar(cod, cod === "IBOV" ? {nome: "Ibovespa (pontos)", fy: (v) => fBR(v, 0)} : {nome: `${cod} – ${info.get(cod)[1]} (R$)`}); };
+  caixa.onchange = () => ver(caixa.value);
+  const t = secao("Ações do Ibovespa", "Preço, variação no dia e peso de cada ação no índice. Clique no título de uma coluna para ordenar.");
+  c.appendChild(t);
+  if (!acoes.length) { vazio(areaGrafico(t), "A carteira do Ibovespa não foi gerada nesta atualização."); ver(E.acao); return; }
+  const busca = el("input", {type: "search", class: "av-busca", placeholder: "Buscar ação ou setor", "aria-label": "Buscar ação ou setor"});
+  const mais = el("button", {type: "button", class: "opcao"});
+  t.appendChild(el("div", {class: "controles"}, busca));
+  const tab = avTabela(t, ["Ação", "Preço (R$)", "No dia", "Mínima", "Máxima", "Peso no índice", "Setor"], true), linhas = new Map();
+  tab.t.tHead.rows[0].cells[6].className = "tx";
+  acoes.forEach(([cod, nome, setor, part]) => {
+    const b = el("button", {type: "button", class: "link-botao", text: cod, title: nome, "aria-label": `Ver o gráfico de ${cod}, ${nome}`});
+    b.onclick = () => { ver(cod); s.scrollIntoView({block: "nearest"}); };
+    const cel = ["–", "–", "–", "–"].map((x) => el("td", {text: x}));
+    const tr = el("tr", {}, el("td", {}, b), cel, el("td", {text: fBR(part, 2) + "%"}), el("td", {class: "tx", text: setor}));
+    linhas.set(cod, {tr, cel, chave: `${cod} ${nome} ${setor}`.toLowerCase()}); tab.corpo.appendChild(tr);
+  });
+  let todas = false;
+  const filtrar = () => { const q = busca.value.trim().toLowerCase();
+    linhas.forEach((l) => { l.tr.hidden = !!q && !l.chave.includes(q); });
+    tab.t.classList.toggle("av-curta", !q && !todas); mais.hidden = !!q; mais.textContent = todas ? "Ver só 15" : `Ver as ${acoes.length}`; };
+  busca.oninput = filtrar; mais.onclick = () => { todas = !todas; filtrar(); }; t.appendChild(mais); filtrar();
+  const pintar = (cod) => { const l = linhas.get(cod), q = AV_COT.get(cod); if (!l || !q) return;
+    [fBR(q.v), avSeta(q.var), fBR(q.min), fBR(q.max)].forEach((x, i) => { l.cel[i].textContent = x; }); l.cel[1].className = avTom(q.var); };
+  ver(E.acao);
+  avRelogio(() => { avCotacoes(acoes.map((a) => a[0]), pintar); });
+  const r = setInterval(() => { if (!document.hidden) painel.atualizar(); }, 60000); AV_PARAR.push(() => clearInterval(r));
+}
+function avDestaques(c) {
+  const acoes = (D.vivo || {}).acoes || [];
+  const s = secao("Maiores altas e baixas do Ibovespa", `Entre as ${acoes.length} ações do índice, no pregão mais recente da B3.`); c.appendChild(s);
+  const quando = el("p", {class: "nota", text: "Buscando na B3…"}), duas = el("div", {class: "av-duas"});
+  s.append(duas, quando);
+  const lado = (tit) => { const box = el("div", {}, el("h3", {text: tit})); duas.appendChild(box); return avTabela(box, ["Ação", "Preço (R$)", "No dia"]); };
+  const altas = lado("Maiores altas"), baixas = lado("Maiores baixas");
+  const pintar = () => {
+    const L = acoes.map(([cod, nome]) => ({cod, nome, q: AV_COT.get(cod)})).filter((x) => x.q && x.q.var != null).sort((a, b) => b.q.var - a.q.var);
+    const linhas = (tab, itens) => tab.corpo.replaceChildren(...itens.map((x) => { const b = el("button", {type: "button", class: "link-botao", text: x.cod, title: x.nome});
+      b.onclick = () => { ESTADO.vivo.acao = x.cod; ESTADO.vivo.abrir("brasil"); };
+      return el("tr", {}, el("td", {}, b), el("td", {text: fBR(x.q.v)}), el("td", {class: avTom(x.q.var), text: avSeta(x.q.var)})); }));
+    linhas(altas, L.filter((x) => x.q.var > 0).slice(0, 10)); linhas(baixas, L.filter((x) => x.q.var < 0).reverse().slice(0, 10));
+    quando.textContent = L.length ? `B3, com até 15 minutos de atraso. ${L.length} de ${acoes.length} ações com cotação.` : "A B3 não respondeu agora. A página tenta de novo em um minuto.";
+  };
+  avRelogio(() => { avCotacoes(acoes.map((a) => a[0]), () => {}).then(() => { if (s.isConnected) pintar(); }); });
+  const e = secao("Destaques das bolsas dos EUA", "Mais negociadas, maiores altas e maiores baixas."); c.appendChild(e);
+  const q = el("div"); e.appendChild(q); avQuadro(q, "hotlists", {exchange: "US", dateRange: "1D", showChart: false}, 520, "Destaques dos EUA"); avNotaTV(e);
+}
+// DI e DAP: os contratos com as taxas de agora, a curva e o dia do contrato escolhido
+function avJuros(c, chave) {
+  const E = ESTADO.vivo, nome = chave === "di" ? "DI" : "DAP", pct = (v) => fBR(v, 2) + "%", bps = (v, r) => sinalBps((v - r) * 100).replace(/^-/, "−");
+  const s = secao(chave === "di" ? "Juros futuros (DI)" : "Juro real (DAP)", chave === "di" ? "Taxa de cada contrato de DI agora, em % ao ano. A variação é em pontos-base (0,01 ponto) sobre o ajuste anterior."
+    : "Taxa acima da inflação (IPCA) de cada contrato de DAP agora, em % ao ano. A variação é em pontos-base sobre o ajuste anterior.");
+  c.appendChild(s);
+  const painel = avPainelDia(s);
+  const cur = secao("Curva agora", "A linha cheia é a taxa de agora; a tracejada, o ajuste anterior."); c.appendChild(cur);
+  const g = areaGrafico(cur);
+  const tb = secao("Contratos", "Contratos com negócio ou posição em aberto. Contrato sem negócio no dia aparece sem taxa."); c.appendChild(tb);
+  const tab = avTabela(tb, ["Contrato", "Vencimento", "Taxa agora", "Variação", "Ajuste anterior", "Negócios", "Em aberto"]);
+  vazio(g, "Buscando na B3…");
+  let L = [];
+  const ver = (sim) => { E[chave] = sim; const x = () => L.find((q) => q.symb === sim);
+    painel.mostrar(sim, {nome: `${nome} ${x() ? rotVenc(x()).slice(4) : ""} (${sim})`, fy: pct, dif: bps, neutro: true, refNome: "Sobre o ajuste anterior", refLinha: "ajuste anterior",
+      cotacao: async () => { const q = x(); return q && q.taxa != null ? {v: q.taxa} : null; }, ref: () => x() && x().ajuste}); };
+  const sair = ouvirVivo((V) => {
+    if (!s.isConnected) return;
+    L = V[chave].filter((q) => q.abertos > 0 || q.neg > 0);
+    if (!L.length) { vazio(g, "A B3 não respondeu agora. A página tenta de novo em um minuto."); return; }
+    tab.corpo.replaceChildren(...L.map((q) => { const b = el("button", {type: "button", class: "link-botao", text: q.symb, "aria-label": "Ver o gráfico de " + q.symb});
+      b.onclick = () => { ver(q.symb); s.scrollIntoView({block: "nearest"}); };
+      return el("tr", {}, el("td", {}, b), el("td", {text: rotVenc(q).slice(4)}), el("td", {text: q.taxa == null ? "–" : pct(q.taxa)}),
+        el("td", {text: q.taxa == null || q.ajuste == null ? "–" : bps(q.taxa, q.ajuste)}), el("td", {text: q.ajuste == null ? "–" : pct(q.ajuste)}),
+        el("td", {text: q.neg.toLocaleString("pt-BR")}), el("td", {text: q.abertos.toLocaleString("pt-BR")})); }));
+    avCurva(g, L, nome);
+    const atual = L.find((q) => q.symb === E[chave]) || (chave === "di" ? diRef(L) : dapRef(L)) || L[0];
+    ver(atual.symb);
+  });
+  AV_PARAR.push(sair);
+}
+function avCurva(g, L, nome) {
+  g.replaceChildren();
+  const P = L.map((q) => ({q, t: pData(q.venc.slice(0, 10))})).filter((p) => p.t && (p.q.taxa != null || p.q.ajuste != null));
+  if (P.length < 2) { vazio(g, "Sem contratos suficientes para desenhar a curva."); return; }
+  const W = Math.max(260, g.clientWidth || 600), H = 240, m = {t: 12, r: 12, b: 26, l: 52};
+  const vals = P.flatMap((p) => [p.q.taxa, p.q.ajuste]).filter((v) => v != null), [a, b] = d3.extent(vals), f = (b - a) * 0.1 || 0.1;
+  const x = d3.scaleUtc(d3.extent(P, (p) => p.t), [m.l, W - m.r]), y = d3.scaleLinear([a - f, b + f], [H - m.b, m.t]).nice(4);
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", `Curva de ${nome}: taxa de agora e ajuste anterior por vencimento`);
+  svg.append("g").attr("class", "eixo eixo-y").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat((v) => fBR(v, 1) + "%")).call((e) => e.select(".domain").remove());
+  svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 110))).tickSize(0).tickPadding(8).tickFormat((d) => d.getUTCFullYear())).call((e) => e.select(".domain").remove());
+  const linha = (campo) => d3.line().defined((p) => p.q[campo] != null).x((p) => x(p.t)).y((p) => y(p.q[campo]));
+  svg.append("path").attr("class", "av-ref").attr("fill", "none").attr("d", linha("ajuste")(P));
+  const com = P.filter((p) => p.q.taxa != null);
+  svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 1.8).attr("d", linha("taxa")(com));
+  const pts = svg.append("g").selectAll("circle").data(com).join("circle").attr("cx", (p) => x(p.t)).attr("cy", (p) => y(p.q.taxa)).attr("r", 3).attr("fill", COR[0]);
+  pts.append("title").text((p) => `${p.q.symb} (${rotVenc(p.q).slice(4)}): ${fBR(p.q.taxa, 2)}% agora${p.q.ajuste == null ? "" : `, ajuste anterior ${fBR(p.q.ajuste, 2)}%`}`);
+}
+function avDolar(c) {
+  const E = ESTADO.vivo, rs = (v) => "R$ " + fBR(v, 4);
+  const s = secao("Dólar agora", "O dólar à vista e os contratos de dólar futuro da B3, em reais por US$ 1."); c.appendChild(s);
+  const num = el("p", {class: "av-num", "aria-live": "polite", text: "Buscando…"}), nota = el("p", {class: "nota"});
+  const g = el("div", {class: "av-grafico"});
+  s.append(el("h3", {class: "av-nome", text: "Dólar à vista"}), num, nota, g);
+  avQuadro(g, "advanced-chart", {...AV_CANDLE, symbol: "FX_IDC:USDBRL"}, CELULAR() ? 300 : 400, "Dólar à vista: gráfico do dia"); avNotaTV(s);
+  avRelogio(async () => { const j = await avJson("https://economia.awesomeapi.com.br/json/last/USD-BRL"), u = j && j.USDBRL;
+    if (!s.isConnected) return;
+    if (!u || !+u.bid) { num.textContent = "–"; nota.textContent = "A AwesomeAPI não respondeu agora. O gráfico abaixo continua valendo."; return; }
+    num.replaceChildren(el("b", {text: rs(+u.bid)}), el("span", {text: " " + avSeta(+u.pctChange)}));
+    nota.textContent = `Mínima ${rs(+u.low)}, máxima ${rs(+u.high)}. AwesomeAPI, ${String(u.create_date || "").slice(11, 16)}.`; });
+  const f = secao("Dólar futuro", "Escolha um contrato na tabela para ver o dia dele. Os vencimentos longos quase não negociam."); c.appendChild(f);
+  const painel = avPainelDia(f), tab = avTabela(f, ["Contrato", "Vencimento", "Agora (R$/US$)", "No dia", "Negócios", "Em aberto"]);
+  let L = [];
+  const ver = (sim) => { E.dol = sim; const x = () => L.find((q) => q.symb === sim), por1 = (v) => v == null ? null : v / 1000;
+    painel.mostrar(sim, {nome: `Dólar futuro ${x() ? rotVenc(x()).slice(4) : ""} (${sim})`, fy: (v) => fBR(v, 4), neutro: true, refNome: "Sobre o ajuste anterior", refLinha: "ajuste anterior",
+      cotacao: async () => { const q = x(); return q && q.taxa != null ? {v: por1(q.taxa)} : null; }, ref: () => x() && por1(x().ajuste), escala: 1000}); };
+  const sair = ouvirVivo((V) => {
+    if (!f.isConnected) return;
+    L = (V.dol || []).filter((q) => q.abertos > 0 || q.neg > 0);
+    if (!L.length) return;
+    tab.corpo.replaceChildren(...L.map((q) => { const b = el("button", {type: "button", class: "link-botao", text: q.symb, "aria-label": "Ver o gráfico de " + q.symb});
+      b.onclick = () => { ver(q.symb); f.scrollIntoView({block: "nearest"}); };
+      return el("tr", {}, el("td", {}, b), el("td", {text: rotVenc(q).slice(4)}), el("td", {text: q.taxa == null ? "–" : fBR(q.taxa / 1000, 4)}),
+        el("td", {text: q.taxa == null || !q.ajuste ? "–" : avSeta((q.taxa / q.ajuste - 1) * 100)}), el("td", {text: q.neg.toLocaleString("pt-BR")}), el("td", {text: q.abertos.toLocaleString("pt-BR")})); }));
+    ver((L.find((q) => q.symb === E.dol) || L.find((q) => q.taxa != null) || L[0]).symb);
+  });
+  AV_PARAR.push(sair);
+}
+function avCalor(c) {
+  const E = ESTADO.vivo, OPC = [["SPX500", "S&P 500"], ["NASDAQ100", "Nasdaq 100"], ["IBOV", "Ibovespa"], ["cripto", "Cripto"]];
+  E.calor = E.calor || "SPX500";
+  const s = secao("Mapa de calor", "Cada quadrado é uma empresa: o tamanho é o valor de mercado e a cor, a variação no dia, sempre escrita junto."); c.appendChild(s);
+  const g = el("div", {class: "av-grafico"});
+  const ver = (k) => { E.calor = k; const h = CELULAR() ? 480 : 620;
+    if (k === "cripto") avQuadro(g, "crypto-coins-heatmap", {dataSource: "Crypto", blockSize: "market_cap_calc", blockColor: "24h_close_change|5", hasTopBar: false}, h, "Mapa de calor de cripto");
+    else avQuadro(g, "stock-heatmap", {dataSource: k, blockSize: "market_cap_basic", blockColor: "change", grouping: "sector", hasTopBar: false}, h, "Mapa de calor de ações"); };
+  s.append(el("div", {class: "controles"}, avEscolha("Mercado do mapa", OPC, E.calor, ver)), g); ver(E.calor); avNotaTV(s);
+}
+function visaoAoVivo() {
+  const E = ESTADO.vivo || (ESTADO.vivo = {aba: "brasil"});
+  const abas = el("div", {class: "subabas av-abas", role: "group", "aria-label": "Mercados ao vivo"}), corpo = el("div", {class: "av-corpo"});
+  conteudo.append(abas, corpo);
+  const FAZ = {
+    brasil: avBrasil, destaques: avDestaques, di: (c) => avJuros(c, "di"), dap: (c) => avJuros(c, "dap"), dolar: avDolar, calor: avCalor,
+    eua: (c) => avAtivos(c, "eua", "Bolsas dos EUA", "Ações e ETFs americanos. Escolha um para ver o dia dele.", AV_EUA),
+    moedas: (c) => { const s = secao("Tabela cruzada", "Quanto vale 1 unidade da moeda da linha na moeda da coluna."); c.appendChild(s);
+      const q = el("div"); s.appendChild(q); avQuadro(q, "forex-cross-rates", {currencies: ["BRL", "USD", "EUR", "GBP", "JPY", "CHF", "CNY", "ARS", "MXN", "CLP"]}, 460, "Tabela cruzada de moedas"); avNotaTV(s);
+      avAtivos(c, "moeda", "Moedas", "Escolha um par para ver o dia dele.", AV_MOEDAS); },
+    mundo: (c) => avAtivos(c, "mundo", "Índices do mundo", "Fora do Brasil, os índices vêm de contratos (CFDs) que acompanham cada um e negociam quase o dia todo; o nível pode diferir um pouco do índice oficial.", AV_MUNDO),
+    commodities: (c) => avAtivos(c, "comm", "Commodities", "Preços em dólar, por contratos (CFDs) que acompanham cada produto. Minério de ferro não tem cotação ao vivo gratuita.", AV_COMM),
+    cripto: (c) => avAtivos(c, "cripto", "Criptomoedas", "Negociam 24 horas por dia, todos os dias; a variação é desde o começo do dia no horário universal.", AV_CRIPTO)};
+  E.abrir = (k) => {
+    avParar(); E.aba = k; corpo.replaceChildren();
+    abas.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === k)));
+    // secao() põe o bloco no fim da página; cada aba o traz para dentro do próprio corpo
+    FAZ[k](corpo); enfeitar(); icones(); ajustarTopo(); centrar(abas, abas.querySelector('[aria-pressed="true"]')); marcarMais(abas);
+  };
+  AV_ABAS.forEach(([k, t]) => { const b = el("button", {type: "button", text: t, "data-v": k}); b.onclick = () => { if (E.aba !== k) E.abrir(k); }; abas.appendChild(b); });
+  PARAR_VIVO.push(avParar);
+  E.abrir(FAZ[E.aba] ? E.aba : "brasil");
+}
 function abrirPainel(rotulo, titulo, origem) {
   document.getElementById("ed-rotulo").textContent = rotulo; document.getElementById("ed-tit").textContent = titulo;
   if (!PAINEL.open) { PAINEL_ORIGEM = origem || document.activeElement; LENIS?.stop(); PAINEL.showModal(); }
@@ -6961,6 +7279,7 @@ document.addEventListener("keydown", (e) => { const a = e.target.closest && e.ta
 // Botão "Entenda" em cada gráfico ou tabela: explica aquele gráfico (o que mostra, como ler, por que importa)
 // e, quando há ficha do indicador no catálogo, leva até ela. No alto da página, um "Entenda esta página" com a visão geral.
 const VISAO_PAGINA = {
+  aovivo: "Cotações de agora, buscadas pelo seu navegador quando a aba é aberta. Ações, Ibovespa, DI, DAP e dólar futuro vêm da B3, com até 15 minutos de atraso; o dólar à vista, da AwesomeAPI; os quadros de fora, do TradingView, com o atraso de cada bolsa. É o movimento do dia, sem histórico guardado no site, e um pregão sozinho diz pouco sobre tendência.",
   cenario: "O Resumo junta, numa leitura só, o que está acontecendo com juros, inflação, atividade, contas públicas e mercados no Brasil, nos EUA, na China e no resto do mundo. Comece pelos números do dia e pelo texto do resumo; depois veja o que o mercado aposta para as próximas decisões de juros, a agenda da semana e os temas de cada região.",
   monitor: "O Monitor mostra o último valor de cada indicador acompanhado no site e quanto ele variou no dia, na semana, no mês e no ano. O mapa de calor pinta essas variações: quanto mais forte a cor, mais fora do normal foi o movimento para aquela série.",
   posicionamento: "O Posicionamento parte do cenário (com probabilidades) e traduz o que ele implica para cada classe de ativo: o que o mercado já precifica, o retorno esperado de cada classe e uma sugestão de inclinação (acima, neutro ou abaixo do neutro). É leitura de cenário, não recomendação individual.",
@@ -11469,6 +11788,9 @@ const VISOES = {
   bolsa: {titulo: "Bolsa – fluxo, Ibovespa e fundos de ações", datas: () => Array.from(new Set([...((BOL.fluxo || {}).d || []), ...((BOL.mercado || {}).d || []).slice(-260)])).sort(), maxDatas: 260, desenhar: visaoBolsa,
     cobertura: () => { const f = (BOL.fluxo || {}).d || [], m = (BOL.mercado || {}).d || []; return [f.length ? `fluxo da B3 até ${fd(f[f.length - 1])}` : null, m.length ? `Ibovespa até ${fd(m[m.length - 1])}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado, coletada todo dia; o histórico de dez/2025 a dez/2026 foi carregado uma vez a partir do site Dados de Mercado, que republica a B3, e confere com o boletim nas datas em comum), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
+  aovivo: {titulo: "Mercado agora – ao vivo", datas: () => [HOJE_PAG], desenhar: visaoAoVivo,
+    cobertura: () => "cotações buscadas pelo seu navegador e atualizadas a cada minuto",
+    rodape: "Fontes: B3, consulta pública de cotações (ações, Ibovespa, DI, DAP e dólar futuro, com até 15 minutos de atraso); AwesomeAPI (dólar à vista); TradingView (bolsas de fora, moedas, commodities, criptomoedas e mapas de calor, com o atraso de cada bolsa). Carteira do Ibovespa: B3. Nada do que aparece aqui fica guardado no site. Conteúdo informativo; não é recomendação de investimento."},
   indicesglobais: {titulo: "Índices globais – ações e renda fixa do mundo", datas: () => [HOJE_PAG], desenhar: visaoIndicesGlobais,
     cobertura: () => { const L = IG.linhas || []; return [L.length ? `dados até ${fd(d3.max(L, (x) => x.data))}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Yahoo Finance (ETFs; fonte não oficial), Banco Central (PTAX e CDI) e FRED (juro dos EUA). Composição dos índices: MSCI, FTSE Russell, Bloomberg e Vanguard, nas datas citadas. Os índices são marcas de quem os calcula. Conteúdo informativo; não é recomendação de investimento."},
@@ -11489,7 +11811,7 @@ const VISOES = {
 const selBase = document.getElementById("sel-base"), selData = document.getElementById("sel-data");
 // Cada grupo fica num arquivo próprio, com só os dados que usa (páginas mais leves).
 const ARQUIVO = {cenario: "index.html", monitor: "index.html", posicionamento: "posicionamento.html", di1: "juros.html", ntnb: "juros.html", ettj: "juros.html", curva: "juros.html", credito: "juros.html", creditoprivado: "juros.html", indices: "juros.html",
-  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", graficos: "bolsa.html", bolsa: "bolsa.html", indicesglobais: "indicesglobais.html", politica: "politica.html", dados: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", conceitos: "academia.html", quantlab: "academia.html", assistente: "academia.html", bancoscentrais: "brasil.html"};
+  brasil: "brasil.html", monetaria: "brasil.html", indicadores: "brasil.html", atividade: "atividade.html", economia: "atividade.html", exterior: "exterior.html", global: "exterior.html", liquidez: "exterior.html", fiscal: "fiscal.html", divida: "fiscal.html", graficos: "bolsa.html", bolsa: "bolsa.html", aovivo: "aovivo.html", indicesglobais: "indicesglobais.html", politica: "politica.html", dados: "dados.html", academia: "academia.html", laboratorios: "academia.html", casos: "academia.html", progresso: "academia.html", conceitos: "academia.html", quantlab: "academia.html", assistente: "academia.html", bancoscentrais: "brasil.html"};
 const ALIAS = {macro: "brasil", research: "conceitos", sobre: "cenario", institucional: "cenario", metaatuarial: "cenario", cenariosins: "cenario", regulatorio: "cenario", fundamentos: "cenario"};  // links antigos (Research, Institucional e Sobre saíram em 15/12/2026)
 const PAG = D.pagina || "cenario";
 const arquivoAtual = PAG === "cenario" ? "index.html" : PAG + ".html";
@@ -11610,7 +11932,7 @@ const MENU_TOPO = [
   {id: "estrategia", t: "Estratégia", ic: "target", grupos: [{itens: [["posicionamento", "Posicionamento"], ["politica", "Política"]]}]},
   {id: "mercados", t: "Mercados", ic: "line-chart", grupos: [
     {t: "Juros e títulos", itens: [["di1", "Juros futuros – DI1"], ["ntnb", "Juro real – NTN-B e DAP"], ["ettj", "Curva de juros ANBIMA"], ["curva", "Curva e ferramentas de renda fixa"], ["credito", "Curvas de crédito ANBIMA"], ["indices", "Índices ANBIMA – IMA e IDA"]]},
-    {t: "Bolsa e mercados", itens: [["graficos", "Gráficos: índices, moedas e commodities"], ["bolsa", "Fluxo, Ibovespa e fundos"], ["indicesglobais", "Índices globais"]]},
+    {t: "Bolsa e mercados", itens: [["graficos", "Gráficos: índices, moedas e commodities"], ["bolsa", "Fluxo, Ibovespa e fundos"], ["aovivo", "Mercado agora – Ao vivo"], ["indicesglobais", "Índices globais"]]},
     {t: "Crédito privado", itens: [["creditoprivado", "Spreads, emissões e vencimentos"]]}]},
   {id: "macro", t: "Macroeconomia", ic: "globe", grupos: [
     {t: "Brasil", itens: [["brasil", "Juros e inflação"], ["monetaria", "Política monetária"], ["bancoscentrais", "Comunicação dos bancos centrais"], ["indicadores", "Indicadores próprios"]]},
@@ -11766,7 +12088,7 @@ const Busca = (() => {
     btn = document.getElementById("btn-busca"), fechar = document.getElementById("busca-fechar");
   let indice = null, semIndice = false, pedido = null, origem = null, espera = 0;
   const NOMES = {cenario: "Resumo", monitor: "Resumo – monitor de mercado", quantlab: "Macro Academy – Quant Lab", conceitos: "Macro Academy – entenda o momento", bancoscentrais: "Brasil – bancos centrais", assistente: "Macro Academy – assistente de pesquisa", academia: "Macro Academy – trilhas e aulas", laboratorios: "Macro Academy – laboratórios", casos: "Macro Academy – estudos de caso", progresso: "Macro Academy – seu progresso", posicionamento: "Posicionamento", di1: "Juros – DI1", ntnb: "Juros – NTN-B e DAP", ettj: "Juros – curva ANBIMA", curva: "Juros – curva e ferramentas", credito: "Juros – crédito", creditoprivado: "Juros – crédito privado", indices: "Juros – IMA e IDA",
-    brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", graficos: "Bolsa – gráficos de mercado", indicesglobais: "Índices globais", politica: "Política"};
+    brasil: "Brasil", monetaria: "Brasil – política monetária", indicadores: "Brasil – indicadores próprios", atividade: "Atividade", economia: "Economia real – inflação, atividade e trabalho", global: "Global Macro – EUA, fiscal americano e comparações", liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities", fiscal: "Fiscal", divida: "Fiscal – dívida, leilões e expectativas", exterior: "Exterior", bolsa: "Bolsa", graficos: "Bolsa – gráficos de mercado", aovivo: "Mercado agora – ao vivo", indicesglobais: "Índices globais", politica: "Política"};
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
   const norm1 = (c) => { const n = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); return n.length === 1 ? n : c.toLowerCase().slice(0, 1) || " "; };
   const norm = (t) => Array.from(t || "", norm1).join("");
