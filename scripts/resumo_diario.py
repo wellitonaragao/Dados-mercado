@@ -4,7 +4,8 @@
     python scripts/resumo_diario.py conferir   confere config/cenario.json; se passar, registra a edição
 
 O texto continua em config/cenario.json: "resumo_geral" é a história e "edicao" traz formato, título, abertura, notas curtas,
-número do dia e "Fique atento". As regras de escrita ficam no "_estilo" do mesmo arquivo. As edições publicadas ficam em
+número do dia e "Fique atento"; "mudancas" é o "Em 30 segundos" e o título e a leitura de cada foco, a "Análise completa". A conferência
+também olha as aberturas de Política e de Posicionamento. As regras de escrita ficam no "_estilo" do mesmo arquivo. As edições publicadas ficam em
 dados/cenario/edicoes.json (só acrescenta; a do dia pode ser refeita). A coleta diária também registra
 (macro.atualizar), para o histórico não depender da conferência.
 """
@@ -48,6 +49,10 @@ PARAGRAFOS = (3, 5)
 PALAVRAS_ABERTURA = (40, 100)
 PALAVRAS_NOTA = (12, 90)
 NOTAS, ATENTO = (3, 5), (2, 5)
+TRINTA = (4, 6, 115, 8)            # "Em 30 segundos": de 4 a 6 frases, até 115 palavras e 8 números no total
+LEITURA_REGIAO = (60, 130, 6)      # "Análise completa": palavras e números por região
+# aberturas das outras páginas, no mesmo tom: arquivo, campo, palavras (os parágrafos são de 3 a 5)
+PAGINAS = (("analise_politica.json", "sintese", (150, 260)), ("analise_politica.json", "resumo_mercado", (170, 290)), ("analise.json", "sintese", (170, 290)))
 MAX_IGUAIS = 0.04     # parte das sequências de 4 palavras que já apareceu em alguma das edições da janela
 
 
@@ -68,7 +73,7 @@ def segura(cfg: dict) -> dict:
     if "mudancas" in cfg:
         cfg["mudancas"] = [x for x in cfg["mudancas"] if isinstance(x, str)] if isinstance(cfg["mudancas"], list) else []
     if "focos" in cfg:
-        cfg["focos"] = [{**x, "temas": [t for t in x["temas"] if isinstance(t, dict)] if isinstance(x.get("temas"), list) else []}
+        cfg["focos"] = [{**{k: v for k, v in x.items() if k not in ("titulo", "leitura") or isinstance(v, str)}, "temas": [t for t in x["temas"] if isinstance(t, dict)] if isinstance(x.get("temas"), list) else []}
                         for x in (cfg["focos"] if isinstance(cfg["focos"], list) else []) if isinstance(x, dict)]
     e = cfg.get("edicao")
     if not isinstance(e, dict) or not isinstance(e.get("titulo"), str) or not isinstance(cfg.get("resumo_geral"), str):
@@ -241,6 +246,42 @@ def conferir(nova: dict, hist: list[dict], ids: set[str] | dict[str, str]) -> li
     return erros
 
 
+def _proibido(nome: str, texto: str) -> list[str]:
+    from ultimas_noticias import BLOQUEIO
+    sem_aspas = re.sub(r"[\"“][^\"”]*[\"”]", " ", texto)
+    return ([f"{nome}: cita uma entidade que não pode aparecer no site."] if BLOQUEIO.search(texto) else []) + (
+        [f"{nome}: sem travessão."] if re.search(r"[–—]", texto) else []) + [f"{nome}: sem {oque} (\"{m.group(0)}\")." for padrao, oque in PROIBIDO if (m := padrao.search(sem_aspas))]
+
+
+def conferir_niveis(cfg: dict) -> list[str]:
+    """'Em 30 segundos' (mudancas) e 'Análise completa' (titulo e leitura de cada região) no tom da leitura do dia."""
+    m, erros = [x for x in cfg.get("mudancas") or [] if isinstance(x, str)], []
+    n, k = len(" ".join(m).split()), len(numeros(" ".join(m)))
+    if not TRINTA[0] <= len(m) <= TRINTA[1] or n > TRINTA[2] or k > TRINTA[3]:
+        erros.append(f"mudancas: {len(m)} frases, {n} palavras e {k} números; para caber em 30 segundos, de {TRINTA[0]} a {TRINTA[1]} frases, até {TRINTA[2]} palavras e {TRINTA[3]} números.")
+    erros += _proibido("mudancas", " ".join(m))
+    for f in cfg.get("focos") or []:
+        t, x = f.get("titulo") or "", f.get("leitura") or ""
+        n, k = len(x.split()), len(numeros(x))
+        if not t or len(t) > 60 or t.endswith(".") or not LEITURA_REGIAO[0] <= n <= LEITURA_REGIAO[1] or k > LEITURA_REGIAO[2]:
+            erros.append(f"focos '{f.get('id')}': título de até 60 letras sem ponto final (tem {len(t)}) e leitura de {LEITURA_REGIAO[0]} a {LEITURA_REGIAO[1]} palavras e até {LEITURA_REGIAO[2]} números (tem {n} e {k}).")
+        erros += _proibido(f"focos '{f.get('id')}'", f"{t}. {x}")
+    return erros
+
+
+def conferir_paginas(pasta: Path = CFG.parent) -> list[str]:
+    """As aberturas de Política e de Posicionamento."""
+    erros = []
+    for arq, campo, (a, b) in PAGINAS:
+        v = json.loads((pasta / arq).read_text(encoding="utf-8")).get(campo) or ""
+        pars = v if isinstance(v, list) else paragrafos(v)
+        n = len(" ".join(pars).split())
+        if not a <= n <= b or not PARAGRAFOS[0] <= len(pars) <= PARAGRAFOS[1]:
+            erros.append(f"{arq}, {campo}: {n} palavras em {len(pars)} parágrafos; o tamanho é de {a} a {b} palavras em {PARAGRAFOS[0]} a {PARAGRAFOS[1]} parágrafos.")
+        erros += _proibido(f"{arq}, {campo}", " ".join(pars))
+    return erros
+
+
 def pauta(hist: list[dict], hoje: date) -> str:
     import visao_geral
     ant = [h for h in hist if h["data"] < hoje.isoformat()][-JANELA:]
@@ -273,7 +314,7 @@ def main() -> int:
     ids = {i["id"]: "" for i in json.loads(INDICADORES.read_text(encoding="utf-8"))["indicadores"]}
     import visao_geral
     ids |= {i["id"]: i.get("valor_txt") or "" for i in visao_geral.montar()["indicadores"] if not i.get("sem_dados")}
-    erros = conferir(edicao(cfg), ler(), ids)
+    erros = conferir(edicao(cfg), ler(), ids) + conferir_niveis(cfg) + conferir_paginas()
     if erros:
         print("Ajuste antes de publicar:\n- " + "\n- ".join(erros))
         return 1
