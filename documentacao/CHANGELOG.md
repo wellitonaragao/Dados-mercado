@@ -2,6 +2,21 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: ajustes no Resumo e nos gráficos
+
+Antes: a Selic mostrava três anos de uma taxa a termo da ANBIMA; cada número do quadro abria um só histórico; Política e Posicionamento ficavam em blocos recolhidos no pé do resumo; os extremos olhavam 10 anos; as legendas sobre os gráficos seguiam a ordem das séries.
+
+Depois:
+
+- Selic até dez/30, com o DI do vértice (F28 a F31) e a taxa a termo de cada ano, da curva da B3, ao lado do Focus, também em tabela.
+- Números do dia com setas: DI de janeiro, DAP por ano, NTN-B por prazo constante e por vencimento, contratos de dólar futuro e Treasuries de 3 meses a 30 anos (`scripts/numeros_vertices.py`).
+- Dólar futuro por contrato passa a ser coletado (`dados/b3/ajustes_dol.csv`, desde 16/11/2021).
+- Resumo do dia com os botões Resumo do dia, Posicionamento e Política; os níveis de leitura ficam dentro do primeiro.
+- Extremos históricos em 5 ou 10 anos, abrindo em 5.
+- Dois eventos novos em "Eventos que mais pesam" (juros altos no mundo e investimento em inteligência artificial), fixos: se a rotina diária os tirar, a página mostra a cópia de `config/eventos_fixos.json`.
+- Explicação dos núcleos EX0, EX3, MS e DP ao passar o mouse ou tocar.
+- Legendas sobre os gráficos do maior para o menor valor, a cada ponto.
+
 ## 23/12/2026: crédito privado com spread médio, incentivadas, FIDC, captação e carteira dos fundos
 
 Antes: a aba Crédito privado mostrava medianas do mercado todo, sem separar as incentivadas, sem índices lado a lado e sem dados de FIDC ou dos fundos.

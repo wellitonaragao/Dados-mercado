@@ -1,4 +1,5 @@
-"""Taxas de ajuste do DI1 e do DAP (B3), do arquivo público de preços de referência de derivativos.
+"""Taxas de ajuste do DI1 e do DAP e preços de ajuste do dólar futuro (DOL), da B3, do arquivo público de preços de
+referência de derivativos.
 
 Fonte: https://www.b3.com.br/pesquisapregao/download?filelist=SPRDAAMMDD.zip (BVBG.187, um registro por contrato).
 Grava dados/b3/ajustes.csv com: data, contrato, vencimento, taxa_ajuste, pu_ajuste, taxa_ajuste_anterior,
@@ -7,7 +8,10 @@ O arquivo SPRD só existe desde 16/11/2021. De 02/01/2015 a 15/11/2021, o histó
 calculada por (100000/PU)^(252/du) - 1) veio da página de ajustes da B3, capturada no repositório público
 github.com/zanyev/web_screaping_b3; no período em comum, 99,8% dos PUs batem exatamente com o arquivo oficial.
 
-Uso: python scripts/b3_ajustes.py AAAA-MM-DD [AAAA-MM-DD]   (intervalo de datas, em paralelo)
+O dólar futuro vai para dados/b3/ajustes_dol.csv, desde 16/11/2021, com ajuste em R$ por US$ 1.000.
+
+Uso: python scripts/b3_ajustes.py AAAA-MM-DD [AAAA-MM-DD]          (intervalo de datas, em paralelo)
+     python scripts/b3_ajustes.py --dol AAAA-MM-DD [AAAA-MM-DD]    (só o dólar futuro, para completar o histórico)
 """
 from __future__ import annotations
 
@@ -22,10 +26,11 @@ from datetime import date
 import pandas as pd
 import requests
 
-from b3_futuros import vencimento
+from b3_futuros import MESES, vencimento
 from comum import DADOS, dias_uteis, gravar_csv
 
 ARQUIVO = DADOS / "b3" / "ajustes.csv"
+ARQUIVO_DOL = DADOS / "b3" / "ajustes_dol.csv"
 ARQUIVO_COPOM = DADOS / "b3" / "opcoes_copom.csv"  # opções digitais de Copom (CPM): preço ~ probabilidade de cada decisão
 URL = "https://www.b3.com.br/pesquisapregao/download?filelist=SPRD{aammdd}.zip"
 CAMPOS = {"OpnIntrst": "contratos_abertos", "MinPric": "minima", "MaxPric": "maxima", "TradAvrgPric": "media",
@@ -33,6 +38,9 @@ CAMPOS = {"OpnIntrst": "contratos_abertos", "MinPric": "minima", "MaxPric": "max
           "PrvsAdjstdQtTax": "taxa_ajuste_anterior"}
 REG_CPM = re.compile(r"<TckrSymb>(CPM([FGHJKMNQUVXZ])(\d\d)C(\d{6}))</TckrSymb>(.*?)</PricRpt>", re.S)
 REG = re.compile(r"<TckrSymb>((?:DI1|DAP)[FGHJKMNQUVXZ]\d\d)</TckrSymb>(.*?)</PricRpt>", re.S)
+REG_DOL = re.compile(r"<TckrSymb>(DOL([FGHJKMNQUVXZ])(\d\d))</TckrSymb>(.*?)</PricRpt>", re.S)
+CAMPOS_DOL = {"AdjstdQt": "ajuste", "PrvsAdjstdQt": "ajuste_anterior", "OpnIntrst": "contratos_abertos", "RglrTxsQty": "negocios",
+              "MinPric": "minima", "MaxPric": "maxima", "TradAvrgPric": "media", "LastPric": "ultimo"}
 
 
 def _baixar(d: date) -> bytes | None:
@@ -49,10 +57,10 @@ def _baixar(d: date) -> bytes | None:
     raise RuntimeError(f"falha ao baixar ajustes da B3 de {d} depois de 4 tentativas ({ultimo})")
 
 
-def ler(d: date, com_copom: bool = False):
+def _xml(d: date) -> str | None:
     conteudo = _baixar(d)
     if not conteudo:
-        return (pd.DataFrame(), pd.DataFrame()) if com_copom else pd.DataFrame()
+        return None
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z:
         nomes = [n for n in z.namelist() if n.lower().endswith(".zip") or n.lower().endswith(".xml")]
         dentro = z.read(sorted(nomes)[-1])
@@ -61,12 +69,37 @@ def ler(d: date, com_copom: bool = False):
             xml = z2.read(sorted(z2.namelist())[-1]).decode("utf-8", "replace")
     else:
         xml = dentro.decode("utf-8", "replace")
+    return xml
+
+
+def _numeros(corpo: str, campos: dict) -> dict:
+    out = {}
+    for tag, nome in campos.items():
+        m = re.search(rf"<{tag}[^>]*>([-\d.]+)</{tag}>", corpo)
+        out[nome] = float(m.group(1)) if m else None
+    return out
+
+
+def dolar(d: date, xml: str) -> pd.DataFrame:
+    """Contratos de dólar futuro do dia (só os que têm preço de ajuste); vencimento no 1º dia do mês do contrato."""
+    linhas = []
+    for tk, mes, aa, corpo in REG_DOL.findall(xml):
+        o = {"data": d.isoformat(), "contrato": tk, "vencimento": date(2000 + int(aa), MESES.index(mes) + 1, 1).isoformat(),
+             **_numeros(corpo, CAMPOS_DOL)}
+        if o["ajuste"] is not None:
+            linhas.append(o)
+    return pd.DataFrame(linhas)
+
+
+def ler(d: date, com_copom: bool = False):
+    """DI1 e DAP do dia; com_copom=True devolve também as opções de Copom e o dólar futuro, do mesmo arquivo."""
+    xml = _xml(d)
+    if not xml:
+        return (pd.DataFrame(), pd.DataFrame(), pd.DataFrame()) if com_copom else pd.DataFrame()
     linhas = []
     for tk, corpo in REG.findall(xml):
         o = {"data": d.isoformat(), "contrato": tk, "vencimento": vencimento(tk).isoformat()}
-        for tag, nome in CAMPOS.items():
-            m = re.search(rf"<{tag}[^>]*>([-\d.]+)</{tag}>", corpo)
-            o[nome] = float(m.group(1)) if m else None
+        o.update(_numeros(corpo, CAMPOS))
         o["fonte"] = "B3 – preços referenciais (SPRD)"
         linhas.append(o)
     if not com_copom:
@@ -74,19 +107,47 @@ def ler(d: date, com_copom: bool = False):
     cp = []
     for tk, mes, aa, strike, corpo in REG_CPM.findall(xml):
         o = {"data": d.isoformat(), "contrato": tk, "reuniao_mes": f"20{aa}-{'FGHJKMNQUVXZ'.index(mes) + 1:02d}",
-             "variacao_bps": round((int(strike) / 1000 - 100) * 100)}
-        for tag, nome in [("LastPric", "ultimo"), ("TradAvrgPric", "media"), ("OpnIntrst", "contratos_abertos"), ("RglrTxsQty", "negocios"),
-                          ("AdjstdQt", "ajuste")]:
-            m = re.search(rf"<{tag}[^>]*>([-\d.]+)</{tag}>", corpo)
-            o[nome] = float(m.group(1)) if m else None
+             "variacao_bps": round((int(strike) / 1000 - 100) * 100),
+             **_numeros(corpo, {"LastPric": "ultimo", "TradAvrgPric": "media", "OpnIntrst": "contratos_abertos", "RglrTxsQty": "negocios",
+                                "AdjstdQt": "ajuste"})}
         cp.append(o)
-    return pd.DataFrame(linhas), pd.DataFrame(cp)
+    return pd.DataFrame(linhas), pd.DataFrame(cp), dolar(d, xml)
+
+
+def _gravar_dol(partes: list[pd.DataFrame]) -> None:
+    partes = [x for x in partes if len(x)]
+    if partes:
+        gravar_csv(ARQUIVO_DOL, pd.concat(partes), chaves=["data", "contrato"], ordem=["data", "vencimento"])
+
+
+def lote_dolar(datas: list[date], bloco: int = 100) -> None:
+    """Completa o histórico do dólar futuro, gravando a cada bloco; dia que falha fica listado no fim."""
+    falhas = []
+
+    def um(d):
+        try:
+            xml = _xml(d)
+            return dolar(d, xml) if xml else pd.DataFrame()
+        except Exception as e:  # noqa: BLE001
+            falhas.append(f"{d}: {e}")
+            return pd.DataFrame()
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for i in range(0, len(datas), bloco):
+            _gravar_dol(list(ex.map(um, datas[i:i + bloco])))
+            print(f"  dólar futuro: {min(i + bloco, len(datas))} de {len(datas)} datas", flush=True)
+    if falhas:
+        print(f"  {len(falhas)} datas sem download: {falhas[:10]}")
+
+
+
 
 
 def ajustes(d: date) -> bool:
-    df, cp = ler(d, com_copom=True)
+    df, cp, dol = ler(d, com_copom=True)
     if df.empty:
         return False
+    _gravar_dol([dol])
     gravar_csv(ARQUIVO, df, chaves=["data", "contrato"], ordem=["data", "vencimento"])
     if len(cp):
         gravar_csv(ARQUIVO_COPOM, cp, chaves=["data", "contrato"], ordem=["data", "reuniao_mes", "variacao_bps"])
@@ -96,8 +157,9 @@ def ajustes(d: date) -> bool:
 def lote(datas: list[date]) -> None:
     with ThreadPoolExecutor(max_workers=8) as ex:
         res = list(ex.map(lambda d: ler(d, com_copom=True), datas))
-    partes = [a for a, _ in res if len(a)]
-    cps = [c for _, c in res if len(c)]
+    partes = [a for a, _, _ in res if len(a)]
+    cps = [c for _, c, _ in res if len(c)]
+    _gravar_dol([x for _, _, x in res])
     if partes:
         gravar_csv(ARQUIVO, pd.concat(partes), chaves=["data", "contrato"], ordem=["data", "vencimento"])
         print(f"  ajustes B3: {len(partes)} pregões")
@@ -109,6 +171,7 @@ def lote(datas: list[date]) -> None:
 COLETORES = {"ajustes_b3": ajustes}
 
 if __name__ == "__main__":
-    ini = date.fromisoformat(sys.argv[1])
-    fim = date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else ini
-    lote(dias_uteis(ini, fim))
+    args = [a for a in sys.argv[1:] if a != "--dol"]
+    ini = date.fromisoformat(args[0])
+    fim = date.fromisoformat(args[1]) if len(args) > 1 else ini
+    (lote_dolar if "--dol" in sys.argv else lote)(dias_uteis(ini, fim))

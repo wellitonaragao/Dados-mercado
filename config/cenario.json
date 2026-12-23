@@ -1,5 +1,5 @@
 {
-  "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O bloco 'implicacoes' só aparece (e só vai para a página) com \"mostrar_implicacoes\": true. Não citar entidade nem planos de previdência específicos. Cada região fala dos próprios mercados (pedido de 17/12/2026): as bolsas americanas (S&P 500, Nasdaq, Dow) ficam em EUA, num tema 'Bolsa'; o Ibovespa fica em Brasil, num tema 'Bolsa'; o tema 'Mercados' de Mundo trata de Europa, Ásia, emergentes e índices globais (ACWI), sem repetir os EUA. 'resumo_geral' é o corpo da leitura do dia e 'edicao' é o que muda de um dia para o outro (título, formato, abertura, notas, número do dia e \"Fique atento\"); as regras estão em '_estilo' e são conferidas por scripts/resumo_diario.py. Se 'edicao.data' for diferente de 'atualizado_em', a página mostra só o texto.",
+  "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O bloco 'implicacoes' só aparece (e só vai para a página) com \"mostrar_implicacoes\": true. Não citar entidade nem planos de previdência específicos. Cada região fala dos próprios mercados (pedido de 17/12/2026): as bolsas americanas (S&P 500, Nasdaq, Dow) ficam em EUA, num tema 'Bolsa'; o Ibovespa fica em Brasil, num tema 'Bolsa'; o tema 'Mercados' de Mundo trata de Europa, Ásia, emergentes e índices globais (ACWI), sem repetir os EUA. 'resumo_geral' é o corpo da leitura do dia e 'edicao' é o que muda de um dia para o outro (título, formato, abertura, notas, número do dia e \"Fique atento\"); as regras estão em '_estilo' e são conferidas por scripts/resumo_diario.py. Se 'edicao.data' for diferente de 'atualizado_em', a página mostra só o texto. Os eventos com 'id' (juros-altos e investimento-ia, pedido de 23/12/2026) são fixos: atualize o texto deles como o dos outros, sem tirar nem trocar o 'id'. Se sumirem daqui, a página mostra a cópia guardada em config/eventos_fixos.json.",
   "_estilo": "Leitura do dia (pedidos de 21/12/2026: não pode ficar repetitiva e deve ter o jeito de uma newsletter de colunista, humana e gostosa de ler). ANTES de escrever, rode 'python scripts/resumo_diario.py pauta': mostra os formatos livres, os assuntos gastos, o que venceu do 'Fique atento' e o que saiu do normal. DEPOIS, rode 'python scripts/resumo_diario.py conferir' e ajuste até passar; ele registra a edição em dados/cenario/edicoes.json, que vai no mesmo commit. 1) VOZ. Escreva como quem entende do assunto e conta o dia a um amigo: frase curta depois de frase longa, nomes de pessoas no lugar de 'o mercado', uma imagem do cotidiano no lugar do jargão, ironia leve quando couber. Cada trecho defende uma ideia, e não só lista o que houve: diga o que o fato revela, quem ganha, quem fica apertado, o que quase ninguém notou, e feche com uma frase que fique. A opinião é sobre o que os fatos mostram e vem sempre apoiada neles; nunca é conselho de compra ou venda, nem torcida por político ou partido. Sem piada com perda ou tragédia. Explique cada sigla em meia frase. Causa só com fonte; sem ela, 'pode' ou 'costuma'. Frase entre aspas só se estiver na fonte, com o nome de quem disse. Nada de 'eu', de assinatura nem de bastidor inventado (não houve almoço, viagem nem conversa com fonte). Sem travessão e sem citar entidade nem planos de previdência. 2) UMA HISTÓRIA por dia, a que mais mudou desde a última edição. 'edicao.formato' alterna entre historia (um fato só: de onde veio e até onde pode chegar), contraste (dois mercados que contam histórias diferentes), pergunta (a dúvida do dia, com o que pesa de cada lado), numero (parte de um número pouco comum) e semana (segunda ou sexta), sem repetir os das duas últimas edições. 'edicao.titulo': até 90 letras, diz a conclusão, sem data e sem ponto final. 3) 'edicao.abertura': a carta que abre a edição, em 2 parágrafos (\\n\\n), de 40 a 100 palavras, sem números e sem cumprimento (a página põe 'Bom dia', 'Boa tarde' ou 'Boa noite' e fecha com 'Boa leitura'). O primeiro liga o momento (a semana, a data, o clima) à história do dia e já diz a tese. O segundo começa com 'Nesta edição' e adianta as notas como quem dá vontade de ler. 4) 'resumo_geral': a história, em 3 a 5 parágrafos separados por linha em branco, de 150 a 290 palavras e até 8 números. O que aconteceu, o que está por trás, o que contraria essa leitura e o que isso tem a ver com o Brasil, com um fecho que toma posição sobre o que está em jogo. Não percorra Brasil, exterior e agenda. Não comece parágrafo com 'No Brasil', 'Lá fora' ou 'Para acompanhar'. 5) 'edicao.notas': de 3 a 5 notas {'titulo', 'texto'}, cada uma com um só fato e um ponto de vista. Título de até 45 letras que atiça sem enganar, se entende sozinho (sem imagem que só o texto explica; 'mudou de sala' confundiu em 23/12/2026) e não se repete em 5 edições. Texto de 12 a 90 palavras, e tamanhos diferentes: uma delas pode ter só duas frases. É aqui que voltam os assuntos gastos e os das edições anteriores, só se andaram e dizendo o que mudou. Prefira o detalhe revelador (uma empresa, um preço, um nome) à cotação, que já está no quadro Números do dia. 6) 'edicao.atento': 'Fique atento', de 2 a 5 itens {'texto', 'quando': 'AAAA-MM-DD'}, em ordem de data; 'quando' só falta no que não tem dia marcado. Diga o que esperar e por que importa. O que venceu volta na edição seguinte, com a resposta. 7) 'edicao.numero': {'indicador': id de config/visao_geral.json, 'valor': como aparece na página, 'texto': uma frase}. Traga um número que não está na história; o indicador não se repete em 5 edições. 8) O MESMO TOM NOS OUTROS NÍVEIS (pedido de 22/12/2026): 'Em 30 segundos' e 'Análise completa' não podem parecer escritos por outra pessoa. 'mudancas' é o 'Em 30 segundos': de 4 a 6 frases que se leem em meio minuto, até 115 palavras e 8 números no total. Cada uma diz o fato e o que ele significa, sem sequência de percentuais; a última aponta o que vem a seguir. 'focos[].titulo' (até 60 letras, em minúscula depois de 'Brasil:', com a ideia e não o assunto) e 'focos[].leitura' (1 ou 2 parágrafos, de 60 a 120 palavras, até 6 números) são a 'Análise completa': uma pequena história por região, com ponto de vista e fecho, sem repetir as frases da leitura do dia nem das notas. Os dados detalhados continuam em 'temas', e 'manchete' segue curta e direta. 'riscos' em duas frases: o que pode dar errado e quem sente. 9) As aberturas de Política (config/analise_politica.json) e de Posicionamento (config/analise.json) seguem a mesma VOZ; as medidas de cada uma estão no '_comentario' do arquivo.",
   "atualizado_em": "2026-12-23",
   "resumo_geral": "Em Washington, quase ninguém concorda com quase nada. Por isso chamou a atenção o placar de segunda-feira na Câmara: 331 a 0 para apertar a venda de chips de inteligência artificial à China. O Senado já tinha aprovado o texto no domingo, sem uma voz contra. Faltava só a assinatura de Donald Trump, e foi ali que o consenso emperrou. \"Vamos ver\", respondeu ele na terça, segundo a ABC News.\n\nA hesitação tem endereço, e ele fica em Wall Street. Trump disse ao Wall Street Journal temer que a lei derrube as ações das fabricantes de chips. O mercado já deu uma amostra: a bolsa da Coreia, terra de gigantes do setor, caiu 2,3%. O projeto proíbe vender à China os modelos mais avançados e aperta o atalho de alugá-los pela nuvem. Para quem fabrica, é um cliente enorme do lado de fora da porta.\n\nHá um detalhe que pouca gente notou. O presidente tem dez dias para decidir, sem contar os domingos, e o atual Congresso acaba em 3 de janeiro. Conforme a data em que o texto foi entregue, lembra o site Tech Times, ficar calado pode transformar o projeto em lei ou deixá-lo morrer na gaveta.\n\nPequim prometeu contramedidas e tem uma carta conhecida, as terras raras, minerais usados de carros elétricos a mísseis. A suspensão dos controles chineses sobre eles acaba em 10 de janeiro. O Brasil, que vende minério à China e tem as suas próprias terras raras, assiste da primeira fila. Voto unânime costuma encerrar conversa. Este abriu uma, e ela vai atravessar o réveillon.",
@@ -1644,6 +1644,170 @@
         {
           "nome": "3News – China promete contramedidas (22/12/2026)",
           "link": "https://3news.com/tech/china-countermeasures-us-ai-chip-export-bill"
+        }
+      ]
+    },
+    {
+      "id": "juros-altos",
+      "titulo": "Juros altos no mundo: o dinheiro ficou caro",
+      "atualizado_em": "2026-12-23",
+      "resumo": "Os bancos centrais dos EUA, da zona do euro e do Japão estão subindo juros ao mesmo tempo. O Banco do Japão foi a 1,50% em 18/12, o maior nível em 31 anos, e o título de 10 anos do governo americano, referência para o juro longo no mundo, fechou 21/12 em 5,02%.",
+      "secoes": [
+        {
+          "titulo": "Por que isso importa",
+          "texto": [
+            "O juro do título de 10 anos dos EUA serve de base para preços no mundo inteiro: crédito, hipoteca, dívida de governos e ações. Quando ele sobe, emprestar para um governo considerado seguro passa a render mais, e todo o resto precisa oferecer mais para competir.",
+            "Para países emergentes como o Brasil, juro longo alto lá fora costuma pesar sobre o câmbio e sobre os títulos longos daqui."
+          ]
+        },
+        {
+          "titulo": "Como começou",
+          "texto": [
+            "O juro americano de 10 anos começou 2026 em 4,19% e chegou a cair abaixo de 4% em fevereiro. A guerra com o Irã, a partir do fim daquele mês, restringiu a oferta de petróleo, empurrou a inflação e mudou a aposta sobre os bancos centrais.",
+            "Há também razões mais antigas: déficit alto nos EUA, muita dívida para rolar e um prêmio maior cobrado por quem empresta a longo prazo, que ficou abaixo de zero em boa parte da década anterior."
+          ]
+        },
+        {
+          "titulo": "O que aconteceu desde então",
+          "texto": [
+            "Setembro de 2026: o banco central americano (Fed) voltou a subir os juros, e o título de 10 anos fechou acima de 5% pela primeira vez desde 2007. O pico do ano foi 5,31%, em 5 de outubro.",
+            "De setembro a novembro: segundo o BIS, o banco dos bancos centrais, o custo da dívida dos governos das economias avançadas caminha para o maior nível em mais de três décadas, e os juros subiram mais nos países mais endividados. Na França, a incerteza política levou o juro longo ao patamar de 2008.",
+            "9 de dezembro: o Fed subiu os juros para a faixa de 4% a 4,25%, por unanimidade, e a mediana dos dirigentes passou a indicar 4,6% no fim de 2027.",
+            "18 de dezembro: o Banco do Japão subiu de 1,25% para 1,50%, por 7 votos a 2, a terceira alta do ano. Na semana, o Banco Central Europeu também subiu, para 2,75%."
+          ]
+        },
+        {
+          "titulo": "O que cada lado busca",
+          "texto": [
+            "Os bancos centrais querem impedir que o choque de energia vire inflação duradoura. No Japão, o argumento é que a alta de preços já se espalha das empresas para o consumidor.",
+            "Os governos querem rolar a dívida sem pagar tanto. O Tesouro dos EUA ampliou a recompra de títulos longos a partir de setembro, e mesmo assim os juros subiram."
+          ]
+        },
+        {
+          "titulo": "Onde está hoje",
+          "texto": [
+            "Em 21/12 o título americano de 10 anos fechou em 5,02% e o de 30 anos em 5,41%. No Japão, o iene segue fraco, perto de 160 por dólar, apesar da alta de juros."
+          ]
+        },
+        {
+          "titulo": "Por onde chega à economia e aos mercados",
+          "texto": [
+            "Crédito e hipoteca ficam mais caros, o serviço da dívida consome mais do orçamento público e os preços de ações e de imóveis tendem a sofrer, porque lucros futuros valem menos quando o juro é alto.",
+            "No Brasil, o canal usual é o dólar e a curva de juros longa. Não é uma relação automática: fatores locais, como as contas públicas, podem pesar mais."
+          ]
+        },
+        {
+          "titulo": "O que acompanhar",
+          "texto": [
+            "28/12, resumo das opiniões da reunião do Banco do Japão. 21 e 22/1, nova reunião no Japão. 27/1, decisão do Fed. Antes disso, os dados de inflação dos EUA."
+          ]
+        }
+      ],
+      "fontes": [
+        {
+          "nome": "StockAnalysis: Banco do Japão a 1,50% (18/12/2026)",
+          "link": "https://stockanalysis.com/news/boj-raises-rates-december-2026/"
+        },
+        {
+          "nome": "Global Economy News: altas do Banco do Japão em 2026",
+          "link": "https://www.global-economy-news.com/2026/12/18/boj-rate-hike-december-2026-dissent/"
+        },
+        {
+          "nome": "StockAnalysis: decisão do Fed de 9/12/2026",
+          "link": "https://stockanalysis.com/news/fed-raises-rates-december-2026/"
+        },
+        {
+          "nome": "BIS: revisão trimestral de dezembro de 2026",
+          "link": "https://www.bis.org/publications/qr-202612/rising-financing-costs-bite-markets"
+        },
+        {
+          "nome": "UHERO: a venda de títulos de 2026",
+          "link": "https://uhero.hawaii.edu/the-2026-global-bond-sell-off-causes-consequences-and-local-impacts/"
+        },
+        {
+          "nome": "Quartz: a volta do juro de 10 anos a 5%",
+          "link": "https://qz.com/how-the-10-year-treasury-yield-rose-from-4-15-to-back-above-5"
+        },
+        {
+          "nome": "Tesouro dos EUA via FRED: juro de 10 anos (DGS10)",
+          "link": "https://fred.stlouisfed.org/series/DGS10"
+        }
+      ]
+    },
+    {
+      "id": "investimento-ia",
+      "titulo": "A corrida de investimento em inteligência artificial",
+      "atualizado_em": "2026-12-23",
+      "resumo": "As maiores empresas de tecnologia estão gastando em data centers e equipamentos para inteligência artificial num ritmo que o caixa já não paga sozinho. A conta vai cada vez mais para a dívida, justamente quando o crédito fica mais caro, e investidores passaram a cobrar mais de quem tem menos folga.",
+      "secoes": [
+        {
+          "titulo": "Por que isso importa",
+          "texto": [
+            "O investimento em inteligência artificial virou parte relevante do crescimento econômico recente, sobretudo nos EUA, e sustenta lucros e preços de ações de poucas empresas grandes. Se a receita esperada não vier, o ajuste atinge bolsa, crédito e atividade ao mesmo tempo."
+          ]
+        },
+        {
+          "titulo": "Como começou",
+          "texto": [
+            "No começo, as grandes empresas pagavam a expansão com o próprio caixa. Em janeiro de 2026, o BIS avisou que o tamanho dos investimentos previstos obrigaria a buscar dívida, com o crédito privado ganhando espaço, e avaliou o risco para a economia como moderado, desde que os lucros esperados apareçam."
+          ]
+        },
+        {
+          "titulo": "O que aconteceu desde então",
+          "texto": [
+            "2026: o gasto de investimento de Alphabet, Amazon, Meta, Microsoft e Oracle caminha para mais de US$ 690 bilhões, mais de 80% acima de 2025, segundo a FactSet.",
+            "Emissão de dívida: a venda de títulos de longo prazo pelas gigantes de nuvem em 2026 foi quase oito vezes a de 2023, segundo o BIS. O efeito sobre o juro dos títulos públicos foi pequeno e passageiro.",
+            "Junho a outubro: o custo do seguro contra calote dessas empresas subiu, mais nas que têm menos caixa sobrando. Em setembro, a S&P rebaixou a Oracle para BBB-, o último degrau do grau de investimento.",
+            "Setembro a novembro: as ações americanas ligadas à inteligência artificial caíram 6%, e mais de 14% desde o pico do início de outubro. O BIS chamou a correção de ordenada.",
+            "Dezembro: segundo a Fortune, as grandes emissões quase pararam por um mês, e as estreias na bolsa da OpenAI e da Nscale ficaram para 2027."
+          ]
+        },
+        {
+          "titulo": "O que cada lado busca",
+          "texto": [
+            "As empresas não querem ficar para trás em capacidade de computação. Fabricantes de chips ajudam a financiar os próprios clientes, o que, para a agência de risco Fitch, torna mais difícil medir quem deve o quê. Os investidores querem saber quando o gasto vira receita."
+          ]
+        },
+        {
+          "titulo": "Onde está hoje",
+          "texto": [
+            "Em meados de dezembro, o seguro contra calote da Oracle por cinco anos custava perto de 3,85% ao ano, e a ação caía 50% no ano. A Fitch vê risco limitado de contágio como o de 2008, mas crescente."
+          ]
+        },
+        {
+          "titulo": "Por onde chega à economia e aos mercados",
+          "texto": [
+            "Pelo peso dessas empresas nos índices de ações, qualquer revisão de lucro mexe com carteiras no mundo todo. Pelo crédito, spreads maiores encarecem novos projetos e podem frear o investimento.",
+            "Há limites físicos também: energia, equipamentos e resistência local atrasam parte dos data centers planejados."
+          ]
+        },
+        {
+          "titulo": "O que acompanhar",
+          "texto": [
+            "Os balanços do quarto trimestre, a partir do fim de janeiro, com o plano de gasto para 2027, o preço do seguro contra calote das empresas mais endividadas e o volume de novas emissões em janeiro."
+          ]
+        }
+      ],
+      "fontes": [
+        {
+          "nome": "BIS: Financing the AI boom (7/1/2026)",
+          "link": "https://www.bis.org/publ/bisbull120.htm"
+        },
+        {
+          "nome": "BIS: revisão trimestral de dezembro de 2026",
+          "link": "https://www.bis.org/publications/qr-202612/rising-financing-costs-bite-markets"
+        },
+        {
+          "nome": "Fortune: a dívida do boom de IA (12/12/2026)",
+          "link": "https://fortune.com/2026/12/12/ai-debt-boom-hyperscaler-bond-stock-offerings-fed-rate-hikes-credit-bust-contagion-circular-financing/"
+        },
+        {
+          "nome": "Quartz: Oracle, dívida e queda da ação",
+          "link": "https://qz.com/how-oracle-s-ai-bet-took-its-stock-from-high-flier-to-down-50"
+        },
+        {
+          "nome": "Wikipedia: AI build-out financing (compilação com referências)",
+          "link": "https://en.wikipedia.org/wiki/AI_build-out_financing"
         }
       ]
     }
