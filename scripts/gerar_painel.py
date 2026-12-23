@@ -343,6 +343,16 @@ def bolsa_seguro() -> dict:
     return out
 
 
+def vivo_seguro() -> dict:
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import bolsa_painel
+        return {"acoes": bolsa_painel.carteira_viva()}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"Mercado ao vivo: {e}")
+        return {}
+
+
 def agregados_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
@@ -732,6 +742,7 @@ def main(n: int) -> None:
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
+        "aovivo": {"macro": {}, "vivo": vivo_seguro()},                              # cotações buscadas pelo navegador
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
         "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
         "academia": {"macro": {}, "ac": academia_segura()},                        # Macro Academy (etapa 14), com o Quant Lab
