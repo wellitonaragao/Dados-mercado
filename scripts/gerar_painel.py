@@ -343,6 +343,16 @@ def bolsa_seguro() -> dict:
     return out
 
 
+def indices_globais_seguro() -> dict:
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        import indices_globais
+        return indices_globais.montar(SAIDA.parent / "mercados")
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"página Índices globais: {e}")
+        return {}
+
+
 def agregados_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
@@ -732,6 +742,7 @@ def main(n: int) -> None:
                      "juros_prob": {"fed": jp.get("fed", [])}},
         "fiscal": {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", vazio)}, "fiscal": fis},
         "bolsa": {"macro": {}, "bolsa": bolsa_seguro()},                             # prévia: bolsa local
+        "indicesglobais": {"macro": {}, "ig": indices_globais_seguro()},
         "politica": {"macro": {}, "politica": {**politica_seguro(), "analise": analise_politica_segura(jp)}},                    # Congresso
         "dados": {"macro": {}, "dados": dados_seguro()},                            # qualidade, catálogo e explorador
         "academia": {"macro": {}, "ac": academia_segura()},                        # Macro Academy (etapa 14), com o Quant Lab
