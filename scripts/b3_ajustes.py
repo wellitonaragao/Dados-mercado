@@ -36,15 +36,17 @@ REG = re.compile(r"<TckrSymb>((?:DI1|DAP)[FGHJKMNQUVXZ]\d\d)</TckrSymb>(.*?)</Pr
 
 
 def _baixar(d: date) -> bytes | None:
+    ultimo = ""
     for tentativa in range(4):
         try:
             r = requests.get(URL.format(aammdd=d.strftime("%y%m%d")), timeout=120)
             if r.status_code == 200:
                 return r.content if len(r.content) > 1000 else None  # arquivo vazio = sem pregão
-        except requests.RequestException:
-            pass
+            ultimo = f"HTTP {r.status_code}"
+        except requests.RequestException as e:
+            ultimo = type(e).__name__
         time.sleep(3 * (tentativa + 1))
-    raise RuntimeError(f"falha ao baixar ajustes da B3 de {d}")
+    raise RuntimeError(f"falha ao baixar ajustes da B3 de {d} depois de 4 tentativas ({ultimo})")
 
 
 def ler(d: date, com_copom: bool = False):
