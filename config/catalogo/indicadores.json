@@ -3542,6 +3542,187 @@
    }
   },
   {
+   "id": "spread_medio_debentures",
+   "nome": "Spread médio das debêntures em DI+ e incentivadas, e o diferencial entre eles",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Debêntures em DI+ e incentivadas"
+   ],
+   "fonte": "ANBIMA (carteira teórica do IDA-GERAL, taxas indicativas de debêntures e de NTN-B); cálculo do site",
+   "unidade": "% ao ano sobre o DI (DI+), pontos-base sobre a NTN-B (incentivadas) e pontos percentuais (diferencial)",
+   "frequencia": "Diária (dias úteis)",
+   "data_base": "Fechamento do dia útil informado pela ANBIMA",
+   "licenca": "Dados da ANBIMA com direitos reservados; o site mostra cálculos e não redistribui os arquivos (download bloqueado no catálogo de séries)",
+   "revisao": "A carteira muda a cada rebalanceamento do IDA; o site recalcula a série com os arquivos guardados",
+   "relacionados": [
+    "spread_debentures",
+    "spread_credito"
+   ],
+   "essencial": {
+    "o_que_e": "A taxa extra média que as debêntures pagam, separada em dois grupos: as atreladas ao DI e as incentivadas, atreladas à inflação.",
+    "o_que_mede": "Quanto o mercado cobra, em média, pelo risco de emprestar a empresas em cada grupo, e a distância entre os dois.",
+    "por_que_importa": "Resume em poucos números se o crédito privado está pagando mais ou menos do que antes.",
+    "alta": "Spread subindo quer dizer que os investidores pedem mais para correr o risco, e o preço das debêntures cai.",
+    "queda": "Spread caindo quer dizer mais procura por crédito e menos remuneração pelo risco daqui para frente."
+   },
+   "analista": {
+    "como_calculado": "Debêntures da carteira do IDA-GERAL. DI+: a taxa indicativa. IPCA: taxa indicativa menos a da NTN-B de referência. Em cada grupo, média ponderada pelo valor de mercado sem os 2,5% de spread mais baixo e os 2,5% mais alto. Diferencial = DI+ menos IPCA ÷ 100. A variação mensal compara o último dado de cada mês com o do mês anterior.",
+    "por_que_acompanham": "Gestores comparam o spread de suas carteiras com a média do mercado e usam o diferencial para escolher entre os dois tipos de papel.",
+    "historico": "A série começa em novembro de 2026, quando o site passou a guardar a carteira do IDA.",
+    "influencias": "Captação dos fundos de crédito e de infraestrutura, isenção de IR das incentivadas, volume de emissões, eventos de crédito e juros.",
+    "analisar_junto": "Retorno do IDA-DI e do IDA-IPCA Infraestrutura, curvas de crédito por rating e volume de emissões.",
+    "impactos_economia": "Spread alto encarece o financiamento das empresas e de projetos de infraestrutura fora dos bancos.",
+    "impactos_mercados": "Movimentos fortes mudam o valor das cotas de fundos de crédito e podem gerar resgates.",
+    "aplicacoes": "Servir de referência para o spread de uma carteira e acompanhar a variação dela contra a do mercado mês a mês."
+   },
+   "avancado": {
+    "formula": "S = Σ wᵢ sᵢ ÷ Σ wᵢ, com wᵢ = valor de mercado, para os papéis entre os percentis 2,5 e 97,5 de s. Diferencial = S_DI+ − S_IPCA ÷ 100.",
+    "limitacoes": "Base DI e base NTN-B não são comparáveis em nível; a isenção de IR reduz o spread das incentivadas; o grupo IPCA inclui uma pequena parte sem o benefício da Lei 12.431; a composição muda a média; taxas indicativas são estimativas de preço.",
+    "erros_comuns": "Ler o diferencial como qual grupo paga mais depois de impostos; comparar com índices de mercado de outras casas, que usam carteira e filtros próprios.",
+    "referencias": [
+     "ANBIMA, metodologia do IDA e de precificação de debêntures.",
+     "Lei nº 12.431, de 24 de junho de 2011."
+    ]
+   }
+  },
+  {
+   "id": "carteira_fundos_credito",
+   "nome": "Crédito privado e ações no patrimônio dos fundos de investimento",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Crédito privado e ações na carteira dos fundos"
+   ],
+   "fonte": "CVM, Composição e Diversificação das Aplicações (CDA); cálculo do site",
+   "unidade": "% do patrimônio dos fundos e R$ bilhões",
+   "frequencia": "Mensal",
+   "data_base": "Último dia do mês informado",
+   "licenca": "Dados abertos da CVM",
+   "revisao": "Meses recentes mudam: sigilo de até 90 dias e entregas atrasadas",
+   "relacionados": [
+    "spread_medio_debentures",
+    "emissoes_credito_privado"
+   ],
+   "essencial": {
+    "o_que_e": "A fatia do dinheiro dos fundos aplicada em dívida de empresas, em dívida de bancos e em ações.",
+    "o_que_mede": "Para onde a indústria de fundos está levando o dinheiro dos investidores.",
+    "por_que_importa": "Mostra se os fundos estão comprando mais crédito privado ou mais ações do que antes.",
+    "alta": "Mais dinheiro em crédito significa mais procura por dívida de empresas ou bancos.",
+    "queda": "Menos dinheiro em uma classe pode vir de resgates, de preços caindo ou de troca por outro investimento."
+   },
+   "analista": {
+    "como_calculado": "Soma do valor de mercado das posições de todos os fundos no CDA, por tipo de aplicação e de ativo, dividida pelo patrimônio líquido somado menos as cotas de outros fundos.",
+    "por_que_acompanham": "A demanda dos fundos influencia os spreads e a capacidade de empresas e bancos se financiarem.",
+    "historico": "A CVM publica o CDA desde os anos 2000; o site guarda dezembro de cada ano desde 2006 e os meses dos últimos dois anos, à medida que a coleta completa.",
+    "influencias": "Juros, captação líquida, emissões novas, regras de tributação e preços dos ativos.",
+    "analisar_junto": "Emissões primárias, spreads das debêntures e fluxo para fundos.",
+    "impactos_economia": "Indica quanto do crédito às empresas passa pelo mercado de capitais.",
+    "impactos_mercados": "Entrada forte em crédito costuma comprimir spreads; resgates costumam abri-los.",
+    "aplicacoes": "Situar o peso de crédito e ações de uma carteira frente ao da indústria de fundos."
+   },
+   "avancado": {
+    "formula": "Participação = Σ posições da classe ÷ (Σ PL − Σ cotas de fundos) × 100.",
+    "limitacoes": "A classificação usa os textos de tipo de aplicação e de ativo do CDA; posições em sigilo entram só pelo tipo de aplicação; o desconto de cotas inclui cotas de fundos fora do CDA; a base não é igual à do boletim da ANBIMA.",
+    "erros_comuns": "Confundir alta do valor em reais com aumento de peso; comparar direto com números da ANBIMA.",
+    "referencias": [
+     "CVM, dados abertos: Fundos de Investimento, Composição e Diversificação das Aplicações."
+    ]
+   }
+  },
+  {
+   "id": "captacao_fundos_credito",
+   "nome": "Captação dos fundos de crédito privado e de infraestrutura",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "Captação dos fundos de crédito privado"
+   ],
+   "fonte": "CVM, informe diário e cadastro de fundos; cálculo do site",
+   "unidade": "R$ bilhões",
+   "frequencia": "Mensal (mês em curso parcial)",
+   "data_base": "Último dia do período informado",
+   "licenca": "Dados abertos da CVM",
+   "revisao": "Meses recentes mudam com entregas atrasadas e retificações",
+   "relacionados": [
+    "spread_medio_debentures",
+    "carteira_fundos_credito"
+   ],
+   "essencial": {
+    "o_que_e": "O dinheiro que entra menos o que sai dos fundos que investem em dívida de empresas.",
+    "o_que_mede": "Se os investidores estão pondo ou tirando dinheiro do crédito privado.",
+    "por_que_importa": "Fluxo de fundos move o preço das debêntures.",
+    "alta": "Entrada forte aumenta a procura por papéis.",
+    "queda": "Saída forte pode obrigar os fundos a vender."
+   },
+   "analista": {
+    "como_calculado": "Captação menos resgate de cada dia, somados no mês, dos fundos cujo nome indica crédito privado, infraestrutura ou incentivo; fundos em cotas ficam fora.",
+    "por_que_acompanham": "Gestores e comitês acompanham para antecipar pressão sobre spreads, liquidez e perdas.",
+    "historico": "Desde 2021, à medida que a coleta completa.",
+    "influencias": "Juros, inadimplência, regras de tributação, eventos de crédito e apetite dos investidores.",
+    "analisar_junto": "Spreads das debêntures, emissões primárias e inadimplência das empresas.",
+    "impactos_economia": "Indica quanto crédito chega a empresas e famílias fora dos bancos.",
+    "impactos_mercados": "Pode afetar spreads, cotas de fundos e a capacidade de novas emissões.",
+    "aplicacoes": "Contexto para alocar em crédito privado e monitorar gestores."
+   },
+   "avancado": {
+    "formula": "Captação líquida = Σ captação − Σ resgate.",
+    "limitacoes": "A classificação pelo nome deixa de fora fundos com crédito que não se apresentam assim; fundo encerrado sem cadastro atual não entra.",
+    "erros_comuns": "Ler um mês parcial como mês fechado.",
+    "referencias": [
+     "CVM, dados abertos: Informe Diário de fundos de investimento."
+    ]
+   }
+  },
+  {
+   "id": "fidc_mercado",
+   "nome": "FIDC: tamanho, atraso e setor dos direitos creditórios",
+   "visoes": [
+    "creditoprivado"
+   ],
+   "secoes": [
+    "FIDC: tamanho, atraso e setor"
+   ],
+   "fonte": "CVM, informe mensal de FIDC; cálculo do site",
+   "unidade": "R$ bilhões e % dos direitos creditórios",
+   "frequencia": "Mensal",
+   "data_base": "Último dia do período informado",
+   "licenca": "Dados abertos da CVM",
+   "revisao": "Meses recentes mudam com entregas atrasadas e retificações",
+   "relacionados": [
+    "spread_medio_debentures",
+    "carteira_fundos_credito"
+   ],
+   "essencial": {
+    "o_que_e": "FIDC é um fundo que compra valores a receber de empresas ou de pessoas.",
+    "o_que_mede": "O tamanho desses fundos, quanto está atrasado e de que setor vêm os valores.",
+    "por_que_importa": "É uma parte grande do crédito privado que não aparece nos índices de debêntures.",
+    "alta": "Atraso subindo indica piora do pagamento.",
+    "queda": "Atraso caindo indica melhora, ou baixa de créditos já dados como perdidos."
+   },
+   "analista": {
+    "como_calculado": "Soma dos fundos que entregaram o informe: patrimônio (tabela IV), direitos creditórios com e sem risco e créditos vencidos e não pagos (tabela I), setor do lastro (tabela II).",
+    "por_que_acompanham": "Gestores e comitês acompanham para antecipar pressão sobre spreads, liquidez e perdas.",
+    "historico": "O site soma os informes desde 2013, à medida que a coleta completa.",
+    "influencias": "Juros, inadimplência, regras de tributação, eventos de crédito e apetite dos investidores.",
+    "analisar_junto": "Spreads das debêntures, emissões primárias e inadimplência das empresas.",
+    "impactos_economia": "Indica quanto crédito chega a empresas e famílias fora dos bancos.",
+    "impactos_mercados": "Pode afetar spreads, cotas de fundos e a capacidade de novas emissões.",
+    "aplicacoes": "Contexto para alocar em crédito privado e monitorar gestores."
+   },
+   "avancado": {
+    "formula": "Atraso (%) = vencidos e não pagos ÷ direitos creditórios × 100.",
+    "limitacoes": "Valores declarados pelos fundos; cotas de FIDC dentro de FIDC contam duas vezes no patrimônio; a média mistura lastros muito diferentes.",
+    "erros_comuns": "Comparar o atraso médio com a inadimplência bancária como se fossem o mesmo conceito.",
+    "referencias": [
+     "CVM, dados abertos: Informe Mensal de FIDC."
+    ]
+   }
+  },
+  {
    "id": "spread_debentures",
    "nome": "Spread das debêntures no mercado secundário (IPCA sobre NTN-B e DI + sobretaxa)",
    "visoes": [

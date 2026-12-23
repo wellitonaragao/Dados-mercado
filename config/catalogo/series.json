@@ -135,6 +135,42 @@
    "exportacao_liberada": true
   },
   {
+   "arquivo": "dados/credito/fundos_carteira_cvm.csv",
+   "nome": "Carteira agregada dos fundos de investimento por tipo de aplicação e de ativo, e patrimônio líquido somado",
+   "fonte": "CVM (Composição e Diversificação das Aplicações, CDA, dados abertos)",
+   "coletor": "scripts/fundos_carteira.py",
+   "tipo": "calculado",
+   "unidade": "R$ (valor de mercado somado)",
+   "frequencia": "mensal",
+   "revisoes": "sim (meses recentes são baixados de novo: sigilo de até 90 dias e entregas atrasadas)",
+   "exportacao_liberada": true,
+   "defasagem_dias": 75
+  },
+  {
+   "arquivo": "dados/credito/fidc_cvm.csv",
+   "nome": "FIDC: patrimônio, direitos creditórios, vencidos e não pagos e setor do lastro, somados",
+   "fonte": "CVM (dados abertos)",
+   "coletor": "scripts/fidc.py",
+   "tipo": "calculado",
+   "unidade": "R$ e número de fundos",
+   "frequencia": "mensal",
+   "revisoes": "sim (meses recentes são baixados de novo)",
+   "exportacao_liberada": true,
+   "defasagem_dias": 75
+  },
+  {
+   "arquivo": "dados/credito/fluxo_fundos_credito_cvm.csv",
+   "nome": "Captação, resgate e patrimônio dos fundos de crédito privado e de infraestrutura incentivada",
+   "fonte": "CVM (dados abertos)",
+   "coletor": "scripts/fluxo_credito.py",
+   "tipo": "calculado",
+   "unidade": "R$ milhões",
+   "frequencia": "mensal",
+   "revisoes": "sim (meses recentes são baixados de novo)",
+   "exportacao_liberada": true,
+   "defasagem_dias": 40
+  },
+  {
    "arquivo": "dados/credito/emissores_cvm.csv",
    "nome": "Contas selecionadas das demonstrações financeiras padronizadas (DFP consolidada) de companhias abertas não financeiras",
    "fonte": "CVM (DFP, dados abertos)",
