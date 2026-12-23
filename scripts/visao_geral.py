@@ -385,6 +385,7 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
         t, v = s.index[-1], float(s.iloc[-1])
         var = variacoes(s, ind["tipo"], ind["freq"])
         pct, anos = (None, 0.0) if ind.get("expectativa") else percentil(s, c["janela_percentil_anos"])
+        pct5, anos5 = (None, 0.0) if ind.get("expectativa") else percentil(s, 5)
         z = z_dia(s, ind["tipo"], rg["movimento_janela_pregoes"]) if ind["freq"] == "diária" else None
         atrasado = (hoje - t).days > TOLERANCIA.get(ind["freq"], 30)
         # mini-série para o gráfico: último ano, no máximo 60 pontos
@@ -397,6 +398,7 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
                       "data": t.strftime("%Y-%m-%d"), "var": {k: (None if x is None else round(x, 2)) for k, x in var.items()},
                       "var_z": var_z(s, ind["tipo"], ind["freq"], var), "var_txt": {k: fmt_var(x, ind["tipo"]) for k, x in var.items()},
                       "percentil": None if pct is None else round(pct, 1), "anos_hist": anos,
+                      "percentil5": None if pct5 is None else round(pct5, 1), "anos_hist5": anos5,
                       "hist_curto": anos < c["historico_minimo_anos"], "z_dia": None if z is None else round(z, 2),
                       "atrasado": atrasado, "spark": spark})
     por_id = {i["id"]: i for i in itens}
@@ -419,6 +421,7 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
         "indicadores": itens,
         "mudou": o_que_mudou(itens, series, fontes, calendario or {}, agenda or [], hoje, c),
         "extremos": extremos(itens, rg),
+        "extremos_5": extremos([{**i, "percentil": i.get("percentil5"), "anos_hist": i.get("anos_hist5")} for i in itens], rg),
         "curvas": curvas(macro or {}, fontes),
         "monitores": monitores(macro or {}, por_id, agenda or [], calendario or {}, hoje),
         "entenda": c.get("entenda_cenario", []),
