@@ -16,6 +16,8 @@ Depois: nova página em Mercados (`aovivo.html`), abaixo de "Fluxo, Ibovespa e f
 
 Como: B3 (cotação e negócios do dia), AwesomeAPI (dólar à vista) e quadros do TradingView, todos buscados pelo navegador de quem abre; nada é gravado no repositório. Limites: fora do Brasil os índices e as commodities são contratos (CFDs) que acompanham o ativo; minério de ferro não tem cotação ao vivo gratuita; o S&P 500 oficial e o VIX oficial não são liberados nos quadros.
 
+Correção no mesmo dia: a tabela de dólar futuro listava as opções que a B3 manda junto com os contratos (e, se o futuro estivesse sem preço, o dólar reserva do site podia pegar o preço de uma opção); agora só entram futuros. A aba Dólar passou a usar a mesma leitura da AwesomeAPI do topo, um pedido por minuto em vez de dois.
+
 ## 23/12/2026: ajustes no Resumo e nos gráficos
 
 Antes: a Selic mostrava três anos de uma taxa a termo da ANBIMA; cada número do quadro abria um só histórico; Política e Posicionamento ficavam em blocos recolhidos no pé do resumo; os extremos olhavam 10 anos; as legendas sobre os gráficos seguiam a ordem das séries.
