@@ -246,10 +246,12 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 
 Tudo é buscado pelo navegador quando a aba é aberta e repetido a cada minuto; nada é gravado.
 
-- **B3** (`cotacao.b3.com.br/mds/api/v1`, até 15 minutos de atraso): `instrumentQuotation` (preço, variação, mínima e máxima de cada ação da carteira do Ibovespa, `dados/b3/ibov_carteira.csv`), `DailyFluctuationHistory` (negócios do pregão mais recente, minuto a minuto, para o gráfico do dia) e `DerivativeQuotation` (DI1, DAP e dólar futuro). Fechamento anterior = preço ÷ (1 + variação). Em DI e DAP a variação é taxa de agora − taxa de ajuste anterior, em pontos-base; o dólar futuro é o preço ÷ 1.000.
+- **B3** (`cotacao.b3.com.br/mds/api/v1`, até 15 minutos de atraso): `instrumentQuotation` (preço, variação, mínima e máxima de cada ação da carteira do Ibovespa, `dados/b3/ibov_carteira.csv`), `DailyFluctuationHistory` (negócios do pregão mais recente, minuto a minuto, para o gráfico de 1 dia) e `DerivativeQuotation` (DI1, DAP e dólar futuro). Fechamento anterior = preço ÷ (1 + variação). Em DI e DAP a variação é taxa de agora − taxa de ajuste anterior, em pontos-base; o dólar futuro é o preço ÷ 1.000.
 - **Maiores altas e baixas** do Brasil: ordem da variação no dia entre as ações do Ibovespa com cotação (não é o mercado todo).
 - **AwesomeAPI**: dólar à vista.
-- **TradingView** (quadros incorporados, atraso de cada bolsa): ações e ETFs dos EUA, índices, moedas, commodities, cripto e mapas de calor. O gráfico do dia usa o quadro `symbol-overview` com as cores do site; a variação é a do dia. Índices de fora e commodities são CFDs que acompanham o ativo, e o nível pode diferir do oficial.
+- **TradingView** (quadros incorporados, atraso de cada bolsa): ações e ETFs dos EUA, índices, moedas, commodities, cripto e mapas de calor. O gráfico usa o quadro `symbol-overview` com as cores do site; a variação é a do prazo escolhido. Índices de fora e commodities são CFDs que acompanham o ativo, e o nível pode diferir do oficial.
+
+- **Prazo do gráfico** (1 dia, 5 dias, 1, 3 e 6 meses, 1 e 5 anos), em todas as abas com gráfico de ativo. 1 dia: B3 para ações, Ibovespa e contratos; TradingView para o resto. Prazos maiores: quadro do TradingView (nas ações e no Ibovespa também, sem somar dividendos), exceto DI, DAP e dólar futuro, que usam os ajustes diários guardados (`dados/b3/ajustes.csv` e `ajustes_dol.csv`; `bolsa_painel.historico_futuros` grava um arquivo por contrato não vencido em `docs/mercados/`). Neles, o último ponto é a cotação de agora quando o ajuste do pregão ainda não foi coletado; 5 dias compara com o ajuste de cinco pregões antes, e os demais prazos, com o último ajuste até a data de início. Variação em pontos-base no DI e no DAP e em % no dólar. Pregão sem ajuste fica ausente; contrato mais novo que o prazo mostra tudo o que tem e diz desde quando.
 
 ## Metas atuariais por ano
 

@@ -1,4 +1,5 @@
 """Mercado agora – ao vivo (23/12/2026): a carteira que a página usa e as abas pedidas."""
+import json
 import sys
 from pathlib import Path
 
@@ -24,3 +25,16 @@ def test_pagina_ao_vivo_tem_as_onze_abas():
     bloco = bloco[:bloco.index("];")]
     for aba in ("brasil", "eua", "di", "dap", "dolar", "moedas", "mundo", "calor", "destaques", "commodities", "cripto"):
         assert f'["{aba}",' in bloco, aba
+
+
+def test_historico_dos_contratos_que_nao_venceram(tmp_path):
+    base, saida = tmp_path / "b3", tmp_path / "mercados"
+    base.mkdir()
+    (base / "ajustes.csv").write_text(
+        "data,contrato,vencimento,taxa_ajuste\n2020-01-02,DI1F28,2028-01-03,9\n2026-01-02,DI1F28,2028-01-03,13.5\n2026-01-05,DI1F28,2028-01-03,\n"
+        "2026-01-06,DI1F28,2028-01-03,13.371\n2026-01-02,DI1F26,2026-01-05,14.9\n", encoding="utf-8")
+    (base / "ajustes_dol.csv").write_text("data,contrato,vencimento,ajuste\n2026-01-06,DOLG26,2026-02-02,5511.971\n", encoding="utf-8")
+    assert bolsa_painel.historico_futuros(saida, base) == ["DI1F28", "DOLG26"]  # o vencido fica fora
+    # o pregão sem ajuste fica ausente e o que passa de cinco anos não entra
+    assert json.loads((saida / "DI1F28.json").read_text()) == {"t0": "2026-01-02", "dd": [4], "v": [13.5, 13.371]}
+    assert json.loads((saida / "DOLG26.json").read_text())["v"] == [5.51197]

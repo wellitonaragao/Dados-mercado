@@ -607,7 +607,7 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 .av-corpo{min-width:0}.av-abas{margin-bottom:var(--e-6)}
 .av-quadro{display:block;width:100%;border:0;color-scheme:light}
 .av-grafico{margin-top:12px}
-.av-nome{margin:16px 0 0;font-size:15px}
+.av-nome{margin:16px 0 0;font-size:15px}.av-nome+.qh-per{margin:8px 0}.nota+.qh-per{margin-top:12px}
 .av-num{margin:2px 0 0;font-size:14px;color:var(--texto);font-variant-numeric:tabular-nums}.av-num b{font-size:24px;font-weight:600}.av-num span{margin-left:8px}
 .av-alta{color:var(--pos)}.av-baixa{color:var(--neg)}.av-alta::before{content:"▲ ";font-size:.75em}.av-baixa::before{content:"▼ ";font-size:.75em}
 .grafico .av-ref{stroke:var(--texto-3);stroke-width:1.2;stroke-dasharray:4 4}
@@ -4987,9 +4987,9 @@ function qdGrafico(g, s0, fy, ref, aria, freq) {
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
   svg.append("g").attr("class", "grade").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
   svg.append("g").attr("class", "eixo").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fe)).call((e) => e.select(".domain").remove());
-  if (xt) {  // eixo de datas: meses no último ano e pouco, anos em períodos maiores
+  if (xt) {  // eixo de datas: dias até um mês e meio, meses até dois anos e meio, anos em períodos maiores
     const anos = (datas[datas.length - 1] - datas[0]) / (365.25 * 864e5), nt = Math.max(3, Math.min(5, Math.floor((W - m.l - m.r) / 90)));
-    const ft = (d) => anos > 2.5 ? String(d.getUTCFullYear()) : MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2);
+    const ft = (d) => anos < 0.13 ? fDataC(d) : anos > 2.5 ? String(d.getUTCFullYear()) : MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2);
     const ticks = anos > 2.5 ? xt.ticks(d3.utcYear.every(Math.max(1, Math.ceil(anos / nt)))) : xt.ticks(nt);
     svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(xt).tickValues(ticks).tickSize(0).tickPadding(8).tickFormat(ft)).call((e) => e.select(".domain").remove());
   } else {
@@ -6983,25 +6983,52 @@ function avGrafico(g, pts, ref, refNome, fy, dif, aria) {
       const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, py - 10) + "px";
     }).on("pointerleave", () => { tip.hidden = true; guia.attr("visibility", "hidden"); });
 }
-// cartão do gráfico do dia: mostrar(sim, meta) troca o ativo; atualizar() busca de novo
+// prazo do gráfico (pedido de 23/12/2026): o escolhido numa aba vale para a próxima que abrir
+const AV_PER = [["1D", "1 dia"], ["5D", "5 dias"], ["1M", "1 mês"], ["3M", "3 meses"], ["6M", "6 meses"], ["1A", "1 ano"], ["5A", "5 anos"]], AV_PER_NOME = Object.fromEntries(AV_PER);
+const avPrazo = (aoMudar) => avEscolha("Prazo do gráfico", AV_PER, ESTADO.vivo.per, (p) => { ESTADO.vivo.per = p; aoMudar(p); });
+// histórico até agora: os ajustes guardados e, se o pregão de hoje ainda não está neles, a cotação de agora como último ponto
+function avJanela(sd, per, hoje) {
+  const s = hoje && hoje.v != null && hoje.d > sd[sd.length - 1].d ? [...sd, hoje] : sd;
+  return per === "5D" ? s.slice(-6) : qdJanela(s, per) || s;  // 5 dias = 5 pregões contra o ajuste de antes deles; contrato novo mostra tudo o que tem
+}
+// cartão do gráfico: mostrar(sim, meta) troca o ativo; atualizar() busca de novo. No dia, negócios da B3; nos outros prazos,
+// ações e Ibovespa pelo TradingView (meta.tv) e contratos futuros pelos ajustes guardados em mercados/<contrato>.json
 function avPainelDia(s) {
+  let atual = null, pedido = 0, per = ESTADO.vivo.per, naTela = "";
   const nome = el("h3", {class: "av-nome"}), num = el("p", {class: "av-num", "aria-live": "polite"}), nota = el("p", {class: "nota"}), g = el("div", {class: "grafico"});
-  s.append(nome, num, g, nota);
-  let atual = null, pedido = 0;
+  s.append(nome, avPrazo((p) => { per = p; limpar(); atualizar(); }), num, g, nota);
+  const limpar = () => { naTela = ""; num.textContent = ""; nota.textContent = ""; vazio(g, "Buscando…"); };
   const atualizar = async () => {
     if (!atual) return;
-    const {sim, meta} = atual, n = ++pedido, [dia, c] = await Promise.all([avDia(sim), meta.cotacao ? meta.cotacao() : avCotacao(sim)]);
-    if (n !== pedido || !g.isConnected) return;  // a pessoa já escolheu outro ativo
+    const {sim, meta} = atual, n = ++pedido;
+    if (per !== "1D" && meta.tv) {  // o quadro se atualiza sozinho: só refaz quando muda o ativo ou o prazo
+      if (naTela === sim + per) return;
+      naTela = sim + per; avGraficoTV(g, meta.tv, meta.nome, per);
+      nota.textContent = "Quadro do TradingView, com atraso. A variação é a do prazo escolhido, sem somar dividendos. Se ficar em branco, confira a conexão ou o bloqueador de anúncios.";
+      return;
+    }
+    const [dia, c, h] = await Promise.all([avDia(sim), meta.cotacao ? meta.cotacao() : avCotacao(sim), per === "1D" ? null : grBuscar(sim)]);
+    if (n !== pedido || !g.isConnected) return;  // a pessoa já escolheu outro ativo ou prazo
+    const fy = meta.fy || ((v) => fBR(v, 2)), dif = meta.dif || ((v, r) => avSeta((v / r - 1) * 100));
+    const numero = (v, ref, quando) => { const d = v != null && ref != null ? dif(v, ref) : "";
+      num.replaceChildren(el("b", {text: v == null ? "–" : fy(v)}), d ? el("span", {class: meta.neutro ? "" : avTom(v - ref), text: " " + d + quando}) : null); };
+    if (per !== "1D") {
+      const sd = qdSerieDatada(h);
+      if (!sd) { num.textContent = ""; vazio(g, "O histórico deste contrato não está disponível agora."); nota.textContent = ""; return; }
+      const w = avJanela(sd, per, dia && c ? {d: pData(dia.data), v: c.v} : null), ini = w[0].d, fim = w[w.length - 1];
+      const inteiro = per === "5D" ? w.length === 6 : !!qdJanela(w, per);
+      numero(fim.v, w[0].v, inteiro ? " em " + AV_PER_NOME[per] : " desde " + fData(ini));
+      if (w.length < 2) vazio(g, "Contrato novo: ainda não há histórico para desenhar."); else qdGrafico(g, w, fy, null, `${meta.nome}: ajustes em ${AV_PER_NOME[per]}`);
+      nota.textContent = `Ajuste de cada pregão desde ${fData(ini)}${fim.d > sd[sd.length - 1].d ? "; o último ponto é a cotação de agora, com até 15 minutos de atraso" : ""}. ${inteiro ? "" : "O histórico deste contrato não cobre o prazo todo. "}Fonte: B3.`;
+      return;
+    }
     if (dia && meta.escala) dia.pts.forEach((p) => { p.v /= meta.escala; });  // o dólar futuro vem cotado por US$ 1.000
     const ref = meta.ref ? meta.ref(c) : c && c.var != null ? c.v / (1 + c.var / 100) : null;
-    const fy = meta.fy || ((v) => fBR(v, 2)), dif = meta.dif || ((v, r) => avSeta((v / r - 1) * 100));
-    nome.textContent = meta.nome;
-    const v = c ? c.v : dia && dia.pts.length ? dia.pts[dia.pts.length - 1].v : null, d = v != null && ref != null ? dif(v, ref) : "";
-    num.replaceChildren(el("b", {text: v == null ? "–" : fy(v)}), d ? el("span", {class: meta.neutro ? "" : avTom(v - ref), text: " " + d}) : null);
+    numero(c ? c.v : dia && dia.pts.length ? dia.pts[dia.pts.length - 1].v : null, ref, "");
     avGrafico(g, dia && dia.pts, ref, meta.refNome || "Sobre o fechamento anterior", fy, dif, `${meta.nome}: negócios do dia`);
     nota.textContent = dia ? `Pregão de ${avData(dia.data)}. Linha tracejada: ${meta.refLinha || "fechamento anterior"}. B3, com até 15 minutos de atraso.` : "A B3 não respondeu agora. A página tenta de novo em um minuto.";
   };
-  return {atualizar, mostrar: (sim, meta) => { atual = {sim, meta}; nome.textContent = meta.nome; num.textContent = ""; nota.textContent = ""; vazio(g, "Buscando na B3…"); return atualizar(); }};
+  return {atualizar, mostrar: (sim, meta) => { const outro = !atual || atual.sim !== sim; atual = {sim, meta}; nome.textContent = meta.nome; if (outro) limpar(); return atualizar(); }};
 }
 function avTabela(s, cab, ordena = false) {  // ordena: cabeçalhos clicáveis, só onde as linhas não são refeitas a cada minuto
   const corpo = el("tbody"), t = el("table", {class: "av-tab", "data-compacta": "0", ...(ordena ? {} : {"data-ordem": "0"})}, el("thead", {}, el("tr", {}, cab.map((c) => el("th", {text: c})))), corpo);
@@ -7021,23 +7048,25 @@ function avQuadro(c, quadro, cfg, altura, titulo) {
   f.style.height = altura + "px"; c.replaceChildren(f);
 }
 const avNotaTV = (s) => s.appendChild(el("p", {class: "nota", text: "Quadro do TradingView, com o atraso de cada bolsa. Se ficar em branco, confira a conexão ou o bloqueador de anúncios."}));
-// gráfico do dia com o mesmo desenho dos gráficos da B3 (avGrafico): linha da marca, sem grade, sem volume, preço em cima e eixo à esquerda
-function avDiaTV(c, sim, nome) {
+// gráfico com o mesmo desenho dos gráficos da B3 (avGrafico): linha da marca, sem grade, sem volume, preço em cima e eixo à esquerda.
+// A variação que o quadro escreve ao lado do preço é a do prazo escolhido.
+const AV_TV = {"1D": ["1D", "1d|1"], "5D": ["5D", "5d|15"], "1M": ["1M", "1m|60"], "3M": ["3M", "3m|1D"], "6M": ["6M", "6m|1D"], "1A": ["12M", "12m|1D"], "5A": ["60M", "60m|1W"]};  // prazo e intervalo entre os pontos
+function avGraficoTV(c, sim, nome, per) {
   const cor = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  avQuadro(c, "symbol-overview", {symbols: [[nome, sim + "|1D"]], chartType: "line", lineWidth: 2, lineType: 0, color: COR[0], lineColor: COR[0], gridLineColor: "rgba(0,0,0,0)",
+  avQuadro(c, "symbol-overview", {symbols: [[nome, sim + "|" + AV_TV[per][0]]], chartType: "line", lineWidth: 2, lineType: 0, color: COR[0], lineColor: COR[0], gridLineColor: "rgba(0,0,0,0)",
     fontColor: cor("--texto-2"), widgetFontColor: cor("--texto"), backgroundColor: cor("--superficie"), fontFamily: "Inter, sans-serif", fontSize: "12", hideVolume: true, hideDateRanges: true,
-    hideSymbolLogo: true, scalePosition: "left", scaleMode: "Normal", valuesTracking: "1", changeMode: "price-and-percent", dateRanges: ["1d|1"]}, CELULAR() ? 320 : 360, `Gráfico do dia: ${nome}`);
+    hideSymbolLogo: true, scalePosition: "left", scaleMode: "Normal", valuesTracking: "1", changeMode: "price-and-percent", dateRanges: [AV_TV[per][1]]}, CELULAR() ? 320 : 360, `Gráfico de ${nome}, ${AV_PER_NOME[per]}`);
 }
-// escolher um ativo e ver o dia dele, com a tabela de todos logo abaixo
+// escolher um ativo e o prazo, com a tabela de todos logo abaixo
 function avAtivos(c, chave, titulo, sub, grupos, opcoes = {}) {
   const E = ESTADO.vivo, todos = grupos.flatMap(([, L]) => L), sel = todos.some(([x]) => x === E[chave]) ? E[chave] : todos[0][0];
   const s = secao(titulo, sub); c.appendChild(s);
   const g = el("div", {class: "av-grafico"});
-  const ver = (sim) => { E[chave] = sim; avDiaTV(g, sim, todos.find(([x]) => x === sim)[1]); };
+  const ver = (sim) => { E[chave] = sim; avGraficoTV(g, sim, todos.find(([x]) => x === sim)[1], E.per); };
   const caixa = el("select", {"aria-label": "Ativo do gráfico"});
   grupos.forEach(([nome, L]) => { const og = el("optgroup", {label: nome}); L.forEach(([sim, t]) => og.appendChild(new Option(t, sim))); caixa.appendChild(og); });
   caixa.value = sel; caixa.onchange = () => ver(caixa.value);
-  s.append(el("div", {class: "controles"}, el("label", {class: "controle"}, "Gráfico do dia de ", caixa)), g);
+  s.append(el("div", {class: "controles"}, el("label", {class: "controle"}, "Gráfico de ", caixa), avPrazo(() => ver(caixa.value))), g);
   ver(sel);
   if (!opcoes.semTabela) {
     const t = secao("Todos agora"); c.appendChild(t);
@@ -7068,14 +7097,14 @@ const AV_MOEDAS = [["Contra o real", ["USD Dólar", "EUR Euro", "GBP Libra", "JP
 function avBrasil(c) {
   const E = ESTADO.vivo, acoes = ((D.vivo || {}).acoes || []).slice(), info = new Map(acoes.map((a) => [a[0], a]));
   E.acao = info.has(E.acao) ? E.acao : "IBOV";
-  const s = secao("Bolsa brasileira", "O Ibovespa e as ações que compõem o índice. Escolha uma na lista ou na tabela para ver o dia dela.");
+  const s = secao("Bolsa brasileira", "O Ibovespa e as ações que compõem o índice. Escolha uma na lista ou na tabela para ver o gráfico dela.");
   c.appendChild(s);
   const caixa = el("select", {"aria-label": "Ação do gráfico"}, new Option("Ibovespa", "IBOV"));
   acoes.map((a) => a[0]).sort().forEach((cod) => caixa.add(new Option(`${cod} – ${info.get(cod)[1]}`, cod)));
-  s.appendChild(el("div", {class: "controles"}, el("label", {class: "controle"}, "Gráfico do dia de ", caixa)));
+  s.appendChild(el("div", {class: "controles"}, el("label", {class: "controle"}, "Gráfico de ", caixa)));
   const painel = avPainelDia(s);
   const ver = (cod) => { E.acao = cod; caixa.value = cod;
-    painel.mostrar(cod, cod === "IBOV" ? {nome: "Ibovespa (pontos)", fy: (v) => fBR(v, 0)} : {nome: `${cod} – ${info.get(cod)[1]} (R$)`}); };
+    painel.mostrar(cod, {tv: "BMFBOVESPA:" + cod, ...(cod === "IBOV" ? {nome: "Ibovespa (pontos)", fy: (v) => fBR(v, 0)} : {nome: `${cod} – ${info.get(cod)[1]} (R$)`})}); };
   caixa.onchange = () => ver(caixa.value);
   const t = secao("Ações do Ibovespa", "Preço, variação no dia e peso de cada ação no índice. Clique no título de uma coluna para ordenar.");
   c.appendChild(t);
@@ -7176,8 +7205,9 @@ function avDolar(c) {
   const num = el("p", {class: "av-num", "aria-live": "polite", text: "Buscando…"}), nota = el("p", {class: "nota"});
   const g = el("div", {class: "av-grafico"});
   s.append(el("h3", {class: "av-nome", text: "Dólar à vista"}), num, nota, g);
-  avDiaTV(g, "FX_IDC:USDBRL", "Dólar à vista"); avNotaTV(s);
-  const f = secao("Dólar futuro", "Escolha um contrato na tabela para ver o dia dele. Os vencimentos longos quase não negociam."); c.appendChild(f);
+  const verVista = () => avGraficoTV(g, "FX_IDC:USDBRL", "Dólar à vista", E.per);
+  g.before(avPrazo(verVista)); verVista(); avNotaTV(s);
+  const f = secao("Dólar futuro", "Escolha um contrato na tabela para ver o gráfico dele. Os vencimentos longos quase não negociam."); c.appendChild(f);
   const painel = avPainelDia(f), tab = avTabela(f, ["Contrato", "Vencimento", "Agora (R$/US$)", "No dia", "Negócios", "Em aberto"]);
   let L = [];
   const ver = (sim) => { E.dol = sim; const x = () => L.find((q) => q.symb === sim), por1 = (v) => v == null ? null : v / 1000;
@@ -7211,15 +7241,15 @@ function avCalor(c) {
   s.append(el("div", {class: "controles"}, avEscolha("Mercado do mapa", OPC, E.calor, ver)), g); ver(E.calor); avNotaTV(s);
 }
 function visaoAoVivo() {
-  const E = ESTADO.vivo || (ESTADO.vivo = {aba: "brasil"});
+  const E = ESTADO.vivo || (ESTADO.vivo = {aba: "brasil", per: "1D"});
   const abas = el("div", {class: "subabas av-abas", role: "group", "aria-label": "Mercados ao vivo"}), corpo = el("div", {class: "av-corpo"});
   conteudo.append(abas, corpo);
   const FAZ = {
     brasil: avBrasil, destaques: avDestaques, di: (c) => avJuros(c, "di"), dap: (c) => avJuros(c, "dap"), dolar: avDolar, calor: avCalor,
-    eua: (c) => avAtivos(c, "eua", "Bolsas dos EUA", "Ações e ETFs americanos. Escolha um para ver o dia dele.", AV_EUA),
+    eua: (c) => avAtivos(c, "eua", "Bolsas dos EUA", "Ações e ETFs americanos. Escolha um ativo e o prazo do gráfico.", AV_EUA),
     moedas: (c) => { const s = secao("Tabela cruzada", "Quanto vale 1 unidade da moeda da linha na moeda da coluna."); c.appendChild(s);
       const q = el("div"); s.appendChild(q); avQuadro(q, "forex-cross-rates", {currencies: ["BRL", "USD", "EUR", "GBP", "JPY", "CHF", "CNY", "ARS", "MXN", "CLP"]}, 460, "Tabela cruzada de moedas"); avNotaTV(s);
-      avAtivos(c, "moeda", "Moedas", "Escolha um par para ver o dia dele.", AV_MOEDAS); },
+      avAtivos(c, "moeda", "Moedas", "Escolha um par e o prazo do gráfico.", AV_MOEDAS); },
     mundo: (c) => avAtivos(c, "mundo", "Índices do mundo", "Fora do Brasil, os índices vêm de contratos (CFDs) que acompanham cada um e negociam quase o dia todo; o nível pode diferir um pouco do índice oficial.", AV_MUNDO),
     commodities: (c) => avAtivos(c, "comm", "Commodities", "Preços em dólar, por contratos (CFDs) que acompanham cada produto. Minério de ferro não tem cotação ao vivo gratuita.", AV_COMM),
     cripto: (c) => avAtivos(c, "cripto", "Criptomoedas", "Negociam 24 horas por dia, todos os dias; a variação é desde o começo do dia no horário universal.", AV_CRIPTO)};
@@ -7288,7 +7318,7 @@ document.addEventListener("keydown", (e) => { const a = e.target.closest && e.ta
 // Botão "Entenda" em cada gráfico ou tabela: explica aquele gráfico (o que mostra, como ler, por que importa)
 // e, quando há ficha do indicador no catálogo, leva até ela. No alto da página, um "Entenda esta página" com a visão geral.
 const VISAO_PAGINA = {
-  aovivo: "Cotações de agora, buscadas pelo seu navegador quando a aba é aberta. Ações, Ibovespa, DI, DAP e dólar futuro vêm da B3, com até 15 minutos de atraso; o dólar à vista, da AwesomeAPI; os quadros de fora, do TradingView, com o atraso de cada bolsa. É o movimento do dia, sem histórico guardado no site, e um pregão sozinho diz pouco sobre tendência.",
+  aovivo: "Cotações de agora, buscadas pelo seu navegador quando a aba é aberta. Ações, Ibovespa, DI, DAP e dólar futuro vêm da B3, com até 15 minutos de atraso; o dólar à vista, da AwesomeAPI; os quadros de fora, do TradingView, com o atraso de cada bolsa. Um pregão sozinho diz pouco sobre tendência: nos gráficos, troque o prazo (de 1 dia a 5 anos) para ver se o movimento de hoje continua ou contraria o dos últimos dias e meses. Nos contratos de DI, DAP e dólar futuro, os prazos acima de 1 dia usam o ajuste de cada pregão guardado no site.",
   cenario: "O Resumo junta, numa leitura só, o que está acontecendo com juros, inflação, atividade, contas públicas e mercados no Brasil, nos EUA, na China e no resto do mundo. Comece pelos números do dia e pelo texto do resumo; depois veja o que o mercado aposta para as próximas decisões de juros, a agenda da semana e os temas de cada região.",
   monitor: "O Monitor mostra o último valor de cada indicador acompanhado no site e quanto ele variou no dia, na semana, no mês e no ano. O mapa de calor pinta essas variações: quanto mais forte a cor, mais fora do normal foi o movimento para aquela série.",
   posicionamento: "O Posicionamento parte do cenário (com probabilidades) e traduz o que ele implica para cada classe de ativo: o que o mercado já precifica, o retorno esperado de cada classe e uma sugestão de inclinação (acima, neutro ou abaixo do neutro). É leitura de cenário, não recomendação individual.",
@@ -11799,7 +11829,7 @@ const VISOES = {
     rodape: "Fontes: B3 (participação dos investidores no Boletim Diário do Mercado, coletada todo dia; o histórico de dez/2025 a dez/2026 foi carregado uma vez a partir do site Dados de Mercado, que republica a B3, e confere com o boletim nas datas em comum), Yahoo Finance (Ibovespa, EEM e ACWI; fonte não oficial), Banco Central (PTAX) e CVM (informe diário dos fundos). Prévia: não é recomendação de investimento."},
   aovivo: {titulo: "Mercado agora – ao vivo", datas: () => [HOJE_PAG], desenhar: visaoAoVivo,
     cobertura: () => "cotações buscadas pelo seu navegador e atualizadas a cada minuto",
-    rodape: "Fontes: B3, consulta pública de cotações (ações, Ibovespa, DI, DAP e dólar futuro, com até 15 minutos de atraso); AwesomeAPI (dólar à vista); TradingView (bolsas de fora, moedas, commodities, criptomoedas e mapas de calor, com o atraso de cada bolsa). Carteira do Ibovespa: B3. Nada do que aparece aqui fica guardado no site. Conteúdo informativo; não é recomendação de investimento."},
+    rodape: "Fontes: B3, consulta pública de cotações (ações, Ibovespa, DI, DAP e dólar futuro, com até 15 minutos de atraso); AwesomeAPI (dólar à vista); TradingView (ações e Ibovespa em prazos acima de 1 dia, bolsas de fora, moedas, commodities, criptomoedas e mapas de calor, com o atraso de cada bolsa). Carteira do Ibovespa: B3. As cotações de agora não ficam guardadas no site; o histórico de DI, DAP e dólar futuro é o dos ajustes diários da B3. Conteúdo informativo; não é recomendação de investimento."},
   indicesglobais: {titulo: "Índices globais – ações e renda fixa do mundo", datas: () => [HOJE_PAG], desenhar: visaoIndicesGlobais,
     cobertura: () => { const L = IG.linhas || []; return [L.length ? `dados até ${fd(d3.max(L, (x) => x.data))}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
     rodape: "Fontes: Yahoo Finance (ETFs; fonte não oficial), Banco Central (PTAX e CDI), B3 (curvas do custo de proteção) e FRED (juro dos EUA). Composição dos índices: MSCI, FTSE Russell, Bloomberg e Vanguard, nas datas citadas. Os índices são marcas de quem os calcula. Conteúdo informativo; não é recomendação de investimento."},
