@@ -6961,9 +6961,11 @@ function avGrafico(g, pts, ref, refNome, fy, dif, aria) {
   const x = d3.scaleLinear(d3.extent(pts, (p) => p.m), [m.l, W - m.r]);
   const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", aria);
   svg.append("g").attr("class", "eixo eixo-y").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat(fy)).call((e) => e.select(".domain").remove());
-  const [h0, h1] = x.domain(), passo = Math.max(60, Math.ceil((h1 - h0) / Math.max(2, Math.floor((W - m.l) / 80)) / 60) * 60);
+  // marcas em horas cheias; logo após a abertura, em quartos de hora ou de 5 em 5 minutos
+  const [h0, h1] = x.domain(), cabem = Math.max(2, Math.floor((W - m.l) / 80)), passo = [5, 15, 30, 60, 120, 180, 240].find((p) => (h1 - h0) / p <= cabem) || 360;
   svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`)
-    .call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(h0 / 60) * 60, h1 + 1, passo)).tickSize(0).tickPadding(8).tickFormat((v) => Math.floor(v / 60) + "h")).call((e) => e.select(".domain").remove());
+    .call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(h0 / passo) * passo, h1 + 1, passo)).tickSize(0).tickPadding(8)
+      .tickFormat((v) => passo < 60 ? Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0") : Math.floor(v / 60) + "h")).call((e) => e.select(".domain").remove());
   if (ref != null) svg.append("line").attr("class", "av-ref").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(ref)).attr("y2", y(ref));
   svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 1.8).attr("stroke-linejoin", "round").attr("d", d3.line((p) => x(p.m), (p) => y(p.v))(pts));
   const ult = pts[pts.length - 1];
