@@ -24,6 +24,16 @@ Antes: a linha protegida usava só CDI − juro dos EUA, que rendeu mais que a c
 
 Depois: US Aggregate e Global Aggregate protegidos aparecem nas duas contas (CDI − juro dos EUA e custo da B3). A frase-resumo considera a do custo da B3. O índice 80/20 não mudou.
 
+## 23/12/2026: prazos nos gráficos da página Mercado agora
+
+Antes: os gráficos da página ao vivo mostravam só o pregão do dia, sem como saber se a queda de hoje contraria ou continua a dos últimos dias.
+
+Depois: botões de prazo (1 dia, 5 dias, 1, 3 e 6 meses, 1 e 5 anos) em todos os gráficos de ativo: ações, Ibovespa, EUA, DI, DAP, dólar, moedas, índices, commodities e cripto. A variação ao lado do preço acompanha o prazo, e o prazo escolhido vale para a próxima aba.
+
+Como: TradingView nos prazos acima de 1 dia; DI, DAP e dólar futuro usam os ajustes diários da B3 já guardados no repositório, com a cotação de agora na ponta. Detalhes em `METODOLOGIA.md`. Os gráficos do painel lateral em 1 mês passam a mostrar dia e mês no eixo (antes repetiam o mesmo mês). As tabelas, os mapas de calor e as maiores altas e baixas continuam só com a variação do dia.
+
+Correção: o teste da inflação falhava entre a saída do IPCA-15 e a do IPCA, porque lia o mês que ainda não tem IPCA.
+
 ## 23/12/2026: página Mercado agora – ao vivo
 
 Antes: as cotações ao vivo apareciam só como números soltos no Resumo (Ibovespa, dólar, DI e DAP), sem lugar para ver várias ações nem o gráfico do dia.
