@@ -1,6 +1,7 @@
 """Revisão de 22/12/2026 (tentativa de falsear o site): um teste para cada tipo de erro de cálculo corrigido."""
 import json
 import re
+import shutil
 import subprocess
 import sys
 
@@ -176,3 +177,14 @@ def test_divulgacao_do_ibge_nao_sai_duas_vezes_na_semana():
               [f"{hoje} 15:00", "Brasil", "Reunião do CMN", "", "", "", "", ""]]
     r = [x[2] for x in gerar_painel.oficiais_na_semana({"calendario": cal}, semana)]
     assert "Desemprego (PNAD Contínua)" not in r and "Serviços (PMS)" in r
+
+
+# ---------------------------------------------------------------- eixo dos gráficos
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node não instalado")
+def test_eixo_se_ajusta_quando_a_legenda_esconde_linhas():
+    f = re.search(r"^const zeroNoEixo = .*$", MODELO, re.M).group(0)
+    casos = [[1.17, 1.23, "sempre", False], [1.17, 1.23, "sempre", True], [-0.2, 0.3, "sempre", True], [0.05, 0.4, True, True],
+             [-5.2, -4.8, True, True], [-5.2, -4.8, True, False], [13, 15, True, False]]
+    js = f"{f}\nconsole.log(JSON.stringify({json.dumps(casos)}.map((c) => zeroNoEixo(...c))));"
+    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert r == [True, False, True, True, False, True, False]

@@ -198,7 +198,7 @@ def test_limitacoes_de_cada_divulgacao_e_notas():
 def test_montar_inflacao_plausivel():
     o = ep.montar()
     IN = o["inflacao"]
-    ult = IN["doze"]["linhas"][-1]
+    ult = [x for x in IN["doze"]["linhas"] if x[1] is not None][-1]  # o IPCA-15 sai antes: o último mês pode ainda não ter IPCA
     assert -3 < ult[1] < 15  # IPCA em 12 meses
     assert len(o["divulgacoes"]) >= 6 and all(d["interpretacao"] for d in o["divulgacoes"])
     av = o["nowcasts"]["ipca_avaliacao"]["todos"]

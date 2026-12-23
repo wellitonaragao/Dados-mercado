@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: eixo dos gráficos se ajusta quando a legenda esconde linhas
+
+Antes: nos gráficos que partem sempre do zero (ex.: spread das debêntures), esconder uma linha pela legenda não mudava o eixo, e a que ficava aparecia achatada.
+
+Depois: com alguma linha escondida, o eixo usa a faixa das que ficaram, em todos os gráficos de linha do site. Com todas visíveis, nada muda. O zero continua quando a série cruza o zero ou fica perto dele, e em colunas e áreas. Se a faixa estreita repetiria o rótulo do eixo ("10 · 10 · 11"), entram as casas decimais que faltam.
+
+Teste: `test_montar_inflacao_plausivel` aceita o mês em que só o IPCA-15 saiu.
+
 ## 23/12/2026: Mercado agora com o mesmo desenho em todas as abas
 
 Antes: Bolsa EUA, Dólar à vista, Moedas, Índices do mundo, Commodities e Cripto usavam o quadro completo do TradingView (área azul, grade, volume). A variação ao lado do preço era a do último minuto, não a do dia.
