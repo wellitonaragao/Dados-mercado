@@ -6,6 +6,7 @@ import json
 import pandas as pd
 
 from comum import DADOS, inflacao_paises
+from macro_painel import du
 
 RAIZ = DADOS.parent
 PASTA = DADOS / "macro"
@@ -151,7 +152,9 @@ def reservas() -> list:
 
 
 def selic_trajetoria() -> dict:
-    """Selic mensal desde 2021, Selic do Focus no fim de cada ano e taxa a termo da curva ANBIMA (1, 2 e 3 anos à frente)."""
+    """Selic mensal desde 2021, Selic do Focus no fim dos próximos quatro anos e o que a curva de DI1 da B3 embute para cada um:
+    `di` é a taxa do contrato de janeiro seguinte (jan/28 para dez/27, a média de hoje até lá) e `mercado` é a taxa a termo do ano
+    (a média só daquele ano, tirada de dois contratos seguidos)."""
     s = pd.read_csv(PASTA / "bcb_sgs.csv")
     x = s[(s.codigo == 432) & (s.data >= "2021-01-01")].dropna(subset=["valor"]).sort_values("data")
     if x.empty:
@@ -159,20 +162,31 @@ def selic_trajetoria() -> dict:
     m = x.groupby(x.data.str[:7]).valor.last()
     hist = [[k + "-01", float(v)] for k, v in m.items()]
     hoje = hist[-1]
-    out = {"hist": hist, "focus": [], "mercado": []}
+    out = {"hist": hist, "focus": [], "mercado": [], "di": []}
+    # em dezembro, o fim do ano corrente já é o próprio mês: os quatro pontos começam no ano seguinte
+    ano = int(hoje[0][:4]) + (hoje[0][5:7] == "12")
     f = pd.read_csv(PASTA / "focus_anuais.csv")
     fu = f[(f.data == f.data.max()) & (f.indicador == "Selic")].sort_values("ano")
-    ano = int(hoje[0][:4])
-    out["focus"] = [hoje] + [[f"{int(a)}-12-01", float(v)] for a, v in fu[["ano", "mediana"]].values if ano < a <= ano + 3]
-    e = pd.read_csv(DADOS / "anbima" / "ettj.csv")
-    u = e[e.data == e.data.max()].set_index("dias_uteis")
-    if all(k in u.index for k in (252, 504, 756)):
-        n1, n2, n3 = (u.at[k, "nominal"] / 100 for k in (252, 504, 756))
-        fw = [n1, (1 + n2) ** 2 / (1 + n1) - 1, (1 + n3) ** 3 / (1 + n2) ** 2 - 1]
-        y, mm = int(hoje[0][:4]), int(hoje[0][5:7])
-        out["mercado"] = [hoje] + [[f"{y + i + (1 if mm > 6 else 0)}-{'06' if mm > 6 else '12'}-01", round(float(v) * 100, 2)] for i, v in enumerate(fw)]
-        out["data_curva"] = e.data.max()
+    out["focus"] = [hoje] + [[f"{int(a)}-12-01", float(v)] for a, v in fu[["ano", "mediana"]].values if ano <= a < ano + 4]
     out["data_focus"] = f.data.max()
+    a = pd.read_csv(DADOS / "b3" / "ajustes.csv", usecols=["data", "contrato", "vencimento", "taxa_ajuste"], dtype={"data": str})
+    a = a[a.contrato.str.startswith("DI1")].dropna(subset=["taxa_ajuste"])
+    d = a.data.max()
+    g = a[(a.data == d) & (a.vencimento > d)]
+    if g.empty:
+        return out
+    curva = {c: (float(t), float(n)) for c, t, n in zip(g.contrato, g.taxa_ajuste, du(d, g.vencimento.values))}
+    for y in range(ano, ano + 4):
+        fim = f"DI1F{(y + 1) % 100:02d}"
+        if fim not in curva:
+            continue
+        t2, n2 = curva[fim]
+        t1, n1 = curva.get(f"DI1F{y % 100:02d}", (0.0, 0.0))  # contrato anterior já vencido: o "ano" é o que resta dele
+        termo = ((1 + t2 / 100) ** (n2 / 252) / (1 + t1 / 100) ** (n1 / 252)) ** (252 / (n2 - n1)) - 1
+        out["di"].append([f"{y}-12-01", round(t2, 3), "F" + fim[-2:]])
+        out["mercado"].append([f"{y}-12-01", round(termo * 100, 3)])
+    out["mercado"] = [hoje] + out["mercado"]
+    out["data_curva"] = d
     return out
 
 

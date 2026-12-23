@@ -596,6 +596,12 @@ def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
         hist = vg.pop("historico", None) or {}
         SAIDA.parent.mkdir(exist_ok=True)
         (SAIDA.parent / "numeros_historico.json").write_text(json.dumps(hist, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        try:  # outros vencimentos de cada número (setas do painel); se falhar, o painel abre sem as setas
+            import numeros_vertices
+            vert = json.dumps(numeros_vertices.montar(), separators=(",", ":"), ensure_ascii=False)
+            (SAIDA.parent / "numeros_vertices.json").write_text(vert, encoding="utf-8")
+        except Exception as e:  # noqa: BLE001
+            FALHAS.append(f"setas dos Números do dia: {e}")
         return vg
     except Exception as e:  # noqa: BLE001
         import traceback
@@ -901,7 +907,10 @@ def cenario(macro: dict, fis: dict) -> dict:
     try:
         cfg_c = RAIZ / "config" / "cenario.json"
         resumo = json.loads(cfg_c.read_text(encoding="utf-8")) if cfg_c.exists() else {}
-        resumo = {k: v for k, v in __import__("resumo_diario").segura(resumo).items() if not k.startswith("_")}  # instruções de escrita não vão para a página
+        import resumo_diario
+        fixos = json.loads((RAIZ / "config" / "eventos_fixos.json").read_text(encoding="utf-8"))
+        resumo = resumo_diario.com_eventos_fixos(resumo_diario.segura(resumo), fixos)
+        resumo = {k: v for k, v in resumo.items() if not k.startswith("_")}  # instruções de escrita não vão para a página
         if resumo.get("mostrar_implicacoes") is not True:
             resumo.pop("implicacoes", None)  # bloco desligado não vai para a página publicada
         sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}

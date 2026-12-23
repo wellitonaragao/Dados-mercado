@@ -87,6 +87,14 @@ def segura(cfg: dict) -> dict:
     return {**cfg, "edicao": e}
 
 
+def com_eventos_fixos(cfg: dict, fixos: list) -> dict:
+    """Eventos que o usuário pediu para manter (config/eventos_fixos.json): se a rotina que reescreve o cenário deixar um
+    deles de fora, a página mostra a cópia guardada, com a data dela."""
+    eventos = [e for e in cfg.get("eventos") or [] if isinstance(e, dict)]
+    tem = {e.get("id") for e in eventos} | {e.get("titulo") for e in eventos}
+    return {**cfg, "eventos": eventos + [f for f in fixos if f["id"] not in tem and f["titulo"] not in tem]}
+
+
 def _data(x) -> date | None:
     try:
         return date.fromisoformat(x) if isinstance(x, str) and len(x) == 10 else None

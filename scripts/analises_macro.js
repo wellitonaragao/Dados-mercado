@@ -176,7 +176,7 @@
         const [px, py] = d3.pointer(ev, g), a = Math.round(x.invert(px)), i = F.anos.indexOf(a), h = hist.find((r) => r.a === a);
         if (i < 0 && !h) { tip.hidden = true; return; }
         tip.replaceChildren(el("div", {class: "th", text: String(a)}), ...(h ? [el("div", {class: "tr"}, el("span", {text: "Dívida bruta (dez)"}), el("span", {text: pct(h.v)}))] :
-          [["Focus", F.base[i]], ["Mediana das simulações", F.p["50"][i]], ["50% central", `${f0(F.p["25"][i])} a ${f0(F.p["75"][i])}`], ["80% central", `${f0(F.p["10"][i])} a ${f0(F.p["90"][i])}`], ["90% central", `${f0(F.p["5"][i])} a ${f0(F.p["95"][i])}`]]
+          [...[["Focus", F.base[i]], ["Mediana das simulações", F.p["50"][i]]].sort((u, v) => v[1] - u[1]), ["50% central", `${f0(F.p["25"][i])} a ${f0(F.p["75"][i])}`], ["80% central", `${f0(F.p["10"][i])} a ${f0(F.p["90"][i])}`], ["90% central", `${f0(F.p["5"][i])} a ${f0(F.p["95"][i])}`]]
             .map(([k, v]) => el("div", {class: "tr"}, el("span", {text: k}), el("span", {text: typeof v === "number" ? pct(v) : v + "%"})))));
         tip.hidden = false; const w = tip.offsetWidth; let left = px + 14; if (left + w > W) left = px - w - 14; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, py - 10) + "px";
       }).on("pointerleave", () => { tip.hidden = true; });
