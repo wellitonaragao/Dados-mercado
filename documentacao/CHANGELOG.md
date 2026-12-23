@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 23/12/2026: página Mercado agora – ao vivo
+
+Antes: as cotações ao vivo apareciam só como números soltos no Resumo (Ibovespa, dólar, DI e DAP), sem lugar para ver várias ações nem o gráfico do dia.
+
+Depois: nova página em Mercados (`aovivo.html`), abaixo de "Fluxo, Ibovespa e fundos", com onze abas que só carregam quando abertas: Bolsa Brasil (76 ações do Ibovespa, com o dia de cada uma), Bolsa EUA, DI, DAP, Dólar, Moedas, Índices do mundo, Mapa de calor, Maiores altas e baixas, Commodities e Cripto.
+
+Como: B3 (cotação e negócios do dia), AwesomeAPI (dólar à vista) e quadros do TradingView, todos buscados pelo navegador de quem abre; nada é gravado no repositório. Limites: fora do Brasil os índices e as commodities são contratos (CFDs) que acompanham o ativo; minério de ferro não tem cotação ao vivo gratuita; o S&P 500 oficial e o VIX oficial não são liberados nos quadros.
+
 ## 23/12/2026: alerta de falha só quando o dado não chega
 
 Antes: qualquer fonte fora numa rodada intermediária mandava o e-mail de falha, mesmo que o dado chegasse horas depois, e o motivo só aparecia no log. Uma rodada que esperava na fila trabalhava com os dados de antes da anterior. Um pedido lento à B3 derrubava a coleta exterior inteira.
