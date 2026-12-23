@@ -53,6 +53,9 @@ jobs:
       pagina: ${{ steps.fumaca.outcome }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          # a ponta do branch na hora em que a rodada começa: quem esperou na fila já vê o que a anterior gravou
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
@@ -79,6 +82,7 @@ jobs:
       - name: Coletar DI1, DAP e ANBIMA
         env:
           BASES: ${{ steps.modo.outputs.bases }}
+          RODADA: ${{ steps.modo.outputs.modo }}  # só a completa das 21h30 (e falha que vem de outro dia) fica vermelha
         run: |
           INICIO="${{ github.event.inputs.data_inicio }}"
           FIM="${{ github.event.inputs.data_fim }}"
@@ -123,22 +127,33 @@ jobs:
       # feito com o GITHUB_TOKEN, não dispara o testes.yml.
       - name: Conferir os dados coletados
         if: always()
-        run: python -m pytest testes/test_integridade_dados.py -q || echo "::warning::Dado coletado fora do esperado (detalhe no passo 'Conferir os dados coletados')"
+        shell: bash
+        run: |
+          python -m pytest testes/test_integridade_dados.py -q | tee /tmp/conferir.log && exit 0
+          { grep '^FAILED' /tmp/conferir.log || echo "o teste de integridade não terminou"; } | head -5 |
+            while read -r linha; do echo "::warning title=Dado coletado fora do esperado::$linha"; done || true
 
       # Gera a página depois de gravar: se o código mudou durante a coleta, a página já sai com a versão nova.
       - name: Gerar página
         id: gerar
         if: always()
-        run: python scripts/gerar_painel.py
+        shell: bash
+        run: |
+          python scripts/gerar_painel.py 2>&1 | tee /tmp/gerar.log && exit 0
+          echo "::error title=A página não foi gerada (o site fica na versão anterior)::$(tail -n 1 /tmp/gerar.log)"
+          exit 1
 
       # Página com erro de JavaScript não vai para o site, que fica na versão anterior; os dados já foram gravados acima.
       - name: Teste de fumaça das páginas
         id: fumaca
         if: always() && steps.gerar.outcome == 'success'
         working-directory: testes/fumaca
+        shell: bash
         run: |
           npm install --no-audit --no-fund
-          node fumaca.js ../../docs
+          node fumaca.js ../../docs 2>&1 | tee /tmp/fumaca.log && exit 0
+          echo "::error title=Página com erro (o site fica na versão anterior)::$(grep -iE 'erro|falh' /tmp/fumaca.log | head -3 | tr '\n' ' ')"
+          exit 1
 
       # Como o GitHub Pages publica a página: "workflow" (Settings > Pages > Source = GitHub Actions)
       # ou "legacy" (a partir da pasta docs do repositório). No modo workflow a página não é gravada
