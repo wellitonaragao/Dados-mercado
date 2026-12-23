@@ -4720,8 +4720,9 @@ async function lerVivo() {
   const j = (u) => fetch(u, {cache: "no-store"}).then((r) => r.ok ? r.json() : null).catch(() => null);
   const [ib, di, dap, dol, usd] = await Promise.all([j(B3API + "instrumentQuotation/IBOV"), j(B3API + "DerivativeQuotation/DI1"), j(B3API + "DerivativeQuotation/DAP"),
     j(B3API + "DerivativeQuotation/DOL"), j("https://economia.awesomeapi.com.br/json/last/USD-BRL")]);
+  // só futuros (a B3 manda opções junto), em ordem de vencimento
   const fut = (x) => ((x && x.Scty) || []).map((s) => ({symb: s.symb, venc: s.asset.AsstSummry.mtrtyCode, taxa: s.SctyQtn.curPrc ?? null, ajuste: s.SctyQtn.prvsDayAdjstmntPric ?? null,
-    neg: s.asset.AsstSummry.tradQty || 0, abertos: s.asset.AsstSummry.opnCtrcts || 0})).filter((s) => /^(DI1|DAP|DOL)[FGHJKMNQUVXZ]\d{2}$/.test(s.symb) && s.venc && s.venc < "9999")  // só futuros: a B3 manda opções junto.sort((a, b) => a.venc < b.venc ? -1 : 1);
+    neg: s.asset.AsstSummry.tradQty || 0, abertos: s.asset.AsstSummry.opnCtrcts || 0})).filter((s) => /^(DI1|DAP|DOL)[FGHJKMNQUVXZ]\d{2}$/.test(s.symb) && s.venc && s.venc < "9999").sort((a, b) => a.venc < b.venc ? -1 : 1);
   const out = {hora: (ib && ib.Msg && ib.Msg.dtTm) || (di && di.Msg && di.Msg.dtTm) || null, di: fut(di), dap: fut(dap), dol: fut(dol)};
   const t = ib && ib.Trad && ib.Trad[0] && ib.Trad[0].scty.SctyQtn;
   if (t && t.curPrc) out.ibov = {v: t.curPrc, var: t.prcFlcn};
