@@ -43,6 +43,11 @@ function abrir(arquivo, hash) {
         const abrir = (k) => d.querySelector(`.av-abas button[data-v=${k}]`).click(), q = (s) => d.querySelectorAll(s).length, av = {abas: q(".av-abas button")};
         ["eua", "di", "dap", "dolar", "moedas", "mundo", "calor", "destaques", "commodities", "cripto", "brasil"].forEach((k) => { abrir(k); av[k] = q(".av-corpo .av-quadro") + q(".av-corpo .av-tab tbody tr") + q(".av-corpo select option"); });
         r.av = av;
+        abrir("commodities"); d.querySelector(".av-corpo .qh-per button[data-v='5D']").click();  // o prazo refaz o quadro e vale para a próxima aba
+        const quadro = () => decodeURIComponent(d.querySelector(".av-corpo .av-grafico .av-quadro")?.src || "");
+        if (!quadro().includes("BCOUSD|5D")) erros.push("Mercado agora: o prazo de 5 dias não chegou ao gráfico");
+        abrir("eua"); if (!quadro().includes("AAPL|5D")) erros.push("Mercado agora: o prazo escolhido não passou para a outra aba");
+        d.querySelector(".av-corpo .qh-per button[data-v='1D']").click();
         abrir("di"); const ordem = [...d.querySelectorAll(".av-corpo .av-tab tbody tr td:first-child")].map((x) => x.textContent).join();
         if (ordem !== "DI1F28,DI1F29,DI1F30") erros.push("Mercado agora: contratos fora da ordem de vencimento: " + ordem);
         abrir("dolar"); if (/F28C005600/.test(d.querySelector(".av-corpo").textContent)) erros.push("Mercado agora: opção listada como contrato futuro"); abrir("brasil");

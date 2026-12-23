@@ -12,6 +12,7 @@ Agregados monetários: dados/macro/agregados_monetarios.csv (BCB SGS 27791 M1, 2
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -132,6 +133,23 @@ def carteira_viva() -> list[list]:
     e = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_empresas.csv").drop_duplicates("cod", keep="last").set_index("cod")
     setor = lambda cod: str(e.setor.fillna("").get(cod, "")).split(" / ")[0]  # noqa: E731
     return [[r.cod, str(r.nome).strip(), setor(r.cod), round(float(r.part), 3)] for r in c.itertuples()]
+
+
+def historico_futuros(saida: Path, pasta: Path = RAIZ / "dados" / "b3", anos: int = 5) -> list[str]:
+    """Grava saida/<contrato>.json com o ajuste de cada pregão dos contratos de DI, DAP (taxa, % a.a.) e dólar futuro (R$ por US$ 1)
+    que ainda não venceram, no formato de docs/mercados/. Pregão sem ajuste fica de fora. Devolve os contratos gravados."""
+    saida.mkdir(parents=True, exist_ok=True)
+    feitos = []
+    for arq, col, divisor in (("ajustes.csv", "taxa_ajuste", 1), ("ajustes_dol.csv", "ajuste", 1000)):
+        a = pd.read_csv(pasta / arq, usecols=["data", "contrato", "vencimento", col], dtype={"data": str, "vencimento": str})
+        ultimo = a.data.max()
+        inicio = str((pd.Timestamp(ultimo) - pd.DateOffset(years=anos, days=15)).date())  # folga para o prazo de 5 anos ter ponto de partida
+        a = a[(a.vencimento > ultimo) & (a.data >= inicio)].dropna(subset=[col]).sort_values("data")
+        for cod, g in a.groupby("contrato"):
+            dias = pd.to_datetime(g.data).diff().dt.days.iloc[1:].astype(int).tolist()
+            (saida / f"{cod}.json").write_text(json.dumps({"t0": g.data.iloc[0], "dd": dias, "v": [round(float(v) / divisor, 5) for v in g[col]]}, separators=(",", ":")), encoding="utf-8")
+            feitos.append(cod)
+    return feitos
 
 
 def montar() -> dict:
