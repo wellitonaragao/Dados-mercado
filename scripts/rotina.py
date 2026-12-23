@@ -12,6 +12,7 @@ Bases: di1, dap, titulos_publicos, ettj, ettj_12h, curvas_credito,
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
@@ -20,12 +21,18 @@ import b3_futuros
 import indices_anbima
 import macro
 import b3_ajustes
-from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia
+from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia, relatar
 
 COLETORES = {**anbima.COLETORES, **indices_anbima.COLETORES}
-# Falha nestas fontes deixa a coleta vermelha na hora. Nas demais, a primeira falha vira só aviso; se a mesma fonte
-# falhar de novo num dia diferente dentro de 3 dias, a coleta fica vermelha (registro em dados/falhas_coleta.json).
+# Quando a coleta fica vermelha (e o GitHub manda e-mail): só quando o dado não chegou. Antes da última rodada do dia
+# (a completa das 21h30), a falha vira aviso e a próxima rodada tenta de novo (dados/pendencias_coleta.json avisa o
+# vigia_coletas.py). Falha que já vem de um dia anterior fica vermelha em qualquer rodada, para uma última rodada que
+# não saiu não esconder o problema. No macro, SGS e Focus alertam na última rodada; as demais fontes, só se falharem
+# também em outro dia dentro de 3 dias (registro em dados/falhas_coleta.json).
 CRITICAS_MACRO = {"SGS", "Focus"}
+HORA_FINAL = 21
+ARQ_PENDENCIAS = DADOS / "pendencias_coleta.json"
+RODADAS_CURTAS = ("manha", "meio-dia", "fechamento")
 ARQ_FALHAS = DADOS / "falhas_coleta.json"
 BASES = ["di1", "dap", "ajustes_b3", *COLETORES, "macro"]
 ARQUIVO_ANBIMA = {nome: DADOS / "anbima" / f"{nome}.csv" for nome in COLETORES}
@@ -67,14 +74,17 @@ def main(args: list[str]) -> int:
 
     # a B3 e a ANBIMA guardam poucos pregões: dia com pregão há dois dias úteis ou mais e ainda sem dado é falha, não feriado
     conferir = datas[-7:-2] if so_faltantes else []
-    erros, avisos, falhas_hoje = [], [], set()
+    # rodada do GitHub (coleta-diaria.yml); fora dele, ou num intervalo pedido à mão, toda falha é vermelha
+    rodada = "" if datas_arg else os.environ.get("RODADA", "")
+    final = not rodada or (rodada == "completa" and agora_brasilia()[0] >= HORA_FINAL)
+    falhas, do_macro, falhas_hoje = [], {}, set()  # falhas: (situação, item, motivo)
     for base in bases:
         print(f"[{base}]")
         if base == "macro":  # séries mensais e semanais: não seguem o calendário de pregões
             if macro.atualizar():
                 for nome in macro.FALHAS:
                     falhas_hoje.add(nome)
-                    (erros if nome in CRITICAS_MACRO else avisos).append(f"macro: {nome}")
+                    do_macro[nome] = macro.MOTIVOS.get(nome, "sem detalhe")
             continue
         if base == "ima_resumo" and not so_faltantes and len(datas) > 30:
             indices_anbima.ima_resumo_lote(datas)  # série histórica: em paralelo
@@ -92,20 +102,42 @@ def main(args: list[str]) -> int:
                 gravou = coletar(base, d)
                 gravados += gravou
                 if not gravou and d in conferir and b3_futuros.ja_coletado("DI1", d):
-                    erros.append(f"{base} {d}: a fonte respondeu sem dado, e houve pregão")
+                    falhas.append(("alerta", f"{base} {d}", "a fonte respondeu sem dado, e houve pregão"))
             except Exception as e:  # uma base com problema não derruba as outras
-                erros.append(f"{base} {d}: {e}")
+                if rodada and ja_tem(base, d):  # era só a conferência de um dado que já está guardado
+                    situacao = "aviso"
+                else:
+                    situacao = "alerta" if final or d < hoje_brasilia() else "pendente"
+                falhas.append((situacao, f"{base} {d}", str(e)))
                 print(f"  ERRO {base} {d}: {e}")
         print(f"  {gravados} data(s) gravada(s)")
     repetidas = registrar_falhas(falhas_hoje, "macro" in bases and not datas_arg)
-    erros += [f"{a} (falhou de novo)" for a in avisos if a.split(": ", 1)[-1] in repetidas]
-    avisos = [a for a in avisos if a.split(": ", 1)[-1] not in repetidas]
-    for a in avisos:
-        print(f"::warning::Coleta: fonte com falha hoje ({a}); o resto foi gravado")
-    if erros:
-        print("\nFalhas:\n  " + "\n  ".join(erros))
-        return 1
-    return 0
+    for nome, motivo in do_macro.items():
+        critica, repetida = nome in CRITICAS_MACRO, nome in repetidas
+        if critica:
+            situacao = "alerta" if final or repetida else "pendente"
+        elif repetida:
+            situacao = "alerta" if final else "pendente"
+        else:
+            situacao = "aviso"
+        falhas.append((situacao, f"macro: {nome}", motivo))
+    if rodada:
+        marcar_pendencia(rodada, any(s == "pendente" for s, _, _ in falhas))
+    relatar(falhas)
+    return 1 if any(s == "alerta" for s, _, _ in falhas) else 0
+
+
+def marcar_pendencia(rodada: str, pendente: bool) -> None:
+    """Anota {rodada: dia} quando ficou algo para tentar de novo; a completa responde também pelas rodadas curtas."""
+    try:
+        reg = json.loads(ARQ_PENDENCIAS.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        reg = {}
+    novo = {k: v for k, v in reg.items() if k != rodada and not (rodada == "completa" and k in RODADAS_CURTAS)}
+    if pendente:
+        novo[rodada] = hoje_brasilia().isoformat()
+    if novo != reg:
+        ARQ_PENDENCIAS.write_text(json.dumps(novo, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def registrar_falhas(falhas_hoje: set[str], completa: bool) -> set[str]:

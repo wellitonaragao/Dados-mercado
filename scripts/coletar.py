@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
+import os
 import sys
 import time
 from datetime import date, datetime, timedelta
@@ -35,7 +37,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from comum import fred_serie
+from comum import fred_serie, relatar
 
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "data"
@@ -147,7 +149,7 @@ def b3_hedge(desde: str) -> tuple[pd.Series, pd.Series]:
     from concurrent.futures import ThreadPoolExecutor
     dias = [x.date() for x in pd.bdate_range(desde, HOJE - timedelta(days=1))]
     with ThreadPoolExecutor(8) as ex:
-        res = [r for r in ex.map(lambda d: tentar(_taxaswap, d, n=2, espera=5), dias) if r]
+        res = [r for r in ex.map(lambda d: tentar(_taxaswap, d, n=4, espera=15), dias) if r]  # a B3 às vezes passa de 60 s
     if not res:
         raise RuntimeError("B3 não devolveu nenhum arquivo TaxaSwap")
     idx = [a for a, _, _ in res]
@@ -174,6 +176,19 @@ def sofr_nyfed(desde: str) -> pd.Series:
     if not linhas:
         raise RuntimeError("Fed de Nova York não devolveu o SOFR")
     return pd.Series(dict(linhas)).sort_index()
+
+
+def falha_de_download(e: Exception) -> int:
+    """A primeira falha só deixa a marca em data/ (o vigia_coletas.py dispara mais uma tentativa). Se a marca já existe,
+    o dado não chegou também na última tentativa: vermelho."""
+    marca, motivo = DADOS / "pendencia_coleta.json", f"Falha ao baixar dados em {COLETA}: {e}"
+    if os.environ.get("GITHUB_ACTIONS") and not marca.exists():
+        marca.write_text(json.dumps({"": COLETA}) + "\n", encoding="utf-8")
+        relatar([("pendente", "índice 80/20 (exterior)", motivo)])
+        return 0
+    relatar([("alerta", "índice 80/20 (exterior)", motivo)])
+    Path(RAIZ / "erro_coleta.txt").write_text(motivo + "\n", encoding="utf-8")
+    return 2
 
 
 # ------------------------------------------------------------------ armazenamento (só acréscimo)
@@ -254,8 +269,7 @@ def main() -> int:
         dados["cupom_limpo_30d"], dados["pre_30d"] = b3_hedge(max(ini_b3, "2015-01-02"))
     except Exception as e:
         print(f"ERRO na coleta: {e}")
-        Path(RAIZ / "erro_coleta.txt").write_text(f"Falha ao baixar dados em {COLETA}: {e}\n", encoding="utf-8")
-        return 2
+        return falha_de_download(e)
 
     revisoes, erros, gravar = [], [], {}
     for nome, (fonte, tol) in SERIES.items():
@@ -270,8 +284,10 @@ def main() -> int:
         msg = "Validação falhou; nada foi salvo.\n\n" + "\n".join(f"- {e}" for e in erros)
         print(msg)
         Path(RAIZ / "erro_coleta.txt").write_text(msg + "\n", encoding="utf-8")
+        relatar([("alerta", "índice 80/20 (validação)", "; ".join(erros))])
         return 2
 
+    (DADOS / "pendencia_coleta.json").unlink(missing_ok=True)
     for nome, (antigo, novo) in gravar.items():
         if len(novo):
             pd.concat([antigo, novo]).sort_values("data").to_csv(DADOS / f"{nome}.csv", index=False)
