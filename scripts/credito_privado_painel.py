@@ -519,7 +519,7 @@ def classe_ativo(tp_aplic: str, tp_ativo: str) -> str | None:
         return None
     if re.search(r"DEBENTURE|NOTAS? PROMISS|NOTAS? COMERC", a + " " + t):
         return "corporativo"
-    if re.search(r"^ACAO|^ACOES|UNITS|DEPOSITO DE ACOES", t) or a == "ACOES":
+    if re.search(r"^ACAO|^ACOES|UNITS|DEPOSITO DE ACOES", t) or re.search(r"^ACOES( E OUTROS TVM CEDIDOS.*)?$|^CERTIFICADO OU RECIBO DE DEPOSITO", a):
         return "acoes"
     if re.search(r"IMOBILI|AGRONEG", t):
         return None
@@ -537,7 +537,9 @@ def carteira_fundos(arquivo: Path | None = None) -> dict:
     f = pd.read_csv(p, dtype={"mes": str, "tp_aplic": str, "tp_ativo": str}, keep_default_na=False)
     if f.empty:
         return {}
-    f["classe"] = [("pl" if a == "_PL" else "cotas" if _norm(a).startswith("COTAS DE FUNDO") else classe_ativo(a, t) or "resto")
+    # cotas de FIDC, FIP e FII não saem do patrimônio: esses fundos não estão no PL somado do CDA, então não há dupla contagem
+    cota = lambda a, t: _norm(a).startswith("COTAS DE FUNDO") and not re.search(r"FIDC|PARTICIPAC|IMOBILI", _norm(t))
+    f["classe"] = [("pl" if a == "_PL" else "cotas" if cota(a, t) else classe_ativo(a, t) or "resto")
                    for a, t in zip(f.tp_aplic, f.tp_ativo)]
     v = f.pivot_table(index="mes", columns="classe", values="valor", aggfunc="sum").reindex(columns=["pl", "cotas", "corporativo", "bancario", "acoes"])
     v["base"] = v.pl - v.cotas.fillna(0)
