@@ -130,7 +130,7 @@ def carteira_viva() -> list[list]:
     c = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_carteira.csv")
     c = c[c.data == c.data.max()].sort_values("part", ascending=False)
     e = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_empresas.csv").drop_duplicates("cod", keep="last").set_index("cod")
-    setor = lambda cod: str(e.setor.get(cod, "")).split(" / ")[0].replace("nan", "")  # noqa: E731
+    setor = lambda cod: str(e.setor.fillna("").get(cod, "")).split(" / ")[0]  # noqa: E731
     return [[r.cod, str(r.nome).strip(), setor(r.cod), round(float(r.part), 3)] for r in c.itertuples()]
 
 
