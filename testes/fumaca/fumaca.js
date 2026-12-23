@@ -27,7 +27,8 @@ function abrir(arquivo, hash) {
           const sim = u.split("/").pop(), Msg = {dtTm: "2026-01-06 11:00:00"};
           if (u.includes("instrumentQuotation")) return {Msg, Trad: [{scty: {SctyQtn: {curPrc: 10, prcFlcn: 1.5, minPric: 9.8, maxPric: 10.1}}}]};
           if (u.includes("DailyFluctuationHistory")) return {TradgFlr: {date: "2026-01-06", scty: {lstQtn: [{closPric: 10, dtTm: "10:00:00"}, {closPric: 10.2, dtTm: "11:00:00"}]}}};
-          return {Msg, Scty: [28, 29, 30].map((a) => ({symb: sim + "F" + a, asset: {AsstSummry: {mtrtyCode: "20" + a + "-01-04", tradQty: 5, opnCtrcts: 9}}, SctyQtn: {curPrc: 13.6, prvsDayAdjstmntPric: 13.5}}))};
+          const ct = (symb, a) => ({symb, asset: {AsstSummry: {mtrtyCode: "20" + a + "-01-04", tradQty: 5, opnCtrcts: 9}}, SctyQtn: {curPrc: 13.6, prvsDayAdjstmntPric: 13.5}});
+          return {Msg, Scty: [ct(sim + "F28C005600", 28), ...[28, 29, 30].map((a) => ct(sim + "F" + a, a))]};  // a B3 manda opções junto dos futuros
         };
         w.fetch = async (u) => (String(u).startsWith("https://cotacao.b3.com.br/") ? {ok: true, json: async () => b3(String(u))}
           : String(u).includes("quantlab.json") && fs.existsSync(ql) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(ql, "utf8"))}
@@ -42,6 +43,7 @@ function abrir(arquivo, hash) {
         const abrir = (k) => d.querySelector(`.av-abas button[data-v=${k}]`).click(), q = (s) => d.querySelectorAll(s).length, av = {abas: q(".av-abas button")};
         ["eua", "di", "dap", "dolar", "moedas", "mundo", "calor", "destaques", "commodities", "cripto", "brasil"].forEach((k) => { abrir(k); av[k] = q(".av-corpo .av-quadro") + q(".av-corpo .av-tab tbody tr") + q(".av-corpo select option"); });
         r.av = av;
+        abrir("dolar"); if (/F28C005600/.test(d.querySelector(".av-corpo").textContent)) erros.push("Mercado agora: opção listada como contrato futuro"); abrir("brasil");
         if (av.abas !== 11 || Object.values(av).some((n) => !n)) erros.push("Mercado agora: aba vazia " + JSON.stringify(av));
       }
       const b = d.querySelector("button.entenda");

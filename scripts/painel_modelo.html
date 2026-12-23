@@ -4721,12 +4721,12 @@ async function lerVivo() {
   const [ib, di, dap, dol, usd] = await Promise.all([j(B3API + "instrumentQuotation/IBOV"), j(B3API + "DerivativeQuotation/DI1"), j(B3API + "DerivativeQuotation/DAP"),
     j(B3API + "DerivativeQuotation/DOL"), j("https://economia.awesomeapi.com.br/json/last/USD-BRL")]);
   const fut = (x) => ((x && x.Scty) || []).map((s) => ({symb: s.symb, venc: s.asset.AsstSummry.mtrtyCode, taxa: s.SctyQtn.curPrc ?? null, ajuste: s.SctyQtn.prvsDayAdjstmntPric ?? null,
-    neg: s.asset.AsstSummry.tradQty || 0, abertos: s.asset.AsstSummry.opnCtrcts || 0})).filter((s) => s.venc && s.venc < "9999").sort((a, b) => a.venc < b.venc ? -1 : 1);
+    neg: s.asset.AsstSummry.tradQty || 0, abertos: s.asset.AsstSummry.opnCtrcts || 0})).filter((s) => /^(DI1|DAP|DOL)[FGHJKMNQUVXZ]\d{2}$/.test(s.symb) && s.venc && s.venc < "9999")  // só futuros: a B3 manda opções junto.sort((a, b) => a.venc < b.venc ? -1 : 1);
   const out = {hora: (ib && ib.Msg && ib.Msg.dtTm) || (di && di.Msg && di.Msg.dtTm) || null, di: fut(di), dap: fut(dap), dol: fut(dol)};
   const t = ib && ib.Trad && ib.Trad[0] && ib.Trad[0].scty.SctyQtn;
   if (t && t.curPrc) out.ibov = {v: t.curPrc, var: t.prcFlcn};
   const u = usd && usd.USDBRL;
-  if (u && +u.bid) out.dolar = {v: +u.bid, var: +u.pctChange, fonte: "à vista", hora: u.create_date};
+  if (u && +u.bid) out.dolar = {v: +u.bid, var: +u.pctChange, fonte: "à vista", hora: u.create_date, min: +u.low, max: +u.high};
   else { const f = out.dol.find((s) => s.taxa); if (f) out.dolar = {v: f.taxa / 1000, var: f.ajuste ? (f.taxa / f.ajuste - 1) * 100 : null, fonte: "futuro " + f.symb}; }
   VIVO.d = out;
   VIVO.ouvintes.forEach((f) => f(out));
@@ -7170,11 +7170,6 @@ function avDolar(c) {
   const g = el("div", {class: "av-grafico"});
   s.append(el("h3", {class: "av-nome", text: "Dólar à vista"}), num, nota, g);
   avQuadro(g, "advanced-chart", {...AV_CANDLE, symbol: "FX_IDC:USDBRL"}, CELULAR() ? 300 : 400, "Dólar à vista: gráfico do dia"); avNotaTV(s);
-  avRelogio(async () => { const j = await avJson("https://economia.awesomeapi.com.br/json/last/USD-BRL"), u = j && j.USDBRL;
-    if (!s.isConnected) return;
-    if (!u || !+u.bid) { num.textContent = "–"; nota.textContent = "A AwesomeAPI não respondeu agora. O gráfico abaixo continua valendo."; return; }
-    num.replaceChildren(el("b", {text: rs(+u.bid)}), el("span", {text: " " + avSeta(+u.pctChange)}));
-    nota.textContent = `Mínima ${rs(+u.low)}, máxima ${rs(+u.high)}. AwesomeAPI, ${String(u.create_date || "").slice(11, 16)}.`; });
   const f = secao("Dólar futuro", "Escolha um contrato na tabela para ver o dia dele. Os vencimentos longos quase não negociam."); c.appendChild(f);
   const painel = avPainelDia(f), tab = avTabela(f, ["Contrato", "Vencimento", "Agora (R$/US$)", "No dia", "Negócios", "Em aberto"]);
   let L = [];
@@ -7183,6 +7178,11 @@ function avDolar(c) {
       cotacao: async () => { const q = x(); return q && q.taxa != null ? {v: por1(q.taxa)} : null; }, ref: () => x() && por1(x().ajuste), escala: 1000}); };
   const sair = ouvirVivo((V) => {
     if (!f.isConnected) return;
+    // à vista: a mesma leitura do topo do site, para não gastar a cota da AwesomeAPI com um segundo pedido
+    const u = V.dolar && V.dolar.fonte === "à vista" ? V.dolar : null;
+    num.replaceChildren(...(u ? [el("b", {text: rs(u.v)}), el("span", {text: " " + avSeta(u.var)})] : ["–"]));
+    nota.textContent = u ? `Mínima ${rs(u.min)}, máxima ${rs(u.max)}. AwesomeAPI, ${String(u.hora || "").slice(11, 16)}.`
+      : "A AwesomeAPI, que dá o dólar à vista, não respondeu agora (ela limita o número de consultas). O gráfico abaixo continua valendo.";
     L = (V.dol || []).filter((q) => q.abertos > 0 || q.neg > 0);
     if (!L.length) return;
     tab.corpo.replaceChildren(...L.map((q) => { const b = el("button", {type: "button", class: "link-botao", text: q.symb, "aria-label": "Ver o gráfico de " + q.symb});
