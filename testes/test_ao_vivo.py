@@ -15,7 +15,8 @@ def test_carteira_viva_do_maior_para_o_menor_peso():
     assert len(codigos) == len(set(codigos)) >= 50
     assert [a[3] for a in c] == sorted((a[3] for a in c), reverse=True)
     assert 99 < sum(a[3] for a in c) < 101
-    assert all(a[1] and "nan" not in a[2] for a in c)
+    assert all(a[1] and a[2] != "nan" for a in c)
+    assert dict((a[0], a[2]) for a in c)["ITUB4"] == "Financeiro"
 
 
 def test_pagina_ao_vivo_tem_as_onze_abas():
