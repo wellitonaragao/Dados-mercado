@@ -754,6 +754,8 @@ def main(n: int) -> None:
     pr = politica_recente(paginas["politica"]["politica"], paginas["politica"]["politica"].get("analise") or {})
     paginas["index"]["pol_recente"] = pr
     paginas["politica"]["pol_recente"] = pr
+    an = paginas["posicionamento"].get("analise") or {}  # o mesmo texto de abertura da aba, no botão do Resumo do dia
+    paginas["index"]["pos_recente"] = {"texto_em": an.get("atualizado_em"), "sintese": an.get("sintese")}
     paginas["brasil"]["agregados"] = agregados_seguro()
     paginas["brasil"]["pm"] = politica_monetaria_segura()
     paginas["brasil"]["ip"] = indicadores_proprios_segura(macro)

@@ -84,3 +84,23 @@ def test_historico_so_acrescenta_e_refaz_o_dia():
 def test_arquivo_de_edicoes_em_ordem():
     datas = [h["data"] for h in json.loads(r.ARQ.read_text(encoding="utf-8"))]
     assert datas == sorted(set(datas))
+
+
+def test_niveis_no_tom_da_leitura():
+    foco = {"id": "brasil", "titulo": "a calma que engana", "leitura": "Uma frase curta sobre o dia. " * 12}
+    bom = {"mudancas": ["O juro subiu e a bolsa não ligou."] * 4, "focos": [foco]}
+    assert r.conferir_niveis(bom) == []
+    assert len(r.conferir_niveis({"mudancas": ["O índice foi de 5,32% para 5,38%, com 0,6% e 12,75%."] * 5, "focos": []})) == 1
+    ruins = [{**foco, "titulo": "x" * 61}, {**foco, "leitura": "curta demais"}, {**foco, "leitura": foco["leitura"] + " Eu acho que sim."}, {"id": "eua", "manchete": "só a manchete"}]
+    for f in ruins:
+        assert len(r.conferir_niveis({**bom, "focos": [f]})) == 1, f
+
+
+def test_aberturas_das_paginas(tmp_path):
+    import json
+    par = "Uma frase simples que conta o que mudou no dia e por que isso importa. " * 5
+    (tmp_path / "analise_politica.json").write_text(json.dumps({"sintese": "\n\n".join([par] * 3), "resumo_mercado": [par] * 3}), encoding="utf-8")
+    (tmp_path / "analise.json").write_text(json.dumps({"sintese": "\n\n".join([par] * 3)}), encoding="utf-8")
+    assert r.conferir_paginas(tmp_path) == []
+    (tmp_path / "analise.json").write_text(json.dumps({"sintese": par * 3}), encoding="utf-8")  # num bloco só
+    assert len(r.conferir_paginas(tmp_path)) == 1

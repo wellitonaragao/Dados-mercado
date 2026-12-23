@@ -30,6 +30,7 @@ function abrir(arquivo, hash) {
     setTimeout(() => {
       const consulta = hash && hash.startsWith("?") ? hash.split("#")[0] : ""; if (consulta) hash = hash.split("#")[1] || "";  // ?aula=... (etapa 14)
       const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros, ticker: d.querySelectorAll(".ticker .it").length, noticias: !!d.getElementById("ultimas-noticias")};
+      if ((d.getElementById("conteudo") || d.body).textContent.includes("[object ")) erros.push("texto \"[object …]\" na página: elemento passado como texto");
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
       if (r.pagina === "index.html" || r.pagina === "index.html#monitor") {  // visão geral do mercado (etapa 02); monitor e mapa em aba própria desde 15/12/2026

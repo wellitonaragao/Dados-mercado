@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 22/12/2026: o mesmo tom em todos os textos do dia
+
+Antes: só a leitura do dia tinha voz de newsletter. "Em 30 segundos" era uma lista de percentuais, "Análise completa" trazia uma manchete por região, e as aberturas de Política e de Posicionamento eram um bloco só, cheio de números.
+
+Depois:
+
+- Resumo do dia: abaixo da leitura, os botões "Política" e "Posicionamento" abrem o texto ali mesmo e, no fim, levam à aba. O quadro de política que ficava mais abaixo na página saiu, porque o texto subiu para o botão. Os dois também entram no índice "Nesta edição".
+- "Em 30 segundos" em até 115 palavras, e "Análise completa" com uma pequena história por região (`titulo` e `leitura` em `focos`; sem eles, a página mostra a manchete, como antes).
+- Aberturas de Política e de Posicionamento em parágrafos. Diagnóstico, ideias, projetos, cenários e probabilidades não mudaram.
+- As próximas datas de Política voltam a aparecer do dia 20 em diante: a comparação usava o dia antes do ano.
+- Regras de tom no `_estilo` de `config/cenario.json` e no `_comentario` dos outros dois arquivos; `resumo_diario.py conferir` confere tamanhos, números, travessão, primeira pessoa e conselho de compra ou venda em todos.
+
 ## 22/12/2026: seis pacotes de dados abertos
 
 Antes: o site não mostrava as projeções do Fed, o peso da dívida das famílias, as expectativas do Focus para preços por grupo, emprego e contas externas, outras medidas de núcleo dos EUA, o swap cambial do BC nem um índice de risco geopolítico.
