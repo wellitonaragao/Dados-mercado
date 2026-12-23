@@ -125,6 +125,15 @@ def preco_lucro() -> dict:
     }
 
 
+def carteira_viva() -> list[list]:
+    """Ações da carteira mais recente do Ibovespa: [código, nome, setor, peso em %], do maior peso para o menor."""
+    c = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_carteira.csv")
+    c = c[c.data == c.data.max()].sort_values("part", ascending=False)
+    e = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_empresas.csv").drop_duplicates("cod", keep="last").set_index("cod")
+    setor = lambda cod: str(e.setor.get(cod, "")).split(" / ")[0].replace("nan", "")  # noqa: E731
+    return [[r.cod, str(r.nome).strip(), setor(r.cod), round(float(r.part), 3)] for r in c.itertuples()]
+
+
 def montar() -> dict:
     return {"fluxo": fluxo(), "mercado": mercado(), "fundos": fundos_acoes(), "pl": preco_lucro()}
 

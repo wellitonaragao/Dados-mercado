@@ -25,6 +25,7 @@
 | Nasdaq (pelo cliente do OpenBB) | Calendário com consenso | Não oficial | Sim | A verificar | Médio |
 | ICE (Brent futuro) | Brent futuro | Via Yahoo | Sim | Dado proprietário da ICE | Alto |
 | g1, Valor, Investidor Institucional e FGV IBRE (RSS) | Títulos, links e fotos das "Últimas notícias" do Resumo | Feeds RSS públicos, a cada hora no Actions (`ultimas_noticias.py`) | Sim, a partir da primeira rodada de `noticias.yml` | A verificar. O site mostra só título, fonte, horário, foto do próprio veículo (carregada do servidor dele) e link, sem copiar texto | Médio: fotos e títulos são do veículo; se algum pedir, tirar a fonte da lista `FEEDS` |
+| B3 (consulta de cotações), AwesomeAPI e TradingView (quadros) | Cotações ao vivo do Resumo, de Juros e da página Mercado agora | Buscados pelo navegador de quem abre; nada é gravado | Sim | B3: mesmos termos da linha da B3. TradingView: quadros gratuitos com a marca e o link deles; termos não relidos nesta mudança. AwesomeAPI: a verificar | Médio: qualquer um pode mudar ou fechar sem aviso; a página diz quando a fonte não responde |
 
 ## Renda fixa (etapa 03)
 

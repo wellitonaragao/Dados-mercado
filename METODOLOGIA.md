@@ -242,6 +242,15 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - **Mundo agora**: quadro do TradingView (S&P 500 em CFD, Brent, DXY e ouro), com o atraso de cada bolsa de origem.
 - Selos nos cartões: "ao vivo", "15 min" (pode ter atraso) e "sem negócio" (mostra a taxa de ajuste de ontem).
 
+## Página Mercado agora – ao vivo
+
+Tudo é buscado pelo navegador quando a aba é aberta e repetido a cada minuto; nada é gravado.
+
+- **B3** (`cotacao.b3.com.br/mds/api/v1`, até 15 minutos de atraso): `instrumentQuotation` (preço, variação, mínima e máxima de cada ação da carteira do Ibovespa, `dados/b3/ibov_carteira.csv`), `DailyFluctuationHistory` (negócios do pregão mais recente, minuto a minuto, para o gráfico do dia) e `DerivativeQuotation` (DI1, DAP e dólar futuro). Fechamento anterior = preço ÷ (1 + variação). Em DI e DAP a variação é taxa de agora − taxa de ajuste anterior, em pontos-base; o dólar futuro é o preço ÷ 1.000.
+- **Maiores altas e baixas** do Brasil: ordem da variação no dia entre as ações do Ibovespa com cotação (não é o mercado todo).
+- **AwesomeAPI**: dólar à vista.
+- **TradingView** (quadros incorporados, atraso de cada bolsa): ações e ETFs dos EUA, índices, moedas, commodities, cripto e mapas de calor. Índices de fora e commodities são CFDs que acompanham o ativo, e o nível pode diferir do oficial.
+
 ## Metas atuariais por ano
 
 `config/metas_atuariais.json`: metas dos planos D, S e B (só a letra, sem o nome real dos planos nem da entidade). Campo `por_ano` de cada plano: índice (IGP-M ou IPCA) e taxa real de cada ano. Meta do mês = (1 + índice do mês) × (1 + taxa)^(1/12) − 1. Anos fora de `por_ano` usam `indexador` e `taxa` (vigentes).

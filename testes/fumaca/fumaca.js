@@ -23,7 +23,14 @@ function abrir(arquivo, hash) {
         w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {};
         const ql = path.join(path.dirname(arquivo), "quantlab.json");  // base do Quant Lab (etapa 11), carregada sob demanda
         const doSite = (u) => { const m = /^mercados\/\w+\.json$/.test(u) && path.join(path.dirname(arquivo), u); return m && fs.existsSync(m) ? m : null; };  // histórico da aba Gráficos
-        w.fetch = async (u) => (String(u).includes("quantlab.json") && fs.existsSync(ql) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(ql, "utf8"))}
+        const b3 = (u) => {  // Mercado agora (23/12/2026): respostas da B3 no formato real, com valores de exemplo só para o teste
+          const sim = u.split("/").pop(), Msg = {dtTm: "2026-01-06 11:00:00"};
+          if (u.includes("instrumentQuotation")) return {Msg, Trad: [{scty: {SctyQtn: {curPrc: 10, prcFlcn: 1.5, minPric: 9.8, maxPric: 10.1}}}]};
+          if (u.includes("DailyFluctuationHistory")) return {TradgFlr: {date: "2026-01-06", scty: {lstQtn: [{closPric: 10, dtTm: "10:00:00"}, {closPric: 10.2, dtTm: "11:00:00"}]}}};
+          return {Msg, Scty: [28, 29, 30].map((a) => ({symb: sim + "F" + a, asset: {AsstSummry: {mtrtyCode: "20" + a + "-01-04", tradQty: 5, opnCtrcts: 9}}, SctyQtn: {curPrc: 13.6, prvsDayAdjstmntPric: 13.5}}))};
+        };
+        w.fetch = async (u) => (String(u).startsWith("https://cotacao.b3.com.br/") ? {ok: true, json: async () => b3(String(u))}
+          : String(u).includes("quantlab.json") && fs.existsSync(ql) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(ql, "utf8"))}
           : doSite(u) ? {ok: true, json: async () => JSON.parse(fs.readFileSync(doSite(u), "utf8"))}
           : {ok: true, json: async () => [], text: async () => "data,valor\n2026-01-02,1.5\n2026-01-05,\n2026-01-06,1.7\n"});
       }});
@@ -31,6 +38,12 @@ function abrir(arquivo, hash) {
       const consulta = hash && hash.startsWith("?") ? hash.split("#")[0] : ""; if (consulta) hash = hash.split("#")[1] || "";  // ?aula=... (etapa 14)
       const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros, ticker: d.querySelectorAll(".ticker .it").length, noticias: !!d.getElementById("ultimas-noticias")};
       if ((d.getElementById("conteudo") || d.body).textContent.includes("[object ")) erros.push("texto \"[object …]\" na página: elemento passado como texto");
+      if (r.pagina === "aovivo.html") {  // Mercado agora – ao vivo: cada aba abre sem erro e mostra o que promete
+        const abrir = (k) => d.querySelector(`.av-abas button[data-v=${k}]`).click(), q = (s) => d.querySelectorAll(s).length, av = {abas: q(".av-abas button")};
+        ["eua", "di", "dap", "dolar", "moedas", "mundo", "calor", "destaques", "commodities", "cripto", "brasil"].forEach((k) => { abrir(k); av[k] = q(".av-corpo .av-quadro") + q(".av-corpo .av-tab tbody tr") + q(".av-corpo select option"); });
+        r.av = av;
+        if (av.abas !== 11 || Object.values(av).some((n) => !n)) erros.push("Mercado agora: aba vazia " + JSON.stringify(av));
+      }
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
       if (r.pagina === "index.html" || r.pagina === "index.html#monitor") {  // visão geral do mercado (etapa 02); monitor e mapa em aba própria desde 15/12/2026
