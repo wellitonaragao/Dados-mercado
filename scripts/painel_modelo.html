@@ -6631,7 +6631,7 @@ function visaoIndicesGlobais() {
   } else r.appendChild(el("p", {class: "nota", text: "Nenhum índice tem histórico para este prazo."}));
   const datas = d3.extent(linhasM, (x) => x.data);
   r.appendChild(el("p", {class: "nota", text: `Fechamentos até ${fd(datas[1])}${datas[0] !== datas[1] ? ` (o mais atrasado, ${fd(datas[0])})` : ""}.` + (sem.length ? ` Sem histórico para este prazo: ${sem.map((x) => x.n).join(", ")}.` : "")}));
-  explica(r, "cada barra é o retorno acumulado no prazo; à direita é alta, à esquerda é queda. Os números são do ETF que segue o índice, já com a taxa do fundo, então ficam um pouco abaixo do índice puro.",
+  explica(r, "cada barra é o retorno acumulado no prazo; à direita é alta, à esquerda é queda. Os números são do ETF que segue o índice, já com a taxa do fundo, então ficam um pouco abaixo do índice puro. VWRA e AGGG negociam em Londres, que fecha antes de Nova York: em prazos curtos, parte da diferença para os outros vem do horário do fechamento, e não do índice.",
     "mostra qual mercado puxou o resultado e quanto disso veio do câmbio: compare a mesma lista em R$ e em US$. Retorno passado não indica o que vem pela frente.");
 
   // tabelas: por prazo e ano a ano
