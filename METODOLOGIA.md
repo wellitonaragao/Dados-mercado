@@ -269,7 +269,9 @@ Calculados por `scripts/indices_globais.py`, sobre as mesmas séries da aba Grá
 - Retorno total: dividendo ou juro reinvestido na data ex. Em R$, o valor em US$ vezes a PTAX do dia, sem proteção.
 - Prazos: 1 mês e no ano como no monitor; 12 meses, 3, 5 e 10 anos acumulados, a partir do último fechamento de até 10 dias antes do começo do prazo. Sem histórico, o número fica ausente.
 - Ano a ano: fechamento do fim de um ano contra o do anterior; o ano corrente vai até o último dado.
-- Com proteção para o real (AGG e BNDW): estimativa pela conta do índice 80/20, (1 + retorno em US$) × (1 + CDI de t-1) ÷ (1 + juro dos EUA de t-1 × dias ÷ 360) − 1, sem custo de hedge nem impostos.
+- Com proteção para o real (AGG e BNDW): duas estimativas lado a lado, sem corretagem nem impostos.
+  - CDI − juro dos EUA (conta do índice 80/20): (1 + retorno em US$) × (1 + CDI de t-1) ÷ (1 + juro dos EUA de t-1 × dias ÷ 360) − 1.
+  - Custo da B3 (`hedge="misto"` de `indice_8020.hedge_brl`): (1 + retorno em US$) × (1 + pré 30 dias de t-1)^(1/252) ÷ (1 + cupom cambial limpo 30 dias de t-1 × dias ÷ 360) − 1. A série para onde as curvas da B3 param.
 - Composição dos índices (número de empresas, peso dos EUA): texto escrito na página, com a data e a fonte ao lado; não se atualiza sozinho.
 
 ### Gráficos de mercado (aba Gráficos)

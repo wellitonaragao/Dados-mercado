@@ -6619,7 +6619,7 @@ const IG_DIFERENCAS = [
   ["VT é o All-World?", "Não. O VT segue o FTSE Global All Cap, que inclui empresas pequenas. O ETF do All-World é outro (VWRA ou VWRD)."],
   ["US Aggregate ou Global Aggregate?", "O US é só dólar e segue os juros americanos. O Global mistura juros de vários países, e a versão sem hedge soma a variação das outras moedas contra o dólar, que costuma pesar mais no resultado do que os próprios juros."],
   ["Com ou sem hedge?", "Hedge é a proteção contra o câmbio. Com hedge para o dólar (BNDW, BNDX), o resultado em dólar depende dos juros (o que os títulos pagam e como o preço reage quando as taxas mudam), sem o efeito das outras moedas; sem hedge (AGGG), sobe e desce também com elas. Nos dois casos, quem converte para real continua exposto ao dólar."],
-  ["E em reais?", "A coluna em R$ é o resultado em dólar mais a variação do dólar, sem proteção. A linha “com proteção para o real” é uma estimativa do que daria travar o dólar: soma o CDI e desconta o juro americano, sem contar custos."],
+  ["E em reais?", "A coluna em R$ é o resultado em dólar mais a variação do dólar, sem proteção. As linhas “protegido em R$” estimam o que daria travar o dólar, em duas contas. “CDI − juro dos EUA” é a diferença de juros no papel. “Custo da B3” usa o que o mercado de fato cobrava (juro prefixado menos cupom cambial de 30 dias) e costuma render menos; é a mais próxima de um fundo. Nenhuma inclui corretagem nem impostos."],
 ];
 function visaoIndicesGlobais() {
   const L = IG.linhas || [];
@@ -6629,7 +6629,7 @@ function visaoIndicesGlobais() {
   const moeda = () => chips("Moeda", [["brl", "Em R$"], ["usd", "Em US$"]], E.m, (k) => { E.m = k; render(); });
   const emMoeda = E.m === "brl" ? "em reais" : "em dólares";
   const linhasM = L.filter((x) => x[E.m]);
-  const nome = (x) => x.id.endsWith("_h") ? el("span", {text: x.n}) : el("a", {href: GR_LINK(x.id), text: x.n, title: `${x.desc}. Abrir o gráfico`});
+  const nome = (x) => x.prot ? el("span", {text: x.n}) : el("a", {href: GR_LINK(x.id), text: x.n, title: `${x.desc}. Abrir o gráfico`});
 
   // ranking do prazo escolhido
   const r = secao("O que está indo melhor e pior", "Retorno de cada índice no prazo escolhido, do maior para o menor, com dividendos e juros reinvestidos.");
@@ -6639,7 +6639,7 @@ function visaoIndicesGlobais() {
     const max = d3.max(ord, (x) => Math.abs(x[E.m][E.p])) || 1;
     r.appendChild(el("div", {class: "gr-co ig-rank", role: "list"}, ord.map((x) => { const v = x[E.m][E.p];
       return el("div", {role: "listitem"}, el("span", {}, nome(x), el("small", {class: "vg-data", text: " " + x.classe})), el("i", {"aria-hidden": "true"}, el("i", {class: v < 0 ? "neg" : "", style: `width:${Math.abs(v) / max * 50}%`})), el("b", {text: grPct(v)})); })));
-    const rot = IG_PRAZOS.find(([k]) => k === E.p)[2], melhor = (c) => { const G = ord.filter((x) => x.classe === c); return G.length > 1 ? ` Entre ${c === "Ações" ? "as ações" : "as de renda fixa"}: ${G[0].n} (${grPct(G[0][E.m][E.p])}) na frente e ${G[G.length - 1].n} (${grPct(G[G.length - 1][E.m][E.p])}) atrás.` : ""; };
+    const rot = IG_PRAZOS.find(([k]) => k === E.p)[2], melhor = (c) => { const G = ord.filter((x) => x.classe === c && x.prot !== "sofr"); return G.length > 1 ? ` Entre ${c === "Ações" ? "as ações" : "as de renda fixa"}: ${G[0].n} (${grPct(G[0][E.m][E.p])}) na frente e ${G[G.length - 1].n} (${grPct(G[G.length - 1][E.m][E.p])}) atrás.` : ""; };
     const ac = L.find((x) => x.id === "acwi"), dolar = ac && ac.usd[E.p] != null && ac.brl[E.p] != null ? ((1 + ac.brl[E.p] / 100) / (1 + ac.usd[E.p] / 100) - 1) * 100 : null;
     r.appendChild(el("p", {class: "mm-frase", text: `${rot}, ${emMoeda}:${melhor("Ações")}${melhor("Renda fixa")}` + (dolar == null ? "" : ` No mesmo prazo, o dólar (PTAX) ${dolar >= 0 ? "subiu" : "caiu"} ${fBR(Math.abs(dolar), 1)}% contra o real.`)}));
   } else r.appendChild(el("p", {class: "nota", text: "Nenhum índice tem histórico para este prazo."}));
@@ -6672,7 +6672,7 @@ function visaoIndicesGlobais() {
 
   // gráfico de comparação
   const c = secao("Comparar no tempo", `Quanto rendeu cada um desde o começo do período, ${emMoeda}. Escolha os índices.`);
-  const comGraf = linhasM.filter((x) => x.id.endsWith("_h") ? E.m === "brl" : true);
+  const comGraf = linhasM;
   const esc = el("div", {class: "picks"}, comGraf.map((x) => { const b = el("button", {type: "button", class: "alternar", text: x.n, "aria-pressed": String(E.sel.has(x.id))});
     b.onclick = () => { E.sel.has(x.id) ? E.sel.delete(x.id) : E.sel.add(x.id); b.setAttribute("aria-pressed", String(E.sel.has(x.id))); desenhar(); }; return b; }));
   const per = el("div");
@@ -11793,7 +11793,7 @@ const VISOES = {
     rodape: "Fontes: B3, consulta pública de cotações (ações, Ibovespa, DI, DAP e dólar futuro, com até 15 minutos de atraso); AwesomeAPI (dólar à vista); TradingView (bolsas de fora, moedas, commodities, criptomoedas e mapas de calor, com o atraso de cada bolsa). Carteira do Ibovespa: B3. Nada do que aparece aqui fica guardado no site. Conteúdo informativo; não é recomendação de investimento."},
   indicesglobais: {titulo: "Índices globais – ações e renda fixa do mundo", datas: () => [HOJE_PAG], desenhar: visaoIndicesGlobais,
     cobertura: () => { const L = IG.linhas || []; return [L.length ? `dados até ${fd(d3.max(L, (x) => x.data))}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
-    rodape: "Fontes: Yahoo Finance (ETFs; fonte não oficial), Banco Central (PTAX e CDI) e FRED (juro dos EUA). Composição dos índices: MSCI, FTSE Russell, Bloomberg e Vanguard, nas datas citadas. Os índices são marcas de quem os calcula. Conteúdo informativo; não é recomendação de investimento."},
+    rodape: "Fontes: Yahoo Finance (ETFs; fonte não oficial), Banco Central (PTAX e CDI), B3 (curvas do custo de proteção) e FRED (juro dos EUA). Composição dos índices: MSCI, FTSE Russell, Bloomberg e Vanguard, nas datas citadas. Os índices são marcas de quem os calcula. Conteúdo informativo; não é recomendação de investimento."},
   divida: {titulo: "Fiscal – dívida, leilões e expectativas", datas: () => [PF.gerado_com || HOJE_PAG], desenhar: visaoPoliticaFiscal,
     cobertura: () => { const G = PF.gestao || {}, c = G.custo ? G.custo.linhas[G.custo.linhas.length - 1][0] : null, EX = PF.expectativas || {};
       return [c ? `Relatório Mensal da Dívida até ${mesAno(c)}` : null, (PF.leiloes || {}).ultima_data ? `leilões até ${fd(PF.leiloes.ultima_data)}` : null, EX.datas && EX.datas.focus ? `Focus de ${fd(EX.datas.focus)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "); },
