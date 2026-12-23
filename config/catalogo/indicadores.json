@@ -4696,6 +4696,100 @@
     ]
    },
    "revisao": "2026-12-22"
+  },
+  {
+   "id": "indices_acoes_globais",
+   "nome": "Índices globais de ações",
+   "visoes": [
+    "indicesglobais"
+   ],
+   "secoes": [
+    "O que está indo melhor e pior"
+   ],
+   "fonte": "MSCI e FTSE Russell (composição dos índices); ETFs ACWI, URTH, VWRA, VT e EEM (preços e dividendos).",
+   "relacionados": [
+    "indices_renda_fixa_global",
+    "sp500"
+   ],
+   "essencial": {
+    "o_que_e": "São listas com milhares de empresas de vários países, que servem de termômetro da bolsa do mundo.",
+    "o_que_mede": "Quanto rendeu uma carteira que segura todas essas empresas, cada uma com peso proporcional ao seu valor de mercado.",
+    "por_que_importa": "É a régua usada para saber se um investimento no exterior foi bem ou mal.",
+    "alta": "As ações do grupo valeram mais no período; em reais, a alta do dólar também soma.",
+    "queda": "As ações valeram menos; em reais, a queda do dólar aumenta a perda e a alta do dólar a reduz."
+   },
+   "analista": {
+    "como_calculado": "Ponderação pelo valor de mercado das ações disponíveis para negociação (free float), com revisões periódicas de países e empresas.",
+    "por_que_acompanham": "Gestores usam esses índices como referência de mandato e para comparar decisões de região e de tamanho de empresa.",
+    "historico": "Os Estados Unidos ganharam peso ao longo da década de 2010 e hoje são a maior parte dos índices mundiais.",
+    "influencias": "Lucros das empresas, juros dos países ricos, câmbio e a concentração em poucas empresas de tecnologia.",
+    "analisar_junto": "S&P 500, índice de emergentes, dólar e juros dos Treasuries.",
+    "impactos_economia": "Altas e quedas fortes mudam a riqueza financeira e a disposição a investir das empresas e das famílias.",
+    "impactos_mercados": "Quedas grandes costumam vir junto de dólar mais forte e de fuga de ativos de risco, inclusive no Brasil.",
+    "aplicacoes": "Escolher a referência de uma carteira no exterior e separar o quanto do resultado veio do mercado e do câmbio."
+   },
+   "avancado": {
+    "formula": "Retorno total do ETF no prazo: produto de (preço + dividendo na data ex) ÷ preço anterior. Em R$: valor em US$ multiplicado pela PTAX do dia.",
+    "limitacoes": "O ETF tem taxa, imposto sobre dividendos e erro de acompanhamento; séries mais novas, como a do VWRA (2019), não têm prazos longos.",
+    "erros_comuns": "Achar que o MSCI World inclui países emergentes, ou que o VT segue o FTSE All-World.",
+    "referencias": [
+     "MSCI, factsheet do MSCI ACWI (msci.com)",
+     "MSCI, factsheet do MSCI World (msci.com)",
+     "FTSE Russell, FTSE All-World Index (lseg.com/en/ftse-russell)"
+    ]
+   },
+   "unidade": "Variação em % no prazo, com dividendos ou juros reinvestidos, em R$ ou US$",
+   "frequencia": "Diária (fechamento)",
+   "data_base": "Último fechamento disponível de cada ETF",
+   "licenca": "Os índices são marcas de quem os calcula; o site acompanha ETFs que os seguem, com dados do Yahoo Finance (fonte não oficial).",
+   "revisao": "2026-12-23"
+  },
+  {
+   "id": "indices_renda_fixa_global",
+   "nome": "Índices globais de renda fixa",
+   "visoes": [
+    "indicesglobais"
+   ],
+   "secoes": [
+    "Principais diferenças entre os índices"
+   ],
+   "fonte": "Bloomberg (índices Aggregate); ETFs AGG, BNDW, AGGG e BNDX (preços e juros distribuídos).",
+   "relacionados": [
+    "indices_acoes_globais",
+    "treasury"
+   ],
+   "essencial": {
+    "o_que_e": "São cestas com milhares de títulos de dívida de governos e empresas, que mostram como andou a renda fixa lá fora.",
+    "o_que_mede": "O que rendeu uma carteira desses títulos, somando os juros recebidos e a mudança de preço.",
+    "por_que_importa": "Renda fixa no exterior pode cair, e a versão escolhida (com ou sem proteção cambial) muda muito o risco.",
+    "alta": "Os títulos renderam: juros recebidos e, quando as taxas caem, preços maiores.",
+    "queda": "As taxas de juros subiram e os preços caíram mais do que os juros recebidos, ou as moedas perderam valor contra o dólar."
+   },
+   "analista": {
+    "como_calculado": "Ponderação pelo valor dos títulos em circulação com grau de investimento e taxa prefixada; a carteira é revista todo mês.",
+    "por_que_acompanham": "O US Aggregate e o Global Aggregate são as referências mais usadas de renda fixa no exterior.",
+    "historico": "2022 foi um ano de queda forte, com a alta rápida dos juros nos países ricos.",
+    "influencias": "Juros dos bancos centrais, inflação, prêmio de prazo, risco de crédito e, na versão sem hedge, as moedas.",
+    "analisar_junto": "Curva dos Treasuries, dólar, índices de ações e inflação dos países ricos.",
+    "impactos_economia": "Taxas mais altas nesses títulos encarecem o crédito de governos e empresas no mundo todo.",
+    "impactos_mercados": "Juros longos mais altos costumam pesar em ações e moedas de emergentes.",
+    "aplicacoes": "Definir a referência da parte de renda fixa no exterior e decidir sobre proteção cambial."
+   },
+   "avancado": {
+    "formula": "Retorno total do ETF no prazo. Proteção para o real (estimativa): (1 + retorno em US$) × (1 + CDI do dia anterior) ÷ (1 + juro dos EUA × dias ÷ 360) − 1.",
+    "limitacoes": "A estimativa com proteção não inclui o custo de mercado do hedge nem impostos; o ETF tem taxa e erro de acompanhamento.",
+    "erros_comuns": "Comparar a versão com hedge com a sem hedge como se fossem o mesmo risco, ou achar que o hedge para dólar protege quem investe em reais.",
+    "referencias": [
+     "Bloomberg, US Aggregate Index (bloomberg.com/professional)",
+     "Bloomberg, Global Aggregate Index",
+     "Vanguard, factsheets de BNDW e BNDX (fund-docs.vanguard.com)"
+    ]
+   },
+   "unidade": "Variação em % no prazo, com dividendos ou juros reinvestidos, em R$ ou US$",
+   "frequencia": "Diária (fechamento)",
+   "data_base": "Último fechamento disponível de cada ETF",
+   "licenca": "Os índices são marcas de quem os calcula; o site acompanha ETFs que os seguem, com dados do Yahoo Finance (fonte não oficial).",
+   "revisao": "2026-12-23"
   }
  ]
 }

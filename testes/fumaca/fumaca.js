@@ -62,6 +62,11 @@ function abrir(arquivo, hash) {
           meses: d.querySelectorAll(".gr-meses tbody tr").length, juntos: d.querySelectorAll(".gr-co > div").length};
         sec?.querySelector(".gr-cab button[data-v=varios]")?.click(); r.gr.lado = d.querySelectorAll(".gr-grade .gr-mini").length;
       }
+      if (r.pagina === "indicesglobais.html") {  // índices globais (23/12/2026): ranking, tabelas, gráfico e guia
+        r.ig = {ranking: d.querySelectorAll(".ig-rank > div").length, linhas: d.querySelectorAll(".ig-tab tbody tr:not(.vg-grupo)").length, guia: d.querySelectorAll(".ig-guia h4").length,
+          grafico: !!d.querySelector("section.bloco .grafico svg path")};
+        const usd = d.querySelector('.qh-per[aria-label="Moeda"] button[data-v=usd]'); if (usd) { const n = r.ig.ranking; usd.click(); r.ig.usd = d.querySelectorAll(".ig-rank > div").length; r.ig.semHedge = r.ig.usd < n; }
+      }
       if (hash === "curva") {  // curva e ferramentas de renda fixa (etapa 03)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
         const tem = (t) => tits.some((x) => x.startsWith(t));

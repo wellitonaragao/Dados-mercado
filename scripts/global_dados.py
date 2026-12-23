@@ -51,9 +51,11 @@ ATIVOS = {
     "BZ=F": ("Petróleo Brent – futuro mais próximo (US$/barril)", "Outros", "USD", "preco"),  # ICE; troca de vencimento todo mês
     "IVVB11.SA": ("IVVB11 – S&P 500 em reais na B3", "Outros", "BRL", "preco"),
 }
-# só para a aba Gráficos (scripts/graficos_mercado.py, pedido de 21/12/2026); os nomes e grupos ficam lá
+# só para a aba Gráficos (scripts/graficos_mercado.py, pedido de 21/12/2026) e a página Índices globais; os nomes e grupos ficam lá
 GRAFICOS = ["^DJI", "^IXIC", "^RUT", "^SOX", "^STOXX", "^FCHI", "^IBEX", "FTSEMIB.MI", "^SSMI", "^KS11", "^TWII",
-            "^NSEI", "^AXJO", "^GSPTSE", "^MXX", "EWZ", "DX-Y.NYB", "CL=F", "SI=F", "HG=F", "ZS=F", "ZC=F"]
+            "^NSEI", "^AXJO", "^GSPTSE", "^MXX", "EWZ", "DX-Y.NYB", "CL=F", "SI=F", "HG=F", "ZS=F", "ZC=F",
+            # página Índices globais (scripts/indices_globais.py, pedido de 23/12/2026)
+            "VT", "VWRA.L", "BNDX"]
 # câmbio para levar tudo a US$: (ticker, True se o ticker é "US$ por 1 unidade da moeda")
 CAMBIO = {"EUR": ("EURUSD=X", True), "GBP": ("GBPUSD=X", True), "JPY": ("JPY=X", False),
           "HKD": ("HKD=X", False), "CNY": ("CNY=X", False), "CHF": ("CHF=X", False), "KRW": ("KRW=X", False), "TWD": ("TWD=X", False),

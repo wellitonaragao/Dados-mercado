@@ -10,6 +10,16 @@ Depois: nova página em Mercados (`aovivo.html`), abaixo de "Fluxo, Ibovespa e f
 
 Como: B3 (cotação e negócios do dia), AwesomeAPI (dólar à vista) e quadros do TradingView, todos buscados pelo navegador de quem abre; nada é gravado no repositório. Limites: fora do Brasil os índices e as commodities são contratos (CFDs) que acompanham o ativo; minério de ferro não tem cotação ao vivo gratuita; o S&P 500 oficial e o VIX oficial não são liberados nos quadros.
 
+## 23/12/2026: página Índices globais
+
+Antes: os ETFs de ações e renda fixa globais só apareciam soltos na aba Gráficos e na página Exterior, sem explicar o que cada índice é.
+
+Depois:
+
+- Nova página no menu Mercados, `indicesglobais.html`: ranking por prazo, tabela por prazo e ano a ano, gráfico de comparação, em R$ e US$, e guia do que cada índice tem e das diferenças.
+- Coleta ganha VT, VWRA (FTSE All-World) e BNDX; eles aparecem na página e na aba Gráficos depois da primeira coleta completa.
+- Duas fichas novas no catálogo (índices de ações e de renda fixa).
+
 ## 23/12/2026: alerta de falha só quando o dado não chega
 
 Antes: qualquer fonte fora numa rodada intermediária mandava o e-mail de falha, mesmo que o dado chegasse horas depois, e o motivo só aparecia no log. Uma rodada que esperava na fila trabalhava com os dados de antes da anterior. Um pedido lento à B3 derrubava a coleta exterior inteira.
