@@ -262,6 +262,16 @@ Tudo é buscado pelo navegador quando a aba é aberta e repetido a cada minuto; 
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI (preço, em US$).
 - Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto. A classe dividida em subclasses só aparece nas linhas das subclasses, e todas entram na soma. Os fundos encerrados são classificados pelo cadastro histórico da CVM ou, na falta dele, pelo nome; sem eles, o resgate final sumia e a entrada no fundo que os recebeu ficava. Fundos de cotas ficam fora. Só entram meses fechados; o mês em andamento aparece quando o informe chega ao último dia útil (com tolerância de 2 dias úteis).
 
+### Índices globais (página `indicesglobais.html`)
+
+Calculados por `scripts/indices_globais.py`, sobre as mesmas séries da aba Gráficos. Cada índice é representado por um ETF que o segue, porque os índices são licenciados: ACWI (MSCI ACWI), URTH (MSCI World), VWRA (FTSE All-World, desde 2019), VT (FTSE Global All Cap), EEM (MSCI Emergentes), AGG (US Aggregate), BNDW e AGGG (Global Aggregate com e sem hedge para o dólar), BNDX (Global Aggregate fora dos EUA, com hedge), TLT, TIP, EMB e HYG.
+
+- Retorno total: dividendo ou juro reinvestido na data ex. Em R$, o valor em US$ vezes a PTAX do dia, sem proteção.
+- Prazos: 1 mês e no ano como no monitor; 12 meses, 3, 5 e 10 anos acumulados, a partir do último fechamento de até 10 dias antes do começo do prazo. Sem histórico, o número fica ausente.
+- Ano a ano: fechamento do fim de um ano contra o do anterior; o ano corrente vai até o último dado.
+- Com proteção para o real (AGG e BNDW): estimativa pela conta do índice 80/20, (1 + retorno em US$) × (1 + CDI de t-1) ÷ (1 + juro dos EUA de t-1 × dias ÷ 360) − 1, sem custo de hedge nem impostos.
+- Composição dos índices (número de empresas, peso dos EUA): texto escrito na página, com a data e a fonte ao lado; não se atualiza sozinho.
+
 ### Gráficos de mercado (aba Gráficos)
 
 Calculados por `scripts/graficos_mercado.py`, que lê só o que a coleta já guardou e grava `docs/mercados/<ativo>.json` (um por ativo, todos os fechamentos) e a tabela de desempenho da página.
