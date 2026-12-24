@@ -34,7 +34,6 @@ Mapeamento entre os módulos pedidos e o que o site já tem. "Parcial" quer dize
 | 10 Indicadores próprios | Condições financeiras no Brasil, termômetros de recessão, índice fiscal 0–100, surpresas, índice 80/20 | Parcial: faltam validação fora da amostra, versões dos modelos, pesos ajustáveis |
 | 11 Quant Lab | Nenhum | Novo |
 | 12 Research | Resumo do cenário (texto atualizado por tarefa agendada), leituras de fontes oficiais, análise de posicionamento | Parcial: falta briefing determinístico diário e comparação de comunicados |
-| 13 ALM | Meta atuarial × benchmarks, retorno esperado por classe | Parcial: faltam simuladores de imunização e duration gap (só com dados hipotéticos) |
 | 14 Academia | Nenhuma área própria; há textos nas análises macro e legendas nas seções | Novo |
 | 15 Infraestrutura | Auditoria manual das séries (`auditoria.py`), `falhas_coleta.json`, arquivos brutos da B3 em Releases | Parcial: falta catálogo central de séries, testes, página de qualidade, Data Explorer |
 | Exportação | Menu em cada seção: baixar CSV do gráfico e da tabela, imagem PNG, tela cheia, link e impressão | Falta SVG e modo apresentação |
@@ -89,7 +88,7 @@ Auditoria de 14/12/2026 (workflow `auditoria.yml`, run 49368339349), comparando 
 
 - Nenhuma credencial encontrada no repositório (busca por `token`, `key`, `secret`, `senha` nos scripts e workflows). Os workflows usam só o `GITHUB_TOKEN` padrão.
 - Ações fixadas por hash de commit, o que é a prática recomendada.
-- Repositório público: qualquer dado institucional (carteiras, passivos, participantes) está fora de questão; já registrado no `AGENTS.md`.
+- Repositório público: qualquer dado institucional (carteiras ou documentos internos) está fora de questão; já registrado no `AGENTS.md`.
 
 ## 3. Auditoria educacional inicial
 

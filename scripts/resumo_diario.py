@@ -244,7 +244,7 @@ def conferir(nova: dict, hist: list[dict], ids: set[str] | dict[str, str]) -> li
     from ultimas_noticias import BLOQUEIO
     tudo = " ".join([titulo, corrido(nova), *(n.get("titulo") or "" for n in notas), *(a.get("texto") or "" for a in atento), str(num.get("texto") or "")])
     if BLOQUEIO.search(tudo):
-        erros.append("O texto cita uma entidade que não pode aparecer no site.")
+        erros.append("O texto cita entidade, fundo de pensão ou plano de benefício, que não podem aparecer no site.")
     sem_aspas = re.sub(r"[\"“][^\"”]*[\"”]", " ", tudo)
     for padrao, nome in PROIBIDO:
         if m := padrao.search(sem_aspas):
@@ -257,7 +257,7 @@ def conferir(nova: dict, hist: list[dict], ids: set[str] | dict[str, str]) -> li
 def _proibido(nome: str, texto: str) -> list[str]:
     from ultimas_noticias import BLOQUEIO
     sem_aspas = re.sub(r"[\"“][^\"”]*[\"”]", " ", texto)
-    return ([f"{nome}: cita uma entidade que não pode aparecer no site."] if BLOQUEIO.search(texto) else []) + (
+    return ([f"{nome}: cita entidade, fundo de pensão ou plano de benefício, que não podem aparecer no site."] if BLOQUEIO.search(texto) else []) + (
         [f"{nome}: sem travessão."] if re.search(r"[–—]", texto) else []) + [f"{nome}: sem {oque} (\"{m.group(0)}\")." for padrao, oque in PROIBIDO if (m := padrao.search(sem_aspas))]
 
 

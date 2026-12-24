@@ -126,7 +126,6 @@ O campo `situacao_manual` fixa a situação à mão.
 
 | Chave | Cálculo |
 |---|---|
-| `folga_ntnb_bd` | juro real da NTN-B de 10 anos − taxa da meta atuarial do plano D (primeiro de `config/metas_atuariais.json`) |
 | `premio_fiscal_ntnb` | prêmio fiscal na NTN-B de 10 anos (página Fiscal) |
 | `corr_di1_dolar` | correlação de 3 meses entre DI de 1 ano e dólar |
 | `dolar_fundamentos` | resíduo do dólar contra fundamentos, em % |
@@ -164,7 +163,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 **Copom.** Vem das opções digitais de Copom da B3. Cada opção paga se a Selic mudar exatamente aquele valor na reunião, então o preço dela é lido como a probabilidade daquela decisão. Usamos o último preço negociado nos últimos 10 pregões. Quando os preços de uma reunião somam pelo menos 90%, eles são ajustados para somar 100%. Abaixo disso falta preço de alguma decisão (comum nas reuniões mais distantes), e cada chance aparece como negociada, sem ajuste: ajustar daria 100% a uma única opção com preço. A variação esperada da Selic só é calculada nas reuniões ajustadas. As datas das reuniões vêm de `config/copom_calendario.json` (calendário oficial do Banco Central).
 
-**Fed.** Usa o mesmo método do CME FedWatch, aplicado aos futuros de 30 dias de Fed Funds da CBOT (Yahoo Finance, fonte não oficial), guardados em `dados/macro/fed_funds_futuros.csv`.
+**Fed.** Usa o mesmo método do CME FedWatch, aplicado aos futuros de 30 dias de Fed Funds da CBOT (Yahoo Finance, fonte não oficial), guardados em `dados/macro/fed_funds_futuros.csv`. Data em que falta o contrato de um dos meses das quatro próximas reuniões, e que a data anterior tinha, não entra na conta: vale a última completa, por até 10 dias.
 - O preço de cada contrato é 100 menos a taxa média do mês.
 - Num mês com decisão no dia k, de N dias: média do mês = (k × taxa antes + (N − k) × taxa depois) / N.
   - A taxa antes vem do mês anterior sem reunião (ou da reunião anterior).
@@ -213,7 +212,7 @@ Aba "Sugestão de alocação", montada por `scripts/alocacao_sugerida.py` com os
 - Cada classe tem um sinal de preço: um número da coleta comparado a dois limites (+1 acima do alto, −1 abaixo do baixo, 0 entre os dois). Regras: juro real da Selic sobre o IPCA esperado menos o juro neutro do Banco Central (CDI; o da IFI aparece ao lado, só para comparar); inflação implícita de 3 anos menos o IPCA médio do Focus nos 3 anos (prefixado curto contra NTN-B curta, um o espelho do outro); inflação implícita de 10 anos menos o IPCA de longo prazo do Focus (prefixado longo contra NTN-B longa); spread AA de 2 anos (crédito); lucro/preço do Ibovespa menos o juro real da NTN-B de 10 anos (ações); CDI menos Fed Funds (dólar sem hedge); Treasury de 5 anos menos Fed Funds menos o custo extra do hedge na B3 (Treasury com hedge), que é a média desde abril de 2018 do cupom cambial de 30 dias acima da SOFR, a mesma usada na aba Retorno esperado. Quando o preço e o cenário apontam para lados opostos, a página diz que os dois se anulam.
 - A visão do cenário vem do campo `visao` da ideia correspondente em `config/analise.json` (favorável +1, neutra 0, cautela −1).
 - Sugestão = soma dos dois, de −2 (abaixo) a +2 (acima). Com um só sinal, fica no máximo em "levemente". Classes sem dado diário (multimercado, FII) ficam sem sugestão.
-- Os limites são regras de bolso do site, editáveis; não são premissa de nenhuma política de investimentos. É direção relativa a uma carteira neutra, não peso de carteira nem recomendação. Testes em `testes/test_alocacao_sugerida.py`.
+- Os limites são regras de bolso do site, editáveis. É direção relativa a uma carteira neutra, não peso de carteira nem recomendação. Testes em `testes/test_alocacao_sugerida.py`.
 
 ## Divisão no mapa da inflação
 
@@ -240,6 +239,7 @@ As cotações ao vivo são lidas pelo navegador de quem abre a página, a cada m
 - **B3** (consulta pública de cotações, `cotacao.b3.com.br/mds/api/v1`, sem chave; pode ter até 15 minutos de atraso): Ibovespa, curva de DI1 (último negócio e taxa de ajuste do pregão anterior) e DAP (o vencimento mais perto de 2035 representa o juro real longo, já que a NTN-B é negociada fora da bolsa e não tem cotação pública ao vivo).
 - **Dólar**: à vista pela AwesomeAPI (sem chave, cache de 1 minuto); se ela não responder, o primeiro vencimento do dólar futuro da B3 (preço ÷ 1.000).
 - **Mundo agora**: quadro do TradingView (S&P 500 em CFD, Brent, DXY e ouro), com o atraso de cada bolsa de origem.
+- Com a bolsa fechada, a B3 troca o ajuste anterior pelo do próprio pregão. A página leva os dois últimos ajustes de cada contrato (`pregao`, em `gerar_painel.py`) e usa o anterior ao pregão mostrado, e os rótulos passam a dizer a data do pregão.
 - Selos nos cartões: "ao vivo", "15 min" (pode ter atraso) e "sem negócio" (mostra a taxa de ajuste de ontem).
 
 ## Página Mercado agora – ao vivo
@@ -252,10 +252,6 @@ Tudo é buscado pelo navegador quando a aba é aberta e repetido a cada minuto; 
 - **TradingView** (quadros incorporados, atraso de cada bolsa): ações e ETFs dos EUA, índices, moedas, commodities, cripto e mapas de calor. O gráfico usa o quadro `symbol-overview` com as cores do site; a variação é a do prazo escolhido. Índices de fora e commodities são CFDs que acompanham o ativo, e o nível pode diferir do oficial.
 
 - **Prazo do gráfico** (1 dia, 5 dias, 1, 3 e 6 meses, 1 e 5 anos), em todas as abas com gráfico de ativo. 1 dia: B3 para ações, Ibovespa e contratos; TradingView para o resto. Prazos maiores: quadro do TradingView (nas ações e no Ibovespa também, sem somar dividendos), exceto DI, DAP e dólar futuro, que usam os ajustes diários guardados (`dados/b3/ajustes.csv` e `ajustes_dol.csv`; `bolsa_painel.historico_futuros` grava um arquivo por contrato não vencido em `docs/mercados/`). Neles, o último ponto é a cotação de agora quando o ajuste do pregão ainda não foi coletado; 5 dias compara com o ajuste de cinco pregões antes, e os demais prazos, com o último ajuste até a data de início. Variação em pontos-base no DI e no DAP e em % no dólar. Pregão sem ajuste fica ausente; contrato mais novo que o prazo mostra tudo o que tem e diz desde quando.
-
-## Metas atuariais por ano
-
-`config/metas_atuariais.json`: metas dos planos D, S e B (só a letra, sem o nome real dos planos nem da entidade). Campo `por_ano` de cada plano: índice (IGP-M ou IPCA) e taxa real de cada ano. Meta do mês = (1 + índice do mês) × (1 + taxa)^(1/12) − 1. Anos fora de `por_ano` usam `indexador` e `taxa` (vigentes).
 
 ## Página Bolsa
 
@@ -639,7 +635,7 @@ Cálculos em `scripts/indicadores_proprios.py` (só numpy e pandas), parâmetros
 
 **Surpresas.** Inflação: IPCA divulgado menos a mediana do Focus para o mês (`macro_painel.surpresas`). Atividade (IBC-Br, PIM, PMC e PMS, variação mensal), emprego (diferença anual da desocupação, sinal trocado, e do saldo do Caged) e fiscal (NFSP, SGS 5793, sinal trocado): valor divulgado menos a previsão de um AR(2) reestimado a cada mês só com o passado (mínimo de 36 meses), por falta de consenso público mensal. Cada erro é dividido pelo desvio-padrão dos erros anteriores (mínimo de 24) e cada categoria é a média móvel exponencial com meia-vida de 3 meses das surpresas das suas séries, por mês de referência. Controle de qualidade: correlação entre a surpresa do IPCA contra o modelo e contra o Focus.
 
-**Regimes.** Para Brasil, EUA, China, Alemanha e Japão: atividade = variação em 3 meses do CLI da OCDE; inflação = variação em 3 meses da média móvel de 3 meses da inflação em 12 meses. Quadrantes: Goldilocks (atividade ↑, inflação ↓), Reflation (↑, ↑), Estagflação (↓, ↑) e Desaceleração (↓, ↓). Variações menores que 0,1 marcam o mês como incerto e não trocam o regime; a troca exige 2 meses seguidos no novo quadrante. Matriz de transição e duração média por regime. Retornos por regime no Brasil (CDI, IMA-B, IRF-M, IMA-B 5, IDA-DI, IDA-IPCA, Ibovespa, dólar e índice 80/20) usam o regime conhecido 2 meses antes, anualizados, com mínimo de 12 meses por célula.
+**Regimes.** Para Brasil, EUA, China, Alemanha e Japão: atividade = variação em 3 meses do CLI da OCDE; inflação = variação em 3 meses da média móvel de 3 meses da inflação em 12 meses. Quadrantes: Recuperação (atividade ↑, inflação ↓), Aquecimento (↑, ↑), Estagflação (↓, ↑) e Desaceleração (↓, ↓). Variações menores que 0,1 marcam o mês como incerto e não trocam o regime; a troca exige 2 meses seguidos no novo quadrante. Matriz de transição e duração média por regime. Retornos por regime no Brasil (CDI, IMA-B, IRF-M, IMA-B 5, IDA-DI, IDA-IPCA, Ibovespa, dólar e índice 80/20) usam o regime conhecido 2 meses antes, anualizados, com mínimo de 12 meses por célula.
 
 **Aversão ao risco.** Semanal (sexta-feira): VIX, volatilidade de 21 pregões do Ibovespa e da PTAX, Moody's Baa − Treasury de 10 anos. Comparação: correlação com o índice de estresse financeiro do Fed de St. Louis (STLFSI4). Maiores picos com separação mínima entre eles.
 
@@ -677,7 +673,7 @@ Contas em `scripts/quantlab_nucleo.js` (JavaScript puro, roda no navegador), bas
 
 **Avisos automáticos.** Amostra com menos de 30 observações, série em nível em regressão, fonte não oficial, expectativa (Focus), indicador próprio do site, janelas sobrepostas (12 meses), mais de 20% de datas sem dado, R² alto com Durbin-Watson baixo e VIF acima de 10.
 
-**Limitações.** Resultados descrevem o passado e não são previsão nem recomendação; amostras curtas têm pouco poder; carteiras hipotéticas sem custos, impostos e passivos; o laboratório não guarda estudos no servidor (a configuração pode ser baixada ou copiada como link).
+**Limitações.** Resultados descrevem o passado e não são previsão nem recomendação; amostras curtas têm pouco poder; carteiras hipotéticas sem custos e impostos; o laboratório não guarda estudos no servidor (a configuração pode ser baixada ou copiada como link).
 
 ## Entenda o momento e bancos centrais (antiga página Research, etapa 12)
 
@@ -717,4 +713,4 @@ Conteúdo em `config/academia/academia.json` (trilhas, níveis, laboratórios e 
 
 **Glossário.** O glossário do site ganhou 18 termos; cada termo liga para até três aulas que o usam, e os termos dentro das aulas abrem a definição.
 
-**Limitações.** Aulas introdutórias a intermediárias, que não substituem cursos completos; os exemplos de carteira, macroalocação e ALM são hipotéticos e não são recomendação; resumos históricos simplificam episódios complexos.
+**Limitações.** Aulas introdutórias a intermediárias, que não substituem cursos completos; os exemplos de carteira e macroalocação são hipotéticos e não são recomendação; resumos históricos simplificam episódios complexos.

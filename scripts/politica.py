@@ -78,7 +78,7 @@ TEMAS = [
                             r"lei complementar n\W*o?\s*101\b"]),
     ("Tributos", [r"tribut", r"imposto", r"nao incidencia", r"contribuicao social", r"\bicms\b", r"\bipi\b", r"\biof\b", r"\bcbs\b", r"\bibs\b", r"isencao",
                   r"desoneracao", r"aliquota", r"simples nacional", r"beneficios? fiscai", r"parcelamento de debitos", r"\brefis\b"]),
-    ("Previdência", [r"previdencia", r"aposentadori", r"\brgps\b", r"regimes? proprios?", r"fundos? de pensao", r"beneficio de prestacao continuada",
+    ("Previdência", [r"previdencia", r"aposentadori", r"\brgps\b", r"regimes? proprios?", r"beneficio de prestacao continuada",
                      r"\bbpc\b", r"\binss\b"]),
     ("Crédito e sistema financeiro", [r"\bcredito\b(?! (extraordinario|suplementar|especial))", r"operacoes de credito", r"\bbanco", r"instituic(ao|oes) financeira",
                                       r"\bjuros\b", r"mercado de capitais", r"valores mobiliarios", r"\bcvm\b", r"\bcambio\b", r"\bpix\b",

@@ -82,7 +82,7 @@ def test_spot_flat_forward_entre_dois_contratos():
 # ------------------------------------------------------------------ movimentos
 @pytest.mark.parametrize("curto,longo,regime", [
     (-30, -5, "bull steepening"), (5, 30, "bear steepening"), (-5, -30, "bull flattening"), (30, 5, "bear flattening"),
-    (-20, -18, "queda paralela"), (12, 14, "alta paralela"), (1, -2, "estável")])
+    (-36, 12, "torção: inclinou"), (30, -10, "torção: achatou"), (-20, -18, "queda paralela"), (12, 14, "alta paralela"), (1, -2, "estável")])
 def test_classificar_regimes(curto, longo, regime):
     assert rf.classificar(curto, longo, 5)[0] == regime
 

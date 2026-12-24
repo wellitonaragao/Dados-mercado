@@ -167,10 +167,17 @@ def fed_futuros(periodo: str = "1mo") -> None:
     for k in range(0, 15):  # contratos de meses passados já venceram e o Yahoo responde 404
         m = (hoje.replace(day=1) + pd.DateOffset(months=k)).date()
         tk = f"ZQ{CODIGO_MES[m.month - 1]}{m.year % 100:02d}.CBT"
-        try:
-            h = yf.Ticker(tk).history(period=periodo, auto_adjust=False)
-        except Exception as e:  # noqa: BLE001
-            print(f"  Fed Funds {tk}: {str(e)[:60]}")
+        h = None
+        for tentativa in range(3):  # o Yahoo falha em alguns contratos, e um mês ausente corta a conta das reuniões seguintes
+            try:
+                h = yf.Ticker(tk).history(period=periodo, auto_adjust=False)
+            except Exception as e:  # noqa: BLE001
+                print(f"  Fed Funds {tk}: {str(e)[:60]}")
+            if h is not None and len(h):
+                break
+            time.sleep(2 * (tentativa + 1))
+        if h is None or not len(h):
+            print(f"  Fed Funds {tk}: sem dado depois de 3 tentativas")
             continue
         for dt_, r in h.iterrows():
             if pd.notna(r.Close) and r.Close > 80:

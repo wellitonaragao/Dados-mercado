@@ -1,5 +1,5 @@
 """Monta o bloco "macro" da página: séries do BCB, Focus, Copom, PIB, leilões de NTN-B e os cruzamentos
-com o mercado (Selic implícita na curva DI, inflação implícita na ETTJ, juro real ex-ante e meta atuarial)."""
+com o mercado (Selic implícita na curva DI, inflação implícita na ETTJ e juro real ex-ante)."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,6 @@ import pandas as pd
 from comum import DADOS, RAIZ, juro_neutro_bc, var_meses
 
 M = DADOS / "macro"
-CONFIG = RAIZ / "config" / "metas_atuariais.json"
 REFERENCIAS = RAIZ / "config" / "referencias.json"
 
 # Meta de inflação (centro e intervalo de tolerância, em p.p.) definida pelo CMN para cada ano.
@@ -21,7 +20,6 @@ META_INFLACAO = {2000: (6.0, 2.0), 2001: (4.0, 2.0), 2002: (3.5, 2.0), 2003: (4.
                  2020: (4.0, 1.5), 2021: (3.75, 1.5), 2022: (3.5, 1.5), 2023: (3.25, 1.5),
                  **{a: (3.0, 1.5) for a in range(2024, 2036)}}
 NUCLEOS = [11427, 27839, 4466, 16122, 16121, 27838, 11426]  # EX0, EX3, MS, DP, EX1, EX2, MA
-INDICES_META = ["IMA-B", "IMA-B 5", "IMA-B 5+", "IMA-S", "IRF-M", "IMA-GERAL"]
 
 
 def limpo(v):
@@ -405,66 +403,6 @@ def juro_real(s: pd.DataFrame) -> dict:
     i12["selic"] = asof(serie(s, 432), i12.data.values)
     i12["real"] = ((1 + i12.selic / 100) / (1 + i12.mediana / 100) - 1) * 100
     return tab(i12.rename(columns={"mediana": "focus"}), ["data", "selic", "focus", "real"])
-
-
-def meta_atuarial(s: pd.DataFrame) -> dict:
-    cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {"planos": [], "defasagem_ipca_meses": 0}
-    lag = int(cfg.get("defasagem_ipca_meses", 0))
-    ipca = serie(s, 433)
-    ipca.index = pd.PeriodIndex(pd.to_datetime(ipca.index), freq="M")
-    cdi = serie(s, 4391)
-    cdi.index = pd.PeriodIndex(pd.to_datetime(cdi.index), freq="M")
-    ima = pd.read_csv(DADOS / "anbima" / "ima_resumo.csv", usecols=["data", "indice", "numero_indice"], dtype={"data": str})
-    ima = ima[ima.indice.isin(INDICES_META)].dropna()
-    ima["mes"] = pd.PeriodIndex(pd.to_datetime(ima.data), freq="M")
-    fim = ima.sort_values("data").groupby(["indice", "mes"]).numero_indice.last().unstack(0)
-    ret = (fim / fim.shift() - 1) * 100
-    mes_atual = pd.Period(ima.data.max(), freq="M")
-    ret = ret[ret.index < mes_atual]  # só meses completos
-    meses = ret.index[ret.index >= pd.Period("2002-01", freq="M")]
-    df = pd.DataFrame(index=meses)
-    df["ipca"] = [ipca.get(m - lag, np.nan) for m in meses]
-    igpm = serie(s, 189)
-    igpm.index = pd.PeriodIndex(pd.to_datetime(igpm.index), freq="M")
-    indices = {"IPCA": ipca, "IGP-M": igpm}
-    series_meta, evolucao = [], {}
-    for p in cfg.get("planos", []):
-        def regra(m, p=p):
-            """(índice, taxa) do ano: 'por_ano' aceita número (só a taxa) ou {"indice": ..., "taxa": ...}."""
-            x = p.get("por_ano", {}).get(str(m.year))
-            if isinstance(x, dict):
-                return x.get("indice", cfg.get("indexador", "IPCA")), float(x["taxa"])
-            return cfg.get("indexador", "IPCA"), float(x if x is not None else p["taxa"])
-        col = f"meta_{p['id']}"
-        vals = []
-        for m in meses:
-            ind, tx = regra(m)
-            i = indices[ind].get(m - lag, np.nan)
-            vals.append(((1 + i / 100) * (1 + tx / 100) ** (1 / 12) - 1) * 100)
-        df[col] = vals
-        tem_hist = bool(p.get("por_ano"))
-        nome = f"Meta {p['id']}"
-        series_meta.append({"id": col, "nome": (nome if tem_hist else f"{nome} (IPCA + {p['taxa']:.2f}%)").replace(".", ","),
-                            "taxa": p["taxa"], "plano": p["id"]})
-        for a, x in sorted(p.get("por_ano", {}).items()):
-            if isinstance(x, dict):
-                evolucao.setdefault(a, {})[p["id"]] = [x.get("indice", "IPCA"), float(x["taxa"])]
-        if tem_hist:
-            evolucao.setdefault(str(date.today().year), {})[p["id"]] = [cfg.get("indexador", "IPCA"), float(p["taxa"])]
-        if p.get("proposta") is not None and abs(float(p["proposta"]) - float(p["taxa"])) > 1e-9:
-            colp = f"meta_{p['id']}_proposta"
-            df[colp] = [((1 + i / 100) * (1 + float(p["proposta"]) / 100) ** (1 / 12) - 1) * 100 for i in df.ipca]
-            series_meta.append({"id": colp, "nome": f"{nome} proposta (IPCA + {p['proposta']:.2f}%)".replace(".", ","),
-                                "taxa": p["proposta"], "plano": p["id"], "proposta": True})
-    df["CDI"] = [cdi.get(m, np.nan) for m in meses]
-    for idx in INDICES_META:
-        if idx in ret:
-            df[idx] = ret[idx].reindex(meses).values
-    df = df[df.ipca.notna()]
-    df.insert(0, "mes", [f"{m}-01" for m in df.index])
-    cols = list(df.columns)
-    return {**tab(df, cols), "series_meta": series_meta, "defasagem": lag, "planos": cfg.get("planos", []),
-            "evolucao": [[a, evolucao[a]] for a in sorted(evolucao)]}
 
 
 def externo_series() -> dict:
@@ -1015,8 +953,8 @@ def montar() -> dict:
         a = acum12(x) if cod != 24364 else (x.rolling(12).sum() / x.shift(12).rolling(12).sum() - 1) * 100
         a = a.dropna()
         derivadas[f"{cod}_12m"] = {"n": nome or (s[s.codigo == cod].serie.iloc[0] + " – 12 meses"), "d": list(a.index), "v": [limpo(v) for v in a.values]}
-    nuc = pd.concat([serie(s, n).pipe(acum12) for n in [11427, 27839, 4466, 16122]], axis=1).dropna().mean(axis=1)
-    derivadas["nucleos_media_12m"] = {"n": "Média dos núcleos EX0, EX3, MS e DP – 12 meses", "d": list(nuc.index), "v": [limpo(v) for v in nuc.values]}
+    nuc = pd.concat([serie(s, n).pipe(acum12) for n in NUCLEOS], axis=1).dropna().mean(axis=1)
+    derivadas["nucleos_media_12m"] = {"n": "Média dos sete núcleos do BC – 12 meses", "d": list(nuc.index), "v": [limpo(v) for v in nuc.values]}
     # juro real ex-post: CDI acumulado em 12 meses deflacionado pelo IPCA realizado em 12 meses
     cdi12 = acum12(serie(s, 4391)).dropna()
     ipc12 = serie(s, 13522)
@@ -1060,7 +998,6 @@ def montar() -> dict:
         "implicita_di": be_serie,
         "implicita_quadro": be_quadro,
         "juro_real": juro_real(s),
-        "meta_atuarial": meta_atuarial(s),
         "diferencial_real": diferencial_real(),
         "taylor": regra_taylor(s),
         "curva_di": (cdi_c := curva_di_constante()),

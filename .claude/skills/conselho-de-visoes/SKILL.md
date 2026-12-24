@@ -5,7 +5,7 @@ description: 'Sempre ligado (pedido do usuário de 20/12/2026): use sem esperar 
 
 # Conselho de visões
 
-Método inspirado no LLM Council de Andrej Karpathy (vários modelos respondem, revisam uns aos outros às cegas e um presidente sintetiza), adaptado para um comitê de investimentos de fundo de pensão. Texto próprio deste repositório.
+Método inspirado no LLM Council de Andrej Karpathy (vários modelos respondem, revisam uns aos outros às cegas e um presidente sintetiza), adaptado para um comitê de investimentos. Texto próprio deste repositório.
 
 ## Quando usar
 
@@ -15,7 +15,7 @@ Só quando o usuário pedir. Serve para decisões em que errar custa caro e há 
 
 - Use só os dados que o usuário deu e os que estão neste repositório (`dados/`, `data/`, `config/`), sempre com fonte e data.
 - Não invente número, probabilidade ou evento. Se faltar um dado que decide, diga qual.
-- Nada de carteira, passivo ou documento interno de nenhuma entidade sai deste conselho para o repositório ou o site.
+- Nada de carteira ou documento interno de nenhuma entidade sai deste conselho para o repositório ou o site.
 
 ## Os cinco conselheiros
 
@@ -23,9 +23,9 @@ Rode cada um como subagente separado (ferramenta Agent), em paralelo, com a mesm
 
 1. **Cenário macro:** o que o ciclo de juros, inflação, atividade e fiscal implicam para a decisão.
 2. **Preço e assimetria:** o que já está no preço (curva, Focus, percentis históricos) e se o ganho possível paga o risco.
-3. **Passivo e risco:** efeito na aderência ao passivo e na meta atuarial, liquidez, concentração e pior caso.
+3. **Risco:** liquidez, concentração, correlação em crise e pior caso.
 4. **Advogado do contra:** a melhor tese contra a visão proposta e o que teria de ser verdade para ela estar errada.
-5. **Execução e governança:** como implementar em etapas, gatilhos de revisão, limites da política de investimentos e da regulação.
+5. **Execução e governança:** como implementar em etapas, gatilhos de revisão, limites definidos de antemão.
 
 Cada um responde em até 200 palavras: veredito, três argumentos, principal risco e o que o faria mudar de ideia.
 

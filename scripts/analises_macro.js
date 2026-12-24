@@ -60,7 +60,7 @@
     const G = A.ancoragem || {};
     if (G.beta) {
       const s = nova("Ancoragem das expectativas de inflação",
-        "Duas medidas com o Focus. 1) Sensibilidade: quanto a expectativa de IPCA para daqui a 3 anos muda quando a do ano corrente muda 1 p.p. (variações semanais, janela móvel de 2 anos; Gürkaynak, Levin e Swanson, 2010). 2) Distância das expectativas de 1, 2 e 3 anos à meta de cada ano." + (G.desvio1 ? " 3) Dispersão: desvio-padrão das projeções entre as instituições." : ""));
+        (G.desvio1 ? "Três" : "Duas") + " medidas com o Focus. 1) Sensibilidade: quanto a expectativa de IPCA para daqui a 3 anos muda quando a do ano corrente muda 1 p.p. (variações semanais, janela móvel de 2 anos; Gürkaynak, Levin e Swanson, 2010). 2) Distância das expectativas de 1, 2 e 3 anos à meta de cada ano." + (G.desvio1 ? " 3) Dispersão: desvio-padrão das projeções entre as instituições." : ""));
       explica(s, "expectativa ancorada é a que não se mexe com a inflação de curto prazo. Sensibilidade perto de zero = ancorada; perto de 1 = o mercado repassa toda surpresa para o longo prazo. Distância à meta acima de zero no horizonte de 3 anos = o mercado não acredita que a meta será cumprida nem no longo prazo.",
         "expectativa desancorada obriga o Banco Central a manter juro alto por mais tempo e encarece a NTN-B e o prefixado longo (mais prêmio de inflação). Ancoragem voltando costuma anteceder o fechamento da curva.");
       const u = G.ult || {};
@@ -305,7 +305,7 @@
     };
     s.appendChild(el("div", {class: "atalhos"}, el("span", {text: "Mostrar:"}), grupoOpcoes([["sobre_cdi", "Acima do CDI"], ["anual", "Retorno anualizado"]], est("regimes").modo, (v) => { est("regimes").modo = v; tab(); })));
     s.appendChild(caixa); tab();
-    nota(s, "Retornos em reais. IDA e índice 80/20 têm menos meses (começam em 2009 e 2008), então a tabela não serve para comparar uma classe com outra em períodos diferentes; a frase acima compara só os meses em comum. Média de poucos ciclos: um regime pode ter sido dominado por um único episódio (2008, 2015, 2020). Não é recomendação de investimento.");
+    nota(s, "Retornos em reais. IDA e índice 80/20 têm menos meses (começam em 2009 e 2008), então a tabela não serve para comparar uma classe com outra em períodos diferentes; a frase acima compara só os meses em comum. Média de poucos ciclos: um regime pode ter sido dominado por um único episódio (2008, 2015, 2020). A aba Indicadores próprios, na página Brasil, classifica o país com o indicador antecedente da OCDE e o IPCA cheio; perto da virada de um regime para outro, as duas páginas podem mostrar regimes diferentes. Não é recomendação de investimento.");
   }
 
   // ---------------------------------------------------------------- liga nas páginas

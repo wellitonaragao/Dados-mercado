@@ -73,11 +73,24 @@ COLS_IDA = ["data", "familia", "indice", "numero_indice", "var_dia", "var_mes", 
             "duration_du", "peso", "valor_mercado_mi", "fonte"]
 
 
+def _yield_de_vencimento(df: pd.DataFrame) -> pd.Series:
+    """No 1º dia útil de cada trimestre vence uma LTN, e a ANBIMA ainda a conta no yield do IRF-M e do IRF-M 1, que cai de 1 a 5
+    pontos por um dia só, sem o mercado ter mudado. Verdadeiro nesses dias: o yield fica vazio no gráfico (o arquivo não muda)."""
+    dt = pd.to_datetime(df.data)
+    pre = df.indice.isin(["IRF-M", "IRF-M 1"]) & df["yield"].notna()
+    tri = dt.dt.to_period("Q")
+    primeiro = pre & (df.data == df[pre].groupby(tri[pre]).data.min().reindex(tri).values)
+    ant = df[pre].sort_values("data").groupby("indice")["yield"].shift().reindex(df.index)
+    return primeiro & ((ant - df["yield"]) > 0.35)
+
+
 def ima_compacto(caminho: Path, cols: list[str] = COLS_IMA) -> dict:
     """Séries de índices: diário nos últimos 3 anos e semanal (último dia da semana) antes disso."""
     if not caminho.exists():
         return {"colunas": cols, "linhas": []}
     df = pd.read_csv(caminho, dtype={"data": str})
+    if "yield" in df:
+        df["yield"] = df["yield"].mask(_yield_de_vencimento(df))
     dt = pd.to_datetime(df.data)
     corte = dt.max() - pd.DateOffset(years=3)
     antigo = df[dt < corte].copy()
@@ -343,6 +356,24 @@ def bolsa_seguro() -> dict:
     return out
 
 
+def ajustes_recentes() -> dict:
+    """Ajustes dos dois últimos pregões de DI, DAP e dólar futuro. Com a bolsa fechada, a consulta ao vivo da B3 já traz o ajuste do
+    próprio pregão no lugar do anterior; a página usa estes para medir a variação contra o pregão certo."""
+    try:
+        out, dias = {}, set()
+        for arq, col in ((DADOS / "b3" / "ajustes.csv", "taxa_ajuste"), (DADOS / "b3" / "ajustes_dol.csv", "ajuste")):
+            a = pd.read_csv(arq, usecols=["data", "contrato", col], dtype={"data": str}).dropna()
+            d1, d0 = sorted(a.data.unique())[-2:][::-1]
+            dias.add(d1)
+            ant = a[a.data == d0].set_index("contrato")[col]
+            for r in a[a.data == d1].itertuples(index=False):
+                out[r.contrato] = [round(float(r[2]), 3), round(float(ant[r.contrato]), 3) if r.contrato in ant.index else None]
+        return {"d": dias.pop(), "a": out} if len(dias) == 1 else {}
+    except Exception as e:  # noqa: BLE001
+        FALHAS.append(f"ajustes dos últimos pregões: {e}")
+        return {}
+
+
 def vivo_seguro() -> dict:
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
@@ -552,6 +583,12 @@ def research_segura(pm: dict, ip: dict, visao: dict) -> dict:
         return {}
 
 
+def fora_do_tema(textos) -> "pd.Series":
+    """Verdadeiro nas linhas sobre fundo de pensão, plano de benefício ou entidade, que não entram no site (pedido de 24/12/2026)."""
+    from ultimas_noticias import BLOQUEIO
+    return textos.fillna("").map(lambda t: bool(BLOQUEIO.search(str(t))))
+
+
 def noticias_seguras() -> dict:
     """Últimas notícias do carrossel do Resumo. A página lê o arquivo do ramo "noticias" (atualizado de hora em hora por
     .github/workflows/noticias.yml); esta cópia entra na página para o caso de o arquivo não abrir. Ordem: arquivo local,
@@ -574,13 +611,13 @@ def noticias_seguras() -> dict:
         pol = DADOS / "politica" / "noticias.csv"
         if pol.exists():
             x = pd.read_csv(pol, dtype=str).fillna("")
-            x = x[(x.data >= lim) & x.fonte.isin(["g1", "Valor"]) & (x.tema != "")]
+            x = x[(x.data >= lim) & x.fonte.isin(["g1", "Valor"]) & (x.tema != "") & ~fora_do_tema(x.titulo)]
             itens += [{"titulo": r.titulo, "link": r.link, "fonte": r.fonte, "tema": "politica", "quando": f"{r.data}T{r.hora or '12:00'}-03:00", "imagem": None}
                       for r in x.itertuples()]
         lei = DADOS / "cenario" / "leituras.csv"
         if lei.exists():
             x = pd.read_csv(lei, dtype=str).fillna("")
-            x = x[(x.data >= lim) & x.fonte.isin(["Valor Econômico", "g1 – Economia", "FGV IBRE – Blog"])]
+            x = x[(x.data >= lim) & x.fonte.isin(["Valor Econômico", "g1 – Economia", "FGV IBRE – Blog"]) & ~fora_do_tema(x.titulo)]
             nome = {"Valor Econômico": "Valor", "g1 – Economia": "g1", "FGV IBRE – Blog": "FGV IBRE"}
             itens += [{"titulo": r.titulo, "link": r.link, "fonte": nome[r.fonte], "tema": "mercado", "quando": f"{r.data}T12:00-03:00", "imagem": None, "so_dia": True}
                       for r in x.itertuples()]
@@ -739,7 +776,7 @@ def main(n: int) -> None:
     macro = dados["macro"] or {}
     tira = lambda *ks: {k: v for k, v in macro.items() if k not in ks}
     so_brasil = ("selic_anos", "copom_prob", "selic_caminho", "focus_mensal", "implicita_quadro", "surpresas", "focus_reunioes",
-                 "taylor", "meta_atuarial", "leiloes_ntnb", "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "condicoes_br", "infl_anos", "infl_12m", "copom")
+                 "taylor", "leiloes_ntnb", "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "condicoes_br", "infl_anos", "infl_12m", "copom")
     fis = fiscal_seguro(macro)
     i8020 = indice8020(macro)
     cal = calendario_seguro()
@@ -781,8 +818,10 @@ def main(n: int) -> None:
                   "sp500", "vix", "fed_funds", "ust10", "dolar_global", "brent", "minerio", "ouro", "hy")
     # vai o indicador inteiro: clicar no item da faixa abre o gráfico em qualquer página (pedido de 21/12/2026)
     tk = [i for i in (paginas["index"].get("visao") or {}).get("indicadores", []) if i.get("id") in TICKER_IDS]
+    aj = ajustes_recentes()
     for c in paginas.values():
         c["ticker"] = tk
+        c["pregao"] = aj
     paginas["index"]["noticias"] = noticias_seguras()
     pr = politica_recente(paginas["politica"]["politica"], paginas["politica"]["politica"].get("analise") or {})
     paginas["index"]["pol_recente"] = pr
@@ -916,8 +955,8 @@ def cenario(macro: dict, fis: dict) -> dict:
         fixos = json.loads((RAIZ / "config" / "eventos_fixos.json").read_text(encoding="utf-8"))
         resumo = resumo_diario.com_eventos_fixos(resumo_diario.segura(resumo), fixos)
         resumo = {k: v for k, v in resumo.items() if not k.startswith("_")}  # instruções de escrita não vão para a página
-        if resumo.get("mostrar_implicacoes") is not True:
-            resumo.pop("implicacoes", None)  # bloco desligado não vai para a página publicada
+        for k in ("implicacoes", "mostrar_implicacoes"):  # o site é só de análise econômica (pedido de 24/12/2026)
+            resumo.pop(k, None)
         sg, ex, gl = macro.get("sgs", {}), macro.get("externo", {}), macro.get("global", {}) or {}
         def var12(serie, rot="em 12 meses", pct=False):
             a, b = _ult(serie), _ult(serie, 365)
@@ -983,6 +1022,7 @@ def cenario(macro: dict, fis: dict) -> dict:
         if lt.exists():
             l = pd.read_csv(lt, dtype=str).fillna("")
             l = l[l.data >= (pd.Timestamp.now() - pd.Timedelta(days=30)).strftime("%Y-%m-%d")].sort_values("data", ascending=False)
+            l = l[~fora_do_tema(l.titulo)]
             leit = l[["data", "fonte", "foco", "titulo", "link"]].head(120).values.tolist()
         return {"resumo": resumo, "numeros": nums, "leituras": leit}
     except Exception as e:  # noqa: BLE001
@@ -1003,11 +1043,6 @@ def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
                 return None
             x = df.dropna(subset=[c])
             return x[col_data].iloc[-1], float(x[c].iloc[-1])
-        metas = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
-        bd = (metas.get("planos") or [None])[0]  # plano D (benefício definido)
-        r10 = ultcol(fd_, "real10")
-        if r10 and bd:
-            auto["folga_ntnb_bd"] = (r10[0], r10[1] - bd["taxa"])
         pr = ultcol(_tabdf((fis or {}).get("premio_ntnb", {})), "premio_ntnb")
         if pr:
             auto["premio_fiscal_ntnb"] = pr

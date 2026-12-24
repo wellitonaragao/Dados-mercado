@@ -74,7 +74,7 @@ CONTAS = {  # respostas numéricas conferidas de forma independente
     ("inv-fronteira", 0): 100 * 100 / (225 + 100),
     ("inv-fatores", 0): 11 + 0.8 * 4,
     ("inv-macroalocacao", 0): 0.3 * 14 + 0.5 * 11 + 0.2 * 9,
-    ("inv-alm-riscos", 0): 2.326 * 0.012 * 50,
+    ("inv-gestao-riscos", 0): 2.326 * 0.012 * 50,
     ("q-estatistica", 0): math.sqrt(sum((x - 4) ** 2 for x in (1, 3, 5, 7)) / 3),
     ("q-correlacao-regressao", 0): 0.7 ** 2,
     ("q-series", 0): math.log(0.5) / math.log(0.9),
