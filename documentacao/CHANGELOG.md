@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: trilhas da Academia viram cursos (5º lote)
+
+Antes: 279 aulas em 20 trilhas; as cinco trilhas de base tinham poucas aulas, não havia trilha sobre ASG, nem aulas de contabilidade de custos e de análise gráfica. Depois, 313 aulas em 21 trilhas:
+
+- **Política monetária (11 aulas), Política fiscal (10), Fundamentos (9), Métodos quantitativos (9) e Gestão de investimentos (7):** ampliadas e divididas em módulos.
+- **ASG e investimento sustentável (trilha nova):** 14 aulas (materialidade, clima, carbono, natureza, pessoas, governança, notas, valuation, evidência, títulos rotulados, engajamento, regras e um caso completo).
+- **Contabilidade:** módulo novo de custos e gestão, com 4 aulas (controles internos, custos e ponto de equilíbrio, custeio por atividades e decisões, orçamento e custo-padrão).
+- **Análise de ações:** aula de análise gráfica, com o que a evidência sustenta.
+- **Tópicos acrescentados em aulas prontas:** armadilha da liquidez, curva de Laffer, custos da inflação, conselho da moeda, curva de Beveridge, elasticidade cruzada, agente e principal, incidência de impostos, Chebyshev, contagens e regressão quantílica, numerário, rho, cópula, swap de variância, duration por vértice, LIG, CCB, linhas do mercado, padrões de desempenho e análise vertical e horizontal.
+
 ## 24/12/2026: trilhas da Academia viram cursos (4º lote)
 
 Antes: macro internacional e gestão de carteiras tinham 6 aulas cada, e não havia trilha sobre investimentos alternativos. Depois, com 20 aulas novas:
