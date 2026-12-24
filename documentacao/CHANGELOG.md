@@ -2,6 +2,21 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: gráficos mais fáceis de ler, com um código de cores só
+
+Antes: a alta de juros aparecia em quatro cores diferentes conforme a página; LFT, NTN-B e prefixado trocavam de cor entre as abas; alguns gráficos não tinham legenda; no celular faltava o último valor das linhas; títulos com poucos meses para vencer achatavam a curva inteira; e botões de 5 e 10 anos apareciam em séries de um mês.
+
+Depois:
+
+- **Cor da variação.** Taxas e spreads: azul = subiu, laranja = caiu, em tabelas, mapas e barras. Verde e vermelho ficam para retorno e para a decisão de juros (corte e alta).
+- **Cor do título.** LFT e pós-fixados, NTN-B e IPCA+, prefixados e câmbio têm a mesma cor em todas as páginas (`corTitulo`). Nos cenários, a linha do gráfico usa a cor do cartão.
+- **Legenda e etiquetas.** Todo gráfico com mais de uma linha tem legenda. Barra é quadrado e ponto solto é círculo. O último valor aparece no celular (até três linhas) e em gráficos de até nove linhas.
+- **Curvas reais.** Prazos de menos de um ano e meio saem do gráfico das NTN-B, do DAP e da curva ANBIMA: a taxa deles reflete a inflação já contratada. As tabelas continuam completas.
+- **Períodos.** Só aparecem os botões que o histórico cobre, com o mesmo desenho em todas as abas. O eixo mostra "jan/26" no lugar de "01/01/26".
+- **Marcos.** Só há linha de evento quando o nome cabe; os demais aparecem ao passar o mouse. Gráficos dos EUA mostram eventos do exterior, não do Brasil.
+- **Mapas de calor.** Abrem nos dias mais recentes. No modo noturno, as altas de 0,25 a 1,00 têm tons bem separados.
+- **Outros.** Barras não cobrem mais os números do eixo; o relógio de regimes tem os números na borda e a data de início do rastro; o botão "Seções", no celular, aparece só ao rolar para cima.
+
 ## 24/12/2026: correção de números e site só de análise macroeconômica
 
 Revisão de todas as páginas, abas e botões.
