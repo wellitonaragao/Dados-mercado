@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: trilhas da Academia viram cursos (3º lote)
+
+Antes: ações, derivativos, renda fixa, títulos públicos e crédito tinham de 5 a 9 aulas cada. Depois, com 40 aulas novas:
+
+- **Análise de ações:** 12 aulas em módulos (mercado, índices, eventos societários, eficiência, qualidade do negócio, governança, tese e regras de compra e venda).
+- **Derivativos:** 21 aulas (hedge, termo, limites de preço, estratégias, árvore binomial, processos de preço, volatilidade, métodos numéricos, exóticas, modelos de juros, risco de contraparte, commodities e casos de perda).
+- **Renda fixa:** 16 aulas (mercado, amortização, retorno e reinvestimento, pós-fixados, impostos, medidas de spread, imunização, VaR e opções embutidas).
+- **Títulos públicos:** 8 aulas (NTN-B a fundo, dívida externa e cupom cambial, teorias da curva).
+- **Crédito:** 15 aulas (modelos de default, escores, recuperação, risco de carteira, infraestrutura e carteiras de empréstimos).
+
+Os textos de CRI, CRA e letras já trazem o imposto de 5% para títulos emitidos a partir de 1º de janeiro de 2027.
+
 ## 24/12/2026: trilhas da Academia viram cursos (2º lote)
 
 Antes: microeconomia, contabilidade, finanças corporativas e valuation tinham de 5 a 7 aulas cada. Depois:
