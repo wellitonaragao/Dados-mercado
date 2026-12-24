@@ -255,9 +255,11 @@
       svg.append("rect").attr("x", x0).attr("y", y0).attr("width", (W - m.r - m.l) / 2).attr("height", (H - m.b - m.t) / 2).attr("fill", COR_REG[n]).attr("opacity", 0.08);
       svg.append("text").attr("x", sx > 0 ? W - m.r - 6 : m.l + 6).attr("y", sy > 0 ? m.t + 14 : H - m.b - 8).attr("text-anchor", sx > 0 ? "end" : "start").attr("font-size", 12).attr("font-weight", 600).attr("fill", COR_REG[n]).text(n);
     });
-    svg.append("g").attr("transform", `translate(0,${y(0)})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => v === 0 ? "" : fSin(v)).tickSizeOuter(0));
-    svg.append("g").attr("transform", `translate(${x(0)},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fSin).tickSizeOuter(0));
-    svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").attr("font-size", 11).style("fill", "var(--texto-2)").text("crescimento acelerando →");
+    // números na borda, e só as linhas do zero no meio: o rastro não passa por cima deles
+    svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(fSin).tickSize(0).tickPadding(6)).select(".domain").remove();
+    svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fSin).tickSize(0).tickPadding(6)).select(".domain").remove();
+    [[x(0), x(0), m.t, H - m.b], [m.l, W - m.r, y(0), y(0)]].forEach(([x1, x2, y1, y2]) => svg.append("line").attr("x1", x1).attr("x2", x2).attr("y1", y1).attr("y2", y2).attr("stroke", "#8FA1B2"));
+    svg.append("text").attr("x", W - m.r).attr("y", H - 2).attr("text-anchor", "end").attr("font-size", 11).style("fill", "var(--texto-2)").text("crescimento acelerando →");
     svg.append("text").attr("x", 4).attr("y", 12).attr("font-size", 11).style("fill", "var(--texto-2)").text("↑ inflação acelerando");
     svg.append("path").attr("fill", "none").attr("stroke", "#8FA1B2").attr("stroke-width", 1.5).attr("d", d3.line((p) => x(p.dc), (p) => y(p.di))(P));
     svg.append("g").selectAll("circle").data(P).join("circle").attr("cx", (p) => x(p.dc)).attr("cy", (p) => y(p.di))
@@ -270,6 +272,8 @@
     const br = rot.node().getBBox();
     if (!esqDoEixo && br.x + br.width > W - 2) rot.attr("x", lx - 9).attr("text-anchor", "end");
     if (esqDoEixo && br.x < 2) rot.attr("x", lx + 9).attr("text-anchor", "start");
+    { const p0 = P[0], perto = Math.abs(x(p0.dc) - lx) < 60 && Math.abs(y(p0.di) - y(u.di)) < 16;  // onde o rastro começa
+      if (!perto) svg.append("text").attr("x", x(p0.dc)).attr("y", y(p0.di) - 8).attr("text-anchor", x(p0.dc) - m.l < 30 ? "start" : "middle").attr("font-size", 11).style("fill", "var(--texto-2)").text(mesAno(p0.mes + "-01")); }
     const b2 = rot.node().getBBox();
     svg.selectAll(".tick text").each(function () {
       const t = this.getBBox(), m2 = this.getCTM(), r2 = svg.node().getCTM().inverse().multiply(m2), x1 = t.x + r2.e, y1 = t.y + r2.f;
