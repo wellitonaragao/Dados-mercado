@@ -26,6 +26,15 @@ def test_validador_sem_problemas():
     assert academia.validar(AC, SERIES, VISOES) == []
 
 
+def test_modulos_cobrem_a_trilha():
+    """Pedido de 24/12/2026: as trilhas viram cursos em módulos. Módulo com aula repetida ou faltando é erro."""
+    assert {t["id"] for t in AC["trilhas"] if t.get("modulos")} >= {"macro", "econometria"}
+    ac = json.loads(json.dumps(AC))
+    t = next(t for t in ac["trilhas"] if t["id"] == "macro")
+    t["modulos"][0]["aulas"] = t["modulos"][0]["aulas"][1:]
+    assert any("módulos e aulas" in e for e in academia.validar(ac, SERIES, VISOES))
+
+
 def test_tamanho_minimo_do_pedido():
     assert len(AC["trilhas"]) >= 19
     assert {"credito", "derivativos", "valuation", "contabilidade", "micro", "macro", "estatistica", "econometria", "soberana", "financas", "carteiras", "acoes"} <= {t["id"] for t in AC["trilhas"]}
