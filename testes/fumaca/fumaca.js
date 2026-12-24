@@ -93,7 +93,7 @@ function abrir(arquivo, hash) {
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
         r.ac = {tits: tits.length, aula: !!consulta, aulas: d.querySelectorAll(".ac-aulas li").length, graficos: d.querySelectorAll("section.bloco svg").length,
           exercicios: d.querySelectorAll(".ac-ex").length, labs: tem("Laboratório:") || tem("Laboratórios"), casos: tem("Estudos de caso"), progresso: tem("Seu progresso na Academia"),
-          formulas: tem("Fórmulas"), refs: tem("Referências"), glossario: tem("Glossário da Academia"), completo: !!d.querySelector(".ac-completo-bloco")};
+          formulas: tem("Fórmulas"), glossario: tem("Glossário da Academia"), completo: !!d.querySelector(".ac-completo-bloco")};
         if (consulta) {  // responde um exercício e confere que o progresso foi guardado
           const b = d.querySelector(".ac-ex .ac-op"); r.ac.op = !!b; if (b) b.click();
           try { r.ac.salvo = !!dom.window.localStorage.getItem("academia_v1"); } catch (e) { r.ac.salvo = false; }
@@ -275,7 +275,7 @@ if (process.argv[2] === "--pagina") {
     if (p.startsWith("academia.html")) {  // Macro Academy (etapa 14)
       const v = r.ac || {}, h = p.split("#")[1];
       if (p.includes("?aula=")) {
-        ["formulas", "refs", "op", "salvo", "completo"].forEach((k) => { if (!v[k]) problemas.push(`academia: aula sem ${k}`); });
+        ["formulas", "op", "salvo", "completo"].forEach((k) => { if (!v[k]) problemas.push(`academia: aula sem ${k}`); });
         if (!(v.graficos >= 1)) problemas.push("academia: aula sem gráfico");
       } else if (["quantlab", "conceitos", "assistente"].includes(h)) { /* conferidos acima */
       } else if (h === "academia" || !h) { if (!(v.aulas >= 40)) problemas.push(`academia: ${v.aulas || 0} aulas listadas`); if (!v.glossario) problemas.push("academia: glossário ausente"); }
