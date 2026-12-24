@@ -748,6 +748,8 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
         m = pd.DataFrame(df).sort_index().ffill(limit=3)
         m = m[m.index >= "2000-01-01"]
         tot = m.sum(axis=1, min_count=1)
+        for it in itens:  # sinal aceso (1), apagado (0) ou sem dado (None) em cada mês de hist.d, para a faixa de sinais
+            it["al"] = [None if pd.isna(v) else int(v) for v in m[it["id"]]]
         return {"itens": itens, "n_sinais": len(itens),
                 "hist": {"d": [x.strftime("%Y-%m-%d") for x in m.index], "v": [limpo(v) for v in tot.values]}}
 

@@ -106,7 +106,7 @@ def copom(copom_prob: dict) -> list:
     c = pd.DataFrame(copom_prob["linhas"], columns=copom_prob["colunas"])
     out = []
     for (d, r), g in c.groupby(["data", "reuniao_mes"]):
-        probs = {int(v): round(float(p), 1) for v, p in zip(g.variacao_bps, g.prob) if p and p > 0.05}
+        probs = {int(v): round(float(p), 2) for v, p in zip(g.variacao_bps, g.prob) if p and p > 0.05}  # 2 casas: com 1, a soma das altas dava 6,4% no texto e 6,5% no gráfico
         # chances que não somam 100% = decisão sem preço recente na B3: sem a distribuição inteira não há variação esperada
         esp = round(sum(v * p for v, p in probs.items()) / 100, 1) if sum(probs.values()) >= 99 else None
         out.append([d, r, esp, None, probs])
