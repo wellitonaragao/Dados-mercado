@@ -2,6 +2,23 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: outros tipos de gráfico onde a linha não ajudava
+
+Antes: várias seções tinham de quatro a dez linhas quase iguais, ou usavam linha para números que somam um total ou que trocam de sinal todo mês.
+
+Depois:
+
+- **Comparar curvas** (NTN-B, curva ANBIMA e Treasuries): duas curvas e, embaixo, colunas com a diferença de cada prazo em pontos-base.
+- **Composição da dívida e apostas do Copom:** área empilhada até 100%.
+- **O que faz a dívida subir:** colunas empilhadas com as quatro partes e uma linha com o total.
+- **Captação dos fundos de crédito, PIB contra o trimestre anterior, surpresas de inflação e vendas nos leilões:** colunas.
+- **Termômetros de recessão:** uma faixa por sinal, mês a mês, em vez de uma linha que só contava os acesos.
+- **DI e DAP no dia:** com mais de seis contratos marcados, mapa de hora por contrato.
+- **Núcleos do IPCA:** faixa do menor ao maior com a média. O botão "Cada núcleo" mostra as sete linhas.
+- **Comparação entre países:** um país em destaque, que você escolhe, e os outros em cinza com o nome na ponta.
+
+Também: a página Exterior passa a usar o preço mais novo dos futuros de Fed Funds, como o Resumo (uma dizia 86% e a outra 84%), e a soma das chances de alta do Copom não perde mais um décimo no arredondamento.
+
 ## 24/12/2026: gráficos mais fáceis de ler, com um código de cores só
 
 Antes: a alta de juros aparecia em quatro cores diferentes conforme a página; LFT, NTN-B e prefixado trocavam de cor entre as abas; alguns gráficos não tinham legenda; no celular faltava o último valor das linhas; títulos com poucos meses para vencer achatavam a curva inteira; e botões de 5 e 10 anos apareciam em séries de um mês.
