@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: trilhas da Academia viram cursos (1º lote)
+
+Antes: cada trilha era uma lista de 5 a 9 aulas. Depois: cada trilha passa a ser um curso dividido em módulos, na ordem de estudo, com o capítulo do livro de referência em cada aula. Neste lote entram 55 aulas novas:
+
+- **Macroeconomia:** de 6 para 25 aulas (contas dos setores, moeda, longo prazo, mercado de trabalho, consumo, investimento, economia aberta, crises cambiais, regras de política, escolas de pensamento, inflação brasileira e grandes crises).
+- **Econometria:** de 6 para 32 aulas (regressão múltipla, variáveis instrumentais, painel, avaliação de políticas, logit, GMM, séries temporais, GARCH, VAR, cointegração, aprendizado de máquina e projeto empírico).
+- **Estatística:** de 5 para 15 aulas (amostras, associação, distribuições, intervalos, testes, análise de variância e métodos não paramétricos).
+
+Na página, cada módulo abre e fecha; com uma trilha só na tela, todos abrem.
+
 ## 24/12/2026: conferência de todas as contas
 
 Todas as contas do site foram refeitas a partir dos dados brutos, com código separado do site: curvas, taxas a termo, duration, Selic implícita, índices próprios, inflação, fiscal, crédito, bolsa, exterior, índices globais, modelos (curva de Phillips, prêmio de prazo, nowcasts), calculadoras, laboratórios e os 185 exercícios numéricos da Academia. Quase tudo bateu. O que estava errado:

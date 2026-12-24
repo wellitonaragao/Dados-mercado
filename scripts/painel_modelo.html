@@ -878,6 +878,7 @@ table.extremos{width:100%}.ext-pos{display:inline-grid;grid-template-columns:min
 .ac-trilhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
 .ac-trilha{border:1px solid var(--cinza-300);border-radius:var(--raio-2);padding:12px 12px}.ac-trilha h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 4px;color:var(--texto)}
 .ac-trilha h3 small{margin-left:auto;font-weight:500;color:var(--texto-2);font-size:12.5px}.ac-trilha h3 svg{width:18px;height:18px}
+.ac-modulos{display:grid;gap:4px;margin-top:8px}.ac-modulos>details>summary{font-weight:600;color:var(--texto);min-height:32px}.ac-trilhas.uma{grid-template-columns:1fr}.ac-trilhas.uma .ac-modulos{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:24px}
 .ac-aulas{margin:8px 0 0;padding-left:24px}.ac-aulas li{margin:8px 0;line-height:1.4}.ac-aulas a{color:var(--texto);font-weight:500;text-decoration-color:var(--linha-forte)}.ac-aulas a:hover{text-decoration-color:var(--marca-2)}.ac-aulas li.lida>a{color:var(--pos)}
 .ac-nivel{display:inline-block;font-size:11.5px;border-radius:var(--raio-pilula);padding:1px 8px;margin-left:8px;background:var(--superficie-2);color:var(--texto);vertical-align:1px}
 .ac-n-analista{background:var(--info-suave);color:var(--info)}.ac-n-avancado{background:var(--alerta-suave);color:var(--alerta)}.ac-check{color:var(--pos);font-weight:700;margin-left:8px}
@@ -10919,7 +10920,7 @@ function acDesenharAula(a) {
   const t = acTrilha(a.trilha), lista = acAulas().filter((x) => x.trilha === a.trilha), pos = lista.indexOf(a);
   const s = secao(a.titulo, `${t.nome} · nível ${AC_NIVEIS[a.nivel] || a.nivel}`);
   s.classList.add("ac-aula");
-  s.appendChild(el("nav", {class: "ac-trilha-nav", "aria-label": "Navegação da trilha"}, acLink("Todas as trilhas", "academia"), " · ", acLink(t.nome, "academia", {trilha: t.id})));
+  s.appendChild(el("nav", {class: "ac-trilha-nav", "aria-label": "Navegação da trilha"}, acLink("Todas as trilhas", "academia"), " · ", acLink(t.nome, "academia", {trilha: t.id}), (() => { const m = (t.modulos || []).find((x) => x.aulas.includes(a.id)); return m ? " · " + m.nome : ""; })()));
   s.appendChild(el("div", {class: "ac-objetivo"}, el("b", {text: "Objetivo: "}), a.objetivo));
   acOuvir(s, a);
   if (a.completo_min) s.appendChild(el("h3", {text: "Resumo"}));
@@ -10968,6 +10969,20 @@ function acDesenharAula(a) {
     pos < lista.length - 1 ? acLink(lista[pos + 1].titulo + " →", "academia", {aula: lista[pos + 1].id}, "opcao") : null));
 }
 
+// Aulas de uma trilha, agrupadas nos módulos do curso (trilhas[].modulos). Com todas as trilhas na tela, cada módulo começa fechado.
+function acListaAulas(aulas) {
+  return el("ol", {class: "ac-aulas"}, aulas.map((x) => { const st = acSituacao(x);
+    return el("li", {class: st.lida ? "lida" : ""}, acLink(x.titulo, "academia", {aula: x.id}), el("span", {class: "ac-nivel ac-n-" + x.nivel, text: AC_NIVEIS[x.nivel]}),
+      st.lida ? el("span", {class: "ac-check", title: "Lida", text: "✓"}) : null, st.feitos ? el("small", {class: "nota", text: ` ${st.ok}/${st.n} exercícios certos`}) : null); }));
+}
+function acModulos(t, aulas, aberto) {
+  const ms = t.modulos || [];
+  if (!ms.length) return acListaAulas(aulas);
+  return el("div", {class: "ac-modulos"}, ms.map((m) => { const as = aulas.filter((x) => m.aulas.includes(x.id)); if (!as.length) return null;
+    const lidas = as.filter((x) => AC_ST.lidas[x.id]).length;
+    const d = recolhe(`${m.nome} · ${lidas ? lidas + "/" : ""}${as.length} ${as.length > 1 ? "aulas" : "aula"}${lidas ? " lidas" : ""}`, acListaAulas(as)); d.open = aberto; return d; }));
+}
+
 // ---------------------------------------------------------------- página inicial da Academia
 function visaoAcademia() {
   const idAula = acParam("aula"), a = idAula && acAula(idAula);
@@ -10988,7 +11003,7 @@ function visaoAcademia() {
   selT.onchange = () => { est.trilha = selT.value; pintar(); };
   busca.oninput = () => { est.q = busca.value.trim().toLowerCase(); pintar(); };
   function pintar() {
-    caixa.replaceChildren();
+    caixa.replaceChildren(); caixa.classList.toggle("uma", est.trilha !== "todas");
     (ACC.trilhas || []).filter((t) => est.trilha === "todas" || t.id === est.trilha).forEach((t) => {
       const aulas = acAulas().filter((x) => x.trilha === t.id && (est.nivel === "todos" || x.nivel === est.nivel) &&
         (!est.q || (x.titulo + " " + (x.termos || []).join(" ") + " " + x.objetivo).toLowerCase().includes(est.q)));
@@ -10996,9 +11011,7 @@ function visaoAcademia() {
       const todas = acAulas().filter((x) => x.trilha === t.id), feitas = todas.filter((x) => AC_ST.lidas[x.id]).length;
       caixa.appendChild(el("div", {class: "ac-trilha"}, el("h3", {}, el("i", {"data-lucide": t.icone || "book-open"}), t.nome, el("small", {text: ` ${feitas}/${todas.length} lidas`})),
         el("p", {class: "nota", text: t.descricao}),
-        el("ol", {class: "ac-aulas"}, aulas.map((x) => { const st = acSituacao(x);
-          return el("li", {class: st.lida ? "lida" : ""}, acLink(x.titulo, "academia", {aula: x.id}), el("span", {class: "ac-nivel ac-n-" + x.nivel, text: AC_NIVEIS[x.nivel]}),
-            st.lida ? el("span", {class: "ac-check", title: "Lida", text: "✓"}) : null, st.feitos ? el("small", {class: "nota", text: ` ${st.ok}/${st.n} exercícios certos`}) : null); }))));
+        acModulos(t, aulas, est.trilha !== "todas" || est.nivel !== "todos" || !!est.q)));
     });
     if (!caixa.children.length) caixa.appendChild(el("p", {class: "vazio", text: "Nenhuma aula com esses filtros."}));
     icones();
