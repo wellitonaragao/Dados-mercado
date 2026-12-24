@@ -83,6 +83,14 @@ def test_spread_sem_ntnb_fica_vazio(deb):
     assert np.isnan(s.loc["ACRC21", "spread"])
 
 
+def test_dia_sem_ntnb_ainda_nao_entra_no_painel(deb):
+    # 24/12/2026: as debêntures do dia saíram antes das NTN-B e o gráfico de spreads em IPCA ficou vazio
+    ntnb = pd.DataFrame({"data": ["2026-12-11"], "ref_ntnb": ["2035-05-15"], "taxa_ntnb": [7.5]})
+    an = pd.concat([deb, deb.assign(data="2026-12-14")])
+    assert cpp.com_ntnb(an, ntnb).data.unique().tolist() == ["2026-12-11"]
+    assert len(cpp.com_ntnb(an, ntnb.iloc[:0])) == len(an)
+
+
 def test_faixas_de_duration_e_quantis():
     assert cpp.faixa(1.0) == "até 2 anos" and cpp.faixa(5.0) == "4 a 6 anos" and cpp.faixa(9.0) == "acima de 8 anos"
     assert cpp.faixa(float("nan")) is None

@@ -82,6 +82,11 @@ def ntnb_por_data() -> pd.DataFrame:
     return t[["data", "vencimento", "tx_indicativa"]].rename(columns={"vencimento": "ref_ntnb", "tx_indicativa": "taxa_ntnb"})
 
 
+def com_ntnb(an: pd.DataFrame, ntnb: pd.DataFrame) -> pd.DataFrame:
+    """Tira os dias em que as debêntures já saíram e as NTN-B ainda não: sem a referência não há spread em IPCA."""
+    return an if an.empty or ntnb.empty else an[an.data <= ntnb.data.max()]
+
+
 def spreads(df: pd.DataFrame, ntnb: pd.DataFrame) -> pd.DataFrame:
     """Acrescenta duration em anos e o spread de cada papel (bps sobre a NTN-B nos IPCA; p.p. sobre o DI nos DI+)."""
     df = df.copy()
@@ -595,7 +600,7 @@ def fluxo_credito(arquivo: Path | None = None) -> dict:
 # ---------------------------------------------------------------- tudo
 def montar() -> dict:
     ntnb = ntnb_por_data()
-    an = ler_anbima()
+    an = com_ntnb(ler_anbima(), ntnb)
     ida = ler_ida()
     out = {"gerado_com": date.today().isoformat()}
     for nome, f in [("secundario", lambda: secundario(an, ntnb)), ("historico", lambda: historico_spreads(an, ida, ntnb)),

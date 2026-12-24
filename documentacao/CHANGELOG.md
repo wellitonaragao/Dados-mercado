@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: página travada quando as debêntures saem antes das NTN-B
+
+Antes: em véspera de feriado a ANBIMA publicou as debêntures do dia horas antes das NTN-B. Sem a taxa de referência, o gráfico de spreads em IPCA ficava vazio, o teste de fumaça reprovava e a página inteira deixava de ser atualizada. Depois: o painel de crédito só usa um dia quando as NTN-B dele também existem; até lá mostra o dia anterior.
+
 ## 24/12/2026: trilhas da Academia viram cursos (1º lote)
 
 Antes: cada trilha era uma lista de 5 a 9 aulas. Depois: cada trilha passa a ser um curso dividido em módulos, na ordem de estudo, com o capítulo do livro de referência em cada aula. Neste lote entram 55 aulas novas:
