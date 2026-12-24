@@ -399,12 +399,12 @@ def bloco_comparacoes() -> dict:
             s = _csv(MACRO / "bcb_sgs.csv", dtype={"data": str}).query("codigo == 13522")
             inf = pd.Series(s.valor.values, index=pd.to_datetime(s.data)).sort_index() if len(s) else inf
         cel["juro_basico"], cel["inflacao"] = _ult(jb), _ult(inf)
-        jr = (jb - inf.reindex(jb.index)).dropna()
+        jr = (((1 + jb / 100) / (1 + inf.reindex(jb.index) / 100) - 1) * 100).dropna()
         cel["juro_real"] = _ult(jr)
         if cod in recente and len(jb) and recente[cod][0] > jb.index[-1].strftime("%Y-%m-%d"):
             cel["juro_basico"] = recente[cod]
             if len(inf):
-                cel["juro_real"] = [inf.index[-1].strftime("%Y-%m-%d"), _r(recente[cod][1] - inf.iloc[-1], 2)]
+                cel["juro_real"] = [inf.index[-1].strftime("%Y-%m-%d"), _r(((1 + recente[cod][1] / 100) / (1 + inf.iloc[-1] / 100) - 1) * 100, 2)]
         if cod in PRIORITARIOS:
             series_jreal[cod] = jr
         cel["juro_10a"] = _juro10_brasil() if cod == "BRA" else _ult(_indicador(pi, cod, "juro_10a"))
