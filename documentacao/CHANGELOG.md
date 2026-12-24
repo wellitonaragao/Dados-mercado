@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: conferência de todas as contas
+
+Todas as contas do site foram refeitas a partir dos dados brutos, com código separado do site: curvas, taxas a termo, duration, Selic implícita, índices próprios, inflação, fiscal, crédito, bolsa, exterior, índices globais, modelos (curva de Phillips, prêmio de prazo, nowcasts), calculadoras, laboratórios e os 185 exercícios numéricos da Academia. Quase tudo bateu. O que estava errado:
+
+- **Juro real por país (Exterior).** Antes: juro menos inflação. O Brasil aparecia com 8,9% numa página e 8,5% em outra. Depois: (1 + juro) ÷ (1 + inflação) − 1, como no resto do site.
+- **Variação em 3 meses dos índices próprios.** Antes: comparava o mês em curso, em que faltam componentes, com um mês completo. O estresse fiscal parecia subir e na verdade caía. Depois: só entram os componentes que existem nos dois meses.
+- **Ancoragem das expectativas.** Antes: quando 1º de janeiro cai numa sexta, a troca de ano entrava como mudança de expectativa (2016 e 2021; aconteceria de novo em janeiro de 2027). Depois: vale o ano da pesquisa.
+- **Consumo de energia contra um ano antes.** Antes: três meses incompletos na fonte deslocavam a comparação entre 2014 e 2016 (até 8 p.p.). Depois: compara sempre com o mesmo mês.
+- **Laboratório de diversificação.** Antes: o peso da carteira de menor risco vinha arredondado de 5 em 5, e correlação negativa deixava a tabela sem número. Depois: peso exato e aviso de quando a correlação é impossível.
+
 ## 24/12/2026: outros tipos de gráfico onde a linha não ajudava
 
 Antes: várias seções tinham de quatro a dez linhas quase iguais, ou usavam linha para números que somam um total ou que trocam de sinal todo mês.

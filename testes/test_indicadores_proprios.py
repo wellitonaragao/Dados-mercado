@@ -210,3 +210,13 @@ def test_validacao_registrada(montado):
     for k in ("icf", "fiscal", "pressao"):
         o = montado[k]["validacao"]["pesos_iguais"]
         assert o["n"] >= 24 and o["rmse_referencia"] > 0 and o["razao"] > 0, k
+
+
+def test_variacao_em_3_meses_usa_os_mesmos_componentes():
+    """O componente c subiria o índice de 3 meses antes e ainda não saiu no último mês: só a e b entram na comparação."""
+    m = pd.period_range("2026-09", periods=4, freq="M")
+    Z = pd.DataFrame({"a": [1.0, 1, 1, 0.8], "b": [0.0, 0, 0, 0.0], "c": [-3.0, -3, -3, np.nan]}, index=m)
+    pesos = {"a": 1, "b": 1, "c": 1}
+    assert ip.variacao_comparavel(Z, pesos, 2) == pytest.approx(0.4 - 0.5)       # caiu; a conta simples dava 0,4 − (−0,67) = +1,07
+    assert ip.variacao_comparavel(Z, pesos, 3) is None                           # sem o mínimo de componentes em comum não há variação
+    assert ip.variacao_comparavel(Z.iloc[:3], pesos, 2) is None                  # sem o mês de 3 meses antes também não

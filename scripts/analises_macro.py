@@ -188,9 +188,10 @@ def ancoragem() -> dict:
     f["dt"] = pd.to_datetime(f.data)
     f["k"] = f.ano.astype(int) - f.dt.dt.year
     p = f[f.k.between(0, 3)].pivot_table(index="dt", columns="k", values="mediana", aggfunc="last")
-    sem = p.resample("W-FRI").last().dropna(subset=[0, 3])
-    # semana em que muda o ano: o "ano corrente" troca; a variação daquela semana não é comparável
-    mesmo_ano = sem.index.year == pd.Series(sem.index).shift(1).dt.year.values
+    sem = p.assign(ano=p.index.year).resample("W-FRI").last().dropna(subset=[0, 3])
+    # semana em que muda o ano: o "ano corrente" troca; a variação daquela semana não é comparável. Vale o ano da pesquisa,
+    # não o da sexta: em 01/01/2021 (feriado) a semana ainda trazia a pesquisa de 31/12/2020
+    mesmo_ano = (sem.ano == sem.ano.shift(1)).values
     d0, d3 = sem[0].diff(), sem[3].diff()
     d0[~mesmo_ano], d3[~mesmo_ano] = np.nan, np.nan
     beta = {}

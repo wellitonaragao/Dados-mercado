@@ -109,3 +109,21 @@ def test_gravar_csv_troca_so_as_linhas_da_chave(tmp_path):
     comum.gravar_csv(arq, pd.DataFrame({"data": ["2026-12-17", "2026-12-18"], "v": [1.0, 2.0]}), ["data"], ["data"])
     comum.gravar_csv(arq, pd.DataFrame({"data": ["2026-12-18", "2026-12-21"], "v": [2.5, 3.0]}), ["data"], ["data"])
     assert pd.read_csv(arq).values.tolist() == [["2026-12-17", 1.0], ["2026-12-18", 2.5], ["2026-12-21", 3.0]]
+
+
+def test_ancoragem_ignora_a_troca_do_ano_quando_a_sexta_e_feriado(monkeypatch):
+    """01/01/2021 caiu na sexta: a semana leva o rótulo de 2021 com a pesquisa de 31/12/2020. A troca do ano corrente (4,4% → 3,3%)
+    não pode entrar como mudança de expectativa: com d3 = 0,2 × d0 em todas as semanas, o beta é 0,2 em todas as datas."""
+    rng = np.random.default_rng(1)
+    dias = [d for d in pd.bdate_range("2017-01-02", "2022-06-30") if (d.month, d.day) != (1, 1)]
+    linhas, e0, e3 = [], 4.0, 3.0
+    for i, d in enumerate(dias):
+        if i and d.year != dias[i - 1].year:
+            e0 -= 2.0
+        x = rng.normal(0, 0.05)
+        e0, e3 = e0 + x, e3 + 0.2 * x
+        for k, v in ((0, e0), (1, 3.5), (2, 3.2), (3, e3)):
+            linhas.append(("IPCA", d.strftime("%Y-%m-%d"), d.year + k, v))
+    focus = pd.DataFrame(linhas, columns=["indicador", "data", "ano", "mediana"])
+    monkeypatch.setattr(analises_macro, "ler", lambda nome, *a, **kw: focus.copy() if nome == "focus_anuais.csv" else pd.DataFrame())
+    assert analises_macro.ancoragem()["beta"]["v"] == pytest.approx([0.2] * len(analises_macro.ancoragem()["beta"]["v"]), abs=1e-3)

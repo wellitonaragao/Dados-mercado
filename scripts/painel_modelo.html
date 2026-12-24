@@ -3121,7 +3121,7 @@ function mundoMapas(d, JB) {
   }
 
   // 3. inflação contra a meta e juro real
-  { const s = secao("Meta de inflação e juro real no mundo", "Inflação em 12 meses (BIS) menos a meta de cada banco central, e juro real = juro básico do banco central (BIS) menos a inflação dos últimos 12 meses (juro real \"ex-post\"; para o Brasil, a página Brasil mostra também o juro real com a inflação esperada).");
+  { const s = secao("Meta de inflação e juro real no mundo", "Inflação em 12 meses (BIS) menos a meta de cada banco central, e juro real = (1 + juro básico do banco central, BIS) ÷ (1 + inflação dos últimos 12 meses) − 1 (juro real \"ex-post\"; para o Brasil, a página Brasil mostra também o juro real com a inflação esperada).");
     explica(s, "nas barras, à direita do zero a inflação está acima da meta; à esquerda, abaixo. Vermelho = fora do intervalo de tolerância (ou mais de 0,5 p.p. acima do centro, para quem não tem intervalo); laranja = abaixo do piso; verde = dentro. No gráfico de linhas, juro real alto quer dizer política monetária apertada.",
       "mostra qual banco central ainda tem trabalho a fazer e qual tem folga para cortar. O Brasil costuma ficar no topo do juro real: é o que atrai capital, mas também o custo de rolar a dívida pública.");
     const itens = paises.filter((p) => meta(p)).map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); if (!u) return null; const gap = u[1] - mt.centro;
@@ -3133,14 +3133,14 @@ function mundoMapas(d, JB) {
     // juro real
     const jm = (p) => { const x = JB[p]; return x ? new Map(x.d.map((dd, i) => [dd.slice(0, 7) + "-01", x.v[i]])) : null; };
     const PJ = ["US", "XM", "GB", "JP", "CA", "AU", "CH", "KR", "CN", "IN", "BR", "MX", "CL", "CO", "PE", "ZA", "TR"].filter((p) => JB[p] && IN[p]);
-    const real = (p) => { const j = jm(p), i = mapas[p]; return Array.from(i.keys()).filter((k) => j.has(k)).map((k) => ({data: k, v: j.get(k) - i.get(k)})); };
+    const real = (p) => { const j = jm(p), i = mapas[p]; return Array.from(i.keys()).filter((k) => j.has(k)).map((k) => ({data: k, v: ((1 + j.get(k) / 100) / (1 + i.get(k) / 100) - 1) * 100})); };
     const tabR = PJ.map((p) => { const r = real(p).filter((o) => o.data <= d), u = r[r.length - 1]; if (!u) return null; const a = r.find((o) => o.data === mesMais(u.data, -12));
       return {p, u, j: jm(p).get(u.data), i: mapas[p].get(u.data), a}; }).filter(Boolean).sort((a, b) => b.u.v - a.u.v);
     const br = tabR.find((x) => x.p === "BR");
     if (br) { const pos = tabR.findIndex((x) => x.p === "BR") + 1, em = tabR.filter((x) => MUNDO_EM.includes(x.p) && x.p !== "BR" && x.p !== "TR");
-      leitura(s, `Em ${mesAno(br.u.data)}, o juro real do Brasil (Selic menos IPCA de 12 meses) era de ${f1(br.u.v)}%, o ${pos}º maior de ${tabR.length} países` +
+      leitura(s, `Em ${mesAno(br.u.data)}, o juro real do Brasil (Selic descontado o IPCA de 12 meses) era de ${f1(br.u.v)}%, o ${pos}º maior de ${tabR.length} países` +
         (em.length ? `; a mediana dos outros emergentes (sem a Turquia) é de ${f1(d3.median(em, (x) => x.u.v))}%` : "") + `. ${itens.filter((x) => x.cor === "#B43938").length} países estão com a inflação acima do intervalo da meta.`); }
-    s.appendChild(el("h3", {class: "resumo-tit", text: "Juro real (juro básico menos inflação de 12 meses, %)"}));
+    s.appendChild(el("h3", {class: "resumo-tit", text: "Juro real (juro básico descontada a inflação de 12 meses, %)"}));
     blocoSeries(s, EM.juroRealMundo || (EM.juroRealMundo = {}), [
       ["latam", "América Latina", () => ["BR", "MX", "CL", "CO", "PE", "US"].filter((p) => PJ.includes(p)).map((p, i) => ({nome: NOME_PAIS[p], ...(p === "US" ? {cor: CINZA, tracejada: true} : estilo(i)), rows: real(p)}))],
       ["avancados", "Avançados", () => ["US", "XM", "GB", "JP", "CA", "AU", "CH", "KR"].filter((p) => PJ.includes(p)).map((p, i) => ({nome: NOME_PAIS[p], ...estilo(i), rows: real(p)}))],
@@ -9193,7 +9193,7 @@ function visaoGlobal(d) {
       "mostra em que ponto do ciclo cada economia está, o que ajuda a entender diferenciais de juros, câmbio e fluxo de capital.");
   }
   if (CP.moedas || CP.juro_real) {
-    const s = secao("Moedas, câmbio real, juro real e crédito", "Moedas contra o dólar (jan/2020 = 100, subindo = moeda local mais forte) e câmbio real efetivo amplo (2020 = 100, subindo = moeda mais cara contra a cesta de parceiros), do BIS. Juro real ex-post = juro básico − inflação em 12 meses (BIS, cálculo do site). Crédito ao setor privado em % do PIB (BIS, trimestral).");
+    const s = secao("Moedas, câmbio real, juro real e crédito", "Moedas contra o dólar (jan/2020 = 100, subindo = moeda local mais forte) e câmbio real efetivo amplo (2020 = 100, subindo = moeda mais cara contra a cesta de parceiros), do BIS. Juro real ex-post = (1 + juro básico) ÷ (1 + inflação em 12 meses) − 1 (BIS, cálculo do site). Crédito ao setor privado em % do PIB (BIS, trimestral).");
     est.mc = est.mc || "moedas";
     const box = el("div");
     const T = {moedas: CP.moedas, cambio_real: CP.cambio_real, juro_real: CP.juro_real, credito: CP.credito};
@@ -9970,7 +9970,7 @@ function visaoIndicadores(d) {
     if (IC.pca && IC.pca.indice && IC.pca.indice.d.length) series.push({nome: "Variante por componentes principais", cor: COR[2], largura: 1.5, tracejada: true, pts: ipSer(IC.pca.indice)});
     ipGrafico(s, est, "icfP", series, {aria: "Índice de condições financeiras do Brasil", fTip: (v) => gmSinal(v, 2), zero: "sempre"}, "10", ipFaixa(IC));
     const U = IC.ultimo || {};
-    leitura(s, `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso, com os dados disponíveis até agora)" : ""}, o ICF-BR estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, ${U.variacao_3m == null ? "" : `${U.variacao_3m > 0 ? "mais apertado" : "mais folgado"} que 3 meses antes (${gmSinal(U.variacao_3m, 2)})`}. Calculado com ${U.n} dos ${(IC.componentes || []).length} componentes. ${IC.mesmo_sinal_pct != null ? `${erN(IC.mesmo_sinal_pct, 0)}% dos pesos sorteados dão o mesmo sinal no último mês completo.` : ""}`);
+    leitura(s, `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso, com os dados disponíveis até agora)" : ""}, o ICF-BR estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, ${U.variacao_3m == null ? "" : `${U.variacao_3m > 0 ? "mais apertado" : "mais folgado"} que 3 meses antes (${gmSinal(U.variacao_3m, 2)}, com os mesmos componentes nos dois meses)`}. Calculado com ${U.n} dos ${(IC.componentes || []).length} componentes. ${IC.mesmo_sinal_pct != null ? `${erN(IC.mesmo_sinal_pct, 0)}% dos pesos sorteados dão o mesmo sinal no último mês completo.` : ""}`);
     ipComponentes(s, IC);
     const P = (IC.pca || {}).atual || {};
     if (P.cargas) s.appendChild(el("p", {class: "nota", text: `Componentes principais: o 1º componente explica ${erN(P.explicada, 0)}% da variação comum (${P.meses} meses completos desde ${ipMes(P.desde)}). Cargas atuais: ${Object.entries(P.cargas).map(([k, v]) => `${((IC.componentes || []).find((c) => c.chave === k) || {}).nome || k} ${erN(v, 2)}`).join("; ")}. Correlação com o índice de pesos iguais: ${erN(IC.pca.correlacao_com_pesos_iguais, 2)}.`}));
@@ -9986,7 +9986,7 @@ function visaoIndicadores(d) {
     const s = secao("Índice de estresse fiscal", `Mensal, desde ${ipMes(FI.desde)}. ${(CF.indicadores || {}).fiscal ? CF.indicadores.fiscal.leitura : ""} Cálculo do site, versão ${FI.versao}.`);
     ipGrafico(s, est, "fiP", [{nome: "Estresse fiscal (pesos iguais)", cor: COR[1], largura: 2, pts: ipSer(FI.indice)}], {aria: "Índice de estresse fiscal", fTip: (v) => gmSinal(v, 2), zero: "sempre"}, "10", ipFaixa(FI));
     const U = FI.ultimo || {};
-    leitura(s, `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso)" : ""}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, com ${U.n} dos ${(FI.componentes || []).length} componentes. O número resume sinais de expectativas e de preços; não diz se a dívida é ou não sustentável.`);
+    leitura(s, `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso)" : ""}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, com ${U.n} dos ${(FI.componentes || []).length} componentes${U.variacao_3m == null ? "" : ` (${gmSinal(U.variacao_3m, 2)} em 3 meses, com os mesmos componentes nos dois meses)`}. O número resume sinais de expectativas e de preços; não diz se a dívida é ou não sustentável.`);
     ipComponentes(s, FI);
     ipComparacoes(s, FI);
     ipValidacao(s, FI.validacao, {pesos_iguais: "Pesos iguais"});
@@ -11245,14 +11245,15 @@ const AC_LABS = {
       res.replaceChildren();
       const s1 = e.vol1 / 100, s2 = e.vol2 / 100, r = e.rho;
       const pts = d3.range(0, 1.0001, 0.05).map((w) => ({x: Math.sqrt(w * w * s1 * s1 + (1 - w) * (1 - w) * s2 * s2 + 2 * w * (1 - w) * r * s1 * s2) * 100, y: w * e.ret1 + (1 - w) * e.ret2, w}));
-      const minv = d3.least(pts, (p) => p.x);
+      const den = s1 * s1 + s2 * s2 - 2 * r * s1 * s2, wm = den > 1e-12 ? Math.min(1, Math.max(0, (s2 * s2 - r * s1 * s2) / den)) : 0;  // peso exato de A no menor risco
+      const minv = {x: Math.sqrt(Math.max(0, wm * wm * s1 * s1 + (1 - wm) ** 2 * s2 * s2 + 2 * wm * (1 - wm) * r * s1 * s2)) * 100, y: wm * e.ret1 + (1 - wm) * e.ret2, w: wm};
       acLeitura(res, `Com correlação de ${acN(r, 2)}, a carteira de menor risco tem ${acN(minv.w * 100, 0)}% no ativo A e volatilidade de ${acPct(minv.x)}` + (minv.x < Math.min(e.vol1, e.vol2) - 0.01 ? `, abaixo da de cada ativo sozinho (${acPct(e.vol1)} e ${acPct(e.vol2)}): é o ganho da diversificação.`
         : `, igual à do ativo menos arriscado: com esta correlação, misturar os dois não reduz o risco${Math.min(e.vol1, e.vol2) > 0 ? ` (só reduziria com correlação abaixo de ${acN(Math.min(e.vol1, e.vol2) / Math.max(e.vol1, e.vol2), 2)})` : ""}.`));
       const g = acGrafArea(res, "Risco e retorno de cada mistura dos dois ativos");
       acLinear(g, [{nome: "Carteiras (de 0% a 100% em A)", ...estilo(0), pontos: true, pts}, {nome: "Menor risco", ...estilo(1), soPontos: true, pts: [minv]}], {rotX: "Volatilidade (% a.a.)", fx: (v) => L.format(",.1f")(v) + "%", fy: (v) => L.format(",.1f")(v) + "%"});
       const ns = [1, 2, 5, 10, 20, 50, 100], sg = e.vol1 / 100;
-      tabela(res, ["Número de ativos iguais", "Volatilidade da carteira (pesos iguais)"], ns.map((n) => [String(n), acPct(Math.sqrt(sg * sg / n + (1 - 1 / n) * e.rho * sg * sg) * 100)]));
-      res.appendChild(el("p", {class: "nota", text: `Na tabela, todos os ativos têm a volatilidade de A e correlação ${acN(e.rho, 2)} entre si. Com muitos ativos, o risco não cai abaixo de ${acPct(Math.sqrt(Math.max(0, e.rho)) * e.vol1)}: é o risco comum que a diversificação não elimina.`}));
+      tabela(res, ["Número de ativos iguais", "Volatilidade da carteira (pesos iguais)"], ns.map((n) => { const v2 = 1 / n + (1 - 1 / n) * e.rho; return [String(n), v2 >= -1e-12 ? acPct(Math.sqrt(Math.max(0, v2)) * sg * 100) : "impossível"]; }));
+      res.appendChild(el("p", {class: "nota", text: `Na tabela, todos os ativos têm a volatilidade de A e correlação ${acN(e.rho, 2)} entre si. Com muitos ativos, o risco não cai abaixo de ${acPct(Math.sqrt(Math.max(0, e.rho)) * e.vol1)}: é o risco comum que a diversificação não elimina.` + (e.rho < 0 ? ` Três ou mais ativos não podem ter todos correlação muito negativa entre si (com n ativos, o mínimo é −1 ÷ (n − 1)): aí a tabela diz "impossível".` : "")}));
     };
     ctl.append(el("div", {class: "atalhos"}, acNum("Retorno esperado de A", e, "ret1", {min: -50, max: 100, passo: 0.5, unid: "% a.a."}, rodar), acNum("Volatilidade de A", e, "vol1", {min: 0, max: 100, passo: 0.5, unid: "% a.a."}, rodar),
       acNum("Retorno esperado de B", e, "ret2", {min: -50, max: 100, passo: 0.5, unid: "% a.a."}, rodar), acNum("Volatilidade de B", e, "vol2", {min: 0, max: 100, passo: 0.5, unid: "% a.a."}, rodar), acNum("Correlação", e, "rho", {min: -1, max: 1, passo: 0.05}, rodar)));

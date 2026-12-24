@@ -370,6 +370,21 @@ def _conhecido(X: pd.DataFrame, c: dict, minimo_z: int) -> tuple[pd.DataFrame, p
     return Z.loc[idx.first_valid_index():ult] if idx.notna().any() else Z.iloc[0:0], idx
 
 
+def variacao_comparavel(Z: pd.DataFrame, pesos: dict, minimo: int, meses: int = 3) -> float | None:
+    """Variação do índice em `meses` até o último mês, só com os componentes que existem nos dois meses. No mês em curso faltam os que
+    ainda não saíram: em dez/2026 o estresse fiscal subia 0,10 na conta simples e caía 0,11 com os mesmos componentes."""
+    idx, _ = composto(Z, pesos, minimo)
+    ult = idx.last_valid_index()
+    if ult is None or ult - meses not in Z.index:
+        return None
+    par = Z.loc[[ult - meses, ult]].dropna(axis=1)
+    if par.shape[1] < minimo:
+        return None
+    w = pd.Series(pesos)[par.columns]
+    antes, agora = (par * w).sum(axis=1) / w.sum()
+    return float(agora - antes)
+
+
 def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> dict:
     """Padroniza, compõe, decompõe e testa a sensibilidade de um índice. Devolve o dicionário da página e a série."""
     comps = [k["chave"] for k in c["componentes"]]
@@ -405,7 +420,7 @@ def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> di
             "z": {"colunas": ["mes", *comps], "linhas": [[str(i) + "-01", *[_r(v, 3) for v in r]] for i, r in zip(Z.index, Z.to_numpy())]},
             "pesos": pesos, "minimo_componentes": c["minimo_componentes"],
             "ultimo": {"mes": str(ult) if ult is not None else None, "valor": _r(idx.loc[ult], 2) if ult is not None else None,
-                       "variacao_3m": _r(idx.loc[ult] - idx.shift(3).loc[ult], 2) if ult is not None and pd.notna(idx.shift(3).loc[ult]) else None,
+                       "variacao_3m": _r(variacao_comparavel(Z, pesos, c["minimo_componentes"]), 2),
                        "percentil": percentil(idx), "n": int(n.loc[ult]) if ult is not None else None,
                        "mes_em_curso": bool(ult is not None and ult == pd.Period(date.today(), "M"))},
             "picos": picos(idx), "vales": [[d, v] for d, v in picos(-idx)],
