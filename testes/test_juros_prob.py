@@ -28,3 +28,16 @@ def test_copom_variacao_esperada_e_probabilidades():
     assert linha[:2] == ["2026-12-18", "2027-01"]
     assert linha[2] == pytest.approx(-7.5)            # 0,3 × (−25)
     assert linha[4] == {0: 70.0, -25: 30.0}           # probabilidade desprezível (0,01%) fica de fora
+
+
+def test_fed_ignora_coleta_sem_todos_os_contratos(tmp_path, monkeypatch):
+    """24/12/2026: o Yahoo devolveu 10 de 15 contratos e a conta parou em jan/2027."""
+    import pandas as pd
+    meses = [f"2027-{m:02d}" for m in range(1, 9)]
+    linhas = [("2026-12-22", m, 96.0) for m in ["2026-12", *meses]]
+    linhas += [("2026-12-23", m, 96.0) for m in ["2026-12", *meses] if m != "2027-03"]
+    arq = tmp_path / "ff.csv"
+    pd.DataFrame(linhas, columns=["data", "mes", "preco"]).to_csv(arq, index=False)
+    monkeypatch.setattr(jp, "ARQ_FF", arq)
+    out = jp.fed(pd.Series([4.0], index=["2026-12-21"]))
+    assert {x[0] for x in out} == {"2026-12-22"} and len(out) >= 4

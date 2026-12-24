@@ -123,9 +123,9 @@ def test_regime_quadrantes_e_persistencia():
     inf = pd.Series(np.r_[np.linspace(5, 3, 20), np.linspace(3, 6, 20)], index=idx)
     d = ip._regime_pais(cli, inf, 0.1, 0.1, persistencia=2)
     assert set(d.bruto) <= set(ip.NOMES_REG.values())
-    assert d.regime.iloc[5] == "Goldilocks" and d.regime.iloc[-1] == "Estagflação"
+    assert d.regime.iloc[5] == "Recuperação" and d.regime.iloc[-1] == "Estagflação"
     primeira = d.index[d.bruto == "Estagflação"][0]
-    assert d.regime.loc[primeira] == "Goldilocks"  # um mês só não troca o regime
+    assert d.regime.loc[primeira] == "Recuperação"  # um mês só não troca o regime
 
 
 def test_regime_pico_isolado_nao_troca():
@@ -134,8 +134,8 @@ def test_regime_pico_isolado_nao_troca():
     inf_v = np.linspace(6, 3, 30)
     inf_v[20] = 9  # choque de um mês
     d = ip._regime_pais(cli, pd.Series(inf_v, index=idx), 0.1, 0.1, persistencia=6)
-    assert (d.bruto != "Goldilocks").any()  # o choque mexe na classificação bruta por alguns meses...
-    assert (d.regime == "Goldilocks").all()  # ...mas não dura o bastante para trocar o regime
+    assert (d.bruto != "Recuperação").any()  # o choque mexe na classificação bruta por alguns meses...
+    assert (d.regime == "Recuperação").all()  # ...mas não dura o bastante para trocar o regime
 
 
 # --------------------------------------------------------------------- registro das versões publicadas

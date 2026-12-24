@@ -24,7 +24,8 @@ COM_DATAS_FUTURAS = {"dados/macro/calendario.csv"}
 
 # Taxas do BCE são datadas pelo dia em que passam a valer, até uma semana depois da
 # reunião (ex.: decisão de 17/12/2026, vigência em 23/12/2026). Folga de 10 dias só aqui.
-FOLGA_DIAS = {"dados/macro/zona_euro_bce.csv": 10}
+# A carteira do Ibovespa é datada pelo próximo pregão; com feriado e fim de semana, fica até 5 dias à frente.
+FOLGA_DIAS = {"dados/macro/zona_euro_bce.csv": 10, "dados/b3/ibov_carteira.csv": 7}
 
 # Repetições conhecidas, registradas no diagnóstico (etapa 00) para tratamento na
 # etapa 15. Não se apaga dado histórico sem conferir na fonte. O teste falha se

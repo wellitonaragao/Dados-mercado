@@ -84,16 +84,22 @@ def hedge_real(usd: pd.Series, conta: str = "sofr") -> pd.Series:
 def montar(saida: Path | None = None, pasta: Path = vg.DADOS, com_hedge=COM_HEDGE_BRL) -> dict:
     """Linhas da página. Com `saida`, grava o histórico das linhas com proteção para o real (as outras usam o da aba Gráficos)."""
     fontes, defs, linhas = vg.Fontes(pasta=pasta), _definicoes(), []
+    series = {i: gm._serie(fontes, defs[i][2], defs[i][3]) for i in INDICES}
+    fim = max((s.index[-1] for s in series.values() if len(s)), default=None)
     for i, (indice, classe) in INDICES.items():
         _, moeda, origem, cod, desc = defs[i]
-        s = gm._serie(fontes, origem, cod)
+        s, ultima = series[i], None
+        if len(s):  # ETF com um dia a menos: repete o último preço até a data dos outros, para todos os prazos começarem no mesmo dia
+            ultima = s.index[-1]
+            if s.index[-1] < fim <= s.index[-1] + pd.Timedelta(days=5):
+                s = pd.concat([s, pd.Series([s.iloc[-1]], index=[fim])])
         if len(s) < gm.MINIMO:
             print(f"  página Índices globais: {indice} sem dados na coleta")
             continue
         formas = gm.converter(s, moeda, fontes)
         brl = formas["brl"].dropna()
         linha = {"id": i, "n": indice, "etf": cod.removesuffix(".L"), "classe": classe, "desc": desc,
-                 "data": s.index[-1].strftime("%Y-%m-%d"), "ini": s.index[0].strftime("%Y-%m-%d"), "usd": retornos(formas["v"]),
+                 "data": ultima.strftime("%Y-%m-%d"), "ini": s.index[0].strftime("%Y-%m-%d"), "usd": retornos(formas["v"]),
                  "brl": retornos(brl) if len(brl) else None}
         linhas.append(linha)
         for sufixo, conta, rotulo in CONTAS if i in com_hedge else ():

@@ -138,17 +138,6 @@ def calcular(juros_prob: dict | None = None) -> dict:
             put("juro_real_exante", ((1 + sl / 100) / (1 + out["focus_ipca_12m"][0] / 100) - 1) * 100, 1, out["focus_ipca_12m"][2], "Juro real da Selic sobre o IPCA esperado em 12 meses (%)")
         if "ipca12" in out:
             put("juro_real_expost", ((1 + sl / 100) / (1 + out["ipca12"][0] / 100) - 1) * 100, 1, out["ipca12"][2], "Juro real da Selic sobre o IPCA dos últimos 12 meses (%)")
-    # metas atuariais dos planos D, S e B (config/metas_atuariais.json) e folga da NTN-B de 5 anos sobre a maior
-    ma = RAIZ / "config" / "metas_atuariais.json"
-    if ma.exists():
-        taxas = [p.get("proposta", p.get("taxa")) for p in json.loads(ma.read_text(encoding="utf-8")).get("planos", [])]
-        taxas = [float(t) for t in taxas if t is not None]
-        if taxas:
-            put("meta_min", min(taxas), 2)
-            put("meta_max", max(taxas), 2)
-            if "real_5a" in out:
-                put("folga_real5_meta", out["real_5a"][0] - max(taxas), 1, out["real_5a"][2])
-
     # P/L do Ibovespa calculado pelo site (lucro dos últimos 12 meses)
     pl = _ler(DADOS / "b3" / "pl_ibovespa.csv")
     if len(pl):
@@ -234,7 +223,7 @@ def calcular(juros_prob: dict | None = None) -> dict:
             put("fed_alta_hoje", sum(v for kk, v in reun[0][4].items() if int(float(kk)) > 0), 0, dF2, f"Fed na reunião de {reun[0][1][8:10]}/{reun[0][1][5:7]}/{reun[0][1][:4]}: chance de alta (%)")
             julho = f"{int(dF2[:4]) + (dF2[5:] > '07-31')}-07-31"  # o próximo 31 de julho: não pula um ano na virada
             ate = [r for r in reun if r[1] <= julho]
-            if ate and ate[-1][3] is not None:
+            if ate and ate[-1][1][5:7] == "07" and ate[-1][3] is not None:  # o texto diz "até julho": só vale com a reunião de julho na conta
                 put("fed_acum", ate[-1][3], 0, dF2, f"Fed: alta acumulada esperada até {ate[-1][1][8:10]}/{ate[-1][1][5:7]}/{ate[-1][1][:4]} (pontos-base)")
     return out
 

@@ -26,7 +26,6 @@ RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
 CFG = json.loads((RAIZ / "config" / "fiscal.json").read_text(encoding="utf-8"))
 REF = json.loads((RAIZ / "config" / "referencias.json").read_text(encoding="utf-8"))
-META = json.loads((RAIZ / "config" / "metas_atuariais.json").read_text(encoding="utf-8"))
 
 
 
@@ -394,7 +393,7 @@ def montar(macro: dict) -> dict:
         "mensal": tab(fm, ["mes", *colsf]),
         "diario": tab(mk_c, ["data", *colsm]) if len(mk) else {"colunas": [], "linhas": []},
         "indices": tab(ix, ["mes", "fundamentos", "mercado"], 1),
-        "focus": tab(focus(), ["data", "indicador", "ano", "mediana"], 3),
+        "focus": tab(focus(), ["data", "indicador", "ano", "mediana"], 4),  # 4 casas, como o Focus publica: com 3, 1,6949 virava 1,70
         "leiloes": tab(leiloes(), ["mes", "lft", "pre", "ntnb", "pct_lft_12m", "aceite_pct"], 2),
         "noticias": noticias(mk) if len(mk) else [],
         "premio_ntnb": tab(pr, ["data", "real10", "real_esperado", "premio_ntnb"]) if len(pr) else {"colunas": [], "linhas": []},
@@ -402,8 +401,7 @@ def montar(macro: dict) -> dict:
         "lft": tab(semanal_antes(lf), ["data", "lft_longa", "lft_media"]) if len(lf) else {"colunas": [], "linhas": []},
         "pares": pares(),
         "fgv": fgv_series(),
-        "cfg": {**CFG, "juro_neutro_real": REF.get("juro_neutro_real", 5.0), "referencia_ifi": ifi_ref(),
-                "metas_atuariais": [{"id": p["id"], "nome": p["nome"], "taxa": p["taxa"]} for p in META["planos"]]},
+        "cfg": {**CFG, "juro_neutro_real": REF.get("juro_neutro_real", 5.0), "referencia_ifi": ifi_ref()},
     }
 
 

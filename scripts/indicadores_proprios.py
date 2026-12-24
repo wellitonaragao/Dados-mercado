@@ -7,7 +7,7 @@ O que sai daqui (aba "Indicadores próprios" da página Brasil, chave `ip` em br
   da curva. NÃO é probabilidade de insolvência;
 - Surpresas econômicas: inflação contra o consenso do Focus; atividade, emprego e fiscal contra a previsão de um modelo
   simples (identificadas como surpresas de modelo, porque não há consenso público mensal para essas séries);
-- Regimes macro (Goldilocks, Reflation, Estagflação, Desaceleração) por país, pelo indicador antecedente da OCDE e pela
+- Regimes macro (Recuperação, Aquecimento, Estagflação, Desaceleração) por país, pelo indicador antecedente da OCDE e pela
   inflação, com filtro de persistência, zona de incerteza, matriz de transição e retornos por regime;
 - Aversão ao risco (semanal) e pressão inflacionária (mensal).
 
@@ -576,7 +576,7 @@ def surpresas() -> dict:
 
 
 # ================================================================== 4. regimes
-NOMES_REG = {(1, -1): "Goldilocks", (1, 1): "Reflation", (-1, 1): "Estagflação", (-1, -1): "Desaceleração"}
+NOMES_REG = {(1, -1): "Recuperação", (1, 1): "Aquecimento", (-1, 1): "Estagflação", (-1, -1): "Desaceleração"}
 PAISES_REG = {"Brasil": "BR", "EUA": "US", "China": "CN", "Alemanha": "DE", "Japão": "JP"}
 
 
