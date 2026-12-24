@@ -436,8 +436,8 @@ def bloco_atividade() -> dict:
         s = pd.Series(en.carga_mwmed.values, index=pd.to_datetime(en.data))
         dias = pd.Series(en.dias.values, index=s.index)
         completo = s[[d >= t.days_in_month for t, d in zip(s.index, dias)]]
-        yoy = (completo / completo.shift(12) - 1) * 100
-        e = pd.DataFrame({"carga": s, "yoy": yoy}).loc["2010-01-01":].reset_index(names="data")
+        yoy = (completo / completo.shift(12, freq="MS") - 1) * 100  # pela data: mês incompleto fica fora, e contar 12 linhas trocaria o mês
+        e = pd.DataFrame({"carga": s, "yoy": yoy.reindex(s.index)}).loc["2010-01-01":].reset_index(names="data")
         e["data"] = e.data.dt.strftime("%Y-%m-%d")
         out["energia"] = {**tab(e, ["data", "carga", "yoy"], 1), "parcial": [t.strftime("%Y-%m-%d") for t in s.index if t not in completo.index]}
     cx = _csv(ECO / "comex.csv")

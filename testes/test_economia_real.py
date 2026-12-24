@@ -312,3 +312,17 @@ def test_confianca_desiste_quando_ipeadata_nao_conecta(monkeypatch):
         er.confianca()
     assert len(chamadas) == 1
     assert chamadas[0][1]["tentativas"] == 2 and chamadas[0][1]["timeout"][0] <= 30
+
+
+def test_energia_compara_com_o_mesmo_mes_mesmo_com_mes_incompleto_no_caminho(monkeypatch):
+    """Fevereiro de 2014 veio com 27 dias: contar 12 linhas para trás comparava janeiro de 2015 com dezembro de 2013."""
+    datas = pd.date_range("2013-01-01", "2015-12-01", freq="MS")
+    carga = [1000 * (1.1 ** (d.year - 2013)) + 50 * d.month for d in datas]
+    en = pd.DataFrame({"data": datas.strftime("%Y-%m-%d"), "carga_mwmed": carga,
+                       "dias": [27 if (d.year, d.month) == (2014, 2) else d.days_in_month for d in datas]})
+    monkeypatch.setattr(ep, "_csv", lambda caminho, **kw: en.copy() if caminho.name == "energia_carga.csv" else pd.DataFrame())
+    monkeypatch.setattr(ep, "_SGS", None)
+    t = ep.bloco_atividade()["energia"]
+    yoy = {l[0]: l[2] for l in t["linhas"]}
+    assert yoy["2015-01-01"] == pytest.approx((1210 + 50) / (1100 + 50) * 100 - 100, abs=0.05)
+    assert yoy["2014-02-01"] is None and yoy["2015-02-01"] is None  # sem o mês completo não há comparação
