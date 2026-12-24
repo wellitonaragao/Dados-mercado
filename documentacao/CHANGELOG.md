@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: gráfico vazio na aula de sinais
+
+Antes: a aula de construir e testar um sinal usava uma série de texto (regime da economia), e o gráfico saía vazio, com "NaN" no rótulo. Depois: usa o indicador antecedente do Brasil. Um teste impede séries de texto nos gráficos das aulas.
+
 ## 24/12/2026: trilhas da Academia viram cursos (5º lote)
 
 Antes: 279 aulas em 20 trilhas; as cinco trilhas de base tinham poucas aulas, não havia trilha sobre ASG, nem aulas de contabilidade de custos e de análise gráfica. Depois, 313 aulas em 21 trilhas:

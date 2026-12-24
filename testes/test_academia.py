@@ -26,6 +26,13 @@ def test_validador_sem_problemas():
     assert academia.validar(AC, SERIES, VISOES) == []
 
 
+def test_grafico_da_aula_nao_usa_serie_de_categoria():
+    """Regime e fase da Selic são texto: num gráfico de linha saem vazios, com NaN no rótulo."""
+    texto = {s["id"] for s in quantlab.lista_series(None) if s["natureza"] == "categoria"}
+    assert texto
+    assert [a["id"] for a in AC["aulas"] if texto & set((a.get("grafico") or {}).get("series") or [])] == []
+
+
 def test_modulos_cobrem_a_trilha():
     """Pedido de 24/12/2026: as trilhas viram cursos em módulos. Módulo com aula repetida ou faltando é erro."""
     assert {t["id"] for t in AC["trilhas"] if t.get("modulos")} >= {"macro", "econometria"}
