@@ -2,13 +2,24 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: trilhas da Academia viram cursos (2º lote)
+
+Antes: microeconomia, contabilidade, finanças corporativas e valuation tinham de 5 a 7 aulas cada. Depois:
+
+- **Microeconomia:** 19 aulas em 4 módulos (preferências, custos, estruturas de mercado, equilíbrio geral, externalidades, jogos, leilões, informação assimétrica e economia comportamental).
+- **Contabilidade:** 18 aulas em 5 módulos (escrituração, estoques, imobilizado, arrendamento, tributos, consolidação, instrumentos financeiros, bancos e seguradoras, projeções e sinais de fraude).
+- **Finanças corporativas:** 17 aulas em 4 módulos (projetos, custo de capital, emissões, conversíveis, tesouraria, gestão de risco, projetos no exterior, reestruturações e recuperação judicial).
+- **Valuation:** 18 aulas em 5 módulos (prêmio de risco no Brasil, dividendos, ponte até a ação, EVA, múltiplos por setor, empresas jovens, maduras, bancos, cíclicas, intangíveis, fechadas e cenários).
+
+As aulas deixaram de trazer o bloco de referências e as indicações de leitura. Leis e normas continuam citadas no texto; casos de empresas e gráficos continuam com fonte. Os botões de aula lida e de próxima aula ficam no fim dos exercícios.
+
 ## 24/12/2026: página travada quando as debêntures saem antes das NTN-B
 
 Antes: em véspera de feriado a ANBIMA publicou as debêntures do dia horas antes das NTN-B. Sem a taxa de referência, o gráfico de spreads em IPCA ficava vazio, o teste de fumaça reprovava e a página inteira deixava de ser atualizada. Depois: o painel de crédito só usa um dia quando as NTN-B dele também existem; até lá mostra o dia anterior.
 
 ## 24/12/2026: trilhas da Academia viram cursos (1º lote)
 
-Antes: cada trilha era uma lista de 5 a 9 aulas. Depois: cada trilha passa a ser um curso dividido em módulos, na ordem de estudo, com o capítulo do livro de referência em cada aula. Neste lote entram 55 aulas novas:
+Antes: cada trilha era uma lista de 5 a 9 aulas. Depois: cada trilha passa a ser um curso dividido em módulos, na ordem de estudo. Neste lote entram 55 aulas novas:
 
 - **Macroeconomia:** de 6 para 25 aulas (contas dos setores, moeda, longo prazo, mercado de trabalho, consumo, investimento, economia aberta, crises cambiais, regras de política, escolas de pensamento, inflação brasileira e grandes crises).
 - **Econometria:** de 6 para 32 aulas (regressão múltipla, variáveis instrumentais, painel, avaliação de políticas, logit, GMM, séries temporais, GARCH, VAR, cointegração, aprendizado de máquina e projeto empírico).
