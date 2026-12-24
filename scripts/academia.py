@@ -85,6 +85,12 @@ def validar(ac: dict, series: set[str] | None = None, visoes: set[str] | None = 
                     if not (isinstance(sec, dict) and isinstance(sec.get("titulo"), str) and sec["titulo"].strip()
                             and isinstance(par, list) and par and all(isinstance(x, str) and x.strip() for x in par)):
                         erros.append(f"{k}: seção {i + 1} do conteúdo completo sem título ou parágrafos")
+    for t in ac.get("trilhas", []):  # módulos do curso: cada aula da trilha em um módulo, e só em um
+        if t.get("modulos"):
+            nos = [x for m in t["modulos"] for x in m.get("aulas", [])]
+            da_trilha = [a["id"] for a in ac.get("aulas", []) if a.get("trilha") == t["id"]]
+            if sorted(nos) != sorted(da_trilha):
+                erros.append(f"trilha {t['id']}: módulos e aulas não batem: {sorted(set(nos) ^ set(da_trilha)) or 'aula repetida'}")
     for lab in ac.get("laboratorios", []):
         if lab.get("trilha") not in trilhas:
             erros.append(f"laboratório {lab.get('id')}: trilha desconhecida")
