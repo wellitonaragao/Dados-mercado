@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: trilhas da Academia viram cursos (4º lote)
+
+Antes: macro internacional e gestão de carteiras tinham 6 aulas cada, e não havia trilha sobre investimentos alternativos. Depois, com 20 aulas novas:
+
+- **Macro internacional:** 11 aulas (vantagem comparativa, tarifas e acordos, leitura de cotações, o que move o câmbio e geopolítica).
+- **Gestão de carteiras e risco:** 13 aulas (ETFs, lei fundamental da gestão ativa, execução de ordens, economia e preços de ativos, comportamento do investidor, otimização e ética).
+- **Investimentos alternativos (trilha nova):** 8 aulas (estrutura e taxas dos fundos fechados, imóveis, fundos imobiliários, infraestrutura e terras, matérias-primas, capital privado, fundos multimercado e ativos digitais).
+
 ## 24/12/2026: trilhas da Academia viram cursos (3º lote)
 
 Antes: ações, derivativos, renda fixa, títulos públicos e crédito tinham de 5 a 9 aulas cada. Depois, com 40 aulas novas:
