@@ -10959,13 +10959,11 @@ function acDesenharAula(a) {
   }
   const sx = secao("Exercícios – " + a.titulo, "Respostas e explicações aparecem na hora. O resultado fica salvo só neste navegador.");
   acExercicios(sx, a);
-  const sr = secao("Referências – " + a.titulo, "Fontes oficiais, livros-texto e artigos para aprofundar.");
-  sr.appendChild(recolhe("Ver as referências", el("ul", {class: "ac-ref"}, (a.referencias || []).map((r) => el("li", {text: r})))));
   const bLida = el("button", {type: "button", class: "opcao", text: AC_ST.lidas[a.id] ? "Aula marcada como lida" : "Marcar aula como lida"});
   bLida.setAttribute("aria-pressed", AC_ST.lidas[a.id] ? "true" : "false");
   bLida.onclick = () => { if (AC_ST.lidas[a.id]) delete AC_ST.lidas[a.id]; else AC_ST.lidas[a.id] = new Date().toISOString().slice(0, 10); acGravar();
     bLida.textContent = AC_ST.lidas[a.id] ? "Aula marcada como lida" : "Marcar aula como lida"; bLida.setAttribute("aria-pressed", AC_ST.lidas[a.id] ? "true" : "false"); };
-  sr.appendChild(el("div", {class: "atalhos ac-nav"}, bLida, pos > 0 ? acLink("← " + lista[pos - 1].titulo, "academia", {aula: lista[pos - 1].id}, "opcao") : null,
+  sx.appendChild(el("div", {class: "atalhos ac-nav"}, bLida, pos > 0 ? acLink("← " + lista[pos - 1].titulo, "academia", {aula: lista[pos - 1].id}, "opcao") : null,
     pos < lista.length - 1 ? acLink(lista[pos + 1].titulo + " →", "academia", {aula: lista[pos + 1].id}, "opcao") : null));
 }
 

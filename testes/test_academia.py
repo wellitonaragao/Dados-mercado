@@ -60,10 +60,9 @@ def test_visoes_da_academia_no_site():
 
 
 @pytest.mark.parametrize("aula", AC["aulas"], ids=lambda a: a["id"])
-def test_aula_tem_exercicios_e_referencias(aula):
+def test_aula_tem_exercicios_e_links(aula):
     assert len(aula["exercicios"]) >= 2
     assert "numero" in {e["tipo"] for e in aula["exercicios"]}
-    assert aula["referencias"] and all(len(r) > 15 for r in aula["referencias"])
     assert aula["links"]
 
 

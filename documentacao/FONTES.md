@@ -142,7 +142,7 @@ Nenhum coletor novo. A base do Quant Lab ganhou 13 séries montadas a partir de 
 - IBGE (SIDRA): PIB, taxa acumulada em 4 trimestres.
 - Fed de Nova York: prêmio de prazo e juro curto esperado do Treasury de 10 anos (modelo ACM) e juro neutro dos EUA (modelo Holston-Laubach-Williams).
 
-As referências das aulas são livros, artigos e publicações oficiais citados em cada aula; o texto é original.
+O texto das aulas é original. Leis e normas aparecem citadas no próprio texto; os casos de empresas trazem a fonte de cada fato.
 
 ## Pacotes de 22/12/2026
 

@@ -13,7 +13,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "config" / "academia"
 NIVEIS = ("essencial", "analista", "avancado")
 TIPOS_FORMULA = ("definicao", "identidade", "convencao", "modelo", "empirica")
-PARTES = ("objetivo", "introducao", "conceitos", "formulas", "exemplo", "grafico", "aplicacao", "limitacoes", "exercicios", "referencias", "links")
+PARTES = ("objetivo", "introducao", "conceitos", "formulas", "exemplo", "grafico", "aplicacao", "limitacoes", "exercicios", "links")
 
 
 def carregar(pasta: Path = PASTA) -> dict:
