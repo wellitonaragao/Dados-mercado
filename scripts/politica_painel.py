@@ -57,6 +57,8 @@ def montar() -> dict:
             out[casa] = {"cols": cols, "linhas": [[r[c] if c in ("nome", "partido", "uf") else _num(r[c]) for c in cols] for _, r in a.iterrows()]}
     n = _csv("noticias.csv")
     if len(n):
+        from ultimas_noticias import BLOQUEIO
+        n = n[~n.titulo.fillna("").map(lambda t: bool(BLOQUEIO.search(t)))]  # fundo de pensão fica fora do site
         n = n[n.data >= (hoje - timedelta(days=DIAS_NOTICIAS)).isoformat()].sort_values(["data", "hora"], ascending=False)
         out["noticias"] = [[r.data, r.hora, r.fonte, r.titulo, r.link, r.tema] for _, r in n.head(400).iterrows()]
     return out

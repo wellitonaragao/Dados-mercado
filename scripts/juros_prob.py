@@ -47,9 +47,15 @@ def fed(dff: pd.Series, n_datas: int = 260, n_reunioes: int = 6) -> list:
     ff = pd.read_csv(ARQ_FF, dtype={"data": str, "mes": str})
     precos = {d: dict(zip(g.mes, g.preco)) for d, g in ff.groupby("data")}
     datas = sorted(precos)[-n_datas:]
-    linhas = []
+    linhas, antes, d_antes = [], None, None
     for d in datas:
         p = precos[d]
+        # coleta parcial (o Yahoo às vezes não devolve todos os contratos): faltando um mês das 4 próximas reuniões que o dia
+        # anterior tinha, a data fica de fora e vale a última completa (por até 10 dias). Sem isso, a conta parava na 1ª reunião.
+        meses = [x[:7] for x in decisoes if x >= d][:4]
+        if antes and any(m not in p and m in antes for m in meses) and (pd.Timestamp(d) - pd.Timestamp(d_antes)).days <= 10:
+            continue
+        antes, d_antes = p, d
         r0 = dff[dff.index <= d]
         if r0.empty:
             continue

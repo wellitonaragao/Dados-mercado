@@ -170,6 +170,7 @@ TRADUCAO = [
     (r"ISM Non-Manufacturing PMI|ISM Services PMI|ISM Non-Manufacturing|ISM Services", "ISM de serviços"),
     (r"ISM Manufacturing PMI|ISM Manufacturing", "ISM da indústria"), (r"\bPrices\b", "– preços"),
     (r"^Core CPI", "Núcleo da inflação ao consumidor (CPI)"), (r"^CPI\b", "Inflação ao consumidor (CPI)"),
+    (r"^Core PCE Prices$", "Núcleo do PCE (trimestre, anualizado)"), (r"^PCE Prices$", "Inflação PCE (trimestre, anualizada)"),
     (r"Core PCE.*", "Núcleo do PCE"), (r"^PCE.*", "Inflação PCE"), (r"Nonfarm Payrolls|Non-Farm Payrolls", "Criação de vagas (payroll)"),
     (r"Unemployment Rate", "Taxa de desemprego"), (r"Initial Jobless Claims", "Pedidos de seguro-desemprego"),
     (r"Continuing Jobless Claims", "Seguro-desemprego contínuo"), (r"Retail Sales", "Vendas no varejo"),
@@ -194,6 +195,15 @@ def traduzir(ev: str) -> str:
     for a, b in TRADUCAO:
         t = re.sub(a, b, t)
     return re.sub(r"\s+", " ", t).strip()
+
+
+def rotulo(row) -> str:
+    """Nome da divulgação. O PCE mensal e o de 12 meses chegam com o mesmo nome em inglês; o tamanho do número diz qual é."""
+    t = traduzir(row.evento)
+    if re.fullmatch(r"(?:Core )?PCE price index", str(row.evento), re.I):
+        v = [abs(float(m.group())) for x in (row.anterior, row.consenso, row.resultado) if (m := re.search(r"-?\d+(?:\.\d+)?", str(x)))]
+        t += " (no mês)" if v and max(v) < 1.2 else " (em 12 meses)"
+    return t
 
 
 def fmt_surpresa(row) -> str:
@@ -221,7 +231,7 @@ def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
     x = d[(d.dt >= ini) & (d.dt < fim) & d.evento.str.contains(RE_IMPORTANTE, na=False)
           & d.pais.isin(["EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"])]
     # decisões de juros ficam com os calendários oficiais (Copom e Fed na Agenda): a Nasdaq às vezes erra o dia
-    x = x[~x.evento.str.contains(RE_JUROS, na=False) & ~x.evento.str.contains(r"Rate Projection|Index, |n\.s\.a|YTD|Diffusion|CAPEX|4-Week|Annualized|Price Index|External Demand|Capital Expenditure|Private Consumption", case=False, na=False)]
+    x = x[~x.evento.str.contains(RE_JUROS, na=False) & ~x.evento.str.contains(r"Rate Projection|Index, |n\.s\.a|YTD|Diffusion|CAPEX|4-Week|Annualized|(?<!PCE )Price Index|External Demand|Capital Expenditure|Private Consumption", case=False, na=False)]
     # Brasil: entram também as datas do Banco Central e da FGV e os dados de atividade, inflação, emprego e contas, mesmo sem consenso
     br = d[(d.dt >= ini) & (d.dt < fim) & (d.pais == "Brasil") & d.evento.str.contains(RE_BRASIL, na=False)]
     x = pd.concat([x, br[~br.index.isin(x.index)]])
@@ -234,7 +244,7 @@ def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
     x = x[unid.apply(lambda r: r.dropna().nunique() <= 1, axis=1)]
     x = x.drop_duplicates(["data_hora", "pais", "evento"]).sort_values("dt")
     x = x.fillna("")
-    return [[r.data_hora, r.pais, traduzir(r.evento), r.anterior, r.consenso, r.resultado, fmt_surpresa(r) if r.surpresa != "" else "", r.avaliacao]
+    return [[r.data_hora, r.pais, rotulo(r), r.anterior, r.consenso, r.resultado, fmt_surpresa(r) if r.surpresa != "" else "", r.avaliacao]
             for r in x.itertuples()][:160]
 
 
@@ -273,7 +283,7 @@ def ultimas(d: pd.DataFrame, hoje: pd.Timestamp, n: int = 40) -> list:
         return []
     x = d[d.surpresa.notna() & d.tipo.notna() & (d.dt <= hoje) & (d.surpresa != 0)
           & d.pais.isin(["EUA", "Zona do Euro", "Alemanha", "França", "Itália", "China", "Brasil"])].sort_values("dt", ascending=False)
-    return [[r.data_hora, r.pais, traduzir(r.evento), r.consenso if pd.notna(r.consenso) else "", r.resultado if pd.notna(r.resultado) else "", fmt_surpresa(r), r.avaliacao, r.tipo]
+    return [[r.data_hora, r.pais, rotulo(r), r.consenso if pd.notna(r.consenso) else "", r.resultado if pd.notna(r.resultado) else "", fmt_surpresa(r), r.avaliacao, r.tipo]
             for r in x.head(n).itertuples()]
 
 

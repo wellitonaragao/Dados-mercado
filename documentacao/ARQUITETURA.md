@@ -138,16 +138,6 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
 - **Mudança de 15/12/2026**: a página `research.html` saiu. O guia de impacto, o conceito da semana e o indicador em destaque vão para `academia.html#conceitos` (`visaoConceitos`), o assistente para `academia.html#assistente` e o tom dos bancos centrais para `brasil.html#bancoscentrais`. A coleta do briefing continua.
 
-### O que a etapa 13 entregou
-
-> Removida em 15/12/2026 a pedido dos donos do site: a página `institucional.html`, `scripts/institucional.py`, `config/institucional.json`, `config/regulatorio.json` e `testes/test_institucional.py` saíram do repositório (continuam no histórico do git). O registro abaixo fica como referência.
-
-- **Cálculo** `scripts/institucional.py` (`benchmarks`, `janelas`, `metricas`, funções da NTN-B, `taxa_parametro`, `cenario_base`, `retornos_cenario`, `risco_classes`, `piores_12m`, `validar_regulatorio` e `montar`), chamado por `scripts/gerar_painel.py` (`institucional_segura`); se falhar, a página sai sem os dados e a falha entra na lista da geração. Nenhum coletor novo.
-- **Configuração** `config/institucional.json` (aviso, meta de exemplo, choques e cenários, regras, temas educativos, exemplo de imunização) e `config/regulatorio.json` (normas, limites, ETTJ e agenda, com data de revisão).
-- **Página** `institucional.html`, interface em `scripts/painel_modelo.html` (funções `ins*` e `visao*` das cinco abas), grupo "Institucional" no menu. A meta digitada fica no `localStorage` (chave `ins_meta`).
-- **Testes** `testes/test_institucional.py` e as cinco abas no teste de fumaça.
-- **Dados institucionais privados.** O repositório e o site são públicos e só podem ter dados públicos e exemplos hipotéticos. Para usar carteiras, passivos ou dados de participantes de uma entidade, a proposta é processar localmente ou num repositório privado: os mesmos scripts (`institucional.py` e o núcleo do Quant Lab) leem um arquivo local fora do repositório (por exemplo, numa pasta listada no `.gitignore` ou num Google Drive da entidade) e geram uma página só para uso interno, sem publicar pelo GitHub Pages. Nada disso foi implementado. Observação: `config/metas_atuariais.json`, anterior a esta etapa, tem metas de planos e precisa ser revisto pelo dono à luz dessa regra; esta etapa não o usa nem o altera.
-
 ### O que a etapa 14 entregou
 
 - **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura. Cada aula tem `introducao` (o resumo à vista) e `completo` (seções `{titulo, paragrafos}` do conteúdo completo, desde 18/12/2026); o completo vai para `docs/academia_completo.json` e a página só o baixa quando a pessoa abre o bloco.

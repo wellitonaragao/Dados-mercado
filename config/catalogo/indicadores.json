@@ -144,7 +144,7 @@
    "essencial": {
     "o_que_e": "Título público que paga a inflação medida pelo IPCA mais uma taxa de juro fixa. É o Tesouro IPCA+ do Tesouro Direto.",
     "o_que_mede": "A taxa da NTN-B é o juro real que o mercado exige do governo, acima da inflação, para cada prazo.",
-    "por_que_importa": "Mostra quanto se ganha de verdade, protegido da inflação. Fundos de pensão e seguradoras usam como referência para metas atuariais.",
+    "por_que_importa": "Mostra quanto se ganha de verdade, protegido da inflação. Seguradoras e fundos de longo prazo usam como referência.",
     "alta": "O juro real exigido subiu: títulos já comprados perdem valor na marcação a mercado, mas quem compra agora trava um retorno real maior.",
     "queda": "O juro real exigido caiu: títulos já comprados se valorizam e novas compras travam um retorno real menor."
    },
@@ -156,7 +156,7 @@
     "analisar_junto": "DAP da B3, inflação implícita, Focus de IPCA, leilões do Tesouro e Treasuries indexados (TIPS).",
     "impactos_economia": "Juro real alto encarece a dívida pública e o investimento de longo prazo.",
     "impactos_mercados": "Define o desconto real aplicado a ações e a infraestrutura, e a atratividade de debêntures indexadas ao IPCA.",
-    "aplicacoes": "Casamento de passivos atuariais, comparação com a meta atuarial, construção de carteira de juro real e leitura do prêmio fiscal."
+    "aplicacoes": "Construção de carteira de juro real, proteção do poder de compra e leitura do prêmio fiscal."
    },
    "avancado": {
     "formula": "Preço = VNA × cotação, e cotação = soma dos fluxos (cupom e principal, em % do VNA) descontados por (1 + taxa)^(du/252).",
@@ -250,13 +250,13 @@
    },
    "analista": {
     "como_calculado": "A ANBIMA ajusta um modelo paramétrico (Svensson) às taxas dos títulos públicos prefixados e indexados ao IPCA. A inflação implícita sai da comparação entre as duas curvas.",
-    "por_que_acompanham": "Permite comparar prazos que não têm título, calcular taxas a termo e marcar a mercado carteiras e passivos.",
+    "por_que_acompanham": "Permite comparar prazos que não têm título, calcular taxas a termo e marcar carteiras a mercado.",
     "historico": "A base deste site começa em 26/11/2026; antes disso não há registro guardado aqui.",
     "influencias": "As mesmas do DI futuro e das NTN-B: decisões e comunicação do Copom, inflação corrente e esperada, risco fiscal, oferta de títulos nos leilões do Tesouro, câmbio e juros americanos.",
     "analisar_junto": "DI futuro, NTN-B, inflação implícita e Focus.",
     "impactos_economia": "Referência para o custo de capital de longo prazo.",
     "impactos_mercados": "Mudanças de nível e de inclinação mudam o valor de carteiras de renda fixa conforme a duration.",
-    "aplicacoes": "Desconto de fluxos de passivos atuariais, cálculo de taxas a termo e de duration."
+    "aplicacoes": "Desconto de fluxos de caixa, cálculo de taxas a termo e de duration."
    },
    "avancado": {
     "formula": "Svensson: y(t) = β1 + β2·[(1−e^(−λ1t))/(λ1t)] + β3·[(1−e^(−λ1t))/(λ1t) − e^(−λ1t)] + β4·[(1−e^(−λ2t))/(λ2t) − e^(−λ2t)].",
@@ -357,10 +357,10 @@
     "por_que_acompanham": "Comparar o retorno de um fundo com o índice certo mostra se o gestor agregou valor.",
     "historico": "A série pública do IMA começa em 2001; nesta página o histórico mais antigo aparece em frequência semanal.",
     "influencias": "Movimento da curva de juros, carrego, spreads de crédito (no IDA) e a duration de cada índice.",
-    "analisar_junto": "Duration e yield do índice, curva de juros, CDI e meta atuarial.",
+    "analisar_junto": "Duration e yield do índice, curva de juros e CDI.",
     "impactos_economia": "Indireto: reflete as condições de financiamento do governo e das empresas.",
     "impactos_mercados": "Fundos que seguem o índice compram e vendem na mudança da carteira teórica.",
-    "aplicacoes": "Benchmark de fundos e de políticas de investimento, e comparação com a meta atuarial."
+    "aplicacoes": "Benchmark de fundos e comparação com o CDI e com a inflação."
    },
    "avancado": {
     "formula": "Índice(t) = Índice(t−1) × Σ wi × (Pi(t) + cupons) / Pi(t−1), com pesos wi pelo valor de mercado.",
@@ -416,7 +416,7 @@
     "analisar_junto": "Núcleos, difusão, serviços subjacentes, IPCA-15, Focus e inflação implícita.",
     "impactos_economia": "Inflação alta reduz a renda real e aumenta a incerteza para investir.",
     "impactos_mercados": "Surpresas mexem na curva de juros, nas NTN-B e no câmbio.",
-    "aplicacoes": "Correção de passivos atuariais, cálculo do juro real e avaliação de ativos indexados."
+    "aplicacoes": "Correção de contratos, cálculo do juro real e avaliação de ativos indexados."
    },
    "avancado": {
     "formula": "Índice tipo Laspeyres modificado: variação = Σ wi × variação do item i, com pesos atualizados pela variação relativa de preços.",
@@ -472,7 +472,7 @@
     "analisar_junto": "Inflação implícita, curva de DI e atas do Copom.",
     "impactos_economia": "Expectativas desancoradas tornam a inflação mais persistente.",
     "impactos_mercados": "Revisões fortes costumam acompanhar movimentos da curva de juros.",
-    "aplicacoes": "Cenário-base para projeções de passivos, metas e retornos esperados."
+    "aplicacoes": "Cenário-base para projeções de juros, inflação e retornos esperados."
    },
    "avancado": {
     "formula": "Mediana das projeções válidas na data de corte; o sistema também publica média, desvio-padrão, mínimo e máximo.",
@@ -1452,13 +1452,13 @@
    },
    "analista": {
     "como_calculado": "O preço é a soma dos fluxos descontados pela taxa. A duration de Macaulay é a média dos prazos ponderada pelo valor presente de cada fluxo; a modificada divide por (1 + taxa); a convexidade usa os prazos ao quadrado; o DV01 é a duration modificada vezes o preço vezes 0,0001.",
-    "por_que_acompanham": "São a base para comparar títulos de prazos diferentes, montar hedge com DI futuro e controlar limites de risco de carteiras e planos de previdência.",
+    "por_que_acompanham": "São a base para comparar títulos de prazos diferentes, montar hedge com DI futuro e controlar limites de risco de carteiras.",
     "historico": "Não há série histórica: a medida depende do título e da taxa do momento. Com juros altos, a duration de um mesmo título é menor.",
     "influencias": "Prazo até o vencimento, tamanho e frequência dos cupons e nível da taxa.",
     "analisar_junto": "A curva de juros, o carry e roll-down e os cenários de choque.",
-    "impactos_economia": "Carteiras de bancos, fundos e previdência com duration alta sentem mais as mudanças de juros, o que pode amplificar movimentos.",
+    "impactos_economia": "Carteiras de bancos, fundos e seguradoras com duration alta sentem mais as mudanças de juros, o que pode amplificar movimentos.",
     "impactos_mercados": "Em altas fortes de juros, fundos de duration longa têm perdas de marcação maiores e podem sofrer resgates.",
-    "aplicacoes": "Dimensionar hedge (quantos contratos de DI para proteger uma carteira), casar ativos e passivos e simular perdas em cenários."
+    "aplicacoes": "Dimensionar hedge (quantos contratos de DI para proteger uma carteira) e simular perdas em cenários."
    },
    "avancado": {
     "formula": "P = Σ CF_t/(1 + y)^t. Macaulay D = Σ t·CF_t/(1 + y)^t / P. Modificada = D/(1 + y). Convexidade = Σ t(t + 1)·CF_t/(1 + y)^(t+2) / P. DV01 = Dmod × P × 0,0001. ΔP/P ≈ −Dmod·Δy + ½·Conv·Δy².",
@@ -4100,7 +4100,7 @@
   },
   {
    "id": "icf_regimes",
-   "nome": "Regimes macroeconômicos por país (Goldilocks, Reflation, Estagflação e Desaceleração)",
+   "nome": "Regimes macroeconômicos por país (Recuperação, Aquecimento, Estagflação e Desaceleração)",
    "visoes": [
     "indicadores"
    ],
@@ -4121,8 +4121,8 @@
     "o_que_e": "Uma classificação do momento de cada economia em quatro fases, conforme a atividade e a inflação estejam acelerando ou desacelerando.",
     "o_que_mede": "A direção da atividade, pelo indicador antecedente da OCDE, e a direção da inflação, pela média de 3 meses da inflação em 12 meses.",
     "por_que_importa": "Classes de ativos costumam ter desempenhos diferentes em cada fase; saber a fase ajuda a entender o pano de fundo das decisões de carteira.",
-    "alta": "Mudança para Reflation ou Goldilocks indica atividade acelerando; para Reflation ou Estagflação, inflação acelerando.",
-    "queda": "Mudança para Desaceleração ou Estagflação indica atividade perdendo força; para Desaceleração ou Goldilocks, inflação cedendo."
+    "alta": "Mudança para Aquecimento ou Recuperação indica atividade acelerando; para Aquecimento ou Estagflação, inflação acelerando.",
+    "queda": "Mudança para Desaceleração ou Estagflação indica atividade perdendo força; para Desaceleração ou Recuperação, inflação cedendo."
    },
    "analista": {
     "como_calculado": "O regime é definido pelo sinal da variação em 3 meses do CLI e da inflação suavizada. Variações menores que o limiar ficam marcadas como incertas e o regime só muda depois de 2 meses seguidos no novo quadrante. Os retornos por regime usam o regime que se conhecia 2 meses antes, para não usar informação futura.",
@@ -4276,7 +4276,7 @@
    },
    "avancado": {
     "formula": "Cada ferramenta tem a fórmula no tutorial; por exemplo, a regressão linear usa mínimos quadrados ordinários, β = (X'X)⁻¹X'y, com erro-padrão de Newey-West opcional.",
-    "limitacoes": "Contas com dados passados; preços de ações sem dividendos; sem custos, impostos ou passivos nas carteiras hipotéticas; testes com amostras curtas têm pouco poder.",
+    "limitacoes": "Contas com dados passados; preços de ações sem dividendos; sem custos ou impostos nas carteiras hipotéticas; testes com amostras curtas têm pouco poder.",
     "erros_comuns": "Tratar correlação como causa, usar séries em nível em regressões, testar muitas configurações e escolher a melhor, e ler resultado estatístico como recomendação de investimento.",
     "referencias": [
      "Hamilton (1994), Time Series Analysis, Princeton University Press",
@@ -4370,7 +4370,7 @@
    },
    "avancado": {
     "formula": "As fórmulas de cada aula indicam se são definição, identidade contábil, convenção de mercado, modelo teórico ou relação empírica, para não confundir teoria com evidência.",
-    "limitacoes": "As aulas são introdutórias a intermediárias e não substituem cursos completos; os exemplos de carteira e ALM são hipotéticos e não são recomendação.",
+    "limitacoes": "As aulas são introdutórias a intermediárias e não substituem cursos completos; os exemplos de carteira são hipotéticos e não são recomendação.",
     "erros_comuns": "Tratar uma relação empírica (como a curva de Phillips) como lei; tirar conclusões de um único período histórico.",
     "referencias": [
      "Banco Central do Brasil, Relatórios de Política Monetária e Estudos Especiais",

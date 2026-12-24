@@ -211,6 +211,10 @@ def classificar(d_curto: float, d_longo: float, limiar: float) -> tuple[str, str
         if max(abs(d_curto), abs(d_longo)) < limiar:
             return "estável", "a curva quase não mudou"
         return ("alta paralela", "curtos e longos subiram juntos") if (d_curto + d_longo) > 0 else ("queda paralela", "curtos e longos caíram juntos")
+    if d_curto < 0 < d_longo:
+        return "torção: inclinou", "curtos caíram e longos subiram"
+    if d_longo < 0 < d_curto:
+        return "torção: achatou", "curtos subiram e longos caíram"
     dominante = d_curto if abs(d_curto) >= abs(d_longo) else d_longo
     lado = "bull" if dominante < 0 else "bear"
     forma = "steepening" if incl > 0 else "flattening"

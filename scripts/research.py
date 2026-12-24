@@ -284,7 +284,11 @@ def _calendario(pasta: Path) -> pd.DataFrame:
 
 def _leituras(pasta: Path) -> pd.DataFrame:
     p = pasta / "cenario" / "leituras.csv"
-    return pd.read_csv(p, dtype=str) if p.exists() else pd.DataFrame()
+    if not p.exists():
+        return pd.DataFrame()
+    from ultimas_noticias import BLOQUEIO
+    d = pd.read_csv(p, dtype=str)
+    return d[~d.titulo.fillna("").map(lambda t: bool(BLOQUEIO.search(t)))]  # fundo de pensão fica fora do site
 
 
 # ------------------------------------------------------------------ "Entenda o impacto"

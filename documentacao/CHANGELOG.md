@@ -2,6 +2,29 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 24/12/2026: correção de números e site só de análise macroeconômica
+
+Revisão de todas as páginas, abas e botões.
+
+Antes e depois, por erro:
+
+- **Fed.** A página Posicionamento dizia que o mercado via 22 pontos-base de alta "até julho"; o certo era perto de 62. A coleta de 24/12 trouxe só 10 dos 15 contratos de Fed Funds, e a conta parava em janeiro. Agora uma coleta sem todos os contratos das próximas reuniões é ignorada (vale a última completa, por até 10 dias), a coleta tenta cada contrato três vezes, e a frase só aparece quando a reunião de julho está na conta.
+- **DI, DAP e dólar futuro com a bolsa fechada.** A variação comparava o último negócio com o ajuste de dois dias antes. Agora compara com o ajuste anterior ao pregão mostrado, e os rótulos dizem a data ("Último pregão, 23/12") em vez de "hoje".
+- **"No ano" e "No mês" nos gráficos de retorno acumulado.** Partiam do primeiro pregão do período e deixavam o retorno dele de fora (80/20: 7,34% no gráfico e 7,95% na tabela). Agora partem do último valor anterior ao período, como as tabelas.
+- **Núcleos do IPCA.** A página Brasil usava a média de quatro (4,40%) e a Economia real, a de sete (4,20%). As duas usam os sete.
+- **PIB do Focus.** 1,6949% virava 1,70% na página Fiscal, por dois arredondamentos. Agora 1,69%, como na página Brasil.
+- **Núcleo do PCE no calendário.** O dado do mês, o de 12 meses e o do trimestre anualizado tinham o mesmo nome. Agora o nome diz qual é.
+- **Movimentos da curva.** Quando os juros curtos caem e os longos sobem (ou o contrário), o texto diz "torção", e não mais "queda" ou "alta".
+- **CFTC.** Uma posição vendida, mas menor que o normal, aparecia como "muito comprada". Agora: "bem menos vendida que o normal".
+- **Yield do IRF-M.** No primeiro dia útil de vários trimestres há uma queda de 1 a 5 pontos que dura um dia, quando vence uma LTN. O gráfico deixa esses dias vazios; o arquivo não muda.
+- **Regimes.** As páginas Posicionamento e Indicadores próprios usam os mesmos quatro nomes (Recuperação, Aquecimento, Estagflação e Desaceleração) e explicam por que podem discordar: usam dados diferentes.
+- **Índices globais.** Um ETF com um dia a menos de dado começava os prazos em outra data que os demais.
+- **Textos.** "rendeu −0,02 p.p. abaixo do CDI", "captação líquida de R$ −14,7 bi", "+0 bps", "1 anos", datas "2012-03", hífen no lugar do sinal de menos e milhares sem ponto. A frase do Copom soma as chances de alta e de corte, em vez de citar só a segunda maior.
+
+O site passa a tratar só de economia e mercado: saíram os textos, tabelas, aulas e termos de outros assuntos, e o filtro de notícias foi ampliado.
+
+Testes novos em `testes/test_revisao_2412.py` e `testes/test_juros_prob.py`.
+
 ## 23/12/2026: conferência dos rótulos de todos os gráficos
 
 Antes: no mesmo gráfico, a etiqueta do último valor saía em formatos diferentes ("US$ 66,8 bi" ao lado de "−54"), e duas linhas perto do topo podiam trocar a ordem das etiquetas. Séries mensais curtas (FIDC, captação dos fundos) mostravam dias no eixo ("06/09, 13/09"). Os contratos futuros dos EUA apareciam como "−81,465k". O botão "No mês" deixava vazios os gráficos de dado mensal. No celular, os diagramas de transmissão encolhiam até a letra sumir, e os meses da sazonalidade do IPCA e os regimes do Quant Lab ficavam grudados.
@@ -323,7 +346,7 @@ Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o des
 
 ## 20/12/2026: skill "conselho de visões" (sempre ligada)
 
-- `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, passivo e risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Entra sozinha sempre que se forma ou revisa uma visão para o relatório macro (a pedido do usuário, ligada desde já).
+- `.claude/skills/conselho-de-visoes/SKILL.md`: texto próprio, inspirado no LLM Council de Karpathy, para pôr à prova uma visão de alocação com cinco conselheiros (cenário, preço, risco, advogado do contra, execução), revisão cruzada anônima e síntese de um presidente. Entra sozinha sempre que se forma ou revisa uma visão para o relatório macro (a pedido do usuário, ligada desde já).
 - `CLAUDE.md`: seção "Conselho de visões (sempre ligado)". Site, dados e workflows não mudam.
 
 ## 19/12/2026: revisão de código
@@ -549,17 +572,6 @@ Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o des
 
 - O histórico importado de planilha (IDA, IDA LIQ e NTN-B antes de 26/11/2026) passa a se chamar "histórico importado": arquivos `dados/anbima/importados/ida_retornos_historico_importado.csv` e `ntnb_historico_importado.csv`, coluna `fonte` com "Histórico importado" e "Histórico importado (retorno diário)". Valores sem nenhuma mudança. O nome anterior foi tirado também do histórico do git, a pedido do dono.
 
-## 15/12/2026, etapa 13: Investimentos institucionais
-
-- Nova página Institucional (`institucional.html`) com cinco abas no grupo "Institucional" do menu: benchmarks, juros reais contra a meta atuarial (`#metaatuarial`), cenários (`#cenariosins`), normas e limites (`#regulatorio`) e fundamentos de previdência e ALM (`#fundamentos`).
-- Benchmarks: CDI, Selic, IMA-B, IMA-B 5, IMA-B 5+, IRF-M, IDA-IPCA, IDA-DI, Ibovespa, ações globais e renda fixa dos EUA (ETFs ACWI e AGG em reais e em dólares) e o índice exterior 80/20, com retorno, retorno ao ano, volatilidade, pior queda, Sharpe, retorno acima do CDI e retorno real em 12 meses, 3, 5 e 10 anos e desde 2009; evolução em base 100 (nominal ou real) e correlações. Séries do Yahoo seguem marcadas como não oficiais. IHFA e IFMM ficaram de fora (sem fonte gratuita testada).
-- Juros reais contra a meta: taxa de cada NTN-B contra uma meta digitada (exemplo hipotético, guardado só no navegador), diferença em pontos-base, duration calculada e a da ANBIMA, percentil histórico por prazo (2, 5, 10 e 20 anos), fluxos de cada vencimento com choque de taxa e retorno até o vencimento com reinvestimento, retorno esperado de cada classe contra a meta e a taxa de juros parâmetro da Previc (ETTJ de 2026, Portaria Previc nº 324/2026) para uma duração digitada.
-- Cenários: base com o Focus e as curvas de hoje e três cenários hipotéticos (otimista, pessimista e estresse) com choques editáveis em Selic, IPCA, PIB, câmbio, curvas nominal e real, spreads, bolsa e volatilidade; retorno esperado de cada classe por regras explícitas, volatilidade e correlação dos últimos 60 meses, comparação do estresse com o pior movimento de 12 meses do histórico e exportação das premissas em JSON e CSV.
-- Normas e limites: resumo das Resoluções CMN nº 4.994/2022 (com a redação da nº 5.202/2025), CNPC nº 30/2018 e Previc nº 23/2023 e da Portaria Previc nº 324/2026, limites por segmento, por emissor e de concentração e agenda regulatória, pela Coletânea de Normas do MPS (edição 2026). Revisão manual a cada 180 dias, com aviso na página quando atrasar. A página avisa que não verifica conformidade.
-- Fundamentos: 11 temas (ALM, planos BD e CD, meta atuarial, imunização, casamento de fluxos, duration, solvência, liquidez, diversificação, otimização e limites dos modelos), cada um com prática e limitações, e um exemplo interativo hipotético de imunização.
-- Novos arquivos: `scripts/institucional.py`, `config/institucional.json`, `config/regulatorio.json`, `testes/test_institucional.py` (17 testes); 6 fichas no catálogo, 11 termos no glossário e cinco abas novas no teste de fumaça, que confere se a tabela do navegador repete as contas do Python.
-- Só dados públicos e exemplos hipotéticos; nenhuma carteira, passivo ou dado de participante. Nenhuma fonte paga. Ferramentas educacionais, não validadas para uso institucional nem recomendação de investimento.
-
 ## 15/12/2026, etapa 12: Research
 
 - Nova página Research (`research.html`) com três abas no grupo "Research" do menu: briefing macro do dia, comunicação dos bancos centrais (`#bancoscentrais`) e assistente de pesquisa (`#assistente`).
@@ -583,7 +595,7 @@ Pedido de 21/12/2026: rever tudo, da arquitetura aos cálculos, e melhorar o des
 - 13 séries novas na base do Quant Lab (IPCA serviços e monitorados, IGP-M, PIB, primário e nominal, dívida líquida, transações correntes, balança, reservas, prêmio de prazo e juro esperado ACM e juro neutro HLW), todas de arquivos já coletados.
 - 18 termos novos no glossário, que agora liga cada termo às aulas que o usam; 3 fichas novas no catálogo.
 - Novos arquivos: `config/academia/academia.json`, `config/academia/aulas/*.json` (7 trilhas), `scripts/academia.py`, `testes/test_academia.py`; a Academia entra no teste de fumaça (quatro abas e duas aulas, com resposta a um exercício).
-- Nenhuma fonte nova e nenhuma dependência paga. Exemplos de carteira, macroalocação e ALM são hipotéticos e não são recomendação.
+- Nenhuma fonte nova e nenhuma dependência paga. Exemplos de carteira e macroalocação são hipotéticos e não são recomendação.
 
 ## 15/12/2026, etapa 11: Quant Lab
 
