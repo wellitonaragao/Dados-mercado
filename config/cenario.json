@@ -1,81 +1,89 @@
 {
   "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O bloco 'implicacoes' só aparece (e só vai para a página) com \"mostrar_implicacoes\": true. Não citar entidade nem planos de previdência específicos. Cada região fala dos próprios mercados (pedido de 17/12/2026): as bolsas americanas (S&P 500, Nasdaq, Dow) ficam em EUA, num tema 'Bolsa'; o Ibovespa fica em Brasil, num tema 'Bolsa'; o tema 'Mercados' de Mundo trata de Europa, Ásia, emergentes e índices globais (ACWI), sem repetir os EUA. 'resumo_geral' é o corpo da leitura do dia e 'edicao' é o que muda de um dia para o outro (título, formato, abertura, notas, número do dia e \"Fique atento\"); as regras estão em '_estilo' e são conferidas por scripts/resumo_diario.py. Se 'edicao.data' for diferente de 'atualizado_em', a página mostra só o texto. Os eventos com 'id' (juros-altos e investimento-ia, pedido de 23/12/2026) são fixos: atualize o texto deles como o dos outros, sem tirar nem trocar o 'id'. Se sumirem daqui, a página mostra a cópia guardada em config/eventos_fixos.json.",
   "_estilo": "Leitura do dia (pedidos de 21/12/2026: não pode ficar repetitiva e deve ter o jeito de uma newsletter de colunista, humana e gostosa de ler). ANTES de escrever, rode 'python scripts/resumo_diario.py pauta': mostra os formatos livres, os assuntos gastos, o que venceu do 'Fique atento' e o que saiu do normal. DEPOIS, rode 'python scripts/resumo_diario.py conferir' e ajuste até passar; ele registra a edição em dados/cenario/edicoes.json, que vai no mesmo commit. 1) VOZ. Escreva como quem entende do assunto e conta o dia a um amigo: frase curta depois de frase longa, nomes de pessoas no lugar de 'o mercado', uma imagem do cotidiano no lugar do jargão, ironia leve quando couber. Cada trecho defende uma ideia, e não só lista o que houve: diga o que o fato revela, quem ganha, quem fica apertado, o que quase ninguém notou, e feche com uma frase que fique. A opinião é sobre o que os fatos mostram e vem sempre apoiada neles; nunca é conselho de compra ou venda, nem torcida por político ou partido. Sem piada com perda ou tragédia. Explique cada sigla em meia frase. Causa só com fonte; sem ela, 'pode' ou 'costuma'. Frase entre aspas só se estiver na fonte, com o nome de quem disse. Nada de 'eu', de assinatura nem de bastidor inventado (não houve almoço, viagem nem conversa com fonte). Sem travessão e sem citar entidade nem planos de previdência. 2) UMA HISTÓRIA por dia, a que mais mudou desde a última edição. 'edicao.formato' alterna entre historia (um fato só: de onde veio e até onde pode chegar), contraste (dois mercados que contam histórias diferentes), pergunta (a dúvida do dia, com o que pesa de cada lado), numero (parte de um número pouco comum) e semana (segunda ou sexta), sem repetir os das duas últimas edições. 'edicao.titulo': até 90 letras, diz a conclusão, sem data e sem ponto final. 3) 'edicao.abertura': a carta que abre a edição, em 2 parágrafos (\\n\\n), de 40 a 100 palavras, sem números e sem cumprimento (a página põe 'Bom dia', 'Boa tarde' ou 'Boa noite' e fecha com 'Boa leitura'). O primeiro liga o momento (a semana, a data, o clima) à história do dia e já diz a tese. O segundo começa com 'Nesta edição' e adianta as notas como quem dá vontade de ler. 4) 'resumo_geral': a história, em 3 a 5 parágrafos separados por linha em branco, de 150 a 290 palavras e até 8 números. O que aconteceu, o que está por trás, o que contraria essa leitura e o que isso tem a ver com o Brasil, com um fecho que toma posição sobre o que está em jogo. Não percorra Brasil, exterior e agenda. Não comece parágrafo com 'No Brasil', 'Lá fora' ou 'Para acompanhar'. 5) 'edicao.notas': de 3 a 5 notas {'titulo', 'texto'}, cada uma com um só fato e um ponto de vista. Título de até 45 letras que atiça sem enganar, se entende sozinho (sem imagem que só o texto explica; 'mudou de sala' confundiu em 23/12/2026) e não se repete em 5 edições. Texto de 12 a 90 palavras, e tamanhos diferentes: uma delas pode ter só duas frases. É aqui que voltam os assuntos gastos e os das edições anteriores, só se andaram e dizendo o que mudou. Prefira o detalhe revelador (uma empresa, um preço, um nome) à cotação, que já está no quadro Números do dia. 6) 'edicao.atento': 'Fique atento', de 2 a 5 itens {'texto', 'quando': 'AAAA-MM-DD'}, em ordem de data; 'quando' só falta no que não tem dia marcado. Diga o que esperar e por que importa. O que venceu volta na edição seguinte, com a resposta. 7) 'edicao.numero': {'indicador': id de config/visao_geral.json, 'valor': como aparece na página, 'texto': uma frase}. Traga um número que não está na história; o indicador não se repete em 5 edições. 8) O MESMO TOM NOS OUTROS NÍVEIS (pedido de 22/12/2026): 'Em 30 segundos' e 'Análise completa' não podem parecer escritos por outra pessoa. 'mudancas' é o 'Em 30 segundos': de 4 a 6 frases que se leem em meio minuto, até 115 palavras e 8 números no total. Cada uma diz o fato e o que ele significa, sem sequência de percentuais; a última aponta o que vem a seguir. 'focos[].titulo' (até 60 letras, em minúscula depois de 'Brasil:', com a ideia e não o assunto) e 'focos[].leitura' (1 ou 2 parágrafos, de 60 a 120 palavras, até 6 números) são a 'Análise completa': uma pequena história por região, com ponto de vista e fecho, sem repetir as frases da leitura do dia nem das notas. Os dados detalhados continuam em 'temas', e 'manchete' segue curta e direta. 'riscos' em duas frases: o que pode dar errado e quem sente. 9) As aberturas de Política (config/analise_politica.json) e de Posicionamento (config/analise.json) seguem a mesma VOZ; as medidas de cada uma estão no '_comentario' do arquivo.",
-  "atualizado_em": "2026-12-23",
-  "resumo_geral": "Em Washington, quase ninguém concorda com quase nada. Por isso chamou a atenção o placar de segunda-feira na Câmara: 331 a 0 para apertar a venda de chips de inteligência artificial à China. O Senado já tinha aprovado o texto no domingo, sem uma voz contra. Faltava só a assinatura de Donald Trump, e foi ali que o consenso emperrou. \"Vamos ver\", respondeu ele na terça, segundo a ABC News.\n\nA hesitação tem endereço, e ele fica em Wall Street. Trump disse ao Wall Street Journal temer que a lei derrube as ações das fabricantes de chips. O mercado já deu uma amostra: a bolsa da Coreia, terra de gigantes do setor, caiu 2,3%. O projeto proíbe vender à China os modelos mais avançados e aperta o atalho de alugá-los pela nuvem. Para quem fabrica, é um cliente enorme do lado de fora da porta.\n\nHá um detalhe que pouca gente notou. O presidente tem dez dias para decidir, sem contar os domingos, e o atual Congresso acaba em 3 de janeiro. Conforme a data em que o texto foi entregue, lembra o site Tech Times, ficar calado pode transformar o projeto em lei ou deixá-lo morrer na gaveta.\n\nPequim prometeu contramedidas e tem uma carta conhecida, as terras raras, minerais usados de carros elétricos a mísseis. A suspensão dos controles chineses sobre eles acaba em 10 de janeiro. O Brasil, que vende minério à China e tem as suas próprias terras raras, assiste da primeira fila. Voto unânime costuma encerrar conversa. Este abriu uma, e ela vai atravessar o réveillon.",
+  "atualizado_em": "2026-12-24",
+  "resumo_geral": "Luiz Carlos Trabuco montou a equipe da Fazenda como quem organiza uma ceia de família: chamou parentes que não concordam sobre a conta. Samuel Pessôa, crítico antigo da política econômica do PT, vai cuidar da Política Econômica. Laura Carvalho, professora da USP e autora de \"Valsa Brasileira\", fica com as Reformas Econômicas.\n\nA diferença entre os dois não é de estilo. Pessôa defende segurar o ganho real do salário mínimo em 0,5% ao ano e rever os pisos de saúde e educação, lembra o Metrópoles. Carvalho prefere cortar benefícios tributários e cobrar mais dos ricos, para abrir espaço ao investimento público. Um olha primeiro para o gasto; a outra, para quem não paga.\n\nO investidor gostou, sem abrir champanhe. O dólar cedeu 0,10%, para R$ 5,65, e o juro futuro para 2029 terminou quase onde estava, em 13,38%. \"São pessoas que pensam diferente, mas em nome de um todo\", disse o economista Cesar Bergo. É a leitura generosa. A outra é que time com duas ideias de jogo depende muito do técnico.\n\nE o técnico tem pouco tempo. As contas de 2027 já contam com receita difícil de garantir, e a dívida continua subindo. Felipe Salto, que dirigiu a IFI, o órgão do Senado que vigia as contas públicas, vai para o Tesouro e conhece essa aritmética de cor. Divergência dentro de casa pode melhorar uma decisão. Só não pode adiá-la: quem empresta ao país cobra pela demora, e cobra todo dia.",
   "edicao": {
-    "data": "2026-12-23",
-    "formato": "historia",
-    "titulo": "O raro consenso de Washington contra a China parou na mesa de Trump",
-    "abertura": "A antevéspera de Natal costuma ser dia de esvaziar a mesa. Na de Donald Trump, sobrou um papel difícil: a lei que limita a venda de chips à China, aprovada sem nenhum voto contra. Quando todos concordam e só um hesita, vale a pena perguntar o que ele está vendo.\n\nNesta edição, você também encontra uma reforma que ganhou prazo e perdeu certeza, um consumidor americano de mau humor, um barril que não quis saber de trégua e uma varejista que pede um desconto de assustar.",
+    "data": "2026-12-24",
+    "formato": "contraste",
+    "titulo": "Trabuco pôs na mesma equipe duas ideias opostas sobre como fechar as contas",
+    "abertura": "Véspera de Natal é dia de sentar à mesa com quem pensa diferente e torcer para a conversa não azedar. O novo ministro da Fazenda resolveu fazer disso um método de trabalho. A equipe que ele apresentou reúne visões que passaram anos em lados opostos do debate, e o resultado depende de quem terá a última palavra.\n\nNesta edição, você também encontra uma inflação que acertou a previsão e mesmo assim incomodou, uma trégua que ganhou meses, outra que se mede em horas e um barril que devolveu quase tudo o que tinha subido na véspera.",
     "notas": [
       {
-        "titulo": "O adiamento da reforma ficou em aberto",
-        "texto": "O Supremo votava pelo computador, no plenário virtual, o adiamento da reforma tributária. Havia três votos a favor quando o ministro Flávio Dino pediu para levar o caso ao plenário presencial, conta o Terra. A votação só volta em fevereiro. Até lá vale o acordo: os novos impostos começam em março, e não em janeiro. A espera pode custar até R$ 11,3 bilhões à União, na conta preliminar da AGU, que defende o governo na Justiça. As empresas ganharam tempo, mas vão usá-lo sem saber se ele será confirmado."
+        "titulo": "A inflação veio no alvo e preocupou",
+        "texto": "O IPCA-15 subiu 0,67% em dezembro e fechou o ano em 5,08%, quase o que se previa. O susto estava no recheio: os serviços subjacentes, aqueles que mostram a tendência dos preços, avançaram 0,72%, contra 0,47% esperados, segundo o InfoMoney. Comer fora ficou 1,10% mais caro no mês. Tomate caro passa com a safra. Serviço caro costuma ficar, e é esse que tira o sono do Banco Central."
       },
       {
-        "titulo": "O consumidor americano fechou a cara",
-        "texto": "A confiança medida pelo Conference Board caiu de 102,4 para 92,2 em dezembro, quando se esperava alta. Dias antes, a pesquisa da Universidade de Michigan mostrava melhora. Dois termômetros, dois pacientes. Se o mau humor chegar ao caixa das lojas, o Fed terá um motivo a mais para pensar antes de subir os juros."
+        "titulo": "Washington e Pequim compram seis meses",
+        "texto": "A trégua comercial, que vencia em 10 de janeiro, agora vai até 10 de julho. Os dois lados mantêm tarifas baixas e aliviam as restrições às exportações, terras raras incluídas, conta a NPR. O Ministério do Comércio chinês confirmou. Falta saber se Trump assina a lei dos chips, que pode estragar o clima."
       },
       {
-        "titulo": "Nem ataque, nem acordo",
-        "texto": "Trump recebeu Gadi Eisenkot, o novo líder de Israel, e disse não buscar \"nada imediato\" contra o Irã, segundo o Times of Israel. O bloqueio continua, e os ataques a petroleiros também. O Brent subiu 3,6%, para US$ 93,90. Para o petróleo, a falta de plano também é notícia."
+        "titulo": "O petróleo devolveu o susto",
+        "texto": "O Brent caiu 3,5% na quarta, para US$ 90,65, depois que Trump afastou um ataque imediato ao Irã. Os navios continuam sendo atingidos. O preço caiu, em boa parte, por causa de uma frase, e frase muda de um dia para o outro."
       },
       {
-        "titulo": "A bolsa parou para respirar",
-        "texto": "Depois de quatro altas, o Ibovespa caiu 0,86%, para 165.945 pontos, com Banco do Brasil e Vale entre os pesos. O minério de ferro perto de US$ 85, o menor preço desde 2022, ajuda a entender a Vale."
+        "titulo": "O Fed ganhou um empate",
+        "texto": "O núcleo do PCE, a inflação que o banco central americano acompanha, subiu 0,2% em novembro, menos que o previsto. Em 12 meses, porém, bateu 3,4%, o maior ritmo desde outubro de 2023. Quem quer juro parado cita o primeiro número; quem quer alta, o segundo."
       },
       {
-        "titulo": "Um desconto de assustar",
-        "texto": "O plano de recuperação judicial da Casas Bahia prevê desconto de até 84% para credores, segundo o InfoMoney. A ação chegou a subir na manhã de terça. Para o acionista, dívida menor é alívio; para quem emprestou, é a conta do juro alto chegando."
+        "titulo": "Uma trégua de Natal com prazo curto",
+        "texto": "Já está valendo a pausa entre Rússia e Ucrânia, que vai até o fim do dia 25. Horas antes, bombardeios russos mataram pelo menos 17 civis. \"Responderemos na mesma moeda se a Rússia violar a trégua\", avisou Zelensky."
       }
     ],
     "numero": {
-      "indicador": "ust2",
-      "valor": "4,86%",
-      "texto": "é o juro do título americano de 2 anos, acima de 95% das leituras dos últimos dez anos: o prazo que mais escuta o Fed continua contando com juro alto."
+      "indicador": "vix",
+      "valor": "17,35",
+      "texto": "é o VIX, o medidor de nervosismo da bolsa americana: caiu 8 pontos em uma semana, sinal de que o investidor chegou ao Natal bem mais calmo do que estava."
     },
     "atento": [
       {
-        "quando": "2026-12-23",
-        "texto": "Às 9h sai o IPCA-15, a prévia da inflação. A expectativa é de 0,66% no mês e 5,07% em 12 meses, segundo o Rio Times; seria a primeira vez acima de 5% desde setembro de 2025. Às 10h30 é a vez do PCE, a inflação que o Fed acompanha, e do PIB americano."
+        "quando": "2026-12-28",
+        "texto": "A B3 reabre depois do feriado, com três pregões até o fim do ano e pouca gente operando. É o primeiro Focus depois do IPCA-15: se a projeção de 2027, hoje em 5,38%, subir outra vez, o corte da Selic fica mais longe."
       },
       {
-        "quando": "2026-12-24",
-        "texto": "A B3 fecha na quinta e na sexta, e Nova York encerra mais cedo na quinta. No mesmo dia deve começar a trégua de Natal entre Rússia e Ucrânia."
+        "quando": "2026-12-31",
+        "texto": "Começa a segunda das três pausas combinadas entre Rússia e Ucrânia. Se a primeira for respeitada, a conversa sobre um cessar-fogo mais longo ganha força."
       },
       {
-        "quando": "2027-01-02",
-        "texto": "Se o projeto dos chips foi entregue a Trump na terça-feira, o prazo para ele decidir termina aqui. Se a entrega formal veio depois, o prazo passa do fim do atual Congresso, e o silêncio pode enterrar o texto."
+        "quando": "2027-01-01",
+        "texto": "Termina o prazo de Trump para decidir sobre os limites à venda de chips à China, segundo o Eurasia Business News. No mesmo dia, o Irã promete barrar em Ormuz os navios que passarem por portos de Israel."
       },
       {
-        "quando": "2027-01-10",
-        "texto": "Vence a trégua comercial entre Estados Unidos e China, e com ela a suspensão dos controles chineses sobre terras raras. Pequim fala em extensão, sem dizer até quando."
+        "quando": "2027-01-05",
+        "texto": "Posse de Lula e dos ministros. Bruno Moretti, no Planejamento, e os nomes do MDB ainda esperam o anúncio oficial."
       }
     ]
   },
   "mudancas": [
-    "O Congresso americano aprovou sem nenhum voto contra limites à venda de chips para a China. Trump ainda não disse se assina.",
-    "Pequim promete reagir, e a trégua comercial vence em 10 de janeiro.",
-    "O Supremo só decide em fevereiro se confirma o adiamento da reforma tributária. Até lá, a cobrança segue marcada para março.",
-    "O petróleo passou de US$ 93 porque os ataques a navios não param. Isso complica a conta da inflação aqui e lá fora.",
-    "O consumidor americano ficou bem mais pessimista, um sinal de que o juro alto começa a pesar.",
-    "Hoje saem a prévia da inflação brasileira, às 9h, e a inflação que o Fed acompanha."
+    "Trabuco fechou a equipe da Fazenda com economistas de visões opostas. O mercado gostou, sem euforia.",
+    "A prévia da inflação terminou o ano em 5,08%, como se esperava, mas os serviços subiram mais do que deviam. É a parte que mais demora a ceder.",
+    "Estados Unidos e China esticaram a trégua comercial até julho. A lei dos chips segue sem resposta de Trump.",
+    "O petróleo voltou para perto de US$ 90 e aliviou parte da pressão sobre os preços.",
+    "A inflação americana não deu ao Fed um motivo para parar.",
+    "A B3 só reabre na segunda-feira, dia de saber se o Focus piorou."
   ],
   "focos": [
     {
       "id": "brasil",
       "nome": "Brasil",
-      "manchete": "O Ibovespa caiu 0,86% depois de quatro altas, o dólar ficou em R$ 5,66, e o Supremo deixou para fevereiro o julgamento sobre o adiamento da reforma tributária. O IPCA-15 sai às 9h desta quarta-feira (23/12).",
-      "titulo": "a etiqueta sobe e a loja esvazia",
-      "leitura": "O Brasil chega ao Natal com uma vitrine estranha. Os preços sobem, com a prévia da inflação perto de voltar aos 5% em 12 meses, e o movimento cai. O Ipea mostra que o consumo das famílias encolheu pelo segundo trimestre seguido e que o comércio recuou 1,3%. A parte da renda que vai para pagar dívidas nunca foi tão grande.\n\nO emprego ainda segura a cena, com desocupação no menor nível da série. É por isso que o Banco Central não tem pressa: vê a economia esfriar, mas ainda não vê o preço obedecer. O dado de hoje diz qual das duas forças está ganhando. Para quem parcelou a ceia, a resposta já chegou na fatura.",
+      "manchete": "O Ibovespa subiu 0,63%, para 166.987 pontos, o dólar foi a R$ 5,65, e Trabuco confirmou a equipe da Fazenda. O IPCA-15 fechou o ano em 5,08%, com serviços acima do esperado. A B3 só reabre em 28/12.",
+      "titulo": "a conta do restaurante conta mais que a feira",
+      "leitura": "O preço do tomate rende manchete, mas é o do prato feito que explica por que a Selic não cai. Na prévia de dezembro, os alimentos puxaram a alta, como todo mundo temia. O que pouca gente previa era ver o reajuste espalhado: quase dois em cada três itens pesquisados ficaram mais caros.\n\nIsso acontece enquanto a economia perde força, e aí mora a dúvida do Banco Central. Com crédito caro e consumo em queda, os serviços deveriam estar perdendo fôlego. A equipe nova da Fazenda ajuda no humor, e o juro futuro mal se mexeu com ela. Para o Copom cortar, nome bom não basta: falta o garçom parar de trazer cardápio novo.",
       "temas": [
         {
           "tema": "Política monetária",
           "direcao": "estavel",
           "avaliacao": "atencao",
-          "texto": "A Selic segue em 13,75%. No Focus de 21/12, a mediana para o fim de 2027 caiu de 13% para 12,75%, mesmo com a inflação esperada mais alta. Para Gabriel Mollo (Daycoval), o Banco Central reforçou que a taxa deve ficar parada no curto prazo, e o relatório de 17/12 só vê a inflação de volta ao limite de 4,5% no 1º trimestre de 2028. O Estadão lembra que o PIB fraco não basta para cortar juros, porque a economia hoje cresce menos sem pressionar os preços. O Itaú espera Selic de 13,75% no fim de 2027, acima do Focus. A próxima decisão do Copom é em janeiro.",
+          "texto": "A Selic segue em 13,75%, e a próxima decisão do Copom é em 27 de janeiro. Depois do IPCA-15, Alberto Ramos (Goldman Sachs) disse que a inflação de serviços segue alta e espalhada e pede política monetária conservadora. A XP espera o primeiro corte em junho e Selic de 12,50% no fim de 2027; o C6 e o Itaú veem 13,75% até lá. No Focus de 21/12, a mediana para o fim de 2027 caiu de 13% para 12,75%. O relatório do Banco Central de 17/12 só vê a inflação de volta ao limite de 4,5% no 1º trimestre de 2028.",
           "fontes": [
+            {
+              "nome": "Tribuna do Sertão – juros futuros em 23/12",
+              "link": "https://www.tribunadosertao.com.br/geral/2026/12/23/1052093-taxas-fecham-estaveis-entre-novos-nomes-da-equipe-economica-e-ipca-15"
+            },
+            {
+              "nome": "InfoMoney – serviços e núcleos do IPCA-15 (23/12)",
+              "link": "https://www.infomoney.com.br/economia/ipca-15-anualizado-e-o-mais-alto-em-4-anos-e-pressao-deve-continuar-em-2027/"
+            },
             {
               "nome": "O Tempo – Focus de 21/12",
               "link": "https://www.otempo.com.br/economia/2026/12/21/focus-mercado-aumenta-expectativa-de-inflacao-em-2027-e-reduz-a-de-juros"
@@ -102,15 +110,15 @@
           "tema": "Inflação",
           "direcao": "alta",
           "avaliacao": "ruim",
-          "texto": "O IPCA está em 4,82% em 12 meses, acima do teto da meta de 4,5%. No Focus de 21/12, a inflação esperada para 2026 ficou em 5,20%, e a de 2027 subiu de 5,32% para 5,38%; a de 2028 foi a 4,07%. O IPCA-15 de dezembro sai em 23/12, às 9h, e o consenso citado pelo Rio Times é de 0,66% no mês e 5,07% em 12 meses; a XP espera 0,72% e 5,13%. O Ipea mostrou que novembro pesou mais para os mais pobres, com tomate, cebola e carnes mais caros. O Banco Central projeta 5,5% em 2026 e 5,1% em 2027.",
+          "texto": "O IPCA-15 subiu 0,67% em dezembro, depois de 0,22% em novembro, e fechou 2026 em 5,08%, o maior nível em 12 meses desde setembro de 2025. Alimentação (1,34%), transportes (0,78%) e habitação (0,65%) responderam por cerca de 82% da alta. Os serviços subjacentes subiram 0,72%, contra 0,47% previstos, e passaram de 5,4% para 5,6% em 12 meses; a difusão foi de 57,5% para 64%. O IPCA cheio está em 4,82%. No Focus de 21/12, a projeção para 2026 é de 5,20% e a de 2027, de 5,38%; a XP espera 5,5% em 2027. O Banco Central projeta 5,5% em 2026 e 5,1% em 2027.",
           "fontes": [
             {
-              "nome": "The Rio Times – abertura de 23/12",
-              "link": "https://www.riotimesonline.com/brazils-financial-morning-call-for-wednesday-december-23-2026/"
+              "nome": "Terra/Reuters – IPCA-15 de dezembro (23/12)",
+              "link": "https://www.terra.com.br/economia/alimentos-pressionam-em-dezembro-e-ipca-15-em-12-meses-fecha-2026-em-508,6c3ba7c1dcfcfb2eb9b3fa1fbedd3e85nusds7ww.html"
             },
             {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+              "nome": "InfoMoney – serviços e núcleos do IPCA-15 (23/12)",
+              "link": "https://www.infomoney.com.br/economia/ipca-15-anualizado-e-o-mais-alto-em-4-anos-e-pressao-deve-continuar-em-2027/"
             },
             {
               "nome": "O Tempo – Focus de 21/12",
@@ -136,13 +144,13 @@
         },
         {
           "tema": "Juros",
-          "direcao": "baixa",
+          "direcao": "estavel",
           "avaliacao": "atencao",
-          "texto": "Em 22/12, os juros futuros fecharam mistos, com queda nos prazos longos, segundo o InfoMoney: o DI de janeiro de 2028 subiu para 13,58% e o de janeiro de 2029 ficou em 13,44%, enquanto o de janeiro de 2035 caiu para 13,77%. O alívio nos longos veio mesmo com o petróleo em alta. O Valor aponta semana de pouco volume, saída de recursos típica do fim de ano e piora nas projeções de 2027. O IPCA-15 de 23/12 é o próximo teste.",
+          "texto": "Em 23/12, os juros futuros subiram pela manhã com o IPCA-15 e devolveram quase tudo depois da confirmação da equipe da Fazenda: o DI de janeiro de 2028 fechou em 13,54%, o de janeiro de 2029 em 13,38% e o de janeiro de 2031 em 13,57%. O volume foi baixo. Os nomes já circulavam na véspera, o que ajuda a explicar a reação pequena.",
           "fontes": [
             {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+              "nome": "Tribuna do Sertão – juros futuros em 23/12",
+              "link": "https://www.tribunadosertao.com.br/geral/2026/12/23/1052093-taxas-fecham-estaveis-entre-novos-nomes-da-equipe-economica-e-ipca-15"
             },
             {
               "nome": "Valor – juros futuros em 21/12",
@@ -162,8 +170,12 @@
           "tema": "Fiscal",
           "direcao": "misto",
           "avaliacao": "atencao",
-          "texto": "A IFI calcula que a dívida bruta, hoje em 83,3% do PIB, pode chegar a 109,7% em 2037, e que seria preciso superávit de 2,7% do PIB por ano para estabilizá-la. O Tesouro precisa captar R$ 2,17 trilhões em 2027. O pacote fiscal perdeu de R$ 8 bilhões, na conta do ministro Bruno Moretti, a R$ 18,8 bilhões, na de João Pedro Leme (Tendências). O acordo homologado pelo ministro Dias Toffoli, do Supremo, adia para março a cobrança dos novos tributos da reforma. O ministro Flávio Dino suspendeu o julgamento virtual que o confirmaria, com três votos a favor, e o caso só volta em fevereiro; até lá, o acordo vale. A AGU estima custo de até R$ 11,3 bilhões para a União em 2027, número ainda preliminar. Um estudo citado pelo Valor avalia que o ajuste fiscal pode ter efeito de política social no próximo governo.",
+          "texto": "Trabuco confirmou em 23/12 George Santoro (Secretaria-Executiva), Felipe Salto (Tesouro), Samuel Pessôa (Política Econômica) e Laura Carvalho (Reformas Econômicas); a Receita e a PGFN ficam como estão. A IFI calcula que a dívida bruta, hoje em 83,3% do PIB, pode chegar a 109,7% em 2037, e que seria preciso superávit de 2,7% do PIB por ano para estabilizá-la. O Tesouro precisa captar R$ 2,17 trilhões em 2027. O pacote fiscal perdeu de R$ 8 bilhões, na conta do ministro Bruno Moretti, a R$ 18,8 bilhões, na de João Pedro Leme (Tendências). O acordo homologado pelo ministro Dias Toffoli, do Supremo, adia para março a cobrança dos novos tributos da reforma. O ministro Flávio Dino suspendeu o julgamento virtual que o confirmaria, com três votos a favor, e o caso só volta em fevereiro; até lá, o acordo vale. A AGU estima custo de até R$ 11,3 bilhões para a União em 2027, número ainda preliminar. Um estudo citado pelo Valor avalia que o ajuste fiscal pode ter efeito de política social no próximo governo.",
           "fontes": [
+            {
+              "nome": "Metrópoles – equipe de Trabuco (23/12)",
+              "link": "https://metropoles.com/brasil/trabuco-escolhe-equipe-com-visoes-distintas-para-a-economia-do-lula-4"
+            },
             {
               "nome": "Terra – Dino suspende julgamento; acordo segue válido (22/12)",
               "link": "https://www.terra.com.br/economia/dino-suspende-julgamento-que-adia-reforma-tributaria-acordo-continua-valido,771e7deecf8197de9152c76debb15419z35ol8dj.html"
@@ -198,11 +210,11 @@
           "tema": "Dólar",
           "direcao": "estavel",
           "avaliacao": "neutro",
-          "texto": "O dólar fechou 22/12 a R$ 5,655, perto da estabilidade (queda de 0,02%) e na quarta baixa seguida, segundo o InfoMoney. O Valor registrou relatos de remessas para fora, comuns no fim do ano. O Focus de 21/12 subiu a projeção para o fim de 2026 de R$ 5,60 para R$ 5,68 e a de 2027 para R$ 5,55. A balança teve superávit de US$ 1,87 bilhão na terceira semana de dezembro.",
+          "texto": "O dólar fechou 23/12 a R$ 5,6476, com queda de 0,10% no dia e de 0,22% na semana, segundo o BPMoney, depois da confirmação da equipe da Fazenda. O Valor registrou relatos de remessas para fora, comuns no fim do ano. O Focus de 21/12 subiu a projeção para o fim de 2026 de R$ 5,60 para R$ 5,68 e a de 2027 para R$ 5,55. A balança teve superávit de US$ 1,87 bilhão na terceira semana de dezembro.",
           "fontes": [
             {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+              "nome": "BPMoney – fechamento de 23/12",
+              "link": "https://bpmoney.com.br/mercado/ibovespa-sobe-063-fecha-166-mil-pontos-dolar-cai-564/"
             },
             {
               "nome": "Diário do Grande ABC – dólar em 21/12",
@@ -252,13 +264,13 @@
         },
         {
           "tema": "Bolsa",
-          "direcao": "baixa",
+          "direcao": "alta",
           "avaliacao": "atencao",
-          "texto": "O Ibovespa caiu 0,86% em 22/12, para 165.945 pontos, e interrompeu quatro altas seguidas, acompanhando Nova York. Banco do Brasil (queda de 2,88%) e Vale (1,45%) pesaram; Petrobras PN subiu 0,72% com o petróleo. Em uma semana, o índice ainda ganha 2,1%, pelos dados do site. Com pouco volume, os movimentos tendem a ficar maiores. A B3 não abre em 24 e 25/12.",
+          "texto": "O Ibovespa subiu 0,63% em 23/12, para 166.987 pontos, e ganhou 1,17% na semana encurtada pelo Natal. Petrobras, Vale e os grandes bancos ajudaram. Rebecca Nossig (Nomad) citou a boa recepção aos nomes da equipe econômica. Copasa e Hapvida ficaram entre as maiores quedas. A B3 não abre em 24 e 25/12 e volta em 28/12.",
           "fontes": [
             {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+              "nome": "BPMoney – fechamento de 23/12",
+              "link": "https://bpmoney.com.br/mercado/ibovespa-sobe-063-fecha-166-mil-pontos-dolar-cai-564/"
             },
             {
               "nome": "InfoMoney – fechamento de 21/12",
@@ -279,27 +291,27 @@
     {
       "id": "eua",
       "nome": "EUA",
-      "manchete": "O S&P 500 caiu 0,42% e o Nasdaq perdeu 1,08% com o projeto dos chips, e a confiança do consumidor recuou a 92,2. O PCE e o PIB saem nesta quarta-feira (23/12), às 10h30 de Brasília.",
-      "titulo": "cresce no papel, preocupa no balcão",
-      "leitura": "A economia americana vive uma discussão de casal. O PIB do terceiro trimestre, que sai hoje, deve mostrar crescimento forte, de 4,3% em ritmo anual. Já o consumidor respondeu à pesquisa de dezembro como quem fala de outro país, com a expectativa para os próximos meses bem mais fraca do que a avaliação do presente.\n\nO Fed terá de escolher em quem acreditar. Os contratos futuros ainda dão perto de 83% de chance de alta em janeiro, porque o núcleo da inflação, que tira alimentos e energia da conta, pode ter subido. O PIB conta o que já passou. O humor das famílias tenta adivinhar o que vem, e é com o futuro que o juro de amanhã vai lidar.",
+      "manchete": "O S&P 500 subiu 0,82% com a recuperação das ações de chips. O núcleo do PCE ficou em 3,4% em 12 meses, o maior desde outubro de 2023, e o PIB do 3º trimestre cresceu 4,3% em ritmo anual.",
+      "titulo": "o ano fecha forte e o Fed não relaxa",
+      "leitura": "O Fed queria um presente e recebeu um vale-troca. A inflação de novembro foi mansa na comparação com o mês anterior e teimosa na conta de um ano. O crescimento do terceiro trimestre veio robusto, só que as encomendas de bens duráveis caíram e a venda de casas novas esfriou depois.\n\nO retrato sugere uma economia que correu bem até o outono e começa a sentir o preço do dinheiro. Nada disso convence quem decide os juros a parar em janeiro. A bolsa preferiu olhar para as fabricantes de chips, que se recuperaram do tombo da véspera. É uma alegria com prazo: dia 27 de janeiro, a palavra volta ao banco central.",
       "temas": [
         {
           "tema": "Política monetária",
           "direcao": "alta",
           "avaliacao": "ruim",
-          "texto": "Os juros do Fed estão entre 4% e 4,25%. Os contratos futuros dão cerca de 83% de chance de nova alta em 27 de janeiro, segundo o InfoMoney. O PCE de novembro, em 23/12, é o teste dessa aposta: o site 24/7 Wall St. avalia que os preços podem ter parado de subir no mês e que o Fed pode subir os juros mesmo assim. Beth Hammack, do Fed de Cleveland, espera algumas altas em 2027. Trump disse em 18/12 que gostaria de demitir a diretora Lisa Cook.",
+          "texto": "Os juros do Fed estão entre 4% e 4,25%. Antes do PCE, os contratos futuros davam cerca de 85% de chance de nova alta em 27 de janeiro, segundo o InfoMoney. O dado de novembro não mudou o quadro: o núcleo subiu menos que o previsto no mês, mas acelerou em 12 meses. Beth Hammack, do Fed de Cleveland, espera algumas altas em 2027. Trump disse em 18/12 que gostaria de demitir a diretora Lisa Cook.",
           "fontes": [
             {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+              "nome": "InfoMoney – mercados em 23/12",
+              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-23122026/"
+            },
+            {
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
             },
             {
               "nome": "Avalon Capital Research – PCE e chance de alta do Fed",
               "link": "https://avaloncapitalresearch.substack.com/p/weekly-playbook-november-pce-tests"
-            },
-            {
-              "nome": "24/7 Wall St. – prévia do PCE (21/12)",
-              "link": "https://247wallst.com/investing/2026/12/21/pce-inflation-report-prices-may-have-stopped-rising-in-november-the-fed-might-hike-anyway/"
             },
             {
               "nome": "Vistamark – resumo da semana (Matthew Rice)",
@@ -315,11 +327,15 @@
           "tema": "Inflação",
           "direcao": "misto",
           "avaliacao": "atencao",
-          "texto": "O CPI está em 3,7% em 12 meses. O PCE e o PIB saem em 23/12, e economistas esperam que o PCE caia de 3,8% para 3,7%, com o núcleo subindo de 3,3% para 3,4%. A inflação esperada pelas famílias para um ano caiu de 3,7% para 3,5%, a menor desde fevereiro. O juro real de 10 anos, de 2,87%, está acima de 99% das leituras dos últimos dez anos. O petróleo acima de US$ 93 pode atrapalhar a melhora.",
+          "texto": "O PCE subiu 0,1% em novembro e 3,8% em 12 meses, acima dos 3,7% previstos. O núcleo, que exclui alimentos e energia, subiu 0,2% no mês, abaixo dos 0,3% esperados, e 3,4% em 12 meses, o maior ritmo desde outubro de 2023. O CPI está em 3,7%. A inflação esperada pelas famílias para um ano caiu de 3,7% para 3,5%, a menor desde fevereiro.",
           "fontes": [
             {
-              "nome": "Admiral Markets – prévia do PCE e do PIB de 23/12",
-              "link": "https://admiralmarkets.com/analytics/traders-blog/us-pce-and-gdp-preview-23-december-2026"
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
+            },
+            {
+              "nome": "Eurasia Business News – Wall Street em 23/12",
+              "link": "https://eurasiabusinessnews.com/2026/12/24/stock-market-today-december-23-2026-wall-street-edges-higher-as-trump-casts-doubt-on-chip-bill/"
             },
             {
               "nome": "Vistamark – resumo da semana (Matthew Rice)",
@@ -335,11 +351,15 @@
           "tema": "Juros",
           "direcao": "alta",
           "avaliacao": "ruim",
-          "texto": "O Treasury de 10 anos fechou 22/12 em 5,02%, estável, segundo o Babypips, no segundo dia seguido acima de 5%. O de 2 anos estava em 4,86% em 21/12. Pelos dados do site, o juro de 10 anos está acima de 98% das leituras dos últimos dez anos. Juros longos altos nos EUA pesam sobre títulos e moedas de países emergentes.",
+          "texto": "O Treasury de 10 anos fechou 23/12 em 5,02%, quase estável, no terceiro dia seguido acima de 5%, e o de 2 anos em 4,86%. O de 30 anos ficou em 5,42%. Pelos dados do site, o juro de 10 anos está acima de 98% das leituras dos últimos dez anos. Juros longos altos nos EUA pesam sobre títulos e moedas de países emergentes.",
           "fontes": [
             {
-              "nome": "Babypips – resumo dos mercados em 22/12",
-              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
+            },
+            {
+              "nome": "Eurasia Business News – Wall Street em 23/12",
+              "link": "https://eurasiabusinessnews.com/2026/12/24/stock-market-today-december-23-2026-wall-street-edges-higher-as-trump-casts-doubt-on-chip-bill/"
             },
             {
               "nome": "The Company Chronicle – S&P 500 e Treasury em 21/12",
@@ -363,15 +383,15 @@
           "tema": "Atividade e emprego",
           "direcao": "misto",
           "avaliacao": "atencao",
-          "texto": "A confiança do consumidor do Conference Board caiu de 102,4 em novembro para 92,2 em dezembro, quando se esperava alta para 103,7. O índice de expectativas ficou em 73,8, bem abaixo do que mede o presente, de 119,9. A pesquisa da Universidade de Michigan apontou o contrário, com alta de 51,5 para 56,4. O PIB do 3º trimestre sai em 23/12, junto com o PCE, com previsão de 4,3% em ritmo anual. O desemprego é de 4,0%, e o termômetro do site tem 1 de 8 sinais de recessão acesos.",
+          "texto": "O PIB do 3º trimestre cresceu 4,3% em ritmo anual, como esperado, depois de 2,2% no trimestre anterior. Os dados mais recentes são mais fracos: as encomendas de bens duráveis caíram 1,6% no mês, e a venda de casas novas recuou para 562 mil. A confiança do consumidor do Conference Board caiu de 102,4 para 92,2 em dezembro, enquanto a da Universidade de Michigan subiu de 51,5 para 56,4. O desemprego é de 4,0%, e o termômetro do site tem 1 de 8 sinais de recessão acesos.",
           "fontes": [
+            {
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
+            },
             {
               "nome": "Babypips – confiança do consumidor (22/12)",
               "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
-            },
-            {
-              "nome": "Admiral Markets – prévia do PCE e do PIB de 23/12",
-              "link": "https://admiralmarkets.com/analytics/traders-blog/us-pce-and-gdp-preview-23-december-2026"
             },
             {
               "nome": "Investrade – resumo do mercado em 18/12",
@@ -391,11 +411,11 @@
           "tema": "Dólar",
           "direcao": "alta",
           "avaliacao": "atencao",
-          "texto": "O dólar segue perto da máxima em 21 meses à espera do PCE, segundo a Finimize. O índice amplo do Fed estava em 125,9 em 18/12, com alta de 4,9% em 12 meses e de 0,6% na semana. O ouro caiu de novo em 22/12, para perto de US$ 3.600 por onça, segundo o Babypips. Um dólar global forte costuma pesar sobre os emergentes, embora o real tenha resistido nos últimos dias.",
+          "texto": "O índice do dólar subiu 0,21% em 23/12, para 106,35, depois do PCE. O índice amplo do Fed estava em 125,9 em 18/12, com alta de 4,9% em 12 meses. O ouro subiu 0,56%, para US$ 3.620 por onça. Um dólar global forte costuma pesar sobre os emergentes, embora o real tenha resistido nos últimos dias.",
           "fontes": [
             {
-              "nome": "Babypips – resumo dos mercados em 22/12",
-              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
             },
             {
               "nome": "Finimize – dólar perto da máxima em 21 meses",
@@ -413,13 +433,17 @@
         },
         {
           "tema": "Bolsa",
-          "direcao": "baixa",
+          "direcao": "alta",
           "avaliacao": "atencao",
-          "texto": "O S&P 500 caiu 0,42% em 22/12, para 7.318 pontos, depois de quatro altas, e o Nasdaq perdeu 1,08%, com o receio de que os limites à venda de chips para a China atinjam as empresas de tecnologia. A S&P Global rebaixou a nota de crédito da Nvidia de AA para AA-, com perspectiva negativa. Em uma semana, o S&P 500 ainda ganha 6,2%, pelos dados do site. As bolsas fecham mais cedo em 24/12 e não abrem em 25/12.",
+          "texto": "O S&P 500 subiu 0,82% em 23/12, para 7.378 pontos, e o Nasdaq ganhou 1,14%, com a recuperação das ações de chips; a Nvidia subiu 4,4%. Trump disse ao Wall Street Journal que a lei dos chips pode causar uma guerra comercial de grandes proporções, e ainda não informou se assina. As bolsas fecham mais cedo em 24/12 e não abrem em 25/12.",
           "fontes": [
             {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+              "nome": "Eurasia Business News – Wall Street em 23/12",
+              "link": "https://eurasiabusinessnews.com/2026/12/24/stock-market-today-december-23-2026-wall-street-edges-higher-as-trump-casts-doubt-on-chip-bill/"
+            },
+            {
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
             },
             {
               "nome": "Babypips – nota da Nvidia (22/12)",
@@ -444,9 +468,9 @@
     {
       "id": "china",
       "nome": "China",
-      "manchete": "O Ministério do Comércio da China prometeu contramedidas se Trump assinar os limites à venda de chips, e o minério de ferro está perto de US$ 85, o menor preço desde 2022.",
-      "titulo": "ameaça em voz alta, economia em voz baixa",
-      "leitura": "O Ministério do Comércio chinês escolheu palavras fortes na terça-feira. Acusou os Estados Unidos de buscar um monopólio tecnológico passageiro e prometeu responder se os limites aos chips virarem lei. Também lembrou o entendimento entre os dois presidentes, o que mostra que Pequim ainda prefere negociar.\n\nFaz sentido. Quem tem consumo quase parado e construção em queda não procura briga por esporte. O minério de ferro perto de US$ 85 por tonelada resume a fraqueza melhor do que qualquer discurso, e é por ele que o Brasil sente primeiro. A China tem como machucar os outros. Falta saber se tem fôlego para aguentar o troco.",
+      "manchete": "EUA e China estenderam a trégua comercial por seis meses, até 10 de julho de 2027, com alívio nas restrições a terras raras. A lei americana dos chips segue à espera de Trump.",
+      "titulo": "tempo comprado não é briga resolvida",
+      "leitura": "Pequim conseguiu o que mais queria neste fim de ano: calendário. A extensão da trégua tira do caminho a ameaça de tarifas logo na virada, e Wendy Cutler, da Asia Society, disse que o prazo foi maior do que ela esperava.\n\nO alívio, porém, vale para a fronteira e não para dentro de casa. O consumo continua quase parado, a construção encolhe e o juro dos títulos chineses anda no piso histórico. Nenhum acordo com Washington faz uma família de Xangai voltar a comprar apartamento. Para o Brasil, que vende minério, essa é a parte da história que importa: navio com tarifa baixa ainda precisa de alguém esperando no porto.",
       "temas": [
         {
           "tema": "Atividade",
@@ -524,8 +548,12 @@
           "tema": "Para o Brasil",
           "direcao": "misto",
           "avaliacao": "atencao",
-          "texto": "O projeto americano que limita a venda de chips à China está com Trump, que não disse se assina. O Ministério do Comércio chinês prometeu contramedidas em 22/12 se o texto virar lei, e analistas citam as terras raras entre as respostas possíveis. O g1 mostrou como uma cidade de Goiás rica em terras raras entrou na disputa entre EUA e China. O minério de ferro está perto de US$ 85, o menor nível desde 2022, segundo o InfoMoney, e a trégua comercial vence em 10 de janeiro.",
+          "texto": "EUA e China estenderam a trégua comercial até 10 de julho de 2027, com tarifas baixas e alívio nas restrições a exportações, inclusive de terras raras; o Ministério do Comércio chinês confirmou. O projeto americano que limita a venda de chips à China está com Trump, que não disse se assina, e Pequim promete contramedidas se virar lei. O g1 mostrou como uma cidade de Goiás rica em terras raras entrou na disputa. O minério de ferro estava perto de US$ 85 em 22/12, o menor nível desde 2022, segundo o InfoMoney.",
           "fontes": [
+            {
+              "nome": "NPR/KPCW – trégua comercial estendida até julho (23/12)",
+              "link": "https://www.kpcw.org/npr-news/2026-12-23/u-s-and-china-agree-to-extend-their-trade-truce-for-6-months-until-july"
+            },
             {
               "nome": "3News – China promete contramedidas (22/12)",
               "link": "https://3news.com/tech/china-countermeasures-us-ai-chip-export-bill"
@@ -533,10 +561,6 @@
             {
               "nome": "ABC News – Trump não se compromete a assinar",
               "link": "https://abcnews.com/Politics/trump-noncommittal-signing-chip-export-control-bill-congress/story?id=139132170"
-            },
-            {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
             },
             {
               "nome": "South China Morning Post – Congresso aprova limites a chips",
@@ -569,9 +593,9 @@
     {
       "id": "mundo",
       "nome": "Mundo",
-      "manchete": "O Brent subiu 3,6%, para US$ 93,90, com novos ataques a petroleiros. Trump disse não ter plano imediato contra o Irã, e o banco central da Austrália indicou juros altos por mais tempo.",
-      "titulo": "o susto da energia virou rotina",
-      "leitura": "O petróleo ganhou quase 13% em uma semana, e o mais curioso é a falta de espanto. As bolsas europeias subiram pelo quarto dia seguido, puxadas pelas montadoras, enquanto petroleiros pegavam fogo perto de Ormuz. O mundo aprendeu a conviver com a guerra, o que é diferente de ter resolvido o problema.\n\nQuem não relaxou foram os bancos centrais. A ata do banco da Austrália mostra juros de 4,85%, os maiores em 18 anos, e nenhuma pressa de baixar. Na Nova Zelândia, a moeda fraca complica o combate à inflação. Costume não abaixa preço de combustível. Só faz a gente parar de reclamar no posto.",
+      "manchete": "O Brent caiu 3,5%, para US$ 90,65, depois que Trump afastou um ataque imediato ao Irã. Começou a trégua de Natal entre Rússia e Ucrânia, prevista até o fim do dia 25.",
+      "titulo": "três pausas e nenhuma paz",
+      "leitura": "O mundo chega ao Natal cheio de intervalos. Há pausa na guerra comercial, pausa nos combates na Ucrânia e uma espécie de pausa na ameaça americana contra o Irã. O mercado de petróleo tratou a última como boa notícia e devolveu quase toda a alta do dia anterior.\n\nConvém ler as letras miúdas. Em Ormuz, os ataques a navios seguem quase diários, segundo a RBC Capital Markets, e o movimento no estreito diminuiu. Na Ucrânia, o silêncio veio logo depois de um bombardeio pesado, e as conversas de paz continuam travadas. Intervalo serve para respirar. Quem confunde intervalo com fim de jogo costuma sair do estádio cedo demais.",
       "temas": [
         {
           "tema": "Política monetária",
@@ -631,10 +655,22 @@
         },
         {
           "tema": "Petróleo",
-          "direcao": "alta",
-          "avaliacao": "ruim",
-          "texto": "O Brent fechou 22/12 a US$ 93,90, com alta de 3,6% no dia e de 12,9% em uma semana, pelos dados do site. A Guarda Revolucionária do Irã disse que quatro petroleiros pegaram fogo perto de Ormuz, e a Nakilat, do Catar, confirmou que um navio seu de gás foi atingido, segundo o Babypips. Trump disse não ter plano imediato de atacar o Irã, e o bloqueio naval continua. A Agência Internacional de Energia ainda prevê sobra de 2,5 milhões de barris por dia em 2027.",
+          "direcao": "misto",
+          "avaliacao": "atencao",
+          "texto": "O Brent fechou 23/12 a US$ 90,65, com queda de 3,5%, depois que Trump disse não ter plano imediato de atacar o Irã; a alta dos estoques americanos e o dólar mais firme ajudaram. Na manhã de 24/12, na Ásia, era negociado pouco abaixo de US$ 90. Os ataques a navios continuam: o Iraque relatou três petroleiros atingidos ao sul de Basra, e a RBC vê queda do movimento em Ormuz. A Agência Internacional de Energia ainda prevê sobra de 2,5 milhões de barris por dia em 2027.",
           "fontes": [
+            {
+              "nome": "Eurasia Business News – Wall Street em 23/12",
+              "link": "https://eurasiabusinessnews.com/2026/12/24/stock-market-today-december-23-2026-wall-street-edges-higher-as-trump-casts-doubt-on-chip-bill/"
+            },
+            {
+              "nome": "Daily Star – petróleo em 24/12",
+              "link": "https://www.dailystar.co.za/2026/12/24/oil-prices-decline-as-us-indicates-no-iran-strikes-and-assures-strong-supply-levels/"
+            },
+            {
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
+            },
             {
               "nome": "Babypips – petróleo e ataques a navios (22/12)",
               "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
@@ -673,15 +709,15 @@
           "tema": "Mercados",
           "direcao": "misto",
           "avaliacao": "atencao",
-          "texto": "A bolsa da Coreia caiu 2,3% em 22/12, com a SK Hynix em baixa perto de 5%, depois da aprovação dos limites americanos à venda de chips para a China. As bolsas europeias subiram pelo quarto dia seguido, puxadas pelo setor automotivo, segundo o InfoMoney. O iene segue fraco, perto de 162 por dólar, mesmo com a alta de juros no Japão.",
+          "texto": "As ações de chips se recuperaram em Nova York em 23/12, um dia depois de a bolsa da Coreia cair 2,3% por causa dos limites americanos à venda para a China. O iene segue fraco, perto de 162 por dólar, e a ata do Banco do Japão mostra que os diretores veem necessidade de novas altas de juros. As principais bolsas do Ocidente fecham ou encurtam o pregão no Natal.",
           "fontes": [
+            {
+              "nome": "Babypips – resumo dos mercados em 23/12",
+              "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
+            },
             {
               "nome": "Babypips – bolsas da Ásia (22/12)",
               "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
-            },
-            {
-              "nome": "InfoMoney – mercados em 22/12",
-              "link": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
             },
             {
               "nome": "AP – bolsas da Ásia em 22/12",
@@ -706,24 +742,24 @@
   ],
   "riscos": [
     {
-      "texto": "A guerra com o Irã segue sem saída, e o petróleo já passa de US$ 93. Combustível caro pressiona a inflação e pode adiar os cortes da Selic.",
-      "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
+      "texto": "A guerra com o Irã segue sem saída, e o Brent só recuou para perto de US$ 90 por causa de uma declaração de Trump. Se os ataques a navios piorarem, o combustível volta a pressionar a inflação e a adiar os cortes da Selic.",
+      "link": "https://www.dailystar.co.za/2026/12/24/oil-prices-decline-as-us-indicates-no-iran-strikes-and-assures-strong-supply-levels/"
     },
     {
-      "texto": "A aposta do Focus pode não fechar. Se a inflação não ceder, os cortes saem da conta e os juros futuros podem voltar a subir.",
-      "link": "https://www.otempo.com.br/economia/2026/12/21/focus-mercado-aumenta-expectativa-de-inflacao-em-2027-e-reduz-a-de-juros"
+      "texto": "Os serviços podem continuar subindo mesmo com a economia fraca. Nesse caso, os cortes saem da conta, e quem apostou em juro menor sente primeiro.",
+      "link": "https://www.infomoney.com.br/economia/ipca-15-anualizado-e-o-mais-alto-em-4-anos-e-pressao-deve-continuar-em-2027/"
     },
     {
       "texto": "O Fed pode apertar mais. Com o juro americano de 10 anos acima de 5%, sobra menos fôlego para o real e para os juros longos daqui.",
-      "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
+      "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-23"
     },
     {
       "texto": "A dívida pública não para de crescer. Um ajuste mais fraco pode aumentar o juro que o investidor cobra nas NTN-B longas.",
       "link": "https://www.infomoney.com.br/economia/divida-publica-pode-chegar-a-1097-do-pib-em-2037-projeta-ifi/"
     },
     {
-      "texto": "Trump pode assinar os limites à venda de chips, e Pequim promete responder. Quem depende de terras raras e de tecnologia sente primeiro, com a trégua comercial a menos de três semanas do fim.",
-      "link": "https://3news.com/tech/china-countermeasures-us-ai-chip-export-bill"
+      "texto": "Trump pode assinar os limites à venda de chips, e Pequim promete responder. A trégua comercial, recém-estendida até julho, seria a primeira a sentir.",
+      "link": "https://www.kpcw.org/npr-news/2026-12-23/u-s-and-china-agree-to-extend-their-trade-truce-for-6-months-until-july"
     },
     {
       "texto": "A China pode entrar numa estagnação longa, o que significa menos compradores para o minério e outras exportações brasileiras.",
@@ -747,8 +783,8 @@
   "eventos": [
     {
       "titulo": "Guerra de EUA e Israel contra o Irã e o Estreito de Ormuz",
-      "atualizado_em": "2026-12-23",
-      "resumo": "Desde 28 de fevereiro de 2026, EUA e Israel estão em guerra com o Irã, e o Irã restringe a passagem pelo Estreito de Ormuz, rota de cerca de um quinto do petróleo e do gás do mundo. Rubio admitiu em 21/12 que os EUA não estão mais perto de encerrar a guerra, mais navios foram atingidos em Ormuz, e Trump recebeu o novo líder israelense, Gadi Eisenkot, em 22/12, quando disse não ter plano imediato de atacar o Irã.",
+      "atualizado_em": "2026-12-24",
+      "resumo": "Desde 28 de fevereiro de 2026, EUA e Israel estão em guerra com o Irã, e o Irã restringe a passagem pelo Estreito de Ormuz, rota de cerca de um quinto do petróleo e do gás do mundo. Rubio admitiu em 21/12 que os EUA não estão mais perto de encerrar a guerra, mais navios foram atingidos em Ormuz, e Trump recebeu o novo líder israelense, Gadi Eisenkot, em 22/12, quando disse não ter plano imediato de atacar o Irã. No dia seguinte, o Brent caiu 3,5%, para US$ 90,65.",
       "secoes": [
         {
           "titulo": "Por que existe o conflito",
@@ -784,7 +820,8 @@
             "16 de dezembro de 2026: a Guarda Revolucionária do Irã disse que quatro petroleiros pegaram fogo dentro de Ormuz e anunciou uma nova era de vigilância e controle do estreito, com ameaça de punir navios que usem escolta americana ou rotas alternativas. Dois petroleiros foram atingidos no mesmo dia, em Ormuz e perto de Fujairah, nos Emirados. Segundo o Financial Times, citado pelo Seoul Economic Daily, foram ao menos nove embarcações atacadas em quatro dias. Drones também atingiram petroleiros perto de Basra, no Iraque, e a Arábia Saudita interceptou um míssil dos Houthis lançado em direção a Riad.",
             "17 de dezembro de 2026: fontes de segurança marítima contaram ao menos oito petroleiros atingidos em 24 horas, seis deles com petróleo bruto. Dois carregavam perto de Basra, no Iraque, e um deles pegou fogo; outro foi atingido a cerca de 178 km da costa da Arábia Saudita. Houve também um incidente perto de Fujairah, nos Emirados. No mesmo dia, o chanceler Abbas Araghchi disse à TV estatal que há troca de mensagens com os EUA, mas nenhuma negociação séria.",
             "18 a 20 de dezembro de 2026: em 18 de dezembro, os Houthis disseram ter atacado refinarias, usinas e uma instalação de gás na Arábia Saudita. A agência estatal saudita confirmou um incêndio em uma estação de energia em Jazan, sem feridos. Em 19 de dezembro, a Guarda Revolucionária do Irã disse que quatro petroleiros pegaram fogo em Ormuz após explosões; a Reuters não conseguiu verificar o relato. Em 20 de dezembro, autoridades iraquianas relataram dois petroleiros atingidos por drones perto de Basra. No mesmo fim de semana, Rubio disse à Fox News que os EUA não estão mais perto de resolver a guerra. O Irã aprovou um novo ministro do Petróleo e mandou fechar repartições públicas em 22 de dezembro para poupar combustível.",
-            "22 de dezembro de 2026: Trump recebeu Eisenkot em Mar-a-Lago, na Flórida, e disse que não procura nada imediato contra o Irã, segundo o Times of Israel. Afirmou que decidirá sobre um ataque se Teerã não praticamente se render e que prefere, por ora, o bloqueio e as sanções. No mesmo dia, a Guarda Revolucionária disse que quatro petroleiros pegaram fogo perto de Ormuz, a Nakilat, do Catar, confirmou que um navio de gás foi atingido, e os EUA inutilizaram um navio que, segundo o comando militar, tentava furar o bloqueio no Golfo de Omã. O Brent fechou a US$ 93,90."
+            "22 de dezembro de 2026: Trump recebeu Eisenkot em Mar-a-Lago, na Flórida, e disse que não procura nada imediato contra o Irã, segundo o Times of Israel. Afirmou que decidirá sobre um ataque se Teerã não praticamente se render e que prefere, por ora, o bloqueio e as sanções. No mesmo dia, a Guarda Revolucionária disse que quatro petroleiros pegaram fogo perto de Ormuz, a Nakilat, do Catar, confirmou que um navio de gás foi atingido, e os EUA inutilizaram um navio que, segundo o comando militar, tentava furar o bloqueio no Golfo de Omã. O Brent fechou a US$ 93,90.",
+            "23 de dezembro de 2026: o Brent caiu 3,5%, para US$ 90,65, com a sinalização de Trump de que não há ataque imediato e com a alta dos estoques americanos. Os ataques a navios continuaram perto de Ormuz e ao sul de Basra, onde o Iraque relatou três petroleiros atingidos."
           ]
         },
         {
@@ -807,7 +844,7 @@
         {
           "titulo": "Por onde chega à economia e aos mercados",
           "texto": [
-            "Petróleo: a Agência Internacional de Energia chamou a crise de a maior interrupção de oferta da história. O Brent, que estava entre US$ 60 e US$ 70 antes da guerra, passou de US$ 100 em vários momentos. Em 15 de dezembro, fechou a US$ 83,17, o menor valor desde 6 de agosto, e depois subiu até US$ 90,02, no fechamento de 18 de dezembro, com alta de 6,2% na semana, e US$ 93,90 em 22 de dezembro. A expectativa de sobra de oferta em 2027 limita a alta, mas a agência já cortou essa sobra de 3,8 milhões para 2,5 milhões de barris por dia. Ela também calcula que a oferta mundial caiu 2,3 milhões de barris por dia em novembro. Analistas da KCM Trade e do Julius Baer ainda não veem interrupção relevante no fluxo.",
+            "Petróleo: a Agência Internacional de Energia chamou a crise de a maior interrupção de oferta da história. O Brent, que estava entre US$ 60 e US$ 70 antes da guerra, passou de US$ 100 em vários momentos. Em 15 de dezembro, fechou a US$ 83,17, o menor valor desde 6 de agosto, e depois subiu até US$ 90,02, no fechamento de 18 de dezembro, com alta de 6,2% na semana, e US$ 93,90 em 22 de dezembro, antes de recuar para US$ 90,65 no dia 23. A expectativa de sobra de oferta em 2027 limita a alta, mas a agência já cortou essa sobra de 3,8 milhões para 2,5 milhões de barris por dia. Ela também calcula que a oferta mundial caiu 2,3 milhões de barris por dia em novembro. Analistas da KCM Trade e do Julius Baer ainda não veem interrupção relevante no fluxo.",
             "Gás e outras rotas: a perda de 17% da capacidade de exportação de gás do Catar deve durar de três a cinco anos. Ataques dos Houthis a instalações sauditas também ameaçam o fluxo pelo Mar Vermelho. As contas sobre o fluxo divergem: dados da Kpler mostram as exportações do Oriente Médio perto do nível de antes da guerra na semana até 7 de dezembro, enquanto o Iran International fala em quase três quartos.",
             "Juros no mundo: o choque de energia manteve a inflação americana alta. O Fed subiu os juros em setembro, pela primeira vez desde 2023, e de novo em 9 de dezembro, para a faixa de 4% a 4,25%. O juro do título de 10 anos dos EUA chegou a 5,31% em 5 de outubro, o maior nível desde 2002.",
             "Brasil: em 4 de novembro e em 9 de dezembro, o Copom manteve a Selic em 13,75%. A ata de 15 de dezembro coloca o petróleo entre os quatro choques que pressionam a inflação, ao lado do El Niño, do fim da escala 6x1 e do real mais fraco. O Banco Central diz que não deve reagir ao efeito direto desses choques, mas que agirá com firmeza se eles se espalharem para outros preços. No relatório de 17 de dezembro, o Banco Central elevou a projeção de inflação de 2026 para 5,5% e a de 2027 para 5,1%."
@@ -1124,13 +1161,21 @@
         {
           "nome": "Babypips – ataques a navios e petróleo (22/12/2026)",
           "link": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-22"
+        },
+        {
+          "nome": "Eurasia Business News – Wall Street em 23/12",
+          "link": "https://eurasiabusinessnews.com/2026/12/24/stock-market-today-december-23-2026-wall-street-edges-higher-as-trump-casts-doubt-on-chip-bill/"
+        },
+        {
+          "nome": "Daily Star – petróleo em 24/12",
+          "link": "https://www.dailystar.co.za/2026/12/24/oil-prices-decline-as-us-indicates-no-iran-strikes-and-assures-strong-supply-levels/"
         }
       ]
     },
     {
       "titulo": "Guerra entre Rússia e Ucrânia",
-      "atualizado_em": "2026-12-22",
-      "resumo": "A Rússia invadiu a Ucrânia em fevereiro de 2022 e ocupa cerca de 20% do território ucraniano, com uma linha de frente que pouco mudou nos últimos dois anos. A primeira de três tréguas curtas começa em 24 de dezembro, e Zelensky discutiu com Trump estender a pausa até 8 de janeiro e além, sem sinal positivo de Moscou.",
+      "atualizado_em": "2026-12-24",
+      "resumo": "A Rússia invadiu a Ucrânia em fevereiro de 2022 e ocupa cerca de 20% do território ucraniano, com uma linha de frente que pouco mudou nos últimos dois anos. A primeira de três tréguas curtas entrou em vigor em 24 de dezembro, horas depois de um bombardeio russo que matou pelo menos 17 civis, e Zelensky discutiu com Trump estender a pausa até 8 de janeiro e além, sem sinal positivo de Moscou.",
       "secoes": [
         {
           "titulo": "Por que existe o conflito",
@@ -1161,7 +1206,8 @@
             "14 e 15 de dezembro de 2026: o Ministério da Defesa russo confirmou três tréguas de 48 horas, uma a mais do que o anunciado antes, agora com o Natal de 25 de dezembro. Em 15 de dezembro, cada lado libertou 500 prisioneiros, na primeira parte de uma troca que prevê 1.702 de cada um. No mesmo dia, um ataque russo com míssil balístico matou ao menos sete pessoas em Kiev e cortou o aquecimento em parte da cidade, segundo o prefeito Vitali Klitschko. Zelensky disse à Reuters que aceita deixar o cargo se a Rússia encerrar a guerra, e Trump voltou a dizer que Putin está mais pronto para a paz.",
             "16 de dezembro de 2026: cada lado libertou mais 502 prisioneiros na fronteira entre Ucrânia e Belarus. Segundo os EUA, o acordo tem três fases e prevê mais de 3.400 libertados até o fim do mês. Os enviados americanos Steve Witkoff e Jared Kushner foram a Belarus e se reuniram a portas fechadas com as duas delegações. Na véspera, Trump acusou Zelensky de não querer um acordo, e o chanceler russo, Sergei Lavrov, disse que Moscou e Washington acharam pontos em comum.",
             "17 de dezembro de 2026: o porta-voz do Kremlin, Dmitry Peskov, disse primeiro que as tréguas não valeriam no Mar Negro e depois voltou atrás: valem, desde que a Ucrânia não ataque ali. Em Bruxelas, os líderes da União Europeia pediram à Rússia uma trégua para a energia e passagem segura no Mar Negro como primeiro passo. Zelensky também conversou com o primeiro-ministro indiano, Narendra Modi, e pediu ajuda para reabrir o Mar Negro às exportações agrícolas.",
-            "18 a 20 de dezembro de 2026: a Ucrânia atingiu a ponte de Kerch pela segunda vez em três dias, segundo o Instituto para o Estudo da Guerra (ISW), e as autoridades russas suspenderam o tráfego de trens. Em 19 de dezembro, Zelensky disse ter proposto uma trégua contínua de 24 de dezembro a 8 de janeiro e uma nova rodada de conversas em Abu Dhabi depois do Ano Novo. Na noite de 19 para 20 de dezembro, a Rússia lançou 311 drones, segundo a Força Aérea ucraniana. Zelensky relatou quatro mortos e 65 feridos em 24 horas, e 40 mil casas ficaram sem luz em Zaporizhzhia."
+            "18 a 20 de dezembro de 2026: a Ucrânia atingiu a ponte de Kerch pela segunda vez em três dias, segundo o Instituto para o Estudo da Guerra (ISW), e as autoridades russas suspenderam o tráfego de trens. Em 19 de dezembro, Zelensky disse ter proposto uma trégua contínua de 24 de dezembro a 8 de janeiro e uma nova rodada de conversas em Abu Dhabi depois do Ano Novo. Na noite de 19 para 20 de dezembro, a Rússia lançou 311 drones, segundo a Força Aérea ucraniana. Zelensky relatou quatro mortos e 65 feridos em 24 horas, e 40 mil casas ficaram sem luz em Zaporizhzhia.",
+            "23 e 24 de dezembro de 2026: depois de um dia de bombardeios russos intensos, com pelo menos 17 civis mortos, a primeira trégua entrou em vigor na madrugada do dia 24 e vai até o fim do dia 25. Zelensky disse que responderá na mesma moeda se houver violação; Moscou ameaça reagir em grande escala se a Ucrânia descumprir."
           ]
         },
         {
@@ -1376,13 +1422,17 @@
         {
           "nome": "US News/Reuters – Rússia diz que cumprirá a trégua de 24 e 25/12",
           "link": "https://www.usnews.com/news/world/articles/2026-12-14/russia-says-it-will-observe-ukraine-ceasefire-for-western-christmas-on-december-24-25"
+        },
+        {
+          "nome": "Diário de Notícias da Madeira – trégua de Natal em vigor (24/12)",
+          "link": "https://www.dnoticias.pt/2026/12/24/517335-entra-em-vigor-primeira-tregua-de-natal-apos-bombardeamentos-mortais-russos/"
         }
       ]
     },
     {
       "titulo": "Nova rodada de tarifas dos EUA: China, 14 economias e Brasil",
-      "atualizado_em": "2026-12-23",
-      "resumo": "O Congresso dos EUA aprovou novos limites à exportação de chips avançados para a China, com 331 votos a 0 na Câmara, e Trump ainda não disse se assina; Pequim promete contramedidas. A trégua comercial entre os dois países vence em 10 de janeiro de 2027 e será estendida, segundo a China, mas o prazo ainda não foi informado; o Brasil aguarda a audiência de 14 de janeiro.",
+      "atualizado_em": "2026-12-24",
+      "resumo": "O Congresso dos EUA aprovou novos limites à exportação de chips avançados para a China, com 331 votos a 0 na Câmara, e Trump ainda não disse se assina; Pequim promete contramedidas. Em 23 de dezembro, os dois países estenderam a trégua comercial por seis meses, até 10 de julho de 2027; o Brasil aguarda a audiência de 14 de janeiro.",
       "secoes": [
         {
           "titulo": "Por que isso importa",
@@ -1413,7 +1463,8 @@
             "15 de dezembro de 2026: Trump e Xi jantaram por cerca de duas horas e meia em Doral, na Flórida, depois do G20, no quarto encontro do ano. Nenhuma extensão da trégua nem acordo comercial foi anunciado. O relato da agência estatal chinesa Xinhua diz que Trump está disposto a exportar mais chips à China, mas não cita tarifas nem a trégua; a Casa Branca não havia confirmado a fala sobre chips. Antes do jantar, o representante comercial Jamieson Greer disse que prefere extensões curtas e que o fluxo de terras raras da China está abaixo do esperado.",
             "17 de dezembro de 2026: o Ministério do Comércio da China disse que os dois países vão levar adiante uma nova extensão da trégua, com base no acordo de Kuala Lumpur, para dar previsibilidade às empresas. O ministério citou um consenso importante entre os líderes, sem dar detalhes, prazo ou condições. Na mesma data, a OMC aceitou o segundo pedido do Brasil e criou um painel sobre as tarifas americanas de 25% e de 12,5%. Os EUA lamentaram o pedido e disseram que a disputa não trará solução. EUA e Colômbia também fecharam um acordo comercial que reduz tarifas, e a Câmara americana aprovou um projeto que proíbe carros chineses até 2042.",
             "20 e 21 de dezembro de 2026: o Senado americano aprovou, sem oposição, um projeto que endurece o controle da exportação de chips avançados para a China e prevê o rastreamento dos produtos. A votação na Câmara era esperada para 21 de dezembro. No mesmo dia, o porta-voz da chancelaria chinesa, Guo Jiakun, acusou os EUA de exagerar no conceito de segurança nacional e prometeu proteger as empresas do país, sem dizer como. A China também prorrogou por cinco anos taxas contra uma borracha sintética vendida por EUA, Coreia do Sul e União Europeia.",
-            "21 e 22 de dezembro de 2026: a Câmara dos EUA aprovou o projeto dos chips por 331 a 0. No dia seguinte, Trump disse que ainda está avaliando o texto e, ao Wall Street Journal, que ele pode derrubar as ações do setor, segundo a ABC News. O Ministério do Comércio da China prometeu contramedidas se a lei entrar em vigor."
+            "21 e 22 de dezembro de 2026: a Câmara dos EUA aprovou o projeto dos chips por 331 a 0. No dia seguinte, Trump disse que ainda está avaliando o texto e, ao Wall Street Journal, que ele pode derrubar as ações do setor, segundo a ABC News. O Ministério do Comércio da China prometeu contramedidas se a lei entrar em vigor.",
+            "23 e 24 de dezembro de 2026: EUA e China estenderam a trégua por seis meses, até 10 de julho de 2027. O secretário do Tesouro, Scott Bessent, e Jamieson Greer disseram que a extensão evita perturbações desnecessárias à economia, e o Ministério do Comércio chinês confirmou o acordo. Trump disse ao Wall Street Journal que a lei dos chips provavelmente causaria uma guerra comercial de grandes proporções."
           ]
         },
         {
@@ -1427,7 +1478,7 @@
         {
           "titulo": "Onde está hoje",
           "texto": [
-            "A trégua EUA–China vence em 10 de janeiro de 2027, e Pequim confirmou a extensão em 17 de dezembro. Trump já havia dito que iria estendê-la, e o representante comercial Jamieson Greer prefere prazos curtos. Faltam o novo prazo, as condições e, nas notícias lidas, a confirmação formal dos EUA. Se a extensão não for formalizada, voltam a tarifa chinesa de 24% sobre produtos americanos e as taxas portuárias, e os controles chineses sobre terras raras deixam de estar suspensos. O projeto sobre chips passou pela Câmara por 331 a 0 e foi enviado a Trump, segundo a Roll Call e o South China Morning Post. A China ameaça contramedidas, e analistas citam as terras raras e a empresa holandesa ASML entre os alvos possíveis. O presidente tem dez dias para decidir, sem contar os domingos, e o atual Congresso termina em 3 de janeiro; se o texto foi entregue depois de 22 de dezembro, a falta de assinatura pode enterrar o projeto, segundo o Tech Times. As notícias lidas não dizem que o projeto muda a trégua.",
+            "A trégua EUA–China, que venceria em 10 de janeiro, vale agora até 10 de julho de 2027, com confirmação dos dois governos. O acordo mantém tarifas baixas e alivia restrições a exportações, inclusive de terras raras. O ponto de tensão é o projeto sobre chips, aprovado na Câmara por 331 a 0 e enviado a Trump, que não disse se assina. A China ameaça contramedidas, e analistas citam as terras raras e a empresa holandesa ASML entre os alvos possíveis. Segundo o Eurasia Business News, o texto chegou a Trump em 21 de dezembro, e o prazo para decidir vai até 1º de janeiro.",
             "O Conselho de Comércio EUA–China ainda não fechou a lista de cortes recíprocos de tarifas sobre cerca de US$ 30 bilhões em produtos de cada lado. A proposta de tarifas sobre as 14 economias recebe comentários até 5 de janeiro e terá audiência em 25 de janeiro.",
             "Para o Brasil, os comentários escritos vão até 30 de dezembro e a audiência é em 14 de janeiro de 2027. Na OMC, o painel pedido pelo Brasil foi criado em 17 de dezembro, e 19 membros, entre eles China, União Europeia e Japão, vão acompanhar o caso.",
             "O Vietnã, que teria tarifa proposta de 35%, foi o primeiro a assinar acordo nesta rodada. As notícias lidas não informam a tarifa americana que passará a valer para os produtos vietnamitas."
@@ -1644,6 +1695,14 @@
         {
           "nome": "3News – China promete contramedidas (22/12/2026)",
           "link": "https://3news.com/tech/china-countermeasures-us-ai-chip-export-bill"
+        },
+        {
+          "nome": "NPR/KPCW – trégua comercial estendida até julho (23/12)",
+          "link": "https://www.kpcw.org/npr-news/2026-12-23/u-s-and-china-agree-to-extend-their-trade-truce-for-6-months-until-july"
+        },
+        {
+          "nome": "Eurasia Business News – Wall Street em 23/12",
+          "link": "https://eurasiabusinessnews.com/2026/12/24/stock-market-today-december-23-2026-wall-street-edges-higher-as-trump-casts-doubt-on-chip-bill/"
         }
       ]
     },
