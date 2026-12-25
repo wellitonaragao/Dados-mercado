@@ -2,7 +2,7 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
-## 25/12/2026: revisão completa do site, dado por dado
+## 24/12/2026: revisão completa do site, dado por dado
 
 **Dados e cálculos**
 
