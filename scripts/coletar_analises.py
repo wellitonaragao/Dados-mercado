@@ -22,7 +22,7 @@ import pandas as pd
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import DADOS, fred_serie  # noqa: E402
+from comum import DADOS, bis as ler_base_bis, fred_serie  # noqa: E402
 
 M = DADOS / "macro"
 CAB = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
@@ -259,20 +259,10 @@ def eua() -> None:
 
 # ------------------------------------------------------------------ BIS: hiato de crédito do Brasil
 def bis() -> None:
-    erro = None
-    for u in ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CREDIT_GAP/1.0/Q.BR.P.A.C?format=csv",
-              "https://stats.bis.org/api/v1/data/WS_CREDIT_GAP/Q.BR.P.A.C?format=csv"):
-        try:
-            b = pd.read_csv(io.StringIO(get(u).text))
-            tcol = next(c for c in b.columns if c.upper() in ("TIME_PERIOD", "TIME PERIOD"))
-            vcol = next(c for c in b.columns if c.upper() in ("OBS_VALUE", "OBS VALUE"))
-            per = pd.PeriodIndex(b[tcol].astype(str).str.replace("-Q", "Q"), freq="Q")
-            df = pd.DataFrame({"data": per.asfreq("M", "end").to_timestamp().strftime("%Y-%m-%d"), "hiato": pd.to_numeric(b[vcol], errors="coerce")}).dropna()
-            gravar("bis_hiato_credito.csv", df.sort_values("data"))
-            return
-        except Exception as e:  # noqa: BLE001
-            erro = e
-    raise RuntimeError(f"BIS: {erro}")
+    b = ler_base_bis("WS_CREDIT_GAP", "1900", FREQ="Q", BORROWERS_CTY="BR", TC_BORROWERS="P", TC_LENDERS="A", CG_DTYPE="C")
+    per = pd.PeriodIndex(b.TIME_PERIOD.str.replace("-Q", "Q"), freq="Q")
+    df = pd.DataFrame({"data": per.asfreq("M", "end").to_timestamp().strftime("%Y-%m-%d"), "hiato": b.OBS_VALUE})
+    gravar("bis_hiato_credito.csv", df.sort_values("data"))
 
 
 def main() -> int:

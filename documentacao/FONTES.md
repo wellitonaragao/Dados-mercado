@@ -14,7 +14,7 @@
 | FRED (Fed de St. Louis) | Treasuries, TIPS, breakeven, Fed Funds, VIX, dólar amplo, NFCI, Brent EIA, commodities FMI, spreads ICE BofA, CPI, PCE, payroll | Download CSV público; API oficial com chave gratuita (segredo `FRED_API_KEY` no GitHub) quando configurada, porque o CSV recusa os servidores do GitHub desde 18/12/2026 | Sim | Uso pessoal e não comercial; citar fonte original e FRED; séries de terceiros com três rótulos ("Pre-approval required", "Citation required", "Public Domain"); proíbe armazenar ou espelhar conteúdo do FRED e usar para treinar IA | Médio: guardar histórico é "armazenar"; spreads ICE BofA só 3 anos. Preferir a fonte primária (Treasury, BLS, BEA, EIA) quando houver |
 | Fed de Nova York | Prêmio de prazo ACM, r* (HLW), GSCPI | Arquivos públicos | Sim | Uso livre com citação | Baixo |
 | Federal Reserve (Board) | Calendário do FOMC, excess bond premium | Páginas e arquivos públicos | Sim | Domínio público com citação | Baixo |
-| BIS | Juros básicos, hiato de crédito | API SDMX pública | Sim | Termos do BIS: uso permitido com citação | Baixo |
+| BIS | Juros básicos, inflação, câmbio, crédito e hiato, ativos dos bancos centrais | Arquivos completos de data.bis.org (a API saiu do ar em 23/12/2026) | Sim | Termos do BIS: uso permitido com citação | Baixo |
 | BCE e Eurostat | Taxa de depósito, curva AAA, HICP | API pública | Sim | Reutilização permitida com citação | Baixo |
 | FMI (WEO DataMapper, IFS) | Projeções, reservas, pares fiscais | API pública | Sim | Uso permitido com citação | Baixo |
 | OCDE | CLI, atividade | API SDMX pública | Sim | Licença aberta com citação | Baixo |

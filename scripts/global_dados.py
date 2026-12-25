@@ -23,6 +23,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+from comum import bis
+
 RAIZ = Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "dados" / "macro"
 
@@ -157,9 +159,7 @@ def mercados() -> None:
 
 # ---------------------------------------------------------------- juros básicos (BIS)
 def juros_bc() -> None:
-    url = ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M." + "+".join(BIS_PAISES)
-           + "?startPeriod=2000-01&format=csv")
-    df = pd.read_csv(io.StringIO(_get(url).text))
+    df = bis("WS_CBPOL", "2000-01", FREQ="M", REF_AREA="+".join(BIS_PAISES))
     df = df[["REF_AREA", "TIME_PERIOD", "OBS_VALUE"]].dropna()
     df.columns = ["pais", "mes", "taxa"]
     df["mes"] = df.mes + "-01"

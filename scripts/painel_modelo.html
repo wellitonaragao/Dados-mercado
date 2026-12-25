@@ -3067,7 +3067,7 @@ function mundoMapas(d, JB) {
   const tol = (mt) => mt.teto != null ? mt.teto - mt.centro : 0.5;
 
   // 1. mapa de calor da inflação
-  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país; nos EUA, o mês que o BIS ainda não traz vem do índice sem ajuste sazonal do BLS (via FRED). Cor: distância até a meta do banco central (lista revisada em ${fd(W.metas_data || d)}).`);
+  { const s = secao("Mapa da inflação no mundo", `Inflação ao consumidor em 12 meses (%), por país. Fonte: BIS (Banco de Compensações Internacionais), que reúne os dados oficiais de cada país; o mês que o BIS ainda não traz vem do BLS (EUA), do Banco Central (Brasil), do Eurostat (Zona do Euro) ou da OCDE (demais países e Austrália). Cor: distância até a meta do banco central (lista revisada em ${fd(W.metas_data || d)}).`);
     explica(s, "cada linha é um país e cada coluna um trimestre (ou mês). Vermelho = inflação acima da meta; verde = abaixo; quase branco = perto da meta. A linha separa os países avançados (em cima) dos emergentes (embaixo). A Turquia fica sem cor porque não tem meta comparável. Cada país publica num ritmo: na última coluna, quem não tem o mês do título mostra o último que publicou, em cinza e com o mês escrito. Os EUA não têm a inflação de 12 meses de outubro de 2026 porque o índice de outubro de 2025 não foi divulgado.",
       "mostra se a desinflação é global ou se algum país está descolando. Quando quase todos ficam brancos ou verdes, os bancos centrais têm espaço para cortar juros juntos, o que costuma enfraquecer o dólar e ajudar emergentes.");
     const atual = paises.map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); return u && mt ? {p, v: u[1], mes: u[0], gap: u[1] - mt.centro, acima: u[1] > mt.centro + tol(mt)} : null; }).filter(Boolean);
@@ -3122,7 +3122,7 @@ function mundoMapas(d, JB) {
   }
 
   // 3. inflação contra a meta e juro real
-  { const s = secao("Meta de inflação e juro real no mundo", "Inflação em 12 meses (BIS) menos a meta de cada banco central, e juro real = (1 + juro básico do banco central, BIS) ÷ (1 + inflação dos últimos 12 meses) − 1 (juro real \"ex-post\"; para o Brasil, a página Brasil mostra também o juro real com a inflação esperada).");
+  { const s = secao("Meta de inflação e juro real no mundo", "Inflação em 12 meses (mesma do mapa) menos a meta de cada banco central, e juro real = (1 + juro básico do banco central, BIS) ÷ (1 + inflação dos últimos 12 meses) − 1 (juro real \"ex-post\"; para o Brasil, a página Brasil mostra também o juro real com a inflação esperada).");
     explica(s, "nas barras, à direita do zero a inflação está acima da meta; à esquerda, abaixo. Vermelho = fora do intervalo de tolerância (ou mais de 0,5 p.p. acima do centro, para quem não tem intervalo); laranja = abaixo do piso; verde = dentro. No gráfico de linhas, juro real alto quer dizer política monetária apertada.",
       "mostra qual banco central ainda tem trabalho a fazer e qual tem folga para cortar. O Brasil costuma ficar no topo do juro real: é o que atrai capital, mas também o custo de rolar a dívida pública.");
     const itens = paises.filter((p) => meta(p)).map((p) => { const u = ultAte(mapas[p], d), mt = meta(p); if (!u) return null; const gap = u[1] - mt.centro;
