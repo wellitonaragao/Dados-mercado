@@ -1,0 +1,31 @@
+name: Recarga do calendário econômico (uma vez)
+# Só neste ramo: relê o calendário da Nasdaq desde 2023. Não vai para a main.
+on:
+  push:
+    branches: [recarga-calendario-2412]
+permissions:
+  contents: write
+jobs:
+  recarregar:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        faixa: ["2023-01-01 2023-12-31", "2024-01-01 2024-12-31", "2025-01-01 2025-12-31", "2026-01-01 2027-01-03"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: cd scripts && python recarga.py ${{ matrix.faixa }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recarga_*.json.gz
+          git commit -m "Calendário lido: ${{ matrix.faixa }} [skip ci]"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin recarga-calendario-2412 && git push origin HEAD:recarga-calendario-2412 && exit 0; sleep $((i * 5)); done
+          exit 1
