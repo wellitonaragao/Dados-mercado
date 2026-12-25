@@ -34,6 +34,9 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import bis  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "dados" / "liquidez"
 CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; +https://github.com/wellitonaragao/Dados-mercado)"}
@@ -125,9 +128,8 @@ def _bis_periodo(p: str) -> str:
 def bancos_centrais() -> None:
     areas = "+".join(AREAS)
     partes = []
-    for chave, freq in ((f"M.{areas}..USD+XDC", "M"), (f"Q.{areas}..XDF_R_B1GQ", "Q")):
-        txt = _get(f"https://stats.bis.org/api/v1/data/WS_CBTA/{chave}/all?format=csv&startPeriod=1999").text
-        df = pd.read_csv(io.StringIO(txt), low_memory=False)
+    for unidade, freq in (("USD+XDC", "M"), ("XDF_R_B1GQ", "Q")):
+        df = bis("WS_CBTA", "1999", FREQ=freq, REF_AREA=areas, UNIT_MEASURE=unidade)
         df = df[["REF_AREA", "COMP_METHOD", "UNIT_MEASURE", "UNIT_MULT", "TIME_PERIOD", "OBS_VALUE"]].dropna(subset=["OBS_VALUE"])
         df["OBS_VALUE"] = pd.to_numeric(df.OBS_VALUE, errors="coerce")
         df = df.dropna(subset=["OBS_VALUE"])

@@ -1,15 +1,19 @@
 """Funções e caminhos usados por todos os coletores."""
 from __future__ import annotations
 
+import csv
 import io
 import json
 import os
 import re
+import time
+import zipfile
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
+import requests
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
@@ -39,6 +43,43 @@ def fred_serie(cod: str, baixar, desde: str | None = None) -> pd.DataFrame:
         df.columns = ["data", "valor"]
     df["valor"] = pd.to_numeric(df.valor, errors="coerce")  # "." = sem cotação no dia
     return df.dropna().reset_index(drop=True)
+
+
+def bis(base: str, desde: str, **filtros: str) -> pd.DataFrame:
+    """Séries de uma base do BIS no formato da API: uma linha por observação, com as dimensões, TIME_PERIOD e OBS_VALUE.
+    `filtros`: códigos aceitos em cada dimensão, separados por "+" (FREQ="M", REF_AREA="US+BR").
+    Lê o arquivo completo da base em data.bis.org: a API (stats.bis.org) saiu do ar em 23/12/2026 e parou todos os coletores do BIS."""
+    url, motivo = f"https://data.bis.org/static/bulk/{base}_csv_col.zip", ""
+    for i in range(4):
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (dados-mercado)"}, timeout=(20, 180))
+            if r.status_code == 200:
+                break
+            motivo = f"HTTP {r.status_code}"
+        except requests.RequestException as e:
+            motivo = type(e).__name__
+        time.sleep(5 * (i + 1))
+    else:
+        raise RuntimeError(f"falha ao acessar {url} ({motivo})")
+    return ler_bis(r.content, desde, **filtros)
+
+
+def ler_bis(conteudo: bytes, desde: str, **filtros: str) -> pd.DataFrame:
+    aceitos = {k: set(v.split("+")) for k, v in filtros.items()}
+    with zipfile.ZipFile(io.BytesIO(conteudo)) as z, z.open(z.namelist()[0]) as f:
+        linhas = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig"))  # linha a linha: as bases diárias têm milhares de colunas
+        cab = next(linhas)
+        if falta := set(aceitos) - set(cab):
+            raise RuntimeError(f"BIS: arquivo sem as colunas {sorted(falta)}")
+        per = [i for i, c in enumerate(cab) if re.match(r"\d{4}(-|$)", c) and c >= desde]
+        dim = [i for i, c in enumerate(cab) if re.fullmatch(r"[A-Z_]+", c)]
+        onde = [(cab.index(k), v) for k, v in aceitos.items()]
+        obs = [[*(x[i] for i in dim), cab[j], x[j]] for x in linhas if all(x[i] in v for i, v in onde) for j in per if x[j] not in ("", "NaN")]
+    if not obs:
+        raise RuntimeError(f"BIS: nenhuma série com {filtros}")
+    out = pd.DataFrame(obs, columns=[*(cab[i] for i in dim), "TIME_PERIOD", "OBS_VALUE"])
+    out["OBS_VALUE"] = pd.to_numeric(out.OBS_VALUE, errors="coerce")
+    return out.dropna(subset=["OBS_VALUE"])
 
 
 def hoje_brasilia() -> date:
@@ -76,21 +117,30 @@ def var_meses(s: pd.Series, n: int = 12) -> pd.Series:
 
 
 def inflacao_paises(pasta: Path | None = None) -> pd.DataFrame:
-    """Inflação em 12 meses por país (BIS). Nos EUA, os meses que o BIS ainda não traz saem do CPI sem ajuste sazonal
-    (BLS, pelo FRED CPIAUCNS): o índice de out/2025 nunca foi divulgado, então out/2026 não tem conta de 12 meses, mas os
-    meses seguintes têm. O CSV do BIS não muda; a junção é só na leitura."""
+    """Inflação em 12 meses por país. A base é o BIS, que sai uma vez por mês, perto do dia 22; os meses que ele ainda não traz vêm
+    da fonte que chega antes: BLS (via FRED, CPIAUCNS) nos EUA, Banco Central no Brasil, Eurostat na Zona do Euro e OCDE nos demais.
+    Na Austrália, a OCDE vale em todos os meses que tem: o BIS repete o número do trimestre. O índice dos EUA de out/2025 nunca foi
+    divulgado, então out/2026 não tem conta de 12 meses. Os CSVs não mudam; a junção é só na leitura."""
     pasta = pasta or DADOS / "macro"
-    bis, fred = pasta / "inflacao_paises.csv", pasta / "externo_fred.csv"
-    if not bis.exists():
+
+    def ler(nome: str, filtro: str, data: str, valor: str) -> pd.Series:
+        d = pd.read_csv(pasta / nome).query(filtro).dropna(subset=[valor]) if (pasta / nome).exists() else pd.DataFrame(columns=[data, valor])
+        return pd.Series(d[valor].values, index=d[data].astype(str), dtype=float)
+
+    if not (pasta / "inflacao_paises.csv").exists():
         return pd.DataFrame(columns=["pais", "mes", "inflacao"])
-    b = pd.read_csv(bis)
-    if not fred.exists() or "US" not in set(b.pais):
-        return b
-    e = pd.read_csv(fred, dtype={"data": str})
-    e = e[e.codigo == "CPIAUCNS"].dropna(subset=["valor"])
-    v = var_meses(pd.Series(e.valor.values, index=e.data))
-    v = v[v.index > b[b.pais == "US"].mes.max()].round(3)
-    return pd.concat([b, pd.DataFrame({"pais": "US", "mes": v.index, "inflacao": v.values})], ignore_index=True) if len(v) else b
+    b = pd.read_csv(pasta / "inflacao_paises.csv")
+    o = pd.read_csv(pasta / "inflacao_ocde.csv") if (pasta / "inflacao_ocde.csv").exists() else b.iloc[:0]
+    if "AU" in set(o.pais):
+        b = b[(b.pais != "AU") | (b.mes < o[o.pais == "AU"].mes.min())]
+    extra = {**{p: g.set_index("mes").inflacao for p, g in o.groupby("pais")},
+             "US": var_meses(ler("externo_fred.csv", "codigo == 'CPIAUCNS'", "data", "valor")),
+             "BR": ler("bcb_sgs.csv", "codigo == 13522", "data", "valor"),
+             "XM": ler("zona_euro_bce.csv", "serie == 'hicp'", "data", "valor")}
+    ult = b.groupby("pais").mes.max()
+    novos = [pd.DataFrame({"pais": p, "mes": v.index, "inflacao": v.values}).round(3) for p in ult.index if p in extra
+             for v in [extra[p][extra[p].index > ult[p]]] if len(v)]
+    return pd.concat([b, *novos], ignore_index=True)
 
 
 @lru_cache(maxsize=None)

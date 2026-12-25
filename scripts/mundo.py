@@ -27,7 +27,7 @@ import time
 import pandas as pd
 import requests
 
-from comum import DADOS
+from comum import DADOS, bis
 
 PASTA = DADOS / "macro"
 CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; +https://github.com/wellitonaragao/Dados-mercado)"}
@@ -55,15 +55,31 @@ def _get(url: str) -> requests.Response:
 
 
 def inflacao() -> None:
-    url = ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M." + "+".join(PAISES)
-           + ".771?startPeriod=2000-01&format=csv")
-    df = pd.read_csv(io.StringIO(_get(url).text))
+    df = bis("WS_LONG_CPI", "2000-01", FREQ="M", REF_AREA="+".join(PAISES), UNIT_MEASURE="771")
     df = df[["REF_AREA", "TIME_PERIOD", "OBS_VALUE"]].dropna()
     df.columns = ["pais", "mes", "inflacao"]
     df["mes"] = df.mes + "-01"
     df["inflacao"] = df.inflacao.round(3)
     df.sort_values(["pais", "mes"]).to_csv(PASTA / "inflacao_paises.csv", index=False)
     print(f"  Inflação por país (BIS): {df.pais.nunique()} países, até {df.mes.max()[:7]}")
+
+
+def inflacao_ocde() -> None:
+    """Inflação em 12 meses da OCDE, que chega antes do BIS (este sai uma vez por mês, perto do dia 22); a junção é em
+    comum.inflacao_paises. Ficam fora a África do Sul (a OCDE usa outra base e diverge 0,2 p.p.) e quem tem fonte direta mais rápida."""
+    volta = {v: k for k, v in PAISES.items() if k not in ("US", "BR", "XM", "ZA")}
+    partes = []
+    for base in ("DSD_PRICES@DF_PRICES_ALL", "DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL"):  # cada país está em uma das duas classificações
+        url = f"https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,{base},1.0/{'+'.join(volta)}.M.N+HICP.CPI.PA._T.N.GY?startPeriod=2025-01&format=csv"
+        x = pd.read_csv(io.StringIO(_get(url).text))
+        x = x[x.METHODOLOGY == x.REF_AREA.map({"GBR": "HICP"}).fillna("N")]  # o índice nacional do Reino Unido na OCDE é o CPIH; a meta usa o CPI
+        partes.append(x[["REF_AREA", "TIME_PERIOD", "OBS_VALUE"]].dropna())
+        time.sleep(3)  # a OCDE limita pedidos seguidos
+    df = pd.concat(partes)
+    df = pd.DataFrame({"pais": df.REF_AREA.map(volta), "mes": df.TIME_PERIOD + "-01", "inflacao": df.OBS_VALUE.round(3)})
+    df = df.drop_duplicates(["pais", "mes"], keep="last").sort_values(["pais", "mes"])
+    df.to_csv(PASTA / "inflacao_ocde.csv", index=False)
+    print(f"  Inflação por país (OCDE): {df.pais.nunique()} países, até {df.mes.max()[:7]}")
 
 
 def atividade() -> None:
@@ -83,6 +99,8 @@ def atividade() -> None:
         time.sleep(3)  # a OCDE limita pedidos seguidos
     out = pd.concat(partes)[["pais", "mes", "indicador", "valor"]]
     out["valor"] = out.valor.round(3)
+    if (PASTA / "oecd_atividade.csv").exists():  # a OCDE às vezes devolve um país sem o último mês: o que já estava guardado fica
+        out = pd.concat([out, pd.read_csv(PASTA / "oecd_atividade.csv")]).drop_duplicates(["pais", "mes", "indicador"])
     out.sort_values(["indicador", "pais", "mes"]).to_csv(PASTA / "oecd_atividade.csv", index=False)
     print(f"  OCDE (CLI e confiança): {out.pais.nunique()} países, até {out.mes.max()[:7]}")
 
@@ -128,7 +146,7 @@ def reservas() -> None:
 
 def atualizar() -> None:
     erros = []
-    for nome, f in (("inflação BIS", inflacao), ("OCDE", atividade), ("PIB componentes", pib_componentes), ("reservas FMI", reservas)):
+    for nome, f in (("inflação BIS", inflacao), ("inflação OCDE", inflacao_ocde), ("OCDE", atividade), ("PIB componentes", pib_componentes), ("reservas FMI", reservas)):
         try:
             f()
         except Exception as e:  # noqa: BLE001

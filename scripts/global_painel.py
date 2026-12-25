@@ -363,6 +363,14 @@ def _juro_basico_recente() -> dict[str, list]:
     return out
 
 
+def _producao_brasil() -> pd.Series:
+    """PIM do IBGE, com ajuste sazonal: a mesma conta da OCDE, que chega um mês depois."""
+    d = _csv(MACRO / "atividade_ibge.csv")
+    d = d[d.pesquisa == "Produção industrial (PIM)"] if len(d) else d
+    s = var_meses(d.set_index("data").indice_sa) if len(d) else pd.Series(dtype=float)
+    return pd.Series(s.values, index=pd.to_datetime(s.index))
+
+
 def _desemprego_brasil() -> pd.Series:
     d = _csv(MACRO / "bcb_sgs.csv")
     if d.empty:
@@ -372,9 +380,9 @@ def _desemprego_brasil() -> pd.Series:
     return s[~s.index.duplicated(keep="last")].dropna()
 
 
-COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS; Brasil: IBGE"),
+COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "Inflação 12 meses", "%", "BIS, completado por BLS, IBGE, Eurostat e OCDE"),
                 ("juro_real", "Juro real ex-post", "% a.a.", "cálculo do site (BIS)"), ("juro_10a", "Juro de 10 anos", "% a.a.", "OCDE; Brasil: curva prefixada da ANBIMA"),
-                ("pib", "PIB contra 1 ano antes", "%", "OCDE / Eurostat"), ("producao", "Produção industrial, 12 meses", "%", "OCDE"),
+                ("pib", "PIB contra 1 ano antes", "%", "OCDE / Eurostat"), ("producao", "Produção industrial, 12 meses", "%", "OCDE; Brasil: IBGE"),
                 ("desemprego", "Desemprego", "%", "OCDE / Eurostat / IBGE"), ("credito", "Crédito ao setor privado", "% do PIB", "BIS"),
                 ("conta_corrente", "Conta corrente", "% do PIB", "FMI (estimativa do ano)"), ("divida", "Dívida bruta do governo", "% do PIB", "FMI (estimativa do ano)"),
                 ("reservas", "Reservas internacionais", "US$ bi", "Banco Mundial"), ("moeda_12m", "Moeda contra o dólar, 12 meses", "%", "BIS"),
@@ -395,9 +403,6 @@ def bloco_comparacoes() -> dict:
     for cod, (nome, iso2, cod_fmi) in PAISES.items():
         cel: dict[str, list | None] = {}
         jb, inf = _serie_bis("juros_bancos_centrais.csv", "taxa", iso2), _serie_bis("inflacao_paises.csv", "inflacao", iso2)
-        if cod == "BRA":  # o BIS publica o IPCA com atraso de semanas; o do Banco Central já está na base
-            s = _csv(MACRO / "bcb_sgs.csv", dtype={"data": str}).query("codigo == 13522")
-            inf = pd.Series(s.valor.values, index=pd.to_datetime(s.data)).sort_index() if len(s) else inf
         cel["juro_basico"], cel["inflacao"] = _ult(jb), _ult(inf)
         jr = (((1 + jb / 100) / (1 + inf.reindex(jb.index) / 100) - 1) * 100).dropna()
         cel["juro_real"] = _ult(jr)
@@ -409,7 +414,7 @@ def bloco_comparacoes() -> dict:
             series_jreal[cod] = jr
         cel["juro_10a"] = _juro10_brasil() if cod == "BRA" else _ult(_indicador(pi, cod, "juro_10a"))
         cel["pib"] = _ult(_indicador(pi, cod, "pib_aa"))
-        cel["producao"] = _ult(_indicador(pi, cod, "producao_industrial"))
+        cel["producao"] = _ult(_producao_brasil() if cod == "BRA" else _indicador(pi, cod, "producao_industrial"))
         de = _desemprego_brasil() if cod == "BRA" else _indicador(pi, cod, "desemprego")
         cel["desemprego"] = _ult(de)
         if not cred.empty:
@@ -453,7 +458,7 @@ def bloco_comparacoes() -> dict:
     for ind in ("desemprego", "pib_aa", "producao_industrial", "juro_10a", "juro_3m"):
         ser = {}
         for cod in PAISES:
-            s = _desemprego_brasil() if (cod == "BRA" and ind == "desemprego") else _indicador(pi, cod, ind)
+            s = {"desemprego": _desemprego_brasil, "producao_industrial": _producao_brasil}.get(ind if cod == "BRA" else "", lambda: _indicador(pi, cod, ind))()
             if len(s) and (cod, ind) != ("BRA", "juro_10a"):  # a série da OCDE para o Brasil é a TJLP
                 ser[cod] = s
         por_ind[ind] = quadro(ser, "2005-01-01", 2)

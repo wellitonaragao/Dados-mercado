@@ -34,14 +34,13 @@ import pandas as pd
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import hoje_brasilia  # noqa: E402
+from comum import bis, hoje_brasilia, var_meses  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "dados" / "global"
 CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; +https://github.com/wellitonaragao/Dados-mercado)"}
 FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service"
 OCDE = "https://sdmx.oecd.org/public/rest/data/"
-BIS = "https://stats.bis.org/api/v2/data/dataflow/BIS/"
 
 # economias do módulo: código ISO-3 (OCDE, FMI, Banco Mundial) e ISO-2 (BIS)
 PAISES = {"USA": ("US", "EUA"), "EA20": ("XM", "Zona do Euro"), "CHN": ("CN", "China"), "JPN": ("JP", "Japão"),
@@ -243,9 +242,14 @@ def ocde() -> None:
     txt = _get(f"{OCDE}OECD.SDD.STES,DSD_KEI@DF_KEI,4.0/{areas}.M.UNEMP+PRVM+IRLT+IR3TIB.....?startPeriod=2000-01&format=csv").text
     k = pd.read_csv(io.StringIO(txt), dtype=str)
     k["ind"] = [KEI.get(t) for t in zip(k.MEASURE, k.UNIT_MEASURE, k.ACTIVITY, k.ADJUSTMENT, k.TRANSFORMATION)]
+    # onde a OCDE parou de publicar a variação de 12 meses (Chile, desde 2023) ou nunca publicou (México), ela sai do índice
+    ix = k[(k.MEASURE == "PRVM") & (k.UNIT_MEASURE == "IX") & (k.ACTIVITY == "BTE") & (k.ADJUSTMENT == "Y")]
+    prod = [pd.DataFrame({"pais": p, "periodo": v.index, "indicador": "producao_industrial", "valor": v.values, "fonte": "OCDE"})
+            for p, g in ix.groupby("REF_AREA") for v in [var_meses(pd.to_numeric(g.set_index(g.TIME_PERIOD + "-01").OBS_VALUE, errors="coerce").sort_index())]]
     k = k[k.ind.notna()]
     partes.append(pd.DataFrame({"pais": k.REF_AREA, "periodo": k.TIME_PERIOD + "-01", "indicador": k.ind,
                                 "valor": pd.to_numeric(k.OBS_VALUE, errors="coerce"), "fonte": "OCDE"}))
+    partes += prod  # depois da variação publicada, que prevalece no drop_duplicates abaixo
     time.sleep(5)  # a OCDE limita pedidos seguidos
     txt = _get(f"{OCDE}OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.{areas}.S1.S1.B1GQ._Z._Z._Z.PC.L.G1+GY.?startPeriod=2000-Q1&format=csv").text
     q = pd.read_csv(io.StringIO(txt), dtype=str)
@@ -260,28 +264,26 @@ def ocde() -> None:
             partes.append(_eurostat(tab_, filtro, ind))
         except Exception as e:  # a parte da OCDE continua valendo
             print(f"  aviso: Eurostat {tab_} ({ind}) falhou: {e}")
-    out = pd.concat(partes).dropna()
+    out = pd.concat(partes).dropna().drop_duplicates(["indicador", "pais", "periodo"])
     out["valor"] = out.valor.astype(float).round(4)
+    if (PASTA / "paises_indicadores.csv").exists():  # a OCDE às vezes devolve um país sem o último mês: o que já estava guardado fica
+        out = pd.concat([out, pd.read_csv(PASTA / "paises_indicadores.csv")]).drop_duplicates(["indicador", "pais", "periodo"])
     _gravar("paises_indicadores.csv", out[["pais", "periodo", "indicador", "valor", "fonte"]], ["indicador", "pais", "periodo"])
     print(f"  OCDE e Eurostat: {out.indicador.nunique()} indicadores, {out.pais.nunique()} economias")
 
 
 # ---------------------------------------------------------------- BIS
-def _bis(q: str) -> pd.DataFrame:
-    return pd.read_csv(io.StringIO(_get(BIS + q).text))
-
-
-def bis() -> None:
+def bis_paises() -> None:
     iso2 = "+".join(v[0] for v in PAISES.values())
     volta = {v[0]: k for k, v in PAISES.items()}
-    c = _bis(f"WS_TC/2.0/Q.{iso2}.P.A.M.770.A?startPeriod=2000-Q1&format=csv")
+    c = bis("WS_TC", "2000-Q1", FREQ="Q", BORROWERS_CTY=iso2, TC_BORROWERS="P", TC_LENDERS="A", VALUATION="M", UNIT_TYPE="770", TC_ADJUST="A")
     tri = c.TIME_PERIOD.str[:4] + "-" + c.TIME_PERIOD.str[-1].map({"1": "03", "2": "06", "3": "09", "4": "12"}) + "-01"
     cr = pd.DataFrame({"pais": c.BORROWERS_CTY.map(volta), "trimestre": tri, "valor": c.OBS_VALUE}).dropna()
     _gravar("bis_credito_privado.csv", cr, ["pais", "trimestre"])
-    x = _bis(f"WS_XRU/1.0/M.{iso2}..A?startPeriod=2000-01&format=csv")
+    x = bis("WS_XRU", "2000-01", FREQ="M", REF_AREA=iso2, COLLECTION="A")
     cb = pd.DataFrame({"pais": x.REF_AREA.map(volta), "moeda": x.CURRENCY, "mes": x.TIME_PERIOD + "-01", "por_dolar": x.OBS_VALUE}).dropna()
     _gravar("bis_cambio.csv", cb, ["pais", "mes"])
-    e = _bis(f"WS_EER/1.0/M.R.B.{iso2}?startPeriod=2000-01&format=csv")
+    e = bis("WS_EER", "2000-01", FREQ="M", EER_TYPE="R", EER_BASKET="B", REF_AREA=iso2)
     er = pd.DataFrame({"pais": e.REF_AREA.map(volta), "mes": e.TIME_PERIOD + "-01", "indice": e.OBS_VALUE}).dropna()
     _gravar("bis_cambio_real.csv", er, ["pais", "mes"])
     print(f"  BIS: crédito até {cr.trimestre.max()[:7]}, câmbio até {cb.mes.max()[:7]}")
@@ -329,7 +331,7 @@ def banco_mundial() -> None:
 def atualizar() -> int:
     erros = 0
     for nome, f in [("Tesouro EUA – dívida", divida_eua), ("Tesouro EUA – receitas e despesas", mts), ("Tesouro EUA – juros", juros_eua),
-                    ("Tesouro EUA – leilões", leiloes_eua), ("TIC – detentores estrangeiros", tic), ("OCDE e Eurostat", ocde), ("BIS", bis),
+                    ("Tesouro EUA – leilões", leiloes_eua), ("TIC – detentores estrangeiros", tic), ("OCDE e Eurostat", ocde), ("BIS", bis_paises),
                     ("FMI WEO", fmi), ("Banco Mundial", banco_mundial)]:
         try:
             f()

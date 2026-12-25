@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import DADOS, RAIZ, hoje_brasilia  # noqa: E402
+from comum import DADOS, RAIZ, hoje_brasilia, inflacao_paises  # noqa: E402
 from analises_macro import _r, ler, retornos_mensais, sgs  # noqa: E402
 from macro_painel import META_INFLACAO, NUCLEOS, _curva_acum, du  # noqa: E402
 
@@ -623,7 +623,7 @@ def regimes() -> dict:
     C = cfg()
     c = C["indicadores"]["regimes"]
     cli = ler("oecd_cli.csv")
-    inf = ler("inflacao_paises.csv")
+    inf = inflacao_paises()
     paises, hist, trans, ret = [], {}, {}, {}
     for pais, cod in PAISES_REG.items():
         a = cli[cli.pais == pais]
