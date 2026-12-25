@@ -10742,7 +10742,7 @@ function visaoQuantLab() {
     if (!ok2 && QL_EST.f === "correlacao" && !QL_EST._ini) { const ini = (QLC.estudos || [])[0]; if (ini) qlEscolherFerramenta(ini.ferramenta, ini); }
     QL_EST._ini = true;
     tabela(caixaS, ["Série", "Grupo", "Fonte", "Natureza", "Unidade", "Desde", "Frequência", "Oficial", "Exportação"], Object.entries(QLB.series).map(([id, x]) =>
-      [x.nome, x.grupo, x.fonte, x.natureza, x.unidade, x.inicio ? (x.inicio.length === 7 ? x.inicio.slice(5) + "/" + x.inicio.slice(0, 4) : fd(x.inicio)) : "–", x.freq === "D" ? "diária" : "mensal", x.oficial ? "sim" : "não", x.exportacao ? "liberada" : "só consulta"]));
+      [x.nome, x.grupo, x.fonte, {preco: "preço", indice: "índice", nivel: "nível", var: "variação"}[x.natureza] || x.natureza, x.unidade, x.inicio ? (x.inicio.length === 7 ? x.inicio.slice(5) + "/" + x.inicio.slice(0, 4) : fd(x.inicio)) : "–", x.freq === "D" ? "diária" : "mensal", x.oficial ? "sim" : "não", x.exportacao ? "liberada" : "só consulta"]));
     atualizar();
   }).catch((err) => { res.replaceChildren(el("p", {class: "vazio", text: "Não foi possível carregar as séries do laboratório (" + err.message + "). Tente recarregar a página."})); });
 }
