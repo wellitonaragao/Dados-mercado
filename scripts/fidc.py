@@ -2,6 +2,7 @@
 
 Soma todos os fundos que entregaram o informe de cada mês. Arquivo anual em HIST até 2024 e mensal de 2025 em diante.
 Meses recentes são baixados de novo depois de 30 dias, porque há entregas atrasadas e retificações.
+Até outubro de 2019 o informe não separava os atrasados dos créditos sem retenção de risco (coluna SO_DESDE_2019).
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ TABELAS = {
 }
 VALORES = [n for t in TABELAS.values() for n in t]
 COLUNAS = ["mes", "n_fundos"] + VALORES + ["coletado_em"]
+SO_DESDE_2019 = {"TAB_I2B3_VL_CRED_INAD"}  # a CVM só criou esta coluna no informe de novembro de 2019
 TETO = 5e11  # um fundo acima de R$ 500 bilhões é erro de preenchimento (o maior FIDC é uma fração disso)
 ANO_HIST, ANO_MENSAL = 2013, 2025
 POR_RODADA = 8
@@ -46,7 +48,9 @@ def ler(z: zipfile.ZipFile) -> pd.DataFrame:
         d = pd.concat([pd.read_csv(z.open(n), sep=";", encoding="latin-1", dtype=str, quoting=3, usecols=lambda c: c in usar)
                        for n in nomes], ignore_index=True)
         faltam = usar - set(d.columns)
-        if faltam:
+        if faltam <= SO_DESDE_2019 and d.DT_COMPTC.max() < "2019-11":
+            d = d.reindex(columns=[*d.columns, *faltam])
+        elif faltam:
             raise RuntimeError(f"informe de FIDC, tabela {tabela}, sem as colunas {sorted(faltam)}")
         v = d[cols].apply(pd.to_numeric, errors="coerce")
         v = v.where(v.abs() <= TETO)
@@ -83,7 +87,11 @@ def atualizar() -> int:
             if not conteudo:
                 print(f"  FIDC {nome}: sem arquivo na CVM")
                 continue
-            t = ler(zipfile.ZipFile(io.BytesIO(conteudo)))
+            z = zipfile.ZipFile(io.BytesIO(conteudo))
+            if not any("_tab_IV_" in n for n in z.namelist()):  # jan/2026 está assim na CVM; o mês fica ausente até ela republicar
+                print(f"  FIDC {nome}: a CVM publicou o arquivo sem a tabela do patrimônio")
+                continue
+            t = ler(z)
             if t.empty or (t.n_fundos < 50).any() or (t.pl <= 1e9).any():
                 raise RuntimeError(f"{nome}: parece incompleto")
         except Exception as e:  # um arquivo com problema não derruba os outros
