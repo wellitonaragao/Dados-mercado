@@ -1,0 +1,40 @@
+"""Erros achados na revisão completa do site em 25/12/2026: cada um vira teste para não voltar."""
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import calendario  # noqa: E402
+import calendario_painel as cp  # noqa: E402
+
+
+def test_mes_e_12_meses_com_o_mesmo_nome_nao_se_misturam(monkeypatch, tmp_path):
+    """22/12/2026: o consenso do PIB do Reino Unido em 12 meses (1,9%) ficou ao lado do resultado no trimestre (0,6%)."""
+    monkeypatch.setattr(calendario, "ARQ_CAL", tmp_path / "c.csv")
+    k = ["2026-12-22 04:00", "Reino Unido", "GDP"]
+    ano, tri = k + ["1.9%", "1.9%", "1.8%", "2026-12-22"], k + ["0.7%", None, "0.6%", "2026-12-22"]
+    outro = ["2026-12-22 10:00", "EUA", "Retail Control", "0.6%", "0.4%", None, "2026-12-21"]
+    calendario._gravar(pd.DataFrame([tri[:5] + [None] + tri[6:], outro], columns=calendario.COLUNAS))
+    calendario._gravar(pd.DataFrame([ano, tri, outro[:4] + [None, "0.7%", "2026-12-22"]], columns=calendario.COLUNAS))
+    for linhas in ([ano, tri], [tri, ano], [ano, tri]):
+        calendario._gravar(pd.DataFrame(linhas, columns=calendario.COLUNAS))
+        d = pd.read_csv(calendario.ARQ_CAL).set_index("evento")
+        assert d.loc["GDP", ["anterior", "consenso", "resultado"]].fillna("–").tolist() in (["1.9%", "1.9%", "1.8%"], ["0.7%", "–", "0.6%"])
+    assert d.loc["Retail Control", ["consenso", "resultado"]].tolist() == ["0.4%", "0.7%"]  # consenso de antes da divulgação continua
+
+
+def test_rotulos_do_pce_trimestral_e_do_ipca():
+    ev = lambda e, pais="EUA", *v: SimpleNamespace(evento=e, pais=pais, anterior=v[0], consenso=None, resultado=v[1])
+    assert cp.rotulo(ev("PCE Prices", "EUA", "5.0%", "2.2%")) == "Inflação PCE (trimestre, anualizada)"
+    assert cp.rotulo(ev("Core PCE Prices", "EUA", "3.3%", "2.6%")) == "Núcleo do PCE (trimestre, anualizado)"
+    assert cp.rotulo(ev("Mid-Month CPI", "Brasil", "4.64%", "5.08%")) == "IPCA-15 (em 12 meses)"
+    assert cp.rotulo(ev("Mid-Month CPI", "Brasil", "0.22%", "0.67%")) == "IPCA-15 (no mês)"
+
+
+def test_divulgacao_remarcada_aparece_uma_vez():
+    base = {"pais": "Brasil", "evento": "Unemployment Rate", "anterior": "5.1%", "consenso": None, "resultado": None, "surpresa": float("nan"), "avaliacao": ""}
+    d = pd.DataFrame([{**base, "data_hora": "2026-12-28 09:00", "coletado_em": "2026-12-23"}, {**base, "data_hora": "2026-12-29 09:00", "coletado_em": "2026-12-24"}])
+    d["dt"] = pd.to_datetime(d.data_hora)
+    assert [r[0] for r in cp.semana(d, pd.Timestamp("2026-12-24"))] == ["2026-12-29 09:00"]

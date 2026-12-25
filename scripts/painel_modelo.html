@@ -2256,8 +2256,8 @@ function visaoDI1(d) {
   const s2 = secao("Movimento dos vértices", "Escolha os contratos e o período. Num único pregão, um ponto a cada 5 minutos; em períodos maiores, a página reduz a quantidade de pontos. Contratos com 100 negócios ou mais na data escolhida.");
   const cs = r.filter((x) => x.negocios >= 100);
   const ultAno = () => { const m = new Map(); cs.forEach((x) => m.set(x.vencimento.slice(0, 4), x.contrato)); return new Set(m.values()); };
-  // padrão com no máximo 6 linhas (1, 2, 3, 5, 7 e 10 anos à frente): com 11 contratos as cores se repetem e o gráfico vira um novelo
-  const principais = () => { const m = new Map(); cs.forEach((x) => m.set(+x.vencimento.slice(0, 4), x.contrato)); const y0 = Math.min(...m.keys());
+  // padrão com no máximo 6 linhas, só os vencimentos de janeiro, os mais negociados (1, 2, 3, 5, 7 e 10 anos à frente): com 11 contratos as cores se repetem e o gráfico vira um novelo
+  const principais = () => { const m = new Map(); cs.filter((x) => x.vencimento.slice(5, 7) === "01").forEach((x) => m.set(+x.vencimento.slice(0, 4), x.contrato)); const y0 = Math.min(...m.keys());
     return new Set([0, 1, 2, 4, 6, 9].map((k) => m.get(y0 + k)).filter(Boolean)); };
   const est = ESTADO.di1mov; if (!est.sel) est.sel = principais();
   let redesenhar = () => {};
@@ -5129,10 +5129,12 @@ function faixaGlobal() {
   const seta = (txt) => { const v = parseFloat(String(txt || "").replace(/[^\d,+-]/g, "").replace(",", ".")); return isNaN(v) || v === 0 ? "" : v > 0 ? "▲ " : "▼ "; };
   // cada item é um botão que abre o gráfico do indicador; no que está ao vivo (B3), o da série de fechamento mais próxima
   const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, ind: i, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
+  const aaDI = String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), ajDI = ((D.pregao || {}).a || {})["DI1F" + aaDI];
   const ITENS_TK = [
     IND.ibov ? {k: "ibov", ind: IND.ibov, nome: "Ibovespa", val: IND.ibov.valor_txt, d: ""} : null, IND.ptax ? {k: "dolar", ind: IND.ptax, nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: ""} : null,
-    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), val: IND.di2.valor_txt, d: ""} : null,
-    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", ind: IND.real10, nome: "Juro real (DAP)", val: IND.real10.valor_txt, d: ""} : null,
+    // sem a cotação ao vivo vale o ajuste do próprio contrato; o DI de 2 anos (prazo constante) fica perto de outro vencimento
+    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + aaDI, val: ajDI ? fBR(ajDI[0], 2) + "%" : "–", d: ""} : null,
+    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", ind: IND.real10, nome: "Juro real 10 anos", val: IND.real10.valor_txt, d: ""} : null,
     indTk("selic", "Selic"), indTk("cdi", "CDI"), indTk("ipca12", "IPCA 12 meses"), indTk("be5", "Inflação implícita 5a"), indTk("focus_ipca_prox", "Focus IPCA " + (new Date().getFullYear() + 1)),
     indTk("sp500", "S&P 500"), indTk("vix", "VIX"), indTk("fed_funds", "Fed Funds"), indTk("ust10", "Treasury 10a"), indTk("dolar_global", "Dólar global"),
     indTk("brent", "Brent"), indTk("minerio", "Minério"), indTk("ouro", "Ouro"), indTk("hy", "High yield EUA")].filter(Boolean);
@@ -5788,7 +5790,7 @@ function visaoGeral(modo = "resumo") {
       const E = POR[anos];
       if (!E.length) { corpoE.appendChild(el("p", {class: "sub", text: `Nenhum indicador está em extremo nos últimos ${anos} anos.`})); return; }
       tabela(corpoE, ["Indicador", "Agora", "Mais alto que", "Histórico", "Dado de"], E.map((x) => [x.nome, el("b", {text: x.valor_txt}),
-        el("span", {class: "ext-pos"}, el("i", {style: `width:${x.percentil}%`}), el("span", {text: `${Math.round(x.percentil)}% dos dias`})), `${x.anos_hist > anos - 0.2 ? anos : String(x.anos_hist).replace(".", ",")} anos`, fd(x.data)]));
+        el("span", {class: "ext-pos"}, el("i", {style: `width:${x.percentil}%`}), el("span", {text: `${Math.round(x.percentil)}% ${{mensal: "dos meses", semanal: "das semanas"}[x.freq] || "dos dias"}`})), `${x.anos_hist > anos - 0.2 ? anos : String(x.anos_hist).replace(".", ",")} anos`, fd(x.data)]));
       const tb = corpoE.querySelector("table"); tb.className = "extremos"; tb.dataset.compacta = "0";
     };
     [5, 10].forEach((n) => { const b = el("button", {type: "button", "data-anos": n, text: `${n} anos`}); b.onclick = () => desenhar(n); janelas.appendChild(b); });

@@ -132,6 +132,7 @@ TRADUCAO = [
     (r"^Mid-Month CPI", "IPCA-15"), (r"Brazilian IPCA Inflation Index SA", "IPCA com ajuste sazonal"), (r"Brazilian PPI", "Preços ao produtor (IPP)"),
     (r"FGV Consumer confidence", "Confiança do consumidor (FGV)"), (r"Federal Tax Revenue", "Arrecadação federal"),
     # nomes que as regras gerais abaixo trocariam pela metade
+    (r"^Core PCE Prices$", "Núcleo do PCE (trimestre, anualizado)"), (r"^PCE Prices$", "Inflação PCE (trimestre, anualizada)"),
     (r"^HICP ex Energy & Food", "Núcleo da inflação (HICP), em 12 meses"), (r"^HICP ex Energy and Food", "Núcleo da inflação (HICP), no mês"),
     (r"HCOB (?:Eurozone|Germany|France|Italy|Spain) |S&P Global (?=.*PMI)", ""), (r"^Manufacturing & Services PMI", "PMI composto"),
     (r"^(?:German|French|Italian|Chinese) CPI", "Inflação ao consumidor (CPI)"), (r"^Construction PMI", "PMI da construção"), (r"National Core CPI|Tokyo Core CPI|BoJ Core CPI", "Núcleo da inflação ao consumidor"),
@@ -170,8 +171,7 @@ TRADUCAO = [
     (r"ISM Non-Manufacturing PMI|ISM Services PMI|ISM Non-Manufacturing|ISM Services", "ISM de serviços"),
     (r"ISM Manufacturing PMI|ISM Manufacturing", "ISM da indústria"), (r"\bPrices\b", "– preços"),
     (r"^Core CPI", "Núcleo da inflação ao consumidor (CPI)"), (r"^CPI\b", "Inflação ao consumidor (CPI)"),
-    (r"^Core PCE Prices$", "Núcleo do PCE (trimestre, anualizado)"), (r"^PCE Prices$", "Inflação PCE (trimestre, anualizada)"),
-    (r"Core PCE.*", "Núcleo do PCE"), (r"^PCE.*", "Inflação PCE"), (r"Nonfarm Payrolls|Non-Farm Payrolls", "Criação de vagas (payroll)"),
+    (r"^Core PCE.*", "Núcleo do PCE"), (r"^PCE.*", "Inflação PCE"), (r"Nonfarm Payrolls|Non-Farm Payrolls", "Criação de vagas (payroll)"),
     (r"Unemployment Rate", "Taxa de desemprego"), (r"Initial Jobless Claims", "Pedidos de seguro-desemprego"),
     (r"Continuing Jobless Claims", "Seguro-desemprego contínuo"), (r"Retail Sales", "Vendas no varejo"),
     (r"Industrial Production", "Produção industrial"), (r"Manufacturing PMI", "PMI da indústria"), (r"Services PMI", "PMI de serviços"),
@@ -198,11 +198,11 @@ def traduzir(ev: str) -> str:
 
 
 def rotulo(row) -> str:
-    """Nome da divulgação. O PCE mensal e o de 12 meses chegam com o mesmo nome em inglês; o tamanho do número diz qual é."""
+    """Nome da divulgação. O PCE dos EUA e o IPCA e o IPCA-15 chegam com o mesmo nome no mês e em 12 meses; o tamanho do número diz qual é."""
     t = traduzir(row.evento)
-    if re.fullmatch(r"(?:Core )?PCE price index", str(row.evento), re.I):
+    if re.fullmatch(r"(?:Core )?PCE price index", str(row.evento), re.I) or (getattr(row, "pais", "") == "Brasil" and re.fullmatch(r"(?:Mid-Month )?CPI", str(row.evento))):
         v = [abs(float(m.group())) for x in (row.anterior, row.consenso, row.resultado) if (m := re.search(r"-?\d+(?:\.\d+)?", str(x)))]
-        t += " (no mês)" if v and max(v) < 1.2 else " (em 12 meses)"
+        t += " (no mês)" if v and max(v) < 1.7 else " (em 12 meses)"
     return t
 
 
@@ -243,7 +243,11 @@ def semana(d: pd.DataFrame, hoje: pd.Timestamp) -> list:
     unid = x[["anterior", "consenso", "resultado"]].apply(lambda col: col.map(unidade))
     x = x[unid.apply(lambda r: r.dropna().nunique() <= 1, axis=1)]
     x = x.drop_duplicates(["data_hora", "pais", "evento"]).sort_values("dt")
-    x = x.fillna("")
+    # divulgação remarcada: a data antiga continua no arquivo sem resultado; vale a da coleta mais nova
+    antes = x[x.resultado.isna()] if "coletado_em" in x else x.iloc[:0]
+    velhas = [i for _, g in antes.groupby(["pais", "evento", "anterior"]) for i, r in g.iterrows()
+              if ((g["dt"] - r["dt"]).abs().between(pd.Timedelta(hours=1), pd.Timedelta(days=4)) & (g.coletado_em > r["coletado_em"])).any()]
+    x = x.drop(index=velhas).fillna("")
     return [[r.data_hora, r.pais, rotulo(r), r.anterior, r.consenso, r.resultado, fmt_surpresa(r) if r.surpresa != "" else "", r.avaliacao]
             for r in x.itertuples()][:160]
 

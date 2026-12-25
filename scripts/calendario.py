@@ -87,16 +87,33 @@ def _semana(ini: date, fim: date) -> pd.DataFrame:
     return out.dropna(subset=["data_hora"])
 
 
+def _uma_base(novos: pd.DataFrame, velho: pd.DataFrame) -> pd.DataFrame:
+    """A Nasdaq manda a variação no mês e a de 12 meses em duas linhas com o mesmo nome, em ordem que muda a cada consulta. Fica uma só,
+    inteira: a do consenso já guardado; senão, a do anterior guardado; senão, a primeira com consenso. A coluna `base` marca essas linhas,
+    para o consenso de uma nunca ficar ao lado do resultado da outra (PIB do Reino Unido em 22/12/2026: 1,9% contra 0,6%)."""
+    chave = ["data_hora", "pais", "evento"]
+    novos = novos.drop_duplicates()
+    dup = novos.duplicated(chave, keep=False)
+    if not dup.any():
+        return novos.assign(base=False)
+    x = novos[dup].merge(velho.drop_duplicates(chave, keep="last")[chave + ["anterior", "consenso"]], on=chave, how="left", suffixes=("", "_v"))
+    x["nota"] = (x.consenso.notna() & (x.consenso == x.consenso_v)) * 4 + (x.anterior.notna() & (x.anterior == x.anterior_v)) * 2 + x.consenso.notna() * 1
+    x = x.sort_values("nota", ascending=False, kind="stable").drop_duplicates(chave)
+    return pd.concat([novos[~dup].assign(base=False), x[novos.columns].assign(base=True)], ignore_index=True)
+
+
 def _gravar(novos: pd.DataFrame) -> int:
     ARQ_CAL.parent.mkdir(parents=True, exist_ok=True)
-    if ARQ_CAL.exists():
-        velho = pd.read_csv(ARQ_CAL, dtype=str)
+    velho = pd.read_csv(ARQ_CAL, dtype=str) if ARQ_CAL.exists() else pd.DataFrame(columns=COLUNAS, dtype=str)
+    novos = _uma_base(novos, velho)
+    if len(velho):
         chave = ["data_hora", "pais", "evento"]
         # o consenso coletado antes da divulgação é o que vale; o resultado novo completa a linha
         junto = velho.merge(novos, on=chave, how="outer", suffixes=("", "_n"))
         for c in ("anterior", "consenso", "resultado"):
             n = junto[c + "_n"]
             junto[c] = junto[c].where(junto[c].notna(), n) if c == "consenso" else n.where(n.notna(), junto[c])
+            junto[c] = junto[c].where(junto.base.ne(True), n)  # nome repetido na fonte: a linha nova entra inteira
         junto["coletado_em"] = junto["coletado_em_n"].where(junto["coletado_em_n"].notna(), junto["coletado_em"])
         tudo = junto[COLUNAS]
     else:
