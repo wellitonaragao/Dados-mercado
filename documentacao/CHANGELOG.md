@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 25/12/2026: ajustes da verificação completa
+
+- **Links de aulas no celular.** Antes: em Entenda o momento, Assistente de pesquisa e Comunicação dos bancos centrais, títulos longos saíam da tela e ficavam cortados. Depois: quebram a linha.
+- **"Nesta página" em Posicionamento.** Antes: a lista lateral mostrava sempre as seções da primeira aba. Depois: acompanha a aba aberta.
+- **Variação do DI, do DAP e do dólar futuro ao vivo.** Antes: com a bolsa fechada e sem a data do pregão, a comparação usava o ajuste do próprio dia, e o sinal podia sair trocado (+3 em vez de −1 ponto-base). Depois: a variação só aparece quando a data é conhecida.
+- **Laboratórios da Academia.** Saíram as indicações de livros; ficaram as fontes oficiais e os artigos.
+
 ## 24/12/2026: revisão completa do site, dado por dado
 
 **Dados e cálculos**
