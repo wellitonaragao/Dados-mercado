@@ -2,11 +2,12 @@
 Com muitos pedidos seguidos a Nasdaq responde vazio: um dia de controle separa "sem dado" de "bloqueado"."""
 import asyncio, gzip, json, sys, time
 from datetime import date, timedelta
+from pathlib import Path
 from calendario import PAISES
 from openbb_nasdaq.utils.helpers import get_nasdaq_data
 
 ini, fim = map(date.fromisoformat, sys.argv[1:3])
-prazo = time.time() + 45 * 60
+prazo = time.time() + 30 * 60
 
 def pede(d):
     for espera in (20, 40):
@@ -17,19 +18,22 @@ def pede(d):
             print("  erro", d, repr(e)[:80], flush=True)
     return []
 
-dias, vazios, faltou = {}, [], []
-for k in range((fim - ini).days + 1):
-    d = ini + timedelta(days=k)
-    if time.time() > prazo:
-        faltou.append(str(d)); continue
-    for t in range(4):
+arq = Path(f"../recarga_{ini}.json.gz")
+dias = json.load(gzip.open(arq, "rt"))["dias"] if arq.exists() else {}
+todos = [ini + timedelta(days=k) for k in range((fim - ini).days + 1)]
+for volta in range(12):  # dia vazio pode ser recusa passageira: volta nele em outra hora; fim de semana, só nas duas primeiras voltas
+    alvo = [d for d in todos if str(d) not in dias and (d.weekday() < 5 or volta < 2)]
+    antes = len(dias)
+    for d in alvo:
+        if time.time() > prazo:
+            break
         r = pede(d); time.sleep(1.5)
         if r:
-            dias[str(d)] = [x for x in r if x.get("country") in PAISES]; break
-        if pede(date(2026, 12, 10)):
-            vazios.append(str(d)); break
-        print("  bloqueado em", d, flush=True); time.sleep(60 * (t + 1))
-    else:
-        faltou.append(str(d))
-json.dump({"dias": dias, "vazios": vazios, "faltou": faltou}, gzip.open(f"../recarga_{ini}.json.gz", "wt"))
-print("com dado:", len(dias), "sem dado:", len(vazios), "faltou:", faltou)
+            dias[str(d)] = [x for x in r if x.get("country") in PAISES]
+    print("volta", volta, "pedidos:", len(alvo), "novos:", len(dias) - antes, flush=True)
+    if time.time() > prazo or (volta > 3 and len(dias) == antes):
+        break
+    time.sleep(20)
+vazios = [str(d) for d in todos if str(d) not in dias]
+json.dump({"dias": dias, "vazios": vazios, "faltou": []}, gzip.open(arq, "wt"))
+print("com dado:", len(dias), "dias úteis sem dado:", [v for v in vazios if date.fromisoformat(v).weekday() < 5])
