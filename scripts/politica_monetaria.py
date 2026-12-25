@@ -283,7 +283,7 @@ def tom(texto: str, lex: dict) -> dict:
 
 
 def frases(texto: str) -> list[str]:
-    partes = re.split(r"(?<=[.;:])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])|\n", texto)
+    partes = re.split(r"(?<=[.;:])(?<!\b[A-Z]\.)\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])|\n", texto)
     return [p.strip() for p in partes if len(p.strip()) > 2]
 
 

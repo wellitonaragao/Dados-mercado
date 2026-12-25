@@ -79,6 +79,17 @@ def test_soma_o_zip_do_cda_so_do_mes_pedido():
         fc.conferir(fc.somar(zipfile.ZipFile(b), "2025-12"), "2025-12")  # PL pequeno demais: não grava
 
 
+def test_soma_do_cda_deixa_os_fundos_de_participacoes_de_fora():
+    """FIP só entrega a carteira no fim do trimestre: somado, a fatia de ações saltava a cada três meses."""
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("cda_fi_BLC_4_202512.csv", "TP_FUNDO_CLASSE;DT_COMPTC;TP_APLIC;TP_ATIVO;VL_MERC_POS_FINAL\n"
+                   "FI;2025-12-31;Ações;Ação ordinária;10\nCLASSES - FIP;2025-12-31;Ações;Ação ordinária;90\n".encode("latin-1"))
+        z.writestr("cda_fi_PL_202512.csv", "TP_FUNDO;DT_COMPTC;VL_PATRIM_LIQ\nFI;2025-12-31;100\nFIP;2025-12-31;900\n".encode("latin-1"))
+    t = fc.somar(zipfile.ZipFile(b), "2025-12").set_index("tp_aplic").valor
+    assert t["Ações"] == 10 and t["_PL"] == 100
+
+
 def test_baixa_poucos_meses_por_rodada_do_mais_novo_para_o_mais_antigo():
     vazio = pd.DataFrame(columns=fc.COLUNAS)
     assert fc.a_baixar(date(2026, 12, 23), vazio) == ["2026-11", "2026-10", "2026-09"]

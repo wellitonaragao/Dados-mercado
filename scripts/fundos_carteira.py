@@ -4,6 +4,8 @@ Soma, mês a mês, o valor de mercado de todas as posições de todos os fundos 
 (TP_APLIC e TP_ATIVO), mais o patrimônio líquido somado (linha "_PL"). A classificação em crédito corporativo,
 crédito bancário e ações é feita na página (scripts/credito_privado_painel.py), então pode ser corrigida sem baixar
 de novo. Posições que o fundo ainda mantém em sigilo entram pelo tipo de aplicação (arquivo CONFID).
+Fundos de participações (FIP) ficam de fora: a maioria só entrega a carteira no fim do trimestre, e as empresas
+fechadas deles apareciam como "ações" só nesses meses.
 
 Arquivos grandes: cada rodada baixa no máximo POR_RODADA meses, do mais novo para o mais antigo, e o histórico
 (dezembro de cada ano) se completa em alguns dias. Meses recentes são baixados de novo depois de 30 dias, porque a
@@ -52,7 +54,7 @@ def somar(z: zipfile.ZipFile, mes: str) -> pd.DataFrame:
         if not (eh_pl or "_BLC_" in nome.upper() or "CONFID" in nome.upper()):
             continue
         valor = "VL_PATRIM_LIQ" if eh_pl else "VL_MERC_POS_FINAL"
-        usar = {"DT_COMPTC", "TP_APLIC", "TP_ATIVO", valor}
+        usar = {"DT_COMPTC", "TP_APLIC", "TP_ATIVO", "TP_FUNDO", "TP_FUNDO_CLASSE", valor}
         with z.open(nome) as f:
             for bloco in pd.read_csv(f, sep=";", encoding="latin-1", dtype=str, quoting=3,
                                      usecols=lambda c: c in usar, chunksize=300_000):
@@ -60,6 +62,8 @@ def somar(z: zipfile.ZipFile, mes: str) -> pd.DataFrame:
                 if faltam or (not eh_pl and "TP_APLIC" not in bloco.columns):
                     raise RuntimeError(f"CDA {mes}: {nome} sem as colunas esperadas ({faltam or 'TP_APLIC'})")
                 bloco = bloco[bloco.DT_COMPTC.str.startswith(mes, na=False)]
+                for c in {"TP_FUNDO", "TP_FUNDO_CLASSE"} & set(bloco.columns):
+                    bloco = bloco[~bloco[c].str.contains(r"\bFIP\b", na=False)]
                 if bloco.empty:
                     continue
                 x = pd.DataFrame({"tp_aplic": "_PL" if eh_pl else bloco.TP_APLIC.fillna("").str.strip(),

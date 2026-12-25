@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import bolsa_painel  # noqa: E402
 import calendario  # noqa: E402
 import calendario_painel as cp  # noqa: E402
 
@@ -38,3 +39,15 @@ def test_divulgacao_remarcada_aparece_uma_vez():
     d = pd.DataFrame([{**base, "data_hora": "2026-12-28 09:00", "coletado_em": "2026-12-23"}, {**base, "data_hora": "2026-12-29 09:00", "coletado_em": "2026-12-24"}])
     d["dt"] = pd.to_datetime(d.data_hora)
     assert [r[0] for r in cp.semana(d, pd.Timestamp("2026-12-24"))] == ["2026-12-29 09:00"]
+
+
+def test_emergentes_e_mundo_entram_com_dividendos():
+    """O Ibovespa já é de retorno total; EEM e ACWI só pelo preço ficavam em desvantagem na mesma tela."""
+    m = bolsa_painel.mercado()
+    p = pd.read_csv(bolsa_painel.RAIZ / "dados" / "macro" / "mercados_globais.csv", usecols=["data", "EEM"]).set_index("data").EEM.dropna()
+    a, z = m["d"][0], m["d"][-1]
+    assert m["eem"][-1] / m["eem"][0] > p[:z].iloc[-1] / p[:a].iloc[-1] * 1.01
+
+
+def test_setor_do_quadro_ao_vivo_sai_com_virgula():
+    assert not [s for _, _, s, _ in bolsa_painel.carteira_viva() if ". " in s]

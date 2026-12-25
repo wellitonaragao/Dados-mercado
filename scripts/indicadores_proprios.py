@@ -29,14 +29,13 @@ import json
 import math
 import sys
 import traceback
-from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import DADOS, RAIZ  # noqa: E402
+from comum import DADOS, RAIZ, hoje_brasilia  # noqa: E402
 from analises_macro import _r, ler, retornos_mensais, sgs  # noqa: E402
 from macro_painel import META_INFLACAO, NUCLEOS, _curva_acum, du  # noqa: E402
 
@@ -239,7 +238,7 @@ def var12(s: pd.Series) -> pd.Series:
     s = s.dropna().sort_index()
     m = mes(s)
     r = (m / m.shift(12) - 1) * 100
-    if len(s) and s.index[-1].to_period("M") == pd.Period(date.today(), "M"):
+    if len(s) and s.index[-1].to_period("M") == pd.Period(hoje_brasilia(), "M"):
         antes = s[: s.index[-1] - pd.DateOffset(years=1)]
         if len(antes):
             r.iloc[-1] = (s.iloc[-1] / antes.iloc[-1] - 1) * 100
@@ -395,7 +394,7 @@ def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> di
     Z = Z.loc[idx.first_valid_index():] if idx.notna().any() else Z.iloc[0:0]
     X = X.loc[Z.index]
     idx, n = idx.loc[Z.index], n.loc[Z.index]
-    sens = sensibilidade(Z, c["minimo_componentes"], completos=int((Z.index < pd.Period(date.today(), "M")).sum()))
+    sens = sensibilidade(Z, c["minimo_componentes"], completos=int((Z.index < pd.Period(hoje_brasilia(), "M")).sum()))
     contr = contribuicoes(Z, pesos)
     ult = idx.last_valid_index()
     estab = {}
@@ -422,7 +421,7 @@ def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> di
             "ultimo": {"mes": str(ult) if ult is not None else None, "valor": _r(idx.loc[ult], 2) if ult is not None else None,
                        "variacao_3m": _r(variacao_comparavel(Z, pesos, c["minimo_componentes"]), 2),
                        "percentil": percentil(idx), "n": int(n.loc[ult]) if ult is not None else None,
-                       "mes_em_curso": bool(ult is not None and ult == pd.Period(date.today(), "M"))},
+                       "mes_em_curso": bool(ult is not None and ult == pd.Period(hoje_brasilia(), "M"))},
             "picos": picos(idx), "vales": [[d, v] for d, v in picos(-idx)],
             "desde": str(idx.first_valid_index()) if idx.notna().any() else None,
         },
@@ -763,7 +762,7 @@ def pressao_inflacionaria() -> dict:
 def registrar(res: dict, caminho: Path = PUBLICADOS, hoje: str | None = None, ultimos: int = 3) -> int:
     """Acrescenta ao CSV os valores das últimas `ultimos` datas de cada índice que são novos ou mudaram (nada é apagado).
     Guarda as versões publicadas para que revisões dos dados de origem fiquem registradas."""
-    hoje = hoje or date.today().isoformat()
+    hoje = hoje or hoje_brasilia().isoformat()
     linhas = []
     for chave, bloco in (("icf", res.get("icf")), ("icf_pca", (res.get("icf") or {}).get("pca")), ("fiscal", res.get("fiscal")),
                          ("aversao", res.get("aversao")), ("pressao", res.get("pressao"))):
@@ -823,7 +822,7 @@ def montar(cf_site: dict | None = None, gravar: bool = False) -> dict:
     res["cfg"] = {k: C[k] for k in ("versao_biblioteca", "janela_minima_meses", "historico_versoes", "nao_implementados", "conceitos",
                                     "entenda", "formulas", "referencias", "limitacoes", "codigo", "notas") if k in C}
     res["cfg"]["indicadores"] = {k: {kk: vv for kk, vv in v.items() if kk not in ("componentes",)} for k, v in C["indicadores"].items()}
-    res["gerado_com"] = date.today().isoformat()
+    res["gerado_com"] = hoje_brasilia().isoformat()
     res["falhas"] = list(FALHAS)
     return res
 
