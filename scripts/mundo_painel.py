@@ -23,8 +23,9 @@ def _r(v, n=2):
 
 
 def _series(df: pd.DataFrame, chave: str, col: str, desde: str) -> dict:
+    # três casas: com duas, 3,651 virava 3,65 e a tela mostrava 3,6 no mapa e 3,7 na tabela
     df = df[df.mes >= desde]
-    return {p: {"d": g.mes.tolist(), "v": [_r(v) for v in g[col]]} for p, g in df.groupby(chave)}
+    return {p: {"d": g.mes.tolist(), "v": [_r(v, 3) for v in g[col]]} for p, g in df.groupby(chave)}
 
 
 def inflacao() -> dict:

@@ -6,6 +6,7 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 
 - **Mapa da inflação no mundo, meta e juro real.** Antes: quase todos os países paravam em outubro, porque a API do BIS saiu do ar em 23/12 e a coleta falhava todo dia. Depois: os dados vêm dos arquivos completos que o próprio BIS publica, e 20 dos 22 países mostram novembro. O mesmo leitor atende juros básicos, câmbio, crédito, hiato e balanços dos bancos centrais.
 - **Sem esperar o BIS.** Antes: só os EUA eram completados por outra fonte. Depois: Brasil (Banco Central), Zona do Euro (Eurostat) e os demais (OCDE) também entram assim que saem. A Austrália passa a usar a série mensal; o BIS repetia o número do trimestre.
+- **Arredondamento.** Antes: o mesmo número podia aparecer como 3,6 no mapa e 3,7 na tabela (Zona do Euro). Depois: iguais.
 - **Produção industrial na comparação entre economias.** Antes: o Chile parava em 2023, o México não aparecia e o Brasil ficava um mês atrás. Depois: os três em dia.
 
 ## 25/12/2026: ajustes da verificação completa
