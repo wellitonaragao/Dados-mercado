@@ -8,11 +8,16 @@ jobs:
   sonda:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        qual: [bis, ocde]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - run: pip install -q requests pandas && python sonda/s.py
+      - run: pip install -q requests pandas && timeout 200 python sonda/s.py ${{ matrix.qual }} || true
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add saida*.txt && git commit -qm "Saída da sonda [skip ci]" && git push origin HEAD:sonda-fontes
+          git add saida*.txt && git commit -qm "Saída da sonda [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin sonda-fontes && git push origin HEAD:sonda-fontes && exit 0; sleep 4; done
