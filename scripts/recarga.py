@@ -33,7 +33,7 @@ for volta in range(12):  # dia vazio pode ser recusa passageira: volta nele em o
     print("volta", volta, "pedidos:", len(alvo), "novos:", len(dias) - antes, flush=True)
     if time.time() > prazo or (volta > 3 and len(dias) == antes):
         break
-    time.sleep(20)
+    time.sleep(45)
 vazios = [str(d) for d in todos if str(d) not in dias]
 json.dump({"dias": dias, "vazios": vazios, "faltou": []}, gzip.open(arq, "wt"))
 print("com dado:", len(dias), "dias úteis sem dado:", [v for v in vazios if date.fromisoformat(v).weekday() < 5])
