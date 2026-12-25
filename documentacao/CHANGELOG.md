@@ -2,6 +2,28 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 25/12/2026: revisão completa do site, dado por dado
+
+**Dados e cálculos**
+
+- **Calendário econômico:** a Nasdaq manda a variação no mês e a de 12 meses com o mesmo nome. Antes: o consenso de uma ficava ao lado do resultado da outra (PIB do Reino Unido em 22/12: consenso 1,9 e resultado 0,6). Depois: vale uma linha inteira por divulgação. O índice de surpresas usa esses dados. Divulgação remarcada aparece uma vez só, e o PCE e o IPCA dizem se são do mês, do trimestre ou de 12 meses.
+- **Carteira dos fundos (CVM):** antes, os fundos de participações entravam só no fim dos trimestres e a fatia de ações subia e descia por isso. Depois: ficam fora, e o histórico foi recoletado.
+- **Ibovespa contra emergentes e o mundo:** antes, o Ibovespa contava dividendos e os outros dois não. Depois: os três contam.
+- **Faixa do alto, sem cotação ao vivo:** antes, "DI jan/28" mostrava o DI de 2 anos, e "Juro real (DAP)" mostrava a NTN-B de 10 anos. Depois: o contrato certo e o nome certo.
+- **Movimento dos vértices do DI:** "Principais" passa a mostrar os contratos de janeiro, os mais negociados.
+- **Duration das NTN-B:** deixou de ficar vazia no dia mais novo.
+- **Data do dia:** crédito privado e indicadores próprios usam a data de Brasília.
+
+**Academia**
+
+- **Gráficos de cerca de 50 aulas e de 2 casos:** antes, séries de tamanhos muito diferentes dividiam o mesmo eixo e uma delas virava uma reta no zero (dólar e Ibovespa, por exemplo). Depois: cada unidade tem o seu gráfico, com o mesmo período, ou as linhas começam em 100.
+- **CDI contra Selic (aula de pós-fixados):** antes, comparava o índice acumulado do CDI com a taxa Selic. Depois: compara as duas taxas.
+- **Textos que não batiam com o gráfico:** estresse de 2023, juro neutro dos EUA, taxas reais acima de 7%, VIX de 2008 e de 2020 e datas de início das séries.
+- **"Como ler" de 13 simuladores:** deixou de citar controles que o simulador não tem.
+- **Contas e regras corrigidas** nas aulas de carbono, lei fundamental, resultado e pós-fixados.
+
+**Rótulos:** decimais com vírgula, "–null" na página ao vivo, linha da meta do Fed, intervalo da meta de inflação, singular e plural nos quadros e nomes de setores.
+
 ## 24/12/2026: gráfico vazio na aula de sinais
 
 Antes: a aula de construir e testar um sinal usava uma série de texto (regime da economia), e o gráfico saía vazio, com "NaN" no rótulo. Depois: usa o indicador antecedente do Brasil. Um teste impede séries de texto nos gráficos das aulas.
