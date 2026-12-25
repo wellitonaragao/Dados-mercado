@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import global_dados as gd
+
 RAIZ = Path(__file__).resolve().parent.parent
 TIPOS = [("estrangeiro", "Estrangeiro"), ("institucional", "Institucional"), ("pessoa_fisica", "Pessoa física"),
          ("inst_financeira", "Instituição financeira"), ("outros", "Outros")]
@@ -36,15 +38,15 @@ def fluxo() -> dict:
 
 
 def mercado() -> dict:
-    """Ibovespa em pontos e em US$ (PTAX), EEM e ACWI em US$ (preço), diário desde 2016."""
+    """Ibovespa em pontos e em US$ (PTAX), EEM e ACWI em US$ com dividendos reinvestidos (o Ibovespa já é de retorno total), diário desde 2016."""
     m = pd.read_csv(RAIZ / "dados" / "macro" / "mercados_globais.csv", index_col="data")
     pt = pd.read_csv(RAIZ / "data" / "ptax_venda.csv", dtype={"data": str}).set_index("data").valor.astype(float)
     ib = m["^BVSP"].dropna()
     ib = ib[ib.index >= "2016-01-01"]
     idx = ib.index
     px = pt.reindex(pt.index.union(idx)).ffill().reindex(idx)
-    eem = m["EEM"].reindex(m.index).ffill().reindex(idx)
-    acwi = m["ACWI"].reindex(m.index).ffill().reindex(idx)
+    dv = pd.read_csv(RAIZ / "dados" / "macro" / "mercados_globais_dividendos.csv", dtype={"data": str})
+    eem, acwi = (gd._ret_total(m[t], dv[dv.ticker == t].set_index("data").dividendo).reindex(m.index).ffill().reindex(idx) for t in ("EEM", "ACWI"))
     return {"d": list(idx), "ibov": _r(ib.values, 0), "ibov_usd": _r((ib / px).values, 2), "eem": _r(eem.values, 2), "acwi": _r(acwi.values, 2)}
 
 
@@ -131,7 +133,7 @@ def carteira_viva() -> list[list]:
     c = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_carteira.csv")
     c = c[c.data == c.data.max()].sort_values("part", ascending=False)
     e = pd.read_csv(RAIZ / "dados" / "b3" / "ibov_empresas.csv").drop_duplicates("cod", keep="last").set_index("cod")
-    setor = lambda cod: str(e.setor.fillna("").get(cod, "")).split(" / ")[0]  # noqa: E731
+    setor = lambda cod: str(e.setor.fillna("").get(cod, "")).split(" / ")[0].replace(". ", ", ")  # noqa: E731
     return [[r.cod, str(r.nome).strip(), setor(r.cod), round(float(r.part), 3)] for r in c.itertuples()]
 
 

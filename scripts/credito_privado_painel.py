@@ -11,11 +11,12 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from comum import hoje_brasilia
 
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
@@ -602,7 +603,7 @@ def montar() -> dict:
     ntnb = ntnb_por_data()
     an = com_ntnb(ler_anbima(), ntnb)
     ida = ler_ida()
-    out = {"gerado_com": date.today().isoformat()}
+    out = {"gerado_com": hoje_brasilia().isoformat()}
     for nome, f in [("secundario", lambda: secundario(an, ntnb)), ("historico", lambda: historico_spreads(an, ida, ntnb)),
                     ("excesso_ipca", excesso_ida_ipca), ("ofertas", ofertas), ("estoque", lambda: estoque(ida, an, ntnb)), ("emissores", lambda: emissores(ida)),
                     ("exterior", exterior), ("ciclo", ciclo),

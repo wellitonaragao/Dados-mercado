@@ -138,7 +138,7 @@ TRADUCAO = [
     (r"^(?:German|French|Italian|Chinese) CPI", "Inflação ao consumidor (CPI)"), (r"^Construction PMI", "PMI da construção"), (r"National Core CPI|Tokyo Core CPI|BoJ Core CPI", "Núcleo da inflação ao consumidor"),
     (r"^National CPI", "Inflação ao consumidor (CPI)"), (r"PPI ex\. Food/Energy/Transport", "Preços ao produtor sem alimentos, energia e transporte"),
     (r"^Core PPI", "Núcleo dos preços ao produtor (PPI)"), (r"^PPI Output", "Preços ao produtor, venda"), (r"^PPI Input", "Preços ao produtor, insumos"),
-    (r"GDP Price Index", "Deflator do PIB"), (r"^GDP Sales", "PIB: vendas finais"), (r"Atlanta Fed GDPNow", "PIB em tempo real (GDPNow, Fed de Atlanta)"),
+    (r"GDP Price Index", "Deflator do PIB"), (r"^Corporate Profits", "Lucros das empresas"), (r"^GDP Sales", "PIB: vendas finais"), (r"Atlanta Fed GDPNow", "PIB em tempo real (GDPNow, Fed de Atlanta)"),
     (r"Monthly GDP 3M/3M Change", "PIB mensal, 3 meses contra 3 anteriores"), (r"Core Retail Sales", "Vendas no varejo sem automóveis"),
     (r"Large Scale Retail Sales", "Vendas das grandes redes de varejo"), (r"Retail Control", "Varejo, grupo de controle"),
     (r"Core Durable Goods Orders", "Bens duráveis sem transporte"), (r"Adjusted Trade Balance", "Balança comercial com ajuste sazonal"),

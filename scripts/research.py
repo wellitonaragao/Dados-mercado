@@ -829,7 +829,7 @@ def consulta_regimes(ip: dict | None) -> dict:
             "tipo_resposta": "fato calculado (regimes classificados pelo site)",
             "tabela": {"colunas": ["Regime", "Meses"] + [f"{a} (% ao ano)" if a == "CDI" else f"{a} − CDI" for a in ativos], "linhas": linhas},
             "fontes": ["OCDE: indicador antecedente do Brasil", "BIS: inflação ao consumidor", "ANBIMA, B3 e Yahoo Finance (fonte não oficial) para os retornos"],
-            "metodologia": (f"Regime do mês pela direção do indicador antecedente da OCDE (atividade) e da inflação em 12 meses, com limiares de {p.get('limiar_atividade')} e {p.get('limiar_inflacao')} "
+            "metodologia": (f"Regime do mês pela direção do indicador antecedente da OCDE (atividade) e da inflação em 12 meses, com limiares de {str(p.get('limiar_atividade')).replace('.', ',')} e {str(p.get('limiar_inflacao')).replace('.', ',')} "
                             f"e persistência de {p.get('persistencia_meses')} meses; o retorno usa o regime conhecido {p.get('defasagem_publicacao_meses')} meses antes (defasagem de publicação). Desde {p.get('desde')}."),
             "periodo": f"desde {p.get('desde')}" if p.get("desde") else "",
             "limitacoes": ["Alguns regimes têm poucos meses; nesses casos a média é instável.",
