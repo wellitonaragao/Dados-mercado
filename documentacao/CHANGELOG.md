@@ -5,7 +5,7 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 ## 24/12/2026: assunto das notícias de Política sai da manchete
 
 - **Antes:** o assunto vinha também do resumo do feed, e notícia sem relação aparecia marcada (a indicação de um ministro do STF saía em "Previdência", e "banco de talentos" em "Crédito"). **Depois:** só a manchete conta, com palavras novas para fiscal, tributos e BRB.
-- **Filtro por assunto:** antes, só alcançava as 400 manchetes mais recentes, cerca de dois dias. Depois: alcança as três semanas.
+- **Filtro por assunto:** antes, só alcançava as 400 manchetes mais recentes, cerca de dois dias. Depois: mostra as 60 mais recentes do filtro escolhido, e o texto da página diz isso (falava em três semanas).
 - **Notícias fiscais:** "saldo" deixou de contar como LDO.
 
 ## 24/12/2026: revisão completa do site, dado por dado
