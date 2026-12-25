@@ -70,8 +70,10 @@ def inflacao_ocde() -> None:
     volta = {v: k for k, v in PAISES.items() if k not in ("US", "BR", "XM", "ZA")}
     partes = []
     for base in ("DSD_PRICES@DF_PRICES_ALL", "DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL"):  # cada país está em uma das duas classificações
-        url = f"https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,{base},1.0/{'+'.join(volta)}.M.N.CPI.PA._T.N.GY?startPeriod=2025-01&format=csv"
-        partes.append(pd.read_csv(io.StringIO(_get(url).text))[["REF_AREA", "TIME_PERIOD", "OBS_VALUE"]].dropna())
+        url = f"https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,{base},1.0/{'+'.join(volta)}.M.N+HICP.CPI.PA._T.N.GY?startPeriod=2025-01&format=csv"
+        x = pd.read_csv(io.StringIO(_get(url).text))
+        x = x[x.METHODOLOGY == x.REF_AREA.map({"GBR": "HICP"}).fillna("N")]  # o índice nacional do Reino Unido na OCDE é o CPIH; a meta usa o CPI
+        partes.append(x[["REF_AREA", "TIME_PERIOD", "OBS_VALUE"]].dropna())
         time.sleep(3)  # a OCDE limita pedidos seguidos
     df = pd.concat(partes)
     df = pd.DataFrame({"pais": df.REF_AREA.map(volta), "mes": df.TIME_PERIOD + "-01", "inflacao": df.OBS_VALUE.round(3)})
