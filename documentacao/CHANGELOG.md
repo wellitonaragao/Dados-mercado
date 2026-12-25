@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 25/12/2026: sem citações de livros
+
+Antes: fichas de indicadores, Quant Lab, dois estudos de caso e algumas aulas citavam títulos de livros. Depois: saem só as citações; explicações, fórmulas, artigos e fontes oficiais continuam iguais.
+
 ## 25/12/2026: ajustes da verificação completa
 
 - **Links de aulas no celular.** Antes: em Entenda o momento, Assistente de pesquisa e Comunicação dos bancos centrais, títulos longos saíam da tela e ficavam cortados. Depois: quebram a linha.
