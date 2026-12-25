@@ -32,6 +32,8 @@ VALORES = [n for t in TABELAS.values() for n in t]
 COLUNAS = ["mes", "n_fundos"] + VALORES + ["coletado_em"]
 SO_DESDE_2019 = {"TAB_I2B3_VL_CRED_INAD"}  # a CVM só criou esta coluna no informe de novembro de 2019
 TETO = 5e11  # um fundo acima de R$ 500 bilhões é erro de preenchimento (o maior FIDC é uma fração disso)
+# declaração mil vezes maior que a do mês antes e a do mês depois (R$ 101,6 bilhões; o fundo tem R$ 30 milhões)
+ERROS = {("19.832.159/0001-09", "2016-05")}
 ANO_HIST, ANO_MENSAL = 2013, 2025
 POR_RODADA = 8
 
@@ -45,7 +47,8 @@ def ler(z: zipfile.ZipFile) -> pd.DataFrame:
             raise RuntimeError(f"informe de FIDC sem a tabela {tabela}")
         cols = [c for cs in grupos.values() for c in cs]
         usar = {"DT_COMPTC", *cols}
-        d = pd.concat([pd.read_csv(z.open(n), sep=";", encoding="latin-1", dtype=str, quoting=3, usecols=lambda c: c in usar)
+        fundo = {"CNPJ_FUNDO", "CNPJ_FUNDO_CLASSE"}
+        d = pd.concat([pd.read_csv(z.open(n), sep=";", encoding="latin-1", dtype=str, quoting=3, usecols=lambda c: c in usar | fundo)
                        for n in nomes], ignore_index=True)
         faltam = usar - set(d.columns)
         if faltam <= SO_DESDE_2019 and d.DT_COMPTC.max() < "2019-11":
@@ -54,6 +57,8 @@ def ler(z: zipfile.ZipFile) -> pd.DataFrame:
             raise RuntimeError(f"informe de FIDC, tabela {tabela}, sem as colunas {sorted(faltam)}")
         v = d[cols].apply(pd.to_numeric, errors="coerce")
         v = v.where(v.abs() <= TETO)
+        for cnpj, mes in ERROS:
+            v[d.reindex(columns=[*fundo]).eq(cnpj).any(axis=1) & d.DT_COMPTC.str.startswith(mes)] = float("nan")
         t = pd.DataFrame({n: v[cs].sum(axis=1, min_count=1) for n, cs in grupos.items()})
         t["mes"] = d.DT_COMPTC.str[:7]
         g = t.groupby("mes").sum(min_count=1)

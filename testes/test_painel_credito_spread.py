@@ -129,6 +129,17 @@ def test_fidc_coluna_de_atraso_que_so_existe_desde_2019():
         fidc.ler(_zip_fidc("2026-05", fidc.SO_DESDE_2019))
 
 
+def test_fidc_declaracao_com_erro_conhecido_fica_de_fora():
+    b = io.BytesIO()
+    cnpj, mes = next(iter(fidc.ERROS))
+    with zipfile.ZipFile(b, "w") as z:
+        for t, g in fidc.TABELAS.items():
+            c = ["CNPJ_FUNDO", "DT_COMPTC"] + [c for cs in g.values() for c in cs]
+            z.writestr(f"inf_mensal_fidc_tab_{t}_1.csv", "\n".join([";".join(c)] + [";".join([k, mes + "-31"] + ["100"] * (len(c) - 2)) for k in (cnpj, "1")]))
+    r = fidc.ler(zipfile.ZipFile(b)).iloc[0]
+    assert (r.n_fundos, r.pl, r.direitos) == (2, 100, 200)
+
+
 def test_grupo_de_credito_pelo_nome_do_fundo():
     nomes = pd.Series(["ALFA RF CRÉDITO PRIVADO", "BETA RF CRED PRIV LP", "GAMA INFRA RF CRÉD PRIV", "DELTA INCENTIVADO DE INFRAESTRUTURA",
                        "EPSILON AÇÕES INFRA", "ZETA RF CURTO PRAZO", "ETA RF CP"])
