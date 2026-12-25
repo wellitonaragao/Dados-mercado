@@ -909,7 +909,7 @@ table.extremos{width:100%}.ext-pos{display:inline-grid;grid-template-columns:min
 .rs-cadeia{display:flex;flex-wrap:wrap;gap:8px 0;list-style:none;padding:0;margin:12px 0;counter-reset:passo}
 .rs-cadeia li{display:flex;align-items:center}.rs-cadeia li span{background:var(--superficie-2);color:var(--texto);border-radius:var(--raio-2);padding:8px 12px;font-size:13.5px;line-height:1.3;max-width:220px}
 .rs-cadeia li:not(:last-child)::after{content:"→";margin:0 8px;color:var(--texto-2);font-weight:700}
-.rs-links{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0 2px;font-size:14px}.rs-aula{white-space:nowrap}
+.rs-links{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0 2px;font-size:14px}
 .rs-mercados{font-size:14px}.rs-exemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}.rs-exemplos .opcao{white-space:normal;text-align:left;min-height:40px}
 .rs-busca{width:min(100%,620px)}.rs-cats{display:inline-flex;gap:4px;flex-wrap:wrap}.rs-cat{font-size:11px;border-radius:var(--raio-pilula);padding:1px 8px;background:var(--info-suave);color:var(--info)}
 @media (max-width:520px){.rs-areas{grid-template-columns:1fr}.rs-cadeia{flex-direction:column;align-items:flex-start}.rs-cadeia li:not(:last-child)::after{content:"↓";margin:2px 0 2px 12px}.rs-cadeia li{flex-direction:column;align-items:flex-start}.rs-ir{margin-left:0}}html[data-tema=escuro] .rs-selo,html[data-tema=escuro] .rs-cadeia li span{background:var(--marca-suave)}
@@ -4756,7 +4756,9 @@ async function sessaoB3(sim) {
 }
 function ajusteCerto(s, sessao) {
   const P = D.pregao || {}, g = (P.a || {})[s.symb];
-  if (!sessao || !P.d) return s.ajuste;
+  if (!P.d) return s.ajuste;
+  // sem a data do pregão, um "ajuste anterior" igual ao último já coletado pode ser o do próprio pregão: melhor sem variação do que com o sinal trocado
+  if (!sessao) return g && Math.abs(s.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4 ? null : s.ajuste;
   if (P.d === sessao) return g ? g[1] : null;  // a coleta já tem o pregão mostrado: vale o ajuste do pregão anterior
   if (P.d > sessao) return null;
   return sessao === hojeSP() || (g && Math.abs(s.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4) ? s.ajuste : null;  // pregão encerrado e ainda sem coleta: sem variação
@@ -5987,6 +5989,7 @@ function visaoAnalise() {
     corpo.replaceChildren();
     ({cenarios: abaCenarios, preco: abaPreco, retorno: abaRetorno, alocacao: abaAlocacao, brasil: () => abaIdeias("Brasil"), mundo: () => abaIdeias("Mundo"), riscos: abaRiscos})[est.aba]();
     arrumarSecoes(); icones();
+    if (INDICE.secs.length) montarIndice(1);  // "Nesta página" acompanha a aba aberta
   };
   const bloco = (titulo, sub) => { const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null); corpo.appendChild(s); return s; };
   function abaCenarios() {
@@ -6416,6 +6419,7 @@ function visaoPoliticaAnalise() {
     corpo.replaceChildren();
     ({evidencia: abaEvidencia, opiniao: abaOpiniao, noticias: abaNoticias})[est.aba]();
     arrumarSecoes(); icones();
+    if (INDICE.secs.length) montarIndice(1);  // "Nesta página" acompanha a aba aberta
   };
   mostrar();
 }
@@ -12212,13 +12216,13 @@ let observador = null;
 // mantém o link da seção atual à vista dentro da lista lateral, sem mexer na rolagem da página
 function seguirAtual(a) { const l = a && a.parentElement; if (!l || l.scrollHeight <= l.clientHeight) return;
   const t = a.offsetTop - l.offsetTop; if (t < l.scrollTop) l.scrollTop = t - 8; else if (t + a.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = t + a.offsetHeight - l.clientHeight + 8; }
-function montarIndice() {
+function montarIndice(minimo = 5) {
   const ind = document.getElementById("indice"), corpo = document.getElementById("corpo");
   const secs = [...conteudo.querySelectorAll(":scope section.bloco, :scope .regioes > section.bloco")].filter((x) => x.querySelector("h2"));
   if (observador) observador.disconnect();
   ajustarTopo();
   FERR_PAG = FERR_PAG || document.getElementById("ferr-pag");
-  if (secs.length < 5) { corpo.classList.remove("com-indice"); ind.replaceChildren(); INDICE = {secs: [], textos: []}; posicionarFerramentas(); return; }
+  if (secs.length < minimo) { corpo.classList.remove("com-indice"); ind.replaceChildren(); INDICE = {secs: [], textos: []}; posicionarFerramentas(); return; }
   corpo.classList.add("com-indice");
   const nomes = secs.map((sec) => { const h = sec.querySelector("h2"); return h.firstElementChild && h.firstElementChild.tagName === "SPAN" ? h.firstElementChild.textContent : h.textContent; });
   const curtos = nomes.map((n) => n.replace(/ – .*$|: .*$|\?.*$/, (m) => m.startsWith("?") ? "?" : ""));

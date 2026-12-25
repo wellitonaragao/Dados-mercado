@@ -2,7 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
-## 24/12/2026: assunto das notícias de Política sai da manchete
+## 25/12/2026: ajustes da verificação completa
+
+- **Links de aulas no celular.** Antes: em Entenda o momento, Assistente de pesquisa e Comunicação dos bancos centrais, títulos longos saíam da tela e ficavam cortados. Depois: quebram a linha.
+- **"Nesta página" em Posicionamento.** Antes: a lista lateral mostrava sempre as seções da primeira aba. Depois: acompanha a aba aberta.
+- **Variação do DI, do DAP e do dólar futuro ao vivo.** Antes: com a bolsa fechada e sem a data do pregão, a comparação usava o ajuste do próprio dia, e o sinal podia sair trocado (+3 em vez de −1 ponto-base). Depois: a variação só aparece quando a data é conhecida.
+- **Laboratórios da Academia.** Saíram as indicações de livros; ficaram as fontes oficiais e os artigos.
+
+## 25/12/2026: assunto das notícias de Política sai da manchete
 
 - **Antes:** o assunto vinha também do resumo do feed, e notícia sem relação aparecia marcada (a indicação de um ministro do STF saía em "Previdência", e "banco de talentos" em "Crédito"). **Depois:** só a manchete conta, com palavras novas para fiscal, tributos e BRB.
 - **Filtro por assunto:** antes, só alcançava as 400 manchetes mais recentes, cerca de dois dias. Depois: mostra as 60 mais recentes do filtro escolhido, e o texto da página diz isso (falava em três semanas).
