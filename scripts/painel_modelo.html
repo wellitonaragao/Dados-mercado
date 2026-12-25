@@ -10810,30 +10810,48 @@ function acFonteNota(ids) {
   const semPonto = (t) => String(t || "").trim().replace(/[.\s]+$/, "");
   const itens = ids.map((id) => qlS(id)).filter(Boolean).map((s) => {
     const fonte = s.fonte + (s.oficial || /não oficial/i.test(s.fonte) ? "" : " (fonte não oficial)");
-    return `${s.nome}: ${fonte}, ${s.unidade}${s.nota ? ". " + semPonto(s.nota) : ""}`;
+    return `${s.nome}: ${fonte}, ${s.nota ? semPonto(s.unidade) + ". " + semPonto(s.nota) : s.unidade}`;
   });
-  return itens.length ? "Fonte: " + itens.join(" · ") : "";
+  return itens.length ? "Fonte: " + semPonto(itens.join(" · ")) : "";
+}
+// Séries que não cabem no mesmo eixo (unidade diferente, ou tamanho mais de 8 vezes maior) vão para painéis separados, com o mesmo período:
+// juntas, a menor virava uma reta colada no zero (dólar de R$ 5 ao lado do Ibovespa de 180 mil pontos)
+const acUnidade = (u) => /^(%(?! do PIB)|p\.p\.)/.test(u) ? "%" : u.startsWith("índice (0") ? "índice (0" : u;
+function acPaineis(ss) {
+  const ps = [];
+  ss.forEach((x) => {
+    x.max = d3.max(x.pts, (q) => Math.abs(q.y));
+    const p = ps.find((q) => q[0].un === x.un && q.every((o) => Math.max(o.max, x.max) <= 8 * Math.min(o.max, x.max)));
+    if (p) p.push(x); else ps.push([x]);
+  });
+  return ps;
 }
 function acGraficoSeries(box, g) {
-  const area = el("div", {class: "grafico"}), nota = el("p", {class: "nota ac-fonte"});
+  const area = el("div"), nota = el("p", {class: "nota ac-fonte"});
   box.append(area, nota);
   area.appendChild(el("p", {class: "nota", text: "Carregando os dados…"}));
   qlCarregar().then(() => {
-    const ss = [], leg = [], usadas = [];
+    const ss = [], desde = g.desde || "2000-01";  // sem data na aula, começa em 2000: a inflação de 1995 achatava todo o resto
     (g.series || []).forEach((id, i) => {
-      let x = acSerie(id); if (!x) return; x = acTransformar(x, (g.tr || {})[id]);
-      const st = estilo(i), pts = [];
-      x.datas.forEach((k, t) => { if ((!g.desde || k >= g.desde) && (!g.ate || k <= g.ate) && x.valores[t] != null) pts.push({x: qlData(k), y: x.valores[t]}); });
+      const tr = (g.tr || {})[id]; let x = acSerie(id); if (!x) return; if (tr === "var12") x = acTransformar(x, tr);
+      const pts = [];
+      x.datas.forEach((k, t) => { if (k >= desde.slice(0, 7) && (!g.ate || k <= g.ate) && x.valores[t] != null) pts.push({x: qlData(k), y: x.valores[t]}); });
       if (!pts.length) return;
-      const nome = ((g.nomes || {})[id]) || x.s.nome + ((g.tr || {})[id] === "var12" ? " (variação em 12 meses, %)" : "");
-      ss.push({nome, ...st, pts}); leg.push([nome, st]); usadas.push(id);
+      ss.push({id, nome: ((g.nomes || {})[id]) || x.s.nome + (tr === "var12" ? " (variação em 12 meses, %)" : tr === "base100" ? " (início = 100)" : ""), ...estilo(i), pts, un: tr === "var12" ? "%" : tr === "base100" ? tr : acUnidade(x.s.unidade)});
     });
-    if (!ss.length) { vazio(area, "Esta série não está disponível nesta geração do site."); return; }
-    area.replaceChildren(); legenda(box, leg); box.insertBefore(box.lastChild, area);
-    linhas(area, {series: ss, fx: (d) => d3.utcFormat("%Y")(d), fy: (v) => L.format(",.2~f")(v), aria: g.titulo || "", zero: true, marcos: false, variacao: false, H: 300,
-      tituloTip: (xv) => fMesAnoT(new Date(xv))});
-    nota.textContent = acFonteNota(usadas) + ". Valores mensais (último dado de cada mês nas séries diárias).";
-  }).catch((err) => vazio(area, "Não foi possível carregar os dados (" + err.message + ")."));
+    if (!ss.length) { area.replaceChildren(); vazio(area, "Esta série não está disponível nesta geração do site."); return; }
+    // base 100 no primeiro mês em que todas as séries comparadas existem
+    const b100 = ss.filter((x) => x.un === "base100"), ini = d3.max(b100, (x) => x.pts[0].x);
+    b100.forEach((x) => { x.pts = x.pts.filter((q) => q.x >= ini); const v0 = x.pts[0].y; x.pts = x.pts.map((q) => ({x: q.x, y: q.y / v0 * 100})); });
+    const ps = acPaineis(ss), xDom = d3.extent(ss.flatMap((x) => x.pts), (q) => q.x);
+    area.replaceChildren();
+    ps.forEach((p) => {
+      legenda(area, p.map((x) => [x.nome, x])); const gr = el("div", {class: "grafico"}); area.appendChild(gr);
+      linhas(gr, {series: p, xDom, _mr: ps.length > 1 ? 40 : 0, fx: (d) => d3.utcFormat("%Y")(d), fy: (v) => L.format(",.2~f")(v), aria: (g.titulo || "") + (ps.length > 1 ? ": " + p.map((x) => x.nome).join(", ") : ""), zero: true, marcos: false, variacao: false,
+        H: ps.length > 1 ? 200 : 300, tituloTip: (xv) => fMesAnoT(new Date(xv))});
+    });
+    nota.textContent = acFonteNota(ss.map((x) => x.id)) + ". Valores mensais (último dado de cada mês nas séries diárias)." + (ps.length > 1 ? " Séries de unidades ou tamanhos diferentes aparecem em gráficos separados, com o mesmo período." : "");
+  }).catch((err) => { console.error(err); area.replaceChildren(); vazio(area, "Não foi possível carregar os dados (" + err.message + ")."); });
 }
 
 // ---------------------------------------------------------------- exercícios

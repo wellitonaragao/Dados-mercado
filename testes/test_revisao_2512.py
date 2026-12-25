@@ -51,3 +51,13 @@ def test_emergentes_e_mundo_entram_com_dividendos():
 
 def test_setor_do_quadro_ao_vivo_sai_com_virgula():
     assert not [s for _, _, s, _ in bolsa_painel.carteira_viva() if ". " in s]
+
+
+def test_transformacao_dos_graficos_das_aulas_existe_no_painel():
+    """Transformação desconhecida passa sem aviso na página e o gráfico sai no nível, com a linha menor achatada no zero."""
+    import json
+    aulas = [a for f in (bolsa_painel.RAIZ / "config" / "academia" / "aulas").glob("*.json") for a in json.loads(f.read_text(encoding="utf-8"))]
+    casos = json.loads((bolsa_painel.RAIZ / "config" / "academia" / "academia.json").read_text(encoding="utf-8"))["casos"]
+    gs = [a["grafico"] for a in aulas if (a.get("grafico") or {}).get("tipo") == "empirico"] + [g for c in casos for g in c.get("graficos", [])]
+    assert len(gs) > 200
+    assert not [g["titulo"] for g in gs if not set(g.get("tr", {}).values()) <= {"var12", "base100"} or not set(g.get("tr", {})) <= set(g["series"])]
