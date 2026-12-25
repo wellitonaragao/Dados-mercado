@@ -57,10 +57,13 @@ def montar() -> dict:
             out[casa] = {"cols": cols, "linhas": [[r[c] if c in ("nome", "partido", "uf") else _num(r[c]) for c in cols] for _, r in a.iterrows()]}
     n = _csv("noticias.csv")
     if len(n):
+        from politica import tema_noticia
         from ultimas_noticias import BLOQUEIO
         n = n[~n.titulo.fillna("").map(lambda t: bool(BLOQUEIO.search(t)))]  # fundo de pensão fica fora do site
         n = n[n.data >= (hoje - timedelta(days=DIAS_NOTICIAS)).isoformat()].sort_values(["data", "hora"], ascending=False)
-        out["noticias"] = [[r.data, r.hora, r.fonte, r.titulo, r.link, r.tema] for _, r in n.head(400).iterrows()]
+        n["tema"] = n.titulo.map(tema_noticia)  # refeito aqui: as guardadas até 24/12/2026 tinham o tema tirado também do resumo do feed
+        n = pd.concat([n.head(400), n[400:][n.tema[400:] != ""]])  # as com tema entram todas, para o filtro cobrir as três semanas
+        out["noticias"] = [[r.data, r.hora, r.fonte, r.titulo, r.link, r.tema] for _, r in n.iterrows()]
     return out
 
 

@@ -6277,14 +6277,14 @@ function visaoPolitica(partes) {
     const OFICIAIS = new Set(["Agência Câmara", "Agência Senado", "Agência Brasil"]);
     const fontes = [...new Set(POL.noticias.map((n) => n[2]))];
     const imprensa = fontes.filter((f) => !OFICIAIS.has(f)), oficiais = fontes.filter((f) => OFICIAIS.has(f));
-    const s = secao("Notícias de política", `Manchetes das últimas três semanas, com link para o texto no site de origem. ${imprensa.length ? "Imprensa: " + imprensa.join(", ") + ". " : ""}Fontes oficiais: ${oficiais.join(", ") || "agências da Câmara, do Senado e Brasil"}. O tema é marcado quando a manchete toca fiscal, tributos, previdência ou crédito.`);
+    const s = secao("Notícias de política", `Manchetes com link para o texto no site de origem. ${imprensa.length ? "Imprensa: " + imprensa.join(", ") + ". " : ""}Fontes oficiais: ${oficiais.join(", ") || "agências da Câmara, do Senado e Brasil"}. A lista mostra as 60 mais recentes de cada filtro. O tema é marcado quando a manchete toca fiscal, tributos, previdência ou crédito.`);
     const lista = el("ul", {class: "lista-leituras"});
     EP.ntema = EP.ntema || "todas"; EP.nfonte = EP.nfonte || "todas";
     s.append(el("div", {class: "atalhos"}, el("span", {text: "Fonte:"}), grupoOpcoes([["todas", "Todas"], ["imprensa", "Imprensa"], ["oficiais", "Oficiais"]].filter(([k]) => k !== "imprensa" || imprensa.length), EP.nfonte, (v) => { EP.nfonte = v; pinta(); })),
       el("div", {class: "atalhos"}, el("span", {text: "Tema:"}), grupoOpcoes([["todas", "Todos"], ["mercado", "Só temas de mercado"]], EP.ntema, (v) => { EP.ntema = v; pinta(); })), lista);
     const pinta = () => {
       const ns = POL.noticias.filter((n) => (EP.ntema === "todas" || n[5]) && (EP.nfonte === "todas" || (EP.nfonte === "oficiais") === OFICIAIS.has(n[2]))).slice(0, 60);
-      lista.replaceChildren(...(ns.length ? ns.map((n) => el("li", {}, el("span", {class: "q", text: `${fd(n[0])} ${n[1]} · ${n[2]} `}), el("a", {href: n[4], target: "_blank", rel: "noopener", text: n[3]}), n[5] ? el("span", {}, " ", pillTema(n[5])) : null)) : [el("li", {text: "Nenhuma manchete com esse filtro nas últimas três semanas."})]));
+      lista.replaceChildren(...(ns.length ? ns.map((n) => el("li", {}, el("span", {class: "q", text: `${fd(n[0])} ${n[1]} · ${n[2]} `}), el("a", {href: n[4], target: "_blank", rel: "noopener", text: n[3]}), n[5] ? el("span", {}, " ", pillTema(n[5])) : null)) : [el("li", {text: "Nenhuma manchete com esse filtro."})]));
     };
     pinta();
   }

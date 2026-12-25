@@ -72,7 +72,7 @@ MAX_POR_FEED = 40
 # Temas de mercado: a primeira regra que bater define o tema. Texto comparado sem acento e em minúsculas.
 TEMAS = [
     ("Fiscal e orçamento", [r"orcament", r"diretrizes orcamentarias", r"\bldo\b", r"\bploa\b", r"credito (extraordinario|suplementar|especial)",
-                            r"arcabouco", r"meta fiscal", r"resultado primario", r"despesas? obrigatoria", r"precatori", r"divida publica",
+                            r"arcabouco(?! juridico)", r"ajuste fiscal", r"meta fiscal", r"resultado primario", r"despesas? obrigatoria", r"precatori", r"divida publica",
                             r"emendas? parlamentar", r"fundo de participacao", r"divida dos estados", r"\bpropag\b", r"responsabilidade fiscal",
                             r"teto de gastos", r"receita corrente liquida", r"limitacao de empenho", r"contingenciamento",
                             r"lei complementar n\W*o?\s*101\b"]),
@@ -80,7 +80,7 @@ TEMAS = [
                   r"desoneracao", r"aliquota", r"simples nacional", r"beneficios? fiscai", r"parcelamento de debitos", r"\brefis\b"]),
     ("Previdência", [r"previdencia", r"aposentadori", r"\brgps\b", r"regimes? proprios?", r"beneficio de prestacao continuada",
                      r"\bbpc\b", r"\binss\b"]),
-    ("Crédito e sistema financeiro", [r"\bcredito\b(?! (extraordinario|suplementar|especial))", r"operacoes de credito", r"\bbanco", r"instituic(ao|oes) financeira",
+    ("Crédito e sistema financeiro", [r"\bcredito\b(?! (extraordinario|suplementar|especial))", r"operacoes de credito", r"\bbancos?\b(?! de (talentos|dados|sangue|leite|horas))", r"instituic(ao|oes) financeira",
                                       r"\bjuros\b", r"mercado de capitais", r"valores mobiliarios", r"\bcvm\b", r"\bcambio\b", r"\bpix\b",
                                       r"cartao de credito", r"endividamento", r"fundos? de investimento", r"debentur",
                                       r"\blci\b", r"\blca\b", r"\bfgts\b", r"desenrola", r"seguradora", r"mercado de seguros", r"cooperativas? de credito"]),
@@ -102,6 +102,17 @@ def tema(*textos: str) -> str:
         if rx.search(t):
             return nome
     return ""
+
+
+# Palavras que só valem em manchete: em ementa de projeto apareceriam por outro motivo
+_NOTICIA = [("Fiscal e orçamento", re.compile(r"(?<!incentivos )(?<!beneficios )\bfisca(l|is)\b|\bpldo\b|contas publicas|superavit|\bdeficit|arrecadacao")),
+            ("Tributos", re.compile(r"taxacao|incentivos? fiscai")), ("Crédito e sistema financeiro", re.compile(r"\bbrb\b"))]
+
+
+def tema_noticia(titulo: str) -> str:
+    """Tema da manchete. Só o título conta: o resumo do feed marcava "Previdência" na indicação de um ministro do STF."""
+    t = _sem_acento(titulo)
+    return next((nome for nome, rx in _TEMAS + _NOTICIA if rx.search(t)), "")
 
 
 def _get(url: str, params: dict | None = None, tentativas: int = 4, timeout: int = 120) -> requests.Response:
@@ -572,7 +583,6 @@ def noticias() -> pd.DataFrame:
             tit = re.sub(r"\s+", " ", it.findtext("title") or it.findtext(A + "title") or "").strip()
             link = (it.findtext("link") or "").strip() or ((it.find(A + "link") is not None and it.find(A + "link").get("href")) or "")
             link = re.sub(r"^https?://redir\.folha\.com\.br/\S*?\*(https?://)", r"\1", link)  # Folha: tira o redirecionamento
-            desc = re.sub(r"<[^>]+>", " ", it.findtext("description") or it.findtext(A + "summary") or "")
             try:
                 dt = parsedate_to_datetime(it.findtext("pubDate")).astimezone(BR)
             except Exception:  # noqa: BLE001
@@ -583,7 +593,7 @@ def noticias() -> pd.DataFrame:
             if not tit or not re.match(r"https?://", link):  # só links web (nada de javascript: ou data: vindo do feed)
                 continue
             linhas.append({"data": dt.strftime("%Y-%m-%d"), "hora": dt.strftime("%H:%M"), "fonte": fonte, "titulo": tit, "link": link,
-                           "tema": tema(tit, desc[:400])})
+                           "tema": tema_noticia(tit)})
     c = PASTA / "noticias.csv"
     novo = pd.DataFrame(linhas, columns=["data", "hora", "fonte", "titulo", "link", "tema"])
     if c.exists():
