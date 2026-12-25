@@ -113,6 +113,22 @@ def test_fidc_soma_as_tabelas_do_informe_e_calcula_o_atraso(tmp_path):
     assert cpp.fidcs(p)["linhas"] == [["2026-09", 5.0, 4.0, 10.0, 100]]  # mês incompleto fica de fora
 
 
+def _zip_fidc(mes, sem=()):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for t, g in fidc.TABELAS.items():
+            c = ["DT_COMPTC"] + [c for cs in g.values() for c in cs if c not in sem]
+            z.writestr(f"inf_mensal_fidc_tab_{t}_{mes.replace('-', '')}.csv", ";".join(c) + "\n" + ";".join([mes + "-28"] + ["100"] * (len(c) - 1)))
+    return zipfile.ZipFile(b)
+
+
+def test_fidc_coluna_de_atraso_que_so_existe_desde_2019():
+    r = fidc.ler(_zip_fidc("2018-05", fidc.SO_DESDE_2019)).iloc[0]
+    assert (r.direitos, r.atrasados) == (200, 100)
+    with pytest.raises(RuntimeError, match="sem as colunas"):  # depois disso, coluna que some é erro
+        fidc.ler(_zip_fidc("2026-05", fidc.SO_DESDE_2019))
+
+
 def test_grupo_de_credito_pelo_nome_do_fundo():
     nomes = pd.Series(["ALFA RF CRÉDITO PRIVADO", "BETA RF CRED PRIV LP", "GAMA INFRA RF CRÉD PRIV", "DELTA INCENTIVADO DE INFRAESTRUTURA",
                        "EPSILON AÇÕES INFRA", "ZETA RF CURTO PRAZO", "ETA RF CP"])

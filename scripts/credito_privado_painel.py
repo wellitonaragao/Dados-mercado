@@ -575,6 +575,7 @@ def fidcs(arquivo: Path | None = None) -> dict:
     total = sum(seg.values())
     return {"colunas": ["mes", "pl_bi", "direitos_bi", "atraso_pct", "n_fundos"],
             "linhas": [[r.mes, _r(r.pl / 1e9, 1), _r(r.direitos / 1e9, 1), _r(a), int(r.n_fundos)] for r, a in zip(f.itertuples(), pct)],
+            "sem_dado": [str(m) for m in pd.period_range(f.mes.iloc[0], u.mes, freq="M") if str(m) not in set(f.mes)],
             "setores_mes": u.mes,
             "setores": [[k, _r(v / 1e9, 1), _r(v / total * 100, 1)] for k, v in sorted(seg.items(), key=lambda x: -x[1])]}
 

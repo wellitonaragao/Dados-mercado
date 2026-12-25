@@ -8,6 +8,7 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 - **Sem esperar o BIS.** Antes: só os EUA eram completados por outra fonte. Depois: Brasil (Banco Central), Zona do Euro (Eurostat) e os demais (OCDE) também entram assim que saem. A Austrália passa a usar a série mensal; o BIS repetia o número do trimestre.
 - **Arredondamento.** Antes: o mesmo número podia aparecer como 3,6 no mapa e 3,7 na tabela (Zona do Euro). Depois: iguais.
 - **Produção industrial na comparação entre economias.** Antes: o Chile parava em 2023, o México não aparecia e o Brasil ficava um mês atrás. Depois: os três em dia.
+- **FIDC.** Antes: a série começava em 2019, porque os arquivos anteriores não têm uma das colunas de atraso e eram recusados. Depois: começa em 2013, com aviso de que até outubro de 2019 o atraso cobre só parte dos créditos. Janeiro de 2026 segue sem dado, porque o arquivo da CVM está sem as tabelas; a página agora diz isso.
 
 ## 25/12/2026: ajustes da verificação completa
 

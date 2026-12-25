@@ -9743,7 +9743,7 @@ function visaoCreditoPrivado(d) {
     s.appendChild(el("p", {class: "sub", text: "Vencidos e não pagos, % dos direitos creditórios"}));
     erGrafico(s, est, "fdA", [{nome: "Atraso", cor: COR[1], largura: 2, pts: erSer(FD, "atraso_pct")}], {aria: "Atraso dos direitos creditórios dos FIDC", fTip: (v) => erPct(v, 2), fy: (v) => erN(v, 1), zero: "sempre"}, "99");
     if ((FD.setores || []).length) tabela(s, [`Setor do lastro em ${mesAno(FD.setores_mes)}`, "R$ bilhões", "% do total"], FD.setores.map((r) => [NOMES_SEG[r[0]] || r[0], erN(r[1], 1), erPct(r[2], 1)]));
-    s.appendChild(el("p", {class: "nota", text: "Os valores são os declarados pelos fundos, sem revisão do site. FIDC que investe em cotas de outro FIDC faz parte do patrimônio aparecer duas vezes. Os meses mais recentes podem mudar."}));
+    s.appendChild(el("p", {class: "nota", text: `Os valores são os declarados pelos fundos, sem revisão do site. FIDC que investe em cotas de outro FIDC faz parte do patrimônio aparecer duas vezes. Os meses mais recentes podem mudar. Até outubro de 2019, o atraso conta só os créditos em que o fundo ficou com os riscos e benefícios, porque o informe não separava os demais.${(FD.sem_dado || []).length ? ` Sem dado na CVM: ${FD.sem_dado.map(mesAno).join(", ")}.` : ""}`}));
     explica(s, "atraso subindo pede atenção ao lastro e à proteção das cotas subordinadas; a média esconde diferenças grandes entre fundos e setores.",
       "o FIDC é uma das principais formas de crédito privado e não aparece nos índices de debêntures.");
   }
