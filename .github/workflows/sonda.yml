@@ -1,0 +1,18 @@
+name: Sonda de fontes (temporária)
+on:
+  push:
+    branches: [sonda-fontes]
+permissions:
+  contents: write
+jobs:
+  sonda:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - run: pip install -q requests pandas && python sonda/s.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add saida*.txt && git commit -qm "Saída da sonda [skip ci]" && git push origin HEAD:sonda-fontes
