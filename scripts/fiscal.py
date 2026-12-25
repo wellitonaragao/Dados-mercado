@@ -36,7 +36,7 @@ FEEDS = {
 # Uma notícia entra se tiver ao menos uma palavra forte, ou duas fracas. O tema vem das palavras encontradas.
 FORTES = {
     "Meta e arcabouço": ["arcabouço", "meta fiscal", "metas fiscais", "meta de resultado", "resultado primário", "superávit primário",
-                         "déficit primário", "regra fiscal", "ajuste fiscal", "diretrizes orçamentárias", "ldo"],
+                         "déficit primário", "regra fiscal", "ajuste fiscal", "diretrizes orçamentárias", " ldo"],
     "Despesa": ["contingenciamento", "corte de gastos", "gastos públicos", "despesas obrigatórias", "precatório", "teto de gastos"],
     "Receita": ["arrecadação", "receita federal", "desoneração", "imposto de renda", "reforma tributária", "aumento de imposto"],
     "Dívida": ["dívida pública", "dívida bruta", "tesouro nacional", "títulos públicos", "grau de investimento", "agência de risco", "rating"],

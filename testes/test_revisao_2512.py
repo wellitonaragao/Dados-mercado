@@ -61,3 +61,18 @@ def test_transformacao_dos_graficos_das_aulas_existe_no_painel():
     gs = [a["grafico"] for a in aulas if (a.get("grafico") or {}).get("tipo") == "empirico"] + [g for c in casos for g in c.get("graficos", [])]
     assert len(gs) > 200
     assert not [g["titulo"] for g in gs if not set(g.get("tr", {}).values()) <= {"var12", "base100"} or not set(g.get("tr", {})) <= set(g["series"])]
+
+
+def test_tema_da_noticia_sai_da_manchete():
+    from politica import tema_noticia
+    casos = {"Fachin reclama da demora de Lula para indicar ministro ao STF": "", "Comissão do Senado aprova CBS de 10,5% para 2027": "Tributos",
+             "Congresso promulga emenda constitucional do ajuste fiscal": "Fiscal e orçamento", "Grupo suspeito tinha “banco de talentos”": "",
+             "Senado aprova arcabouço jurídico das infraestruturas do mercado financeiro": "", "Data centers: mais do que incentivos fiscais": "Tributos",
+             "Celina envia projeto para reestruturação do BRB": "Crédito e sistema financeiro"}
+    assert {t: tema_noticia(t) for t in casos} == casos
+
+
+def test_saldo_nao_e_ldo():
+    import fiscal
+    assert "Meta e arcabouço" not in fiscal._temas("Saldo da balança comercial bate recorde")
+    assert "Meta e arcabouço" in fiscal._temas("Congresso aprova LDO de 2027")
