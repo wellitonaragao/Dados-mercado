@@ -437,7 +437,7 @@ def extremos(itens: list, rg: dict) -> list:
         if p is None or i.get("hist_curto") or i.get("expectativa"):
             continue
         if p >= rg["destaque_alto"] or p <= rg["destaque_baixo"]:
-            out.append({"id": i["id"], "nome": i["nome"], "valor_txt": i["valor_txt"], "data": i["data"], "percentil": i["percentil"],
+            out.append({"id": i["id"], "nome": i["nome"], "valor_txt": i["valor_txt"], "data": i["data"], "percentil": i["percentil"], "freq": i.get("freq"),
                         "anos_hist": i["anos_hist"], "lado": "alto" if p >= 50 else "baixo"})
     return sorted(out, key=lambda x: -abs(x["percentil"] - 50))
 

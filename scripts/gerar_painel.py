@@ -114,6 +114,9 @@ def ntnb(A: Path) -> dict:
         c = c[(c.indice == "IMA-B") & (c.titulo == "NTN-B")][["data", "vencimento", "duration_du"]]
         df = df.merge(c, on=["data", "vencimento"], how="left")
         df["duration_anos"] = df.duration_anos.fillna(df.duration_du / 252)
+    # a carteira do IMA-B sai depois das taxas: até lá, a duration é calculada com a taxa do dia
+    falta = df.duration_anos.isna() & df.tx_indicativa.notna() & (df.data > df[df.duration_anos.notna()].data.max())
+    df.loc[falta, "duration_anos"] = [macro_painel.duration_ntnb(d, v, x) for d, v, x in df.loc[falta, ["data", "vencimento", "tx_indicativa"]].itertuples(index=False)]
     dt = pd.to_datetime(df.data)
     corte = dt.max() - pd.DateOffset(years=3)
     antigo = df[dt < corte]
@@ -984,7 +987,8 @@ def cenario(macro: dict, fis: dict) -> dict:
                 _num("Selic", _ult(sg.get("432")), "{:.2f}%", var12(sg.get("432")), "BCB"),
                 _num("IPCA em 12 meses", _ult(sg.get("13522")), "{:.2f}%", var12(sg.get("13522")), "IBGE"),
                 _num("Dólar (PTAX)", _ult(sg.get("1")), "R$ {:.2f}", var12(sg.get("1"), pct=True), "BCB"),
-                _num("Juro real NTN-B 10 anos", (fis_d.data.iloc[-1], float(fis_d.real10.dropna().iloc[-1])) if len(fis_d) and fis_d.real10.notna().any() else None, "{:.2f}%", "", "ANBIMA"),
+                _num("Juro real NTN-B 10 anos", (fis_d.data.iloc[-1], float(fis_d.real10.dropna().iloc[-1])) if len(fis_d) and fis_d.real10.notna().any() else None, "{:.2f}%",
+                     var12({"d": fis_d.data.tolist(), "v": fis_d.real10.astype(object).where(fis_d.real10.notna(), None).tolist()}) if len(fis_d) else "", "ANBIMA"),
                 _num("Dívida bruta", _ult(sg.get("13762")), "{:.1f}% do PIB", var12(sg.get("13762")), "BCB"),
                 {"rot": "Sinais de recessão", "val": "{} de {}".format(*sinais("brasil")), "data": "", "var": "termômetro da página Atividade", "fonte": ""} if term.get("brasil") else None,
             ],
