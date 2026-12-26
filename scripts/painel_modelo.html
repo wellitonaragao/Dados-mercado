@@ -12,8 +12,6 @@
 <!-- bibliotecas com versão fixa e hash de integridade (SRI): se o arquivo no CDN mudar, o navegador não executa -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.css" integrity="sha384-9VfKartDsS1JslP46g7tl/vGOoeks4verjUdNV8QdvLuuXhsHC3Qppa3Njf381nM" crossorigin="anonymous">
 <style>/* ===== Design system do Dados de Mercado =====
    Todas as cores, fontes, cantos, sombras, espaços e transições saem daqui.
    Paleta do modo claro definida em 16/12/2026; o modo noturno troca só estas variáveis (bloco logo abaixo). */
@@ -960,6 +958,12 @@ html.apresentacao .bloco>h2:first-child{font-size:24px}
 .kpis{padding:var(--e-6) var(--e-2) var(--e-4)}
 @media (max-width:767.98px){.bloco{padding:var(--e-4);margin-bottom:var(--e-4)}}
 .busca{border-radius:var(--raio-cartao)}
+html:has(dialog[open]){overflow:hidden}
+/* menu, painel lateral e janelas nascem de onde a pessoa clicou (entrada curta; sem animação com "reduzir movimento") */
+@media (prefers-reduced-motion:no-preference){
+  #abas .cat.aberta>.painel,header.banda.menu-aberto nav.abas,dialog.painel-lateral[open]{animation:surge var(--transicao)}
+}
+@keyframes surge{from{opacity:0;transform:scale(.96)}}
 /* transições curtas e foco discreto em tudo que se clica */
 :where(a,button,select,input,summary,.subabas button,.pill){transition:color var(--transicao),background-color var(--transicao),border-color var(--transicao),box-shadow var(--transicao),opacity var(--transicao)}
 :where(a,button,select,input,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1022,7 +1026,7 @@ html.apresentacao .pagina-cab{display:none!important}
   .banda select{max-width:8.5em;padding:0 4px}.banda-ferr{gap:6px}
   #btn-menu{display:inline-flex}
   nav.abas{display:none;max-height:calc(100svh - 52px);overflow-y:auto;overscroll-behavior:contain}
-  header.banda.menu-aberto nav.abas{display:block}
+  header.banda.menu-aberto nav.abas{display:block;transform-origin:top right}
   nav.abas .nav-in{padding:4px 12px 12px}
   ul#abas{flex-direction:column;gap:0}
   #abas .cat>button{width:100%;justify-content:flex-start;min-height:48px;padding:0 8px;border-bottom:1px solid var(--banda-linha)}
@@ -1154,8 +1158,10 @@ button:active:not(:disabled),a.opcao:active{filter:brightness(.94)}
 .qd-st::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--texto-2)}
 .qd-st.atrasado{color:var(--alerta)}
 /* régua da idade do dado (pedido de 20/12/2026): os últimos 10 dias, o ponto na data do dado e a linha até hoje; tracejada quando ficou para trás */
-.qr{grid-template-areas:"nm nm" "vl sp" "vr vr" "st id"}
+.qr{grid-template-areas:"nm nm" "vl sp" "vr vr" "st id" "fn fn"}
 .qd-idade-slot{grid-area:id;justify-self:end;display:block;line-height:0}
+.qd-fora{grid-area:fn;justify-self:start;margin-top:4px;padding:1px 6px;border:1px solid var(--linha-forte);border-radius:var(--raio-1);font-size:11.5px;font-weight:600;line-height:1.45;color:var(--texto);font-variant-numeric:tabular-nums}
+.qd-fora[hidden]{display:none}
 .qd-idade .fds{fill:var(--superficie-2)}
 .qd-idade .base{stroke:var(--linha-forte);stroke-width:1}
 .qd-idade .ate{stroke:var(--marca);stroke-width:1.6}
@@ -1309,7 +1315,7 @@ select{max-width:100%;text-overflow:ellipsis}
   .atalhos .grupo{flex:1 1 180px;min-width:0;max-width:max-content;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.atalhos .grupo::-webkit-scrollbar{display:none}.atalhos .grupo button.opcao{flex:none}
   .atalhos.pm-escolha .grupo{flex-wrap:wrap;overflow:visible}.atalhos.pm-escolha .grupo button.opcao{white-space:normal;max-width:100%}
   /* números do dia: nome e valor na mesma linha, para caber o quadro inteiro em pouco mais de uma tela */
-  .qr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm vl" "vr sp" "st id";padding:10px var(--e-4)}.qr .nm{font-size:14px;color:var(--texto)}.qr .vl{justify-self:end;font-size:20px}.qr .qd-sp{width:96px;max-height:24px}
+  .qr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm vl" "vr sp" "st id" "fn fn";padding:10px var(--e-4)}.qr .nm{font-size:14px;color:var(--texto)}.qr .vl{justify-self:end;font-size:20px}.qr .qd-sp{width:96px;max-height:24px}
 }
 /* toque: vem por último para valer sobre as alturas de cada componente */
 @media (pointer:coarse){.atalhos .grupo button.opcao,.rn-abas button,.ld-idx button,.nt-fl button,.qh-per button,button.pick,.link-botao,.tema-cab .link-botao,.cat-filtros select,.cat-filtros .gl-busca,.rn-ir,.resumo-link{min-height:44px}.vg-info{position:relative}.vg-info::after{content:"";position:absolute;inset:-10px}.atalhos .grupo button.opcao{padding:4px 12px}.resumo-link{padding:12px 0}}
@@ -1401,9 +1407,9 @@ select{max-width:100%;text-overflow:ellipsis}
 <div class="ferr-pag" id="ferr-pag"><button type="button" id="btn-glossario" aria-haspopup="dialog" title="Glossário de termos"><i data-lucide="book-open"></i><span class="txt">Glossário</span></button>
   <button type="button" id="btn-apresentar" aria-pressed="false" title="Modo apresentação: uma seção por vez, setas para navegar"><i data-lucide="presentation"></i><span class="txt">Apresentar</span></button></div>
 <button type="button" id="btn-secoes" aria-haspopup="dialog" aria-controls="secoes-dlg"><i data-lucide="list"></i><span>Seções</span></button>
-<dialog id="painel-ed" class="painel-lateral" aria-labelledby="ed-tit" data-lenis-prevent><div class="ed-cab"><div><p class="ed-rotulo" id="ed-rotulo">Entenda este indicador</p><h2 id="ed-tit"></h2></div><button type="button" class="fechar" aria-label="Fechar o painel"><i data-lucide="x"></i></button></div><div class="ed-corpo" id="ed-corpo"></div></dialog>
+<dialog id="painel-ed" class="painel-lateral" aria-labelledby="ed-tit"><div class="ed-cab"><div><p class="ed-rotulo" id="ed-rotulo">Entenda este indicador</p><h2 id="ed-tit"></h2></div><button type="button" class="fechar" aria-label="Fechar o painel"><i data-lucide="x"></i></button></div><div class="ed-corpo" id="ed-corpo"></div></dialog>
 <button type="button" id="sair-apresentacao" hidden><i data-lucide="x"></i><span>Sair da apresentação</span></button>
-<dialog id="secoes-dlg" aria-labelledby="secoes-tit" data-lenis-prevent><div class="cab"><h2 id="secoes-tit">Nesta página</h2><button type="button" class="fechar" aria-label="Fechar a lista de seções"><i data-lucide="x"></i></button></div><nav class="lista" aria-label="Seções desta página"></nav></dialog>
+<dialog id="secoes-dlg" aria-labelledby="secoes-tit"><div class="cab"><h2 id="secoes-tit">Nesta página</h2><button type="button" class="fechar" aria-label="Fechar a lista de seções"><i data-lucide="x"></i></button></div><nav class="lista" aria-label="Seções desta página"></nav></dialog>
 
 <script>
 // refaz os dados guardados em formato menor por scripts/compacta.py
@@ -1532,7 +1538,7 @@ let CHEIO = null, INDICE = {secs: [], textos: []}, IMPRIMINDO = false;
 function secao(titulo, sub) {
   const s = el("section", {class: "bloco"}, el("h2", {text: titulo}), sub ? el("p", {class: "sub", text: sub}) : null);
   s.dataset.cheia = "1";  // pode abrir em tela cheia: a seção já nasce cobrindo a tela e os gráficos medem a largura nova
-  if (CHEIO && String(titulo).trim() === CHEIO) { s.classList.add("cheio"); s.setAttribute("data-lenis-prevent", ""); }
+  if (CHEIO && String(titulo).trim() === CHEIO) { s.classList.add("cheio"); }
   if (IMPRIMINDO && tituloImpresso && String(titulo).trim() === tituloImpresso) s.classList.add("imprimir");  // a seção escolhida continua marcada se a página redesenhar na impressão
   if (daParte(titulo)) conteudo.appendChild(s);  // seção de outra página: desenhada fora da tela e descartada
   return s;
@@ -4709,11 +4715,10 @@ const comUnidade = (v) => { const m = /^(\S*\d\S*) (\D.{2,})$/.exec(String(v)); 
 const sinalVar = (t) => String(t).replace(/^-/, "−").replace(/^[+−](?=0(,0+)?(?![\d,]))/, "");
 const dataNumero = (d) => !d ? "" : d.length === 7 || (d.endsWith("-01") && d < HOJE_PAG.slice(0, 7)) ? `${MES[+d.slice(5, 7) - 1]}/${d.slice(2, 4)}` : fd(d);
 function linkExt(href, texto) { return el("a", {href, target: "_blank", rel: "noopener", text: texto}); }
-// ============================================================ rolagem: um laço só (Lenis suaviza; desligado com "reduzir movimento")
+// ============================================================ rolagem nativa do navegador; um laço só para o que acompanha a posição
 const QUADRO = new Set();
 const REDUZIDO = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, anchors: true}) : null;
-(function laco(t) { LENIS?.raf(t); QUADRO.forEach((f) => f()); requestAnimationFrame(laco); })(0);
+(function laco() { QUADRO.forEach((f) => f()); requestAnimationFrame(laco); })();
 
 // voltar ao topo: aparece depois de uma tela de rolagem, some enquanto o gráfico da Selic ocupa a tela
 (function botaoTopo() {
@@ -4732,7 +4737,7 @@ const LENIS = !REDUZIDO && window.Lenis ? new Lenis({lerp: 0.09, smoothWheel: tr
     if (vs !== visS) { visS = vs; bs.classList.toggle("visivel", vs); }
   });
   b.onclick = () => {
-    if (LENIS) LENIS.scrollTo(0, {force: true, duration: 1.2}); else scrollTo({top: 0, behavior: REDUZIDO ? "auto" : "smooth"});
+    scrollTo({top: 0, behavior: REDUZIDO ? "auto" : "smooth"});
     // o foco vai para a aba aberta, no topo, para quem navega pelo teclado
     const alvo = document.querySelector("#abas .cat.ativa > button") || document.querySelector("#abas button");
     alvo?.focus({preventScroll: true});
@@ -4823,6 +4828,9 @@ const QD_VIVO = {
 const qdVivo = (k) => { const v = QD_VIVO[k], h = v.hist && qdInd(v.hist[0]); return {nome: v.nome, ind: v.id ? qdInd(v.id) : null, vivo: true, link: v.link, fonte: v.fonte, hist: h ? {ind: h, nome: v.hist[1], nota: v.hist[2]} : null}; };
 const qdRef = (data, freq) => !data ? "" : freq === "mensal" || /-01$/.test(data) && freq !== "diária" && freq !== "semanal" ? MESC[+data.slice(5, 7) - 1] + "/" + data.slice(2, 4) : data.slice(8, 10) + "/" + data.slice(5, 7);
 const qdSit = (i) => !i ? ["fechamento", "fech"] : i.atrasado ? ["atrasado", "atrasado"] : i.freq === "mensal" ? ["mensal", "periodico"] : i.freq === "semanal" ? ["semanal", "periodico"] : ["fechamento", "fech"];
+// "fora do normal": movimento do dia de pelo menos 2 vezes a oscilação típica (var_z, a mesma conta do Monitor); só séries diárias em dia
+const qdFora = (i) => { const z = i && i.freq === "diária" && !i.atrasado && i.var_z ? i.var_z.d : null;
+  return z == null || Math.abs(z) < 2 ? "" : `Fora do normal: ${sinalVar(i.var_txt.d)} no dia (${fBR(Math.abs(z), 1)}×)`; };
 // seta e sinal tirados do próprio texto da variação ("+0,36 p.p. em 12 meses", "-5,5% em 12 meses")
 function qdVar(txt) {
   const t = String(txt || "").trim(), m = /^([+\-−]?)\s*(\d+(?:[.,]\d+)?)/.exec(t);
@@ -5076,7 +5084,11 @@ function numerosDia(N, alvo = conteudo) {
     const r = {nm: el("span", {class: "nm", text: nome}), vl: el("span", {class: "vl", text: "–"}), vr: el("span", {class: "vr", text: " "}), st: el("span", {class: "qd-st"})};
     const sp = ind ? qdSpark(ind.spark) : null;
     r.id = el("span", {class: "qd-idade-slot"});
-    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, sp, r.vr, r.st, r.id);
+    r.fn = el("span", {class: "qd-fora", hidden: ""});
+    r.bt = el("button", {type: "button", class: "qr"}, r.nm, r.vl, sp, r.vr, r.st, r.id, r.fn);
+    let rotulo = "";
+    const rotular = () => r.bt.setAttribute("aria-label", `${rotulo}${r.fn.textContent ? r.fn.textContent + ". " : ""}Abre o histórico`);
+    r.marca = (i) => { r.fn.textContent = qdFora(i); r.fn.hidden = !r.fn.textContent; rotular(); };
     const o = {nome, ind, vivo: !!extra.vivo, vert: extra.vert, link: extra.link, hist: extra.hist, fonte: extra.fonte || (ind && ind.fonte), val: () => r.vl.textContent, vr: () => r.vr.textContent.trim(), sit: () => r.st.textContent, cls: () => r.st.className.replace(/^qd-st\s*/, "")};
     r.bt.onclick = () => qdHistorico(o, r.bt);
     r.pinta = (val, vtxt, sit, cls, tom, data, freq) => {
@@ -5084,7 +5096,7 @@ function numerosDia(N, alvo = conteudo) {
       const v = qdVar(vtxt); r.vl.textContent = val;
       r.vr.replaceChildren(v.txt ? el("b", {class: tom && v.sentido ? "tom-" + v.sentido : "", text: (v.seta ? v.seta + " " : "") + v.txt}) : el("b", {text: "–"}));
       r.st.className = "qd-st " + cls; r.st.textContent = sit;
-      r.bt.setAttribute("aria-label", `${nome}: ${val}${v.txt ? ", " + v.txt : ""}. ${sit}. Abre o histórico`);
+      rotulo = `${nome}: ${val}${v.txt ? ", " + v.txt : ""}. ${sit}. `; rotular();
     };
     return r;
   };
@@ -5092,17 +5104,17 @@ function numerosDia(N, alvo = conteudo) {
   // grupo ao vivo (atualiza a cada minuto); o Ibovespa mostra o fechamento guardado até a B3 responder
   const IB = qdInd("ibov");
   const T = Object.fromEntries(Object.keys(QD_VIVO).map((k) => { const o = qdVivo(k); return [k, linha(o.nome, o.ind, {...o, vert: {di: "di", dap: "dap", dolar: "dolar"}[k]})]; }));
-  if (IB) T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true, IB.data, IB.freq);
+  if (IB) { T.ibov.pinta(IB.valor_txt.replace(/\s*pontos$/, ""), (IB.var_txt || {}).d && IB.var_txt.d !== "–" ? IB.var_txt.d + " no dia" : "", "fechamento " + qdRef(IB.data, IB.freq), "fech", true, IB.data, IB.freq); T.ibov.marca(IB); }
   ["dolar", "di", "dap"].forEach((k) => T[k].pinta("–", "", "buscando", "parado"));
   const colVivo = coluna("Agora", "B3 e dólar", Object.values(T)); quadro.appendChild(colVivo);
   const vals = [];
   NUM_DIA.forEach(([g, its]) => {
     const rs = its.map(([reg, rot, nome]) => { const x = acha(reg, rot); if (!x) return null;
       const ind = qdInd(NUM_IND[nome]), [sit, cls] = qdSit(ind), r = linha(nome, ind, {fonte: x.fonte, vert: {"NTN-B 10 anos": "ntnb", "Treasury 10 anos": "ust"}[nome]});
-      r.pinta(x.val, x.var || "", `${sit} ${qdRef(x.data, ind ? ind.freq : "")}`.trim(), cls, false, x.data, ind ? ind.freq : ""); vals.push([nome, x.val]); return r; }).filter(Boolean);
+      r.pinta(x.val, x.var || "", `${sit} ${qdRef(x.data, ind ? ind.freq : "")}`.trim(), cls, false, x.data, ind ? ind.freq : ""); r.marca(ind); vals.push([nome, x.val]); return r; }).filter(Boolean);
     if (rs.length) quadro.appendChild(coluna(g, g === "Brasil" ? "fechamento e últimas divulgações" : "EUA e commodities", rs));
   });
-  box.appendChild(el("p", {class: "qd-legenda", text: "À direita de cada data, os últimos 10 dias: o ponto marca o dia do dado e a linha vai até hoje (faixas claras: fim de semana). Tracejada quando um dado diário ficou mais de 1 dia útil para trás."}));
+  box.appendChild(el("p", {class: "qd-legenda", text: "À direita de cada data, os últimos 10 dias: o ponto marca o dia do dado e a linha vai até hoje (faixas claras: fim de semana). Tracejada quando um dado diário ficou mais de 1 dia útil para trás. “Fora do normal” aparece quando o movimento do dia, no fechamento, foi de pelo menos 2 vezes a oscilação típica dos últimos 252 pregões; não diz se é bom ou ruim."}));
   try { desdeVisita(box, vals); } catch (e) { /* segue */ }
   alvo.appendChild(box);
   const sair = ouvirVivo((V) => {
@@ -5111,7 +5123,7 @@ function numerosDia(N, alvo = conteudo) {
     const cab = colVivo.querySelector(".qd-cab");
     cab.querySelector("h3").textContent = V.hoje ? "Agora" : "Último pregão"; cab.querySelector("small").textContent = V.hoje ? "pregão de hoje" : V.dia;
     const hj = V.sessao || (V.hora ? V.hora.slice(0, 10) : ""), sit = V.hoje ? "15 min de atraso" : "fechamento " + V.dia, cl = V.hoje ? "atraso" : "fech", noDia = V.hoje ? " no dia" : " em " + V.dia;
-    if (V.ibov) T.ibov.pinta(fBR(V.ibov.v, 0), sinalPct(V.ibov.var) + noDia, sit, cl, true, hj);
+    if (V.ibov) { T.ibov.pinta(fBR(V.ibov.v, 0), sinalPct(V.ibov.var) + noDia, sit, cl, true, hj); T.ibov.marca(!V.hoje && IB && IB.data === hj ? IB : null); }  // o selo é sobre o fechamento guardado
     if (V.dolar) { const av = V.dolar.fonte === "à vista"; T.dolar.nm.textContent = av ? "Dólar à vista" : "Dólar " + V.dolar.fonte;
       T.dolar.pinta("R$ " + fBR(V.dolar.v, 3), V.dolar.var == null ? "" : sinalPct(V.dolar.var) + (av ? " no dia" : noDia), av ? "ao vivo" : sit, av ? "ok" : cl, false, av ? hojeSP() : hj); }
     const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste;
@@ -5248,7 +5260,7 @@ function resumoNiveis(R, alvo = conteudo) {
   // Sem o bloco "edicao" do mesmo dia, fica o texto corrido de antes.
   const ED = R.edicao && R.edicao.data === R.atualizado_em && R.edicao.titulo ? R.edicao : null;
   const irPara = (s) => { const top = Math.round(s.getBoundingClientRect().top + scrollY - topoFixo());
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true, immediate: REDUZIDO}); } else scrollTo({top, behavior: REDUZIDO ? "auto" : "smooth"}); s.setAttribute("tabindex", "-1"); s.focus({preventScroll: true}); };
+    scrollTo({top, behavior: REDUZIDO ? "auto" : "smooth"}); s.setAttribute("tabindex", "-1"); s.focus({preventScroll: true}); };
   const partes = (t) => (t || "").split(/\n\s*\n/).filter(Boolean);
   const leitura = () => {
     const nm = ED.numero || {}, ind = nm.indicador && qdInd(nm.indicador), diaSem = (d) => { const t = pData(d); return `${DIAS[t.getUTCDay()]} (${d.slice(8, 10)}/${d.slice(5, 7)})`; };
@@ -5352,7 +5364,7 @@ function palcoSelic(S) {
   ];
   // A narrativa animada completa (rolar para desenhar) abre em tela cheia pelo botão "Explorar trajetória";
   // a página em si não prende mais a rolagem.
-  const dlg = el("dialog", {class: "selic-dlg", "aria-labelledby": "sl-tit", "data-lenis-prevent": ""});
+  const dlg = el("dialog", {class: "selic-dlg", "aria-labelledby": "sl-tit"});
   const fecharDlg = el("button", {type: "button", class: "sl-fechar", "aria-label": "Fechar a trajetória da Selic"}, el("i", {"data-lucide": "x"}), el("span", {text: "Fechar"}));
   fecharDlg.onclick = () => dlg.close(); dlg.append(fecharDlg);
   let narrativa = null;
@@ -5449,8 +5461,8 @@ function palcoSelic(S) {
   const explorar = (origem) => {
     if (!dlg.isConnected) document.body.append(dlg);
     if (!narrativa) { narrativa = montarNarrativa(); icones(); }
-    dlg.showModal(); dlg.scrollTop = 0; LENIS?.stop(); QUADRO.add(narrativa);
-    dlg.addEventListener("close", () => { QUADRO.delete(narrativa); LENIS?.start(); origem?.focus({preventScroll: true}); }, {once: true});
+    dlg.showModal(); dlg.scrollTop = 0; QUADRO.add(narrativa);
+    dlg.addEventListener("close", () => { QUADRO.delete(narrativa); origem?.focus({preventScroll: true}); }, {once: true});
   };
   const fdia = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "";
   // os três números de cada dezembro em tabela: no celular os rótulos do gráfico não caberiam
@@ -7324,12 +7336,17 @@ function visaoAoVivo() {
   PARAR_VIVO.push(avParar);
   E.abrir(FAZ[E.aba] ? E.aba : "brasil");
 }
+// o painel cresce do centro do que foi clicado (quem abriu pode estar fora dele: a origem fica na borda)
+function origemPainel(de) {
+  const r = de?.getBoundingClientRect?.(); if (!r || !r.width) { PAINEL.style.transformOrigin = "100% 50%"; return; }
+  PAINEL.style.transformOrigin = `${Math.round(r.left + r.width / 2 - PAINEL.offsetLeft)}px ${Math.round(r.top + r.height / 2 - PAINEL.offsetTop)}px`;
+}
 function abrirPainel(rotulo, titulo, origem) {
   document.getElementById("ed-rotulo").textContent = rotulo; document.getElementById("ed-tit").textContent = titulo;
-  if (!PAINEL.open) { PAINEL_ORIGEM = origem || document.activeElement; LENIS?.stop(); PAINEL.showModal(); }
+  if (!PAINEL.open) { PAINEL_ORIGEM = origem || document.activeElement; PAINEL.showModal(); origemPainel(PAINEL_ORIGEM); }
   ED_CORPO.scrollTop = 0; icones();
 }
-PAINEL.addEventListener("close", () => { LENIS?.start(); if (PAINEL_ORIGEM && PAINEL_ORIGEM.isConnected) PAINEL_ORIGEM.focus({preventScroll: true}); PAINEL_ORIGEM = null; });
+PAINEL.addEventListener("close", () => { if (PAINEL_ORIGEM && PAINEL_ORIGEM.isConnected) PAINEL_ORIGEM.focus({preventScroll: true}); PAINEL_ORIGEM = null; });
 PAINEL.querySelector(".fechar").onclick = () => PAINEL.close();
 PAINEL.addEventListener("click", (e) => { if (e.target === PAINEL) PAINEL.close(); });  // clique fora do painel fecha
 function seletorNivel(aoMudar) {
@@ -7433,7 +7450,7 @@ function abrirEntendaPagina(origem) {
   const partes = [el("p", {text: VISAO_PAGINA[base] || "Esta página reúne os gráficos e tabelas abaixo. Cada um tem o seu botão Entenda, que explica o que ele mostra e como ler."})];
   partes.push(el("h3", {text: `O que aparece nesta página (${secs.length})`}));
   partes.push(el("ol", {class: "ed-secoes"}, secs.map((sx) => { const t = tituloSecao(sx) || sx.querySelector(":scope > h2").textContent, sb = sx.querySelector(":scope > p.sub")?.textContent || "";
-    const a = el("a", {href: "#" + (sx.id || ""), text: t}); a.onclick = (e) => { e.preventDefault(); PAINEL.addEventListener("close", () => irParaSecao(sx), {once: true}); PAINEL_ORIGEM = null; PAINEL.close(); };  // rola depois que o painel fecha (o LENIS.start do fechamento cancelava a rolagem)
+    const a = el("a", {href: "#" + (sx.id || ""), text: t}); a.onclick = (e) => { e.preventDefault(); PAINEL.addEventListener("close", () => irParaSecao(sx), {once: true}); PAINEL_ORIGEM = null; PAINEL.close(); };  // rola depois que o painel fecha
     return el("li", {}, a, sb ? el("span", {text: " – " + primeiraFrase(sb.trim())[0]}) : null); })));
   partes.push(el("p", {class: "ed-aviso", text: "Conteúdo informativo e educacional. Não é recomendação de investimento."}));
   ED_CORPO.replaceChildren(...partes);
@@ -7498,7 +7515,7 @@ document.addEventListener("keydown", (e) => {
   let i = secs.findIndex((x) => x.getBoundingClientRect().top > y + 2); if (i < 0) i = secs.length;
   const alvo = prox ? secs[Math.min(i, secs.length - 1)] : secs[Math.max(0, i - 2)];
   const top = Math.round(alvo.getBoundingClientRect().top + scrollY - topoFixo());
-  if (LENIS) { LENIS.resize(); LENIS.scrollTo(top, {force: true}); } else scrollTo({top, behavior: "smooth"});
+  scrollTo({top, behavior: "smooth"});
 });
 // ============================================================ página Dados: qualidade, catálogo e explorador (etapa 15)
 // O catálogo vem de config/catalogo/series.json; linhas, datas e situação são calculadas quando o site é gerado.
@@ -12152,11 +12169,15 @@ function fecharMenusTopo(foco) {
 function abrirMenuTopo(li) {
   if (li.classList.contains("aberta")) return;
   fecharMenusTopo(); li.classList.add("aberta"); li.firstElementChild.setAttribute("aria-expanded", "true");
-  const p = li.querySelector(".painel"); p.style.left = ""; p.style.right = "";
+  const p = li.querySelector(".painel"); p.style.left = ""; p.style.right = ""; p.style.transformOrigin = "top left";
   if (CELULAR()) return;
+  p.style.animation = "none";
   // painel largo perto da borda direita: encosta na direita para não sair da tela
   const r = p.getBoundingClientRect(); if (r.right > innerWidth - 12) { p.style.left = "auto"; p.style.right = "0"; }
   if (p.getBoundingClientRect().left < 12) { p.style.right = "auto"; p.style.left = 12 - li.getBoundingClientRect().left + "px"; }
+  const b = li.firstElementChild.getBoundingClientRect();
+  p.style.transformOrigin = `${Math.round(b.left + b.width / 2 - p.getBoundingClientRect().left)}px 0`;
+  p.style.animation = "";
 }
 function montarAbas() {
   const box = document.getElementById("abas"), hdr = document.querySelector("header.banda");
@@ -12229,11 +12250,10 @@ function montarIndice(minimo = 5) {
   const links = secs.map((sec, i) => { sec.id = sec.id || "sec-" + i; const t = curtos.filter((c) => c === curtos[i]).length > 1 ? nomes[i] : curtos[i];  // nome curto repetido: vale o inteiro
     return el("a", {href: "#" + sec.id, text: t.length > 42 ? t.slice(0, 40) + "…" : t}); });
   links.forEach((a, i) => a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // o Lenis também ouve cliques em links "#": paramos aqui para valer só esta rolagem, que desconta as abas presas
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(secs[i].getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); } else secs[i].scrollIntoView({behavior: reduz ? "auto" : "smooth"}); });
+    scrollTo({top: Math.round(secs[i].getBoundingClientRect().top + scrollY - topoFixo()), behavior: reduz ? "auto" : "smooth"}); });
   const ferr = FERR_PAG || (FERR_PAG = document.getElementById("ferr-pag"));
-  // a lista rola sozinha (data-lenis-prevent deixa a roda do mouse rolar a lista, e não a página); Glossário e Apresentar ficam fora dela
-  ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), el("nav", {class: "ind-lista", "aria-label": "Seções desta página", "data-lenis-prevent": ""}, ...links)); posicionarFerramentas(); if (ferr && !ferr.isConnected) document.body.appendChild(ferr);
+  // a lista rola sozinha; Glossário e Apresentar ficam fora dela
+  ind.replaceChildren(el("div", {class: "tit", text: "Nesta página"}), el("nav", {class: "ind-lista", "aria-label": "Seções desta página"}, ...links)); posicionarFerramentas(); if (ferr && !ferr.isConnected) document.body.appendChild(ferr);
   INDICE = {secs, textos: links.map((a) => a.textContent)};
   observador = new IntersectionObserver((ent) => ent.forEach((x) => { if (x.isIntersecting) { const k = secs.indexOf(x.target); links.forEach((a, i) => a.classList.toggle("atual", i === k)); seguirAtual(links[k]); } }), {rootMargin: `-${topoFixo() + 6}px 0px -70% 0px`});
   secs.forEach((x) => observador.observe(x));
@@ -12333,7 +12353,7 @@ const Busca = (() => {
     for (let p = u; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
     const alvo = u;
     const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches, topo = topoFixo() + 24;
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(alvo.getBoundingClientRect().top + scrollY - topo), {immediate: reduz, force: true}); } else { const y = alvo.getBoundingClientRect().top + scrollY - topo; scrollTo({top: y, behavior: reduz ? "auto" : "smooth"}); }
+    scrollTo({top: alvo.getBoundingClientRect().top + scrollY - topo, behavior: reduz ? "auto" : "smooth"});
     document.querySelectorAll(".busca-alvo").forEach((x) => x.classList.remove("busca-alvo"));
     alvo.classList.add("busca-alvo");
     setTimeout(() => alvo.classList.remove("busca-alvo"), 2600);
@@ -12474,7 +12494,7 @@ function botaoVerMais(caixa, alvo, n) {
     if (!fechando) return;
     const r = caixa.getBoundingClientRect(); if (r.top >= topoFixo()) return;  // ao recolher, volta para o começo da tabela se ele saiu da tela
     const top = Math.round(r.top + scrollY - topoFixo() - 12);
-    if (LENIS) LENIS.scrollTo(top, {immediate: true}); else scrollTo({top});
+    scrollTo({top});
   };
   pinta(); caixa.after(b);
 }
@@ -12615,15 +12635,14 @@ async function copiarLink(tit) {
 function telaCheia(tit) {
   const antes = CHEIO; CHEIO = tit;
   document.documentElement.classList.toggle("tem-cheio", !!tit);
-  if (tit) LENIS?.stop(); else LENIS?.start();
   render();
   const sec = [...conteudo.querySelectorAll("section.bloco")].find((s) => tituloSecao(s) === (tit || antes));
   if (tit) {
-    if (!sec || !sec.classList.contains("cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); LENIS?.start(); aviso("Esta seção não abre em tela cheia"); return; }
+    if (!sec || !sec.classList.contains("cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); aviso("Esta seção não abre em tela cheia"); return; }
     sec.scrollTop = 0; sec.querySelector(".fechar-cheio")?.focus();
   } else if (sec) {
     const y = Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo());
-    if (LENIS) { LENIS.resize(); LENIS.scrollTo(y, {immediate: true, force: true}); } else scrollTo(0, y);
+    scrollTo(0, y);
     sec.querySelector(".ferr")?.focus({preventScroll: true});
   }
 }
@@ -12690,8 +12709,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && CHEIO &&
 
 function irParaSecao(sec) {
   const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (LENIS) { LENIS.resize(); LENIS.scrollTo(Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo()), {immediate: reduz, force: true}); }
-  else scrollTo({top: Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo()), behavior: reduz ? "auto" : "smooth"});
+  scrollTo({top: Math.round(sec.getBoundingClientRect().top + scrollY - topoFixo()), behavior: reduz ? "auto" : "smooth"});
   const h = sec.querySelector(":scope > h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); }
 }
 (function secoesCelular() {
@@ -12711,13 +12729,12 @@ function irParaSecao(sec) {
       a.onclick = (e) => { e.preventDefault(); dlg.close(); irParaSecao(s); };
       lista.appendChild(a);
     });
-    LENIS?.stop(); dlg.showModal();
+    dlg.showModal();
     const at = lista.querySelector("a.atual"); if (at) { at.focus(); at.scrollIntoView({block: "center"}); }
   };
   dlg.querySelector(".fechar").onclick = () => dlg.close();
   document.getElementById("ferr-pag")?.addEventListener("click", () => { if (dlg.open) dlg.close(); }, true);  // Glossário e Apresentar abrem por cima: a lista fecha antes
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener("close", () => { if (!CHEIO) LENIS?.start(); });
 })();
 
 // ============================================================ impressão: aba inteira ou uma seção, em fundo claro
@@ -12864,7 +12881,7 @@ function curvaAnimada(s, datas, curvaDe, cfg) {
 
 // ============================================================ depois de cada desenho da página
 function enfeitar() {
-  if (CHEIO && !conteudo.querySelector(".bloco.cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); LENIS?.start(); }
+  if (CHEIO && !conteudo.querySelector(".bloco.cheio")) { CHEIO = null; document.documentElement.classList.remove("tem-cheio"); }
   if (CELULAR()) conteudo.querySelectorAll(".atalhos .grupo").forEach((g) => centrar(g, g.querySelector('[aria-pressed="true"]')));
   ferramentasSecoes(); botoesEntenda(); tabelasOrdenaveis(); posicionarFerramentas();
   if (MENU && !MENU.isConnected) { document.removeEventListener("pointerdown", foraMenu, true); document.removeEventListener("keydown", teclaMenu, true); MENU = null; }

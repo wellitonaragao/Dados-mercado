@@ -72,7 +72,7 @@ Auditoria de 14/12/2026 (workflow `auditoria.yml`, run 49368339349), comparando 
 | Alto | Páginas pesadas: os dados vão embutidos no HTML | `exterior.html` 6,7 MB, `juros.html` 6,2 MB, `brasil.html` 5,6 MB (sem compressão; o GitHub Pages serve com gzip, cerca de 4 a 6 vezes menor) | Separar dados do HTML em arquivos JSON por seção, carregados sob demanda quando a seção entra na tela (etapa 15). Manter o HTML atual funcionando até a troca |
 | Médio | Linhas repetidas em duas bases históricas | `focus_inflacao_12m.csv` (2 linhas de IPCA, 17/06/2014 e 08/08/2014) e `leiloes_tesouro.csv` (2 linhas de NTN-B, 12/05/2009). O teste de integridade registra as duas como exceção conhecida | Conferir na fonte e remover na etapa 15, sem apagar histórico às cegas |
 | Médio | Geração do site leva ~70 s e lê todos os CSV a cada página | Execução local | Cache intermediário em Parquet (etapa 15) |
-| Baixo | Três bibliotecas por CDN (D3, Lucide, Lenis) | Cabeçalho do modelo | Manter (com SRI, já presente); Lenis é dispensável |
+| Baixo | Duas bibliotecas por CDN (D3, Lucide) | Cabeçalho do modelo | Manter (com SRI, já presente); o Lenis saiu em 26/12/2026 |
 
 ### Metodologia
 

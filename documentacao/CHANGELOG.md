@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 26/12/2026: rolagem direta, movimento fora do normal e janelas que nascem do clique
+
+- **Rolagem.** Antes: no computador a página continuava deslizando depois que a roda do mouse parava. Depois: rola como o navegador, sem suavização (saiu a biblioteca Lenis).
+- **Números do dia.** Antes: um movimento grande tinha a mesma aparência de um pequeno. Depois: um selo neutro "Fora do normal" mostra a variação do dia quando ela é de pelo menos 2 vezes a oscilação típica.
+- **Menu e painel lateral.** Antes: apareciam secos. Depois: crescem em 160 ms a partir de onde a pessoa clicou; sem animação com "reduzir movimento".
+
 ## 25/12/2026: inflação e atividade dos países em dia
 
 - **Mapa da inflação no mundo, meta e juro real.** Antes: quase todos os países paravam em outubro, porque a API do BIS saiu do ar em 23/12 e a coleta falhava todo dia. Depois: os dados vêm dos arquivos completos que o próprio BIS publica, e 20 dos 22 países mostram novembro. O mesmo leitor atende juros básicos, câmbio, crédito, hiato e balanços dos bancos centrais.

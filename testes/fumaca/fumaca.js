@@ -1,10 +1,10 @@
-// Teste de fumaça: abre cada página de docs/ num navegador simulado (jsdom), com as mesmas versões de D3, Lucide e Lenis
+// Teste de fumaça: abre cada página de docs/ num navegador simulado (jsdom), com as mesmas versões de D3 e Lucide
 // que o site carrega do CDN, e falha se aparecer erro de JavaScript. Também abre uma ficha "Entenda", o glossário e o
 // explorador de dados. Limite: o jsdom não desenha nem mede SVG (getTotalLength, getBBox), então esses erros são ignorados
 // e a aparência não é conferida; isso continua exigindo um navegador de verdade.
 const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = require("jsdom");
 const nm = (p) => fs.readFileSync(path.join(__dirname, "node_modules", p), "utf8");
-const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js"), "lenis.min.js": nm("lenis/dist/lenis.min.js")};
+const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js")};
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
 const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html"]);
 const pasta = process.argv[2] || "../../docs";
