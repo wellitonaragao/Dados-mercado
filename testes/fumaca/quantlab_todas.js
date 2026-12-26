@@ -2,7 +2,7 @@
 // de JavaScript ou se a ferramenta não produzir leitura, tabela ou gráfico.
 const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = require("jsdom");
 const nm = (p) => fs.readFileSync(path.join(__dirname, "node_modules", p), "utf8");
-const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js"), "lenis.min.js": nm("lenis/dist/lenis.min.js")};
+const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js")};
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
 const pasta = process.argv[2] || "../../docs";
 const base = fs.readFileSync(path.join(pasta, "quantlab.json"), "utf8");
