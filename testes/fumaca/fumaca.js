@@ -1,13 +1,13 @@
-// Teste de fumaça: abre cada página de docs/ num navegador simulado (jsdom), com as mesmas versões de D3 e Lucide
-// que o site carrega do CDN, e falha se aparecer erro de JavaScript. Também abre uma ficha "Entenda", o glossário e o
+// Teste de fumaça: abre cada página de docs/ num navegador simulado (jsdom), com o D3 e o Lucide
+// que o site publica em docs/vendor/, e falha se aparecer erro de JavaScript ou ícone que não desenhou. Também abre uma ficha "Entenda", o glossário e o
 // explorador de dados. Limite: o jsdom não desenha nem mede SVG (getTotalLength, getBBox), então esses erros são ignorados
 // e a aparência não é conferida; isso continua exigindo um navegador de verdade.
 const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = require("jsdom");
-const nm = (p) => fs.readFileSync(path.join(__dirname, "node_modules", p), "utf8");
-const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js")};
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
 const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html"]);
 const pasta = process.argv[2] || "../../docs";
+// os mesmos arquivos que o site publica (docs/vendor/)
+const LIBS = Object.fromEntries(["d3.min.js", "lucide.min.js"].map((n) => [n, fs.readFileSync(path.join(pasta, "vendor", n), "utf8")]));
 
 function abrir(arquivo, hash) {
   return new Promise((ok) => {
@@ -53,6 +53,8 @@ function abrir(arquivo, hash) {
         abrir("dolar"); if (/F28C005600/.test(d.querySelector(".av-corpo").textContent)) erros.push("Mercado agora: opção listada como contrato futuro"); abrir("brasil");
         if (av.abas !== 11 || Object.values(av).some((n) => !n)) erros.push("Mercado agora: aba vazia " + JSON.stringify(av));
       }
+      const semIcone = [...new Set([...d.querySelectorAll("i[data-lucide]")].map((x) => x.getAttribute("data-lucide")))];
+      if (semIcone.length) erros.push("ícone que não desenhou: " + semIcone.join(", "));
       const b = d.querySelector("button.entenda");
       if (b) { b.click(); r.ficha = d.getElementById("painel-ed").open && d.querySelectorAll("#ed-corpo h3").length > 0; }
       if (r.pagina === "index.html" || r.pagina === "index.html#monitor") {  // visão geral do mercado (etapa 02); monitor e mapa em aba própria desde 15/12/2026

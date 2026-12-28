@@ -45,10 +45,10 @@ MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "
 
 
 # ---------------------------------------------------------------- utilidades
-def _get(url: str, tentativas: int = 4) -> requests.Response:
+def _get(url: str, tentativas: int = 4, leitura: int = 180) -> requests.Response:
     for i in range(tentativas):
         try:
-            r = requests.get(url, headers=CAB, timeout=(20, 180))
+            r = requests.get(url, headers=CAB, timeout=(20, leitura))
             if r.status_code == 200:
                 return r
             if r.status_code == 404:
@@ -208,17 +208,27 @@ def _e_xlsx(b: bytes) -> bool:
         return False
 
 
+class AnexoIndisponivel(RuntimeError):
+    """O Tesouro não entregou um anexo novo (página com erro, sem o link ou fora do ar); não é erro de leitura da planilha."""
+
+
+def rmd_atrasado(ultimo_mes: str, hoje: date) -> bool:
+    """O RMD de um mês sai no fim do mês seguinte: o próximo só conta como atraso 7 dias depois desse prazo."""
+    return hoje >= (pd.Timestamp(ultimo_mes) + pd.DateOffset(months=3, days=7)).date()
+
+
 def _anexo_rmd_url() -> tuple[str, bytes]:
     """Procura o anexo do RMD mais recente nas páginas dos últimos meses."""
-    hoje = hoje_brasilia()
+    hoje, erro_do_tesouro = hoje_brasilia(), False
     for k in range(0, 5):
         a, m = hoje.year, hoje.month - k
         while m <= 0:
             a, m = a - 1, m + 12
         try:
-            pag = _get(RMD_PAGINA.format(ano=a, mes=m), tentativas=2).text
+            pag = _get(RMD_PAGINA.format(ano=a, mes=m), tentativas=2, leitura=60).text
         except RuntimeError:
             continue
+        erro_do_tesouro = erro_do_tesouro or "Falha na integração" in pag
         for link in dict.fromkeys(re.findall(r"https://thot-arquivos\.tesouro\.gov\.br/publicacao-anexo/\d+", pag)):
             try:
                 b = _get(link, tentativas=2).content
@@ -231,17 +241,29 @@ def _anexo_rmd_url() -> tuple[str, bytes]:
             with zipfile.ZipFile(io.BytesIO(b)) as z:
                 if any(n.lower().endswith(".xlsx") and "anexo" in n.lower() for n in z.namelist()):
                     return link, b
-    raise RuntimeError("anexo do RMD não encontrado nas páginas dos últimos 5 meses")
+    motivo = " (a página do Tesouro mostra 'Falha na integração THOT/3PRO')" if erro_do_tesouro else ""
+    raise AnexoIndisponivel("anexo do RMD não encontrado nas páginas dos últimos 5 meses" + motivo)
 
 
 def rmd() -> None:
-    url, b = _anexo_rmd_url()
-    series, crono = ler_anexo_rmd(b)
-    if series.empty or crono.empty:
-        raise RuntimeError("anexo do RMD sem dados reconhecíveis")
+    arq = PASTA / "rmd_divida.csv"
+    guardado = pd.read_csv(arq).data.max() if arq.exists() else None
+    try:
+        url, b = _anexo_rmd_url()
+        series, crono = ler_anexo_rmd(b)
+        if series.empty or crono.empty:
+            raise RuntimeError("anexo do RMD sem dados reconhecíveis")
+        if guardado and series.data.max() < guardado:  # não trocar o que já temos por um relatório anterior
+            raise AnexoIndisponivel(f"só há anexo até {series.data.max()[:7]}, e já temos {guardado[:7]}")
+    except AnexoIndisponivel as e:
+        if not guardado or rmd_atrasado(guardado, hoje_brasilia()):
+            raise
+        print(f"::warning title=RMD do Tesouro indisponível::{e}. Os dados até {guardado[:7]} continuam valendo; "
+              "o próximo relatório ainda está dentro do prazo.")
+        return
     crono["anexo"] = url.rsplit("/", 1)[-1]
     # séries: o anexo traz o histórico inteiro, já com eventuais revisões; o git guarda a versão anterior
-    series.sort_values(["tabela", "serie", "data"]).to_csv(PASTA / "rmd_divida.csv", index=False)
+    series.sort_values(["tabela", "serie", "data"]).to_csv(arq, index=False)
     gravar_csv(PASTA / "rmd_cronograma.csv", crono, ["data_base", "vencimento"], ["data_base", "vencimento"])
     print(f"  RMD: {series.tabela.nunique()} anexos, {len(series)} pontos, até {series.data.max()}; "
           f"cronograma de {crono.data_base.iat[0]} (anexo {crono.anexo.iat[0]})")

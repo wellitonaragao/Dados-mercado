@@ -24,8 +24,7 @@ jobs:
         run: python -m pytest testes -q
 
   # Gera o site com os dados gravados e abre cada página num navegador simulado (jsdom), para pegar erro de
-  # JavaScript antes de publicar. Usa o Node que já vem no executor do GitHub; as versões das bibliotecas
-  # são as mesmas que o site carrega do CDN (testes/fumaca/package.json).
+  # JavaScript antes de publicar. Usa o Node que já vem no executor do GitHub e as bibliotecas de docs/vendor/.
   pagina:
     runs-on: ubuntu-latest
     timeout-minutes: 25

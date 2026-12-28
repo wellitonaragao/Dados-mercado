@@ -75,6 +75,16 @@ def test_sgs_de_manha_so_avisa_e_alerta_se_ja_falhou_ontem(ambiente, monkeypatch
     assert "SGS sem resposta" in ambiente.resumo()
 
 
+def test_falha_so_de_aviso_tambem_pede_nova_rodada(ambiente, monkeypatch):
+    monkeypatch.setattr(macro, "atualizar", lambda: 1)
+    monkeypatch.setattr(macro, "FALHAS", ["Liquidez global"])
+    monkeypatch.setattr(macro, "MOTIVOS", {"Liquidez global": "USDA sem resposta"})
+    monkeypatch.setenv("RODADA", "completa")
+    monkeypatch.setattr(rotina, "agora_brasilia", lambda: (21, 40))
+    assert rotina.main(["macro"]) == 0  # primeira falha: aviso, sem e-mail
+    assert ambiente.pendencias() == {"completa": "2026-12-22"}  # mas o relógio roda de novo uma hora depois
+
+
 def test_motivo_de_fonte_composta_vem_do_texto_impresso():
     m = macro._motivo(RuntimeError("uma ou mais fontes fiscais falharam (ver acima)"), "  Tesouro: ok\n  ERRO IFI: HTTP 503\n")
     assert m.endswith(": ERRO IFI: HTTP 503") and "ver acima" not in m

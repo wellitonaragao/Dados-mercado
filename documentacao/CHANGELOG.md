@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 28/12/2026: coleta que se recupera sozinha e bibliotecas no próprio site
+
+- **Relatório da dívida (RMD).** Antes: a página do Tesouro Transparente passou a mostrar "Falha na integração THOT/3PRO", sem o anexo, e a coleta fiscal ficava vermelha todo dia. Depois: enquanto o próximo relatório está no prazo, vira aviso e os dados guardados continuam valendo; passado o prazo (7 dias além do fim do mês de publicação), volta a ser falha. Um anexo mais antigo que o guardado não sobrescreve os dados. A correção da página é do Tesouro.
+- **Nova tentativa.** Antes: uma fonte que falhava só era pedida de novo na próxima rodada, e uma falha classificada como aviso esperava o dia útil seguinte. Depois: o que falhou é tentado de novo no fim da própria coleta (se houver folga de tempo), e o relógio roda a coleta mais uma vez uma hora depois.
+- **D3 e Lucide.** Antes: vinham do cdn.jsdelivr.net e a página ficava em branco se ele falhasse. Depois: ficam em `scripts/vendor/` e são publicados com o site. O workflow "Atualizar bibliotecas do site" roda aos domingos, confere o hash do npm, espera 14 dias de vida da versão, testa o site e só então publica. Lucide passou de 0.469.0 para 1.91.0; D3 segue em 7.9.2.
+- **Limites.** Fonte fora do ar, bloqueio, chave vencida e mudança de formato não se corrigem sozinhos. O D3 não muda de versão principal sem revisão. As fontes de texto (Google Fonts) continuam externas; se falharem, a página abre com a fonte do aparelho.
+
 ## 26/12/2026: rolagem direta, movimento fora do normal e janelas que nascem do clique
 
 - **Rolagem.** Antes: no computador a página continuava deslizando depois que a roda do mouse parava. Depois: rola como o navegador, sem suavização (saiu a biblioteca Lenis).
