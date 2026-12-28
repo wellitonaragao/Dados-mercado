@@ -1,10 +1,10 @@
 // Roda cada ferramenta e cada estudo pronto do Quant Lab com a base real (docs/quantlab.json) e falha se houver erro
 // de JavaScript ou se a ferramenta não produzir leitura, tabela ou gráfico.
 const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = require("jsdom");
-const nm = (p) => fs.readFileSync(path.join(__dirname, "node_modules", p), "utf8");
-const LIBS = {"d3.min.js": nm("d3/dist/d3.min.js"), "lucide.min.js": nm("lucide/dist/umd/lucide.min.js")};
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
 const pasta = process.argv[2] || "../../docs";
+// os mesmos arquivos que o site publica (docs/vendor/)
+const LIBS = Object.fromEntries(["d3.min.js", "lucide.min.js"].map((n) => [n, fs.readFileSync(path.join(pasta, "vendor", n), "utf8")]));
 const base = fs.readFileSync(path.join(pasta, "quantlab.json"), "utf8");
 let html = fs.readFileSync(path.join(pasta, "academia.html"), "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
 const erros = [], vc = new VirtualConsole();

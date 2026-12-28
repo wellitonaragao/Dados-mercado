@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -863,6 +864,7 @@ def main(n: int) -> None:
     for c in paginas.values():
         c["catalogo"] = cat
     SAIDA.parent.mkdir(exist_ok=True)
+    shutil.copytree(RAIZ / "scripts" / "vendor", SAIDA.parent / "vendor", dirs_exist_ok=True)  # D3 e Lucide no próprio site
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"

@@ -66,6 +66,7 @@ def test_fonte_lenta_nao_segura_as_outras_tarefas(monkeypatch):
     for modulo in ("cvm_fluxos", "monetario", "cenario_prob", "resumo_diario"):
         monkeypatch.setattr(importlib.import_module(modulo), "atualizar", lambda *a: seguintes.append(1))
     monkeypatch.setattr(macro, "_politica", lenta)
+    monkeypatch.setattr(macro, "ESPERA_REPESCAGEM_S", 0)
     monkeypatch.setattr(requests.Session, "request", lambda self, *a, **k: "ok")
 
     assert macro.atualizar() == 0 and gravou == [["ok"] * 20]  # dentro do limite nada muda
@@ -74,6 +75,48 @@ def test_fonte_lenta_nao_segura_as_outras_tarefas(monkeypatch):
     assert macro.atualizar() == 1 and macro.FALHAS == ["Política (Câmara e Senado)"]
     assert len(gravou) == 1 and len(seguintes) == 2 * n
     assert requests.get("https://exemplo.invalid") == "ok"  # o limite acaba junto com a tarefa
+
+
+def _macro_de_mentira(monkeypatch, **fontes):
+    """Todas as tarefas da coleta macro viram nada, menos as dadas."""
+    import importlib
+
+    import macro
+    for nome in ("sgs focus focus_mensal externo copom pib leiloes premio_prazo atividade_ibge calendario _global _mundo _fiscal _fiscal_divida "
+                 "_economia_real _global_macro _liquidez _credito_privado _b3_participacao _bolsa_pl _indices_b3 _anbima_projecoes _leituras _calendario "
+                 "_focus_extra _fed_sep _gpr _politica").split():
+        monkeypatch.setattr(macro, nome, fontes.get(nome, lambda *a: None))
+    for modulo in ("cvm_fluxos", "monetario", "cenario_prob", "resumo_diario"):
+        monkeypatch.setattr(importlib.import_module(modulo), "atualizar", lambda *a: None)
+    monkeypatch.setattr(macro, "ESPERA_REPESCAGEM_S", 0)
+    return macro
+
+
+def test_so_o_que_falhou_ganha_nova_tentativa(monkeypatch):
+    chamadas = {"copom": 0, "pib": 0, "leiloes": 0}
+
+    def fonte(nome, falhas):
+        def f(*a):
+            chamadas[nome] += 1
+            if chamadas[nome] <= falhas:
+                raise RuntimeError(f"{nome} fora do ar")
+        return f
+
+    macro = _macro_de_mentira(monkeypatch, copom=fonte("copom", 0), pib=fonte("pib", 1), leiloes=fonte("leiloes", 9))
+    assert macro.atualizar() == 1 and macro.FALHAS == ["Leilões"] and "leiloes fora do ar" in macro.MOTIVOS["Leilões"]
+    assert chamadas == {"copom": 1, "pib": 2, "leiloes": 2}
+
+
+def test_sem_folga_de_tempo_nao_ha_nova_tentativa(monkeypatch):
+    chamadas = []
+
+    def falha(*a):
+        chamadas.append(1)
+        raise RuntimeError("fora do ar")
+
+    macro = _macro_de_mentira(monkeypatch, pib=falha)
+    monkeypatch.setattr(macro, "REPESCAGEM_ATE_MIN", -1)
+    assert macro.atualizar() == 1 and len(chamadas) == 1
 
 
 def _sgs(monkeypatch, tmp_path, falha):

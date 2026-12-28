@@ -5,7 +5,7 @@ arquivos coletados existem em dados/fiscal/.
 """
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 import numpy as np
 import pandas as pd
@@ -268,3 +268,45 @@ def test_ler_raf_sem_tabela_ou_com_linha_faltando():
 def test_projecoes_ifi_mesmas_variaveis_em_cada_atualizacao():
     d = pd.read_csv(FIS / "ifi_projecoes.csv")
     assert d.groupby("atualizacao").variavel.apply(lambda x: tuple(sorted(set(x)))).nunique() == 1
+
+
+# ---------------------------------------------------------------- anexo do RMD indisponível no Tesouro
+def _rmd_guardado(monkeypatch, tmp_path, hoje):
+    pd.DataFrame({"tabela": ["2.4"], "data": ["2026-10-01"], "serie": ["LFT"], "valor": [1.0], "unidade": ["R$ bilhões"]}).to_csv(tmp_path / "rmd_divida.csv", index=False)
+    monkeypatch.setattr(fd, "PASTA", tmp_path)
+    monkeypatch.setattr(fd, "hoje_brasilia", lambda: hoje)
+    return (tmp_path / "rmd_divida.csv").read_bytes()
+
+
+def _sem_anexo():
+    raise fd.AnexoIndisponivel("a página do Tesouro responde com erro")
+
+
+def test_pagina_do_tesouro_quebrada_nao_e_falha_enquanto_o_dado_esta_no_prazo(monkeypatch, tmp_path, capsys):
+    antes = _rmd_guardado(monkeypatch, tmp_path, date(2027, 1, 7))  # o RMD de novembro ainda está no prazo (mais 7 dias)
+    monkeypatch.setattr(fd, "_anexo_rmd_url", _sem_anexo)
+    fd.rmd()
+    assert "::warning title=RMD do Tesouro indisponível::" in capsys.readouterr().out
+    assert (tmp_path / "rmd_divida.csv").read_bytes() == antes
+
+
+def test_pagina_do_tesouro_quebrada_vira_falha_quando_o_dado_atrasa(monkeypatch, tmp_path):
+    _rmd_guardado(monkeypatch, tmp_path, date(2027, 1, 8))
+    monkeypatch.setattr(fd, "_anexo_rmd_url", _sem_anexo)
+    with pytest.raises(fd.AnexoIndisponivel):
+        fd.rmd()
+
+
+def test_anexo_mais_antigo_que_o_guardado_nao_sobrescreve(monkeypatch, tmp_path):
+    antes = _rmd_guardado(monkeypatch, tmp_path, date(2026, 12, 28))
+    velho = pd.DataFrame({"tabela": ["2.4"], "data": ["2026-09-01"], "serie": ["LFT"], "valor": [2.0], "unidade": ["R$ bilhões"]})
+    monkeypatch.setattr(fd, "_anexo_rmd_url", lambda: ("https://x/publicacao-anexo/1", b"PK"))
+    monkeypatch.setattr(fd, "ler_anexo_rmd", lambda b: (velho, pd.DataFrame({"data_base": ["2026-09-30"]})))
+    fd.rmd()
+    assert (tmp_path / "rmd_divida.csv").read_bytes() == antes
+
+
+def test_erro_de_integracao_do_tesouro_aparece_no_motivo(monkeypatch):
+    monkeypatch.setattr(fd, "_get", lambda url, **k: type("R", (), {"text": "<h1>Erro</h1> Falha na integração THOT/3PRO."}))
+    with pytest.raises(fd.AnexoIndisponivel, match="Falha na integração THOT/3PRO"):
+        fd._anexo_rmd_url()

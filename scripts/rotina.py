@@ -122,7 +122,8 @@ def main(args: list[str]) -> int:
             situacao = "aviso"
         falhas.append((situacao, f"macro: {nome}", motivo))
     if rodada:
-        marcar_pendencia(rodada, any(s == "pendente" for s, _, _ in falhas))
+        # fonte do macro que só gerou aviso também merece outra rodada no mesmo dia (o relógio faz uma, uma hora depois)
+        marcar_pendencia(rodada, bool(do_macro) or any(s == "pendente" for s, _, _ in falhas))
     relatar(falhas)
     return 1 if any(s == "alerta" for s, _, _ in falhas) else 0
 

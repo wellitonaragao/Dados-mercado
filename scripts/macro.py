@@ -738,9 +738,27 @@ def limite_de_tempo(minutos: float):
         requests.Session.request = original
 
 
+# Nova tentativa, no fim da coleta, só do que falhou (fonte fora por alguns segundos, tempo de conexão esgotado).
+# Só começa com folga de tempo: uma tarefa leva no máximo LIMITE_TAREFA_MIN, e a rodada continua dentro do orçamento.
+ESPERA_REPESCAGEM_S = 60
+REPESCAGEM_ATE_MIN = ORCAMENTO_MIN - LIMITE_TAREFA_MIN
+
+
+def _rodar(nome: str, f, limite_min: float) -> str | None:
+    """Roda uma tarefa e devolve o motivo da falha, ou None. Uma fonte com problema não derruba as outras."""
+    t0, copia, motivo = time.monotonic(), _Copia(sys.stdout), None
+    try:
+        with limite_de_tempo(limite_min), redirect_stdout(copia):
+            f()
+    except (Exception, TempoEsgotado) as e:
+        motivo = _motivo(e, "".join(copia.texto))
+        print(f"  ERRO {nome}: {e}")
+    print(f"    ({nome}: {time.monotonic() - t0:.0f} s)", flush=True)
+    return motivo
+
+
 def atualizar(historico: bool = False) -> int:
     hoje = hoje_brasilia()
-    erros = 0
     FALHAS.clear()
     MOTIVOS.clear()
     tarefas = [
@@ -774,26 +792,30 @@ def atualizar(historico: bool = False) -> int:
         ("Edições do resumo do dia (histórico)", lambda: __import__("resumo_diario").atualizar()),
         ("Calendário econômico e CLI da OCDE (OpenBB)", _calendario),
     ]
-    inicio = time.monotonic()
+    limite = float("inf") if historico else LIMITE_TAREFA_MIN  # a carga completa demora mesmo
+    inicio, falhou = time.monotonic(), {}  # nome -> (tarefa, motivo)
     for nome, f in tarefas:
-        t0 = time.monotonic()
-        if nome not in ("SGS", "Focus") and sem_tempo(inicio, t0):
-            erros += 1
-            FALHAS.append(nome)
-            MOTIVOS[nome] = f"não houve tempo: a coleta macro passou de {ORCAMENTO_MIN:.0f} min"
+        if nome not in ("SGS", "Focus") and sem_tempo(inicio, time.monotonic()):
+            falhou[nome] = (f, f"não houve tempo: a coleta macro passou de {ORCAMENTO_MIN:.0f} min")
             print(f"  PULADA {nome}: coleta macro passou de {ORCAMENTO_MIN:.0f} min; fica para a próxima rodada")
             continue
-        copia = _Copia(sys.stdout)
-        try:
-            with limite_de_tempo(float("inf") if historico else LIMITE_TAREFA_MIN), redirect_stdout(copia):  # a carga completa demora mesmo
-                f()
-        except (Exception, TempoEsgotado) as e:  # uma fonte com problema não derruba as outras
-            erros += 1
-            FALHAS.append(nome)
-            MOTIVOS[nome] = _motivo(e, "".join(copia.texto))
-            print(f"  ERRO {nome}: {e}")
-        print(f"    ({nome}: {time.monotonic() - t0:.0f} s)", flush=True)
-    return erros
+        motivo = _rodar(nome, f, limite)
+        if motivo:
+            falhou[nome] = (f, motivo)
+    if falhou and (time.monotonic() - inicio) / 60 < REPESCAGEM_ATE_MIN:
+        print(f"  Nova tentativa do que falhou: {', '.join(falhou)}", flush=True)
+        time.sleep(ESPERA_REPESCAGEM_S)
+        for nome, (f, _) in list(falhou.items()):
+            if (time.monotonic() - inicio) / 60 >= REPESCAGEM_ATE_MIN:
+                break
+            motivo = _rodar(nome, f, limite)
+            if motivo:
+                falhou[nome] = (f, motivo)
+            else:
+                del falhou[nome]
+    FALHAS.extend(falhou)
+    MOTIVOS.update({nome: motivo for nome, (_, motivo) in falhou.items()})
+    return len(falhou)
 
 
 if __name__ == "__main__":

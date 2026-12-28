@@ -1,0 +1,70 @@
+name: Atualizar bibliotecas do site (D3 e Lucide)
+
+# Uma vez por semana baixa do npm a versão nova do D3 e do Lucide (regras em scripts/bibliotecas.py), testa o site com
+# ela e só então grava na main e republica. Se algo falhar, o site segue com a versão anterior e a rodada fica vermelha.
+on:
+  schedule:
+    - cron: "0 9 * * 0"  # domingo, 6h de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write  # para disparar a republicação: um push do próprio Actions não dispara outros workflows
+
+concurrency:
+  group: bibliotecas
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements.txt -r requirements-testes.txt
+
+      - name: Procurar versão nova
+        id: baixar
+        run: |
+          python scripts/bibliotecas.py || echo "erro=1" >> "$GITHUB_OUTPUT"
+          git diff --quiet -- scripts/vendor || echo "mudou=1" >> "$GITHUB_OUTPUT"
+
+      - name: Testar o site com a versão nova
+        if: steps.baixar.outputs.mudou == '1'
+        shell: bash
+        run: |
+          python -m pytest testes -q --ignore=testes/test_integridade_dados.py
+          python scripts/gerar_painel.py
+          cd testes/fumaca
+          npm install --no-audit --no-fund
+          node fumaca.js ../../docs
+          node quantlab_todas.js ../../docs > /dev/null
+
+      - name: Gravar e republicar
+        if: steps.baixar.outputs.mudou == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/vendor
+          git commit -q -m "Bibliotecas do site atualizadas em $(TZ=America/Sao_Paulo date +%d/%m/%Y)"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then
+              gh workflow run pagina.yml --ref main
+              exit 0
+            fi
+            sleep $((i * 15))
+          done
+          exit 1
+
+      - name: Avisar se alguma biblioteca não pôde ser atualizada
+        if: steps.baixar.outputs.erro == '1'
+        run: exit 1
