@@ -5146,11 +5146,13 @@ function faixaGlobal() {
   // cada item é um botão que abre o gráfico do indicador; no que está ao vivo (B3), o da série de fechamento mais próxima
   const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, ind: i, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
   const aaDI = String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), ajDI = ((D.pregao || {}).a || {})["DI1F" + aaDI];
+  // até a B3 responder (ou se ela não responder), o número é de fechamento, e a data dele aparece no lugar da variação
+  const fech = (i) => i.data ? "fech. " + qdRef(i.data, "diária") : "", dAj = (D.pregao || {}).d;
   const ITENS_TK = [
-    IND.ibov ? {k: "ibov", ind: IND.ibov, nome: "Ibovespa", val: IND.ibov.valor_txt, d: ""} : null, IND.ptax ? {k: "dolar", ind: IND.ptax, nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: ""} : null,
+    IND.ibov ? {k: "ibov", ind: IND.ibov, nome: "Ibovespa", val: IND.ibov.valor_txt, d: fech(IND.ibov)} : null, IND.ptax ? {k: "dolar", ind: IND.ptax, nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: fech(IND.ptax)} : null,
     // sem a cotação ao vivo vale o ajuste do próprio contrato; o DI de 2 anos (prazo constante) fica perto de outro vencimento
-    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + aaDI, val: ajDI ? fBR(ajDI[0], 2) + "%" : "–", d: ""} : null,
-    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", ind: IND.real10, nome: "Juro real 10 anos", val: IND.real10.valor_txt, d: ""} : null,
+    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + aaDI, val: ajDI ? fBR(ajDI[0], 2) + "%" : "–", d: ajDI && dAj ? "ajuste " + qdRef(dAj, "diária") : ""} : null,
+    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", ind: IND.real10, nome: "Juro real 10 anos", val: IND.real10.valor_txt, d: fech(IND.real10)} : null,
     indTk("selic", "Selic"), indTk("cdi", "CDI"), indTk("ipca12", "IPCA 12 meses"), indTk("be5", "Inflação implícita 5a"), indTk("focus_ipca_prox", "Focus IPCA " + (new Date().getFullYear() + 1)),
     indTk("sp500", "S&P 500"), indTk("vix", "VIX"), indTk("fed_funds", "Fed Funds"), indTk("ust10", "Treasury 10a"), indTk("dolar_global", "Dólar global"),
     indTk("brent", "Brent"), indTk("minerio", "Minério"), indTk("ouro", "Ouro"), indTk("hy", "High yield EUA")].filter(Boolean);
@@ -5176,8 +5178,8 @@ function faixaGlobal() {
   ouvirVivo((V) => {
     if (V.ibov) tkSet("ibov", fBR(V.ibov.v, 0), seta(V.ibov.var) + sinalPct(V.ibov.var).replace(/^[+-]/, ""));
     if (V.dolar) tkSet("dolar", "R$ " + fBR(V.dolar.v, 3), seta(V.dolar.var) + sinalPct(V.dolar.var).replace(/^[+-]/, ""));
-    const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste; tkSet("di", fBR(x, 2) + "%", a.taxa != null && a.ajuste != null ? sb(sinalBps((a.taxa - a.ajuste) * 100)) : ""); }
-    const r = dapRef(V.dap || []); if (r) { const x = r.taxa ?? r.ajuste; tkSet("dap", fBR(x, 2) + "% " + rotVenc(r).slice(4), r.taxa != null && r.ajuste != null ? sb(sinalBps((r.taxa - r.ajuste) * 100)) : ""); }
+    const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste; tkSet("di", fBR(x, 2) + "%", a.taxa != null && a.ajuste != null ? sb(sinalBps((a.taxa - a.ajuste) * 100)) : a.taxa == null ? "ajuste anterior" : ""); }
+    const r = dapRef(V.dap || []); if (r) { const x = r.taxa ?? r.ajuste; tkSet("dap", fBR(x, 2) + "% " + rotVenc(r).slice(4), r.taxa != null && r.ajuste != null ? sb(sinalBps((r.taxa - r.ajuste) * 100)) : r.taxa == null ? "ajuste anterior" : ""); }
   });
   ajustarTopo();
 }

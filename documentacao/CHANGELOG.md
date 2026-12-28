@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 28/12/2026: faixa do alto diz quando o número é de fechamento
+
+- **Antes:** se a B3 não respondia, Ibovespa, dólar, DI e juro real mostravam o último fechamento sem aviso, ao lado de preços ao vivo. **Depois:** a data aparece ao lado do número ("fech. 23/12", "ajuste 23/12") e dá lugar à variação quando a cotação ao vivo chega. Contrato sem negócio no dia mostra "ajuste anterior".
+
 ## 28/12/2026: coleta que se recupera sozinha e bibliotecas no próprio site
 
 - **Relatório da dívida (RMD).** Antes: a página do Tesouro Transparente passou a mostrar "Falha na integração THOT/3PRO", sem o anexo, e a coleta fiscal ficava vermelha todo dia. Depois: enquanto o próximo relatório está no prazo, vira aviso e os dados guardados continuam valendo; passado o prazo (7 dias além do fim do mês de publicação), volta a ser falha. Um anexo mais antigo que o guardado não sobrescreve os dados. A correção da página é do Tesouro.
