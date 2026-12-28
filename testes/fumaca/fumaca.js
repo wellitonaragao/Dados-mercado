@@ -6,11 +6,11 @@ const fs = require("fs"), path = require("path"), {JSDOM, VirtualConsole} = requ
 const IGNORAR = /getTotalLength|getPointAtLength|getBBox|getComputedTextLength|Not implemented/;
 const COM_FICHA = new Set(["juros.html", "brasil.html", "fiscal.html", "exterior.html"]);
 const pasta = process.argv[2] || "../../docs";
-// os mesmos arquivos que o site publica (docs/vendor/)
-const LIBS = Object.fromEntries(["d3.min.js", "lucide.min.js"].map((n) => [n, fs.readFileSync(path.join(pasta, "vendor", n), "utf8")]));
 
 function abrir(arquivo, hash) {
   return new Promise((ok) => {
+    // os mesmos arquivos que o site publica (vendor/, ao lado da página); o modo --pagina não tem a pasta nos argumentos
+    const LIBS = Object.fromEntries(["d3.min.js", "lucide.min.js"].map((n) => [n, fs.readFileSync(path.join(path.dirname(arquivo), "vendor", n), "utf8")]));
     let html = fs.readFileSync(arquivo, "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
     const erros = [], vc = new VirtualConsole();
     vc.on("jsdomError", (e) => { const t = String((e && e.message) || e); if (!IGNORAR.test(t)) erros.push(t.slice(0, 300)); });
