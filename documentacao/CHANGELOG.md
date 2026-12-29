@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 29/12/2026: RTK retirado das sessões do Claude Code
+
+- A pedido do dono do repositório, porque a economia na conta não ficou provada. Saíram `.claude/hooks/instalar-rtk.sh`, os dois ganchos de `.claude/settings.json` (as permissões ficaram iguais) e a seção "Saída de comandos (RTK)" do `CLAUDE.md`. As regras de código mínimo (Ponytail) continuam. Site, dados e workflows não mudam.
+
 ## 28/12/2026: faixa do alto diz quando o número é de fechamento
 
 - **Antes:** se a B3 não respondia, Ibovespa, dólar, DI e juro real mostravam o último fechamento sem aviso, ao lado de preços ao vivo. **Depois:** a data aparece ao lado do número ("fech. 23/12", "ajuste 23/12") e dá lugar à variação quando a cotação ao vivo chega. Contrato sem negócio no dia mostra "ajuste anterior".
