@@ -4,22 +4,5 @@
       "WebSearch",
       "WebFetch"
     ]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          { "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/instalar-rtk.sh\"" }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "if [ -x \"$HOME/.local/bin/rtk\" ]; then \"$HOME/.local/bin/rtk\" hook claude; fi" }
-        ]
-      }
-    ]
   }
 }

@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 29/12/2026: RTK retirado das sessões do Claude Code
+
+- A pedido do dono do repositório, porque a economia na conta não ficou provada. Saíram `.claude/hooks/instalar-rtk.sh`, os dois ganchos de `.claude/settings.json` (as permissões ficaram iguais) e a seção "Saída de comandos (RTK)" do `CLAUDE.md`. As regras de código mínimo (Ponytail) continuam. Site, dados e workflows não mudam.
+
 ## 29/12/2026: Mercado agora diz de quando é cada número
 
 - **Faixa do alto.** Antes: parte era cotação de agora e parte vinha da última coleta, sem aviso. **Depois:** todo item mostra "agora", a data do fechamento ("fech. 28/12"), o mês nos indicadores mensais, "em 29/12" no que já vale no próprio dia (Selic) ou, nos contratos fora do pregão, "últ. negócio 28/12". Quando o dólar vem do futuro da B3, o nome vira "Dólar futuro"; antes da resposta da B3 é "Dólar PTAX"; o juro real ao vivo diz "DAP" e o vencimento.
