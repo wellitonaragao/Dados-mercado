@@ -396,7 +396,7 @@ table.texto td{display:block;border:none;padding:2px 0}table.texto td:not(:first
 .ticker-grupo{display:flex;gap:24px;align-items:baseline;padding-right:24px}
 .ticker:hover .ticker-trilho{animation-play-state:paused}.ticker-trilho.parado{animation:none}
 .ticker button.it{border:0;background:none;font:inherit;line-height:inherit;cursor:pointer;min-height:33px}.ticker button.it:focus-visible{outline-offset:-3px}@media (pointer:coarse){.ticker button.it{min-height:44px}}.ticker button.it:hover b{text-decoration:underline;text-underline-offset:3px}
-.ticker .it small{margin-left:4px;font-size:11.5px;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.ticker .it small{margin-left:4px;font-size:11.5px;color:var(--texto-2);font-variant-numeric:tabular-nums}.ticker .it small.q{margin-left:8px}
 @keyframes tk-gira{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){.ticker-trilho{animation:none}.ticker-in{overflow-x:auto}.ticker-grupo+.ticker-grupo{display:none}}
 .ticker .it{color:var(--texto-2)}
@@ -612,7 +612,7 @@ nav.abas .nav-in>.in{flex:1;min-width:0;margin:0;max-width:none}
 .av-num{margin:2px 0 0;font-size:14px;color:var(--texto);font-variant-numeric:tabular-nums}.av-num b{font-size:24px;font-weight:600}.av-num span{margin-left:8px}
 .av-alta{color:var(--pos)}.av-baixa{color:var(--neg)}.av-alta::before{content:"▲ ";font-size:.75em}.av-baixa::before{content:"▼ ";font-size:.75em}
 .grafico .av-ref{stroke:var(--texto-3);stroke-width:1.2;stroke-dasharray:4 4}
-.av-tab.av-curta>tbody>tr:nth-child(n+16){display:none}.av-tab .link-botao{min-height:32px;font-weight:600}
+.av-tab{width:100%}.av-tab.av-curta>tbody>tr:nth-child(n+16){display:none}.av-tab .link-botao{min-height:32px;font-weight:600}
 .av-busca{font:inherit;font-size:14px;min-height:40px;padding:4px 12px;width:min(320px,100%);background:var(--superficie);color:var(--texto);border:1px solid var(--linha-forte);border-radius:var(--raio-2)}
 .av-busca+*{margin-left:8px}
 .av-duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 var(--e-6)}.av-duas h3{margin:12px 0 0;font-size:15px}
@@ -1380,7 +1380,7 @@ select{max-width:100%;text-overflow:ellipsis}
           </optgroup>
         </select>
       </label>
-      <label class="controle"><span class="rot">Data de referência</span> <select id="sel-data"></select></label>
+      <label class="controle"><span class="rot">Data de referência</span> <select id="sel-data" aria-label="Data de referência"></select></label>
     </div>
     <span class="atualizado" id="atualizado"></span>
     <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button>
@@ -4768,6 +4768,14 @@ function ajusteCerto(s, sessao) {
   if (P.d > sessao) return null;
   return sessao === hojeSP() || (g && Math.abs(s.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4) ? s.ajuste : null;  // pregão encerrado e ainda sem coleta: sem variação
 }
+// data do ajuste que entra na variação; nula quando não dá para saber (coleta atrasada em relação ao pregão mostrado)
+function dataAjuste(sessao, ref) {
+  const P = D.pregao || {}, g = ref && (P.a || {})[ref.symb];
+  if (!P.d || !sessao) return null;
+  if (P.d === sessao) return P.d0 || null;
+  return P.d < sessao && g && Math.abs(ref.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4 ? P.d : null;
+}
+const ddmm = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "";
 const B3API = "https://cotacao.b3.com.br/mds/api/v1/";
 async function lerVivo() {
   const j = (u) => fetch(u, {cache: "no-store"}).then((r) => r.ok ? r.json() : null).catch(() => null);
@@ -4781,6 +4789,8 @@ async function lerVivo() {
   out.hoje = !out.sessao || out.sessao === hojeSP();
   out.dia = out.sessao ? out.sessao.slice(8, 10) + "/" + out.sessao.slice(5, 7) : "";
   [out.di, out.dap, out.dol].forEach((L) => L.forEach((s) => { s.ajuste = ajusteCerto(s, out.sessao); }));
+  const aj = ddmm(dataAjuste(out.sessao, diRef(out.di)));
+  out.ajRef = aj ? "ajuste de " + aj : "ajuste anterior";
   const t = ib && ib.Trad && ib.Trad[0] && ib.Trad[0].scty.SctyQtn;
   if (t && t.curPrc) out.ibov = {v: t.curPrc, var: t.prcFlcn};
   const u = usd && usd.USDBRL;
@@ -5144,23 +5154,24 @@ function faixaGlobal() {
   const TK = {}, mk = (k) => (TK[k] = TK[k] || []);
   const seta = (txt) => { const v = parseFloat(String(txt || "").replace(/[^\d,+-]/g, "").replace(",", ".")); return isNaN(v) || v === 0 ? "" : v > 0 ? "▲ " : "▼ "; };
   // cada item é um botão que abre o gráfico do indicador; no que está ao vivo (B3), o da série de fechamento mais próxima
-  const indTk = (id, nome) => { const i = IND[id]; if (!i) return null; const dv = i.var_txt && i.var_txt.d; return {k: id, ind: i, nome, val: i.valor_txt, d: dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""}; };
+  const varia = (i) => { const dv = i.var_txt && i.var_txt.d; return dv && !/^[–-]?$/.test(dv) ? seta(dv) + dv.replace(/^[+-]/, "") : ""; };
+  const indTk = (id, nome) => { const i = IND[id]; return i ? {k: id, ind: i, nome, val: i.valor_txt, d: varia(i), q: fech(i)} : null; };
   const aaDI = String((new Date().getFullYear() + 2) % 100).padStart(2, "0"), ajDI = ((D.pregao || {}).a || {})["DI1F" + aaDI];
   // até a B3 responder (ou se ela não responder), o número é de fechamento, e a data dele aparece no lugar da variação
-  const fech = (i) => i.data ? "fech. " + qdRef(i.data, "diária") : "", dAj = (D.pregao || {}).d;
+  const fech = (i) => !i.data ? "" : i.freq === "mensal" ? qdRef(i.data, "mensal") : (i.data < hojeSP() ? "fech. " : "em ") + ddmm(i.data), dAj = (D.pregao || {}).d;
   const ITENS_TK = [
-    IND.ibov ? {k: "ibov", ind: IND.ibov, nome: "Ibovespa", val: IND.ibov.valor_txt, d: fech(IND.ibov)} : null, IND.ptax ? {k: "dolar", ind: IND.ptax, nome: "Dólar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1"), d: fech(IND.ptax)} : null,
+    indTk("ibov", "Ibovespa"), IND.ptax ? {...indTk("ptax", "Dólar PTAX"), k: "dolar", val: IND.ptax.valor_txt.replace(/(\d,\d{3})\d$/, "$1")} : null,
     // sem a cotação ao vivo vale o ajuste do próprio contrato; o DI de 2 anos (prazo constante) fica perto de outro vencimento
-    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + aaDI, val: ajDI ? fBR(ajDI[0], 2) + "%" : "–", d: ajDI && dAj ? "ajuste " + qdRef(dAj, "diária") : ""} : null,
-    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {k: "dap", ind: IND.real10, nome: "Juro real 10 anos", val: IND.real10.valor_txt, d: fech(IND.real10)} : null,
+    IND.di2 ? {k: "di", ind: IND.di2, nome: "DI jan/" + aaDI, val: ajDI ? fBR(ajDI[0], 2) + "%" : "–", d: "", q: ajDI && dAj ? "ajuste " + ddmm(dAj) : ""} : null,
+    indTk("di5", "DI 5 anos"), indTk("di10", "DI 10 anos"), IND.real10 ? {...indTk("real10", "Juro real 10 anos"), k: "dap"} : null,
     indTk("selic", "Selic"), indTk("cdi", "CDI"), indTk("ipca12", "IPCA 12 meses"), indTk("be5", "Inflação implícita 5a"), indTk("focus_ipca_prox", "Focus IPCA " + (new Date().getFullYear() + 1)),
     indTk("sp500", "S&P 500"), indTk("vix", "VIX"), indTk("fed_funds", "Fed Funds"), indTk("ust10", "Treasury 10a"), indTk("dolar_global", "Dólar global"),
     indTk("brent", "Brent"), indTk("minerio", "Minério"), indTk("ouro", "Ouro"), indTk("hy", "High yield EUA")].filter(Boolean);
   if (!ITENS_TK.length) return;
   const aoVivo = new Set();
-  const itemTk = (x) => { const b = el("b", {text: x.val}), d = el("small", {text: x.d}); mk(x.k).push({b, d});
-    const bt = el("button", {type: "button", class: "it", tabindex: "-1", title: "Ver o gráfico"}, x.nome, b, d);
-    bt.onclick = () => qdHistorico(aoVivo.has(x.k) ? {...qdVivo(x.k), rotulo: "Cotações", val: () => b.textContent, vr: () => d.textContent, sit: () => "pregão mais recente, com atraso", cls: () => "atraso"} : qdObj(x.ind, "Cotações"), bt);
+  const itemTk = (x) => { const n = el("span", {text: x.nome}), b = el("b", {text: x.val}), d = el("small", {text: x.d}), q = el("small", {class: "q", text: x.q});
+    const bt = el("button", {type: "button", class: "it", tabindex: "-1", title: "Ver o gráfico"}, n, b, d, q); mk(x.k).push({n, b, d, q, bt});
+    bt.onclick = () => qdHistorico(aoVivo.has(x.k) ? {...qdVivo(x.k), nome: n.textContent, rotulo: "Cotações", val: () => b.textContent, vr: () => d.textContent, sit: () => q.textContent, cls: () => q.textContent === "agora" ? "atraso" : "fech"} : qdObj(x.ind, "Cotações"), bt);
     return bt; };
   const grupos = [el("div", {class: "ticker-grupo"}, ITENS_TK.map(itemTk)), el("div", {class: "ticker-grupo", "aria-hidden": "true"}, ITENS_TK.map(itemTk))];
   const trilho = el("div", {class: "ticker-trilho"}, grupos), botoes = [...grupos[0].children];
@@ -5170,16 +5181,23 @@ function faixaGlobal() {
   trilho.addEventListener("focusout", () => { trilho.classList.remove("parado"); trilho.parentElement.scrollLeft = 0; });
   trilho.addEventListener("keydown", (e) => { const k = botoes.indexOf(e.target), p = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k < 0 || !p) return;
     e.preventDefault(); const b = botoes[(k + p + botoes.length) % botoes.length]; e.target.tabIndex = -1; b.tabIndex = 0; b.focus(); });
-  trilho.style.setProperty("--dur", Math.max(40, ITENS_TK.length * 4.5) + "s");
-  const tkSet = (k, v, d) => aoVivo.add(k) && (TK[k] || []).forEach((r) => { r.b.textContent = v; if (d != null) r.d.textContent = d; });
+  trilho.style.setProperty("--dur", Math.max(40, ITENS_TK.length * 6) + "s");
+  const tkSet = (k, v, d, q, nome, dica) => aoVivo.add(k) && (TK[k] || []).forEach((r) => { r.b.textContent = v; r.d.textContent = d; r.q.textContent = q; if (nome) r.n.textContent = nome; if (dica != null) r.bt.title = (dica ? dica + " " : "") + "Ver o gráfico"; });
   const tk = el("div", {class: "ticker on", role: "group", "aria-label": "Cotações: escolha uma para ver o gráfico; use as setas para percorrer"}, el("div", {class: "ticker-in"}, trilho));
   const nav = document.querySelector("nav.abas"); if (!nav) return; nav.after(tk);
   const sb = (v) => v.replace(/^\+/, "▲ ").replace(/^[-−]/, "▼ ");
+  const pct = (v) => seta(v) + sinalPct(v).replace(/^[+-]/, "");
   ouvirVivo((V) => {
-    if (V.ibov) tkSet("ibov", fBR(V.ibov.v, 0), seta(V.ibov.var) + sinalPct(V.ibov.var).replace(/^[+-]/, ""));
-    if (V.dolar) tkSet("dolar", "R$ " + fBR(V.dolar.v, 3), seta(V.dolar.var) + sinalPct(V.dolar.var).replace(/^[+-]/, ""));
-    const a = diRef(V.di || []); if (a) { const x = a.taxa ?? a.ajuste; tkSet("di", fBR(x, 2) + "%", a.taxa != null && a.ajuste != null ? sb(sinalBps((a.taxa - a.ajuste) * 100)) : a.taxa == null ? "ajuste anterior" : ""); }
-    const r = dapRef(V.dap || []); if (r) { const x = r.taxa ?? r.ajuste; tkSet("dap", fBR(x, 2) + "% " + rotVenc(r).slice(4), r.taxa != null && r.ajuste != null ? sb(sinalBps((r.taxa - r.ajuste) * 100)) : r.taxa == null ? "ajuste anterior" : ""); }
+    // "agora" só quando o pregão mostrado é o de hoje; nos contratos fora do dia, o número é o último negócio, não o ajuste
+    const hoje = V.sessao === hojeSP(), fechou = !V.sessao ? "último pregão" : hoje ? "agora" : "fech. " + V.dia;
+    const negocio = !V.sessao || hoje ? fechou : "últ. negócio " + V.dia, dica = `Variação contra o ${V.ajRef}.`;
+    if (V.ibov) tkSet("ibov", fBR(V.ibov.v, 0), pct(V.ibov.var), fechou);
+    if (V.dolar) { const u = V.dolar, av = u.fonte === "à vista", dia = String(u.hora || "").slice(0, 10);
+      tkSet("dolar", "R$ " + fBR(u.v, 3), pct(u.var), !av ? negocio : dia === hojeSP() ? "agora" : "fech. " + ddmm(dia), av ? "Dólar à vista" : "Dólar futuro", av ? "" : dica); }
+    const contrato = (k, c, nome) => { if (!c) return; const x = c.taxa ?? c.ajuste;
+      tkSet(k, fBR(x, 2) + "%", c.taxa != null && c.ajuste != null ? sb(sinalBps((c.taxa - c.ajuste) * 100)) : "", c.taxa != null ? negocio : V.ajRef, nome, dica); };
+    contrato("di", diRef(V.di || []));
+    const r = dapRef(V.dap || []); contrato("dap", r, r && "Juro real DAP " + rotVenc(r).slice(4));
   });
   ajustarTopo();
 }
@@ -7186,13 +7204,14 @@ function avBrasil(c) {
   if (!acoes.length) { vazio(areaGrafico(t), "A carteira do Ibovespa não foi gerada nesta atualização."); ver(E.acao); return; }
   const busca = el("input", {type: "search", class: "av-busca", placeholder: "Buscar ação ou setor", "aria-label": "Buscar ação ou setor"});
   const mais = el("button", {type: "button", class: "opcao"});
-  t.appendChild(el("div", {class: "controles"}, busca));
+  const situacao = el("p", {class: "nota", role: "status"});
+  t.appendChild(el("div", {class: "controles"}, busca, situacao));
   const tab = avTabela(t, ["Ação", "Preço (R$)", "No dia", "Mínima", "Máxima", "Peso no índice", "Setor"], true), linhas = new Map();
   tab.t.tHead.rows[0].cells[6].className = "tx";
   acoes.forEach(([cod, nome, setor, part]) => {
     const b = el("button", {type: "button", class: "link-botao", text: cod, title: nome, "aria-label": `Ver o gráfico de ${cod}, ${nome}`});
     b.onclick = () => { ver(cod); s.scrollIntoView({block: "nearest"}); };
-    const cel = ["–", "–", "–", "–"].map((x) => el("td", {text: x}));
+    const cel = ["…", "…", "…", "…"].map((x) => el("td", {text: x}));
     const tr = el("tr", {}, el("td", {}, b), cel, el("td", {text: fBR(part, 2) + "%"}), el("td", {class: "tx", text: setor}));
     linhas.set(cod, {tr, cel, chave: `${cod} ${nome} ${setor}`.toLowerCase()}); tab.corpo.appendChild(tr);
   });
@@ -7204,7 +7223,14 @@ function avBrasil(c) {
   const pintar = (cod) => { const l = linhas.get(cod), q = AV_COT.get(cod); if (!l || !q) return;
     [fBR(q.v), avSeta(q.var), fBR(q.min), fBR(q.max)].forEach((x, i) => { l.cel[i].textContent = x; }); l.cel[1].className = avTom(q.var); };
   ver(E.acao);
-  avRelogio(() => { avCotacoes(acoes.map((a) => a[0]), pintar); });
+  const codigos = acoes.map((a) => a[0]), faltam = () => codigos.filter((cod) => !AV_COT.has(cod));
+  codigos.forEach(pintar);  // ao voltar para a aba, o que já foi buscado aparece na hora
+  avRelogio(() => {
+    if (faltam().length) situacao.textContent = "Buscando cotações na B3…";
+    avCotacoes(codigos, pintar).then(() => { const f = faltam();
+      f.forEach((cod) => linhas.get(cod).cel.forEach((x) => { x.textContent = "–"; }));
+      situacao.textContent = f.length ? `A B3 não respondeu para ${f.length} de ${codigos.length} ações. A página tenta de novo em um minuto.` : ""; });
+  });
   const r = setInterval(() => { if (!document.hidden) painel.atualizar(); }, 60000); AV_PARAR.push(() => clearInterval(r));
 }
 function avDestaques(c) {
@@ -7222,30 +7248,40 @@ function avDestaques(c) {
     linhas(altas, L.filter((x) => x.q.var > 0).slice(0, 10)); linhas(baixas, L.filter((x) => x.q.var < 0).reverse().slice(0, 10));
     quando.textContent = L.length ? `B3, com até 15 minutos de atraso. ${L.length} de ${acoes.length} ações com cotação.` : "A B3 não respondeu agora. A página tenta de novo em um minuto.";
   };
+  if (AV_COT.size) pintar();
   avRelogio(() => { avCotacoes(acoes.map((a) => a[0]), () => {}).then(() => { if (s.isConnected) pintar(); }); });
   const e = secao("Destaques das bolsas dos EUA", "Mais negociadas, maiores altas e maiores baixas."); c.appendChild(e);
   const q = el("div"); e.appendChild(q); avQuadro(q, "hotlists", {exchange: "US", dateRange: "1D", showChart: false}, 520, "Destaques dos EUA"); avNotaTV(e);
 }
+const avRef = () => (VIVO.d && VIVO.d.ajRef) || "ajuste anterior";
+function avNotaAjuste(V) {
+  if (!V.sessao) return `Variação sobre o ${V.ajRef}.`;
+  const base = `Variação: último negócio de ${V.dia} contra o ${V.ajRef}${V.ajRef === "ajuste anterior" ? "" : ", o pregão anterior"}.`;
+  return V.sessao === hojeSP() ? base : `${base} O ajuste de ${V.dia} é outro número, que vira a referência no próximo pregão.`;
+}
 // DI e DAP: os contratos com as taxas de agora, a curva e o dia do contrato escolhido
 function avJuros(c, chave) {
   const E = ESTADO.vivo, nome = chave === "di" ? "DI" : "DAP", pct = (v) => fBR(v, 2) + "%", bps = (v, r) => sinalBps((v - r) * 100).replace(/^-/, "−");
-  const s = secao(chave === "di" ? "Juros futuros (DI)" : "Juro real (DAP)", chave === "di" ? "Taxa de cada contrato de DI agora, em % ao ano. A variação é em pontos-base (0,01 ponto) sobre o ajuste anterior."
-    : "Taxa acima da inflação (IPCA) de cada contrato de DAP agora, em % ao ano. A variação é em pontos-base sobre o ajuste anterior.");
+  const s = secao(chave === "di" ? "Juros futuros (DI)" : "Juro real (DAP)", chave === "di" ? "Último negócio de cada contrato de DI, em % ao ano. A variação é em pontos-base (0,01 ponto) sobre o ajuste anterior."
+    : "Taxa acima da inflação (IPCA) no último negócio de cada contrato de DAP, em % ao ano. A variação é em pontos-base sobre o ajuste anterior.");
   c.appendChild(s);
+  const compara = el("p", {class: "nota"}); s.appendChild(compara);
   const painel = avPainelDia(s);
-  const cur = secao("Curva agora", "A linha cheia é a taxa de agora; a tracejada, o ajuste anterior." + (chave === "dap" ? NOTA_CURTO : "")); c.appendChild(cur);
+  const cur = secao("Curva dos contratos", "A linha cheia é o último negócio de cada contrato; a tracejada, o ajuste anterior." + (chave === "dap" ? NOTA_CURTO : "")); c.appendChild(cur);
   const g = areaGrafico(cur);
   const tb = secao("Contratos", "Contratos com negócio ou posição em aberto. Contrato sem negócio no dia aparece sem taxa."); c.appendChild(tb);
   const tab = avTabela(tb, ["Contrato", "Vencimento", "Taxa agora", "Variação", "Ajuste anterior", "Negócios", "Em aberto"]);
   vazio(g, "Buscando na B3…");
   let L = [];
   const ver = (sim) => { E[chave] = sim; const x = () => L.find((q) => q.symb === sim);
-    painel.mostrar(sim, {nome: `${nome} ${x() ? rotVenc(x()).slice(4) : ""} (${sim})`, fy: pct, dif: bps, neutro: true, refNome: "Sobre o ajuste anterior", refLinha: "ajuste anterior",
+    painel.mostrar(sim, {nome: `${nome} ${x() ? rotVenc(x()).slice(4) : ""} (${sim})`, fy: pct, dif: bps, neutro: true, refNome: "Sobre o " + avRef(), refLinha: avRef(),
       cotacao: async () => { const q = x(); return q && q.taxa != null ? {v: q.taxa} : null; }, ref: () => x() && x().ajuste}); };
   const sair = ouvirVivo((V) => {
     if (!s.isConnected) return;
     L = V[chave].filter((q) => q.abertos > 0 || q.neg > 0);
     if (!L.length) { vazio(g, "A B3 não respondeu agora. A página tenta de novo em um minuto."); return; }
+    compara.textContent = avNotaAjuste(V);
+    const th = tab.t.tHead.rows[0].cells; th[2].textContent = V.sessao === hojeSP() ? "Taxa agora" : "Último negócio"; th[4].textContent = V.ajRef[0].toUpperCase() + V.ajRef.slice(1);
     tab.corpo.replaceChildren(...L.map((q) => { const b = el("button", {type: "button", class: "link-botao", text: q.symb, "aria-label": "Ver o gráfico de " + q.symb});
       b.onclick = () => { ver(q.symb); s.scrollIntoView({block: "nearest"}); };
       return el("tr", {}, el("td", {}, b), el("td", {text: rotVenc(q).slice(4)}), el("td", {text: q.taxa == null ? "–" : pct(q.taxa)}),
@@ -7264,7 +7300,7 @@ function avCurva(g, L, nome) {
   const W = Math.max(260, g.clientWidth || 600), H = 240, m = {t: 12, r: 12, b: 26, l: 52};
   const vals = P.flatMap((p) => [p.q.taxa, p.q.ajuste]).filter((v) => v != null), [a, b] = d3.extent(vals), f = (b - a) * 0.1 || 0.1;
   const x = d3.scaleUtc(d3.extent(P, (p) => p.t), [m.l, W - m.r]), y = d3.scaleLinear([a - f, b + f], [H - m.b, m.t]).nice(4);
-  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", `Curva de ${nome}: taxa de agora e ajuste anterior por vencimento`);
+  const svg = d3.select(g).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", `Curva de ${nome}: último negócio e ajuste anterior por vencimento`);
   svg.append("g").attr("class", "eixo eixo-y").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat((v) => fBR(v, 1) + "%")).call((e) => e.select(".domain").remove());
   svg.append("g").attr("class", "eixo").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 110))).tickSize(0).tickPadding(8).tickFormat((d) => d.getUTCFullYear())).call((e) => e.select(".domain").remove());
   const linha = (campo) => d3.line().defined((p) => p.q[campo] != null).x((p) => x(p.t)).y((p) => y(p.q[campo]));
@@ -7272,7 +7308,7 @@ function avCurva(g, L, nome) {
   const com = P.filter((p) => p.q.taxa != null);
   svg.append("path").attr("fill", "none").attr("stroke", COR[0]).attr("stroke-width", 1.8).attr("d", linha("taxa")(com));
   const pts = svg.append("g").selectAll("circle").data(com).join("circle").attr("cx", (p) => x(p.t)).attr("cy", (p) => y(p.q.taxa)).attr("r", 3).attr("fill", COR[0]);
-  pts.append("title").text((p) => `${p.q.symb} (${rotVenc(p.q).slice(4)}): ${fBR(p.q.taxa, 2)}% agora${p.q.ajuste == null ? "" : `, ajuste anterior ${fBR(p.q.ajuste, 2)}%`}`);
+  pts.append("title").text((p) => `${p.q.symb} (${rotVenc(p.q).slice(4)}): ${fBR(p.q.taxa, 2)}% no último negócio${p.q.ajuste == null ? "" : `, ajuste anterior ${fBR(p.q.ajuste, 2)}%`}`);
 }
 function avDolar(c) {
   const E = ESTADO.vivo, rs = (v) => "R$ " + fBR(v, 4);
@@ -7283,20 +7319,23 @@ function avDolar(c) {
   const verVista = () => avGraficoTV(g, "FX_IDC:USDBRL", "Dólar à vista", E.per);
   g.before(avPrazo(verVista)); verVista(); avNotaTV(s);
   const f = secao("Dólar futuro", "Escolha um contrato na tabela para ver o gráfico dele. Os vencimentos longos quase não negociam."); c.appendChild(f);
+  const compara = el("p", {class: "nota"}); f.appendChild(compara);
   const painel = avPainelDia(f), tab = avTabela(f, ["Contrato", "Vencimento", "Agora (R$/US$)", "No dia", "Negócios", "Em aberto"]);
   let L = [];
   const ver = (sim) => { E.dol = sim; const x = () => L.find((q) => q.symb === sim), por1 = (v) => v == null ? null : v / 1000;
-    painel.mostrar(sim, {nome: `Dólar futuro ${x() ? rotVenc(x()).slice(4) : ""} (${sim})`, fy: (v) => fBR(v, 4), neutro: true, refNome: "Sobre o ajuste anterior", refLinha: "ajuste anterior",
+    painel.mostrar(sim, {nome: `Dólar futuro ${x() ? rotVenc(x()).slice(4) : ""} (${sim})`, fy: (v) => fBR(v, 4), neutro: true, refNome: "Sobre o " + avRef(), refLinha: avRef(),
       cotacao: async () => { const q = x(); return q && q.taxa != null ? {v: por1(q.taxa)} : null; }, ref: () => x() && por1(x().ajuste), escala: 1000}); };
   const sair = ouvirVivo((V) => {
     if (!f.isConnected) return;
     // à vista: a mesma leitura do topo do site, para não gastar a cota da AwesomeAPI com um segundo pedido
     const u = V.dolar && V.dolar.fonte === "à vista" ? V.dolar : null;
     num.replaceChildren(...(u ? [el("b", {text: rs(u.v)}), el("span", {text: " " + avSeta(u.var)})] : ["–"]));
-    nota.textContent = u ? `Mínima ${rs(u.min)}, máxima ${rs(u.max)}. AwesomeAPI, ${String(u.hora || "").slice(11, 16)}.`
-      : "A AwesomeAPI, que dá o dólar à vista, não respondeu agora (ela limita o número de consultas). O gráfico abaixo continua valendo.";
+    nota.textContent = u ? `Mínima ${rs(u.min)}, máxima ${rs(u.max)}. AwesomeAPI, ${ddmm(String(u.hora || ""))} às ${String(u.hora || "").slice(11, 16)}.`
+      : "A AwesomeAPI, que dá o dólar à vista, não respondeu agora (ela limita o número de consultas), e a faixa do topo mostra o dólar futuro no lugar. O gráfico abaixo continua valendo.";
     L = (V.dol || []).filter((q) => q.abertos > 0 || q.neg > 0);
     if (!L.length) return;
+    compara.textContent = avNotaAjuste(V);
+    const th = tab.t.tHead.rows[0].cells; th[2].textContent = V.sessao === hojeSP() ? "Agora (R$/US$)" : "Último (R$/US$)"; th[3].textContent = "Sobre o ajuste";
     tab.corpo.replaceChildren(...L.map((q) => { const b = el("button", {type: "button", class: "link-botao", text: q.symb, "aria-label": "Ver o gráfico de " + q.symb});
       b.onclick = () => { ver(q.symb); f.scrollIntoView({block: "nearest"}); };
       return el("tr", {}, el("td", {}, b), el("td", {text: rotVenc(q).slice(4)}), el("td", {text: q.taxa == null ? "–" : fBR(q.taxa / 1000, 4)}),

@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 29/12/2026: Mercado agora diz de quando é cada número
+
+- **Faixa do alto.** Antes: parte era cotação de agora e parte vinha da última coleta, sem aviso. **Depois:** todo item mostra "agora", a data do fechamento ("fech. 28/12"), o mês nos indicadores mensais, "em 29/12" no que já vale no próprio dia (Selic) ou, nos contratos fora do pregão, "últ. negócio 28/12". Quando o dólar vem do futuro da B3, o nome vira "Dólar futuro"; antes da resposta da B3 é "Dólar PTAX"; o juro real ao vivo diz "DAP" e o vencimento.
+- **DI, DAP e dólar futuro.** Antes: a variação fora do pregão não dizia contra o quê. **Depois:** um texto diz a data do último negócio e do ajuste usado na conta, que não mudou.
+- **Ações do Ibovespa.** Antes: ao voltar para a aba, a tabela ficava em "–". **Depois:** o que já foi buscado aparece na hora, com aviso de "Buscando" para o resto. A tabela passa a ocupar a largura do quadro.
+- **Celular.** O seletor de data ganhou nome para leitor de tela.
+- **Limite.** O logo do TradingView sobre o primeiro rótulo do gráfico fica dentro do quadro deles; a página não consegue movê-lo.
+
 ## 28/12/2026: faixa do alto diz quando o número é de fechamento
 
 - **Antes:** se a B3 não respondia, Ibovespa, dólar, DI e juro real mostravam o último fechamento sem aviso, ao lado de preços ao vivo. **Depois:** a data aparece ao lado do número ("fech. 23/12", "ajuste 23/12") e dá lugar à variação quando a cotação ao vivo chega. Contrato sem negócio no dia mostra "ajuste anterior".

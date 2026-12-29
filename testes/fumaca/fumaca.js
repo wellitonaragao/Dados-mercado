@@ -50,7 +50,14 @@ function abrir(arquivo, hash) {
         d.querySelector(".av-corpo .qh-per button[data-v='1D']").click();
         abrir("di"); const ordem = [...d.querySelectorAll(".av-corpo .av-tab tbody tr td:first-child")].map((x) => x.textContent).join();
         if (ordem !== "DI1F28,DI1F29,DI1F30") erros.push("Mercado agora: contratos fora da ordem de vencimento: " + ordem);
+        if (!d.querySelector(".av-corpo").textContent.includes("último negócio de 06/01")) erros.push("Mercado agora: DI sem a nota do que é comparado");
         abrir("dolar"); if (/F28C005600/.test(d.querySelector(".av-corpo").textContent)) erros.push("Mercado agora: opção listada como contrato futuro"); abrir("brasil");
+        // faixa do alto (29/12/2026): todo item diz de quando é, e o dólar que vem do futuro diz que é futuro
+        const itens = [...d.querySelector(".ticker-grupo").children].map((x) => x.textContent);
+        const semData = [...d.querySelector(".ticker-grupo").children].filter((x) => !/^(–|undefined|null)?$/.test(x.querySelector("b").textContent) && !x.querySelector("small.q").textContent).map((x) => x.textContent);
+        if (semData.length) erros.push("Faixa: item sem data nem \"agora\": " + semData.join(" | "));
+        if (!itens.some((t) => t.startsWith("Dólar futuro")) || !itens.some((t) => t.startsWith("Ibovespa") && t.endsWith("fech. 06/01"))) erros.push("Faixa: dólar futuro ou data do pregão sem aviso: " + itens.slice(0, 2).join(" | "));
+        if ([...d.querySelectorAll(".av-corpo .av-tab tbody td")].some((x) => x.textContent === "…")) erros.push("Mercado agora: ações continuam buscando depois da resposta");
         if (av.abas !== 11 || Object.values(av).some((n) => !n)) erros.push("Mercado agora: aba vazia " + JSON.stringify(av));
       }
       const semIcone = [...new Set([...d.querySelectorAll("i[data-lucide]")].map((x) => x.getAttribute("data-lucide")))];

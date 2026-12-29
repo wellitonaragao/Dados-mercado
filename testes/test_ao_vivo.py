@@ -38,3 +38,14 @@ def test_historico_dos_contratos_que_nao_venceram(tmp_path):
     # o pregão sem ajuste fica ausente e o que passa de cinco anos não entra
     assert json.loads((saida / "DI1F28.json").read_text()) == {"t0": "2026-01-02", "dd": [4], "v": [13.5, 13.371]}
     assert json.loads((saida / "DOLG26.json").read_text())["v"] == [5.51197]
+
+
+def test_ajustes_recentes_diz_a_data_do_pregao_anterior(tmp_path, monkeypatch):
+    import gerar_painel
+    (tmp_path / "b3").mkdir()
+    linhas = "data,contrato,{c}\n2026-12-23,{s},1\n2026-12-28,{s},2\n"
+    (tmp_path / "b3" / "ajustes.csv").write_text(linhas.format(c="taxa_ajuste", s="DI1F28"), encoding="utf-8")
+    (tmp_path / "b3" / "ajustes_dol.csv").write_text(linhas.format(c="ajuste", s="DOLF27"), encoding="utf-8")
+    monkeypatch.setattr(gerar_painel, "DADOS", tmp_path)
+    r = gerar_painel.ajustes_recentes()
+    assert (r["d"], r["d0"], r["a"]["DI1F28"]) == ("2026-12-28", "2026-12-23", [2.0, 1.0])
