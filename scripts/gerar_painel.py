@@ -15,6 +15,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import macro_painel
@@ -360,6 +361,13 @@ def bolsa_seguro() -> dict:
     return out
 
 
+def proximo_pregao_b3(d: str) -> str:
+    """Pregão seguinte ao dia d: pula fim de semana, feriados nacionais e os dias 24 e 31/12, em que a B3 não abre."""
+    a = int(d[:4])
+    vesperas = np.array([f"{x}-12-{y}" for x in (a, a + 1) for y in (24, 31)], dtype="datetime64[D]")
+    return str(np.busday_offset(np.datetime64(d, "D") + np.timedelta64(1, "D"), 0, roll="forward", holidays=np.concatenate([macro_painel.FERIADOS, vesperas])))
+
+
 def ajustes_recentes() -> dict:
     """Ajustes dos dois últimos pregões de DI, DAP e dólar futuro. Com a bolsa fechada, a consulta ao vivo da B3 já traz o ajuste do
     próprio pregão no lugar do anterior; a página usa estes para medir a variação contra o pregão certo."""
@@ -373,7 +381,10 @@ def ajustes_recentes() -> dict:
             ant = a[a.data == d0].set_index("contrato")[col]
             for r in a[a.data == d1].itertuples(index=False):
                 out[r.contrato] = [round(float(r[2]), 3), round(float(ant[r.contrato]), 3) if r.contrato in ant.index else None]
-        return {"d": dias.pop(), "d0": antes.pop() if len(antes) == 1 else None, "a": out} if len(dias) == 1 else {}
+        if len(dias) != 1:
+            return {}
+        d = dias.pop()
+        return {"d": d, "d0": antes.pop() if len(antes) == 1 else None, "prox": proximo_pregao_b3(d), "a": out}
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"ajustes dos últimos pregões: {e}")
         return {}
