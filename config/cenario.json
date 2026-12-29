@@ -1,78 +1,78 @@
 {
   "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O site é só de análise econômica (pedido de 24/12/2026): não citar entidade, fundo de pensão, plano de benefício ou meta atuarial, nem escrever o que isso significa para eles; o conferir acusa. Cada região fala dos próprios mercados (pedido de 17/12/2026): as bolsas americanas (S&P 500, Nasdaq, Dow) ficam em EUA, num tema 'Bolsa'; o Ibovespa fica em Brasil, num tema 'Bolsa'; o tema 'Mercados' de Mundo trata de Europa, Ásia, emergentes e índices globais (ACWI), sem repetir os EUA. 'resumo_geral' é o corpo da leitura do dia e 'edicao' é o que muda de um dia para o outro (título, formato, abertura, notas, número do dia e \"Fique atento\"); as regras estão em '_estilo' e são conferidas por scripts/resumo_diario.py. Se 'edicao.data' for diferente de 'atualizado_em', a página mostra só o texto. Os eventos com 'id' (juros-altos e investimento-ia, pedido de 23/12/2026) são fixos: atualize o texto deles como o dos outros, sem tirar nem trocar o 'id'. Se sumirem daqui, a página mostra a cópia guardada em config/eventos_fixos.json.",
   "_estilo": "Leitura do dia (pedidos de 21/12/2026: não pode ficar repetitiva e deve ter o jeito de uma newsletter de colunista, humana e gostosa de ler). ANTES de escrever, rode 'python scripts/resumo_diario.py pauta': mostra os formatos livres, os assuntos gastos, o que venceu do 'Fique atento' e o que saiu do normal. DEPOIS, rode 'python scripts/resumo_diario.py conferir' e ajuste até passar; ele registra a edição em dados/cenario/edicoes.json, que vai no mesmo commit. 1) VOZ. Escreva como quem entende do assunto e conta o dia a um amigo: frase curta depois de frase longa, nomes de pessoas no lugar de 'o mercado', uma imagem do cotidiano no lugar do jargão, ironia leve quando couber. Cada trecho defende uma ideia, e não só lista o que houve: diga o que o fato revela, quem ganha, quem fica apertado, o que quase ninguém notou, e feche com uma frase que fique. A opinião é sobre o que os fatos mostram e vem sempre apoiada neles; nunca é conselho de compra ou venda, nem torcida por político ou partido. Sem piada com perda ou tragédia. Explique cada sigla em meia frase. Causa só com fonte; sem ela, 'pode' ou 'costuma'. Frase entre aspas só se estiver na fonte, com o nome de quem disse. Nada de 'eu', de assinatura nem de bastidor inventado (não houve almoço, viagem nem conversa com fonte). Sem travessão e sem citar entidade, fundo de pensão nem plano de benefício. 2) UMA HISTÓRIA por dia, a que mais mudou desde a última edição. 'edicao.formato' alterna entre historia (um fato só: de onde veio e até onde pode chegar), contraste (dois mercados que contam histórias diferentes), pergunta (a dúvida do dia, com o que pesa de cada lado), numero (parte de um número pouco comum) e semana (segunda ou sexta), sem repetir os das duas últimas edições. 'edicao.titulo': até 90 letras, diz a conclusão, sem data e sem ponto final. 3) 'edicao.abertura': a carta que abre a edição, em 2 parágrafos (\\n\\n), de 40 a 100 palavras, sem números e sem cumprimento (a página põe 'Bom dia', 'Boa tarde' ou 'Boa noite' e fecha com 'Boa leitura'). O primeiro liga o momento (a semana, a data, o clima) à história do dia e já diz a tese. O segundo começa com 'Nesta edição' e adianta as notas como quem dá vontade de ler. 4) 'resumo_geral': a história, em 3 a 5 parágrafos separados por linha em branco, de 150 a 290 palavras e até 8 números. O que aconteceu, o que está por trás, o que contraria essa leitura e o que isso tem a ver com o Brasil, com um fecho que toma posição sobre o que está em jogo. Não percorra Brasil, exterior e agenda. Não comece parágrafo com 'No Brasil', 'Lá fora' ou 'Para acompanhar'. 5) 'edicao.notas': de 3 a 5 notas {'titulo', 'texto'}, cada uma com um só fato e um ponto de vista. Título de até 45 letras que atiça sem enganar, se entende sozinho (sem imagem que só o texto explica; 'mudou de sala' confundiu em 23/12/2026) e não se repete em 5 edições. Texto de 12 a 90 palavras, e tamanhos diferentes: uma delas pode ter só duas frases. É aqui que voltam os assuntos gastos e os das edições anteriores, só se andaram e dizendo o que mudou. Prefira o detalhe revelador (uma empresa, um preço, um nome) à cotação, que já está no quadro Números do dia. 6) 'edicao.atento': 'Fique atento', de 2 a 5 itens {'texto', 'quando': 'AAAA-MM-DD'}, em ordem de data; 'quando' só falta no que não tem dia marcado. Diga o que esperar e por que importa. O que venceu volta na edição seguinte, com a resposta. 7) 'edicao.numero': {'indicador': id de config/visao_geral.json, 'valor': como aparece na página, 'texto': uma frase}. Traga um número que não está na história; o indicador não se repete em 5 edições. 8) O MESMO TOM NOS OUTROS NÍVEIS (pedido de 22/12/2026): 'Em 30 segundos' e 'Análise completa' não podem parecer escritos por outra pessoa. 'mudancas' é o 'Em 30 segundos': de 4 a 6 frases que se leem em meio minuto, até 115 palavras e 8 números no total. Cada uma diz o fato e o que ele significa, sem sequência de percentuais; a última aponta o que vem a seguir. 'focos[].titulo' (até 60 letras, em minúscula depois de 'Brasil:', com a ideia e não o assunto) e 'focos[].leitura' (1 ou 2 parágrafos, de 60 a 120 palavras, até 6 números) são a 'Análise completa': uma pequena história por região, com ponto de vista e fecho, sem repetir as frases da leitura do dia nem das notas. Os dados detalhados continuam em 'temas', e 'manchete' segue curta e direta. 'riscos' em duas frases: o que pode dar errado e quem sente. 9) As aberturas de Política (config/analise_politica.json) e de Posicionamento (config/analise.json) seguem a mesma VOZ; as medidas de cada uma estão no '_comentario' do arquivo.",
-  "atualizado_em": "2026-12-28",
-  "resumo_geral": "Donald Trump escolheu o domingo depois do Natal para anunciar um ataque a Cuba. Segundo ele, os alvos foram uma instalação militar e o estaleiro naval do porto de Havana, onde a ilha montaria drones de ataque. Havana não respondeu de imediato. Quem abriu a tela do mercado horas depois encontrou quase a mesma paisagem de antes da ceia.\n\nO futuro do S&P 500 cedia 0,5%, o dólar subia um pouco, e o petróleo nem saiu do lugar: Cuba compra energia, não vende. A queda mais funda foi a do futuro do Nasdaq, de 1,1%, e ela tem outro suspeito. Trump avisou que não assina nem veta a lei que aperta a venda de chips à China. Ela deve valer no começo de janeiro.\n\nHá duas maneiras de ler essa calma. Uma é a de que investidor aprendeu a separar tiro de prejuízo. A outra é mais incômoda: talvez não houvesse quase ninguém para vender. Mark Cudmore, da Bloomberg, avalia que a reação contida reflete o horário e o pouco volume, e que o exagero pode vir depois, quando a notícia se espalhar.\n\nO Brasil entra nessa semana por dois lados. Pela bolsa, que tem só três pregões até o fim do ano e pouco amortecedor. E pela diplomacia: na semana passada, o Itamaraty repudiou as ameaças a Cuba, e em 14 de janeiro Washington ouve os argumentos sobre novas tarifas contra produtos brasileiros. Uma coisa não leva à outra, mas as duas passam pela mesma mesa. Silêncio de feriado não é opinião. A semana vai mostrar o que o mercado pensa quando voltar a ter gente.",
+  "atualizado_em": "2026-12-29",
+  "resumo_geral": "Bruno Rodríguez, chanceler de Cuba, anunciou ontem o fim das relações diplomáticas com os Estados Unidos. Foi a resposta da ilha ao bombardeio em Havana, que deixou um ferido, segundo a Al Jazeera. Podia ter sido um míssil. Foi uma carta de rompimento, e o mundo respirou.\n\nO Itamaraty também escreveu a sua. A nota condena o ataque \"nos mais veementes termos\", fala em violação do direito internacional e pede o fim das sanções contra a ilha. O tom é coerente com a tradição da casa. O calendário é que complica: em 14 de janeiro, Washington ouve os argumentos sobre novas tarifas contra produtos brasileiros. Quem vai pedir compreensão acaba de fazer uma cobrança pública.\n\nNada nas notícias liga um assunto ao outro. Tarifa tem processo, prazo e advogado, e a condenação brasileira não veio sozinha: China e Rússia também protestaram. A própria justificativa de Trump ficou mais frágil. Segundo a ABC, integrantes do governo disseram a líderes do Congresso que Cuba não planejava um ataque iminente. Na Câmara, que passa ao comando democrata em janeiro, Hakeem Jeffries promete votar uma resolução para limitar os poderes de guerra do presidente.\n\nO câmbio registrou o desconforto sem drama. O dólar subiu 0,57%, para R$ 5,68, num dia em que o Fed e a lei dos chips também pesaram. A bolsa terminou no zero a zero.\n\nO risco para o Brasil, por enquanto, é menos de guerra do que de humor. Processo comercial se ganha com planilha, mas quem assina a decisão também lê jornal. O exportador de avião ou de açúcar não escreveu a nota. Pode ser ele, porém, quem vai esperar a resposta na sala ao lado.",
   "edicao": {
-    "data": "2026-12-28",
-    "formato": "semana",
-    "titulo": "Trump atacou Cuba, e a calma do mercado pode ser só falta de gente",
-    "abertura": "A última semana do ano costuma ser feita de retrospectivas e mesas vazias. Esta começou com um ataque militar bem perto da Flórida. Os preços mal se mexeram, e é justamente isso que merece atenção: em dia de feriado prolongado, tranquilidade e ausência se parecem muito.\n\nNesta edição, você também encontra uma lei que vai valer sem que o presidente a assine, um convite para conversar que o Irã deixou sem resposta, uma trégua que terminou com sirenes e um velho conhecido da política que ganhou ministério.",
+    "data": "2026-12-29",
+    "formato": "historia",
+    "titulo": "Brasil condena o ataque a Cuba às vésperas de discutir tarifas com Washington",
+    "abertura": "Diplomacia tem o mau hábito de não esperar a agenda comercial. Na semana em que muita gente só quer saber da ceia, o governo brasileiro precisou escolher palavras sobre Cuba. Escolheu as duras, pouco antes de sentar para conversar sobre comércio com o mesmo país que criticou.\n\nNesta edição, você também encontra uma previsão de inflação que resolveu ficar parada, um ministro chinês que bateu e elogiou no mesmo discurso, um recorde que Trump não vai comemorar e as cadeiras que Lula ainda precisa preencher.",
     "notas": [
       {
-        "titulo": "A lei dos chips vai valer sem assinatura",
-        "texto": "Trump tinha dito que assinaria. No domingo, mudou de ideia: \"Permitirei que esta legislação equivocada siga adiante, mas não vou assiná-la\", escreveu. Na prática, ela vira lei, e ele fica livre para criticá-la. O presidente disse ainda que as compras agrícolas prometidas pela China morreram. Se for verdade, o comprador de soja volta a olhar para outros portos, e o Brasil tem alguns."
+        "titulo": "O Focus parou a um passo do limite",
+        "texto": "A última pesquisa do ano do Banco Central manteve em 5,38% a inflação esperada para 2027. É alívio com asterisco: a de 2028 subiu para 4,10%. Quando a dúvida pula para o ano seguinte, o problema deixa de ser o preço do mês e passa a ser a confiança. A Selic esperada para o fim de 2027 continuou em 12,75%."
       },
       {
-        "titulo": "Vance chamou, e Teerã não respondeu",
-        "texto": "O vice-presidente americano, JD Vance, propôs conversas diretas com o Irã no começo do mês, contou uma autoridade iraniana à Reuters. A resposta ainda não veio. Enquanto isso, navios foram atacados em Ormuz no dia 25 e no dia 27. O barril do Brent ficou perto de US$ 90 assim mesmo. O mercado de petróleo parou de se assustar com manchete e agora quer ver o navio que não chegou."
+        "titulo": "Pequim critica o ataque e elogia os EUA",
+        "texto": "O chanceler Wang Yi disse hoje que a China se opõe ao \"uso arbitrário da força\" contra Cuba. No mesmo discurso, chamou o momento com os Estados Unidos de histórico. Sobre a lei dos chips, nenhuma palavra. O silêncio pode ser cortesia ou preparo: a Reuters contou na semana passada que o país estuda restringir mais a venda de terras raras, os minerais usados em ímãs e motores."
       },
       {
-        "titulo": "Em Kiev, a paz durou o combinado",
-        "texto": "A trégua de Natal foi em geral respeitada, com acusações dos dois lados. Cerca de uma hora depois do fim, a Rússia voltou a atacar Kiev, matou ao menos uma pessoa e feriu 13. O Kremlin já prepara a próxima pausa, de 31 de dezembro a 2 de janeiro. Pausa com hora para acabar é logística, ainda não é negociação."
+        "titulo": "O mercado voltou, mas pela metade",
+        "texto": "Ficou a dúvida se a calma de domingo era falta de gente. A segunda-feira respondeu em parte: o S&P 500 caiu só 0,16%, com volume cerca de um quinto abaixo da média. Hoje a Ásia sobe, puxada pela tecnologia. \"Cuba não é o Irã\", resumiu Christopher Dembik, da Pictet."
       },
       {
-        "titulo": "Kassab ganha as Cidades",
-        "texto": "Gilberto Kassab, presidente do PSD, será ministro das Cidades. A pasta das obras vai para um partido de centro, e Lula pôs condição: partido com ministro tem de votar com o governo. O preço do apoio agora está escrito. Falta saber se a mercadoria será entregue."
+        "titulo": "Tarifa alta, déficit recorde",
+        "texto": "O rombo do comércio de mercadorias dos Estados Unidos bateu recorde em novembro, segundo a Bloomberg, porque as empresas não param de importar máquinas e equipamentos. A tarifa prometia o contrário."
       },
       {
-        "titulo": "Três dias para fechar as contas do ano",
-        "texto": "A agenda brasileira ficou espremida: Focus hoje, emprego e IGP-M amanhã, contas públicas na quarta. É muito número para pouca gente ler, e número mal lido costuma ser corrigido em janeiro."
+        "titulo": "Dezessete cadeiras ainda sem nome",
+        "texto": "Lula disse que fecha a equipe até quinta-feira. Pela conta do Blog do Esmael, 17 pastas seguiam ontem sem nome, entre elas Planejamento, Educação e Justiça. Deixar o mais disputado para o fim rende tempo. Também rende fila na porta."
       }
     ],
     "numero": {
-      "indicador": "hy",
-      "valor": "3,55 p.p.",
-      "texto": "é o juro extra que as empresas americanas mais arriscadas pagam para tomar emprestado: caiu 0,34 ponto em uma semana, um alívio 2,5 vezes maior que a oscilação típica, medido antes do ataque a Cuba."
+      "indicador": "ust10",
+      "valor": "5,04%",
+      "texto": "é o juro do título americano de 10 anos na véspera de Natal, acima de 99% das leituras dos últimos dez anos: é com essa taxa que o resto do mundo precisa competir por dinheiro."
     },
     "atento": [
       {
-        "quando": "2026-12-28",
-        "texto": "Sai o primeiro Focus depois do IPCA-15. A projeção de inflação para 2027 estava em 5,38% na semana passada; se subir de novo, o corte da Selic fica mais longe."
-      },
-      {
         "quando": "2026-12-29",
-        "texto": "O IBGE divulga o desemprego do trimestre até novembro. A taxa anterior, de 5,1%, igualou a menor da série. Emprego forte sustenta a renda e também os preços dos serviços."
+        "texto": "Às 9h, o IBGE divulga o desemprego do trimestre até novembro. A taxa anterior foi de 5,1%. Se continuar ali, a renda segue firme, e o preço dos serviços também."
       },
       {
         "quando": "2026-12-30",
-        "texto": "Último pregão do ano na B3, com as contas públicas de novembro pela manhã. À tarde, a ata do Fed mostra quanto apoio existe para outra alta de juros em janeiro."
+        "texto": "A B3 faz o último pregão do ano, com as contas públicas de novembro pela manhã. À tarde sai a ata do Fed, que votou unido pela alta de dezembro. Interessa saber se a união vale para janeiro."
       },
       {
         "quando": "2026-12-31",
-        "texto": "Começa a segunda trégua entre Rússia e Ucrânia. É também o prazo que Lula se deu para anunciar todos os ministros."
+        "texto": "Começa a segunda trégua entre Rússia e Ucrânia, e termina o prazo de Lula para anunciar os ministros."
       },
       {
-        "quando": "2027-01-01",
-        "texto": "O Irã promete barrar em Ormuz navios que passem por portos de Israel. Nos primeiros dias do mês, a lei americana dos chips deve entrar em vigor, e a China prometeu responder."
+        "quando": "2027-01-03",
+        "texto": "O novo Congresso americano toma posse. A resolução sobre os poderes de guerra será o primeiro sinal de quanto Trump terá de negociar."
+      },
+      {
+        "quando": "2027-01-14",
+        "texto": "Audiência em Washington sobre as tarifas contra o Brasil. O tom das perguntas dirá se Cuba entrou na sala."
       }
     ]
   },
   "mudancas": [
-    "Os Estados Unidos atacaram alvos militares em Havana, e Trump ameaça bater mais forte se Cuba reagir.",
-    "Os mercados quase não se mexeram, mas havia pouca gente negociando. A reação pode vir atrasada.",
-    "A lei que limita a venda de chips à China vai valer mesmo sem a assinatura de Trump, e pesou mais nas ações de tecnologia do que Cuba.",
-    "A trégua de Natal na Ucrânia terminou com novo ataque a Kiev.",
-    "Lula entregou o Ministério das Cidades a Gilberto Kassab e começou a pagar a conta do apoio no Congresso.",
-    "O ano acaba na quarta para a B3, com Focus, emprego e contas públicas em três dias."
+    "Cuba respondeu ao ataque com diplomacia: rompeu relações com os Estados Unidos e disse que não quer uma escalada.",
+    "O Brasil condenou a ação em tom duro, a pouco mais de duas semanas da audiência americana sobre tarifas.",
+    "O dólar subiu para R$ 5,68, e a bolsa ficou parada. Foi cautela, não fuga.",
+    "A inflação esperada para 2027 seguiu em 5,38%, o que evita uma notícia pior para os juros. A de 2028, porém, subiu.",
+    "A China criticou o ataque e poupou a lei dos chips, cuja resposta ainda está por vir.",
+    "Hoje sai o desemprego. Amanhã, contas públicas, ata do Fed e o último pregão do ano."
   ],
   "focos": [
     {
       "id": "brasil",
       "nome": "Brasil",
-      "manchete": "A B3 volta para os três últimos pregões do ano, depois de fechar 23/12 em 166.987 pontos, com o dólar a R$ 5,65. O Focus sai hoje, o desemprego na terça e as contas públicas na quarta. Kassab vai para as Cidades.",
-      "titulo": "um ano inteiro para resolver em três pregões",
-      "leitura": "Fim de ano na bolsa lembra repartição em véspera de feriado: a porta está aberta, mas quem decide já saiu. É nesse balcão meio vazio que chegam os números que faltavam para fechar o retrato do país.\n\nO mais importante talvez seja o menos comentado. Se o desemprego continuar no piso, a renda segue firme e o dono do restaurante segue remarcando o cardápio, por mais que o crédito esteja caro. As contas públicas de novembro dirão quanto a arrecadação ainda ajuda. Nenhum desses dados muda a Selic amanhã. Juntos, porém, eles definem o tamanho do problema que Trabuco encontra na gaveta em janeiro, e gaveta de ministério costuma ser funda.",
+      "manchete": "O Ibovespa fechou 28/12 em 166.997 pontos, alta de 0,01%, com o dólar a R$ 5,68. O Focus manteve o IPCA de 2027 em 5,38%. O desemprego sai hoje, e as contas públicas, amanhã, no último pregão do ano.",
+      "titulo": "a previsão parou, a desconfiança andou",
+      "leitura": "O economista que responde ao Focus fez ontem o que o motorista faz em rua com neblina: tirou o pé do acelerador, mas não estacionou. A inflação do ano que vem ficou no lugar. A do ano seguinte andou mais um pouco para cima, e é ali que mora o recado.\n\nPrevisão longa quase não depende do tomate ou da gasolina. Ela mede se as pessoas acreditam que o Banco Central e o governo vão chegar aonde prometeram. Com crescimento esperado de 0,60% em 2027, a economia já deveria estar ajudando. Se nem assim a projeção cede, Trabuco recebe em janeiro uma tarefa que não cabe em planilha: convencer. E convencer costuma demorar mais do que cortar.",
       "temas": [
         {
           "tema": "Política monetária",
@@ -315,9 +315,9 @@
     {
       "id": "eua",
       "nome": "EUA",
-      "manchete": "Os EUA atacaram alvos militares em Havana, e os futuros do S&P 500 caíam 0,5% na manhã de 28/12. O índice tinha fechado 24/12 em 7.431 pontos. Trump não vai assinar nem vetar a lei dos chips.",
-      "titulo": "a bolsa teme mais a lei dos chips do que Havana",
-      "leitura": "Washington produziu duas notícias grandes no mesmo domingo, e o investidor ordenou as duas pelo bolso. O ataque a Cuba assusta pelo que pode vir depois. A lei dos chips assusta pelo que já está escrito: ela mexe com o cliente chinês das empresas que carregaram a bolsa nos últimos anos.\n\nA cena de Trump com a caneta parada no ar diz muito. O Congresso aprovou o texto sem um voto contrário na Câmara, e brigar com ele teria custo. Deixar passar sem assinar permite culpar os outros. Só que a fábrica que perde a encomenda não quer saber de quem é a letra. Na quarta, a ata do Fed lembra a todos que o juro também continua na sala.",
+      "manchete": "O S&P 500 fechou 28/12 em 7.419 pontos, queda de 0,16%, com pouco volume. Cuba rompeu relações com os EUA, e os democratas querem limitar os poderes de guerra de Trump. A ata do Fed sai amanhã.",
+      "titulo": "o ataque foi rápido, a explicação vai demorar",
+      "leitura": "Trump falou em sucesso completo antes do almoço. À noite, segundo a ABC, seus assessores já explicavam a líderes do Congresso por que atacar um país que não preparava um ataque iminente. O argumento foi a prevenção, palavra elástica que cada geração de Washington estica um pouco mais.\n\nPara o investidor, a conta relevante é outra. Um presidente ocupado em se defender negocia pior o que falta: Orçamento, tarifas, chips. A Câmara democrata chega em dias, com vontade de mostrar serviço. E o Fed segue no canto da sala, com um juro longo acima de 5% que não depende de discurso. Guerra curta sai do noticiário. Juro alto fica na fatura.",
       "temas": [
         {
           "tema": "Política monetária",
@@ -516,9 +516,9 @@
     {
       "id": "china",
       "nome": "China",
-      "manchete": "A lei americana que restringe a venda de chips à China deve valer no início de janeiro, sem a assinatura de Trump. Pequim promete responder. A trégua comercial vai até 10 de julho de 2027.",
-      "titulo": "a trégua deixou o principal de fora",
-      "leitura": "Pequim comemorou a extensão da trégua numa quarta-feira e, no domingo seguinte, descobriu que ela não cobria o que mais lhe interessa. Tarifa é um assunto; chip é outro, e o Congresso americano fez questão de separar os dois.\n\nO porta-voz Guo Jiakun pediu que Washington pare de usar tecnologia como arma e avisou que haverá resposta. O tamanho dela importa mais do que o discurso. Se vier nas terras raras, atinge fábricas do mundo inteiro. Se vier na lista de compras agrícolas, pode abrir espaço para o produtor brasileiro, que já conhece esse caminho. Convém não festejar: cliente que troca de fornecedor por raiva também troca de volta por conveniência.",
+      "manchete": "O chanceler Wang Yi condenou o ataque dos EUA a Cuba e elogiou a relação com Washington no mesmo discurso, em 29/12. A resposta à lei dos chips segue em aberto. A trégua comercial vai até 10 de julho de 2027.",
+      "titulo": "Pequim guarda a resposta e deixa o recado",
+      "leitura": "Discurso de fim de ano de chanceler é peça de ourivesaria: vale o que está escrito e, mais ainda, o que ficou de fora. Wang Yi achou espaço para Cuba, Taiwan e Europa. Não achou para a lei que vai fechar a torneira dos chips.\n\nQuem negocia minerais entendeu a pausa a seu modo. As ações da USA Rare Earth subiram 13,1% em Nova York, na aposta de que a China use as terras raras como troco. Faz sentido para os dois lados esperar: a trégua dá a Pequim compras e tempo, e a lei ainda nem começou a valer. Só que carta guardada na manga também envelhece. Uma hora é preciso jogar.",
       "temas": [
         {
           "tema": "Atividade",
@@ -653,9 +653,9 @@
     {
       "id": "mundo",
       "nome": "Mundo",
-      "manchete": "Os EUA atacaram Cuba no domingo, e o Brent ficou parado perto de US$ 90,70. A Rússia voltou a bombardear Kiev logo depois da trégua de Natal. As bolsas da Ásia caíram, com chips à frente.",
-      "titulo": "mais uma frente aberta e o petróleo nem piscou",
-      "leitura": "O mapa dos conflitos ganhou mais um alfinete, desta vez no Caribe. O barril de petróleo, que em março disparava com qualquer rumor, recebeu a notícia como quem ouve a sirene de uma rua distante.\n\nHá lógica nisso. Cuba não exporta petróleo, os estoques americanos subiram, e o mundo deve ter sobra de oferta no ano que vem. Haris Khurshid, da Karobaar Capital, diz que os operadores esperam provas de que a oferta foi mesmo interrompida. O raciocínio funciona enquanto os navios passam por Ormuz. O perigo de se acostumar com o alarme é conhecido de quem mora perto de quartel: um dia ele toca de verdade, e ninguém se levanta.",
+      "manchete": "Cuba rompeu relações com os EUA depois do ataque, condenado por Brasil, China e Rússia. O Brent fechou 28/12 a US$ 90,15, queda de 0,7%. As bolsas da Ásia subiam na manhã de 29/12, com tecnologia à frente.",
+      "titulo": "o petróleo olha para Teerã, não para Havana",
+      "leitura": "Um país bombardeado, uma embaixada em xeque, e o barril terminou o dia mais barato. Parece frieza, mas é geografia. O preço da energia se decide no Golfo, onde o Irã ainda não respondeu ao convite de conversa enviado por Washington.\n\nA lista de Teerã é longa: fim do bloqueio naval, fim das sanções ao petróleo, dinheiro descongelado. Cada item vale meses de negociação. Enquanto isso, a sobra de oferta prevista para o ano que vem segura a cotação, e os ataques a navios impedem que ela caia mais. É um equilíbrio de cabo de guerra. Parece imóvel para quem vê de longe, e está todo mundo fazendo força.",
       "temas": [
         {
           "tema": "Política monetária",
@@ -822,8 +822,8 @@
   ],
   "riscos": [
     {
-      "texto": "O ataque a Cuba pode virar um conflito maior, e Trump já ameaçou uma segunda rodada se a ilha reagir. Com pouca gente negociando, moedas e bolsas de emergentes, como as do Brasil, sentiriam primeiro.",
-      "link": "https://cyprus-mail.com/2026/12/28/trump-announces-strikes-on-cuba-and-warns-of-further-military-action"
+      "texto": "Cuba rompeu relações com os Estados Unidos, e Trump promete uma resposta devastadora se a ilha revidar. Se o conflito crescer, moedas e bolsas de emergentes, como as do Brasil, sentiriam primeiro.",
+      "link": "https://www.aljazeera.com/news/2026/12/28/cuba-warns-it-will-respond-forcefully-to-any-further-us-attacks"
     },
     {
       "texto": "A guerra com o Irã segue sem negociação formal, e navios continuam sendo atacados em Ormuz. Se a oferta de petróleo cair de fato, o combustível volta a pressionar a inflação e a adiar os cortes da Selic.",
@@ -853,35 +853,38 @@
   "eventos": [
     {
       "titulo": "Ataque dos EUA a Cuba",
-      "atualizado_em": "2026-12-28",
-      "resumo": "Trump anunciou em 27 de dezembro um ataque dos EUA a alvos militares em Havana e ameaçou uma ação mais forte se Cuba reagir. Até a manhã de 28 de dezembro, o governo cubano não tinha respondido, e os mercados reagiam pouco.",
+      "atualizado_em": "2026-12-29",
+      "resumo": "Trump anunciou em 27 de dezembro um ataque dos EUA a alvos militares em Havana. No dia 28, Cuba rompeu relações diplomáticas com Washington, disse que não quer escalada e pediu reuniões de emergência na ONU. Brasil, China e Rússia condenaram a ação, e os mercados reagiram pouco.",
       "secoes": [
         {
           "titulo": "O que aconteceu",
           "texto": [
             "Em 23 de dezembro, depois de reportagens da CNN e do New York Times sobre preparativos militares americanos, o Itamaraty repudiou as ameaças de uso da força contra Cuba. Nos dias seguintes, parlamentares americanos alertaram Trump contra uma ação na ilha.",
-            "Trump disse que o ataque destruiu uma instalação militar e o estaleiro naval do porto de Havana, para eliminar um programa de drones e mísseis. A CBS falou em quatro galpões atingidos, o que a Reuters não conseguiu confirmar. As notícias lidas não informam vítimas."
+            "Trump disse que o ataque destruiu uma instalação militar e o estaleiro naval do porto de Havana, para eliminar um programa de drones e mísseis. A CBS falou em quatro galpões atingidos, o que a Reuters não conseguiu confirmar. Uma pessoa ficou ferida, segundo a Al Jazeera.",
+            "Em 28 de dezembro, o chanceler Bruno Rodríguez anunciou o rompimento das relações diplomáticas com os EUA. O embaixador cubano na ONU pediu reuniões de emergência do Conselho de Segurança e da Assembleia Geral."
           ]
         },
         {
           "titulo": "O que cada lado diz",
           "texto": [
             "Trump chamou a operação de bem-sucedida e disse que um ataque muito mais forte virá se Cuba agir contra os EUA. O secretário de Defesa, Pete Hegseth, afirmou que a ilha comprava, montava e testava drones em segredo.",
-            "Havana não comentou de imediato. Antes, o presidente Miguel Díaz-Canel tinha prometido um inferno se houvesse invasão. O Irã condenou o ataque."
+            "O presidente Miguel Díaz-Canel chamou o ataque de limitado e injustificado, e Rodríguez disse que não havia armas ofensivas no local. Segundo a ABC, integrantes do governo Trump disseram a líderes do Congresso que Cuba não planejava um ataque iminente e defenderam a ação como preventiva.",
+            "O Itamaraty condenou o ataque \"nos mais veementes termos\" e pediu o fim imediato das hostilidades e das sanções à ilha. A China se opôs ao uso arbitrário da força. A Rússia e o Irã também condenaram."
           ]
         },
         {
           "titulo": "Por onde chega à economia e aos mercados",
           "texto": [
-            "O canal mais direto é o humor do investidor. Na manhã de 28 de dezembro, o futuro do S&P 500 caía 0,5%, o dólar subia 0,2% e o Brent estava parado perto de US$ 90,70. O pouco volume de fim de ano pode atrasar a reação.",
+            "O canal mais direto é o humor do investidor. Em 28 de dezembro, o S&P 500 caiu 0,16%, o Brent fechou a US$ 90,15 e o dólar subiu 0,57% no Brasil, para R$ 5,68. O volume foi baixo, e na manhã seguinte as bolsas da Ásia subiam.",
             "Para o Brasil, o efeito possível é indireto: dólar mais forte e menos apetite por emergentes se o conflito crescer."
           ]
         },
         {
           "titulo": "O que acompanhar",
           "texto": [
-            "A resposta de Cuba e a posição dos governos da região, inclusive o brasileiro.",
-            "A reação do Congresso americano, que muda de composição em 3 de janeiro."
+            "Se Cuba se limita à diplomacia e o que sai das reuniões pedidas na ONU.",
+            "A resolução sobre poderes de guerra que os democratas prometem votar na Câmara, que muda de composição em 3 de janeiro.",
+            "Se a condenação brasileira aparece na audiência de 14 de janeiro sobre tarifas. Até aqui, nada nas notícias liga os dois assuntos."
           ]
         }
       ],
@@ -901,6 +904,26 @@
         {
           "nome": "Revista Fórum – nota do Itamaraty sobre Cuba (23/12)",
           "link": "https://revistaforum.com.br/politica/governo-lula-condena-ofensiva-trump-contra-cuba/"
+        },
+        {
+          "nome": "Al Jazeera – Cuba rompe relações com os EUA (28/12)",
+          "link": "https://www.aljazeera.com/news/2026/12/28/cuba-warns-it-will-respond-forcefully-to-any-further-us-attacks"
+        },
+        {
+          "nome": "ABC News – cobertura do ataque a Cuba (28/12)",
+          "link": "https://abcnews.com/International/live-updates/cuba-strike-live-updates-trump-us-targeted-cuban/?id=139205514"
+        },
+        {
+          "nome": "Folha BV – nota do Itamaraty (28/12)",
+          "link": "https://www.folhabv.com.br/internacional/governo-lula-condena-ataque-dos-estados-unidos-a-cuba-e-cobra-fim-imediato-das-hostilidades/"
+        },
+        {
+          "nome": "Al Jazeera – discurso de Wang Yi (29/12)",
+          "link": "https://www.aljazeera.com/news/2026/12/29/chinas-wang-slams-us-attack-on-cuba-but-hails-historic-year-in-us-ties"
+        },
+        {
+          "nome": "Reuters/Yahoo Finance – fechamento de Nova York (28/12)",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html"
         }
       ]
     },
