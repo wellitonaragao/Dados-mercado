@@ -4766,6 +4766,7 @@ function ajusteCerto(s, sessao) {
   if (!sessao) return g && Math.abs(s.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4 ? null : s.ajuste;
   if (P.d === sessao) return g ? g[1] : null;  // a coleta já tem o pregão mostrado: vale o ajuste do pregão anterior
   if (P.d > sessao) return null;
+  if (P.prox === sessao) return g ? g[0] : null;  // a coleta tem o pregão anterior: vale o dela, porque depois do fechamento a B3 já manda o do próprio dia
   return sessao === hojeSP() || (g && Math.abs(s.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4) ? s.ajuste : null;  // pregão encerrado e ainda sem coleta: sem variação
 }
 // data do ajuste que entra na variação; nula quando não dá para saber (coleta atrasada em relação ao pregão mostrado)
@@ -4773,6 +4774,7 @@ function dataAjuste(sessao, ref) {
   const P = D.pregao || {}, g = ref && (P.a || {})[ref.symb];
   if (!P.d || !sessao) return null;
   if (P.d === sessao) return P.d0 || null;
+  if (P.prox === sessao) return P.d;
   return P.d < sessao && g && Math.abs(ref.ajuste - g[0]) <= Math.abs(g[0]) * 2e-4 ? P.d : null;
 }
 const ddmm = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "";

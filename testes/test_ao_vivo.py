@@ -48,4 +48,24 @@ def test_ajustes_recentes_diz_a_data_do_pregao_anterior(tmp_path, monkeypatch):
     (tmp_path / "b3" / "ajustes_dol.csv").write_text(linhas.format(c="ajuste", s="DOLF27"), encoding="utf-8")
     monkeypatch.setattr(gerar_painel, "DADOS", tmp_path)
     r = gerar_painel.ajustes_recentes()
-    assert (r["d"], r["d0"], r["a"]["DI1F28"]) == ("2026-12-28", "2026-12-23", [2.0, 1.0])
+    assert (r["d"], r["d0"], r["prox"], r["a"]["DI1F28"]) == ("2026-12-28", "2026-12-23", "2026-12-29", [2.0, 1.0])
+
+
+def test_depois_do_fechamento_a_variacao_usa_o_ajuste_do_pregao_anterior(tmp_path):
+    """29/12/2026, 17h: a B3 já mandava o ajuste do dia como "anterior", e o DI de queda aparecia como alta."""
+    import shutil
+    import subprocess
+
+    import pytest
+    import gerar_painel
+    assert gerar_painel.proximo_pregao_b3("2026-12-23") == "2026-12-28"  # 24/12, Natal e fim de semana
+    if not shutil.which("node"):
+        pytest.skip("sem Node")
+    funcoes = MODELO[MODELO.index("function ajusteCerto("):MODELO.index("const ddmm = ")]
+    js = tmp_path / "t.js"
+    js.write_text('const D = {pregao: {d: "2026-12-28", d0: "2026-12-23", prox: "2026-12-29", a: {DI1F28: [13.468, 13.488]}}};\n'
+                  'const hojeSP = () => "2026-12-29";\n' + funcoes +
+                  '\nconst s = {symb: "DI1F28", ajuste: 13.42};  // o de 29/12, já trocado pela B3\n'
+                  's.ajuste = ajusteCerto(s, "2026-12-29");\nconsole.log(JSON.stringify([s.ajuste, dataAjuste("2026-12-29", s)]));', encoding="utf-8")
+    r = subprocess.run(["node", str(js)], capture_output=True, text=True, check=True)
+    assert json.loads(r.stdout) == [13.468, "2026-12-28"]
