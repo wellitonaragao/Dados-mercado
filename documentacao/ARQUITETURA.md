@@ -135,7 +135,7 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 - **Coletores** `scripts/fomc_textos.py` (textos do FOMC em `dados/macro/fomc_textos.json`, só acrescenta) e o briefing do dia (`scripts/research.py`, grava `dados/research/briefings/AAAA-MM-DD.json` com versões), os dois chamados por `scripts/coletar_analises.py`, etapa que não derruba a coleta se falhar.
 - **Configuração** `config/research.json` (áreas, indicadores, regras, temas, léxico do Fed) e `config/research_revisao.json` (revisão humana).
-- **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings antigos vão para `docs/research/AAAA-MM-DD.json` e são baixados só quando escolhidos no seletor. Interface em `scripts/tela/codigo/400_bancos_centrais_e_conceitos.js` (funções `rs*`).
+- **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings ficam guardados em `dados/research/briefings/`. Interface em `scripts/tela/codigo/400_bancos_centrais_e_conceitos.js` (funções `rs*`).
 - **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
 - **Mudança de 15/12/2026**: a página `research.html` saiu. O guia de impacto, o conceito da semana e o indicador em destaque vão para `academia.html#conceitos` (`visaoConceitos`), o assistente para `academia.html#assistente` e o tom dos bancos centrais para `brasil.html#bancoscentrais`. A coleta do briefing continua.
 

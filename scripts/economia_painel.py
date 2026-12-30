@@ -396,10 +396,6 @@ def bloco_inflacao(meta: dict) -> dict:
             "sazonalidade": {"ano": int(fim.year), "linhas": saz}, "meta": meta}
 
 
-def _indice(s: pd.Series, desde="2014-01-01") -> pd.Series:
-    return s.loc[desde:]
-
-
 def bloco_atividade() -> dict:
     """PIB por componente (trimestre e ano) e indicadores mensais: IBC-Br, indústria, varejo e serviços."""
     out = {}

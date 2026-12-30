@@ -13,7 +13,7 @@ Vale para qualquer agente (Claude Code, Codex, Copilot etc.) que trabalhe neste 
 
 ## Antes de qualquer etapa
 
-1. Ler, nesta ordem: `AGENTS.md`, `documentacao/ARQUITETURA.md`, `METODOLOGIA.md`, `documentacao/FONTES.md`, `documentacao/antigos/ROADMAP.md`, `documentacao/CHANGELOG.md`, `README.md` e `.ux-profile.md` (para qualquer mudança visual).
+1. Ler, nesta ordem: `AGENTS.md`, `documentacao/ARQUITETURA.md`, `METODOLOGIA.md`, `documentacao/FONTES.md`, `documentacao/CHANGELOG.md`, `README.md` e `.ux-profile.md` (para qualquer mudança visual).
 2. Para saber de onde vem uma seção: `python scripts/mapa_auditoria.py "título"` (ou `documentacao/MAPA.md`). Identificar o que já existe. Não reconstruir o que existe.
 3. Implementar só o escopo da etapa pedida.
 4. Rodar os testes (`python -m pytest testes`) e gerar o site (`python scripts/gerar_painel.py`) antes de abrir o PR.

@@ -523,39 +523,6 @@ def salvar(hoje: date | None = None, pasta: Path = DADOS, destino: Path | None =
     return {"arquivo": str(arq), "nova_versao": True, "versoes": len(d["versoes"])}
 
 
-def _com_revisao(dd: str, d: dict, rev: dict) -> dict:
-    """Última versão do briefing de um dia, com os itens ocultados e as notas do editor daquela data."""
-    b = d["versoes"][-1]["briefing"]
-    oc = rev.get("ocultar", {}).get(dd, [])
-    if oc:
-        b = {**b, "entenda": [e for e in b.get("entenda", []) if e["id"] not in oc]}
-    return {**b, "n_versoes": len(d["versoes"]), "notas_editor": rev.get("notas", {}).get(dd, [])}
-
-
-def arquivo(pasta: Path | None = None) -> dict:
-    """Datas de todos os briefings guardados (o navegador baixa cada um sob demanda de docs/research/)."""
-    p = pasta or ARQ_BRIEF
-    datas = sorted((x.stem for x in p.glob("????-??-??.json")), reverse=True) if p.exists() else []
-    return {"datas": datas, "pasta": "research/"}
-
-
-def publicar(destino: Path, pasta: Path | None = None) -> int:
-    """Grava em `destino` (docs/research) um JSON por dia com a última versão de cada briefing guardado, já com a revisão
-    humana aplicada. O histórico completo, com todas as versões, continua em dados/research/briefings."""
-    p = pasta or ARQ_BRIEF
-    destino.mkdir(parents=True, exist_ok=True)
-    rev = revisao()
-    n = 0
-    for arq in sorted(p.glob("????-??-??.json")) if p.exists() else []:
-        try:
-            d = json.loads(arq.read_text(encoding="utf-8"))
-            (destino / arq.name).write_text(json.dumps(_com_revisao(arq.stem, d, rev), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-            n += 1
-        except Exception as e:  # noqa: BLE001
-            print(f"research: briefing {arq.name} ilegível ({e})")
-    return n
-
-
 # ------------------------------------------------------------------ bancos centrais
 def categorias(frase_: str, cats: dict) -> list:
     t = frase_.lower()
@@ -876,12 +843,12 @@ def assistente(ip: dict | None = None, pasta: Path = DADOS) -> dict:
 
 # ------------------------------------------------------------------ página
 def montar(ip: dict | None = None, pm: dict | None = None, visao: dict | None = None, hoje: date | None = None) -> dict:
-    """Monta o bloco Research: briefing, bancos centrais, assistente e arquivo de edições."""
+    """Monta o bloco Research: briefing, bancos centrais e assistente."""
     c = cfg()
     b = briefing(hoje, visao=visao)
     rev = revisao()
     b["notas_editor"] = rev.get("notas", {}).get(b["data"], [])
-    out = {"versao": c["versao"], "briefing": b, "arquivo": arquivo()}
+    out = {"versao": c["versao"], "briefing": b}
     try:
         out["bc"] = bancos_centrais(pm)
     except Exception as e:  # noqa: BLE001
