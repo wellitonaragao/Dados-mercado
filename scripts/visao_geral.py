@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from comum import avisar
+
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
 CONFIG = RAIZ / "config" / "visao_geral.json"
@@ -371,8 +373,8 @@ def montar(macro: dict | None = None, calendario: dict | None = None, agenda: li
     try:
         fa = fontes._csv("macro/focus_anuais.csv", dtype={"data": str})
         ano_focus = int(fa.data.max()[:4]) if len(fa) else None
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as e:  # noqa: BLE001
+        avisar("Números do dia, ano do Focus", e)
     itens, series = [], {}
     for ind in c["indicadores"]:
         s, ano = fontes.serie(ind["origem"], ano_focus)
@@ -472,8 +474,8 @@ def o_que_mudou(itens: list, series: dict, fontes: Fontes, cal: dict, agenda: li
                         out["expectativas"].append({"texto": f"Focus: mediana {nome} de {a} foi de {un}{_br(v0)}{suf} para {un}{_br(v1)}{suf} "
                                                     f"em {rg['focus_semanas']} semanas (boletim de {_fd(pd.Timestamp(ult))}).",
                                                     "delta": round(v1 - v0, 3)})
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as e:  # noqa: BLE001
+        avisar("o que mudou, expectativas do Focus", e)
     # 3) inclinação das curvas em um mês
     for nome, longo, curto, lim in (("no Brasil (DI 10 anos menos DI 1 ano)", "di10", "di1", rg["inclinacao_bps_br"]),
                                     ("nos EUA (Treasury 10 anos menos 2 anos)", "ust10", "ust2", rg["inclinacao_bps_eua"])):

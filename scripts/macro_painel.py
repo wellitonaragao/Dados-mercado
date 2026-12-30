@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from comum import DADOS, RAIZ, juro_neutro_bc, var_meses
+from comum import DADOS, RAIZ, avisar, juro_neutro_bc, var_meses
 
 M = DADOS / "macro"
 REFERENCIAS = RAIZ / "config" / "referencias.json"
@@ -930,7 +930,7 @@ def global_painel(s: pd.DataFrame) -> dict:
     try:
         return global_dados.painel(serie(s, 1), serie(s, 4389))
     except Exception as e:  # o cenário global não derruba o resto da aba
-        print(f"  ERRO painel global: {e}")
+        avisar("painel global", e)
         return {}
 
 

@@ -220,3 +220,12 @@ def test_variacao_em_3_meses_usa_os_mesmos_componentes():
     assert ip.variacao_comparavel(Z, pesos, 2) == pytest.approx(0.4 - 0.5)       # caiu; a conta simples dava 0,4 − (−0,67) = +1,07
     assert ip.variacao_comparavel(Z, pesos, 3) is None                           # sem o mínimo de componentes em comum não há variação
     assert ip.variacao_comparavel(Z.iloc[:3], pesos, 2) is None                  # sem o mês de 3 meses antes também não
+
+
+def test_aversao_nao_tem_data_no_futuro():
+    """29/12/2026: a semana em curso saía com a data da sexta seguinte (01/01/2027), antes de o dia existir."""
+    fred = pd.read_csv(ip.DADOS / "externo_fred.csv" if (ip.DADOS / "externo_fred.csv").exists() else ip.DADOS / "macro" / "externo_fred.csv", usecols=["data"], dtype=str)
+    ibov = ip.ibov_diario().index.max().strftime("%Y-%m-%d")
+    ptax = ip.sgs(1).index.max().strftime("%Y-%m-%d")
+    r = ip.aversao_risco()
+    assert r["ultimo"]["data"] <= max(fred.data.max(), ibov, ptax)
