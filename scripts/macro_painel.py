@@ -86,8 +86,8 @@ def asof(serie: pd.Series, datas, max_dias: int | None = None) -> np.ndarray:
     v = serie.values.astype(float)
     out = np.where(pos >= 0, v[np.clip(pos, 0, None)], np.nan)
     if max_dias is not None:
-        ref = pd.to_datetime(serie.index.values[np.clip(pos, 0, None)])
-        velho = (pd.to_datetime(datas) - ref).days > max_dias
+        ref = np.asarray(serie.index.values[np.clip(pos, 0, None)], dtype=str).astype("datetime64[D]")
+        velho = np.asarray(datas, dtype=str).astype("datetime64[D]") - ref > np.timedelta64(max_dias, "D")
         out = np.where(velho, np.nan, out)
     return out
 
@@ -270,9 +270,8 @@ def selic_implicita(focus_a: pd.DataFrame) -> tuple[dict, dict]:
             g = g.sort_values("data")
             ft[tipo][int(reun[3:])] = pd.Series(g.mediana.values, index=g.data.values)
     caminho, anos = [], []
-    datas = sorted(di.data.unique())
-    for d in datas:
-        x = di[di.data == d].copy()
+    for d, x in di.groupby("data", sort=True):
+        x = x.copy()
         x["du"] = du(d, x.vencimento.values)
         x = x[x.du > 0].sort_values("du").reset_index(drop=True)
         # vencimentos líquidos: o primeiro, os de jan/abr/jul/out e o de fevereiro seguinte a um janeiro, se negociado
@@ -863,15 +862,15 @@ def implicita_ntnb_di() -> tuple[dict, dict]:
     t = t[(t.titulo == "NTN-B") & (t.data >= "2015-01-01")].dropna(subset=["tx_indicativa"])
     a = pd.read_csv(DADOS / "b3" / "ajustes.csv", usecols=["data", "contrato", "vencimento", "taxa_ajuste"], dtype={"data": str})
     a = a[a.contrato.str.startswith("DI1")].dropna(subset=["taxa_ajuste"])
-    di = {d: g for d, g in a.groupby("data")}
+    di, tit = ({d: g for d, g in x.groupby("data")} for x in (a, t))
     serie_l, quadro = [], []
-    datas = sorted(set(t.data) & set(di))
+    datas = sorted(set(tit) & set(di))
     ult = datas[-1] if datas else None
     for d in datas:
         g = di[d].assign(du=lambda x: du(d, x.vencimento.values)).query("du > 0").sort_values("du")
         if len(g) < 4:
             continue
-        x = t[t.data == d].copy()
+        x = tit[d].copy()
         x["du"] = du(d, x.vencimento.values)
         todos = x[x.du >= 126].copy()
         x = todos[todos.du <= g.du.max()].copy()
@@ -918,7 +917,8 @@ def fluxo_fundos() -> dict:
     # patrimônio só de dia completo: nos mais recentes faltam fundos grandes, e a soma caía 5% em dois dias (18/12/2026)
     n = f.groupby("data").fundos.sum()
     cheios = n.index[n >= 0.985 * n.rolling(30, min_periods=1).median()]
-    pl = f[f.data.isin(cheios)].sort_values("data").groupby(["mes", "grupo"]).pl.last().reset_index()
+    # mediana dos últimos 5 dias do mês, e não só o último: em 30/06/2025 a soma do informe saiu 6% maior por dois dias e voltou
+    pl = f[f.data.isin(cheios)].sort_values("data").groupby(["mes", "grupo"]).tail(5).groupby(["mes", "grupo"]).pl.median().reset_index()
     m = m.merge(pl, on=["mes", "grupo"], how="left")
     m["liquida"] = (m.liquida / 1000).round(2)  # R$ bilhões
     m["pl"] = (m.pl / 1e6).round(3)  # R$ trilhões

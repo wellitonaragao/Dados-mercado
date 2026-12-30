@@ -7,6 +7,7 @@ Uso:  python scripts/gerar_painel.py [N_PREGOES_INTRADIA]   (padrão: 60)
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -571,20 +572,38 @@ def academia_segura() -> dict:
         return {}
 
 
-def com_quantlab(html: str, ativo: bool) -> str:
-    """Põe o núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) e as tabelas de MacKinnon na página Academia;
-    nas outras páginas o marcador some."""
-    marca = "/*__QUANTLAB__*/"
-    if not ativo:
-        return html.replace(marca, "", 1)
+def nucleo_quantlab() -> str:
+    """Núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) com as tabelas de MacKinnon, só para a página Academia."""
     try:
         js = (RAIZ / "scripts" / "quantlab_nucleo.js").read_text(encoding="utf-8").replace(
             'if (typeof module !== "undefined") module.exports = QL;', "")
         mk = (RAIZ / "config" / "quantlab_mackinnon.json").read_text(encoding="utf-8")
-        return html.replace(marca, js + "\nQL.tabelasMacKinnon(" + mk + ");\n", 1)
+        return js + "\nQL.tabelasMacKinnon(" + mk + ");\n"
     except Exception as e:  # noqa: BLE001
         FALHAS.append(f"quant lab (núcleo): {e}")
-        return html.replace(marca, "", 1)
+        return ""
+
+
+def separar(modelo: str, vendor: Path, catalogo: dict) -> str:
+    """Tira do modelo o que é igual em todas as páginas (estilo, código e catálogo) e grava em docs/vendor/: o navegador baixa uma
+    vez e as outras páginas abrem do cache. O ?v= muda com o conteúdo, para ninguém ficar com a versão antiga. Devolve o modelo da
+    página, com os marcadores dos dados e do Quant Lab."""
+    def gravar(nome: str, texto: str) -> str:
+        (vendor / nome).write_text(texto, encoding="utf-8")
+        return f"vendor/{nome}?v={hashlib.sha256(texto.encode()).hexdigest()[:10]}"
+
+    ini, fim = modelo.index("<style>"), modelo.index("</style>")
+    css = gravar("estilo.css", modelo[ini + len("<style>"):fim])
+    modelo = modelo[:ini] + f'<link rel="stylesheet" href="{css}">\n__ADIANTAR__' + modelo[fim + len("</style>"):]
+    leitura = "expandir(/*__DADOS__*/null)"
+    meio = modelo.index(leitura)
+    ini, fim = modelo.rindex("<script>", 0, meio), modelo.index("</script>", meio)
+    app = gravar("site.js", modelo[ini + len("<script>"):fim].replace(
+        leitura, 'Object.assign(expandir(JSON.parse(document.getElementById("dados-da-pagina").textContent)), {catalogo: CATALOGO})', 1).replace("/*__QUANTLAB__*/", ""))
+    cat = gravar("catalogo.js", "const CATALOGO = " + json.dumps(catalogo, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c") + ";")
+    adiantar = "".join(f'<link rel="preload" as="script" href="{u}">\n' for u in (cat, app))  # baixa junto com os dados, não depois deles
+    return (modelo[:ini] + '<script type="application/json" id="dados-da-pagina">/*__DADOS__*/</script>\n'
+            + f'<script src="{cat}"></script>\n/*__QUANTLAB__*/<script src="{app}">' + modelo[fim:]).replace("__ADIANTAR__", adiantar, 1)
 
 
 def research_segura(pm: dict, ip: dict, visao: dict) -> dict:
@@ -874,16 +893,16 @@ def main(n: int) -> None:
         cat["academia"] = academia.aulas_por_termo(paginas["academia"]["ac"], cat.get("glossario", {}))
     except Exception as e:  # noqa: BLE001
         print(f"Ligação glossário-academia não gerada: {e}")
-    for c in paginas.values():
-        c["catalogo"] = cat
     SAIDA.parent.mkdir(exist_ok=True)
     shutil.copytree(RAIZ / "scripts" / "vendor", SAIDA.parent / "vendor", dirs_exist_ok=True)  # D3 e Lucide no próprio site
+    esqueleto = separar(modelo, SAIDA.parent / "vendor", cat)
     for nome, conteudo in paginas.items():
         d = {"gerado": dados["gerado"], "pagina": "cenario" if nome == "index" else nome, **{k: vazio for k in bases}, **conteudo}
         saida = SAIDA.parent / f"{nome}.html"
-        html = com_quantlab(modelo, nome == "academia" and bool(conteudo.get("ql") or conteudo.get("ac")))
+        ql = nucleo_quantlab() if nome == "academia" and (conteudo.get("ql") or conteudo.get("ac")) else ""
+        html = esqueleto.replace("/*__QUANTLAB__*/", f"<script>{ql}</script>\n" if ql else "", 1)
         # "<" escapado: uma manchete com "</script>" fecharia o bloco e quebraria a página
-        saida.write_text(html.replace("/*__DADOS__*/null", json.dumps(compactar(d), separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")), encoding="utf-8")
+        saida.write_text(html.replace("/*__DADOS__*/", json.dumps(compactar(d), separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
     try:  # índice da busca nas outras páginas; se falhar, a busca segue só na página aberta
         import indice_busca
