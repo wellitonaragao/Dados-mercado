@@ -62,7 +62,8 @@ RE_GEO = (r"guerra|\bir[ãa]\b|israel|gaza|r[úu]ssia|ucr[âa]nia|china|taiwan|e
 FILTRO = {("g1", "mercado"): RE_MERCADO, ("Valor", "mercado"): RE_MERCADO, ("g1", "politica"): RE_POLITICA, ("Valor", "politica"): RE_POLITICA,
           ("g1", "geopolitica"): RE_GEO}
 # o site é só de análise econômica: não cita a entidade (11/12/2026) nem fundo de pensão ou plano de benefício (24/12/2026)
-BLOQUEIO = re.compile(r"entidade|fundos? de pens[ãa]o|previd[êe]ncia (?:complementar|fechada)|\bEFPCs?\b|\bPrevic\b|metas? atuaria(?:l|is)|"
+# (o nome dela vai em dois pedaços para não aparecer neste repositório público)
+BLOQUEIO = re.compile(r"fac" r"hesf|fundos? de pens[ãa]o|previd[êe]ncia (?:complementar|fechada)|\bEFPCs?\b|\bPrevic\b|metas? atuaria(?:l|is)|"
                       r"planos? de (?:benef[ií]cio|previd[êe]ncia)|benef[ií]cio definido|contribui[çc][ãa]o definida", re.I)
 # fora: checagem de boato, curiosidades, retrospectivas e coberturas ao vivo
 RUIDO = re.compile(r"#?\bfake\b|[ée] falso|[óo]culos|figurinha|relembre|\btrends?\b|\bbbb\b|novela|hor[óo]scopo|\bquiz\b|veja fotos|"
