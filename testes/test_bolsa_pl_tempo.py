@@ -38,3 +38,21 @@ def test_emissor_sem_resposta_mantem_cadastro_ao_refazer(tmp_path, monkeypatch):
     monkeypatch.setattr(bolsa_pl, "_emissor", lambda r: None)
     emp = bolsa_pl.cadastro_e_proventos(cart, date(2026, 12, 16), orcamento_min=0)
     assert sorted(emp.cod) == ["AAAA3", "BBBB3"]
+
+
+def test_unit_sem_provento_mantem_composicao(tmp_path, monkeypatch):
+    """29/12/2026: a recoleta de 26/12 não achou proventos da unit da Klabin e apagou as 5 ações por unit; ela saiu do P/L."""
+    emp = pd.DataFrame([{**{c: "" for c in COLS}, "cod": "KLBN11", "raiz": "KLBN", "codigo_cvm": "1", "acoes_por_papel": "5",
+                         "peso_pn": "3", "atualizado": "2026-12-01"}])
+    _arquivos(tmp_path, monkeypatch, "2026-12-01")
+    emp.to_csv(tmp_path / "emp.csv", index=False)
+    monkeypatch.setattr(bolsa_pl, "_emissor", lambda r: {"codeCVM": "1", "cashDividends": [], "numberCommonShares": "1"})
+    monkeypatch.setattr(bolsa_pl, "_detalhe", lambda c: {"otherCodes": [{"code": "KLBN11", "isin": "U"}, {"code": "KLBN3", "isin": "O"}]})
+    r = bolsa_pl.cadastro_e_proventos(pd.DataFrame({"cod": ["KLBN11"]}), date(2026, 12, 26), orcamento_min=0)
+    assert r.acoes_por_papel.tolist() == [5.0] and r.peso_pn.tolist() == [3.0]
+
+
+def test_cadastro_do_ibovespa_tem_composicao_de_todos():
+    """Papel sem composição sai do P/L do índice sem que o número pareça errado."""
+    e = pd.read_csv(bolsa_pl.ARQ_EMPRESAS)
+    assert e.cod[e.acoes_por_papel.isna()].tolist() == []

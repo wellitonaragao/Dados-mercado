@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import var_meses  # noqa: E402
+from comum import avisar, var_meses  # noqa: E402
 import renda_fixa as rf  # noqa: E402
 from macro_painel import META_INFLACAO  # noqa: E402
 
@@ -322,7 +322,8 @@ def reacao(pasta: Path, c: pd.DataFrame, conf: dict) -> list[dict]:
     do anúncio, à noite), surpresa e variação dos vértices do DI do dia da decisão ao dia útil seguinte."""
     try:
         a = rf.ler_ajustes(pasta)
-    except Exception:
+    except Exception as e:  # noqa: BLE001
+        avisar("reação dos juros ao Copom", e)
         return []
     if a.empty:
         return []

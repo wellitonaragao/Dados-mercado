@@ -2,6 +2,17 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 29/12/2026: revisão geral de contas, código e telas
+
+- **P/L do Ibovespa.** Antes: a atualização do cadastro em 26/12 apagou a composição da unit da Klabin (5 ações), e ela saiu da conta em dois dias. **Depois:** a composição voltou, 23/12 e 28/12 foram refeitos (em 28/12, P/L de 9,46 para 9,50 e prêmio de 3,18 para 3,14 p.p.) e, quando a B3 não traz os proventos que permitem a conta, vale a última composição guardada. Um teste acusa papel do índice sem composição.
+- **Aversão ao risco.** Antes: a semana em curso saía com a data da sexta seguinte (01/01/2027). **Depois:** leva a data do último dado.
+- **Ao vivo.** Antes: depois do fechamento o número do dia ainda dizia "agora"; sem resposta da B3, dólar, DI e juro real ficavam em "–" no Resumo, a variação dos contratos levava 5 minutos para voltar e o gráfico dizia ao mesmo tempo "não há negócios" e "a B3 não respondeu". **Depois:** a partir das 18h35 vale a data do pregão; o Resumo abre com o último ajuste coletado; a data do pregão é pedida de novo a cada minuto; fica só o aviso certo.
+- **Tabelas no celular.** Antes: em cerca de 35 tabelas o nome da primeira coluna ocupava a tela e escondia os números. **Depois:** o nome comprido quebra em linhas e ocupa 40% da largura. A inflação mensal abre nos meses mais recentes.
+- **Posicionamento.** Antes: o bloco de regimes se repetia nas sete abas. **Depois:** aparece em Visão e cenários e em Sugestão de alocação.
+- **Modo noturno.** A quinta cor dos gráficos era quase igual à primeira (dois azuis claros); agora é um azul mais escuro.
+- **Assistente de pesquisa.** Todas as linhas de uma coluna usam as mesmas casas decimais.
+- **Falhas.** Sete blocos que sumiam só com uma linha no log (painel global, crédito privado, últimas notícias, extras, expectativas do Focus e reação ao Copom) agora geram aviso no resumo da rodada no GitHub. A publicação não muda. O teste de contratos negociados da B3 usa amostra fixa: ele quebrou quando o DAP de jun/27 teve o primeiro negócio.
+
 ## 29/12/2026: RTK retirado das sessões do Claude Code
 
 - A pedido do dono do repositório, porque a economia na conta não ficou provada. Saíram `.claude/hooks/instalar-rtk.sh`, os dois ganchos de `.claude/settings.json` (as permissões ficaram iguais) e a seção "Saída de comandos (RTK)" do `CLAUDE.md`. As regras de código mínimo (Ponytail) continuam. Site, dados e workflows não mudam.

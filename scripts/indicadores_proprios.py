@@ -692,14 +692,15 @@ def aversao_risco() -> dict:
     pt = sgs(1)
     pt = pt[~pt.index.duplicated(keep="last")]
     X = pd.DataFrame({"vix": fr("VIXCLS"), "vol_ibov": vol_realizada(ib, 21), "vol_cambio": vol_realizada(pt, 21),
-                      "credito_eua": fr("DBAA") - fr("DGS10")}).resample("W-FRI").last()
+                      "credito_eua": fr("DBAA") - fr("DGS10")})
+    fim = X.dropna(how="all").index.max()  # a semana em curso leva a data do último dado, não a da sexta que ainda não chegou
+    X = X.resample("W-FRI").last()
     X = X[X.index >= pd.Timestamp("2000-01-01")]
     comps = [k["chave"] for k in c["componentes"]]
     Z = X[comps].apply(lambda s: z_expandido(s.dropna(), c["janela_minima_semanas"]).reindex(X.index))
     pesos = {k["chave"]: k["peso"] for k in c["componentes"]}
     idx, n = composto(Z, pesos, c["minimo_componentes"])
     idx = idx.dropna()
-    fim = max(s.dropna().index.max() for _, s in X.items())
     contr = contribuicoes(Z, pesos)
     ult = idx.index[-1] if len(idx) else None
     comp = []

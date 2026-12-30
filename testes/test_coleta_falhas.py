@@ -26,11 +26,13 @@ def test_sem_historico_tudo_ignoravel():
     assert b3_futuros.separar_falhas(["DI1F27"], set()) == ([], ["DI1F27"])
 
 
-def test_contratos_negociados_le_resumo_salvo():
-    dap = b3_futuros.contratos_negociados("DAP")
-    di1 = b3_futuros.contratos_negociados("DI1")
-    assert "DAPM27" not in dap  # nunca teve negócio até 15/12/2026
-    assert len(dap) > 0 and len(di1) > 0
+def test_contratos_negociados_le_resumo_salvo(tmp_path, monkeypatch):
+    # amostra fixa: com o arquivo do dia, o teste quebrou em 29/12/2026, quando o DAPM27 teve o primeiro negócio
+    (tmp_path / "dap").mkdir()
+    (tmp_path / "dap" / "resumo_diario.csv").write_text("data,contrato\n2026-12-14,DAPK27\n2026-12-15,DAPK27\n2026-12-15,DAPQ28\n", encoding="utf-8")
+    monkeypatch.setattr(b3_futuros, "DADOS", tmp_path)
+    assert b3_futuros.contratos_negociados("DAP") == {"DAPK27", "DAPQ28"}
+    assert b3_futuros.contratos_negociados("DI1") == set()
 
 
 def test_orcamento_da_coleta_macro():

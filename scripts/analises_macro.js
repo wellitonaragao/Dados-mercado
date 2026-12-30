@@ -286,6 +286,7 @@
     const a = R.atual;
     const s = nova("Regimes de crescimento e inflação: o que rendeu em cada um",
       `Relógio de investimento (Merrill Lynch, 2004) com dados do Brasil, desde ${mesAno(R.inicio + "-01")}. Crescimento: IBC-Br (média de 3 meses sobre 1 ano antes) contra 3 meses atrás. Inflação: média dos 7 núcleos do IPCA em 12 meses contra 3 meses atrás. Retornos com o regime que se conhecia na época (o de 3 meses antes, porque o IBC-Br sai em meados do segundo mês seguinte). A série do IBC-Br é a de hoje, já revisada: a da época podia ser um pouco diferente.`);
+    s.classList.add("regimes-pos");  // só nas abas Visão e cenários e Sugestão de alocação (CSS): antes repetia nas sete
     explica(s, "cada quadrante é um regime. O ponto colorido é o mês mais recente e o rastro, os 12 meses anteriores. A tabela mostra o retorno anualizado de cada classe nos meses de cada regime e quanto ficou acima ou abaixo do CDI.",
       "mostra quais classes costumam ganhar no regime em que estamos e para onde o rastro aponta. É média histórica, com poucos ciclos: serve para checar se a carteira está coerente com o regime, não como regra de alocação.");
     const linha = R.tabela.find((t) => t.regime === a.reg) || {ativos: {}};
