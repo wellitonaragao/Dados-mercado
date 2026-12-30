@@ -2,6 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: programas grandes divididos
+
+- **Gerador.** Antes: `gerar_painel.py` com 1.234 linhas, que calculava, montava e gravava. **Depois:** 180 linhas que dizem o que cada página leva; as contas foram para `scripts/contas/`, os blocos para `scripts/pagina/blocos.py` e a gravação para `scripts/pagina/gravacao.py`. A proteção contra falha, repetida 40 vezes, virou uma só (`@bloco`, em `comum.py`).
+- **Tela.** Antes: 14 funções de 540 a 2.634 linhas, uma por página. **Depois:** uma função por seção, com o nome do que mostra, e cada página lista as suas em ordem.
+- **Mapa.** Com uma função por seção, ele deixou de listar arquivos que a seção não usa.
+- **Conferência.** Dados das páginas iguais campo a campo, e telas iguais também depois de clicar em cada botão e filtro. `testes/test_pastas.py` barra função longa nova.
+- As 51 Releases antigas da B3 saíram, depois de conferido que os 1.595 arquivos estão idênticos em `negocios-b3-2026`.
+
 ## 30/12/2026: código em pastas por função
 
 - Antes: 66 programas numa pasta só, com nomes de coleta, conta e montagem misturados. **Depois:** `scripts/coleta/`, `scripts/contas/`, `scripts/pagina/`, `scripts/tela/` e `scripts/uma_vez/`; na raiz ficam só os comandos.

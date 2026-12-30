@@ -151,8 +151,10 @@ function vgPersonalizar(P, redesenhar) {
   pers.appendChild(caixa);
   return pers;
 }
-function visaoGeral(modo = "resumo") {
-  if (!VG.indicadores || !VG.indicadores.length) return;
+
+// O que mais de uma seção desta aba usa.
+function vgComum(modo = "resumo") {
+  if (!VG.indicadores || !VG.indicadores.length) return null;
   const P = vgPrefs(),
     NA_ABA = {monitor: ["monitor", "mapa"], resumo: ["curvas", "extremos", "monitores"]}[modo] || [];
   const mostra = (b) => NA_ABA.includes(b) && !P.blocos.includes(b);
@@ -162,6 +164,22 @@ function visaoGeral(modo = "resumo") {
     aviso("Preferências salvas neste navegador");
     location.reload();
   };
+  return {modo, P, mostra, INDS, redesenhar};
+}
+
+function visaoGeral(modo = "resumo") {
+  const comum = vgComum(modo);
+  if (!comum) return;
+  vgMonitor(comum);
+  vgMudou(comum);
+  vgCurvas(comum);
+  vgExtremos(comum);
+  vgAtalhos(comum);
+  vgEntenda(comum);
+}
+
+// Mapa de calor do mercado.
+function vgMonitor({modo, P, mostra, INDS, redesenhar}) {
   // ---------- Monitor e mapa de calor (refeitos em 21/12/2026): o período escolhido vale para os dois, e clicar em qualquer
   // indicador abre o gráfico: ao lado no computador, no painel lateral em telas menores.
   if (modo === "monitor") {
@@ -445,103 +463,110 @@ function visaoGeral(modo = "resumo") {
       ver(porZ(jan)[0] || V[0]);
     }
   }
+}
+
+// O que mudou?
+function vgMudou({mostra}) {
   // ---------- O que mudou?
-  if (mostra("mudou")) {
-    const M = VG.mudou || {},
-      R = VG.regras || {};
-    const s = secao(
-      "O que mudou? Sinais dos números",
-      "Frases montadas automaticamente por regras fixas, só com os dados do site. Elas descrevem o que aconteceu; não dizem por quê.",
-    );
-    const bloco = (titulo, regra, itens, vazio) => {
-      const d = el("div", {class: "vg-mudou"}, el("h3", {class: "resumo-tit", text: titulo}));
-      if (itens.length) d.appendChild(el("ul", {}, itens));
-      else d.appendChild(el("p", {class: "sub", text: vazio}));
-      d.appendChild(el("p", {class: "vg-regra", text: "Regra: " + regra}));
-      s.appendChild(d);
-    };
-    bloco(
-      "Maiores movimentos",
-      `variação do último pregão com pelo menos ${String(R.movimento_z_minimo).replace(".", ",")} vezes o desvio-padrão das variações diárias dos ${R.movimento_janela_pregoes} pregões anteriores; até ${R.movimento_max} itens, dados com até ${R.movimento_dias_max} dias.`,
-      (M.movimentos || []).map((x) => el("li", {text: x.texto})),
-      "Nenhum indicador diário teve movimento fora do comum no último pregão.",
-    );
-    bloco(
-      "Revisões de expectativas (Focus)",
-      `mudança da mediana do Focus em ${R.focus_semanas} semanas acima de ${Object.entries(R.focus_limiares || {})
-        .map(([k, v]) => `${k} ${String(v).replace(".", ",")}`)
-        .join(", ")} (pontos percentuais; câmbio em R$), para este ano e o próximo.`,
-      (M.expectativas || []).map((x) => el("li", {text: x.texto})),
-      "Nenhuma revisão relevante nas últimas semanas.",
-    );
-    bloco(
-      "Inclinação das curvas",
-      `diferença entre a taxa longa e a curta, comparada com um mês antes; destaque quando muda pelo menos ${R.inclinacao_bps_br} bps no Brasil ou ${R.inclinacao_bps_eua} bps nos EUA.`,
-      (M.inclinacao || []).map((x) =>
-        el("li", {class: x.relevante ? "forte" : "", text: x.texto + (x.relevante ? "" : " Mudança dentro do normal.")}),
+  if (!mostra("mudou")) return;
+  const M = VG.mudou || {},
+    R = VG.regras || {};
+  const s = secao(
+    "O que mudou? Sinais dos números",
+    "Frases montadas automaticamente por regras fixas, só com os dados do site. Elas descrevem o que aconteceu; não dizem por quê.",
+  );
+  const bloco = (titulo, regra, itens, vazio) => {
+    const d = el("div", {class: "vg-mudou"}, el("h3", {class: "resumo-tit", text: titulo}));
+    if (itens.length) d.appendChild(el("ul", {}, itens));
+    else d.appendChild(el("p", {class: "sub", text: vazio}));
+    d.appendChild(el("p", {class: "vg-regra", text: "Regra: " + regra}));
+    s.appendChild(d);
+  };
+  bloco(
+    "Maiores movimentos",
+    `variação do último pregão com pelo menos ${String(R.movimento_z_minimo).replace(".", ",")} vezes o desvio-padrão das variações diárias dos ${R.movimento_janela_pregoes} pregões anteriores; até ${R.movimento_max} itens, dados com até ${R.movimento_dias_max} dias.`,
+    (M.movimentos || []).map((x) => el("li", {text: x.texto})),
+    "Nenhum indicador diário teve movimento fora do comum no último pregão.",
+  );
+  bloco(
+    "Revisões de expectativas (Focus)",
+    `mudança da mediana do Focus em ${R.focus_semanas} semanas acima de ${Object.entries(R.focus_limiares || {})
+      .map(([k, v]) => `${k} ${String(v).replace(".", ",")}`)
+      .join(", ")} (pontos percentuais; câmbio em R$), para este ano e o próximo.`,
+    (M.expectativas || []).map((x) => el("li", {text: x.texto})),
+    "Nenhuma revisão relevante nas últimas semanas.",
+  );
+  bloco(
+    "Inclinação das curvas",
+    `diferença entre a taxa longa e a curta, comparada com um mês antes; destaque quando muda pelo menos ${R.inclinacao_bps_br} bps no Brasil ou ${R.inclinacao_bps_eua} bps nos EUA.`,
+    (M.inclinacao || []).map((x) =>
+      el("li", {class: x.relevante ? "forte" : "", text: x.texto + (x.relevante ? "" : " Mudança dentro do normal.")}),
+    ),
+    "Sem dados de inclinação.",
+  );
+  const DIV = VG.divulgacoes || [];
+  const entendaDiv = (nome) => {
+    const d = DIV.find((x) => x.chaves.some((k) => nome.toLowerCase().includes(k.toLowerCase())));
+    if (!d) return null;
+    return el(
+      "details",
+      {class: "vg-div"},
+      el("summary", {text: "Entenda: " + d.nome}),
+      el(
+        "dl",
+        {},
+        [
+          ["O que foi divulgado", d.o_que],
+          ["O que mede", d.mede],
+          ["Por que o mercado acompanha", d.por_que],
+          ["Como ler a surpresa", d.surpresa],
+          ["Ativos e canais", d.ativos],
+          ["Olhe junto", d.junto],
+        ].flatMap(([a, b]) => [el("dt", {text: a}), el("dd", {text: b})]),
       ),
-      "Sem dados de inclinação.",
     );
-    const DIV = VG.divulgacoes || [];
-    const entendaDiv = (nome) => {
-      const d = DIV.find((x) => x.chaves.some((k) => nome.toLowerCase().includes(k.toLowerCase())));
-      if (!d) return null;
-      return el(
-        "details",
-        {class: "vg-div"},
-        el("summary", {text: "Entenda: " + d.nome}),
-        el(
-          "dl",
-          {},
-          [
-            ["O que foi divulgado", d.o_que],
-            ["O que mede", d.mede],
-            ["Por que o mercado acompanha", d.por_que],
-            ["Como ler a surpresa", d.surpresa],
-            ["Ativos e canais", d.ativos],
-            ["Olhe junto", d.junto],
-          ].flatMap(([a, b]) => [el("dt", {text: a}), el("dd", {text: b})]),
-        ),
-      );
-    };
-    bloco(
-      "Divulgações recentes",
-      "resultados publicados nos últimos dias no calendário econômico; surpresa = resultado menos consenso.",
-      (M.divulgacoes || []).map((r) =>
-        el(
-          "li",
-          {},
-          el("span", {class: "q", text: `${fd(r[0].slice(0, 10))} · ${r[1]} · `}),
-          el("b", {text: r[2]}),
-          `: ${r[5]}` + (r[4] ? ` (consenso ${r[4]}${r[6] ? "; surpresa " + r[6] : ""})` : ""),
-          entendaDiv(r[2]),
-        ),
+  };
+  bloco(
+    "Divulgações recentes",
+    "resultados publicados nos últimos dias no calendário econômico; surpresa = resultado menos consenso.",
+    (M.divulgacoes || []).map((r) =>
+      el(
+        "li",
+        {},
+        el("span", {class: "q", text: `${fd(r[0].slice(0, 10))} · ${r[1]} · `}),
+        el("b", {text: r[2]}),
+        `: ${r[5]}` + (r[4] ? ` (consenso ${r[4]}${r[6] ? "; surpresa " + r[6] : ""})` : ""),
+        entendaDiv(r[2]),
       ),
-      "Nenhuma divulgação com resultado nos últimos dias.",
-    );
-    bloco(
-      "Próximos eventos",
-      "próximos 7 dias do calendário econômico e das datas oficiais (Copom, Fed, IBGE).",
-      (M.proximos || []).map((r) =>
-        el(
-          "li",
-          {},
-          el("span", {class: "q", text: `${fd(r[0].slice(0, 10))}${r[0].length > 10 ? " " + r[0].slice(11, 16) : ""} · ${r[1]} · `}),
-          r[2],
-          r[3] ? ` (consenso ${r[3]})` : "",
-          entendaDiv(r[2]),
-        ),
+    ),
+    "Nenhuma divulgação com resultado nos últimos dias.",
+  );
+  bloco(
+    "Próximos eventos",
+    "próximos 7 dias do calendário econômico e das datas oficiais (Copom, Fed, IBGE).",
+    (M.proximos || []).map((r) =>
+      el(
+        "li",
+        {},
+        el("span", {class: "q", text: `${fd(r[0].slice(0, 10))}${r[0].length > 10 ? " " + r[0].slice(11, 16) : ""} · ${r[1]} · `}),
+        r[2],
+        r[3] ? ` (consenso ${r[3]})` : "",
+        entendaDiv(r[2]),
       ),
-      "Sem eventos nos próximos 7 dias.",
-    );
-    bloco(
-      "Mudanças de cenário",
-      `indicador que entrou nos ${100 - R.extremo_alto}% mais altos ou ${R.extremo_baixo}% mais baixos da própria história no último mês, e decisões de juros do Copom e do Fed nos últimos ${R.decisao_juros_dias} dias.`,
-      (M.cenario || []).map((x) => el("li", {text: x.texto})),
-      "Nenhuma mudança de faixa histórica nem decisão de juros recente.",
-    );
-    s.appendChild(el("p", {class: "sub", text: "A leitura escrita do cenário, com fontes, fica mais abaixo nesta página."}));
-  }
+    ),
+    "Sem eventos nos próximos 7 dias.",
+  );
+  bloco(
+    "Mudanças de cenário",
+    `indicador que entrou nos ${100 - R.extremo_alto}% mais altos ou ${R.extremo_baixo}% mais baixos da própria história no último mês, e decisões de juros do Copom e do Fed nos últimos ${R.decisao_juros_dias} dias.`,
+    (M.cenario || []).map((x) => el("li", {text: x.texto})),
+    "Nenhuma mudança de faixa histórica nem decisão de juros recente.",
+  );
+  s.appendChild(el("p", {class: "sub", text: "A leitura escrita do cenário, com fontes, fica mais abaixo nesta página."}));
+}
+
+// Curvas de juros: hoje e há um tempo.
+function vgCurvas({modo, mostra}) {
   // ---------- Curvas (grade 2x2 desde 16/12/2026: dica com a taxa de hoje, a de um mês antes e a diferença em bps; só os prazos calculados, sem interpolar)
   if (mostra("curvas")) {
     const C = VG.curvas || {};
@@ -715,88 +740,97 @@ function visaoGeral(modo = "resumo") {
       "a forma da curva resume o que o mercado espera para os juros e quanto cobra para emprestar por mais tempo. As curvas completas, com todos os vencimentos, estão na página Juros.",
     );
   }
+}
+
+// Indicadores perto dos extremos.
+function vgExtremos({mostra}) {
   // ---------- Extremos
-  if (mostra("extremos")) {
-    const R = VG.regras || {};
-    // janela de 5 ou 10 anos, abrindo em 5 (pedido de 23/12/2026)
-    const POR = {5: VG.extremos_5 || [], 10: VG.extremos || []};
-    const s = secao(
-      "Indicadores em extremos históricos",
-      `Indicadores cujo nível atual está entre os ${100 - R.destaque_alto}% mais altos ou os ${R.destaque_baixo}% mais baixos da janela escolhida. Séries com menos de 5 anos de histórico ficam de fora.`,
+  if (!mostra("extremos")) return;
+  const R = VG.regras || {};
+  // janela de 5 ou 10 anos, abrindo em 5 (pedido de 23/12/2026)
+  const POR = {5: VG.extremos_5 || [], 10: VG.extremos || []};
+  const s = secao(
+    "Indicadores em extremos históricos",
+    `Indicadores cujo nível atual está entre os ${100 - R.destaque_alto}% mais altos ou os ${R.destaque_baixo}% mais baixos da janela escolhida. Séries com menos de 5 anos de histórico ficam de fora.`,
+  );
+  const janelas = el("div", {class: "qh-per", role: "group", "aria-label": "Janela de comparação"}),
+    corpoE = el("div", {"aria-live": "polite"});
+  const desenhar = (anos) => {
+    janelas.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.anos === anos)));
+    corpoE.replaceChildren();
+    const E = POR[anos];
+    if (!E.length) {
+      corpoE.appendChild(el("p", {class: "sub", text: `Nenhum indicador está em extremo nos últimos ${anos} anos.`}));
+      return;
+    }
+    tabela(
+      corpoE,
+      ["Indicador", "Agora", "Mais alto que", "Histórico", "Dado de"],
+      E.map((x) => [
+        x.nome,
+        el("b", {text: x.valor_txt}),
+        el(
+          "span",
+          {class: "ext-pos"},
+          el("i", {style: `width:${x.percentil}%`}),
+          el("span", {text: `${Math.round(x.percentil)}% ${{mensal: "dos meses", semanal: "das semanas"}[x.freq] || "dos dias"}`}),
+        ),
+        `${x.anos_hist > anos - 0.2 ? anos : String(x.anos_hist).replace(".", ",")} anos`,
+        fd(x.data),
+      ]),
     );
-    const janelas = el("div", {class: "qh-per", role: "group", "aria-label": "Janela de comparação"}),
-      corpoE = el("div", {"aria-live": "polite"});
-    const desenhar = (anos) => {
-      janelas.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.anos === anos)));
-      corpoE.replaceChildren();
-      const E = POR[anos];
-      if (!E.length) {
-        corpoE.appendChild(el("p", {class: "sub", text: `Nenhum indicador está em extremo nos últimos ${anos} anos.`}));
-        return;
-      }
-      tabela(
-        corpoE,
-        ["Indicador", "Agora", "Mais alto que", "Histórico", "Dado de"],
-        E.map((x) => [
-          x.nome,
-          el("b", {text: x.valor_txt}),
-          el(
-            "span",
-            {class: "ext-pos"},
-            el("i", {style: `width:${x.percentil}%`}),
-            el("span", {text: `${Math.round(x.percentil)}% ${{mensal: "dos meses", semanal: "das semanas"}[x.freq] || "dos dias"}`}),
-          ),
-          `${x.anos_hist > anos - 0.2 ? anos : String(x.anos_hist).replace(".", ",")} anos`,
-          fd(x.data),
-        ]),
-      );
-      const tb = corpoE.querySelector("table");
-      tb.className = "extremos";
-      tb.dataset.compacta = "0";
-    };
-    [5, 10].forEach((n) => {
-      const b = el("button", {type: "button", "data-anos": n, text: `${n} anos`});
-      b.onclick = () => desenhar(n);
-      janelas.appendChild(b);
-    });
-    s.append(janelas, corpoE);
-    desenhar(5);
-    explica(
-      s,
-      "percentil 95 quer dizer que o valor atual só foi superado em 5% dos dias do período. Em 5 anos o retrato é o do ciclo recente; em 10, um nível que parece alto pode já ter sido comum. Um nível extremo não é previsão de reversão: a série pode ficar no extremo por muito tempo.",
-      "mostra onde o mercado está esticado em relação à própria história e ajuda a decidir o que acompanhar com mais atenção.",
-    );
-  }
+    const tb = corpoE.querySelector("table");
+    tb.className = "extremos";
+    tb.dataset.compacta = "0";
+  };
+  [5, 10].forEach((n) => {
+    const b = el("button", {type: "button", "data-anos": n, text: `${n} anos`});
+    b.onclick = () => desenhar(n);
+    janelas.appendChild(b);
+  });
+  s.append(janelas, corpoE);
+  desenhar(5);
+  explica(
+    s,
+    "percentil 95 quer dizer que o valor atual só foi superado em 5% dos dias do período. Em 5 anos o retrato é o do ciclo recente; em 10, um nível que parece alto pode já ter sido comum. Um nível extremo não é previsão de reversão: a série pode ficar no extremo por muito tempo.",
+    "mostra onde o mercado está esticado em relação à própria história e ajuda a decidir o que acompanhar com mais atenção.",
+  );
+}
+
+// Monitores: atalhos.
+function vgAtalhos({mostra}) {
   // ---------- Monitores (atalhos para os painéis completos)
-  if (mostra("monitores") && (VG.monitores || []).length) {
-    const s = secao("Monitores", "Atalhos para os painéis completos, com o número que resume cada tema.");
-    s.appendChild(
-      el(
-        "div",
-        {class: "vg-mon"},
-        VG.monitores.map((m) =>
-          el(
-            "a",
-            {class: "vg-mon-i", href: m.link},
-            el("i", {"data-lucide": m.icone || "arrow-up-right"}),
-            el("span", {}, el("b", {text: m.titulo}), el("span", {text: m.texto})),
-          ),
+  if (!(mostra("monitores") && (VG.monitores || []).length)) return;
+  const s = secao("Monitores", "Atalhos para os painéis completos, com o número que resume cada tema.");
+  s.appendChild(
+    el(
+      "div",
+      {class: "vg-mon"},
+      VG.monitores.map((m) =>
+        el(
+          "a",
+          {class: "vg-mon-i", href: m.link},
+          el("i", {"data-lucide": m.icone || "arrow-up-right"}),
+          el("span", {}, el("b", {text: m.titulo}), el("span", {text: m.texto})),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+// Entenda o cenário.
+function vgEntenda({mostra}) {
   // ---------- Entenda o cenário
-  if (mostra("entenda") && (VG.entenda || []).length) {
-    const s = secao(
-      "Entenda o cenário",
-      "Como inflação, atividade, política monetária, contas públicas, câmbio e preços dos ativos se ligam. Abra cada tema.",
-    );
-    VG.entenda.forEach((t) => s.appendChild(el("details", {class: "vg-ent"}, el("summary", {text: t.titulo}), el("p", {text: t.texto}))));
-    s.appendChild(
-      el("p", {
-        class: "ed-aviso",
-        text: "Relações gerais, que podem não valer em todos os momentos. Conteúdo educacional; não é recomendação de investimento.",
-      }),
-    );
-  }
+  if (!(mostra("entenda") && (VG.entenda || []).length)) return;
+  const s = secao(
+    "Entenda o cenário",
+    "Como inflação, atividade, política monetária, contas públicas, câmbio e preços dos ativos se ligam. Abra cada tema.",
+  );
+  VG.entenda.forEach((t) => s.appendChild(el("details", {class: "vg-ent"}, el("summary", {text: t.titulo}), el("p", {text: t.texto}))));
+  s.appendChild(
+    el("p", {
+      class: "ed-aviso",
+      text: "Relações gerais, que podem não valer em todos os momentos. Conteúdo educacional; não é recomendação de investimento.",
+    }),
+  );
 }

@@ -92,13 +92,11 @@ function grMeses(sd) {
   const ks = [...fim.keys()],
     ano = (k) => Math.floor(k / 12),
     ult = ks[ks.length - 1];
-  return d3
-    .range(ano(ult), ano(ks[0]) - 1, -1)
-    .map((a) => ({
-      ano: a,
-      m: d3.range(12).map((i) => r(a * 12 + i, a * 12 + i - 1)),
-      t: r(a === ano(ult) ? ult : a * 12 + 11, a * 12 - 1),
-    }));
+  return d3.range(ano(ult), ano(ks[0]) - 1, -1).map((a) => ({
+    ano: a,
+    m: d3.range(12).map((i) => r(a * 12 + i, a * 12 + i - 1)),
+    t: r(a === ano(ult) ? ult : a * 12 + 11, a * 12 - 1),
+  }));
 }
 // ativos que a pessoa guardou neste navegador
 const grMeus = () => {

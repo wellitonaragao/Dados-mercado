@@ -4,7 +4,7 @@ import re
 import pandas as pd
 
 import modelo_tela  # noqa: E402
-import gerar_painel as gp  # noqa: E402
+import gravacao as gp  # noqa: E402
 import macro_painel as mp  # noqa: E402
 
 

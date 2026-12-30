@@ -701,13 +701,11 @@ const AC_LABS = {
       const s1 = e.vol1 / 100,
         s2 = e.vol2 / 100,
         r = e.rho;
-      const pts = d3
-        .range(0, 1.0001, 0.05)
-        .map((w) => ({
-          x: Math.sqrt(w * w * s1 * s1 + (1 - w) * (1 - w) * s2 * s2 + 2 * w * (1 - w) * r * s1 * s2) * 100,
-          y: w * e.ret1 + (1 - w) * e.ret2,
-          w,
-        }));
+      const pts = d3.range(0, 1.0001, 0.05).map((w) => ({
+        x: Math.sqrt(w * w * s1 * s1 + (1 - w) * (1 - w) * s2 * s2 + 2 * w * (1 - w) * r * s1 * s2) * 100,
+        y: w * e.ret1 + (1 - w) * e.ret2,
+        w,
+      }));
       const den = s1 * s1 + s2 * s2 - 2 * r * s1 * s2,
         wm = den > 1e-12 ? Math.min(1, Math.max(0, (s2 * s2 - r * s1 * s2) / den)) : 0; // peso exato de A no menor risco
       const minv = {
