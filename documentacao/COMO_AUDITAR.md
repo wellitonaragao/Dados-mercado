@@ -46,7 +46,7 @@ python -m pytest testes -q      # confere contas, dados e o próprio mapa
 python scripts/auditoria.py     # baixa os dados de novo e compara com os guardados (demora)
 ```
 
-A segunda conferência também roda no GitHub: Actions, "Auditoria das séries", Run workflow. O relatório sai para baixar no fim da execução.
+A segunda conferência roda sozinha no GitHub todo dia 3 e abre uma issue se achar diferença. Para rodar na hora: Actions, "Auditoria das séries", Run workflow. O relatório sai para baixar no fim da execução (uns 10 minutos).
 
 ## Onde fica cada coisa
 

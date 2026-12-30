@@ -1,7 +1,9 @@
 name: Auditoria das séries
-# Confere os dados guardados contra as fontes originais. Só roda quando alguém pede (Actions > Auditoria das séries > Run workflow).
-# Não grava nada no repositório: o relatório fica no log e no artefato "auditoria".
+# Confere os dados guardados contra as fontes originais todo dia 3, e quando alguém pede (Actions > Auditoria das séries > Run workflow).
+# Não grava nada no repositório: o relatório fica no log e no artefato "auditoria". Se achar diferença, abre uma issue.
 on:
+  schedule:
+    - cron: "17 6 3 * *"  # dia 3, 3h17 de Brasília
   workflow_dispatch:
     inputs:
       grupos:
@@ -10,6 +12,7 @@ on:
         default: ""
 permissions:
   contents: read
+  issues: write
 jobs:
   auditar:
     runs-on: ubuntu-latest
@@ -30,3 +33,10 @@ jobs:
         with:
           name: auditoria
           path: auditoria/
+      - name: Avisar se houver diferença
+        if: always() && hashFiles('auditoria/alerta.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '\n\nRelatório completo: %s\n' "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> auditoria/alerta.md
+          gh issue create --title "Auditoria das séries: diferença em $(TZ=America/Sao_Paulo date +%d/%m/%Y)" --body-file auditoria/alerta.md

@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: auditoria mensal dos dados
+
+- Antes: a comparação de tudo com as fontes só rodava quando alguém pedia. **Depois:** roda todo dia 3 e abre uma issue se um valor guardado for diferente da fonte. Atraso normal, revisão da fonte e mês ainda em curso não geram aviso. Os anos antigos sorteados mudam a cada mês.
+- Rodada de 30/12: 265 séries conferidas, com 3 diferenças, nenhuma por erro nosso (mês em curso e revisões da fonte).
+
 ## 30/12/2026: limpeza permanente
 
 - **Ramos.** Antes: 121 ramos antigos acumulados. **Depois:** o workflow `limpeza.yml` apaga cada ramo assim que ele é juntado à `main`, e confere todo domingo. Só apaga o que já está na `main`; o resto vira aviso.
