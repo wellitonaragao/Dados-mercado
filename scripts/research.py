@@ -30,7 +30,6 @@ DADOS = RAIZ / "dados"
 CONF = RAIZ / "config" / "research.json"
 REVISAO = RAIZ / "config" / "research_revisao.json"
 ARQ_BRIEF = DADOS / "research" / "briefings"
-FOMC = DADOS / "macro" / "fomc_textos.json"
 BRT = timezone(timedelta(hours=-3))
 
 
@@ -78,6 +77,7 @@ class Series:
         return self._ql
 
     def ler(self, ind: dict) -> tuple[pd.Series, dict]:
+        """Série e metadados de um indicador, vindos do Quant Lab, da visão geral ou de um CSV. Guarda em memória para não ler duas vezes."""
         chave = json.dumps({k: ind.get(k) for k in ("ql", "vg", "csv", "filtro", "valor")}, sort_keys=True)
         if chave in self._cache:
             return self._cache[chave]
@@ -123,6 +123,7 @@ def variacao(x0, x1, mostrar: str):
 
 
 def fmt_var(x, mostrar: str) -> str:
+    """Variação em texto, com sinal e na unidade do indicador; travessão se não houver."""
     if x is None:
         return "–"
     casas = {"bps": 0, "pb": 0, "pct": 1}.get(mostrar, 2)
@@ -141,6 +142,7 @@ def fmt_var(x, mostrar: str) -> str:
 
 
 def fmt_val(v: float, unidade: str) -> str:
+    """Valor em texto na unidade do indicador (%, p.p., R$, US$...)."""
     u = unidade or ""
     if u.startswith("%") or u == "% do PIB":
         return _br(v, 2) + ("% do PIB" if "PIB" in u else "%")
@@ -233,6 +235,7 @@ def destaque(f: dict, rg: dict) -> str | None:
 
 # ------------------------------------------------------------------ agenda e manchetes
 def agenda(cal: pd.DataFrame, regra: dict, hoje: pd.Timestamp, dias: int, maximo: int) -> list:
+    """Próximas divulgações da área, pelas palavras e países da regra, sem repetição."""
     if cal is None or cal.empty:
         return []
     fim = hoje + pd.Timedelta(days=dias + 1)
@@ -255,6 +258,7 @@ def agenda(cal: pd.DataFrame, regra: dict, hoje: pd.Timestamp, dias: int, maximo
 
 
 def manchetes(lei: pd.DataFrame, regra: dict, hoje: pd.Timestamp, dias: int, maximo: int) -> list:
+    """Publicações recentes da área, pelas palavras e fontes da regra, da mais nova para a mais antiga."""
     if lei is None or lei.empty:
         return []
     ini = (hoje - pd.Timedelta(days=dias)).strftime("%Y-%m-%d")
@@ -293,6 +297,7 @@ def _leituras(pasta: Path) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ "Entenda o impacto"
 def _medida(f: dict | None, medida: str):
+    """Número do fato que o gatilho observa: nível, variação de 1 mês (com ou sinal) ou z-score."""
     if not f:
         return None
     if medida == "nivel":
@@ -321,6 +326,7 @@ def disparou(g: dict, fatos: dict) -> tuple[bool, float | None]:
 
 
 def entenda(conf: dict, fatos: dict, hoje: pd.Timestamp, ocultar: list) -> list:
+    """Explicações cujo gatilho disparou hoje, com as evidências e hipóteses de cada uma (config/research.json)."""
     out = []
     for e in conf["entenda"]:
         if e["id"] in ocultar:
@@ -393,6 +399,7 @@ def indicador_destaque(areas: list) -> dict | None:
 
 
 def eventos_explicados(conf: dict, cal: pd.DataFrame, hoje: pd.Timestamp, S: Series) -> list:
+    """Próximas decisões do Copom e do Fed e divulgações importantes, com o que observar em cada uma."""
     out = []
     try:
         cc = json.loads((RAIZ / "config" / "copom_calendario.json").read_text(encoding="utf-8"))
@@ -437,6 +444,7 @@ def eventos_explicados(conf: dict, cal: pd.DataFrame, hoje: pd.Timestamp, S: Ser
 
 # ------------------------------------------------------------------ briefing
 def briefing(hoje: date | None = None, pasta: Path = DADOS, conf: dict | None = None, visao: dict | None = None) -> dict:
+    """Briefing do dia por regras fixas: fatos por área, destaques, agenda e explicações. Sem texto livre nem previsão."""
     c = conf or cfg()
     rg = c["regras"]
     hj = pd.Timestamp(hoje or datetime.now(BRT).date())
@@ -582,6 +590,7 @@ def _media_movel(serie: list, n: int) -> list:
 
 
 def bancos_centrais(pm: dict | None = None, pasta: Path = DADOS, conf: dict | None = None) -> dict:
+    """Monitor dos textos do Copom e do Fed: tom, média móvel e o que mudou por tema em cada documento."""
     import politica_monetaria as pmod
     c = conf or cfg()
     bc = c["bancos_centrais"]
@@ -671,6 +680,7 @@ def _hac_beta(y: np.ndarray, x: np.ndarray, lags: int = 3) -> tuple[float, float
 
 
 def consulta_ntnb_cortes(S: Series, pasta: Path = DADOS) -> dict:
+    """Consulta pronta: retorno das NTN-Bs contra o CDI em cada ciclo de corte da Selic."""
     import politica_monetaria as pmod
     c = pmod.decisoes(pasta)
     cic = [x for x in pmod.ciclos(c) if x["direcao"] == "corte"]
@@ -712,6 +722,7 @@ def consulta_ntnb_cortes(S: Series, pasta: Path = DADOS) -> dict:
 
 
 def consulta_fiscal_di(S: Series) -> dict:
+    """Consulta pronta: relação entre as revisões do primário no Focus e o DI de 10 anos (regressão mensal, erro de Newey-West)."""
     di, _ = S.ler({"ql": "di10a"})
     fp, _ = S.ler({"ql": "focus_primario"})
     m_di = di.resample("ME").last()
@@ -757,6 +768,7 @@ def consulta_fiscal_di(S: Series) -> dict:
 
 
 def consulta_divergencia(S: Series, lim_di: float = 50, lim_us: float = 25) -> dict:
+    """Consulta pronta: períodos em que o DI e o Treasury de 10 anos andaram em sentidos opostos em 3 meses, acima dos limites em bps."""
     di, _ = S.ler({"ql": "di10a"})
     us, _ = S.ler({"ql": "ust10"})
     m = pd.concat([di.resample("ME").last(), us.resample("ME").last()], axis=1, keys=["di", "us"], sort=True).dropna()
@@ -798,6 +810,7 @@ def consulta_divergencia(S: Series, lim_di: float = 50, lim_us: float = 25) -> d
 
 
 def consulta_regimes(ip: dict | None) -> dict:
+    """Consulta pronta: retorno das classes de ativo em cada regime macro do Brasil."""
     reg = (ip or {}).get("regimes")
     if not reg:
         try:
@@ -840,6 +853,7 @@ def consulta_regimes(ip: dict | None) -> dict:
 
 
 def assistente(ip: dict | None = None, pasta: Path = DADOS) -> dict:
+    """Roda as consultas prontas e junta os estudos do Quant Lab; a consulta que falhar fica fora, com o erro no log."""
     S = Series(pasta)
     cons = []
     for f in (lambda: consulta_ntnb_cortes(S, pasta), lambda: consulta_fiscal_di(S), lambda: consulta_divergencia(S), lambda: consulta_regimes(ip)):
@@ -862,6 +876,7 @@ def assistente(ip: dict | None = None, pasta: Path = DADOS) -> dict:
 
 # ------------------------------------------------------------------ página
 def montar(ip: dict | None = None, pm: dict | None = None, visao: dict | None = None, hoje: date | None = None) -> dict:
+    """Monta o bloco Research: briefing, bancos centrais, assistente e arquivo de edições."""
     c = cfg()
     b = briefing(hoje, visao=visao)
     rev = revisao()

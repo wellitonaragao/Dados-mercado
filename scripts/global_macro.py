@@ -24,7 +24,6 @@ ausente vira zero: o período fica fora do arquivo.
 from __future__ import annotations
 
 import io
-import json
 import sys
 import time
 from datetime import date
@@ -46,7 +45,6 @@ OCDE = "https://sdmx.oecd.org/public/rest/data/"
 PAISES = {"USA": ("US", "EUA"), "EA20": ("XM", "Zona do Euro"), "CHN": ("CN", "China"), "JPN": ("JP", "Japão"),
           "GBR": ("GB", "Reino Unido"), "BRA": ("BR", "Brasil"), "MEX": ("MX", "México"), "CHL": ("CL", "Chile"),
           "COL": ("CO", "Colômbia"), "IND": ("IN", "Índia")}
-PRIORIDADE = ["USA", "EA20", "CHN", "JPN", "GBR", "BRA"]
 FMI_COD = {"EA20": "EURO"}  # o FMI chama a Zona do Euro de EURO
 BM_COD = {"EA20": "EMU"}    # o Banco Mundial, de EMU
 # Dívida, resultado nominal, PIB e inflação média do FMI já vêm em dados/fiscal/fmi_pares.csv (scripts/fiscal.py) para os
@@ -59,6 +57,7 @@ MESES = {m: i for i, m in enumerate(["January", "February", "March", "April", "M
 
 
 def _get(url: str, tentativas: int = 4, **kw) -> requests.Response:
+    """Baixa uma URL com 4 tentativas; erro com o motivo se não vier."""
     motivo = "sem resposta"
     for i in range(tentativas):
         try:
@@ -136,6 +135,7 @@ def mts() -> None:
 
 
 def juros_eua() -> None:
+    """Juros pagos pelo Tesouro dos EUA por categoria e taxa média da dívida por tipo de título, por mês."""
     d = pd.DataFrame(_fd("/v2/accounting/od/interest_expense", {"fields": "record_date,expense_catg_desc,month_expense_amt"}))
     d["valor"] = d.month_expense_amt.map(_num)
     g = d.dropna(subset=["valor"]).groupby(["record_date", "expense_catg_desc"]).valor.sum().reset_index()
@@ -163,6 +163,7 @@ BILHOES = ["offering_amt", "total_accepted", "comp_accepted", "indirect_bidder_a
 
 
 def leiloes_eua() -> None:
+    """Leilões do Tesouro dos EUA já realizados desde 2000: taxa, bid-to-cover e quem comprou. Também guarda os já anunciados."""
     t = pd.DataFrame(_fd(LEILOES, {"filter": "comp_auction_close_date:gte:2000-01-01",
                                    "fields": ",".join([*CAMPOS_LEILAO.values(), "announcemt_date"])}))
     t = t.rename(columns={v: k for k, v in CAMPOS_LEILAO.items()}).replace("null", pd.NA)
@@ -237,6 +238,7 @@ def _eurostat(tabela: str, filtro: str, indicador: str) -> pd.DataFrame:
 
 
 def ocde() -> None:
+    """Desemprego, preços, produção e juros por país (OCDE). Onde falta a variação em 12 meses, ela é calculada pelo índice."""
     areas = "+".join(PAISES)
     partes = []
     txt = _get(f"{OCDE}OECD.SDD.STES,DSD_KEI@DF_KEI,4.0/{areas}.M.UNEMP+PRVM+IRLT+IR3TIB.....?startPeriod=2000-01&format=csv").text
@@ -274,6 +276,7 @@ def ocde() -> None:
 
 # ---------------------------------------------------------------- BIS
 def bis_paises() -> None:
+    """Crédito ao setor privado, câmbio contra o dólar e câmbio real efetivo por país (BIS)."""
     iso2 = "+".join(v[0] for v in PAISES.values())
     volta = {v[0]: k for k, v in PAISES.items()}
     c = bis("WS_TC", "2000-Q1", FREQ="Q", BORROWERS_CTY=iso2, TC_BORROWERS="P", TC_LENDERS="A", VALUATION="M", UNIT_TYPE="770", TC_ADJUST="A")
@@ -291,6 +294,7 @@ def bis_paises() -> None:
 
 # ---------------------------------------------------------------- FMI (WEO) e Banco Mundial
 def fmi() -> None:
+    """PIB, contas externas e dívida por país (WEO do FMI) em fmi_global.csv, com a data de cada edição."""
     hoje = hoje_brasilia().isoformat()
     linhas = []
     for cod, nome in {**FMI_IND, **FMI_SO_EURO}.items():

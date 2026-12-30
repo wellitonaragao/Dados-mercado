@@ -58,6 +58,7 @@ def grade_5min(arquivo: Path) -> dict:
 
 
 def futuro(prod: str, n: int) -> dict:
+    """DI1 ou DAP para a página: resumo de todos os pregões e a grade de 5 em 5 minutos dos últimos n."""
     pasta = DADOS / prod
     cols = ["data", "contrato", "vencimento", "abertura", "minima", "maxima", "ultimo", "var_bps", "vwap",
             "negocios", "contratos"]
@@ -348,6 +349,7 @@ def politica_recente(pol: dict, ap: dict) -> dict:
         return {}
 
 def bolsa_seguro() -> dict:
+    """Dados da página Bolsa e os históricos de cada ativo em docs/mercados. Falha vai para FALHAS e segura a publicação."""
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
@@ -393,6 +395,7 @@ def ajustes_recentes() -> dict:
 
 
 def vivo_seguro() -> dict:
+    """Lista de ações da página Ao vivo e o histórico dos contratos futuros para os prazos acima de 1 dia."""
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
@@ -791,6 +794,8 @@ def fiscal_seguro(macro: dict) -> dict:
 
 
 def main(n: int) -> None:
+    """Gera o site: calcula os blocos, separa o que cada página usa e grava docs/*.html, docs/vendor e o índice da busca. n = pregões com grade
+    intradiária."""
     A = DADOS / "anbima"
     dados = {
         "gerado": datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M"),

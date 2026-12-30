@@ -84,6 +84,7 @@ def dap_por_ano(a: pd.DataFrame, vivos: pd.DataFrame) -> pd.DataFrame:
 
 
 def ntnb(t: pd.DataFrame) -> list[dict]:
+    """Taxas de NTN-B para o quadro de vértices: prazos constantes (interpolados) desde 2015 e cada vencimento vivo."""
     if t.empty:
         return []
     t = t[t.titulo == "NTN-B"].dropna(subset=["tx_indicativa"])

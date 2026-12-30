@@ -137,6 +137,8 @@ def _media_geo(v: list) -> float | None:
 
 
 def montar() -> dict:
+    """Retorno esperado por classe nos próximos 5 anos, em % ao ano: pela taxa de hoje (carrego) e pela curva a termo, com o Focus. O método de
+    cada classe vai junto na tabela."""
     hoje_focus, F = _focus()
     a0 = int(hoje_focus[:4]) + (hoje_focus[5:7] > "06")  # no 1º semestre o ano corrente ainda entra; no 2º começa no seguinte
     anos = list(range(a0, a0 + N_ANOS))
@@ -177,7 +179,7 @@ def montar() -> dict:
                 {a: nom(IMA[k][0], a) for a in anos}, {a: nom(T[a][1], a) for a in anos})
     add("Crédito CDI+ – AAA", "Crédito AAA", "Crédito privado", f"CDI do ano composto com o spread AAA da ANBIMA no prazo médio do IDA-DI ({prazo_cred:.1f} anos). Sem desconto de perda por calote.".replace(".", ",", 1),
         {a: ((1 + cdi[a] / 100) * (1 + SP["aaa"] / 100) - 1) * 100 for a in anos})
-    add("Crédito CDI+ – AA", "Crédito AA", "Crédito privado", f"CDI do ano composto com o spread AA da ANBIMA no mesmo prazo. Sem desconto de perda por calote.",
+    add("Crédito CDI+ – AA", "Crédito AA", "Crédito privado", "CDI do ano composto com o spread AA da ANBIMA no mesmo prazo. Sem desconto de perda por calote.",
         {a: ((1 + cdi[a] / 100) * (1 + SP["aa"] / 100) - 1) * 100 for a in anos})
     if B:
         add("Ações Brasil (Ibovespa)", "Ações Brasil", "Renda variável", "Lucro/preço do Ibovespa hoje (P/L próprio da página) como retorno real de longo prazo + IPCA do Focus. Supõe P/L estável e lucro crescendo com a economia.",

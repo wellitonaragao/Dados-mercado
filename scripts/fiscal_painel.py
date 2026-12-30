@@ -76,6 +76,8 @@ def fred(cods) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ 1. fundamentos (mensal)
 def fundamentos() -> pd.DataFrame:
+    """Fundamentos fiscais por mês, em % do PIB (superávit positivo): dívida, primário, juros, primário que estabiliza a dívida e despesa real
+    em 12 meses."""
     s = sgs([13762, 13761, 4513, 5793, 5783, 5727, 4382, 4478, 13522])
     m = s[s.index >= "2002-01-01"].copy()
     f = pd.DataFrame(index=m.index)
@@ -159,6 +161,7 @@ def fundamentos() -> pd.DataFrame:
 
 # ------------------------------------------------------------------ 2. mercado (diário)
 def mercado(macro: dict) -> pd.DataFrame:
+    """Preços ligados ao risco fiscal, por dia: juro real, implícita, prêmio contra os EUA, correlação DI × dólar em 3 meses e resíduo do câmbio."""
     di = de_tab(macro.get("curva_di", {}))
     be = de_tab(macro.get("implicita_di", {}))
     if di.empty or be.empty:
@@ -235,6 +238,7 @@ def premio_ntnb(mk: pd.DataFrame, fo: pd.DataFrame) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ reação do mercado a eventos fiscais
 def eventos(mk: pd.DataFrame) -> list:
+    """Variação do DI de 10 anos, da NTN-B e do dólar em torno de cada evento fiscal (datas legais e as de config), com média por tipo."""
     m = mk.set_index("data")[["di10", "real10", "ptax"]].dropna(how="all")
     dias = m.index
     ev = []
@@ -300,6 +304,7 @@ def ifi_ref() -> dict:
 
 # ------------------------------------------------------------------ índices 0–100: fundamentos e mercado
 def indices(fm: pd.DataFrame, mk: pd.DataFrame) -> pd.DataFrame:
+    """Notas de 0 a 100 de fundamentos e de mercado: média dos percentis de cada componente na série inteira (100 = melhor do histórico). Mostradas desde 2010."""
     def pct(s, melhor_alto):
         r = s.rank(pct=True) * 100
         return r if melhor_alto else 100 - r
@@ -331,6 +336,7 @@ def focus() -> pd.DataFrame:
 
 # ------------------------------------------------------------------ leilões do Tesouro
 def leiloes() -> pd.DataFrame:
+    """Leilões do Tesouro por mês: financeiro por tipo de título (R$ bilhões), quanto da oferta foi aceito e prazo."""
     l = pd.read_csv(DADOS / "macro" / "leiloes_tesouro.csv")
     l = oferta_uma_vez(l[l.tipo.str.contains("Venda") & (l.data >= "2010-01-01")])
     l["mes"] = l.data.str[:7] + "-01"
@@ -350,6 +356,7 @@ def leiloes() -> pd.DataFrame:
 
 # ------------------------------------------------------------------ notícias com reação do mercado
 def noticias(mk: pd.DataFrame) -> list:
+    """Notícias fiscais dos últimos 90 dias com a variação do DI, da NTN-B e do dólar no pregão; depois das 17h, vale o pregão seguinte."""
     c = DADOS / "fiscal" / "noticias.csv"
     if not c.exists():
         return []
@@ -380,6 +387,7 @@ def fgv_series() -> dict:
 
 
 def montar(macro: dict) -> dict:
+    """Monta a página Fiscal: fundamentos, mercado, notas, termômetro, leilões, eventos, notícias e o ponto de partida do simulador."""
     fm = fundamentos()
     mk = mercado(macro)
     ix = indices(fm, mk) if len(mk) else pd.DataFrame(columns=["mes", "fundamentos", "mercado"])

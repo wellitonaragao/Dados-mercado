@@ -77,6 +77,7 @@ LINHAS_RTN = {"receita_total": "1. RECEITA TOTAL", "transferencias": "2. TRANSF"
 
 
 def rtn() -> None:
+    """Resultado do Tesouro Nacional: receitas, despesas e primário por mês, em valores correntes e reais, da planilha oficial."""
     url = _recurso("resultado-do-tesouro-nacional", lambda r: r["format"].upper() == "XLSX" and "serie" in r["url"].lower())
     x = pd.ExcelFile(io.BytesIO(_get(url).content))
     partes = []
@@ -156,6 +157,7 @@ def _temas(texto: str) -> list[str]:
 
 
 def noticias() -> None:
+    """Manchetes fiscais das agências públicas, filtradas por palavra-chave, em fiscal/noticias.csv."""
     linhas, erros = [], []
     for fonte, url in FEEDS.items():
         try:
@@ -171,7 +173,8 @@ def noticias() -> None:
                 continue
             try:
                 dt = parsedate_to_datetime(it.findtext("pubDate")).astimezone(BR)
-            except Exception:
+            except (TypeError, ValueError):  # notícia sem data legível: entra com a hora da leitura
+                print(f"  {fonte}: notícia sem data legível, fica com a hora da leitura: {tit[:80]}")
                 dt = datetime.now(BR)
             temas = _temas(tit + " " + desc[:400])
             if not temas or not tit:
@@ -201,6 +204,7 @@ RE_IFI_ALTO = [r"necess[aá]rio para estabilizar[^.]{0,80}?sobe de \d+,\d+ ?% pa
 
 
 def _ifi_ler(n: int, mes: int, ano: int):
+    """Baixa o relatório nº n da IFI e tira do texto o primário que estabiliza a dívida. None se o PDF não existir ou a frase não for achada."""
     url = f"https://www12.senado.leg.br/ifi/pdf/raf{n}_{MESES[mes - 1]}{ano}.pdf"
     try:
         r = requests.get(url, headers=CAB, timeout=120)
@@ -273,6 +277,7 @@ IND_PARES = {"GGXWDG_NGDP": "divida_bruta", "GGXONLB_G01_GDP_PT": "primario", "G
 
 
 def fmi_pares() -> None:
+    """Dívida, resultado, PIB e inflação do FMI para o Brasil e os países de comparação, desde 2010, em fmi_pares.csv."""
     linhas = []
     for ind, nome in IND_PARES.items():
         js = _get(f"https://www.imf.org/external/datamapper/api/v1/{ind}").json().get("values", {}).get(ind)

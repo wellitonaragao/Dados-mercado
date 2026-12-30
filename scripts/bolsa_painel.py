@@ -92,6 +92,7 @@ def _setor(s: str) -> str:
 
 
 def preco_lucro() -> dict:
+    """P/L, prêmio e dividend yield do Ibovespa para a página: série diária, quadro por setor, por papel e proventos por mês."""
     a = RAIZ / "dados" / "b3" / "pl_ibovespa.csv"
     e = RAIZ / "dados" / "b3" / "pl_empresas.csv"
     if not a.exists() or not e.exists():

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import difflib
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -68,6 +67,7 @@ def meta_ano(ano: int):
 
 # ------------------------------------------------------------------ indicadores
 def indicadores(pasta: Path) -> dict:
+    """Selic meta, efetiva e CDI, a diferença entre efetiva e meta (bps) e os últimos valores de liquidez e crédito."""
     meta_, efet, cdi = serie(pasta, 432), serie(pasta, 1178), serie(pasta, 4389)
     out = {"selic_meta": semanal(meta_), "selic_efetiva": semanal(efet), "cdi": semanal(cdi)}
     if len(efet) and len(meta_):
@@ -112,6 +112,7 @@ def indicadores(pasta: Path) -> dict:
 
 # ------------------------------------------------------------------ juro real e neutro
 def juro_real(pasta: Path) -> dict:
+    """Juro real ex-ante ((1 + Selic) / (1 + Focus 12 meses) − 1) contra o neutro que o Focus espera no longo prazo."""
     meta_ = serie(pasta, 432)
     f12 = pd.read_csv(pasta / "macro" / "focus_inflacao_12m.csv", dtype={"data": str}) if (pasta / "macro" / "focus_inflacao_12m.csv").exists() else pd.DataFrame()
     if f12.empty or meta_.empty:
@@ -139,6 +140,7 @@ def juro_real(pasta: Path) -> dict:
 
 # ------------------------------------------------------------------ monitor de expectativas
 def expectativas(pasta: Path, conf: dict, rfdados: dict | None = None) -> dict:
+    """Monitor do Focus: estatísticas por ano, revisão em 1, 4 e 13 semanas, dispersão, distância da meta e Selic por reunião contra a curva."""
     arq = pasta / "macro" / "focus_estatisticas.csv"
     if not arq.exists():
         return {}
@@ -268,6 +270,7 @@ def ciclos(c: pd.DataFrame) -> list[dict]:
 
 
 def tom(texto: str, lex: dict) -> dict:
+    """Tom de um texto por contagem de palavras: (aperto − afrouxamento) ÷ (aperto + afrouxamento), de −1 a +1; None sem palavras da lista."""
     t = texto.lower()
     def conta(lista):
         achados = {}
@@ -358,6 +361,7 @@ def reacao(pasta: Path, c: pd.DataFrame, conf: dict) -> list[dict]:
 
 
 def copom(pasta: Path, conf: dict) -> dict:
+    """Tudo do Copom na página: decisões, próximas reuniões, ciclos, tom e comparação de comunicados e atas, e reação do mercado."""
     c = decisoes(pasta)
     cal = json.loads(rf.CONF_COPOM.read_text(encoding="utf-8")) if rf.CONF_COPOM.exists() else {}
     hoje = c.data.max()
@@ -458,6 +462,7 @@ def estudo_ciclos(pasta: Path, ciclos_: list[dict], conf: dict) -> dict:
 
 
 def montar(pasta: Path = DADOS, rfdados: dict | None = None) -> dict:
+    """Monta a página Política monetária."""
     import extra_painel
     conf = json.loads(CONF.read_text(encoding="utf-8"))
     ind = indicadores(pasta)

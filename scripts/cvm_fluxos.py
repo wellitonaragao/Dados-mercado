@@ -16,7 +16,6 @@ import io
 import sys
 import time
 import zipfile
-from datetime import date
 
 import pandas as pd
 import requests
@@ -28,6 +27,7 @@ ARQUIVO = DADOS / "macro" / "cvm_fluxo_fundos.csv"
 
 
 def _baixar(url: str) -> bytes:
+    """Baixa um arquivo da CVM com 4 tentativas. Vazio se não existir (404); erro se não responder."""
     for tentativa in range(4):
         try:
             r = requests.get(url, timeout=300)
@@ -84,6 +84,7 @@ def montar_grupos(classe: pd.DataFrame, fundo: pd.DataFrame, hist: pd.DataFrame,
 
 
 def mes(aaaamm: str, mapa: pd.DataFrame) -> pd.DataFrame:
+    """Captação, resgate e patrimônio (R$ milhões) por dia e classe no mês, somando o informe diário e sem os fundos de cotas."""
     conteudo = _baixar(f"{BASE}/DOC/INF_DIARIO/DADOS/inf_diario_fi_{aaaamm}.zip")
     if not conteudo:
         return pd.DataFrame()
@@ -132,6 +133,7 @@ def sem_dias_parciais(out: pd.DataFrame, fracao: float = 0.5) -> pd.DataFrame:
 
 
 def atualizar(inicio: str | None = None) -> None:
+    """Refaz o mês atual e o anterior (ou desde inicio) em cvm_fluxo_fundos.csv, sem os dias que a CVM ainda não completou."""
     hoje = hoje_brasilia()
     if inicio:
         meses = pd.period_range(inicio, f"{hoje:%Y-%m}", freq="M")

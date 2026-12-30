@@ -39,7 +39,6 @@ FRED_EXT = {
 }
 FRED_PRAZO = {"BAMLC1A0C13Y": (2, "1 a 3 anos"), "BAMLC2A0C35Y": (4, "3 a 5 anos"), "BAMLC3A0C57Y": (6, "5 a 7 anos"),
               "BAMLC4A0C710Y": (8.5, "7 a 10 anos"), "BAMLC7A0C1015Y": (12.5, "10 a 15 anos"), "BAMLC8A0C15PY": (20, "acima de 15 anos")}
-FRED_MOODYS = {"DAAA": "Moody's Aaa (% a.a.)", "DBAA": "Moody's Baa (% a.a.)", "DGS10": "Treasury 10 anos (% a.a.)"}
 FRED_SLOOS = {"DRTSCILM": "Bancos que apertaram o crédito a empresas grandes e médias (% líquido)",
               "DRTSCIS": "Bancos que apertaram o crédito a empresas pequenas (% líquido)"}
 
@@ -129,6 +128,7 @@ def ler_ida() -> pd.DataFrame:
 
 
 def secundario(an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
+    """Debêntures no último dia da ANBIMA: spread de cada papel (bps ou % a.a.), medianas por prazo e papéis estressados (cerca de Tukey)."""
     if an.empty:
         return {}
     ult = an.data.max()
@@ -235,6 +235,7 @@ def excesso_ida_ipca() -> dict:
 
 # ---------------------------------------------------------------- emissões primárias (CVM)
 def ofertas() -> dict:
+    """Emissões de debêntures, CRI, CRA e notas comerciais registradas na CVM: por mês, em 12 meses, por emissor e as mais recentes (R$ bilhões)."""
     p = CRED / "ofertas_cvm.csv"
     if not p.exists():
         return {}
@@ -298,6 +299,7 @@ def _cadastro(c: pd.DataFrame) -> pd.DataFrame:
 
 
 def estoque(ida: pd.DataFrame, an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
+    """Carteira do IDA-GERAL no último dia: por indexador, emissor, setor e ano de vencimento; concentração (HHI) e papéis com desconto."""
     if ida.empty:
         return {}
     ult = ida.data.max()
@@ -338,6 +340,7 @@ def estoque(ida: pd.DataFrame, an: pd.DataFrame, ntnb: pd.DataFrame) -> dict:
 
 # ---------------------------------------------------------------- indicadores dos emissores (DFP da CVM)
 def emissores(ida: pd.DataFrame) -> dict:
+    """Dívida líquida (sobre patrimônio e sobre EBIT) e cobertura de juros dos emissores do IDA achados na CVM, pela última DFP."""
     p = CRED / "emissores_cvm.csv"
     if ida.empty or not p.exists():
         return {}
@@ -374,6 +377,7 @@ def _semanal(s: pd.DataFrame) -> list:
 
 
 def exterior() -> dict:
+    """Spreads corporativos dos EUA e de emergentes (ICE BofA), Moody's e pesquisa do Fed com bancos (SLOOS), via FRED, com percentil."""
     f = pd.read_csv(DADOS / "macro" / "externo_fred.csv", usecols=["codigo", "data", "valor"])
     out = {"oas": {}, "moodys": {}, "sloos": {}}
     for cod, nome in FRED_EXT.items():
@@ -413,6 +417,7 @@ def exterior() -> dict:
 
 # ---------------------------------------------------------------- ciclo de crédito no Brasil
 def ciclo() -> dict:
+    """Inadimplência das empresas, Selic, IBC-Br e prêmio do IDA-DI por mês, com as correlações entre eles."""
     s = pd.read_csv(DADOS / "macro" / "bcb_sgs.csv", usecols=["codigo", "data", "valor"])
     pega = lambda c: s[s.codigo == c].set_index("data").valor.sort_index()
     inad, selic, ibc = pega(21083), pega(432), pega(24364)
@@ -437,7 +442,8 @@ def ciclo() -> dict:
         prem = ((zm.ida / zm.ida.shift(12)) - (zm.cdi / zm.cdi.shift(12))) * 100
         prem.index = prem.index.to_period("M").to_timestamp()
         df["premio_ida_di"] = prem
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        avisar("prêmio do crédito (IDA-DI menos CDI) no ciclo de crédito", e)
         df["premio_ida_di"] = np.nan
     df["d_inad_12m"] = df.inad_pj - df.inad_pj.shift(12)
     df["d_selic_12m"] = df.selic - df.selic.shift(12)
@@ -601,6 +607,7 @@ def fluxo_credito(arquivo: Path | None = None) -> dict:
 
 # ---------------------------------------------------------------- tudo
 def montar() -> dict:
+    """Monta a página Crédito privado bloco a bloco; o bloco que falhar sai da página com aviso."""
     ntnb = ntnb_por_data()
     an = com_ntnb(ler_anbima(), ntnb)
     ida = ler_ida()

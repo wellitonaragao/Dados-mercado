@@ -13,6 +13,8 @@ import json
 import math
 from pathlib import Path
 
+from comum import avisar
+
 RAIZ = Path(__file__).resolve().parent.parent
 CONFIG = RAIZ / "config" / "alocacao.json"
 
@@ -47,7 +49,8 @@ def _ref_ifi():
     try:
         r = json.loads(p.read_text(encoding="utf-8"))["referencias"]
         return f"; na IFI, {_f(float(r[-1]['valor']), 1)}%"
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError, KeyError, IndexError) as e:  # a comparação sai do texto; a sugestão não muda
+        avisar("estimativa da IFI na sugestão de alocação", e)
         return ""
 
 
@@ -83,6 +86,8 @@ def _sinais(N: dict, RE: dict | None) -> dict:
 
 
 def montar(N: dict, analise: dict, RE: dict | None) -> dict:
+    """Sugestão por classe (acima, neutro ou abaixo): junta o sinal de preço da regra (config/alocacao.json) com a visão escrita na análise do
+    cenário."""
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     S = _sinais(N, RE)
     ideias = {i["classe"]: i for g in (analise.get("ideias") or {}).values() for i in g}

@@ -88,6 +88,11 @@ TEMAS = [
 _TEMAS = [(t, re.compile("|".join(ps))) for t, ps in TEMAS]
 
 
+def _falhou(o_que: str, erro) -> None:
+    """Uma consulta entre centenas falhou: o item fica vazio na página, e o log da coleta diz qual foi."""
+    print(f"  não lido: {o_que} ({type(erro).__name__}: {str(erro)[:120]})")
+
+
 def _sem_acento(s: str) -> str:
     return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
 
@@ -116,6 +121,7 @@ def tema_noticia(titulo: str) -> str:
 
 
 def _get(url: str, params: dict | None = None, tentativas: int = 4, timeout: int = 120) -> requests.Response:
+    """Baixa uma URL com até 4 tentativas; erro com o último motivo se não vier."""
     ultimo = None
     for i in range(tentativas):
         try:
@@ -177,7 +183,8 @@ def _principal_camara(vt: pd.DataFrame) -> None:
         if pid != str(r.proposicao_id) and pid not in cache:
             try:
                 cache[pid] = _json(f"{CAMARA}/proposicoes/{pid}", rapido=True)["dados"]
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                _falhou(f"proposição {pid} da Câmara", e)
                 cache[pid] = None
         d = cache.get(pid) if pid != str(r.proposicao_id) else None
         if not (d and d.get("siglaTipo") in TIPOS_ANDAMENTO):
@@ -204,7 +211,8 @@ def _citada_camara(descricao: str, cache: dict) -> dict | None:
         try:
             ds = _json(f"{CAMARA}/proposicoes", {"siglaTipo": sig, "numero": num, "ano": ano}, rapido=True)["dados"]
             cache[k] = _json(f"{CAMARA}/proposicoes/{ds[0]['id']}", rapido=True)["dados"] if ds else None
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            _falhou(f"proposição {k} da Câmara", e)
             cache[k] = None
     return cache[k]
 
@@ -236,18 +244,22 @@ def _exercicio_camara(dep: str, ini: date, fim: date) -> list[tuple[str, str]]:
 
 
 def camara_atuacao(ano: int, vt: pd.DataFrame, votos: pd.DataFrame, hoje: date) -> pd.DataFrame:
+    """Atuação de cada deputado no ano: presença em votações, proposições, relatorias e discursos, contados só no período de exercício."""
     deps = pd.DataFrame(_json(f"{CAMARA}/deputados", {"itens": 1000, "ordem": "ASC", "ordenarPor": "nome"})["dados"])
     ini, fim = date(ano, 1, 1), hoje
     datas_vot = vt[["id", "data"]]
 
     def um(dep):
+        """Período de exercício e discursos de um deputado; None nos discursos quando a consulta falha."""
         try:
             per = _exercicio_camara(dep, ini, fim)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001 - sem o período de exercício, vale o ano todo
+            _falhou(f"período de exercício do deputado {dep}", e)
             per = [(ini.isoformat(), fim.isoformat())]
         try:
             disc = _discursos_camara(dep, ini.isoformat(), fim.isoformat())
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            _falhou(f"discursos do deputado {dep}", e)
             disc = None
         return dep, per, disc
 
@@ -299,6 +311,7 @@ def _relatorias_camara(ano: int, prop_ano: pd.DataFrame) -> pd.Series:
 
 
 def camara_pauta(ini: date, fim: date) -> list[dict]:
+    """Itens das sessões deliberativas da Câmara entre as datas, com link para cada proposição."""
     ev = _json(f"{CAMARA}/eventos", {"dataInicio": ini.isoformat(), "dataFim": fim.isoformat(), "itens": 500, "ordem": "ASC", "ordenarPor": "dataHoraInicio"})["dados"]
     ev = [e for e in ev if "Deliberativ" in (e.get("descricaoTipo") or "") and "Não Deliberativ" not in (e.get("descricaoTipo") or "")]
     itens = []
@@ -306,7 +319,8 @@ def camara_pauta(ini: date, fim: date) -> list[dict]:
     def pauta(e):
         try:
             return e, _json(f"{CAMARA}/eventos/{e['id']}/pauta")["dados"]
-        except Exception:  # noqa: BLE001
+        except Exception as erro:  # noqa: BLE001
+            _falhou(f"pauta do evento {e['id']} da Câmara", erro)
             return e, []
 
     with ThreadPoolExecutor(6) as ex:
@@ -356,6 +370,7 @@ AUSENTE_SEM_JUST = {"NCom", "AUSENTE", "Ausente"}
 
 
 def senado_votacoes(ano: int, hoje: date) -> list[dict]:
+    """Votações nominais do Senado no ano, sem repetição, lidas em blocos de 60 dias."""
     out, ini = [], date(ano, 1, 1)
     while ini <= hoje:  # em blocos de 60 dias
         fim = min(ini + timedelta(days=59), hoje)
@@ -376,6 +391,7 @@ def _primeiro_autor(autoria: str, nome: str) -> bool:
 
 
 def senado_atuacao(ano: int, vots: list[dict], hoje: date) -> pd.DataFrame:
+    """Atuação de cada senador em exercício no ano: presença em votações, proposições, relatorias e discursos."""
     sen = _json(f"{SENADO}/senador/lista/atual")["ListaParlamentarEmExercicio"]["Parlamentares"]["Parlamentar"]
     linhas = {}
     for s in sen:
@@ -399,16 +415,19 @@ def senado_atuacao(ano: int, vots: list[dict], hoje: date) -> pd.DataFrame:
     df["presenca"] = (100 * df.votou / df.votacoes.where(df.votacoes > 0)).round(1)
 
     def extras(r):
+        """Proposições e relatorias de um senador; None no que a consulta não trouxer."""
         cod, nome = r["id"], r["nome"]
         try:
             ps = _json(f"{SENADO}/processo", {"codigoParlamentarAutor": cod, "ano": ano})
             prop = sum(1 for p in ps if (p.get("identificacao") or "").split(" ")[0] in TIPOS_PROPOSTA and _primeiro_autor(p.get("autoria"), nome))
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            _falhou(f"proposições do senador {cod}", e)
             prop = None
         try:
             rl = _json(f"{SENADO}/processo/relatoria", {"codigoParlamentar": cod, "tramitando": "S"})
             rel = len({x["idProcesso"] for x in rl if not x.get("dataDestituicao") and (x.get("identificacaoProcesso") or "").split(" ")[0] in TIPOS_ANDAMENTO})
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            _falhou(f"relatorias do senador {cod}", e)
             rel = None
         return cod, prop, rel
 
@@ -421,6 +440,7 @@ def senado_atuacao(ano: int, vots: list[dict], hoje: date) -> pd.DataFrame:
 
 
 def _discursos_senado(ano: int, hoje: date) -> pd.Series:
+    """Número de discursos em plenário por código de senador no ano, lido mês a mês."""
     cont: dict[int, int] = {}
     ini = date(ano, 1, 1)
     while ini <= hoje:
@@ -436,6 +456,7 @@ def _discursos_senado(ano: int, hoje: date) -> pd.Series:
 
 
 def senado_pauta(ini: date, fim: date) -> list[dict]:
+    """Itens do plenário do Senado e do Congresso entre as datas, com link para cada matéria."""
     itens = []
     meses = sorted({ini.replace(day=1), fim.replace(day=1)})
     for m in meses:
@@ -483,6 +504,7 @@ def _relator_parecer(p: str) -> str:
 
 # ================================================================ juntando
 def votacoes_tabela(vt: pd.DataFrame, sv: list[dict]) -> pd.DataFrame:
+    """Junta as votações da Câmara e do Senado numa tabela só, com tema, placar e link."""
     linhas = []
     for _, r in vt.iterrows():
         ident = f"{r.proposicao_siglaTipo} {r.proposicao_numero}/{r.proposicao_ano}" if pd.notna(r.proposicao_siglaTipo) else ""
@@ -553,6 +575,7 @@ def propostas_andamento(vot: pd.DataFrame, pauta: list[dict], hoje: date) -> lis
 
 
 def _senado_passos(cod: str, n: int = 6) -> tuple[list[dict], str]:
+    """Últimos n passos de uma matéria no Senado e a situação atual."""
     ps = _json(f"{SENADO}/processo", {"codigoMateria": cod})
     if not ps:
         return [], ""
@@ -568,6 +591,7 @@ def _senado_passos(cod: str, n: int = 6) -> tuple[list[dict], str]:
 
 
 def noticias() -> pd.DataFrame:
+    """Manchetes de política dos feeds, sem repetição e com o tema de cada uma. Avisa os feeds que falharam."""
     linhas, erros = [], []
     for fonte, url in FEEDS.items():
         try:
@@ -588,7 +612,8 @@ def noticias() -> pd.DataFrame:
             except Exception:  # noqa: BLE001
                 try:
                     dt = datetime.fromisoformat((it.findtext(A + "updated") or it.findtext(A + "published") or "").replace("Z", "+00:00")).astimezone(BR)
-                except Exception:  # noqa: BLE001
+                except (ValueError, TypeError) as e:  # notícia sem data legível: entra com a hora da leitura
+                    _falhou(f"data da notícia de {fonte}", e)
                     dt = datetime.now(BR)
             if not tit or not re.match(r"https?://", link):  # só links web (nada de javascript: ou data: vindo do feed)
                 continue
@@ -606,6 +631,7 @@ def noticias() -> pd.DataFrame:
 
 
 def atualizar(hoje: date | None = None) -> int:
+    """Rotina da página Política: votações, atuação (uma vez por dia), pauta, propostas e notícias. A parte que falhar mantém o que já havia."""
     PASTA.mkdir(parents=True, exist_ok=True)
     hoje = hoje or datetime.now(BR).date()
     ano = hoje.year if hoje.month > 1 or hoje.day > 15 else hoje.year - 1   # começo de janeiro: ainda vale o ano anterior

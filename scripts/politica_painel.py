@@ -32,6 +32,7 @@ def _num(v):
 
 
 def montar() -> dict:
+    """Dados da página Política: pauta, propostas, votações, atuação e notícias, lidos do que a coleta guardou."""
     if not P.exists():
         return {}
     resumo = _ler_json("resumo.json", {})

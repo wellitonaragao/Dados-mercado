@@ -103,6 +103,7 @@ def _uma_base(novos: pd.DataFrame, velho: pd.DataFrame) -> pd.DataFrame:
 
 
 def _gravar(novos: pd.DataFrame) -> int:
+    """Junta os eventos novos ao calendário guardado: mantém o consenso lido antes da divulgação e completa o resultado. Devolve o total de linhas."""
     ARQ_CAL.parent.mkdir(parents=True, exist_ok=True)
     velho = pd.read_csv(ARQ_CAL, dtype=str) if ARQ_CAL.exists() else pd.DataFrame(columns=COLUNAS, dtype=str)
     novos = _uma_base(novos, velho)
@@ -124,6 +125,7 @@ def _gravar(novos: pd.DataFrame) -> int:
 
 
 def calendario(desde: date | None = None) -> None:
+    """Lê o calendário econômico da Nasdaq por semanas, de 10 dias atrás (ou desde) a 10 dias à frente, em paralelo e com limite de tempo."""
     hoje = datetime.now(BR).date()
     ini = desde or (hoje - timedelta(days=10))
     fim = hoje + timedelta(days=10)
@@ -153,6 +155,7 @@ def calendario(desde: date | None = None) -> None:
 
 
 def cli() -> None:
+    """Grava o indicador antecedente da OCDE (CLI) dos países de CLI_PAISES, desde 1995."""
     obb = _obb()
     linhas = []
     for c, nome in CLI_PAISES.items():

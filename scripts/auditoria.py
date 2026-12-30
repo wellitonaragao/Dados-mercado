@@ -23,7 +23,6 @@ Status:
 from __future__ import annotations
 
 import io
-import json
 import random
 import sys
 import time
@@ -56,6 +55,7 @@ def reg(grupo, serie, arquivo, status, detalhe="", salvo_data="", salvo_valor=No
 
 
 def get(url, tent=6, cab=None, json_ok=False, **kw):
+    """Baixa uma URL com até 6 tentativas; com json_ok, tenta de novo se a resposta 200 não for JSON. Levanta erro se nenhuma der certo."""
     ult = None
     for i in range(tent):
         try:
@@ -142,6 +142,7 @@ def ler(caminho, **kw):
 
 # ======================================================================= BCB SGS
 def g_sgs():
+    """Confere bcb_sgs.csv com o Banco Central: mensais por inteiro; diárias, os últimos 3 anos e 3 anos antigos sorteados."""
     import macro
     s = ler(DADOS / "macro" / "bcb_sgs.csv", dtype={"data": str})
     for cod, (nome, per) in macro.SGS.items():
@@ -198,6 +199,7 @@ def g_sgs():
 
 # ======================================================================= Focus
 def _olinda(recurso, filtro, campos):
+    """Consulta a API Olinda (Focus) por páginas de 10 mil linhas até acabar."""
     from urllib.parse import quote
     base = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
     linhas, pular = [], 0
@@ -213,6 +215,7 @@ def _olinda(recurso, filtro, campos):
 
 
 def g_focus():
+    """Confere cada arquivo do Focus com a API do Banco Central, valor a valor nas mesmas datas."""
     M = DADOS / "macro"
     casos = [
         ("focus_anuais.csv", "ExpectativasMercadoAnuais", "baseCalculo eq 0", "Indicador,Data,DataReferencia,Mediana,Media,numeroRespondentes",
@@ -277,23 +280,6 @@ def g_focus():
             reg("Focus (BCB)", arq, f"dados/macro/{arq}", "erro_fonte", str(e)[:160])
 
 
-# ======================================================================= Copom
-def g_copom():
-    try:
-        js = get("https://www.bcb.gov.br/api/servico/sitebcb/copom/comunicados?quantidade=400").json().get("conteudo", [])
-        f = {int(c["nro_reuniao"]): c.get("titulo", "") for c in js if c.get("nro_reuniao")}
-        x = ler(DADOS / "macro" / "copom.csv")
-        falta = sorted(set(f) - set(x.reuniao))
-        x = x.set_index("reuniao")
-        dif = [r for r in f if r in x.index and str(x.loc[r, "titulo"]).strip() != f[r].strip()]
-        st = "ok" if not falta and not dif else ("atrasado" if falta else "diferente")
-        reg("Copom (BCB)", "decisões do Copom", "dados/macro/copom.csv", st,
-            f"{len(f)} reuniões na fonte; faltam {falta[-3:]}; títulos diferentes: {dif[-3:]}" if st != "ok" else f"{len(f)} reuniões conferidas",
-            x.data.max(), x.selic.iloc[-1], "", None, len(f))
-    except Exception as e:  # noqa: BLE001
-        reg("Copom (BCB)", "decisões do Copom", "dados/macro/copom.csv", "erro_fonte", str(e)[:160])
-
-
 # ======================================================================= FRED
 def fred_csv(cod):
     df = fred_serie(cod, lambda u: get(u, cab={}).text)
@@ -304,6 +290,7 @@ MENSAIS_REVISAVEIS = ("CPI", "PCE", "PAYEMS", "UNRATE", "SBEA", "RECPRO", "SAHM"
 
 
 def g_fred():
+    """Confere as séries do FRED (externo_fred.csv, Fed Funds e SOFR) com a fonte; as mensais podem ter sido revisadas."""
     import macro
     f = ler(DADOS / "macro" / "externo_fred.csv", dtype={"data": str})
     cache = {}
@@ -341,6 +328,7 @@ def g_fred():
 
 # ======================================================================= Yahoo
 def g_yahoo():
+    """Confere preços e dividendos do Yahoo (mercados_globais, dividendos e os ETFs do índice 80/20) baixando cada ativo de novo."""
     import yfinance as yf
     import global_dados as gd
     m = ler(DADOS / "macro" / "mercados_globais.csv", dtype={"data": str}).set_index("data")
@@ -435,6 +423,7 @@ def _ultimos_du(n):
 
 
 def g_anbima():
+    """Roda os coletores da ANBIMA sem gravar (a gravação é trocada por uma captura) e compara com o que está nos arquivos."""
     import anbima
     import indices_anbima as ia
     capt: dict = {}
@@ -497,6 +486,8 @@ def g_anbima():
 
 # ======================================================================= B3
 def g_b3():
+    """Confere os ajustes de DI1 e DAP dos últimos pregões com a B3, se falta algum pregão nos resumos e se o último negócio bate com o ajuste
+    do dia."""
     import b3_ajustes
     import b3_futuros
     x = ler(DADOS / "b3" / "ajustes.csv", dtype={"data": str})
@@ -567,6 +558,8 @@ def g_b3():
 
 # ======================================================================= arquivos inteiros refeitos pelo próprio coletor (pasta temporária)
 def _refazer(modulo, funcoes, arquivos, grupo):
+    """Roda funções de um coletor numa pasta temporária e compara os arquivos refeitos com os guardados. arquivos: (nome, chaves, coluna de
+    valor, se a fonte revisa)."""
     import importlib
     import tempfile
     mod = importlib.import_module(modulo)
@@ -621,6 +614,7 @@ def _refazer(modulo, funcoes, arquivos, grupo):
 
 
 def g_macro_outros():
+    """Refaz e compara os arquivos de Copom, IBGE, Fed de NY, Tesouro, BIS, BCE, Eurostat, OCDE e FMI."""
     _refazer("macro", ["copom", "pib", "atividade_ibge", "premio_prazo", "leiloes", "calendario"], [
         ("copom.csv", ["reuniao"], "selic", False),
         ("pib_ibge.csv", ["data"], "pib_4tri", True),
@@ -650,6 +644,7 @@ GRUPOS = {"sgs": g_sgs, "focus": g_focus, "fred": g_fred, "yahoo": g_yahoo,
 
 
 def relatorio():
+    """Grava auditoria/resultado.csv e auditoria/relatorio.md, com os problemas primeiro."""
     SAIDA.mkdir(exist_ok=True)
     df = pd.DataFrame(RES)
     df.to_csv(SAIDA / "resultado.csv", index=False)

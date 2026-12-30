@@ -160,6 +160,7 @@ def _gravar(nome: str, df: pd.DataFrame, chaves: list[str], registrar: bool = Tr
 
 # ---------------------------------------------------------------- inflação
 def ipca_grupos() -> None:
+    """IPCA por grupo (variação e peso) do IBGE em ipca_grupos.csv; duas tabelas do SIDRA cobrem 2012-2019 e desde 2020."""
     cats = ",".join(map(str, GRUPOS_IPCA))
     partes = []
     for tabela in (1419, 7060):  # 1419: jan/2012 a dez/2019; 7060: desde jan/2020 (mesma estrutura de grupos)
@@ -217,6 +218,7 @@ def carga_mensal(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def energia() -> None:
+    """Carga média de energia do SIN (ONS, MW médios) por mês em energia_carga.csv; depois da 1ª vez, só relê os anos recentes."""
     caminho = PASTA / "energia_carga.csv"
     hoje = hoje_brasilia()
     anos = range(2000, hoje.year + 1) if not caminho.exists() else sorted({hoje.year, (hoje.replace(day=1) - pd.Timedelta(days=1)).year})
@@ -235,6 +237,7 @@ def energia() -> None:
 
 
 def _comex(fluxo: str, ano: int) -> pd.DataFrame:
+    """Exportação ou importação mensal de um ano (US$ FOB) no Comex Stat do MDIC. Erro depois de 4 tentativas."""
     for i in range(4):
         try:
             r = requests.post("https://api-comexstat.mdic.gov.br/general", headers={**CAB, "Content-Type": "application/json"}, timeout=120,
@@ -349,6 +352,7 @@ def anp_brasil(txt: str) -> pd.DataFrame:
 
 
 def anp() -> None:
+    """Vendas de combustíveis no Brasil (m³ por mês e produto) da ANP em anp_vendas.csv; procura o link atual na página."""
     url = ANP_ARQUIVO
     try:  # o nome do arquivo muda quando a ANP fecha um ano; procura o link atual na página
         achados = re.findall(r'href="([^"]*vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-[^"]+\.csv)"', _get(ANP_PAGINA).text)
@@ -365,6 +369,7 @@ def anp() -> None:
 
 # ---------------------------------------------------------------- trabalho
 def pnad() -> None:
+    """Subutilização, massa de renda, participação e informalidade da PNAD Contínua (IBGE) em pnad.csv."""
     linhas = []
     # subutilização composta = (desocupados + subocupados por insuficiência de horas + força de trabalho potencial) ÷ força ampliada
     df = _sidra("t/6438/n1/all/v/1641/p/all/c604/40286,40287").dropna(subset=["valor"])
@@ -400,6 +405,7 @@ def guardar_nowcasts() -> None:
 
 
 def atualizar() -> int:
+    """Coleta todas as fontes da página Economia real; a que falhar mantém o arquivo antigo. Devolve o número de erros."""
     PASTA.mkdir(parents=True, exist_ok=True)
     erros = 0
     for nome, f in (("IPCA por grupo (IBGE)", ipca_grupos), ("IPP (IBGE)", ipp), ("PIB trimestral (IBGE)", pib_componentes),

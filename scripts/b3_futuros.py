@@ -52,6 +52,7 @@ def contratos_possiveis(prod: str, d: date) -> list[str]:
 
 
 def baixar(sessao: requests.Session, ticker: str, d: date) -> tuple[str, bytes | None]:
+    """Baixa os negócios de um contrato num pregão. Devolve (contrato, conteúdo), com None se não houve negócio; erro depois de 4 tentativas."""
     url = URL.format(ticker=ticker, data=d.isoformat())
     for tentativa in range(4):
         try:
@@ -75,6 +76,7 @@ def ler_zip(conteudo: bytes) -> pd.DataFrame:
 
 
 def limpar(df: pd.DataFrame, d: date) -> pd.DataFrame:
+    """Tira os negócios cancelados e converte taxa, quantidade e hora (Brasília). Uma linha por negócio, em ordem de hora."""
     # Cancelamentos vêm com AcaoAtualizacao = 2 e o mesmo identificador do negócio original.
     cancelados = set(df.loc[df.AcaoAtualizacao == "2", ["CodigoInstrumento", "CodigoIdentificadorNegocio"]]
                      .itertuples(index=False, name=None))

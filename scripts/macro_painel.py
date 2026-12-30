@@ -107,6 +107,7 @@ def semanal_antes(df: pd.DataFrame, anos: int = 3, chave: list[str] | None = Non
 
 # ------------------------------------------------------------------ séries
 def series_sgs(s: pd.DataFrame) -> dict:
+    """Séries do Banco Central para a página, {código: {d, v}}: semanais no passado, diárias nos últimos anos; a Selic só nas mudanças."""
     out = {}
     for cod, g in s.dropna(subset=["valor"]).groupby("codigo"):
         g = g.sort_values("data")
@@ -133,6 +134,7 @@ def serie(s: pd.DataFrame, cod: int) -> pd.Series:
 
 
 def focus_tabelas(hoje: str) -> dict:
+    """Focus anual e Top 5 por semana, com o quadro das últimas 4 semanas para os anos à frente."""
     a, t = ler("focus_anuais.csv"), ler("focus_top5.csv")
     out = {}
     if len(a):
@@ -184,6 +186,7 @@ def data_reuniao(conhecidas: dict, k: int, ano: int) -> tuple[str | None, bool]:
 
 
 def copom_tabelas(s: pd.DataFrame) -> tuple[dict, dict]:
+    """Decisões do Copom com a variação em bps; sem taxa no título, vale a Selic do dia seguinte. Devolve também a leitura da última."""
     c = ler("copom.csv")
     if c.empty:
         return {"colunas": [], "linhas": []}, {}
@@ -218,6 +221,7 @@ def copom_tabelas(s: pd.DataFrame) -> tuple[dict, dict]:
 
 
 def leiloes_ntnb() -> dict:
+    """Leilões de NTN-B desde 2012 por vencimento: oferta, venda nas duas voltas (%), taxas e distância da taxa ANBIMA do dia (bps)."""
     l = ler("leiloes_tesouro.csv")
     cols = ["data", "vencimento", "oferta", "vendido", "pct1", "pct2", "taxa_media", "taxa_corte", "financeiro", "voltas", "anbima", "dif_bps"]
     if l.empty:
@@ -351,6 +355,7 @@ def completar_ettj(e: pd.DataFrame) -> pd.DataFrame:
 
 
 def inflacao_implicita(s: pd.DataFrame, focus_a: pd.DataFrame) -> tuple[dict, dict]:
+    """Inflação implícita na ETTJ por prazo e por ano, ao lado do Focus. Implícita = (1 + nominal) / (1 + real) − 1."""
     e = completar_ettj(pd.read_csv(DADOS / "anbima" / "ettj.csv", dtype={"data": str})).dropna(subset=["real", "nominal"])
     i12 = ler("focus_inflacao_12m.csv")
     f12 = pd.Series(dtype=float)
@@ -405,6 +410,7 @@ def juro_real(s: pd.DataFrame) -> dict:
 
 
 def externo_series() -> dict:
+    """Séries do FRED para a página; a meta do Fed só nas mudanças, as outras semanais no passado."""
     e = ler("externo_fred.csv")
     out = {}
     if e.empty:
@@ -731,6 +737,7 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
         return mensal(serie(s, cod).astype(float), "last")
 
     def bloco(sinais):
+        """Situação de um grupo de sinais: valor atual, limite, se está em alerta e a parcela de sinais em alerta por mês."""
         itens, df = [], {}
         for chave, nome, ser, teste, limite, fmt, explic in sinais:
             ser = ser.dropna()
@@ -820,6 +827,7 @@ def termometros(s: pd.DataFrame, curva: dict) -> dict:
 
 
 def calendario_tab(copom: pd.DataFrame) -> dict:
+    """Agenda dos próximos meses: divulgações coletadas e reuniões do Copom, marcadas como estimadas quando não há data oficial."""
     cal = ler("calendario.csv")
     linhas = cal.to_dict("records") if len(cal) else []
     hoje = date.today().isoformat()
@@ -909,6 +917,7 @@ def implicita_ntnb_di() -> tuple[dict, dict]:
 
 
 def fluxo_fundos() -> dict:
+    """Captação (R$ bilhões) e patrimônio (R$ trilhões) dos fundos por mês e classe; o patrimônio usa só dias completos."""
     f = ler("cvm_fluxo_fundos.csv")
     if f.empty:
         return {"colunas": [], "linhas": []}
@@ -935,6 +944,7 @@ def global_painel(s: pd.DataFrame) -> dict:
 
 
 def montar() -> dict:
+    """Monta o bloco macro usado por Brasil, Atividade, Exterior e Resumo: séries, Focus, Copom, curvas, implícita, fundos e termômetros."""
     s = ler("bcb_sgs.csv")
     if s.empty:
         return {}
@@ -1008,7 +1018,7 @@ def montar() -> dict:
         "fluxo_fundos": fluxo_fundos(),
         "surpresas": surpresas(s),
         "projecoes_anbima": (tab(ler("projecoes_anbima.csv"), ["indicador", "mes", "projecao", "data_coleta_anbima", "data_validade"])
-                             if (PASTA_M := DADOS / "macro" / "projecoes_anbima.csv").exists() else {"colunas": [], "linhas": []}),
+                             if (DADOS / "macro" / "projecoes_anbima.csv").exists() else {"colunas": [], "linhas": []}),
         "copom_prob": copom_probabilidades(),
         "extras": extras(s),
         "calendario": calendario_tab(ler("copom.csv")),

@@ -84,6 +84,8 @@ def icones_perdidos(antiga: Path, nova: bytes) -> set[str]:
 
 
 def atualizar(so_baixar: bool = False) -> int:
+    """Procura versão nova do D3 e do Lucide e guarda em scripts/vendor; não troca se algum ícone usado no site sumir da versão nova. Devolve o
+    número de erros."""
     conf, erros = json.loads(VERSOES.read_text(encoding="utf-8")), 0
     for nome, c in conf.items():
         try:

@@ -27,6 +27,7 @@ DIAS = 30  # janela de boletins consultados (o boletim aceita até D-21 dias út
 
 
 def _boletim(d: date) -> tuple[date, dict] | None:
+    """Lê o boletim diário de participação dos investidores: (data de referência, {tipo: compras e vendas acumuladas no mês}). None se não houver."""
     for i in range(3):
         try:
             r = requests.post(URL.format(d=d.isoformat()), json={}, headers=CAB, timeout=60)
@@ -48,6 +49,7 @@ def _boletim(d: date) -> tuple[date, dict] | None:
 
 
 def atualizar(hoje: date | None = None) -> int:
+    """Relê os boletins dos últimos dias, transforma o acumulado do mês em saldo diário por tipo de investidor e grava. 0 = ok, 1 = nada lido."""
     hoje = hoje or date.today()
     lidos: dict[date, dict] = {}
     for k in range(DIAS + 1):
