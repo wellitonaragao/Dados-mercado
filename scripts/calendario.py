@@ -155,12 +155,12 @@ def calendario(desde: date | None = None) -> None:
 
 
 def cli() -> None:
-    """Grava o indicador antecedente da OCDE (CLI) dos países de CLI_PAISES, desde 1995."""
+    """Grava o indicador antecedente da OCDE (CLI) dos países de CLI_PAISES, desde o primeiro mês publicado (EUA, 1955)."""
     obb = _obb()
     linhas = []
     for c, nome in CLI_PAISES.items():
         try:
-            df = obb.economy.composite_leading_indicator(provider="oecd", country=c, start_date="1995-01-01").to_df().reset_index()
+            df = obb.economy.composite_leading_indicator(provider="oecd", country=c, start_date="1955-01-01").to_df().reset_index()
             linhas += [(str(r.date)[:10], nome, round(float(r.value), 4)) for r in df.itertuples() if pd.notna(r.value)]
         except Exception as e:  # noqa: BLE001
             print(f"  OCDE CLI {nome}: {e}")
@@ -169,7 +169,7 @@ def cli() -> None:
     out = pd.DataFrame(linhas, columns=["mes", "pais", "cli"])
     if ARQ_CLI.exists():  # a OCDE às vezes devolve só parte dos meses: o que já estava guardado fica
         out = pd.concat([pd.read_csv(ARQ_CLI), out], ignore_index=True)
-    out = out[out.mes >= "1995-01-01"].drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
+    out = out.drop_duplicates(["mes", "pais"], keep="last").sort_values(["pais", "mes"])
     ARQ_CLI.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(ARQ_CLI, index=False)
     print(f"  OCDE CLI: {out.pais.nunique()} países, até {out.mes.max()}")

@@ -2,7 +2,7 @@
 
 Fonte: arquivo público DD-MM-AAAA_NEGOCIOSAVISTA da B3, um por contrato:
     https://arquivos.b3.com.br/rapinegocios/tickercsv/<CONTRATO>/<AAAA-MM-DD>
-A B3 mantém só os ~20 pregões mais recentes nesse endereço.
+A B3 mantém só os ~20 pregões mais recentes nesse endereço; scripts/arquivo_b3.py guarda todos.
 
 Produtos:
     DI1  Futuro de DI de um dia (taxa pré). Vence no 1º dia útil do mês.
@@ -11,7 +11,7 @@ Produtos:
 Saídas, por produto (di1 ou dap) e pregão:
     dados/<produto>/barras_1min/AAAA/AAAA-MM-DD.csv.gz   barras de 1 minuto por contrato
     dados/<produto>/resumo_diario.csv                     uma linha por contrato e pregão (acumulado)
-    brutos/<produto>/AAAA-MM-DD/*.zip                     arquivos originais (vão para a Release do GitHub)
+    brutos/<produto>/AAAA-MM-DD/*.zip                     arquivos originais (arquivo_b3.py guarda para sempre)
 """
 from __future__ import annotations
 

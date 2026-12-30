@@ -118,6 +118,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/trava_dados.py || echo "::error::a trava dos dados não rodou"  # o histórico só cresce: linha que sumiu volta
           git add dados config
           if git diff --cached --quiet; then
             echo "Nada novo para gravar."
@@ -202,27 +203,12 @@ jobs:
           done
           exit 1
 
-      - name: Guardar arquivos brutos da B3 como Releases
+      # A B3 só deixa no ar os 20 pregões mais recentes: aqui eles ficam para sempre (Release negocios-b3-AAAA).
+      - name: Guardar os negócios da B3 no arquivo permanente
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          shopt -s nullglob
-          for pasta in brutos/*/*/; do
-            produto=$(basename "$(dirname "$pasta")")
-            dia=$(basename "$pasta")
-            tag="$produto-$dia"
-            arquivos=("$pasta"*.zip)
-            [ ${#arquivos[@]} -eq 0 ] && continue
-            nome=$(echo "$produto" | tr '[:lower:]' '[:upper:]')
-            if gh release view "$tag" >/dev/null 2>&1; then
-              gh release upload "$tag" "${arquivos[@]}" --clobber
-            else
-              gh release create "$tag" "${arquivos[@]}" \
-                --title "$nome – negócios brutos de $dia" \
-                --notes "Arquivos originais da B3 (DD-MM-AAAA_NEGOCIOSAVISTA), um por contrato $nome, pregão de $dia."
-            fi
-          done
+        run: python scripts/arquivo_b3.py
 
   publicar:
     needs: coletar

@@ -297,6 +297,7 @@ def cli() -> dict:
     if not ARQ_CLI.exists():
         return {}
     c = pd.read_csv(ARQ_CLI)
+    c = c[c.mes >= "1995-01-01"]  # o gráfico compara os países desde a mesma data; o arquivo começa antes
     return {p: {"d": g.mes.tolist(), "v": [round(float(v), 2) for v in g.cli]} for p, g in c.groupby("pais")}
 
 

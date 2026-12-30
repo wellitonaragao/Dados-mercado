@@ -61,6 +61,11 @@ A segunda conferência roda sozinha no GitHub todo dia 3 e abre uma issue se ach
 
 Convenções: taxas em % ao ano, base 252, salvo aviso; `bps` são pontos-base; datas em `AAAA-MM-DD`; horários de Brasília. Dado que falta fica vazio: não vira zero nem repete o anterior.
 
+## Os dados só crescem
+
+- `scripts/trava_dados.py` roda depois de cada coleta: linha que existia e sumiu volta para o arquivo, com aviso na execução. Valor revisado pela fonte fica com o novo. As exceções (retratos de um momento, como a agenda por vir) estão no começo do programa, com o motivo.
+- `scripts/arquivo_b3.py` guarda todos os negócios de DI1 e DAP na Release `negocios-b3-AAAA`. A B3 só deixa 20 pregões no ar. O programa não apaga nem substitui arquivo guardado.
+
 ## Limites do mapa
 
 - Ele é lido do código, sem rodar o site. Pode listar um arquivo a mais, quando uma função atende várias seções. Um teste roda parte das contas e confere que nenhum arquivo lido ficou de fora.

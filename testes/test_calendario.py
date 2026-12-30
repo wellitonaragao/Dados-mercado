@@ -105,4 +105,4 @@ def test_ocde_com_resposta_parcial_nao_apaga_o_guardado(monkeypatch, tmp_path):
     monkeypatch.setattr(calendario, "_obb", Falso)
     calendario.cli()
     d = pd.read_csv(f)
-    assert d.mes.tolist() == ["2014-11-01", "2014-12-01", "2015-01-01"] and d.cli.tolist() == [99.0, 99.2, 99.3]
+    assert d.mes.tolist() == ["1961-01-01", "2014-11-01", "2014-12-01", "2015-01-01"] and d.cli.tolist() == [98.0, 99.0, 99.2, 99.3]

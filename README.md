@@ -107,7 +107,7 @@ Todas saem do mesmo modelo (`scripts/tela/`, um arquivo por página ou assunto),
 | `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
 | `dados/macro/focus_dispersao.csv`, `rstar_hlw.csv`, `eua_indicadores.csv`, `bis_hiato_credito.csv` | Insumos das análises macro (ver METODOLOGIA.md, "Análises macro"): dispersão do Focus de IPCA, r* do Fed de Nova York, GDPNow, GSCPI, excess bond premium, PCE por oferta e demanda e hiato de crédito do BIS. Coletados por `scripts/coletar_analises.py` |
 | `config/juro_neutro.json` | Estimativas publicadas do juro real neutro do Brasil (nome, valor, data e fonte), mostradas na análise do juro neutro. Atualizar à mão quando sair estimativa nova |
-| Releases `di1-AAAA-MM-DD`, `dap-AAAA-MM-DD` | Arquivos originais da B3 (negócio a negócio), um .zip por contrato |
+| Release `negocios-b3-AAAA` | Todos os negócios de DI1 e DAP, um arquivo por produto e pregão (`DI1_2026-12-29.zip`), com os textos originais da B3. Gravado por `scripts/arquivo_b3.py`; não apagar: a B3 só guarda 20 pregões |
 
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
 O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste da B3.
