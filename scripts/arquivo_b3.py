@@ -5,7 +5,8 @@ a Release "negocios-b3-AAAA" do GitHub, com um arquivo por produto e pregão:
 
     DI1_2026-12-29.zip   os textos originais da B3, um por contrato, sem nenhuma alteração
 
-Roda depois de cada coleta. Confere os últimos pregões e guarda os que faltarem, com o que acabou de ser baixado
+Roda depois de cada coleta, sempre com pregões de dias anteriores (no próprio dia a B3 ainda publica versões parciais).
+Confere os últimos pregões e guarda os que faltarem, com o que acabou de ser baixado
 (pasta brutos/) ou buscando de novo na B3. Nunca apaga nem substitui um arquivo já guardado.
 
 Uso: python scripts/arquivo_b3.py       (precisa do comando gh, com permissão para gravar)
@@ -25,7 +26,7 @@ import pandas as pd
 import requests
 
 import b3_futuros
-from comum import BRUTOS, DADOS, avisar
+from comum import BRUTOS, DADOS, avisar, hoje_brasilia
 
 PREGOES_CONFERIDOS = 25  # um pouco mais do que a B3 guarda
 ESPERA = 15              # pregão incompleto e mais novo que isso fica para a próxima rodada: a B3 ainda tem o arquivo
@@ -61,7 +62,7 @@ def textos(zips: list[bytes]) -> dict[str, bytes]:
 
 
 def finais(arquivos: dict[str, bytes]) -> dict[str, bytes]:
-    """Só o texto definitivo de cada contrato. Durante o pregão a B3 publica versões parciais, com a hora no fim do nome
+    """Só o texto definitivo de cada contrato. No dia do pregão a B3 publica versões provisórias, com a hora no fim do nome
     (..._DI1F27_1828.txt); se a definitiva (sem hora) também estiver no arquivo, somar as duas contaria negócios em dobro."""
     return {n: b for n, b in arquivos.items() if re.sub(r"_\d{4}(?=\.txt$)", "", n) == n or re.sub(r"_\d{4}(?=\.txt$)", "", n) not in arquivos}
 
@@ -108,7 +109,7 @@ def main() -> None:
     listas: dict[str, dict[str, str]] = {}
     for prod in b3_futuros.PRODUTOS:
         tudo = pd.read_csv(DADOS / prod.lower() / "resumo_diario.csv", dtype={"data": str})
-        pregoes = sorted(tudo.data.unique())
+        pregoes = sorted(x for x in tudo.data.unique() if x < hoje_brasilia().isoformat())
         em_disco = {p.name for p in (BRUTOS / prod.lower()).glob("*-*-*")}
         for dia in sorted(set(pregoes[-PREGOES_CONFERIDOS:]) | (em_disco & set(pregoes))):
             release, nome, d = f"negocios-b3-{dia[:4]}", f"{prod}_{dia}.zip", date.fromisoformat(dia)
