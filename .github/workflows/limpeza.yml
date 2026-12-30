@@ -1,0 +1,36 @@
+name: Limpeza do repositório
+# Mantém só os ramos em uso. Apaga um ramo apenas quando o último commit dele é o que foi juntado à main (ou já faz parte dela):
+# nada que ainda não esteja na main é apagado. Os outros aparecem como aviso, para alguém decidir.
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "17 9 * * 0"  # domingo, 6h17 de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+concurrency: limpeza
+jobs:
+  ramos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          git for-each-ref refs/remotes/origin --format='%(refname:strip=3) %(objectname)' | while read -r ramo sha; do
+            case "$ramo" in HEAD|main|noticias|leituras) continue;; esac
+            aberto=$(gh pr list --state open --head "$ramo" --json number --jq length)
+            junto=$(gh pr list --state merged --head "$ramo" --json headRefOid --jq "[.[] | select(.headRefOid == \"$sha\")] | length")
+            if [ "$aberto" = 0 ] && { [ "$junto" != 0 ] || git merge-base --is-ancestor "$sha" origin/main; }; then
+              git push -q --force-with-lease="refs/heads/$ramo:$sha" origin ":refs/heads/$ramo" && echo "apagado: $ramo"
+            else
+              echo "::warning::ramo com conteúdo que não está na main: $ramo"
+            fi
+          done

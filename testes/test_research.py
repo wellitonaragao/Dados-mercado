@@ -250,18 +250,6 @@ def test_salvar_so_acrescenta_versoes(tmp_path, monkeypatch, briefing):
     assert [v["gerado"] for v in d["versoes"]] == ["2026-12-15 08:00", "2026-12-15 19:00"]   # a primeira continua lá
 
 
-def test_publicar_aplica_revisao(tmp_path, monkeypatch):
-    src = tmp_path / "b"
-    src.mkdir()
-    b = {"data": "2026-12-14", "entenda": [{"id": "dolar_alta"}, {"id": "vix"}]}
-    (src / "2026-12-14.json").write_text(json.dumps({"data": "2026-12-14", "versoes": [{"briefing": b}]}), encoding="utf-8")
-    monkeypatch.setattr(research, "revisao", lambda: {"notas": {"2026-12-14": ["Conferido."]}, "ocultar": {"2026-12-14": ["vix"]}})
-    assert research.publicar(tmp_path / "docs", src) == 1
-    x = json.loads((tmp_path / "docs" / "2026-12-14.json").read_text(encoding="utf-8"))
-    assert [e["id"] for e in x["entenda"]] == ["dolar_alta"] and x["notas_editor"] == ["Conferido."] and x["n_versoes"] == 1
-    assert research.arquivo(src)["datas"] == ["2026-12-14"]
-
-
 def test_revisao_valida():
     r = json.loads(research.REVISAO.read_text(encoding="utf-8"))
     assert isinstance(r["notas"], dict) and isinstance(r["ocultar"], dict)

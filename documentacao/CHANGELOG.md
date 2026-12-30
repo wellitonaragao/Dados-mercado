@@ -2,10 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: limpeza permanente
+
+- **Ramos.** Antes: 121 ramos antigos acumulados. **Depois:** o workflow `limpeza.yml` apaga cada ramo assim que ele é juntado à `main`, e confere todo domingo. Só apaga o que já está na `main`; o resto vira aviso.
+- **Sobras.** `testes/test_nada_sobrando.py` barra função, script ou configuração que ninguém usa.
+- Saíram três funções sem uso e os documentos de etapas passadas (diagnóstico, roteiro e auditoria de dezembro), que continuam no histórico do Git.
+
 ## 30/12/2026: auditoria em três passos
 
 - **Mapa.** Antes: quatro tabelas para cruzar, com os blocos de dados inteiros. **Depois:** uma linha por seção da tela, com link para a função que calcula e para cada arquivo usado. `python scripts/mapa_auditoria.py "título"` mostra o caminho no terminal, até a fonte. Um teste roda contas de verdade e confere que nenhum arquivo lido ficou fora do mapa.
-- **Guia.** `documentacao/COMO_AUDITAR.md` mais curto: três passos para conferir um número. Os documentos de etapas passadas foram para `documentacao/antigos/`.
+- **Guia.** `documentacao/COMO_AUDITAR.md` mais curto: três passos para conferir um número.
 - **Código da tela legível.** Antes: mais de 2.600 linhas com mais de 160 letras. **Depois:** formatação padrão (Prettier), um comando por linha. O programa é o mesmo: comparado sem espaços, é idêntico ao anterior.
 - **Commits sem assinatura de IA**, com a regra em `CLAUDE.md` e `.claude/settings.json`.
 
