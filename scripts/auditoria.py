@@ -42,7 +42,7 @@ DATA = RAIZ / "data"
 SAIDA = RAIZ / "auditoria"
 HOJE = datetime.now(timezone(timedelta(hours=-3))).date()
 CAB = {"User-Agent": "Mozilla/5.0 (dados-mercado; auditoria)"}
-random.seed(20261213)
+random.seed(f"{HOJE:%Y%m}")  # os anos antigos sorteados mudam a cada mês
 
 RES: list[dict] = []
 
@@ -168,6 +168,9 @@ def g_sgs():
                 x = x[x.index >= min(f.index)]
                 xa = x[(x.index < (HOJE - timedelta(days=1100)).isoformat())]
                 x = pd.concat([xa[xa.index.isin(f.index)], x[x.index >= (HOJE - timedelta(days=1100)).isoformat()]])
+            if per == "M":  # o mês em curso ainda é parcial: muda todo dia na fonte
+                mes = f"{HOJE:%Y-%m}"
+                x, f = x[x.index < mes], f[f.index < mes]
             comparar("BCB (SGS)", f"{cod} {nome}", "dados/macro/bcb_sgs.csv", x, f, tol_abs=1e-6, tol_rel=1e-9,
                      revisavel=per == "M")
         except Exception as e:  # noqa: BLE001
@@ -286,7 +289,7 @@ def fred_csv(cod):
     return pd.Series(df.valor.values, index=df.data.astype(str))
 
 
-MENSAIS_REVISAVEIS = ("CPI", "PCE", "PAYEMS", "UNRATE", "SBEA", "RECPRO", "SAHM", "ICSA", "IRLTLT", "PIORE", "PCOPP", "PSOYB", "NFCI", "WALCL")
+MENSAIS_REVISAVEIS = ("CPI", "PCE", "PAYEMS", "UNRATE", "SBEA", "RECPRO", "SAHM", "ICSA", "IRLTLT", "PIORE", "PCOPP", "PSOYB", "NFCI", "WALCL", "STLFSI", "ECBASSETS")
 
 
 def g_fred():
@@ -643,6 +646,12 @@ GRUPOS = {"sgs": g_sgs, "focus": g_focus, "fred": g_fred, "yahoo": g_yahoo,
           "anbima": g_anbima, "b3": g_b3, "outros": g_macro_outros}
 
 
+def alertas(res: list[dict]) -> list[str]:
+    """O que merece aviso: valor diferente da fonte ou um grupo inteiro sem conferir. Atraso, revisão da fonte e falha de uma série só ficam no
+    relatório: a página Dados e a coleta já cuidam disso."""
+    return [f"- {r['grupo']}, {r['serie']}: {r['detalhe']}" for r in res if r["status"] == "diferente" or r["serie"] == "(grupo inteiro)"]
+
+
 def relatorio():
     """Grava auditoria/resultado.csv e auditoria/relatorio.md, com os problemas primeiro."""
     SAIDA.mkdir(exist_ok=True)
@@ -659,6 +668,8 @@ def relatorio():
                           f"{r.fonte_data} {'' if pd.isna(r.fonte_valor) else r.fonte_valor} | {str(r.detalhe).replace('|', '/')} |")
         linhas.append("")
     (SAIDA / "relatorio.md").write_text("\n".join(linhas), encoding="utf-8")
+    if avisos := alertas(RES):  # o workflow abre uma issue com este arquivo
+        (SAIDA / "alerta.md").write_text("\n".join([f"{len(avisos)} item(ns) para olhar na auditoria de {HOJE:%d/%m/%Y}:", "", *avisos]), encoding="utf-8")
     print("\n".join(linhas))
     print("===CSV===")
     print(df.drop(columns="o").to_json(orient="records", force_ascii=False))

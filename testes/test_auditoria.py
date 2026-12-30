@@ -97,3 +97,13 @@ def test_contraste_dos_textos_no_modo_claro():
     for tema in (claro, escuro):
         for a, b in pares:
             assert razao(tema[a], tema[b]) >= 4.5, (a, b, tema[a], tema[b])
+
+
+def test_auditoria_so_avisa_o_que_importa():
+    """Atraso normal, revisão da fonte e falha de uma série só não viram alerta; valor diferente e grupo inteiro sem conferir, sim."""
+    import auditoria
+    base = {"grupo": "FRED", "serie": "X", "detalhe": "d"}
+    res = [{**base, "status": st} for st in ("ok", "atrasado", "revisado", "aviso", "erro_fonte")]
+    assert auditoria.alertas(res) == []
+    res += [{**base, "status": "diferente"}, {**base, "serie": "(grupo inteiro)", "status": "erro_fonte"}]
+    assert len(auditoria.alertas(res)) == 2
