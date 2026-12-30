@@ -2,6 +2,10 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: variação do DI e do DAP depois do fechamento
+
+- **Antes:** no próprio dia, depois do fechamento e antes da coleta da noite, a variação comparava o último negócio com o ajuste do mesmo dia, que a B3 já mandava no lugar do anterior. Em 29/12 o DI jan/28 aparecia em +1 ponto-base contra 13,42%, quando o ajuste anterior era 13,47% (queda de cerca de 4). **Depois:** quando a coleta tem o pregão anterior, vale o ajuste dela, e o texto diz a data.
+
 ## 29/12/2026: revisão geral de contas, código e telas
 
 - **P/L do Ibovespa.** Antes: a atualização do cadastro em 26/12 apagou a composição da unit da Klabin (5 ações), e ela saiu da conta em dois dias. **Depois:** a composição voltou, 23/12 e 28/12 foram refeitos (em 28/12, P/L de 9,46 para 9,50 e prêmio de 3,18 para 3,14 p.p.) e, quando a B3 não traz os proventos que permitem a conta, vale a última composição guardada. Um teste acusa papel do índice sem composição.
@@ -16,10 +20,6 @@ Formato: data, etapa, o que mudou. Mais recente no topo.
 ## 29/12/2026: RTK retirado das sessões do Claude Code
 
 - A pedido do dono do repositório, porque a economia na conta não ficou provada. Saíram `.claude/hooks/instalar-rtk.sh`, os dois ganchos de `.claude/settings.json` (as permissões ficaram iguais) e a seção "Saída de comandos (RTK)" do `CLAUDE.md`. As regras de código mínimo (Ponytail) continuam. Site, dados e workflows não mudam.
-
-## 29/12/2026: variação do DI e do DAP depois do fechamento
-
-- **Antes:** no próprio dia, depois do fechamento e antes da coleta da noite, a variação comparava o último negócio com o ajuste do mesmo dia, que a B3 já mandava no lugar do anterior. Em 29/12 o DI jan/28 aparecia em +1 ponto-base contra 13,42%, quando o ajuste anterior era 13,47% (queda de cerca de 4). **Depois:** quando a coleta tem o pregão anterior, vale o ajuste dela, e o texto diz a data.
 
 ## 29/12/2026: Mercado agora diz de quando é cada número
 
