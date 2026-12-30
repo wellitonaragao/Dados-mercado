@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from comum import hoje_brasilia
+from comum import avisar, hoje_brasilia
 
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"
@@ -613,7 +613,7 @@ def montar() -> dict:
         try:
             out[nome] = f()
         except Exception as e:  # noqa: BLE001  um bloco com problema não derruba a aba
-            print(f"  aviso: crédito privado, bloco {nome}: {e}")
+            avisar(f"crédito privado, bloco {nome}", e)
             out[nome] = {}
     out["cfg"] = json.loads(CFG.read_text(encoding="utf-8")) if CFG.exists() else {}
     return out

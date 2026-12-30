@@ -90,6 +90,11 @@ SITUACOES = {"alerta": ("error", "ALERTA: o dado não chegou"), "pendente": ("wa
              "aviso": ("warning", "Só aviso: alerta se falhar de novo em outro dia")}
 
 
+def avisar(onde: str, erro) -> None:
+    """Falha que não derruba a página nem segura a publicação, mas aparece no resumo da rodada no GitHub (não só no log)."""
+    print(f"::warning title=Bloco fora da página::{onde}: {type(erro).__name__}: {erro}".replace("\n", " "))
+
+
 def relatar(falhas: list[tuple[str, str, str]]) -> None:
     """Diz o que falhou e por quê no alto da página da rodada (anotações e resumo do GitHub Actions), sem precisar
     abrir o log. falhas: (situação, item, motivo); a situação é uma chave de SITUACOES."""

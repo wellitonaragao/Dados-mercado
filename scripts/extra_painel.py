@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from comum import DADOS, var_meses
+from comum import DADOS, avisar, var_meses
 from economia_painel import _r
 
 FOCUS_UNIDADE = {"IPCA Serviços": "%", "IPCA Livres": "%", "IPCA Administrados": "%", "IPCA Alimentação no domicílio": "%",
@@ -167,5 +167,5 @@ def _tentar(f, pasta: Path):
     try:
         return f(pasta)
     except Exception as e:  # noqa: BLE001 — um arquivo com problema não derruba a aba
-        print(f"  {f.__name__}: {e}")
+        avisar(f"extra_painel.{f.__name__}", e)
         return {}
