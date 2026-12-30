@@ -2,6 +2,18 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: site mais leve, geração mais rápida e gráficos revistos
+
+- **Peso das páginas.** Antes: cada página trazia de novo o mesmo estilo, código e catálogo (cerca de 1,9 MB). **Depois:** ficam em `docs/vendor/` (`estilo.css`, `site.js`, `catalogo.js`), baixados uma vez; cada página traz só os seus dados. O modelo continua num arquivo só.
+- **Geração.** Antes: cerca de 4 minutos e meio. **Depois:** perto de 3. As curvas de NTN-B de dias passados ficam guardadas em `dados/anbima/curva_real_ajustes.csv` (a coleta grava; se a ANBIMA corrige uma taxa, a curva daquele dia é refeita), o índice da busca abre cada página uma vez só e quatro contas deixaram de refazer o mesmo filtro. Os números não mudaram.
+- **Reação do mercado às decisões do Copom.** Antes: linhas ligando reuniões. **Depois:** barras por reunião; no celular, as últimas 24.
+- **Tom da comunicação do Copom.** O gráfico começa em julho de 2016. Antes disso os comunicados tinham poucas linhas e o índice pulava de um extremo ao outro.
+- **Selic meta, efetiva e CDI.** Saiu o gráfico com as três linhas, que se sobrepunham; fica a diferença entre a efetiva e a meta. O histórico da meta está no calendário do Copom.
+- **Fluxo da indústria de fundos.** Saíram as linhas de captação, que repetiam as barras; fica o patrimônio por classe. O patrimônio do mês passa a ser a mediana dos últimos 5 dias completos: em junho de 2025 a soma da CVM saltou 6% por dois dias e aparecia como um pico.
+- **Posicionamento e Política no celular.** As abas vêm antes do texto de abertura, que aparece só na primeira aba.
+- **Tabelas.** Cabeçalho comprido quebra em linhas quando falta espaço. No celular, colunas de apoio (fonte, setor, unidade, data) vão para depois dos números.
+- **Ao vivo.** Quando a B3 não responde, os quadros de DI, DAP e dólar futuro dizem isso em vez de ficar em branco.
+
 ## 30/12/2026: variação do DI e do DAP depois do fechamento
 
 - **Antes:** no próprio dia, depois do fechamento e antes da coleta da noite, a variação comparava o último negócio com o ajuste do mesmo dia, que a B3 já mandava no lugar do anterior. Em 29/12 o DI jan/28 aparecia em +1 ponto-base contra 13,42%, quando o ajuste anterior era 13,47% (queda de cerca de 4). **Depois:** quando a coleta tem o pregão anterior, vale o ajuste dela, e o texto diz a data.

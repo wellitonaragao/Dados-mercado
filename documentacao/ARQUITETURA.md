@@ -8,11 +8,11 @@ Fontes públicas ──> scripts/*.py (coletores) ──> dados/*.csv, data/*.cs
                                                          └── config/*.json (parâmetros e textos editados à mão)
 ```
 
-- Cada página é um HTML autocontido: o gerador injeta todos os dados da página num objeto JSON dentro do próprio arquivo.
+- Cada página traz só os próprios dados, num bloco JSON (`dados-da-pagina`). O estilo, o código e o catálogo são iguais em todas e ficam em `docs/vendor/` (`estilo.css`, `site.js`, `catalogo.js`), gravados por `separar()` em `gerar_painel.py`; o `?v=` do endereço muda quando o conteúdo muda. O modelo continua num arquivo só.
 - Todo o visual e a interação estão em `scripts/painel_modelo.html` (CSS + JavaScript + D3). Cada seção nasce da função `secao(titulo, sub)`.
 - Os dados de cada página vão dentro do próprio arquivo, em formato menor (`scripts/compacta.py`: datas guardadas uma vez e tabelas por coluna). A função `expandir()` do modelo refaz tudo ao abrir; o resto do código lê `D` como antes.
 - Pontos fortes: zero servidor, zero custo, histórico versionado, fácil de auditar.
-- Pontos fracos: páginas de até 6,7 MB, modelo único muito grande, nenhuma separação entre dado bruto, tratado e validado, ausência de testes.
+- Pontos fracos: páginas de até 4,9 MB, modelo único muito grande, nenhuma separação entre dado bruto, tratado e validado, ausência de testes.
 
 ## Proposta: camadas, sem servidor e sem custo
 

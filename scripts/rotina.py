@@ -21,7 +21,7 @@ import b3_futuros
 import indices_anbima
 import macro
 import b3_ajustes
-from comum import DADOS, datas_no_csv, dias_uteis, hoje_brasilia, relatar
+from comum import DADOS, avisar, datas_no_csv, dias_uteis, hoje_brasilia, relatar
 
 COLETORES = {**anbima.COLETORES, **indices_anbima.COLETORES}
 # Quando a coleta fica vermelha (e o GitHub manda e-mail): só quando o dado não chegou. Antes da última rodada do dia
@@ -111,6 +111,12 @@ def main(args: list[str]) -> int:
                 falhas.append((situacao, f"{base} {d}", str(e)))
                 print(f"  ERRO {base} {d}: {e}")
         print(f"  {gravados} data(s) gravada(s)")
+    if "titulos_publicos" in bases:  # curvas de NTN-B dos dias novos, para a página não refazer todas a cada geração
+        try:
+            import renda_fixa
+            print(f"[curva_real] {renda_fixa.guardar_curvas()} curva(s) nova(s)")
+        except Exception as e:  # sem elas a página ajusta na hora, só demora mais
+            avisar("curvas de NTN-B guardadas", e)
     repetidas = registrar_falhas(falhas_hoje, "macro" in bases and not datas_arg)
     for nome, motivo in do_macro.items():
         critica, repetida = nome in CRITICAS_MACRO, nome in repetidas

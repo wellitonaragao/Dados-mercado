@@ -248,6 +248,23 @@ def test_curva_real_recente(ajustes):
             assert v["implicita"] == pytest.approx(((1 + v["nominal"] / 100) / (1 + v["real"] / 100) - 1) * 100, abs=0.01)
 
 
+def test_curvas_guardadas_dao_o_mesmo_resultado_e_se_refazem_quando_a_taxa_muda(ajustes, tmp_path):
+    t = pd.read_csv(rf.DADOS / "anbima" / "titulos_publicos.csv", dtype={"data": str})
+    t = t[t.data >= sorted(t.data.unique())[-8]]
+    (tmp_path / "anbima").mkdir()
+    (tmp_path / "b3").symlink_to(rf.DADOS / "b3")
+    arq = tmp_path / "anbima" / "titulos_publicos.csv"
+    t.to_csv(arq, index=False)
+    antes = rf.curva_real(ajustes, tmp_path)
+    n = rf.guardar_curvas(tmp_path)
+    assert n > 0 and rf.guardar_curvas(tmp_path) == 0
+    assert json.loads(json.dumps([rf.curva_real(ajustes, tmp_path)], default=float)) == json.loads(json.dumps([antes], default=float))
+    dia = max(rf.curvas_guardadas(tmp_path))
+    t.loc[(t.data == dia) & (t.titulo == "NTN-B"), "tx_indicativa"] += 0.05
+    t.to_csv(arq, index=False)
+    assert rf.guardar_curvas(tmp_path) >= 1
+
+
 def test_config_entenda_tem_dez_temas():
     conf = json.loads(rf.CONF.read_text(encoding="utf-8"))
     assert len(conf["entenda"]) == 10

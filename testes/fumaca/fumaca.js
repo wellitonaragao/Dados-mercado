@@ -10,8 +10,8 @@ const pasta = process.argv[2] || "../../docs";
 function abrir(arquivo, hash) {
   return new Promise((ok) => {
     // os mesmos arquivos que o site publica (vendor/, ao lado da página); o modo --pagina não tem a pasta nos argumentos
-    const LIBS = Object.fromEntries(["d3.min.js", "lucide.min.js"].map((n) => [n, fs.readFileSync(path.join(path.dirname(arquivo), "vendor", n), "utf8")]));
-    let html = fs.readFileSync(arquivo, "utf8").replace(/<script[^>]*src="[^"]*\/([^/"]+)"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
+    const LIBS = Object.fromEntries(["d3.min.js", "lucide.min.js", "catalogo.js", "site.js"].map((n) => [n, fs.readFileSync(path.join(path.dirname(arquivo), "vendor", n), "utf8")]));
+    let html = fs.readFileSync(arquivo, "utf8").replace(/<script[^>]*src="[^"]*\/([^/"?]+)[^"]*"[^>]*><\/script>/g, (m, n) => LIBS[n] ? `<script>${LIBS[n]}</script>` : "");
     const erros = [], vc = new VirtualConsole();
     vc.on("jsdomError", (e) => { const t = String((e && e.message) || e); if (!IGNORAR.test(t)) erros.push(t.slice(0, 300)); });
     const dom = new JSDOM(html, {runScripts: "dangerously", pretendToBeVisual: true, url: "https://exemplo.test/" + path.basename(arquivo) + (hash ? (hash.startsWith("?") ? hash : "#" + hash) : ""), virtualConsole: vc,

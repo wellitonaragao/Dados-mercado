@@ -194,15 +194,13 @@ def leiloes(dias_recentes: int = 45) -> dict:
         return {}
     l = oferta_uma_vez(l[l.tipo.isin(["Venda", "Extra Venda"])])
     l["primeira"] = l.volta.astype(str).str.startswith("1")
-    g = l.groupby(["data", "titulo", "vencimento"])
+    chave = [l.data, l.titulo, l.vencimento]
+    volta1, volta2 = (lambda c: l[c].where(l.primeira).groupby(chave)), (lambda c: l[c].where(~l.primeira).groupby(chave))  # noqa: E731
     a = pd.DataFrame({
-        "oferta": g.apply(lambda x: x.loc[x.primeira, "oferta"].sum(), include_groups=False),
-        "aceita": g.apply(lambda x: x.loc[x.primeira, "quantidade_aceita"].sum(), include_groups=False),
-        "oferta2": g.apply(lambda x: x.loc[~x.primeira, "oferta"].sum(), include_groups=False),
-        "aceita2": g.apply(lambda x: x.loc[~x.primeira, "quantidade_aceita"].sum(), include_groups=False),
-        "taxa_media": g.apply(lambda x: x.loc[x.primeira, "taxa_media"].max(), include_groups=False),
-        "taxa_corte": g.apply(lambda x: x.loc[x.primeira, "taxa_corte"].max(), include_groups=False),
-        "financeiro": g.financeiro.sum() / 1e6,
+        "oferta": volta1("oferta").sum(), "aceita": volta1("quantidade_aceita").sum(),
+        "oferta2": volta2("oferta").sum(), "aceita2": volta2("quantidade_aceita").sum(),
+        "taxa_media": volta1("taxa_media").max(), "taxa_corte": volta1("taxa_corte").max(),
+        "financeiro": l.financeiro.groupby(chave).sum() / 1e6,
     }).reset_index()
     a["colocacao"] = np.where(a.oferta > 0, a.aceita / a.oferta * 100, np.nan)
     a["colocacao2"] = np.where(a.oferta2 > 0, a.aceita2 / a.oferta2 * 100, np.nan)
