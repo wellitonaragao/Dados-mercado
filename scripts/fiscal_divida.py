@@ -46,6 +46,7 @@ MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "
 
 # ---------------------------------------------------------------- utilidades
 def _get(url: str, tentativas: int = 4, leitura: int = 180) -> requests.Response:
+    """Baixa uma URL com 4 tentativas (o Tesouro é lento: leitura de até 3 minutos). Erro se não vier."""
     for i in range(tentativas):
         try:
             r = requests.get(url, headers=CAB, timeout=(20, leitura))
@@ -246,6 +247,7 @@ def _anexo_rmd_url() -> tuple[str, bytes]:
 
 
 def rmd() -> None:
+    """Séries do anexo do Relatório Mensal da Dívida e cronograma de vencimentos. Nunca troca o que está guardado por um relatório mais antigo."""
     arq = PASTA / "rmd_divida.csv"
     guardado = pd.read_csv(arq).data.max() if arq.exists() else None
     try:
@@ -513,6 +515,7 @@ def _links_dgt(pasta: str, padrao: str) -> list[tuple[tuple, str]]:
 
 
 def gastos_tributarios() -> None:
+    """Renúncias de receita (Receita Federal): bases efetivas e previsão da proposta de orçamento, por relatório ainda não lido."""
     arq = PASTA / "gastos_tributarios.csv"
     feitos = set(pd.read_csv(arq).relatorio) if arq.exists() else set()
     novos = []

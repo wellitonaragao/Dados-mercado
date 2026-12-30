@@ -15,7 +15,6 @@ VERTICES = [("DGS3MO", 0.25, "3m"), ("DGS1", 1, "1a"), ("DGS2", 2, "2a"), ("DGS5
 US_COMP = {"DPCERY2Q224SBEA": "familias", "A006RY2Q224SBEA": "investimento", "A822RY2Q224SBEA": "governo",
            "A019RY2Q224SBEA": "externo", "A191RL1Q225SBEA": "pib"}
 AVANCADOS = ["USA", "JPN", "DEU", "FRA", "ITA", "GBR", "CAN", "ESP", "AUS", "KOR", "ADVEC"]
-EMERGENTES = ["BRA", "MEX", "COL", "CHL", "PER", "ZAF", "IND", "IDN", "TUR", "CHN", "OEMDC"]
 
 
 def _r(v, n=2):

@@ -45,6 +45,7 @@ COLETA = r"""
 
 
 def main() -> int:
+    """Abre cada visão do site gerado num navegador, lê os títulos e textos e grava docs/busca.json."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:

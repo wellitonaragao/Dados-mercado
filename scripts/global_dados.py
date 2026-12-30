@@ -14,7 +14,6 @@ Fontes:
 from __future__ import annotations
 
 import io
-import json
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -104,6 +103,7 @@ def sem_pregao_aberto(fecha: pd.DataFrame, agora: datetime) -> pd.DataFrame:
 
 
 def mercados() -> None:
+    """Fechamentos e dividendos de índices, ETFs, câmbio e commodities do Yahoo, desde 2000. Ativo que falhar mantém o histórico guardado."""
     import yfinance as yf
     tick = list(ATIVOS) + GRAFICOS + [t for t, _ in CAMBIO.values()]
     x = yf.download(tick, start="2000-01-01", progress=False, auto_adjust=False, actions=True, threads=True)
@@ -176,6 +176,7 @@ NOMES_EURO = {**{k: v[1] for k, v in BCE.items()}, **{k: v[1] for k, v in HICP.i
 
 
 def zona_euro() -> None:
+    """Inflação da Zona do Euro (Eurostat) e juros do BCE (depósito e curva AAA de 2 e 10 anos) em zona_euro_bce.csv."""
     partes = []
     for k, (cod, nome) in HICP.items():
         j = _get("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr"
@@ -200,6 +201,7 @@ def zona_euro() -> None:
 
 # ---------------------------------------------------------------- projeções do FMI (WEO)
 def fmi() -> None:
+    """Projeções do WEO por país e ano. Cada edição nova é acrescentada com a data em que foi vista, sem apagar as anteriores."""
     hoje = date.today().isoformat()
     linhas = []
     for ind in FMI_IND:
@@ -280,7 +282,7 @@ def painel(ptax: pd.Series, cdi_aa: pd.Series | None = None) -> dict:
             elif moeda == "BRL":
                 usd = loc / px.reindex(loc.index)
             else:
-                t_fx, direto = CAMBIO[moeda]
+                _, direto = CAMBIO[moeda]
                 c = fx[moeda].reindex(loc.index)
                 usd = loc * c if direto else loc / c
             brl = usd * px.reindex(usd.index)

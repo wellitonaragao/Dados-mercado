@@ -36,7 +36,6 @@ CONF = RAIZ / "config" / "renda_fixa.json"
 CUPOM_NTNB = 1.06 ** 0.5 - 1          # 6% a.a. pagos em dois cupons semestrais (Tesouro Nacional)
 VERTICES = [63, 126, 252, 504, 756, 1260, 1764, 2520]   # 3m, 6m, 1, 2, 3, 5, 7 e 10 anos em dias úteis
 ROT_VERT = ["3 meses", "6 meses", "1 ano", "2 anos", "3 anos", "5 anos", "7 anos", "10 anos"]
-ANOS_VERT = [v / 252 for v in VERTICES]
 
 
 def r6(x, n=6):
@@ -258,6 +257,7 @@ def zscore(serie: pd.Series, valor: float, anos=10) -> float | None:
 
 
 def movimentos(V: pd.DataFrame, conf: dict) -> dict:
+    """Variação da curva de DI por janela e vértice (bps) e o regime de cada uma: alta ou queda paralela, inclinação ou achatamento."""
     d = V.index[-1]
     lim = conf["regras"]["limiar_regime_bps"]
     calor = []
@@ -351,6 +351,7 @@ def pca(V: pd.DataFrame, obs=756) -> dict:
 
 # ------------------------------------------------------------------ curva do dia: ajuste, último negócio, liquidez, NS/NSS
 def curva_nominal(a: pd.DataFrame, V: pd.DataFrame, conf: dict, pasta: Path = DADOS) -> dict:
+    """Curva de DI do dia: ajuste, último negócio, liquidez, PU, DV01 e o ajuste de Nelson-Siegel e Svensson, com o erro em bps."""
     d = a.data.max()
     g = curva_dia(a, d)
     rg = conf["regras"]
@@ -517,6 +518,7 @@ def asof(s: pd.Series, d: str, max_dias=10):
 
 
 def selic_implicita(a: pd.DataFrame, pasta: Path = DADOS, conf: dict | None = None) -> dict:
+    """Selic que a curva de DI embute em cada reunião do Copom (mínimos quadrados, com e sem suavização), contra o Focus, e as revisões por semana."""
     reun = reunioes_copom(pasta)
     cdi_s, selic_s = serie_sgs(pasta, 4389), serie_sgs(pasta, 432)
     focus = pd.read_csv(pasta / "macro" / "focus_selic_reunioes.csv", dtype={"data": str}) if (pasta / "macro" / "focus_selic_reunioes.csv").exists() else pd.DataFrame()
@@ -525,6 +527,7 @@ def selic_implicita(a: pd.DataFrame, pasta: Path = DADOS, conf: dict | None = No
     suav = conf["regras"].get("suavizacao_selic", 0) if conf else 0
 
     def no_dia(d, bruta=False):
+        """Selic implícita na curva de um dia; com bruta, traz também a conta sem suavização."""
         cdi, sel = asof(cdi_s, d), asof(selic_s, d, 40)
         if cdi is None or sel is None:
             return None
@@ -606,6 +609,7 @@ def cotacao(taxa_pct, t_du, cf):
 
 
 def tir(preco, t_du, cf, chute=6.0):
+    """Taxa interna de retorno (% a.a., base 252) que leva os fluxos ao preço, pelo método de Newton."""
     x = chute
     for _ in range(50):
         f = cotacao(x, t_du, cf) - preco
@@ -655,6 +659,7 @@ def ajustar_real(bonds: list[dict], inicio=None) -> dict | None:
 
 
 def ntnb_dia(t: pd.DataFrame, d: str) -> list[dict]:
+    """NTN-Bs do dia com fluxos, cotação, duration e convexidade; as que vencem em menos de 3 meses ficam fora."""
     x = t[t.data == d]
     out = []
     for r in x.itertuples():
@@ -705,6 +710,8 @@ def guardar_curvas(pasta: Path = DADOS) -> int:
 
 
 def curva_real(a: pd.DataFrame, pasta: Path = DADOS, desde="2015-01-01", novas: list | None = None) -> dict:
+    """Curva real zero-cupom (Svensson) ajustada aos preços das NTN-Bs: histórico semanal, diário no último ano, resíduo de cada título e
+    termos. Usa as curvas guardadas; as que ajustar entram em novas."""
     tp = pasta / "anbima" / "titulos_publicos.csv"
     if not tp.exists():
         return {}
@@ -843,6 +850,7 @@ def inflacao_focus(pasta: Path, d: str, anos_horiz=(1, 2, 3, 5, 10)) -> dict:
 
 
 def comparacao_internacional(real: dict, pasta: Path) -> dict:
+    """Juro real de 10 anos do Brasil (NTN-B) contra o dos EUA (TIPS), nas mesmas datas."""
     arq = pasta / "macro" / "externo_fred.csv"
     if not arq.exists() or not real.get("historico", {}).get("real10"):
         return {}
@@ -860,6 +868,7 @@ def comparacao_internacional(real: dict, pasta: Path) -> dict:
 
 # ------------------------------------------------------------------ montagem
 def montar(pasta: Path = DADOS, conf: dict | None = None) -> dict:
+    """Monta a página Curva e ferramentas de renda fixa."""
     conf = conf or json.loads(CONF.read_text(encoding="utf-8"))
     a = ler_ajustes(pasta)
     if a.empty:

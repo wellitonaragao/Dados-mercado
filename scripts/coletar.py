@@ -64,10 +64,6 @@ SALTO_MAX = {"etf_acwi_ajustado": 0.08, "etf_agg_ajustado": 0.03}
 PARADA_MAX_DU = 5
 
 
-class ErroValidacao(Exception):
-    pass
-
-
 def tentar(f, *a, n=3, espera=20, **k):
     for i in range(n):
         try:
@@ -81,6 +77,7 @@ def tentar(f, *a, n=3, espera=20, **k):
 
 # ------------------------------------------------------------------ fontes
 def yahoo(desde: str) -> dict[str, pd.Series]:
+    """Fechamento, série ajustada e dividendos dos ETFs ACWI e AGG desde a data pedida."""
     import yfinance as yf
     out = {}
     for t in ("ACWI", "AGG"):
@@ -101,6 +98,7 @@ def yahoo(desde: str) -> dict[str, pd.Series]:
 
 
 def sgs(codigo: int, desde: str) -> pd.Series:
+    """Série diária do SGS do Banco Central desde a data pedida, em janelas de 5 anos (o SGS limita a consulta a 10)."""
     from bcb import sgs as bcb_sgs
     ini = pd.Timestamp(desde)
     partes = []
@@ -125,7 +123,8 @@ def _taxaswap(d: date):
         z1 = zipfile.ZipFile(io.BytesIO(r.content))
         z2 = zipfile.ZipFile(io.BytesIO(z1.read(z1.namelist()[0])))
         txt = z2.read(z2.namelist()[0]).decode("latin1")
-    except Exception:
+    except (zipfile.BadZipFile, IndexError) as e:  # página de erro no lugar do arquivo: conta como dia sem dado, e o log diz qual
+        print(f"  TaxaSwap {d}: arquivo ilegível ({type(e).__name__}: {e})")
         return None
     curvas = {"DCP": [], "DOC": [], "PRE": []}  # DCP só existe desde 04/2022; antes, DOC (DI × dólar, cupom limpo), igual no prazo de 30 dias
     for x in txt.splitlines():
@@ -219,6 +218,8 @@ def dias_uteis(de: str, ate: date) -> int:
 
 
 def validar(nome: str, novo: pd.DataFrame, antigo: pd.DataFrame, aceitar_saltos: bool) -> list[str]:
+    """Confere as linhas novas antes de gravar: data repetida, salto acima do limite e série parada. Devolve a lista de erros (vazia = pode
+    gravar)."""
     erros = []
     if novo.data.duplicated().any():
         erros.append(f"{nome}: data repetida nas linhas novas ({novo.data[novo.data.duplicated()].tolist()})")
@@ -240,6 +241,7 @@ def validar(nome: str, novo: pd.DataFrame, antigo: pd.DataFrame, aceitar_saltos:
 
 
 def main() -> int:
+    """Coleta os insumos do índice 80/20, valida e só acrescenta linhas; valor antigo que mudou na fonte vai para data/revisoes.csv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--aceitar-saltos", action="store_true")
     a = ap.parse_args()

@@ -20,6 +20,7 @@ def _dias(lista) -> list[int] | None:
 
 
 def compactar(d: dict) -> dict:
+    """Reduz os dados da página: listas de datas iguais viram uma só e tabelas viram colunas. O navegador refaz tudo em expandir(), sem perda."""
     indice: dict[tuple, int] = {}
     datas: list = []
 

@@ -44,6 +44,7 @@ def tolerancia(freq: str) -> int | None:
 
 
 def situacao(hoje: date | None = None) -> list[dict]:
+    """Lê cada CSV do catálogo e calcula linhas, falhas, datas e situação (em dia, atrasada, encerrada...). Base da página Dados."""
     hoje = pd.Timestamp(hoje or date.today())
     saida = []
     for s in json.loads(CATALOGO.read_text(encoding="utf-8"))["series"]:

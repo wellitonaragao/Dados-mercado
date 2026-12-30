@@ -121,6 +121,7 @@ def imagem_do_item(it: ET.Element) -> str | None:
 
 
 def ler_feed(fonte: str, tema: str, url: str, desde: datetime) -> list[dict]:
+    """Notícias de um feed desde a hora pedida: título, link, hora e foto, só do tema e sem os assuntos bloqueados."""
     raiz = ET.fromstring(_get(url).content)
     rx = FILTRO.get((fonte, tema))
     out = []
@@ -164,7 +165,8 @@ def blog_ibre(desde: datetime) -> list[dict]:
 def og_image(url: str) -> str | None:
     try:
         t = _get(url, timeout=15).text[:200_000]
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001 - a notícia entra sem foto
+        print(f"  sem foto ({type(e).__name__}): {url[:100]}")
         return None
     m = (re.search(r"<meta[^>]+property=[\"']og:image(?::secure_url)?[\"'][^>]+content=[\"']([^\"']+)", t, re.I)
          or re.search(r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+property=[\"']og:image", t, re.I))
@@ -194,6 +196,7 @@ def escolher(itens: list[dict]) -> list[dict]:
 
 
 def montar(agora: datetime | None = None) -> dict:
+    """Junta os feeds das últimas JANELA_H horas, tira repetidas e equilibra os temas. Diz quais feeds funcionaram e quais falharam."""
     agora = agora or datetime.now(BR)
     desde = agora - timedelta(hours=JANELA_H)
     itens, ok, falhas = [], [], []
@@ -217,6 +220,7 @@ def montar(agora: datetime | None = None) -> dict:
 
 
 def main() -> int:
+    """Grava o arquivo de notícias; se nenhum feed responder, mantém o anterior."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--saida", type=Path, default=SAIDA)
     a = ap.parse_args()

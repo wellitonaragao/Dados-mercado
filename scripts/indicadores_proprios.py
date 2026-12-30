@@ -341,6 +341,7 @@ def custo_emissao_dpmfi() -> pd.Series:
 
 # ================================================================== 1. ICF-BR
 def componentes_icf() -> pd.DataFrame:
+    """Componentes do índice de condições financeiras por mês, com o sinal ajustado: maior = condição mais apertada."""
     selic = sgs_mes(432)
     real = ((1 + selic / 100) / (1 + focus_12m("IPCA") / 100) - 1) * 100   # a mesma conta do resto do site
     di = curva_di_mensal()
@@ -429,6 +430,7 @@ def _composto_completo(nome: str, X: pd.DataFrame, c: dict, minimo_z: int) -> di
 
 
 def icf() -> dict:
+    """Índice de condições financeiras do Brasil (pesos iguais), variante por componentes principais e teste de previsão do IBC-Br fora da amostra."""
     C = cfg()
     c = C["indicadores"]["icf"]
     X = componentes_icf()
@@ -471,6 +473,7 @@ def comparar_icf_site(out: dict, cf_site: dict | None) -> None:
 
 # ================================================================== 2. estresse fiscal
 def componentes_fiscal() -> pd.DataFrame:
+    """Componentes do índice de estresse fiscal por mês: revisões do Focus, custo de emissão, juro real longo e inclinação. Maior = mais estresse."""
     di = curva_di_mensal()
     selic12 = sgs_mes(432, "mean").rolling(12).mean()
     custo = custo_emissao_dpmfi()
@@ -485,6 +488,7 @@ def componentes_fiscal() -> pd.DataFrame:
 
 
 def estresse_fiscal() -> dict:
+    """Índice de estresse fiscal (pesos iguais) e teste de previsão da variação da dívida bruta em 12 meses."""
     C = cfg()
     c = C["indicadores"]["fiscal"]
     X = componentes_fiscal()
@@ -522,6 +526,8 @@ def _padroniza_erros(e: pd.Series, minimo: int = 24) -> pd.Series:
 
 
 def surpresas() -> dict:
+    """Surpresas de inflação (contra o Focus) e de atividade, emprego e fiscal (contra um modelo simples), padronizadas e com peso que cai pela
+    metade a cada 3 meses."""
     C = cfg()
     c = C["indicadores"]["surpresas"]
     meia = c["meia_vida_meses"]
@@ -595,6 +601,8 @@ PAISES_REG = {"Brasil": "BR", "EUA": "US", "China": "CN", "Alemanha": "DE", "Jap
 
 
 def _regime_pais(cli: pd.Series, inf: pd.Series, lim_a: float, lim_i: float, persistencia: int) -> pd.DataFrame:
+    """Regime de cada mês (recuperação, aquecimento, estagflação ou desaceleração) pelo CLI e pela inflação em 3 meses; só muda depois de
+    repetir por persistencia meses."""
     # calendário completo: o CPI dos EUA de out/2025 nunca saiu, e contar linhas compararia meses errados. A média de 3 meses
     # aceita um mês ausente no meio da série; o mês sem inflação continua fora do histórico.
     inf = inf.reindex(pd.period_range(inf.index.min(), inf.index.max(), freq="M"))
@@ -620,6 +628,7 @@ def _regime_pais(cli: pd.Series, inf: pd.Series, lim_a: float, lim_i: float, per
 
 
 def regimes() -> dict:
+    """Regimes por país: situação atual, histórico, chance de mudar no mês seguinte e retorno das classes de ativo no Brasil em cada regime."""
     C = cfg()
     c = C["indicadores"]["regimes"]
     cli = ler("oecd_cli.csv")
@@ -680,6 +689,7 @@ def regimes() -> dict:
 
 # ================================================================== 5. aversão ao risco e pressão inflacionária
 def aversao_risco() -> dict:
+    """Índice semanal de aversão a risco: VIX, spread de crédito e volatilidade do Ibovespa e do dólar, comparado ao índice do Fed de St. Louis."""
     C = cfg()
     c = C["indicadores"]["aversao"]
     e = ler("externo_fred.csv")
@@ -720,6 +730,7 @@ def aversao_risco() -> dict:
 
 
 def componentes_pressao() -> pd.DataFrame:
+    """Componentes do índice de pressão inflacionária por mês: núcleos, serviços e Focus contra a meta, difusão, commodities e dólar."""
     nuc = pd.concat([sgs_mes(c) for c in NUCLEOS], axis=1, sort=True).mean(axis=1).sort_index()
     n3 = ((1 + nuc / 100).rolling(3).apply(np.prod, raw=True) ** 4 - 1) * 100
     meta = pd.Series([meta_ano(p.year) for p in n3.index], index=n3.index, dtype=float)
@@ -735,6 +746,7 @@ def componentes_pressao() -> pd.DataFrame:
 
 
 def pressao_inflacionaria() -> dict:
+    """Índice de pressão inflacionária (pesos iguais) e teste de previsão da inflação dos 6 meses seguintes."""
     C = cfg()
     c = C["indicadores"]["pressao"]
     X = componentes_pressao()
@@ -805,6 +817,7 @@ def historico_publicado(caminho: Path = PUBLICADOS) -> dict:
 
 # ================================================================== montagem
 def montar(cf_site: dict | None = None, gravar: bool = False) -> dict:
+    """Calcula todos os indicadores próprios; o que falhar vira aviso. Com gravar, guarda os valores do dia em dados/indicadores/publicados.csv."""
     FALHAS.clear()
     C = cfg()
     res = {

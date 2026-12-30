@@ -62,6 +62,8 @@ def coletar(base: str, d: date) -> bool:
 
 
 def main(args: list[str]) -> int:
+    """Coleta diária: descobre os dias que faltam em cada base, coleta, registra falhas e pendências e avisa o que falhou. Aceita bases e datas
+    na linha de comando."""
     bases = [a for a in args if a in BASES] or BASES
     datas_arg = [a for a in args if a not in BASES]
     if datas_arg:
@@ -138,7 +140,10 @@ def marcar_pendencia(rodada: str, pendente: bool) -> None:
     """Anota {rodada: dia} quando ficou algo para tentar de novo; a completa responde também pelas rodadas curtas."""
     try:
         reg = json.loads(ARQ_PENDENCIAS.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
+    except FileNotFoundError:
+        reg = {}
+    except ValueError as e:  # arquivo corrompido: recomeça do zero, com aviso
+        avisar(f"registro {ARQ_PENDENCIAS.name}", e)
         reg = {}
     novo = {k: v for k, v in reg.items() if k != rodada and not (rodada == "completa" and k in RODADAS_CURTAS)}
     if pendente:
@@ -155,7 +160,10 @@ def registrar_falhas(falhas_hoje: set[str], completa: bool) -> set[str]:
     hoje = hoje_brasilia().isoformat()
     try:
         reg = json.loads(ARQ_FALHAS.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
+    except FileNotFoundError:
+        reg = {}
+    except ValueError as e:  # arquivo corrompido: recomeça do zero, com aviso
+        avisar(f"registro {ARQ_FALHAS.name}", e)
         reg = {}
     limite = (hoje_brasilia() - timedelta(days=3)).isoformat()
     novo = {}

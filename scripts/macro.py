@@ -34,7 +34,7 @@ from urllib.parse import quote
 import pandas as pd
 import requests
 
-from comum import DADOS, fred_serie, gravar_csv, hoje_brasilia
+from comum import DADOS, fred_serie, hoje_brasilia
 
 PASTA = DADOS / "macro"
 CAB = {"User-Agent": "Mozilla/5.0 (coleta diaria de dados publicos)"}
@@ -216,6 +216,7 @@ FRED = {
 
 
 def _get(url: str, cab: dict | None = None, js: bool = False, **kw) -> requests.Response:
+    """Baixa uma URL com 5 tentativas; com js, tenta de novo se a resposta 200 não for JSON. Erro se não vier."""
     for tentativa in range(5):
         try:
             r = requests.get(url, headers=CAB if cab is None else cab, timeout=120, **kw)
@@ -289,6 +290,7 @@ def sgs(desde: date) -> None:
 
 # ---------------------------------------------------------------- Focus
 def _olinda(recurso: str, filtro: str, campos: str) -> pd.DataFrame:
+    """Consulta a API Olinda do Banco Central por páginas de 10 mil linhas até acabar."""
     linhas, pular = [], 0
     while True:
         # o Olinda não aceita "+" no lugar de espaço: a URL é montada com %20
@@ -315,6 +317,7 @@ def _upsert(nome: str, df: pd.DataFrame, chaves: list[str], ordem: list[str]) ->
 
 
 def focus(desde: date) -> None:
+    """Focus desde a data: anual, Top 5, IPCA de 12 meses e Selic por reunião, cada um no seu focus_*.csv."""
     d0 = desde.isoformat()
     for ind in INDICADORES_FOCUS:
         a = _olinda("ExpectativasMercadoAnuais",
@@ -350,6 +353,7 @@ def focus(desde: date) -> None:
 
 # ---------------------------------------------------------------- Copom
 def copom() -> None:
+    """Decisões do Copom desde 2000 pelos títulos dos comunicados: reunião, data, decisão e Selic (% a.a.)."""
     js = _get("https://www.bcb.gov.br/api/servico/sitebcb/copom/comunicados?quantidade=400").json().get("conteudo", [])
     linhas = []
     for c in js:
@@ -377,6 +381,7 @@ def pib() -> None:
 
 # ---------------------------------------------------------------- leilões do Tesouro
 def leiloes() -> None:
+    """Baixa a planilha do Tesouro com todos os leilões desde 2000. Se vier uma página no lugar da planilha, tenta de novo e mostra o que veio."""
     url = "https://sisweb.tesouro.gov.br/apex/cosis/rleiloes/arquivos/todos/desc/historico-leiloes-todos.xls"
     # Às vezes o Tesouro devolve uma página HTML no lugar da planilha; tenta de novo e, se não vier, mostra no log o que veio.
     sessao = requests.Session()
@@ -423,6 +428,7 @@ def leiloes() -> None:
 
 # ---------------------------------------------------------------- Focus mensal
 def focus_mensal(desde: date) -> None:
+    """Projeções mensais de IPCA e IGP-M do Focus em focus_mensais.csv."""
     linhas = []
     for ind in ["IPCA", "IGP-M"]:
         m = _olinda("ExpectativaMercadoMensais", f"Indicador eq '{ind}' and Data ge '{desde.isoformat()}' and baseCalculo eq 0",
@@ -490,15 +496,6 @@ def _nomes_atuais(caminho: Path) -> None:
 
 
 # ---------------------------------------------------------------- risco-país, prêmio de prazo, atividade e calendário
-def embi() -> None:
-    """EMBI+ Brasil (JP Morgan) pelo Ipeadata. O JP Morgan parou de enviar a série em 07/2024."""
-    js = _get("https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='JPM366_EMBI366')").json()["value"]
-    df = pd.DataFrame({"data": [v["VALDATA"][:10] for v in js], "embi": [v["VALVALOR"] for v in js]}).dropna()
-    PASTA.mkdir(parents=True, exist_ok=True)
-    df.to_csv(PASTA / "embi_ipeadata.csv", index=False)
-    print(f"  EMBI+: {len(df)} dias, até {df.data.max()}")
-
-
 def premio_prazo() -> None:
     """Prêmio de prazo do Treasury 10 anos (modelo ACM, Fed de Nova York)."""
     x = pd.read_excel(io.BytesIO(_get("https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls").content),
@@ -758,6 +755,7 @@ def _rodar(nome: str, f, limite_min: float) -> str | None:
 
 
 def atualizar(historico: bool = False) -> int:
+    """Roda todas as coletas macro, uma por uma; quem falha entra em FALHAS e MOTIVOS e mantém o arquivo antigo. historico=True relê tudo."""
     hoje = hoje_brasilia()
     FALHAS.clear()
     MOTIVOS.clear()
@@ -770,7 +768,7 @@ def atualizar(historico: bool = False) -> int:
         ("Projeções do Fed (SEP)", lambda: _fed_sep()),
         ("Risco geopolítico (GPR)", lambda: _gpr()),
         ("Copom", copom), ("PIB", pib), ("Leilões", leiloes),
-        # EMBI+ (embi) fora da coleta: a série parou em 07/2024
+        # EMBI+ fora da coleta: a série parou em 07/2024
         ("Prêmio de prazo ACM", premio_prazo), ("Atividade IBGE", atividade_ibge), ("Calendário", calendario),
         ("Fundos CVM", lambda: __import__("cvm_fluxos").atualizar()),
         ("Cenário global", _global),

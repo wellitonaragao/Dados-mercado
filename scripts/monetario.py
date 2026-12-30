@@ -48,6 +48,7 @@ ATAS_GUARDADAS = 24   # atas são longas; guarda as últimas 24 (três anos), su
 
 
 def _get(url: str) -> requests.Response:
+    """Baixa uma URL com 5 tentativas; erro com o último motivo se não vier."""
     ult = None
     for t in range(5):
         try:
@@ -132,6 +133,7 @@ COLS = {"Data": "data", "Media": "media", "Mediana": "mediana", "DesvioPadrao": 
 
 
 def focus(historico: bool = False) -> None:
+    """Estatísticas do Focus (média, desvio, mínimo, máximo e respondentes) por ano e por reunião do Copom."""
     caminho = PASTA / "focus_estatisticas.csv"
     d0 = "2015-01-01" if historico or not caminho.exists() else (hoje_brasilia() - timedelta(days=21)).isoformat()
     partes = []
@@ -167,6 +169,7 @@ def texto_limpo(h: str) -> str:
 
 
 def textos_copom() -> None:
+    """Texto dos comunicados e das atas do Copom em copom_textos.json; só baixa os que faltam."""
     caminho = PASTA / "copom_textos.json"
     atual = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {"comunicados": {}, "atas": {}}
     # os textos gravados antes de 22/12/2026 tinham as tabelas coladas ("202620272º tri"): baixa de novo, uma vez, os que têm tabela

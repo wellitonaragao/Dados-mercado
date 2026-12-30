@@ -22,6 +22,7 @@ CAMPOS = {"PU Indicativo": "pu", "Taxa Indicativa": "tx_indicativa", "Duration":
 
 
 def ler_planilha(arquivo: str) -> pd.DataFrame:
+    """Lê a planilha de NTN-B (um bloco de colunas por título) e devolve uma linha por data e vencimento: PU, taxa e duration."""
     bruto = pd.read_excel(arquivo, header=None)
     titulos = bruto.iloc[0].ffill()
     campos = bruto.iloc[1]
@@ -46,6 +47,7 @@ def ler_planilha(arquivo: str) -> pd.DataFrame:
 
 
 def main(arquivo: str) -> None:
+    """Importa uma vez o histórico de NTN-B anterior à coleta, marcado na coluna fonte. As linhas da ANBIMA ficam como estão."""
     hist = ler_planilha(arquivo)
     (PASTA / "importados").mkdir(parents=True, exist_ok=True)
     hist.to_csv(PASTA / "importados" / "ntnb_historico_importado.csv", index=False)

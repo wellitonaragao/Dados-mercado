@@ -139,6 +139,7 @@ def calcular(custo_hedge_aa: float = 0.0, hedge: str = "sofr") -> pd.DataFrame:
 
 
 def estatisticas(ind: pd.Series) -> None:
+    """Mostra no terminal retorno e volatilidade ao ano, maior queda e retorno por ano do índice."""
     r = ind.pct_change().dropna()
     anos = (pd.Timestamp(ind.index[-1]) - pd.Timestamp(ind.index[0])).days / 365.25
     cagr = (ind.iloc[-1] / ind.iloc[0]) ** (1 / anos) - 1
@@ -154,6 +155,7 @@ def estatisticas(ind: pd.Series) -> None:
 
 
 def gravar(df: pd.DataFrame) -> int:
+    """Acrescenta os dias novos do índice; só corrige valores dos últimos DIAS_REVISAO dias e registra toda diferença em data/revisoes.csv."""
     s = df.indice.round(6)
     antigo = ler(ARQ)
     salvo = antigo.set_index("data").valor.astype(float) if len(antigo) else pd.Series(dtype=float)
@@ -177,6 +179,7 @@ def gravar(df: pd.DataFrame) -> int:
 
 
 def main() -> int:
+    """Calcula e grava o índice 80/20 (custo de hedge zero). Outro custo só com --so-calcular, sem gravar."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--custo", type=float, default=0.0, help="custo do hedge em %% ao ano (padrão 0)")
     ap.add_argument("--estatisticas", action="store_true")

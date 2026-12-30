@@ -291,6 +291,7 @@ def conferir_paginas(pasta: Path = CFG.parent) -> list[str]:
 
 
 def pauta(hist: list[dict], hoje: date) -> str:
+    """Texto de apoio para quem escreve o resumo: formatos livres, assuntos e números já usados, promessas a cobrar e movimentos do dia."""
     import visao_geral
     ant = [h for h in hist if h["data"] < hoje.isoformat()][-JANELA:]
     usados = [h.get("formato") for h in ant[-2:]]
@@ -310,6 +311,7 @@ def pauta(hist: list[dict], hoje: date) -> str:
 
 
 def main() -> int:
+    """Linha de comando: "pauta" mostra o apoio à escrita; "conferir" valida o texto do dia antes de publicar."""
     acao = sys.argv[1] if len(sys.argv) > 1 else ""
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
     if acao == "pauta":

@@ -128,6 +128,7 @@ def sem_ponto_solto(c: pd.Series, limite: float = 0.05) -> pd.Series:
 
 
 def _serie(fontes: vg.Fontes, origem: str, cod: str) -> pd.Series:
+    """Série limpa de um ativo (B3, SGS, FRED ou Yahoo): sem ponto solto no câmbio e sem preço negativo."""
     if origem == "b3":
         t = fontes._csv("b3/indices.csv", dtype={"data": str})
         return vg._serie(t.data, t[cod]) if cod in t else pd.Series(dtype=float)

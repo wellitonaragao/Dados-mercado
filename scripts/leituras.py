@@ -95,6 +95,7 @@ def _foco(texto: str, padrao: str | None) -> str:
 
 
 def blog_ibre() -> list[dict]:
+    """Textos recentes do Blog do IBRE por categoria (o blog não tem feed): título, link e dia."""
     itens = {}
     for cat in CATEGORIAS_IBRE:
         try:
@@ -120,6 +121,7 @@ def blog_ibre() -> list[dict]:
 
 
 def feeds() -> list[dict]:
+    """Publicações recentes dos feeds de bancos centrais, organismos e jornais, filtradas para economia e mercado."""
     linhas = []
     for fonte, (url, foco) in FEEDS.items():
         try:
@@ -140,7 +142,8 @@ def feeds() -> list[dict]:
             bruto = next((filhos[k].text for k in ("pubDate", "updated", "date", "published") if k in filhos), None)
             try:
                 dt = parsedate_to_datetime(bruto) if bruto and "," in bruto else datetime.fromisoformat(bruto[:19])
-            except Exception:
+            except (TypeError, ValueError):  # sem data não dá para saber se é recente
+                print(f"  {fonte}: item sem data legível, fora da lista: {tit[:80]}")
                 continue
             if not tit or not link:
                 continue

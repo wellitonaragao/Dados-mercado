@@ -13,7 +13,6 @@ Saídas:
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
 import pandas as pd
 
@@ -36,6 +35,8 @@ def variacao_desde(serie: pd.Series, chave) -> pd.Series:
 
 
 def main(arquivo: str) -> None:
+    """Importa uma vez a planilha de retornos diários do IDA e reconstrói o número-índice para trás a partir do oficial. Não mexe nas linhas da
+    ANBIMA."""
     bruto = pd.read_excel(arquivo, header=0)
     bruto = bruto[pd.to_datetime(bruto["Data"], errors="coerce").notna()].copy()
     bruto["data"] = pd.to_datetime(bruto["Data"]).dt.strftime("%Y-%m-%d")

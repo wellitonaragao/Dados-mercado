@@ -83,6 +83,7 @@ def inflacao_ocde() -> None:
 
 
 def atividade() -> None:
+    """Indicador antecedente e confiança empresarial por país (OCDE) em oecd_atividade.csv."""
     iso3 = list(PAISES.values()) + list(OCDE_EXTRA.values())
     volta = {v: k for k, v in {**PAISES, **OCDE_EXTRA}.items()}
     partes = []
@@ -121,6 +122,7 @@ RES_ITENS = {"IRFCLDT1_IRFCL65_USD": "total", "IRFCLDT1_IRFCL56_USD": "ouro", "I
 
 
 def reservas() -> None:
+    """Composição das reservas do Brasil (FMI, IRFCL), por mês, em reservas_fmi.csv."""
     url = ("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IRFCL/+/BRA." + "+".join(RES_ITENS)
            + ".S1XS1311.M?c%5BTIME_PERIOD%5D=ge:2012-01")
     r = None

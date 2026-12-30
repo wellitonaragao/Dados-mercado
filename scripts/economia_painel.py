@@ -342,6 +342,7 @@ def _ds(s: pd.Series) -> list:
 
 
 def bloco_inflacao(meta: dict) -> dict:
+    """IPCA, IPCA-15, INPC, IGP-M, IPP e núcleos em 12 meses, ritmo de 3 meses anualizado com ajuste sazonal e situação contra a meta."""
     ipca, ipca15, inpc, igpm = sgs(433), sgs(7478), sgs(188), sgs(189)
     if not len(ipca):
         return {}
@@ -400,6 +401,7 @@ def _indice(s: pd.Series, desde="2014-01-01") -> pd.Series:
 
 
 def bloco_atividade() -> dict:
+    """PIB por componente (trimestre e ano) e indicadores mensais: IBC-Br, indústria, varejo e serviços."""
     out = {}
     p = _pib_tri()
     if not p.empty:
@@ -480,6 +482,7 @@ def padronizar(s: pd.Series, desde: str = CONF_DESDE) -> pd.Series:
 
 
 def bloco_confianca(icc: pd.Series) -> dict:
+    """Índices de confiança com a distância da própria média desde 2013, em desvios-padrão. Só entram índices com histórico bastante."""
     c = _csv(ECO / "confianca.csv")
     ser = {"fecomercio": icc}
     if not c.empty:
@@ -505,6 +508,7 @@ def bloco_confianca(icc: pd.Series) -> dict:
 
 
 def bloco_combustiveis() -> dict:
+    """Vendas de combustíveis da ANP: variação de 3 meses contra os mesmos meses do ano anterior, em %."""
     a = _csv(ECO / "anp_vendas.csv")
     if a.empty:
         return {}
@@ -523,6 +527,7 @@ def bloco_combustiveis() -> dict:
 
 
 def bloco_trabalho() -> dict:
+    """Desocupação, subutilização, participação, informalidade, renda e saldo do Caged (mil vagas; o saldo é a variação do estoque)."""
     pn = _csv(ECO / "pnad.csv")
     ser = {"desocupacao": sgs(24369), "rendimento": sgs(24382)}
     for k in ("subutilizacao", "massa_real", "participacao", "informalidade"):
@@ -604,6 +609,7 @@ def divulgacoes(meta: dict) -> list[dict]:
 
 # ---------------------------------------------------------------- nowcasts para a página
 def bloco_nowcasts() -> dict:
+    """Previsões do IPCA do mês e do PIB do trimestre, com o erro que cada modelo teria fora da amostra."""
     out = {"modelos_pib": MODELOS_PIB}
     ipca, ipca15, fo = sgs(433), sgs(7478), _focus_mes()
     if len(ipca) > 60:

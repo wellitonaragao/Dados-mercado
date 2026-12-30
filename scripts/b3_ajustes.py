@@ -44,6 +44,7 @@ CAMPOS_DOL = {"AdjstdQt": "ajuste", "PrvsAdjstdQt": "ajuste_anterior", "OpnIntrs
 
 
 def _baixar(d: date) -> bytes | None:
+    """Baixa o arquivo de preços de referência (SPRD) do dia. None quando não houve pregão; erro depois de 4 tentativas."""
     ultimo = ""
     for tentativa in range(4):
         try:
@@ -58,6 +59,7 @@ def _baixar(d: date) -> bytes | None:
 
 
 def _xml(d: date) -> str | None:
+    """Texto do XML do dia, tirado do zip dentro do zip; se houver mais de uma versão, vale a última."""
     conteudo = _baixar(d)
     if not conteudo:
         return None
@@ -155,6 +157,7 @@ def ajustes(d: date) -> bool:
 
 
 def lote(datas: list[date]) -> None:
+    """Lê várias datas em paralelo e grava os ajustes de DI1/DAP, as opções de Copom e o dólar futuro."""
     with ThreadPoolExecutor(max_workers=8) as ex:
         res = list(ex.map(lambda d: ler(d, com_copom=True), datas))
     partes = [a for a, _, _ in res if len(a)]

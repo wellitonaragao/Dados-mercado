@@ -83,6 +83,7 @@ def arquivos(hoje, gravado: pd.DataFrame) -> list[str]:
 
 
 def atualizar() -> int:
+    """Baixa os informes mensais de FIDC da CVM que faltam ou podem ter mudado e grava patrimônio, carteira e atraso. Devolve o número de erros."""
     hoje = hoje_brasilia()
     gravado = pd.read_csv(ARQUIVO, dtype={"mes": str, "coletado_em": str}) if ARQUIVO.exists() else pd.DataFrame(columns=COLUNAS)
     erros = 0

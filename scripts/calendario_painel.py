@@ -97,6 +97,7 @@ def bases_diferentes(d: pd.DataFrame) -> pd.Series:
 
 
 def ler() -> pd.DataFrame:
+    """Calendário com os textos convertidos em número e a surpresa (resultado menos consenso), vazia quando as unidades não batem."""
     if not ARQ_CAL.exists():
         return pd.DataFrame()
     d = pd.read_csv(ARQ_CAL, dtype=str)
@@ -207,6 +208,7 @@ def rotulo(row) -> str:
 
 
 def fmt_surpresa(row) -> str:
+    """Surpresa em texto, com sinal e na unidade do dado: p.p., bilhões, milhões ou número simples."""
     if pd.isna(row.surpresa):
         return ""
     pct = "%" in str(row.resultado)

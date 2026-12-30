@@ -93,6 +93,7 @@ def baixar_mes(mes: str, anuais: dict) -> pd.DataFrame:
 
 
 def atualizar() -> int:
+    """Composição das carteiras dos fundos (CDA da CVM) por mês: crédito corporativo, bancário e ações. Devolve o número de erros."""
     hoje = hoje_brasilia()
     gravado = pd.read_csv(ARQUIVO, dtype={"mes": str, "coletado_em": str}, keep_default_na=False) \
         if ARQUIVO.exists() else pd.DataFrame(columns=COLUNAS)

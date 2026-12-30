@@ -67,6 +67,8 @@ def _blocos(texto: str) -> list[list[str]]:
 
 # ---------------------------------------------------------------- títulos públicos
 def titulos(d: date) -> bool:
+    """Grava as taxas indicativas, PU e intervalos dos títulos públicos do dia d em titulos_publicos.csv. False se a ANBIMA ainda não publicou
+    o dia."""
     r = _pedir("GET", URL_TITULOS.format(yymmdd=d.strftime("%y%m%d")))
     if r.status_code != 200:
         return False
@@ -95,6 +97,8 @@ def titulos(d: date) -> bool:
 
 # ---------------------------------------------------------------- ETTJ de fechamento
 def ettj(d: date) -> bool:
+    """Grava a ETTJ de fechamento do dia d: vértices (ettj.csv, % a.a. base 252) e parâmetros de Svensson (ettj_parametros.csv). False se o dia
+    não saiu."""
     blocos = _blocos(_form(URL_ETTJ, d))
     if not blocos or not blocos[0][0].startswith(d.strftime("%d/%m/%Y")):
         return False
@@ -120,6 +124,7 @@ def ettj(d: date) -> bool:
 
 # ---------------------------------------------------------------- ETTJ das 12h
 def ettj_12h(d: date) -> bool:
+    """Grava a ETTJ das 12h do dia d (pré e IPCA) com o fechamento anterior ao lado, em ettj_12h.csv. False se o dia não saiu."""
     texto = _form(URL_ETTJ_12H, d, idioma=False)
     partes = []
     for b in _blocos(texto):
@@ -145,6 +150,7 @@ def ettj_12h(d: date) -> bool:
 
 # ---------------------------------------------------------------- curvas de crédito
 def credito(d: date) -> bool:
+    """Grava as curvas de crédito do dia d (spread em % a.a. por prazo, ratings AAA, AA e A) em curvas_credito.csv. False se o dia não saiu."""
     blocos = _blocos(_form(URL_CREDITO, d))
     bloco = next((b for b in blocos if any(x.lower().startswith("vertices") for x in b)), None)
     if not bloco:
