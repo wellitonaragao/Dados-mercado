@@ -2210,7 +2210,8 @@ function mapaCalor(s, linhasHM, datas, opts = {}) {
   const wrap = el("div", {class: "tabela-wrap"}, el("table", {class: "calor" + (opts.grupos ? " com-grupos" : "")},
     el("thead", {}, el("tr", {}, opts.grupos ? el("th", {text: ""}) : null, el("th", {text: ""}), datas.map((d) => el("th", {text: (opts.fCab || fdc)(d) + (opts.proj && opts.proj.has(d) ? "*" : ""), ...(opts.proj && opts.proj.has(d) ? {class: "proj"} : {})})))), tb));
   s.appendChild(wrap);
-  if (opts.fimVisivel) requestAnimationFrame(() => { wrap.scrollLeft = wrap.scrollWidth; });  // tela estreita: mostra primeiro as colunas mais recentes
+  if (opts.fimVisivel) requestAnimationFrame(() => { if (CELULAR()) nomesLargos(); const p1 = wrap.querySelector("thead th.proj");  // com projeções, para no último mês divulgado
+    wrap.scrollLeft = p1 ? p1.offsetLeft - wrap.clientWidth : wrap.scrollWidth; });  // tela estreita: mostra primeiro as colunas mais recentes
   s.appendChild(el("p", {class: "sub nota", text: opts.legenda || ""}));
 }
 
@@ -2225,7 +2226,7 @@ function diAoVivo() {
     g.hidden = leg.hidden = !L.length;
     if (!L.length) { hora.textContent = "Cotações ao vivo indisponíveis agora."; return; }
     const hoje = L.filter((x) => x.taxa != null && x.neg >= 50);
-    hora.textContent = !V.hora ? "" : `${V.hoje ? `B3 às ${V.hora.slice(11, 16)}` : `B3 fechada agora: pregão de ${V.dia}`} · ${hoje.length} contratos negociados`;
+    hora.textContent = !V.hora ? "" : `${V.hoje ? `B3 às ${V.hora.slice(11, 16)}` : "B3 fechada agora: " + (V.dia ? "pregão de " + V.dia : "último pregão")} · ${hoje.length} contratos negociados`;
     g.replaceChildren();
     linhas(g, {fx: d3.utcFormat("%Y"), fy: f2, fTip: (v) => f3(v) + "%", aria: "Curva de DI: último negócio e ajuste anterior",
       series: [{nome: "Ajuste anterior", cor: CINZA, tracejada: true, pts: L.map((x) => ({x: pData(x.venc), y: x.ajuste}))},
@@ -4790,7 +4791,7 @@ async function lerVivo() {
     neg: s.asset.AsstSummry.tradQty || 0, abertos: s.asset.AsstSummry.opnCtrcts || 0})).filter((s) => /^(DI1|DAP|DOL)[FGHJKMNQUVXZ]\d{2}$/.test(s.symb) && s.venc && s.venc < "9999").sort((a, b) => a.venc < b.venc ? -1 : 1);
   const out = {hora: (ib && ib.Msg && ib.Msg.dtTm) || (di && di.Msg && di.Msg.dtTm) || null, di: fut(di), dap: fut(dap), dol: fut(dol)};
   out.sessao = await sessaoB3((diRef(out.di) || {}).symb);
-  out.hoje = !out.sessao || (out.sessao === hojeSP() && horaSP() < "18:35");  // depois do fechamento, o número é do último negócio, não de agora
+  out.hoje = horaSP() < "18:35" && (!out.sessao || out.sessao === hojeSP());  // depois do fechamento, o número é do último negócio, não de agora
   out.dia = out.sessao ? out.sessao.slice(8, 10) + "/" + out.sessao.slice(5, 7) : "";
   [out.di, out.dap, out.dol].forEach((L) => L.forEach((s) => { s.ajuste = ajusteCerto(s, out.sessao); }));
   const aj = ddmm(dataAjuste(out.sessao, diRef(out.di)));
@@ -5142,10 +5143,10 @@ function numerosDia(N, alvo = conteudo) {
   alvo.appendChild(box);
   const sair = ouvirVivo((V) => {
     hora.textContent = !V.hora ? "Cotações ao vivo indisponíveis agora; números de fechamento"
-      : V.hoje ? `Agora: B3 às ${V.hora.slice(11, 16)} (até 15 min de atraso); demais: fechamento` : `B3 fechada agora; números do pregão de ${V.dia}`;
+      : V.hoje ? `Agora: B3 às ${V.hora.slice(11, 16)} (até 15 min de atraso); demais: fechamento` : "B3 fechada agora; números do " + (V.dia ? "pregão de " + V.dia : "último pregão");
     const cab = colVivo.querySelector(".qd-cab");
     cab.querySelector("h3").textContent = !V.hora ? "Último fechamento" : V.hoje ? "Agora" : "Último pregão"; cab.querySelector("small").textContent = !V.hora ? "B3 sem resposta agora" : V.hoje ? "pregão de hoje" : V.dia;
-    const hj = V.sessao || (V.hora ? V.hora.slice(0, 10) : ""), sit = V.hoje ? "15 min de atraso" : "fechamento " + V.dia, cl = V.hoje ? "atraso" : "fech", noDia = V.hoje ? " no dia" : " em " + V.dia;
+    const hj = V.sessao || (V.hora ? V.hora.slice(0, 10) : ""), sit = V.hoje ? "15 min de atraso" : V.dia ? "fechamento " + V.dia : "último pregão", cl = V.hoje ? "atraso" : "fech", noDia = V.hoje || !V.dia ? " no dia" : " em " + V.dia;
     if (V.ibov) { T.ibov.pinta(fBR(V.ibov.v, 0), sinalPct(V.ibov.var) + noDia, sit, cl, true, hj); T.ibov.marca(!V.hoje && IB && IB.data === hj ? IB : null); }  // o selo é sobre o fechamento guardado
     if (V.dolar) { const av = V.dolar.fonte === "à vista"; T.dolar.nm.textContent = av ? "Dólar à vista" : "Dólar " + V.dolar.fonte;
       T.dolar.pinta("R$ " + fBR(V.dolar.v, 3), V.dolar.var == null ? "" : sinalPct(V.dolar.var) + (av ? " no dia" : noDia), av ? "ao vivo" : sit, av ? "ok" : cl, false, av ? hojeSP() : hj); }
@@ -12202,7 +12203,7 @@ addEventListener("resize", () => posicionarFerramentas(), {passive: true});
 let marcaPend = 0;
 function marcarTabelas() { if (marcaPend) return; marcaPend = requestAnimationFrame(() => { marcaPend = 0; if (CELULAR()) nomesLargos(); document.querySelectorAll(".tabela-wrap:not([style*=max-height])").forEach(marcarMais); tabelasOrdenaveis(); }); }
 // no celular, primeira coluna com mais de 45% da tela quebra o nome em linhas (o CSS só vale nessa largura)
-function nomesLargos() { document.querySelectorAll(".tabela-wrap>table:not(.calor):not(.termo):not(.nome-largo)").forEach((t) => {
+function nomesLargos() { document.querySelectorAll(".tabela-wrap>table:not(.com-grupos):not(.termo):not(.nome-largo)").forEach((t) => {
   const l = [...t.tBodies].flatMap((b) => [...b.rows]).find((r) => r.cells.length > 1 && !r.cells[0].hasAttribute("colspan"));
   if (l && l.cells[0].offsetWidth > innerWidth * 0.45) t.classList.add("nome-largo"); }); }
 new MutationObserver(marcarTabelas).observe(document.documentElement, {childList: true, subtree: true});
