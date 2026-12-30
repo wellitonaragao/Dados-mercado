@@ -1,11 +1,9 @@
 """Catálogo das séries (config/catalogo/series.json): todo arquivo de dados está catalogado, com os campos obrigatórios."""
 import json
-import sys
 from datetime import date
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import catalogo_series  # noqa: E402
 
 CAT = json.loads((RAIZ / "config" / "catalogo" / "series.json").read_text(encoding="utf-8"))["series"]

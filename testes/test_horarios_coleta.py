@@ -1,10 +1,8 @@
 """Cada horário da coleta diária cai numa rodada conhecida, e as rodadas curtas só pedem bases que existem."""
 import re
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import rotina  # noqa: E402
 
 WF = (RAIZ / ".github" / "workflows" / "coleta-diaria.yml").read_text(encoding="utf-8")

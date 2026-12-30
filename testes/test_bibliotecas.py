@@ -1,19 +1,16 @@
-"""D3 e Lucide no próprio site (scripts/bibliotecas.py)."""
+"""D3 e Lucide no próprio site (scripts/pagina/bibliotecas.py)."""
 import base64
 import hashlib
 import io
 import json
 import re
 import shutil
-import sys
 import tarfile
 from datetime import datetime, timezone
 
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import bibliotecas as bib  # noqa: E402
 

@@ -1,6 +1,6 @@
 // ============================================================ Quant Lab (etapa 11)
 // Laboratório de estudos estatísticos e de risco que roda no navegador, sem código. As contas ficam em QL
-// (scripts/quantlab_nucleo.js, testado contra NumPy, SciPy e statsmodels); a configuração (ferramentas, tutoriais,
+// (scripts/tela/avulsos/quantlab_nucleo.js, testado contra NumPy, SciPy e statsmodels); a configuração (ferramentas, tutoriais,
 // estudos prontos e episódios de estresse) vem de config/quantlab.json; as séries vêm de docs/quantlab.json,
 // baixado só quando a aba é aberta. Resultados descrevem o passado: nunca são recomendação de investimento.
 const QLC = (D && D.ql) || {};

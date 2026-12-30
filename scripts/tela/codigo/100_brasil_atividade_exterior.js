@@ -977,7 +977,7 @@ function visaoMacro(d, parte = null) {
     );
   }
 
-  // ---------------- 5c. Condições financeiras no Brasil (scripts/macro_painel.py: condicoes_financeiras)
+  // ---------------- 5c. Condições financeiras no Brasil (scripts/contas/macro_painel.py: condicoes_financeiras)
   const CF = tabObj(MC.condicoes_br),
     CFc = (MC.condicoes_br || {}).componentes || [];
   if (CF.length) {

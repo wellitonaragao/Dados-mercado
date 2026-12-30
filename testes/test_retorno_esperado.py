@@ -1,9 +1,6 @@
 """Retorno esperado: o Focus deixa de publicar a Selic do ano depois do último Copom; a conta usa a meta em vigor."""
-import sys
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import retorno_esperado as re_  # noqa: E402
 
 

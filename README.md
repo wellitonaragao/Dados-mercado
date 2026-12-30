@@ -63,7 +63,7 @@ Todas saem do mesmo modelo (`scripts/tela/`, um arquivo por página ou assunto),
 
 ### Resumo do cenário e teses
 
-- `dados/cenario/leituras.csv`: publicações da FGV IBRE (Blog do IBRE), Copom, Fed, Fed de Nova York (Liberty Street), BCE e BIS, coletadas todo dia (`scripts/leituras.py`).
+- `dados/cenario/leituras.csv`: publicações da FGV IBRE (Blog do IBRE), Copom, Fed, Fed de Nova York (Liberty Street), BCE e BIS, coletadas todo dia (`scripts/coleta/leituras.py`).
 - `config/cenario.json`: resumo atualizado em dias úteis por uma tarefa agendada, com link da fonte em cada ponto. Ao ser enviado ao GitHub, dispara `pagina.yml`, que refaz a página na hora.
 - `config/posicionamento.json`: teses, indicadores e limites; editar direto no GitHub (também dispara `pagina.yml`). Chaves automáticas e regras de cor em [METODOLOGIA.md](METODOLOGIA.md).
 - `config/analise_politica.json`: resumos por esfera, opinião sobre as propostas, cenários e agenda da página Política; editar direto no GitHub e mudar `atualizado_em` (também dispara `pagina.yml`).
@@ -105,9 +105,9 @@ Todas saem do mesmo modelo (`scripts/tela/`, um arquivo por página ou assunto),
 | `dados/macro/copom.csv` | Reuniões do Copom: número, data, decisão e Selic (do título do comunicado) |
 | `dados/macro/pib_ibge.csv` | PIB, taxa acumulada em 4 trimestres |
 | `dados/macro/leiloes_tesouro.csv` | Resultado de todos os leilões de títulos públicos desde 2000 (taxas em % a.a.) |
-| `dados/macro/focus_dispersao.csv`, `rstar_hlw.csv`, `eua_indicadores.csv`, `bis_hiato_credito.csv` | Insumos das análises macro (ver METODOLOGIA.md, "Análises macro"): dispersão do Focus de IPCA, r* do Fed de Nova York, GDPNow, GSCPI, excess bond premium, PCE por oferta e demanda e hiato de crédito do BIS. Coletados por `scripts/coletar_analises.py` |
+| `dados/macro/focus_dispersao.csv`, `rstar_hlw.csv`, `eua_indicadores.csv`, `bis_hiato_credito.csv` | Insumos das análises macro (ver METODOLOGIA.md, "Análises macro"): dispersão do Focus de IPCA, r* do Fed de Nova York, GDPNow, GSCPI, excess bond premium, PCE por oferta e demanda e hiato de crédito do BIS. Coletados por `scripts/coleta/coletar_analises.py` |
 | `config/juro_neutro.json` | Estimativas publicadas do juro real neutro do Brasil (nome, valor, data e fonte), mostradas na análise do juro neutro. Atualizar à mão quando sair estimativa nova |
-| Release `negocios-b3-AAAA` | Todos os negócios de DI1 e DAP, um arquivo por produto e pregão (`DI1_2026-12-29.zip`), com os textos originais da B3. Gravado por `scripts/arquivo_b3.py`; não apagar: a B3 só guarda 20 pregões |
+| Release `negocios-b3-AAAA` | Todos os negócios de DI1 e DAP, um arquivo por produto e pregão (`DI1_2026-12-29.zip`), com os textos originais da B3. Gravado por `scripts/coleta/arquivo_b3.py`; não apagar: a B3 só guarda 20 pregões |
 
 Taxas em % a.a. DI1 vence no 1º dia útil do mês; DAP no dia 15. Horários em Brasília. Negócios cancelados são excluídos.
 O "último" dos futuros é o último negócio do dia, **não** a taxa de ajuste da B3.
@@ -143,7 +143,7 @@ Histórico próprio, só acréscimo, em `data/`: ETFs ACWI e AGG, PTAX, CDI, SOF
 `.github/workflows/coleta-diaria.yml` roda de segunda a sexta em rodadas marcadas perto da publicação de cada fonte (horários de Brasília; o GitHub costuma começar de 40 min a 1h40 depois): 8h (Focus e séries do BCB), 11h10 (ETTJ das 12h da ANBIMA), 18h10 e 18h50 (ajustes da B3, taxas indicativas e ETTJ da ANBIMA) e a rodada completa às 19h30, com nova tentativa às 21h30.
 **Quando chega o e-mail de falha:** só quando o dado não chegou. Antes da última rodada do dia (a completa das 21h30), uma fonte fora vira aviso e a coleta é tentada de novo; na exterior, o alerta vem na segunda tentativa. Falha que já vem de um dia anterior e erro na geração da página continuam vermelhos na hora. O que falhou e o motivo ficam no alto da página da rodada (aba Actions), sem precisar abrir o log.
 
-Como o GitHub às vezes atrasa horas ou pula uma rodada, `.github/workflows/relogio.yml` confere o que faltou no dia (`scripts/vigia_coletas.py`) e dispara. Ele precisa de um ajuste feito uma vez pelo dono do repositório: **Settings** → **Environments** → **New environment** → nome `relogio` → **Wait timer** → `20` minutos → **Save protection rules**. A espera é do próprio GitHub, não ocupa máquina e não tem custo em repositório público. Sem esse ajuste, a conferência só acontece quando algum outro evento do repositório roda.
+Como o GitHub às vezes atrasa horas ou pula uma rodada, `.github/workflows/relogio.yml` confere o que faltou no dia (`scripts/coleta/vigia_coletas.py`) e dispara. Ele precisa de um ajuste feito uma vez pelo dono do repositório: **Settings** → **Environments** → **New environment** → nome `relogio` → **Wait timer** → `20` minutos → **Save protection rules**. A espera é do próprio GitHub, não ocupa máquina e não tem custo em repositório público. Sem esse ajuste, a conferência só acontece quando algum outro evento do repositório roda.
 Em cada execução, coleta o dia e completa os dias úteis dos últimos 10 dias que ainda faltarem.
 Para rodar à mão ou recuperar um intervalo: aba **Actions** → *Coleta diária de dados de mercado* → **Run workflow**.
 
@@ -155,12 +155,12 @@ python scripts/rotina.py                                # hoje + dias faltantes
 python scripts/rotina.py 2026-11-26 2026-12-03          # intervalo, todas as bases
 python scripts/rotina.py 2026-12-03 2026-12-03 di1 dap  # só algumas bases
 python scripts/gerar_painel.py                          # refaz as páginas em docs/
-python scripts/importar_ida_historico.py planilha.xlsx  # reimporta o histórico do IDA (exportação em planilha)
-python scripts/importar_ntnb_historico.py planilha.xlsx # reimporta o histórico das NTN-B (exportação em planilha)
+python scripts/uma_vez/importar_ida_historico.py planilha.xlsx  # reimporta o histórico do IDA (exportação em planilha)
+python scripts/uma_vez/importar_ntnb_historico.py planilha.xlsx # reimporta o histórico das NTN-B (exportação em planilha)
 ```
 
 Bases aceitas: `di1`, `dap`, `ajustes_b3`, `titulos_publicos`, `ettj`, `ettj_12h`, `curvas_credito`, `ima_resumo`, `ima_carteira`, `ida_resumo`, `ida_rating`, `ida_carteira`, `macro`.
-A base `macro` atualiza as últimas semanas do Banco Central, Focus, Copom, IBGE e Tesouro em toda execução; `python scripts/macro.py historico` baixa tudo de novo.
+A base `macro` atualiza as últimas semanas do Banco Central, Focus, Copom, IBGE e Tesouro em toda execução; `python scripts/coleta/macro.py historico` baixa tudo de novo.
 
 ### Publicação da página
 

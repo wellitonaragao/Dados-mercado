@@ -7,6 +7,8 @@ Uso:  python scripts/gerar_painel.py [N_PREGOES_INTRADIA]   (padrão: 60)
 """
 from __future__ import annotations
 
+import caminhos  # noqa: F401  (acha os programas das outras pastas)
+
 import hashlib
 import json
 import math
@@ -155,7 +157,7 @@ def macro_seguro() -> dict:
 
 
 def analises_seguro() -> dict:
-    """Análises macro (scripts/analises_macro.py): cada uma é independente; se falhar, a seção some e a execução fica marcada."""
+    """Análises macro (scripts/contas/analises_macro.py): cada uma é independente; se falhar, a seção some e a execução fica marcada."""
     try:
         import analises_macro
         r = analises_macro.montar()
@@ -169,11 +171,11 @@ def analises_seguro() -> dict:
 
 
 def com_analises(modelo: str) -> str:
-    """Junta o desenho das análises macro (scripts/analises_macro.js) ao modelo, antes do primeiro desenho da página."""
-    js = RAIZ / "scripts" / "analises_macro.js"
+    """Junta o desenho das análises macro (scripts/tela/avulsos/analises_macro.js) ao modelo, antes do primeiro desenho da página."""
+    js = RAIZ / "scripts" / "tela" / "avulsos" / "analises_macro.js"
     marca = "/*__ANALISES__*/"
     if not js.exists() or marca not in modelo:
-        FALHAS.append("análises macro: scripts/analises_macro.js ausente ou modelo sem o ponto de entrada")
+        FALHAS.append("análises macro: scripts/tela/avulsos/analises_macro.js ausente ou modelo sem o ponto de entrada")
         return modelo
     return modelo.replace(marca, js.read_text(encoding="utf-8"), 1)
 
@@ -182,7 +184,6 @@ def juros_prob_seguro(macro: dict) -> dict:
     """Probabilidades das próximas decisões do Fed (futuros de Fed Funds) e do Copom (opções da B3)."""
     try:
         import pandas as pd
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import juros_prob
         e = pd.read_csv(DADOS / "macro" / "externo_fred.csv", dtype={"data": str})
         return juros_prob.montar(macro, e)
@@ -351,7 +352,6 @@ def politica_recente(pol: dict, ap: dict) -> dict:
 def bolsa_seguro() -> dict:
     """Dados da página Bolsa e os históricos de cada ativo em docs/mercados. Falha vai para FALHAS e segura a publicação."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
         out = bolsa_painel.montar()
     except Exception as e:  # noqa: BLE001
@@ -397,7 +397,6 @@ def ajustes_recentes() -> dict:
 def vivo_seguro() -> dict:
     """Lista de ações da página Ao vivo e o histórico dos contratos futuros para os prazos acima de 1 dia."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
         out = {"acoes": bolsa_painel.carteira_viva()}
     except Exception as e:  # noqa: BLE001
@@ -412,7 +411,6 @@ def vivo_seguro() -> dict:
 
 def indices_globais_seguro() -> dict:
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import indices_globais
         return indices_globais.montar(SAIDA.parent / "mercados")
     except Exception as e:  # noqa: BLE001
@@ -422,7 +420,6 @@ def indices_globais_seguro() -> dict:
 
 def agregados_seguro() -> dict:
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import bolsa_painel
         return bolsa_painel.agregados()
     except Exception as e:  # noqa: BLE001
@@ -431,9 +428,8 @@ def agregados_seguro() -> dict:
 
 
 def calendario_seguro() -> dict:
-    """Calendário econômico com consenso e índices de surpresa (scripts/calendario_painel.py)."""
+    """Calendário econômico com consenso e índices de surpresa (scripts/contas/calendario_painel.py)."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import calendario_painel
         return calendario_painel.montar()
     except Exception as e:  # noqa: BLE001
@@ -445,12 +441,11 @@ _RF: dict = {}
 
 
 def renda_fixa_segura() -> dict:
-    """Curva e ferramentas de renda fixa da página Juros (scripts/renda_fixa.py); se falhar, a página segue sem a aba.
+    """Curva e ferramentas de renda fixa da página Juros (scripts/contas/renda_fixa.py); se falhar, a página segue sem a aba.
     Calculada uma vez por build: a aba Política monetária reaproveita a Selic implícita e a inflação implícita."""
     if "r" in _RF:
         return _RF["r"]
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import renda_fixa
         _RF["r"] = renda_fixa.montar()
         return _RF["r"]
@@ -463,9 +458,8 @@ def renda_fixa_segura() -> dict:
 
 
 def politica_monetaria_segura() -> dict:
-    """Aba Política monetária da página Brasil (scripts/politica_monetaria.py, etapa 04); se falhar, a página segue sem a aba."""
+    """Aba Política monetária da página Brasil (scripts/contas/politica_monetaria.py, etapa 04); se falhar, a página segue sem a aba."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import politica_monetaria
         return politica_monetaria.montar(rfdados=renda_fixa_segura())
     except Exception as e:  # noqa: BLE001
@@ -476,7 +470,7 @@ def politica_monetaria_segura() -> dict:
 
 
 def politica_fiscal_segura() -> dict:
-    """Aba Dívida, leilões e expectativas da página Fiscal (scripts/politica_fiscal.py, etapa 05); se falhar, a página segue sem a aba."""
+    """Aba Dívida, leilões e expectativas da página Fiscal (scripts/contas/politica_fiscal.py, etapa 05); se falhar, a página segue sem a aba."""
     try:
         import politica_fiscal
         return politica_fiscal.montar()
@@ -487,7 +481,7 @@ def politica_fiscal_segura() -> dict:
 
 
 def economia_segura() -> dict:
-    """Aba Economia real da página Atividade (scripts/economia_painel.py, etapa 06); se falhar, a página segue sem a aba."""
+    """Aba Economia real da página Atividade (scripts/contas/economia_painel.py, etapa 06); se falhar, a página segue sem a aba."""
     try:
         import economia_painel
         return economia_painel.montar()
@@ -498,7 +492,7 @@ def economia_segura() -> dict:
 
 
 def global_segura() -> dict:
-    """Aba Global Macro da página Exterior (scripts/global_painel.py, etapa 07); se falhar, a página segue sem a aba."""
+    """Aba Global Macro da página Exterior (scripts/contas/global_painel.py, etapa 07); se falhar, a página segue sem a aba."""
     try:
         import global_painel
         return global_painel.montar()
@@ -509,7 +503,7 @@ def global_segura() -> dict:
 
 
 def liquidez_segura() -> dict:
-    """Aba Liquidez global da página Exterior (scripts/liquidez_painel.py, etapa 08); se falhar, a página segue sem a aba."""
+    """Aba Liquidez global da página Exterior (scripts/contas/liquidez_painel.py, etapa 08); se falhar, a página segue sem a aba."""
     try:
         import liquidez_painel
         return liquidez_painel.montar()
@@ -520,7 +514,7 @@ def liquidez_segura() -> dict:
 
 
 def credito_privado_segura() -> dict:
-    """Aba Crédito privado da página Juros (scripts/credito_privado_painel.py, etapa 09); se falhar, a página segue sem a aba."""
+    """Aba Crédito privado da página Juros (scripts/contas/credito_privado_painel.py, etapa 09); se falhar, a página segue sem a aba."""
     try:
         import credito_privado_painel
         return credito_privado_painel.montar()
@@ -531,7 +525,7 @@ def credito_privado_segura() -> dict:
 
 
 def indicadores_proprios_segura(macro: dict) -> dict:
-    """Aba Indicadores próprios da página Brasil (scripts/indicadores_proprios.py, etapa 10); grava os valores publicados
+    """Aba Indicadores próprios da página Brasil (scripts/contas/indicadores_proprios.py, etapa 10); grava os valores publicados
     em dados/indicadores/publicados.csv quando mudam. Se falhar, a página segue sem a aba."""
     try:
         import indicadores_proprios
@@ -576,9 +570,9 @@ def academia_segura() -> dict:
 
 
 def nucleo_quantlab() -> str:
-    """Núcleo estatístico do Quant Lab (scripts/quantlab_nucleo.js) com as tabelas de MacKinnon, só para a página Academia."""
+    """Núcleo estatístico do Quant Lab (scripts/tela/avulsos/quantlab_nucleo.js) com as tabelas de MacKinnon, só para a página Academia."""
     try:
-        js = (RAIZ / "scripts" / "quantlab_nucleo.js").read_text(encoding="utf-8").replace(
+        js = (RAIZ / "scripts" / "tela" / "avulsos" / "quantlab_nucleo.js").read_text(encoding="utf-8").replace(
             'if (typeof module !== "undefined") module.exports = QL;', "")
         mk = (RAIZ / "config" / "quantlab_mackinnon.json").read_text(encoding="utf-8")
         return js + "\nQL.tabelasMacKinnon(" + mk + ");\n"
@@ -612,7 +606,6 @@ def separar(modelo: str, vendor: Path, catalogo: dict) -> str:
 def research_segura(pm: dict, ip: dict, visao: dict) -> dict:
     """Research (etapa 12): briefing diário por regras, monitor dos bancos centrais e consultas prontas. Se falhar, a página abre com aviso."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import research
         return research.montar(ip=ip, pm=pm, visao=visao)
     except Exception as e:  # noqa: BLE001
@@ -668,9 +661,8 @@ def noticias_seguras() -> dict:
 
 
 def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
-    """Visão geral do mercado da página inicial (scripts/visao_geral.py); se falhar, a página segue sem ela."""
+    """Visão geral do mercado da página inicial (scripts/contas/visao_geral.py); se falhar, a página segue sem ela."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import visao_geral
         vg = visao_geral.montar(macro, cal, agenda)
         # histórico com datas dos Números do dia, buscado pela página só quando o painel abre (18/12/2026)
@@ -694,7 +686,6 @@ def visao_segura(macro: dict, cal: dict, agenda: list) -> dict:
 def selic_traj_segura() -> dict:
     """Trajetória da Selic para o painel que se desenha na rolagem (página Resumo)."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import mundo_painel
         return mundo_painel.selic_trajetoria()
     except Exception as e:  # noqa: BLE001
@@ -705,7 +696,6 @@ def selic_traj_segura() -> dict:
 def mundo_seguro() -> dict:
     """Comparação entre países (inflação, atividade, juro real, dívida), PIB por componente e curva dos Treasuries."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import mundo_painel
         return mundo_painel.montar()
     except Exception as e:  # noqa: BLE001
@@ -718,7 +708,6 @@ def mundo_seguro() -> dict:
 def prob_hist() -> dict:
     """Histórico das probabilidades dos cenários (dados/cenario/probabilidades.csv + config do dia)."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import cenario_prob
         return cenario_prob.para_pagina()
     except Exception as e:  # noqa: BLE001
@@ -727,9 +716,8 @@ def prob_hist() -> dict:
 
 
 def retorno_seguro() -> dict:
-    """Retorno esperado por classe nos próximos 5 anos (scripts/retorno_esperado.py)."""
+    """Retorno esperado por classe nos próximos 5 anos (scripts/contas/retorno_esperado.py)."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import retorno_esperado
         return retorno_esperado.montar()
     except Exception as e:  # noqa: BLE001
@@ -740,7 +728,6 @@ def retorno_seguro() -> dict:
 def analise_segura(jp: dict) -> dict:
     """Análise do cenário e ideias de investimento (config/analise.json) com os números do dia."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import analise_numeros
         return analise_numeros.montar(jp)
     except Exception as e:  # noqa: BLE001
@@ -751,9 +738,8 @@ def analise_segura(jp: dict) -> dict:
 
 
 def alocacao_segura(jp: dict, re: dict) -> dict:
-    """Sugestão de alocação por classe (scripts/alocacao_sugerida.py, limites em config/alocacao.json)."""
+    """Sugestão de alocação por classe (scripts/contas/alocacao_sugerida.py, limites em config/alocacao.json)."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import alocacao_sugerida
         import analise_numeros
         an = json.loads((RAIZ / "config" / "analise.json").read_text(encoding="utf-8"))
@@ -771,7 +757,6 @@ def alocacao_segura(jp: dict, re: dict) -> dict:
 def analise_politica_segura(jp: dict) -> dict:
     """Resumos por esfera e opinião sobre os projetos (config/analise_politica.json) com os números do dia."""
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import analise_numeros
         return analise_numeros.montar_politica(jp)
     except Exception as e:  # noqa: BLE001
@@ -1106,7 +1091,6 @@ def posicionamento(macro: dict, fis: dict, i8020: dict) -> dict:
         if hg.get("d"):
             auto["custo_hedge"] = (hg["d"][-1], hg["custo"][-1])
         try:
-            sys.path.insert(0, str(RAIZ / "scripts"))
             import indice_8020 as ix
             df = ix.calcular()
             ano = df.index[-1][:4]
@@ -1176,7 +1160,6 @@ def variantes_8020(cd) -> dict:
     """Prévia: três desenhos do 80/20 para discutir o hedge (A atual; B ações em R$ + RF global com hedge; C tudo com hedge)."""
     import pandas as pd
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import indice_8020 as ix
         v = ix.variantes()
         K = ("A", "B", "C", "A60", "B60", "C60", "A40", "B40", "C40")
@@ -1204,7 +1187,6 @@ def hedge_b3(s, manter) -> dict:
     """Variante do 80/20 com o custo de mercado do hedge (cupom cambial e pré da B3, 30 dias) e o custo do hedge ao longo do tempo."""
     import pandas as pd
     try:
-        sys.path.insert(0, str(RAIZ / "scripts"))
         import indice_8020 as ix
         if not (RAIZ / "data" / "cupom_limpo_30d.csv").exists():
             return {}

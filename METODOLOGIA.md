@@ -14,11 +14,11 @@ Carteira de referência para investimentos no exterior.
 - **Calendário:** dias úteis brasileiros (datas da PTAX). Nos feriados dos EUA, os preços repetem o último fechamento.
 - **Base:** 100 em 04/01/2010. Nessa data a carteira também volta a 80/20, como no primeiro dia da série publicada, de modo que tudo de 2010 em diante é idêntico ao que já estava salvo.
 - **Correção de dado atrasado:** quando a fonte manda com atraso um preço, dividendo ou taxa, a coleta recalcula e corrige os últimos 30 dias da série; o valor antigo e o novo ficam em `data/revisoes.csv`. Diferença em data mais velha só é registrada, sem mudar a série.
-- **Histórico antes da base:** desde 28/03/2008, início do ETF ACWI (`scripts/backfill_8020.py`, rodado uma vez, mesmas fontes e mesma conta). Os níveis antes de 04/01/2010 ficam na mesma escala (a série chega a 100 na data-base). Em 2008–2009 o carrego do hedge usa o Fed Funds efetivo. Com o custo de mercado da B3 (variante abaixo), 2008 (desde 28/03) fica em −27,2% em vez de −27,0%: o cupom cambial chegou a 19 p.p. acima do Fed Funds em 23/10/2008, mas na média do ano ficou 1,9 p.p. acima, e a renda fixa pesa 20%.
+- **Histórico antes da base:** desde 28/03/2008, início do ETF ACWI (`scripts/uma_vez/backfill_8020.py`, rodado uma vez, mesmas fontes e mesma conta). Os níveis antes de 04/01/2010 ficam na mesma escala (a série chega a 100 na data-base). Em 2008–2009 o carrego do hedge usa o Fed Funds efetivo. Com o custo de mercado da B3 (variante abaixo), 2008 (desde 28/03) fica em −27,2% em vez de −27,0%: o cupom cambial chegou a 19 p.p. acima do Fed Funds em 23/10/2008, mas na média do ano ficou 1,9 p.p. acima, e a renda fixa pesa 20%.
 
 ### Variante com o custo de mercado do hedge (B3)
 
-O índice oficial usa o carrego teórico (CDI − SOFR). Na prática, quem faz o hedge na B3 recebe a taxa pré e paga o cupom cambial, o juro em dólar dentro do Brasil, que costuma ficar acima do SOFR. A variante, calculada desde 2008 (curvas da B3 de 2008 a 2014 baixadas uma vez por `scripts/backfill_8020.py --b3`; a coleta diária começou em 2015), troca o carrego:
+O índice oficial usa o carrego teórico (CDI − SOFR). Na prática, quem faz o hedge na B3 recebe a taxa pré e paga o cupom cambial, o juro em dólar dentro do Brasil, que costuma ficar acima do SOFR. A variante, calculada desde 2008 (curvas da B3 de 2008 a 2014 baixadas uma vez por `scripts/uma_vez/backfill_8020.py --b3`; a coleta diária começou em 2015), troca o carrego:
 
 `r_hedge_B3(t) = (1 + r_AGG(t)) × (1 + pré(t−1))^(1/252) / (1 + cupom(t−1) × dc / 360) − 1`
 
@@ -31,7 +31,7 @@ A variante não é gravada como série oficial; é recalculada a cada geração 
 
 ### Outros desenhos para comparação (60/40 e hedge)
 
-Calculados na geração da página (`variantes()` em `scripts/indice_8020.py`), sem gravar arquivo:
+Calculados na geração da página (`variantes()` em `scripts/contas/indice_8020.py`), sem gravar arquivo:
 
 - A – o índice acima (80% ACWI em US$ sem conversão + 20% AGG com hedge para R$);
 - B – 80% ACWI convertido em R$ pela PTAX + 20% Global Aggregate (ETF BNDW, desde 09/2018; antes, AGG) com hedge para R$;
@@ -89,7 +89,7 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 ## Página Cenário
 
 - **Lista de publicações** (`dados/cenario/leituras.csv`, só acrescenta): todo dia o robô lê as fontes e grava título, link, data, fonte e um trecho. A região (Brasil, EUA, China, resto do mundo) vem da fonte ou de palavras-chave no título.
-- **Textos das publicações oficiais** (ramo `leituras`, arquivo `textos.json`, desde 17/12/2026): nos dias úteis às 5h20, `scripts/leituras_textos.py` (workflow `leituras-textos.yml`) baixa o texto corrido das publicações de Copom/BCB (pelo feed do BCB), Fed, BCE, BIS e Ipea desde a última atualização do resumo, com fonte, link e situação de cada leitura. A tarefa da manhã lê esse arquivo antes de ir à internet. Jornais e Blog do IBRE não têm o texto guardado, só título, link e trecho, porque o texto é dos veículos e o repositório é público. O arquivo não entra no site nem no ramo principal.
+- **Textos das publicações oficiais** (ramo `leituras`, arquivo `textos.json`, desde 17/12/2026): nos dias úteis às 5h20, `scripts/coleta/leituras_textos.py` (workflow `leituras-textos.yml`) baixa o texto corrido das publicações de Copom/BCB (pelo feed do BCB), Fed, BCE, BIS e Ipea desde a última atualização do resumo, com fonte, link e situação de cada leitura. A tarefa da manhã lê esse arquivo antes de ir à internet. Jornais e Blog do IBRE não têm o texto guardado, só título, link e trecho, porque o texto é dos veículos e o repositório é público. O arquivo não entra no site nem no ramo principal.
   - Fontes: Blog do IBRE (FGV) por categoria; Carta de Conjuntura do Ipea; atas e comunicados do Copom; Fed (decisões e discursos); Liberty Street Economics (Fed de Nova York); BCE; discursos de bancos centrais reunidos pelo BIS, só os de economia e mercados; manchetes de macro (filtradas por palavras-chave) de Valor Econômico, Folha, Estadão, InfoMoney e g1.
 - **Resumo escrito** (`config/cenario.json`): uma tarefa agendada, nos dias úteis, lê as publicações novas, as páginas citadas e os números do site e reescreve o arquivo. Desde 21/12/2026 a leitura do dia tem formato de newsletter: carta de abertura, uma história, notas curtas (onde voltam os assuntos que andaram) e "Fique atento", com as datas à frente. Desde 22/12/2026 os outros dois níveis seguem o mesmo tom: "Em 30 segundos" (`mudancas`, até 115 palavras) e "Análise completa" (`titulo` e `leitura` de cada região, com atalho para os temas e as fontes). As medidas são conferidas por `scripts/resumo_diario.py conferir`.
   - Cada ponto tem o link da fonte.
@@ -101,7 +101,7 @@ Planilhas do Observatório de Política Fiscal da FGV IBRE. A coleta procura a p
 ## Busca
 
 - Botão **Buscar** na barra de abas (atalhos: `/` ou Ctrl+K). Procura no texto da página aberta, inclusive em blocos fechados, como os eventos, e leva até o trecho, abrindo o que estiver fechado.
-- Para as outras páginas, usa `docs/busca.json`, montado por `scripts/indice_busca.py` no fim de `gerar_painel.py`: abre cada página num navegador sem janela (Playwright) e guarda título, trecho e texto de cada bloco. Se o navegador não estiver disponível, o índice é pulado e a busca segue só na página aberta.
+- Para as outras páginas, usa `docs/busca.json`, montado por `scripts/pagina/indice_busca.py` no fim de `gerar_painel.py`: abre cada página num navegador sem janela (Playwright) e guarda título, trecho e texto de cada bloco. Se o navegador não estiver disponível, o índice é pulado e a busca segue só na página aberta.
 
 ## Página Posicionamento
 
@@ -136,7 +136,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 ## Calendário econômico e surpresas
 
-- **Fonte:** calendário econômico da Nasdaq, lido pelo cliente da biblioteca aberta OpenBB (`scripts/calendario.py`). A Nasdaq guarda sob a data D o que sai no dia D−1: a coleta pede o dia seguinte e grava o dia em que o dado saiu. Até 22/12/2026 o site gravava a data da consulta, então tudo aparecia um dia depois, e o que sai na sexta (como o emprego dos EUA) faltava, porque a consulta pulava o sábado.
+- **Fonte:** calendário econômico da Nasdaq, lido pelo cliente da biblioteca aberta OpenBB (`scripts/coleta/calendario.py`). A Nasdaq guarda sob a data D o que sai no dia D−1: a coleta pede o dia seguinte e grava o dia em que o dado saiu. Até 22/12/2026 o site gravava a data da consulta, então tudo aparecia um dia depois, e o que sai na sexta (como o emprego dos EUA) faltava, porque a consulta pulava o sábado.
 - **Arquivo:** `dados/cenario/calendario_economico.csv`, com histórico desde 2023. Todo dia a coleta relê 10 dias para trás e 10 para frente.
 - **Cobertura:** EUA, Zona do Euro, Alemanha, França, Itália, Reino Unido, Japão, China e Brasil.
 - **Horários:** de Brasília. A Nasdaq usa UTC−5 o ano inteiro, sem horário de verão (o IPCA das 9h vem sempre como 07:00).
@@ -176,7 +176,7 @@ O campo `situacao_manual` fixa a situação à mão.
 
 ## Comparação entre países (página Exterior)
 
-Coleta em `scripts/mundo.py` (diária, dentro de `macro.py`); montagem em `scripts/mundo_painel.py`.
+Coleta em `scripts/coleta/mundo.py` (diária, dentro de `macro.py`); montagem em `scripts/contas/mundo_painel.py`.
 
 - **Mapa da inflação no mundo**: inflação ao consumidor em 12 meses do BIS (base WS_LONG_CPI, que reúne os índices oficiais de cada país e sai uma vez por mês, perto do dia 22). Os meses que o BIS ainda não traz vêm da fonte que chega antes: BLS via FRED (EUA), Banco Central (Brasil), Eurostat (Zona do Euro) e OCDE (demais, menos África do Sul e Peru; no Reino Unido, o CPI, e não o CPIH). Na Austrália vale a série mensal da OCDE, porque o BIS repete o número do trimestre. A cor é a distância até a meta do banco central, guardada em `config/metas_inflacao.json` (revisar quando algum país mudar a meta; a Turquia fica sem meta porque as metas dela são provisórias). No modo trimestral, cada coluna é o último mês do trimestre; se o país ainda não publicou esse mês (Austrália e Índia atrasam), usa o mês anterior. A última coluna é o mês mais recente.
 - **Mapa da atividade no mundo**: indicador antecedente composto (CLI) e confiança empresarial da OCDE, ajustados em amplitude (100 = tendência ou média de longo prazo). Substituem o PMI, que é pago. A fase do ciclo segue a convenção da OCDE: CLI ≥ 100 e subindo em 3 meses = expansão; ≥ 100 e caindo = desaceleração; < 100 e caindo = contração; < 100 e subindo = recuperação.
@@ -200,14 +200,14 @@ Na seção "Qualidade do primário", a opção "Rigidez da despesa" mostra benef
 Por enquanto, a aba Posicionamento mostra uma análise do cenário com ideias de investimento no Brasil e no mundo, no lugar das teses com limites (`config/posicionamento.json`, hoje vazio; para voltar a elas, mude `"mostrar"` para `false` em `config/analise.json`).
 
 - O texto fica em `config/analise.json` e vale para a data em `atualizado_em`. Ele é escrito a partir dos números do site, do resumo diário do cenário (notícias) e de relatórios de gestoras e corretoras citados em "Fontes".
-- Números entre chaves no texto, como `{di_1a}`, são preenchidos todo dia por `scripts/analise_numeros.py` com o dado mais recente: juros prefixados, reais e inflação implícita (ETTJ da ANBIMA, 1 a 10 anos), taxa a termo de 1 ano daqui a 1 ano = (1 + taxa de 2 anos)² ÷ (1 + taxa de 1 ano) − 1, a distância dela para o CDI médio que o Focus vê no mesmo período (`{gap_selic_c}`: linha reta entre as Selics de fim de ano, menos 0,10 p.p.), Focus (também com o ano na chave, como `{focus_pib_2027}`, para frases que citam um ano), SGS, spreads de crédito ANBIMA, índices IMA e IDA no ano, FRED, prêmio de prazo ACM, OCDE, Yahoo e as probabilidades do Copom (opções da B3) e do Fed (futuros de Fed Funds).
+- Números entre chaves no texto, como `{di_1a}`, são preenchidos todo dia por `scripts/contas/analise_numeros.py` com o dado mais recente: juros prefixados, reais e inflação implícita (ETTJ da ANBIMA, 1 a 10 anos), taxa a termo de 1 ano daqui a 1 ano = (1 + taxa de 2 anos)² ÷ (1 + taxa de 1 ano) − 1, a distância dela para o CDI médio que o Focus vê no mesmo período (`{gap_selic_c}`: linha reta entre as Selics de fim de ano, menos 0,10 p.p.), Focus (também com o ano na chave, como `{focus_pib_2027}`, para frases que citam um ano), SGS, spreads de crédito ANBIMA, índices IMA e IDA no ano, FRED, prêmio de prazo ACM, OCDE, Yahoo e as probabilidades do Copom (opções da B3) e do Fed (futuros de Fed Funds).
 - Vértice prefixado de 10 anos: desde 11/12/2026 a ANBIMA publica a curva nominal só até 9,5 anos, porque não há título prefixado mais longo. O ponto de 10 anos é refeito com os parâmetros de Svensson que ela publica no mesmo dia (`macro_painel.completar_ettj`), os mesmos que reproduzem os outros vértices até a 4ª casa, e a implícita usa o juro real do mesmo dia. Só se faltarem os parâmetros o número usa o dia mais recente que tem o vértice, com essa data na lista de números.
 - `{copom_corte_abr}` e `{copom_corte_mar}`: chance de corte da Selic na reunião de abril e na de março, pelas opções da B3. Usam o dia mais recente em que havia preço tanto para corte quanto para manutenção naquela reunião, com essa data na lista de números. Com preço de um só resultado, o ajuste para 100% daria 0% ou 100% sem significado.
 - As probabilidades dos cenários são subjetivas. Não é recomendação de investimento.
 
 ### Sugestão de alocação por classe
 
-Aba "Sugestão de alocação", montada por `scripts/alocacao_sugerida.py` com os limites de `config/alocacao.json`.
+Aba "Sugestão de alocação", montada por `scripts/contas/alocacao_sugerida.py` com os limites de `config/alocacao.json`.
 
 - Cada classe tem um sinal de preço: um número da coleta comparado a dois limites (+1 acima do alto, −1 abaixo do baixo, 0 entre os dois). Regras: juro real da Selic sobre o IPCA esperado menos o juro neutro do Banco Central (CDI; o da IFI aparece ao lado, só para comparar); inflação implícita de 3 anos menos o IPCA médio do Focus nos 3 anos (prefixado curto contra NTN-B curta, um o espelho do outro); inflação implícita de 10 anos menos o IPCA de longo prazo do Focus (prefixado longo contra NTN-B longa); spread AA de 2 anos (crédito); lucro/preço do Ibovespa menos o juro real da NTN-B de 10 anos (ações); CDI menos Fed Funds (dólar sem hedge); Treasury de 5 anos menos Fed Funds menos o custo extra do hedge na B3 (Treasury com hedge), que é a média desde abril de 2018 do cupom cambial de 30 dias acima da SOFR, a mesma usada na aba Retorno esperado. Quando o preço e o cenário apontam para lados opostos, a página diz que os dois se anulam.
 - A visão do cenário vem do campo `visao` da ideia correspondente em `config/analise.json` (favorável +1, neutra 0, cautela −1).
@@ -220,7 +220,7 @@ No "Mapa da inflação no mundo", uma linha separa os países avançados (em cim
 
 ## Reservas: ouro, euro e composição por moeda (página Atividade)
 
-Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e "Ouro (toneladas)" e a tabela de composição usam o formulário de reservas que o Banco Central envia todo mês ao FMI (IRFCL), baixado pela API do FMI em `scripts/mundo.py` (`dados/macro/reservas_fmi.csv`):
+Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e "Ouro (toneladas)" e a tabela de composição usam o formulário de reservas que o Banco Central envia todo mês ao FMI (IRFCL), baixado pela API do FMI em `scripts/coleta/mundo.py` (`dados/macro/reservas_fmi.csv`):
 
 - total das reservas (IRFCL65), ouro em US$ (IRFCL56) e em onças-troy (IRFCL56V), e composição por moeda da seção IV (dólar, euro, yuan, libra, iene e moedas fora da cesta do DES). DES e posição no FMI completam o total.
 - Toneladas = onças-troy ÷ 32.150,7466. A partir de março de 2026 o FMI passou a publicar o volume de ouro 1.000 vezes maior; o painel corrige essa mudança de escala.
@@ -228,10 +228,10 @@ Na seção "Câmbio e reservas", as opções "Ouro e euro", "Composição (%)" e
 
 ## Página Resumo: trajetória da Selic, números do dia e faixa fixa
 
-- **Trajetória da Selic que se desenha com a rolagem** (topo do Resumo): Selic meta mensal desde 2021 (SGS 432, último valor de cada mês), Selic do Focus no fim dos quatro próximos anos e o que a curva de DI1 da B3 embute para cada um deles, com as taxas de ajuste do último pregão. **DI do vértice**: a taxa do contrato de janeiro seguinte (F28 para dez/27), média de hoje até lá. **Taxa a termo do ano**: a média só daquele ano, ((1 + DI do fim)^(du₂/252) ÷ (1 + DI do começo)^(du₁/252))^(252/(du₂ − du₁)) − 1, entre o contrato de janeiro do ano e o do ano seguinte; se o contrato do começo já venceu, vale o próprio DI. As duas incluem prêmio de risco e são médias do período, não a Selic do último dia do ano, que é o que o Focus informa. Montada em `scripts/mundo_painel.py` (`selic_trajetoria`). As quatro etapas (choque, alívio, novo ciclo, dois caminhos) são cortadas nos pontos de virada da própria série (o pico do primeiro ciclo e o fundo seguinte), e os textos são montados com os números.
+- **Trajetória da Selic que se desenha com a rolagem** (topo do Resumo): Selic meta mensal desde 2021 (SGS 432, último valor de cada mês), Selic do Focus no fim dos quatro próximos anos e o que a curva de DI1 da B3 embute para cada um deles, com as taxas de ajuste do último pregão. **DI do vértice**: a taxa do contrato de janeiro seguinte (F28 para dez/27), média de hoje até lá. **Taxa a termo do ano**: a média só daquele ano, ((1 + DI do fim)^(du₂/252) ÷ (1 + DI do começo)^(du₁/252))^(252/(du₂ − du₁)) − 1, entre o contrato de janeiro do ano e o do ano seguinte; se o contrato do começo já venceu, vale o próprio DI. As duas incluem prêmio de risco e são médias do período, não a Selic do último dia do ano, que é o que o Focus informa. Montada em `scripts/contas/mundo_painel.py` (`selic_trajetoria`). As quatro etapas (choque, alívio, novo ciclo, dois caminhos) são cortadas nos pontos de virada da própria série (o pico do primeiro ciclo e o fundo seguinte), e os textos são montados com os números.
 - **Números do dia**: oito indicadores do resumo (`cenario.numeros`), com a variação em 12 meses. Quando o painel sai da tela, uma faixa fina com os mesmos números fica presa no alto.
 - **Rolagem**: a do próprio navegador, sem suavização da roda do mouse. Um laço só de `requestAnimationFrame` acompanha a posição (voltar ao topo, botão Seções e a abertura da Selic).
-- **Selo "Fora do normal"** (Números do dia): aparece quando o movimento do dia, no fechamento, é de pelo menos 2 vezes a oscilação típica da série (desvio-padrão das variações diárias nos últimos 252 pregões, a mesma conta do Monitor, `var_z` em `scripts/visao_geral.py`). Só para séries diárias em dia; não vale para a cotação ao vivo e não diz se o movimento é bom ou ruim. Limite: em taxas que mudam em degraus (Selic, Fed Funds) o dia de uma decisão sempre aparece, com um múltiplo alto que não mede surpresa.
+- **Selo "Fora do normal"** (Números do dia): aparece quando o movimento do dia, no fechamento, é de pelo menos 2 vezes a oscilação típica da série (desvio-padrão das variações diárias nos últimos 252 pregões, a mesma conta do Monitor, `var_z` em `scripts/contas/visao_geral.py`). Só para séries diárias em dia; não vale para a cotação ao vivo e não diz se o movimento é bom ou ruim. Limite: em taxas que mudam em degraus (Selic, Fed Funds) o dia de uma decisão sempre aparece, com um múltiplo alto que não mede surpresa.
 
 ## Cotações ao vivo (Resumo e Juros)
 
@@ -257,13 +257,13 @@ Tudo é buscado pelo navegador quando a aba é aberta e repetido a cada minuto; 
 ## Página Bolsa
 
 - Fluxo por tipo de investidor: `dados/b3/participacao_investidores.csv` (R$ milhões; saldo compra − venda no mercado à vista). Fonte primária: B3, Boletim Diário do Mercado (participação dos investidores, D-2). O histórico inicial (dez/2025 a dez/2026) foi transcrito da página pública de fluxo do site Dados de Mercado, que republica a B3.
-- Coleta diária (`scripts/b3_participacao.py`, chamada pela rotina do Banco Central em `macro.py`): o boletim de cada dia traz compras e vendas acumuladas no mês até o pregão de dois dias úteis antes ("até o dia dd/mm/aaaa"). O saldo de um pregão é a diferença entre dois acumulados seguidos do mesmo mês; no primeiro pregão do mês, o próprio acumulado. O boletim guarda cerca de 21 dias, então a rotina consulta os últimos 30 dias corridos e só acrescenta datas novas. Nas datas em comum, confere com o histórico gravado e avisa se a diferença passar de R$ 1 milhão.
+- Coleta diária (`scripts/coleta/b3_participacao.py`, chamada pela rotina do Banco Central em `macro.py`): o boletim de cada dia traz compras e vendas acumuladas no mês até o pregão de dois dias úteis antes ("até o dia dd/mm/aaaa"). O saldo de um pregão é a diferença entre dois acumulados seguidos do mesmo mês; no primeiro pregão do mês, o próprio acumulado. O boletim guarda cerca de 21 dias, então a rotina consulta os últimos 30 dias corridos e só acrescenta datas novas. Nas datas em comum, confere com o histórico gravado e avisa se a diferença passar de R$ 1 milhão.
 - Ibovespa em pontos e em US$ (PTAX); MSCI Emergentes e ACWI pelos ETFs EEM e ACWI, em US$, com dividendos reinvestidos (o Ibovespa já é de retorno total).
 - Fundos de ações: soma mensal da captação líquida do informe diário da CVM (`dados/macro/cvm_fluxo_fundos.csv`), sem os dias com informe incompleto. A classe dividida em subclasses só aparece nas linhas das subclasses, e todas entram na soma. Os fundos encerrados são classificados pelo cadastro histórico da CVM ou, na falta dele, pelo nome; sem eles, o resgate final sumia e a entrada no fundo que os recebeu ficava. Fundos de cotas ficam fora. O patrimônio do mês é a mediana dos últimos 5 dias completos, porque a soma do informe às vezes salta por um ou dois dias e volta (em 30/06/2025, 6%). Só entram meses fechados; o mês em andamento aparece quando o informe chega ao último dia útil (com tolerância de 2 dias úteis).
 
 ### Índices globais (página `indicesglobais.html`)
 
-Calculados por `scripts/indices_globais.py`, sobre as mesmas séries da aba Gráficos. Cada índice é representado por um ETF que o segue, porque os índices são licenciados: ACWI (MSCI ACWI), URTH (MSCI World), VWRA (FTSE All-World, desde 2019), VT (FTSE Global All Cap), EEM (MSCI Emergentes), AGG (US Aggregate), BNDW e AGGG (Global Aggregate com e sem hedge para o dólar), BNDX (Global Aggregate fora dos EUA, com hedge), TLT, TIP, EMB e HYG.
+Calculados por `scripts/contas/indices_globais.py`, sobre as mesmas séries da aba Gráficos. Cada índice é representado por um ETF que o segue, porque os índices são licenciados: ACWI (MSCI ACWI), URTH (MSCI World), VWRA (FTSE All-World, desde 2019), VT (FTSE Global All Cap), EEM (MSCI Emergentes), AGG (US Aggregate), BNDW e AGGG (Global Aggregate com e sem hedge para o dólar), BNDX (Global Aggregate fora dos EUA, com hedge), TLT, TIP, EMB e HYG.
 
 - Retorno total: dividendo ou juro reinvestido na data ex. Em R$, o valor em US$ vezes a PTAX do dia, sem proteção.
 - Prazos: 1 mês e no ano como no monitor; 12 meses, 3, 5 e 10 anos acumulados, a partir do último fechamento de até 10 dias antes do começo do prazo. Sem histórico, o número fica ausente.
@@ -275,9 +275,9 @@ Calculados por `scripts/indices_globais.py`, sobre as mesmas séries da aba Grá
 
 ### Gráficos de mercado (aba Gráficos)
 
-Calculados por `scripts/graficos_mercado.py`, que lê só o que a coleta já guardou e grava `docs/mercados/<ativo>.json` (um por ativo, todos os fechamentos) e a tabela de desempenho da página.
+Calculados por `scripts/contas/graficos_mercado.py`, que lê só o que a coleta já guardou e grava `docs/mercados/<ativo>.json` (um por ativo, todos os fechamentos) e a tabela de desempenho da página.
 
-- Fontes: índices da B3 em `dados/b3/indices.csv` (`scripts/indices_b3.py`, estatísticas históricas da B3, um ano por consulta; ano que volta vazio no meio da série é pedido de novo); dólar pela PTAX (SGS 1, desde julho de 1994); VIX e dólar contra 26 moedas pelo FRED; o resto pelo Yahoo Finance (`dados/macro/mercados_globais.csv`).
+- Fontes: índices da B3 em `dados/b3/indices.csv` (`scripts/coleta/indices_b3.py`, estatísticas históricas da B3, um ano por consulta; ano que volta vazio no meio da série é pedido de novo); dólar pela PTAX (SGS 1, desde julho de 1994); VIX e dólar contra 26 moedas pelo FRED; o resto pelo Yahoo Finance (`dados/macro/mercados_globais.csv`).
 - Dividendos: os índices da B3 e o DAX já são de retorno total. Nos ETFs, o dividendo é reinvestido na data ex e a série é ajustada para terminar na cotação de hoje. Nos outros índices não há dividendos.
 - Moeda: o valor em US$ usa o câmbio do dia no Yahoo e o valor em R$, a PTAX. Sem câmbio no dia, vale o último de até dez pregões antes; depois disso, o dia fica sem valor. Câmbio do Yahoo que foge mais de 5% dos dois dias vizinhos para o mesmo lado é erro de cotação e sai.
 - Prazos: dia, semana (7 dias), mês (mesma data do mês anterior) e ano (último fechamento do ano anterior) como no monitor; 12 meses e 5 anos são acumulados. "Do recorde" compara com o maior fechamento da série guardada e não vale para câmbio e VIX. Volatilidade: desvio-padrão dos retornos diários (log) de 252 pregões × √252.
@@ -290,7 +290,7 @@ Calculados por `scripts/graficos_mercado.py`, que lê só o que a coleta já gua
 
 ### P/L, dividend yield e prêmio de risco do Ibovespa
 
-Calculados por `scripts/bolsa_pl.py` (chamado pela rotina em `macro.py`, depois do Ibovespa e da ETTJ do dia). Não há série pública pronta; a conta segue a ponderação do próprio índice.
+Calculados por `scripts/coleta/bolsa_pl.py` (chamado pela rotina em `macro.py`, depois do Ibovespa e da ETTJ do dia). Não há série pública pronta; a conta segue a ponderação do próprio índice.
 
 - **Carteira**: carteira teórica do dia da B3 (quantidade teórica de cada papel e redutor), guardada em `dados/b3/ibov_carteira.csv`. Valor da carteira = Ibovespa do último fechamento × redutor (= Σ quantidade × preço). O preço de cada papel sai da participação dele na carteira.
 - **Lucro**: lucro líquido de 12 meses atribuído aos sócios da controladora, da demonstração consolidada (sem consolidada, a individual), dos dados abertos da CVM. Último ITR acumulado no ano + DFP do ano anterior − mesmo acumulado do ano anterior; se o último documento é a DFP, o lucro do ano. Quando a empresa preenche o "atribuído aos controladores" com zero e só o total, usa total − não controladores. Os arquivos da CVM são relidos quando mudam (data de modificação guardada em `dados/b3/cvm_versoes.json`); resultado em `dados/b3/lucros_cvm.csv`.
@@ -311,7 +311,7 @@ O feed da Nasdaq só traz o IPCA depois de divulgado. As datas oficiais do IBGE,
 
 ## Página Política
 
-Coleta em `scripts/politica.py` (chamada pela rotina diária em `macro.py`), montagem em `scripts/politica_painel.py`. Só fontes oficiais: Dados Abertos da Câmara (arquivos anuais de votações, votos, objetos, proposições e autores; API v2 para pauta, histórico de exercício e discursos) e do Senado (votações nominais com votos, agenda do Plenário e das comissões, processos por autor, relatorias e discursos). Notícias: feeds RSS das agências Câmara, Senado e Brasil e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só título, fonte, data e link; até 40 por fonte a cada coleta, guardadas por 60 dias; a página mostra as últimas três semanas, com filtro por fonte, imprensa ou oficiais, e por tema).
+Coleta em `scripts/coleta/politica.py` (chamada pela rotina diária em `macro.py`), montagem em `scripts/contas/politica_painel.py`. Só fontes oficiais: Dados Abertos da Câmara (arquivos anuais de votações, votos, objetos, proposições e autores; API v2 para pauta, histórico de exercício e discursos) e do Senado (votações nominais com votos, agenda do Plenário e das comissões, processos por autor, relatorias e discursos). Notícias: feeds RSS das agências Câmara, Senado e Brasil e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só título, fonte, data e link; até 40 por fonte a cada coleta, guardadas por 60 dias; a página mostra as últimas três semanas, com filtro por fonte, imprensa ou oficiais, e por tema).
 
 - Temas de mercado: palavras-chave na ementa (lista `TEMAS` no script), em quatro grupos: fiscal e orçamento, tributos, previdência, crédito e sistema financeiro. Pode haver falso positivo; a ficha oficial fica no link.
 - Pauta: de segunda da semana atual até o domingo da seguinte, só PL, PLP, PEC, MPV, PLN, PLV e PDL com tema de mercado, em plenários e comissões.
@@ -332,7 +332,7 @@ A página abre no formato do Posicionamento: um texto de síntese e abas interna
 - Opinião sobre os projetos: leitura geral (cada ponto com o efeito esperado para economia, bolsa e juros e câmbio: bom, ruim ou neutro, em `opiniao.pontos[].efeito`, mostrado com ícone e texto), tabela de impacto e um cartão por proposta. O impacto é o efeito esperado se a proposta for aprovada como está, em sete áreas: contas públicas, juros, câmbio, inflação, bolsa, crédito e atividade. "Ajuda" = contas mais equilibradas, juros e inflação menores, real mais forte, bolsa e crédito mais fortes, mais atividade; "Pesa" = o contrário; "Misto" = efeitos nos dois sentidos. A avaliação é só econômica, sem juízo partidário.
 - Cada cartão mostra o último registro da proposta na Câmara ou no Senado, lido de `dados/politica/propostas.json` pelo `id` (atualizado todo dia); propostas sem `id` (ex.: julgamentos do STF) ficam sem essa linha.
 - Três caminhos até a posse do novo Congresso, com probabilidades subjetivas.
-- Números entre chaves no texto (Selic, juro de 10 anos, dívida bruta e quanto ela subiu no ano) são preenchidos todo dia por `scripts/analise_numeros.py` (`montar_politica`). Com `"mostrar": false`, a página volta ao formato antigo, só com os dados.
+- Números entre chaves no texto (Selic, juro de 10 anos, dívida bruta e quanto ela subiu no ano) são preenchidos todo dia por `scripts/contas/analise_numeros.py` (`montar_politica`). Com `"mostrar": false`, a página volta ao formato antigo, só com os dados.
 - Resumo do dia: abaixo da leitura, o botão "Política" abre a manchete e o texto de `resumo_mercado` (com os mesmos números entre chaves), as próximas datas a partir do dia da geração e o caminho para esta aba. Sem `resumo_mercado`, usa a síntese. O botão "Posicionamento" faz o mesmo com a `sintese` de `config/analise.json`.
 
 ## Condições financeiras no Brasil (página Brasil)
@@ -362,8 +362,8 @@ p* = d × (r − g) ÷ (1 + g), com d = dívida bruta do governo geral no ano co
 
 ## Análises macro (Brasil, Atividade, Fiscal, Exterior, Juros e Posicionamento)
 
-Cálculos em `scripts/analises_macro.py` (só numpy e pandas, com os dados já gravados), gráficos e textos em `scripts/analises_macro.js`
-(juntado ao modelo pelo `gerar_painel.py` antes do primeiro desenho) e coleta das fontes de fora em `scripts/coletar_analises.py`
+Cálculos em `scripts/contas/analises_macro.py` (só numpy e pandas, com os dados já gravados), gráficos e textos em `scripts/tela/avulsos/analises_macro.js`
+(juntado ao modelo pelo `gerar_painel.py` antes do primeiro desenho) e coleta das fontes de fora em `scripts/coleta/coletar_analises.py`
 (passo da coleta diária; se uma fonte falha, fica o arquivo anterior e a página sai sem aquela linha). Cada análise que falha
 vai para a lista de falhas da geração e some da página, sem derrubar o resto.
 
@@ -413,7 +413,7 @@ vai para a lista de falhas da geração e some da página, sem derrubar o resto.
 
 ## Curva e ferramentas de renda fixa (página Juros, etapa 03)
 
-Cálculos em `scripts/renda_fixa.py`, testados em `testes/test_renda_fixa.py`. Convenção brasileira: taxas ao ano em base de 252 dias úteis, capitalização composta, `du` contado com os feriados nacionais.
+Cálculos em `scripts/contas/renda_fixa.py`, testados em `testes/test_renda_fixa.py`. Convenção brasileira: taxas ao ano em base de 252 dias úteis, capitalização composta, `du` contado com os feriados nacionais.
 
 **Fator e taxa.** Em palavras: quanto R$ 1 vira até o vencimento. Fórmula: `fator = (1 + taxa)^(du/252)`. O contrato de DI1 vale R$ 100.000 no vencimento, então `PU = 100.000 / fator`. DV01 é quanto o PU muda quando a taxa sobe 0,01 ponto: `DV01 ≈ PU × (du/252) / (1 + taxa) × 0,0001`.
 
@@ -441,7 +441,7 @@ Cálculos em `scripts/renda_fixa.py`, testados em `testes/test_renda_fixa.py`. C
 
 O que mede: onde estão os principais preços e taxas, quanto andaram e se o nível é comum ou raro na própria história. Por que importa: num só lugar a pessoa vê o que mexeu e decide onde aprofundar. Como interpretar: variação em bps para taxas, % para preços e pontos para índices de nível (VIX, NFCI); o percentil diz em que parte dos últimos 10 anos o valor está (90 quer dizer acima de 90% das observações). Limitações: percentil alto não é sinal de que vai cair; a série do Brent e do ouro vem de contratos futuros e pode pular na troca de vencimento; os spreads ICE BofA só têm 3 anos no FRED e ficam fora dos extremos; o consenso do calendário vem da fonte e às vezes traz unidade diferente do resultado.
 
-**Botão “Entenda este indicador” no painel do gráfico.** Cada indicador do monitor tem um texto “O que mede” (`config/visao_geral.json`, campo `mede`) e uma leitura do número de agora, montada em `scripts/visao_geral.py` (`leitura`) só com os dados do dia e regras fixas: inflação e expectativas contra a meta e a faixa de `config/metas_inflacao.json`; Selic e CDI com o juro real olhando para trás, (1 + juro) ÷ (1 + IPCA em 12 meses) − 1; DI contra a Selic (até 0,25 ponto, “perto”); Treasury de 2 anos contra o teto do Fed e de 10 anos contra a de 2; VIX dividido por √12 como oscilação esperada em um mês; spreads qualificados só abaixo do percentil 25 ou acima do 75, dizendo quantos anos de histórico há; NFCI pelo sinal (zero é a média desde 1971, segundo o Fed de Chicago) e pelo percentil. Nenhuma leitura é previsão.
+**Botão “Entenda este indicador” no painel do gráfico.** Cada indicador do monitor tem um texto “O que mede” (`config/visao_geral.json`, campo `mede`) e uma leitura do número de agora, montada em `scripts/contas/visao_geral.py` (`leitura`) só com os dados do dia e regras fixas: inflação e expectativas contra a meta e a faixa de `config/metas_inflacao.json`; Selic e CDI com o juro real olhando para trás, (1 + juro) ÷ (1 + IPCA em 12 meses) − 1; DI contra a Selic (até 0,25 ponto, “perto”); Treasury de 2 anos contra o teto do Fed e de 10 anos contra a de 2; VIX dividido por √12 como oscilação esperada em um mês; spreads qualificados só abaixo do percentil 25 ou acima do 75, dizendo quantos anos de histórico há; NFCI pelo sinal (zero é a média desde 1971, segundo o Fed de Chicago) e pelo percentil. Nenhuma leitura é previsão.
 
 - Variações: último dado contra o último dado disponível até a data de referência (dia anterior, 7 dias antes, um mês antes, 31/12 do ano anterior), com folga de 7, 7, 10 e 40 dias. Sem referência dentro da folga, a célula fica vazia.
 - Percentil: posição do último valor entre as observações dos últimos 10 anos, empates contando metade; exige 20 observações.
@@ -449,13 +449,13 @@ O que mede: onde estão os principais preços e taxas, quanto andaram e se o ní
 - Mapa de calor: variação da janela dividida pelo desvio-padrão de uma variação de um passo vezes a raiz do número de passos.
 - Revisões do Focus: mediana de hoje contra a de 4 semanas antes, para o ano corrente e o seguinte; limiares de 0,10 p.p. (IPCA, PIB), 0,25 p.p. (Selic) e R$ 0,05 (câmbio).
 - Extremos históricos: mesma conta de percentil, na janela de 5 (padrão) ou 10 anos, escolhida na própria seção. Ficam fora as expectativas e as séries com menos de 5 anos.
-- Tudo está em `config/visao_geral.json` e é calculado por `scripts/visao_geral.py`, testado em `testes/test_visao_geral.py`.
+- Tudo está em `config/visao_geral.json` e é calculado por `scripts/contas/visao_geral.py`, testado em `testes/test_visao_geral.py`.
 
-**Setas no painel dos Números do dia.** Cada vencimento ou prazo tem valor, variações e histórico próprios, gerados por `scripts/numeros_vertices.py` em `numeros_vertices.json`, que a página busca só quando o painel abre. DI: contratos de janeiro, com a taxa de ajuste do próprio contrato. DAP: um vencimento por ano, o de mais contratos em aberto entre os que tiveram em média ao menos 10 negócios nos últimos 20 pregões. NTN-B: prazo constante (2 a 30 anos, interpolação linear por dias úteis entre as taxas indicativas da ANBIMA, desde 2015, a mesma conta do número de 10 anos) ou cada título. Dólar: ajuste de cada contrato futuro (`dados/b3/ajustes_dol.csv`, desde 16/11/2021), em reais por dólar, com os negócios do último pregão. Treasuries: 3 meses a 30 anos (FRED, DGS). Contratos longos com poucos negócios têm preço de ajuste calculado pela bolsa e devem ser lidos com cuidado.
+**Setas no painel dos Números do dia.** Cada vencimento ou prazo tem valor, variações e histórico próprios, gerados por `scripts/contas/numeros_vertices.py` em `numeros_vertices.json`, que a página busca só quando o painel abre. DI: contratos de janeiro, com a taxa de ajuste do próprio contrato. DAP: um vencimento por ano, o de mais contratos em aberto entre os que tiveram em média ao menos 10 negócios nos últimos 20 pregões. NTN-B: prazo constante (2 a 30 anos, interpolação linear por dias úteis entre as taxas indicativas da ANBIMA, desde 2015, a mesma conta do número de 10 anos) ou cada título. Dólar: ajuste de cada contrato futuro (`dados/b3/ajustes_dol.csv`, desde 16/11/2021), em reais por dólar, com os negócios do último pregão. Treasuries: 3 meses a 30 anos (FRED, DGS). Contratos longos com poucos negócios têm preço de ajuste calculado pela bolsa e devem ser lidos com cuidado.
 
 ## Política monetária (página Brasil, etapa 04)
 
-Cálculos em `scripts/politica_monetaria.py`, testados em `testes/test_politica_monetaria.py`. Regras ajustáveis em `config/politica_monetaria.json`.
+Cálculos em `scripts/contas/politica_monetaria.py`, testados em `testes/test_politica_monetaria.py`. Regras ajustáveis em `config/politica_monetaria.json`.
 
 **Juro real ex-ante.** Em palavras: o juro da Selic descontada a inflação que o mercado espera para os próximos 12 meses. Fórmula: `(1 + Selic meta) / (1 + IPCA esperado 12 meses no Focus) − 1`. O ex-post usa o IPCA realizado em 12 meses. É uma medida aproximada: o prazo da Selic é de um dia e o da expectativa é de um ano.
 
@@ -481,7 +481,7 @@ Cálculos em `scripts/politica_monetaria.py`, testados em `testes/test_politica_
 
 ## Dívida pública e simulador (página Fiscal, etapa 05)
 
-Cálculos em `scripts/politica_fiscal.py`, testados em `testes/test_fiscal_divida.py`. Textos, cenários e fontes em `config/politica_fiscal.json`.
+Cálculos em `scripts/contas/politica_fiscal.py`, testados em `testes/test_fiscal_divida.py`. Textos, cenários e fontes em `config/politica_fiscal.json`.
 
 **Três medidas.** DBGG e DLSP vêm do BCB em % do PIB (SGS 13762 e 4513). A DPF ÷ PIB é cálculo do site: estoque da DPF do Tesouro ÷ PIB acumulado em 12 meses do BCB (SGS 4382), no mesmo mês. As três medem coisas diferentes e não devem ser somadas nem subtraídas.
 
@@ -500,7 +500,7 @@ Cálculos em `scripts/politica_fiscal.py`, testados em `testes/test_fiscal_divid
 
 ## Inflação, atividade e trabalho (página Atividade, etapa 06)
 
-Cálculos em `scripts/economia_painel.py`, coleta em `scripts/economia_real.py`, testes em `testes/test_economia_real.py`. Textos, notas, limitações e fontes em `config/economia_real.json`.
+Cálculos em `scripts/contas/economia_painel.py`, coleta em `scripts/coleta/economia_real.py`, testes em `testes/test_economia_real.py`. Textos, notas, limitações e fontes em `config/economia_real.json`.
 
 **Taxas.** Inflação em 12 meses = produto de (1 + variação mensal ÷ 100) nos últimos 12 meses, menos 1. Nunca soma de taxas. A média de 3 meses anualizada = [(1 + m1)(1 + m2)(1 + m3)]^4 − 1, sobre as variações mensais já sem a sazonalidade.
 
@@ -532,7 +532,7 @@ Cálculos em `scripts/economia_painel.py`, coleta em `scripts/economia_real.py`,
 
 ## Global Macro (página Exterior, etapa 07)
 
-Cálculos em `scripts/global_painel.py`, coleta em `scripts/global_macro.py`, testes em `testes/test_global_macro.py`. Textos, notas, fontes e referências em `config/global_macro.json`.
+Cálculos em `scripts/contas/global_painel.py`, coleta em `scripts/coleta/global_macro.py`, testes em `testes/test_global_macro.py`. Textos, notas, fontes e referências em `config/global_macro.json`.
 
 **Fed.** Mudanças da meta pelas séries do FRED que só registram os dias de mudança: alvo único (DFEDTAR) até 15/12/2008 e banda (DFEDTARL e DFEDTARU) depois. A mudança é a variação do ponto médio, em pontos-base. SOFR menos Fed funds efetiva em pontos-base, nos dias com as duas taxas.
 
@@ -556,7 +556,7 @@ Cálculos em `scripts/global_painel.py`, coleta em `scripts/global_macro.py`, te
 
 ## Liquidez global (página Exterior, etapa 08)
 
-Cálculos em `scripts/liquidez_painel.py`, coleta em `scripts/liquidez.py`, testes em `testes/test_liquidez.py`. Textos, notas, diagrama, fontes e referências em `config/liquidez.json`.
+Cálculos em `scripts/contas/liquidez_painel.py`, coleta em `scripts/coleta/liquidez.py`, testes em `testes/test_liquidez.py`. Textos, notas, diagrama, fontes e referências em `config/liquidez.json`.
 
 **Liquidez líquida do Fed (proxy).** Liquidez líquida = ativos totais (WALCL) − conta do Tesouro no Fed (WTREGEN) − reverse repo overnight (RRPONTSYD), em US$ bilhões, às quartas-feiras. A série WTREGEN é a média da semana encerrada na quarta, não o saldo do dia. O reverse repo é diário: vale o da quarta ou, em feriado, o último dia útil antes dela (até 4 dias), nunca um dia posterior. É uma proxy: não inclui outros passivos do Fed, linhas de swap nem a liquidez criada por bancos e mercados, e a página não a trata como determinante do preço dos ativos. Ritmo do balanço = variação de Treasuries + MBS em 4 semanas.
 
@@ -584,7 +584,7 @@ Cálculos em `scripts/liquidez_painel.py`, coleta em `scripts/liquidez.py`, test
 
 ## Crédito privado (página Juros, etapa 09)
 
-Cálculos em `scripts/credito_privado_painel.py`, coleta em `scripts/credito_privado.py`, testes em `testes/test_credito_privado.py`. Textos, notas, temas, fontes e referências em `config/credito_privado.json`.
+Cálculos em `scripts/contas/credito_privado_painel.py`, coleta em `scripts/coleta/credito_privado.py`, testes em `testes/test_credito_privado.py`. Textos, notas, temas, fontes e referências em `config/credito_privado.json`.
 
 **Spread no mercado secundário.** Para cada debênture do arquivo diário da ANBIMA: debêntures em IPCA, spread (bps) = (taxa indicativa − taxa indicativa da NTN-B que a ANBIMA indica como referência do papel, na mesma data) × 100; debêntures DI+, a sobretaxa indicativa ao DI em % a.a. Debêntures em % do DI, prefixadas e IGP-M ficam fora dos spreads. Duration em anos = duration da ANBIMA em dias úteis ÷ 252. Campos "--" e "N/D" ficam vazios, nunca zero. Faixas de duration: até 2, 2 a 4, 4 a 6, 6 a 8 e acima de 8 anos; a tabela mostra percentil 25, mediana e percentil 75. É spread nominal sobre um título de prazo próximo, não spread zero-cupom nem ajustado por opções; as curvas zero-cupom por rating continuam na aba Curvas de crédito ANBIMA.
 
@@ -606,11 +606,11 @@ Cálculos em `scripts/credito_privado_painel.py`, coleta em `scripts/credito_pri
 
 **Índices de debêntures e prêmio das incentivadas.** Retornos e duration dos índices IDA direto do quadro resumo da ANBIMA. No prêmio em 12 meses sobre o IMA-B há também a linha do IDA-IPCA Infraestrutura, com o mesmo cálculo do IDA-IPCA.
 
-**Carteira dos fundos (CVM, CDA).** `scripts/fundos_carteira.py` soma, por mês, o valor de mercado por tipo de aplicação e de ativo e o patrimônio líquido dos fundos, sem os fundos de participações (FIP): a maioria deles só entrega a carteira no fim do trimestre, e as empresas fechadas apareciam como ações só nesses meses. Participação = posições da classe ÷ (PL somado − cotas de outros fundos de investimento) × 100; cotas de FIDC, FIP e FII não são descontadas, porque esses fundos não estão no PL somado. Crédito corporativo: debêntures, notas comerciais e promissórias; crédito bancário: CDB, RDB, DPGE, letras financeiras e a categoria de depósitos a prazo (sem letras imobiliárias e do agronegócio); ações: ações (inclusive as cedidas em empréstimo) e certificados de depósito como units; BDR fica fora. Passivos e posições vendidas ficam fora. A classificação está em `classe_ativo` (`scripts/credito_privado_painel.py`).
+**Carteira dos fundos (CVM, CDA).** `scripts/coleta/fundos_carteira.py` soma, por mês, o valor de mercado por tipo de aplicação e de ativo e o patrimônio líquido dos fundos, sem os fundos de participações (FIP): a maioria deles só entrega a carteira no fim do trimestre, e as empresas fechadas apareciam como ações só nesses meses. Participação = posições da classe ÷ (PL somado − cotas de outros fundos de investimento) × 100; cotas de FIDC, FIP e FII não são descontadas, porque esses fundos não estão no PL somado. Crédito corporativo: debêntures, notas comerciais e promissórias; crédito bancário: CDB, RDB, DPGE, letras financeiras e a categoria de depósitos a prazo (sem letras imobiliárias e do agronegócio); ações: ações (inclusive as cedidas em empréstimo) e certificados de depósito como units; BDR fica fora. Passivos e posições vendidas ficam fora. A classificação está em `classe_ativo` (`scripts/contas/credito_privado_painel.py`).
 
-**Captação dos fundos de crédito.** `scripts/fluxo_credito.py`: informe diário da CVM, classes que não investem em cotas, agrupadas pelo nome ("crédito privado"; "infra" ou "incentivado", exceto classe de ações). Soma mensal de captação e resgate; PL e número de fundos do último dia. Os dias finais com menos de 95% dos fundos do grupo ficam fora até a CVM completar o informe. Fundo sem cadastro atual não entra.
+**Captação dos fundos de crédito.** `scripts/coleta/fluxo_credito.py`: informe diário da CVM, classes que não investem em cotas, agrupadas pelo nome ("crédito privado"; "infra" ou "incentivado", exceto classe de ações). Soma mensal de captação e resgate; PL e número de fundos do último dia. Os dias finais com menos de 95% dos fundos do grupo ficam fora até a CVM completar o informe. Fundo sem cadastro atual não entra.
 
-**FIDC.** `scripts/fidc.py`: informe mensal da CVM, soma de todos os fundos. PL = TAB_IV_A_VL_PL; direitos creditórios = TAB_I2A_VL_DIRCRED_RISCO + TAB_I2B_VL_DIRCRED_SEM_RISCO; vencidos e não pagos = TAB_I2A3_VL_CRED_INAD + TAB_I2B3_VL_CRED_INAD; setor do lastro = tabela II. Valor acima de R$ 500 bilhões num só fundo é tratado como erro de preenchimento e fica vazio. O mês em que entregaram menos de 90% dos fundos do anterior não aparece. Até outubro de 2019 o informe não tem a coluna TAB_I2B3, e o atraso soma só TAB_I2A3. Janeiro de 2026 está ausente porque o arquivo da CVM veio sem as tabelas I, II e IV. A declaração de um fundo em maio de 2016 (R$ 101,6 bilhões num fundo de R$ 30 milhões) fica de fora por erro de preenchimento.
+**FIDC.** `scripts/coleta/fidc.py`: informe mensal da CVM, soma de todos os fundos. PL = TAB_IV_A_VL_PL; direitos creditórios = TAB_I2A_VL_DIRCRED_RISCO + TAB_I2B_VL_DIRCRED_SEM_RISCO; vencidos e não pagos = TAB_I2A3_VL_CRED_INAD + TAB_I2B3_VL_CRED_INAD; setor do lastro = tabela II. Valor acima de R$ 500 bilhões num só fundo é tratado como erro de preenchimento e fica vazio. O mês em que entregaram menos de 90% dos fundos do anterior não aparece. Até outubro de 2019 o informe não tem a coluna TAB_I2B3, e o atraso soma só TAB_I2A3. Janeiro de 2026 está ausente porque o arquivo da CVM veio sem as tabelas I, II e IV. A declaração de um fundo em maio de 2016 (R$ 101,6 bilhões num fundo de R$ 30 milhões) fica de fora por erro de preenchimento.
 
 **Percentis.** Participação dos valores da série menores que o último, mais metade dos iguais, × 100. Exige pelo menos 20 observações.
 
@@ -618,7 +618,7 @@ Cálculos em `scripts/credito_privado_painel.py`, coleta em `scripts/credito_pri
 
 ## Indicadores próprios (página Brasil, etapa 10)
 
-Cálculos em `scripts/indicadores_proprios.py` (só numpy e pandas), parâmetros, componentes, versões, textos e referências em `config/indicadores_proprios.json`, testes em `testes/test_indicadores_proprios.py`, valores publicados em `dados/indicadores/publicados.csv`. Aba "Indicadores próprios" em `brasil.html#indicadores`. Versão da biblioteca: 1.0.
+Cálculos em `scripts/contas/indicadores_proprios.py` (só numpy e pandas), parâmetros, componentes, versões, textos e referências em `config/indicadores_proprios.json`, testes em `testes/test_indicadores_proprios.py`, valores publicados em `dados/indicadores/publicados.csv`. Aba "Indicadores próprios" em `brasil.html#indicadores`. Versão da biblioteca: 1.0.
 
 **Padronização sem olhar o futuro.** Cada componente vira z-score com a média e o desvio-padrão dos valores até a própria data (janela expandida): z(t) = (x(t) − média(x até t)) ÷ desvio(x até t). Mínimo de 36 meses (156 semanas na aversão ao risco); antes disso o componente fica vazio. O sinal é ajustado para que valor positivo signifique aperto, estresse, surpresa positiva ou pressão, conforme o índice. Assim o valor de uma data não muda quando entram dados posteriores, a não ser que a própria série de origem seja revisada.
 
@@ -650,7 +650,7 @@ Cálculos em `scripts/indicadores_proprios.py` (só numpy e pandas), parâmetros
 
 ## Quant Lab (página Academia, etapa 11)
 
-Contas em `scripts/quantlab_nucleo.js` (JavaScript puro, roda no navegador), base de séries montada por `scripts/quantlab.py` em `docs/quantlab.json` (baixada só quando a aba abre), ferramentas, tutoriais, estudos prontos, episódios de estresse e referências em `config/quantlab.json`, tabelas de MacKinnon em `config/quantlab_mackinnon.json` e testes em `testes/test_quantlab.py`, que comparam cada função com NumPy, SciPy e statsmodels (valores de referência em `testes/referencias/quantlab_statsmodels.json`).
+Contas em `scripts/tela/avulsos/quantlab_nucleo.js` (JavaScript puro, roda no navegador), base de séries montada por `scripts/contas/quantlab.py` em `docs/quantlab.json` (baixada só quando a aba abre), ferramentas, tutoriais, estudos prontos, episódios de estresse e referências em `config/quantlab.json`, tabelas de MacKinnon em `config/quantlab_mackinnon.json` e testes em `testes/test_quantlab.py`, que comparam cada função com NumPy, SciPy e statsmodels (valores de referência em `testes/referencias/quantlab_statsmodels.json`).
 
 **Preparação dos dados.** Cada série é reamostrada para a frequência escolhida pelo último valor válido do período (semana termina na sexta), transformada (nível, logaritmo × 100, variação %, diferença, diferença em pontos-base, variação ou diferença em 12 meses e z-score) e alinhada por data. Nenhum valor ausente é preenchido: cada conta usa só as datas em que todas as séries têm dado. Os 12 meses são contados pela data, não pelo número de observações, e a variação não atravessa meses sem dado. Séries mensais obrigam a frequência mensal. A transformação automática usa logaritmo para preços e índices, diferença em pontos-base para taxas em % a.a. e diferença para os demais níveis.
 
@@ -678,7 +678,7 @@ Contas em `scripts/quantlab_nucleo.js` (JavaScript puro, roda no navegador), bas
 
 ## Entenda o momento e bancos centrais (antiga página Research, etapa 12)
 
-Configuração em `config/research.json`, cálculo em `scripts/research.py`, chamado pela coleta diária (que guarda o briefing) e pela geração da página. Desde 15/12/2026 a página Research não existe: o guia de impacto, o conceito da semana e o indicador em destaque ficam em `academia.html#conceitos`, o assistente em `academia.html#assistente` e o tom dos bancos centrais em `brasil.html#bancoscentrais`. O briefing diário continua sendo calculado e guardado, mas não é mais publicado como lista.
+Configuração em `config/research.json`, cálculo em `scripts/contas/research.py`, chamado pela coleta diária (que guarda o briefing) e pela geração da página. Desde 15/12/2026 a página Research não existe: o guia de impacto, o conceito da semana e o indicador em destaque ficam em `academia.html#conceitos`, o assistente em `academia.html#assistente` e o tom dos bancos centrais em `brasil.html#bancoscentrais`. O briefing diário continua sendo calculado e guardado, mas não é mais publicado como lista.
 
 **Briefing.** Para cada indicador de cada área, o fato é o último valor até a data de referência, com fonte, data e frequência. Variações: 1 dia, 1 semana e 1 mês para séries diárias; 1 mês e 12 meses para mensais; última mudança para taxas que mudam por decisão. Z-score do dia: variação diária dividida pelo desvio-padrão das variações dos últimos 252 dias úteis. Percentil: posição do valor atual na série dos últimos 10 anos (só com pelo menos 5 anos de histórico). Uma série é marcada como atrasada quando a última data passa da tolerância da sua frequência; atrasadas não geram destaque nem gatilho. Destaques: |z| ≥ 2 ou percentil ≥ 95 ou ≤ 5.
 
@@ -694,11 +694,11 @@ Configuração em `config/research.json`, cálculo em `scripts/research.py`, cha
 
 ## Últimas notícias (Resumo)
 
-`scripts/ultimas_noticias.py`, rodado a cada hora por `.github/workflows/noticias.yml`, lê os feeds RSS de g1 (economia, política e mundo), Valor (geral e política) e Investidor Institucional e o blog da FGV IBRE. Fica só o que saiu nas últimas 48 horas; dos feeds de política e mundo entram só títulos com termos de mercado, política econômica ou geopolítica (lista fixa no script). No máximo 7 notícias por tema (mercado, política, geopolítica) e 4 por fonte em cada tema. A foto é a que o próprio feed indica (media, enclosure ou primeira imagem do texto) ou a imagem de compartilhamento (og:image) da página. O resultado vai para `ultimas.json` no branch `noticias`, que não entra no histórico do `main`; a página baixa esse arquivo ao abrir e a cada 30 minutos. Enquanto o branch não existe, a página usa as notícias da coleta diária (g1 e Valor da página Política e leituras do Resumo), sem foto. O site mostra só título, fonte, horário, foto e link: não resume nem comenta as notícias.
+`scripts/coleta/ultimas_noticias.py`, rodado a cada hora por `.github/workflows/noticias.yml`, lê os feeds RSS de g1 (economia, política e mundo), Valor (geral e política) e Investidor Institucional e o blog da FGV IBRE. Fica só o que saiu nas últimas 48 horas; dos feeds de política e mundo entram só títulos com termos de mercado, política econômica ou geopolítica (lista fixa no script). No máximo 7 notícias por tema (mercado, política, geopolítica) e 4 por fonte em cada tema. A foto é a que o próprio feed indica (media, enclosure ou primeira imagem do texto) ou a imagem de compartilhamento (og:image) da página. O resultado vai para `ultimas.json` no branch `noticias`, que não entra no histórico do `main`; a página baixa esse arquivo ao abrir e a cada 30 minutos. Enquanto o branch não existe, a página usa as notícias da coleta diária (g1 e Valor da página Política e leituras do Resumo), sem foto. O site mostra só título, fonte, horário, foto e link: não resume nem comenta as notícias.
 
 ## Macro Academy (página Academia, etapa 14)
 
-Conteúdo em `config/academia/academia.json` (trilhas, níveis, laboratórios e estudos de caso) e `config/academia/aulas/<trilha>.json` (aulas), conferido por `scripts/academia.py` e por `testes/test_academia.py`. A página `academia.html` tem quatro abas: trilhas e aulas (`#academia`), laboratórios (`#laboratorios`), estudos de caso (`#casos`) e progresso (`#progresso`). Desde 24/12/2026 cada trilha pode ter `modulos` (nome e lista de aulas): eles definem a ordem do curso, e o conferidor acusa aula fora de módulo ou repetida.
+Conteúdo em `config/academia/academia.json` (trilhas, níveis, laboratórios e estudos de caso) e `config/academia/aulas/<trilha>.json` (aulas), conferido por `scripts/pagina/academia.py` e por `testes/test_academia.py`. A página `academia.html` tem quatro abas: trilhas e aulas (`#academia`), laboratórios (`#laboratorios`), estudos de caso (`#casos`) e progresso (`#progresso`). Desde 24/12/2026 cada trilha pode ter `modulos` (nome e lista de aulas): eles definem a ordem do curso, e o conferidor acusa aula fora de módulo ou repetida.
 
 **Aulas.** 313 aulas em 21 trilhas (Títulos públicos e curva de juros, Finanças corporativas, Gestão de carteiras e risco, Investimentos alternativos, ASG e investimento sustentável, Análise de ações, Fundamentos, Política monetária, Política fiscal, Renda fixa, Macro internacional, Gestão de investimentos, Métodos quantitativos, Crédito privado e estruturado, Derivativos, Valuation, Contabilidade e análise de balanços, Microeconomia, Macroeconomia (teoria), Estatística e Econometria) e 3 níveis (essencial, analista e avançado). O texto, os exemplos e os exercícios são próprios. Todas têm a mesma estrutura: objetivo, explicação, conceitos, fórmulas, exemplo numérico, gráfico, aplicação prática, limitações, exercícios e links para as páginas do site. Cada fórmula diz se é definição, identidade contábil, convenção de mercado, modelo teórico ou relação empírica, para não confundir teoria com evidência.
 

@@ -1,12 +1,10 @@
 """Catálogo educacional (config/catalogo/): toda ficha responde ao padrão educacional do projeto (AGENTS.md)."""
 import json
-import sys
 
 import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import catalogo  # noqa: E402
 

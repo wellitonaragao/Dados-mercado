@@ -107,7 +107,7 @@ const VISOES = {
             .filter(Boolean)
             .join(" · "),
     rodape: AN.sintese
-      ? "Análise: config/analise.json (texto da data indicada; os números entre parênteses e as tabelas são preenchidos todo dia por scripts/analise_numeros.py). Probabilidades dos cenários são subjetivas. Não é recomendação de investimento."
+      ? "Análise: config/analise.json (texto da data indicada; os números entre parênteses e as tabelas são preenchidos todo dia por scripts/contas/analise_numeros.py). Probabilidades dos cenários são subjetivas. Não é recomendação de investimento."
       : "Teses e limites: config/posicionamento.json (edite no GitHub). Valores automáticos calculados com os dados das páginas Fiscal, Exterior e Juros: prêmio fiscal e dólar contra fundamentos como na página Fiscal; custo do hedge = cupom cambial de 30 dias da B3 − SOFR; AGG com hedge contra o CDI no ano pelo cálculo do índice 80/20. Não é recomendação de investimento.",
   },
   di1: {
@@ -146,7 +146,7 @@ const VISOES = {
         .filter(Boolean)
         .join(" · "),
     rodape:
-      "Fontes: B3 (taxas de ajuste, contratos em aberto, negócios e último preço do DI1, arquivos públicos), ANBIMA (taxas indicativas das NTN-B e ETTJ, para conferência), Banco Central (Focus, Selic, CDI e calendário do Copom) e FRED (TIPS). Histórico das NTN-B antes de 26/11/2026 importado de planilha. Curvas, modelos e ferramentas calculados em scripts/renda_fixa.py; fórmulas em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: B3 (taxas de ajuste, contratos em aberto, negócios e último preço do DI1, arquivos públicos), ANBIMA (taxas indicativas das NTN-B e ETTJ, para conferência), Banco Central (Focus, Selic, CDI e calendário do Copom) e FRED (TIPS). Histórico das NTN-B antes de 26/11/2026 importado de planilha. Curvas, modelos e ferramentas calculados em scripts/contas/renda_fixa.py; fórmulas em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   credito: {
     titulo: "Curvas de crédito – ANBIMA",
@@ -173,7 +173,7 @@ const VISOES = {
         .join(" · ");
     },
     rodape:
-      "Fontes: ANBIMA (taxas indicativas de debêntures no mercado secundário, IDA, IMA-B e carteira teórica do IDA-GERAL), CVM (ofertas públicas de distribuição, cadastro de companhias abertas, demonstrações financeiras padronizadas, informe mensal de FIDC, informe diário e composição das carteiras dos fundos), Banco Central – SGS (inadimplência 21083, Selic 432, IBC-Br 24364) e FRED (ICE BofA OAS, Moody's Aaa e Baa, SLOOS). Cálculos em scripts/credito_privado_painel.py; métodos em METODOLOGIA.md. Arquivos da ANBIMA não são redistribuídos pelo site. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: ANBIMA (taxas indicativas de debêntures no mercado secundário, IDA, IMA-B e carteira teórica do IDA-GERAL), CVM (ofertas públicas de distribuição, cadastro de companhias abertas, demonstrações financeiras padronizadas, informe mensal de FIDC, informe diário e composição das carteiras dos fundos), Banco Central – SGS (inadimplência 21083, Selic 432, IBC-Br 24364) e FRED (ICE BofA OAS, Moody's Aaa e Baa, SLOOS). Cálculos em scripts/contas/credito_privado_painel.py; métodos em METODOLOGIA.md. Arquivos da ANBIMA não são redistribuídos pelo site. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   brasil: {
     titulo: "Brasil – juros e inflação",
@@ -212,7 +212,7 @@ const VISOES = {
         .filter(Boolean)
         .join(" · "),
     rodape:
-      "Fontes: Banco Central do Brasil – SGS (Selic 432, PTAX 1, IPCA 433, núcleos, difusão 21379, serviços 10844, IC-Br 27574, IBC-Br 24364, desocupação 24369, Caged 28763, NFSP 5793, dívida bruta 13762, spread 20783, concessões 20631) e Focus; B3 (DI1); ANBIMA (NTN-B); Tesouro Nacional (RMD); IBGE (PIM, PMC, PMS); OCDE (CLI); FRED (VIX, Moody's Baa, Treasury, STLFSI4); Yahoo Finance (Ibovespa; fonte não oficial). Cálculos em scripts/indicadores_proprios.py; métodos em METODOLOGIA.md. Índices experimentais do site, não recomendação de investimento.",
+      "Fontes: Banco Central do Brasil – SGS (Selic 432, PTAX 1, IPCA 433, núcleos, difusão 21379, serviços 10844, IC-Br 27574, IBC-Br 24364, desocupação 24369, Caged 28763, NFSP 5793, dívida bruta 13762, spread 20783, concessões 20631) e Focus; B3 (DI1); ANBIMA (NTN-B); Tesouro Nacional (RMD); IBGE (PIM, PMC, PMS); OCDE (CLI); FRED (VIX, Moody's Baa, Treasury, STLFSI4); Yahoo Finance (Ibovespa; fonte não oficial). Cálculos em scripts/contas/indicadores_proprios.py; métodos em METODOLOGIA.md. Índices experimentais do site, não recomendação de investimento.",
   },
   monetaria: {
     titulo: "Política monetária – Copom, Focus e transmissão",
@@ -231,7 +231,7 @@ const VISOES = {
         .join(" · ");
     },
     rodape:
-      "Fontes: Banco Central do Brasil – SGS (Selic meta 432, Selic efetiva 1178, CDI 4389, base monetária 1788, compulsórios 17633, compromissadas nos agregados 1839, crédito 20539, concessões 20631, taxa média 20714, spread 20783, inadimplência 21082 a 21084, IPCA 13522, IBC-Br 24364, PTAX 1), Focus – Relatório de Mercado com estatísticas (API Olinda), comunicados e atas do Copom (API do site do BCB), calendário oficial do Copom; B3 (taxas de ajuste do DI1). Metas de inflação: Resoluções do CMN e Decreto 12.079/2024. Cálculos em scripts/politica_monetaria.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: Banco Central do Brasil – SGS (Selic meta 432, Selic efetiva 1178, CDI 4389, base monetária 1788, compulsórios 17633, compromissadas nos agregados 1839, crédito 20539, concessões 20631, taxa média 20714, spread 20783, inadimplência 21082 a 21084, IPCA 13522, IBC-Br 24364, PTAX 1), Focus – Relatório de Mercado com estatísticas (API Olinda), comunicados e atas do Copom (API do site do BCB), calendário oficial do Copom; B3 (taxas de ajuste do DI1). Metas de inflação: Resoluções do CMN e Decreto 12.079/2024. Cálculos em scripts/contas/politica_monetaria.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   atividade: {
     titulo: "Brasil – atividade e setor externo",
@@ -273,7 +273,7 @@ const VISOES = {
         .join(" · ");
     },
     rodape:
-      "Fontes: IBGE (IPCA por grupo, IPP, Contas Nacionais Trimestrais, PIM, PMC, PMS e PNAD Contínua, via SIDRA), Banco Central do Brasil (SGS: IPCA, IPCA-15, INPC, IGP-M da FGV, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento, estoque do Novo Caged, confiança do consumidor da Fecomercio SP e concessões; Focus), Ipeadata (confiança da CNI, da CNC e da construção da FGV IBRE, republicada com crédito a cada instituição), ANP (vendas de combustíveis), ONS (carga de energia) e MDIC (Comex Stat). Ajuste sazonal da inflação, contribuições, subutilização, saldo do Caged e nowcasts calculados em scripts/economia_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: IBGE (IPCA por grupo, IPP, Contas Nacionais Trimestrais, PIM, PMC, PMS e PNAD Contínua, via SIDRA), Banco Central do Brasil (SGS: IPCA, IPCA-15, INPC, IGP-M da FGV, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento, estoque do Novo Caged, confiança do consumidor da Fecomercio SP e concessões; Focus), Ipeadata (confiança da CNI, da CNC e da construção da FGV IBRE, republicada com crédito a cada instituição), ANP (vendas de combustíveis), ONS (carga de energia) e MDIC (Comex Stat). Ajuste sazonal da inflação, contribuições, subutilização, saldo do Caged e nowcasts calculados em scripts/contas/economia_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   global: {
     titulo: "Global Macro – EUA, fiscal americano e comparações",
@@ -296,7 +296,7 @@ const VISOES = {
         .join(" · ");
     },
     rodape:
-      "Fontes: FRED do Fed de St. Louis (dados de Fed, Fed de Nova York, BLS, BEA e Tesouro), U.S. Treasury (Fiscal Data: Debt to the Penny, Monthly Treasury Statement, Interest Expense, Average Interest Rates e Auctions; TIC), BIS (juros básicos, inflação, crédito e câmbio), OCDE (indicadores econômicos e PIB), Eurostat, FMI (World Economic Outlook), Banco Mundial (reservas) e IBGE (PNAD). Cálculos em scripts/global_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: FRED do Fed de St. Louis (dados de Fed, Fed de Nova York, BLS, BEA e Tesouro), U.S. Treasury (Fiscal Data: Debt to the Penny, Monthly Treasury Statement, Interest Expense, Average Interest Rates e Auctions; TIC), BIS (juros básicos, inflação, crédito e câmbio), OCDE (indicadores econômicos e PIB), Eurostat, FMI (World Economic Outlook), Banco Mundial (reservas) e IBGE (PNAD). Cálculos em scripts/contas/global_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   liquidez: {
     titulo: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities",
@@ -318,7 +318,7 @@ const VISOES = {
         .join(" · ");
     },
     rodape:
-      "Fontes: FRED do Fed de St. Louis (dados do Fed, Fed de Nova York, BCE, Banco do Japão, Fed de Chicago, Cboe, ICE BofA e EIA), BIS (balanços de bancos centrais), Office of Financial Research (índice de estresse), CFTC (Commitments of Traders), EIA (estoques e curvas futuras até 2024), Yahoo Finance (curvas futuras atuais, fonte não oficial), USDA (PSD), Banco Mundial (Pink Sheet), Banco Central do Brasil (SGS) e B3. Cálculos em scripts/liquidez_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: FRED do Fed de St. Louis (dados do Fed, Fed de Nova York, BCE, Banco do Japão, Fed de Chicago, Cboe, ICE BofA e EIA), BIS (balanços de bancos centrais), Office of Financial Research (índice de estresse), CFTC (Commitments of Traders), EIA (estoques e curvas futuras até 2024), Yahoo Finance (curvas futuras atuais, fonte não oficial), USDA (PSD), Banco Mundial (Pink Sheet), Banco Central do Brasil (SGS) e B3. Cálculos em scripts/contas/liquidez_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   exterior: {
     titulo: "Exterior – mercados e economia global",
@@ -353,7 +353,7 @@ const VISOES = {
         .filter(Boolean)
         .join(" · "),
     rodape:
-      "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), feeds das agências Câmara, Senado e Brasil, e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só manchete e link). Temas por palavras-chave na ementa (scripts/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato." +
+      "Fontes: Câmara dos Deputados e Senado Federal, Dados Abertos (votações nominais, votos, proposições, autores, relatorias, pauta, agenda e discursos), feeds das agências Câmara, Senado e Brasil, e das seções de política de g1, Folha, Estadão, Valor, Poder360, JOTA e Correio Braziliense (só manchete e link). Temas por palavras-chave na ementa (scripts/coleta/politica.py). Indicadores de atuação com regras fixas e iguais para todos; não são avaliação de mandato." +
       (AP.sintese
         ? " Resumos e opinião: config/analise_politica.json (texto da data indicada; os números entre parênteses e o último registro de cada proposta são atualizados todo dia). Probabilidades subjetivas. Não é recomendação de investimento."
         : ""),
@@ -427,7 +427,7 @@ const VISOES = {
         .join(" · ");
     },
     rodape:
-      "Fontes: Banco Central do Brasil (SGS 13762, 4513, 4382 e 432; Focus), Tesouro Nacional (Relatório Mensal da Dívida, anexos 2.4, 2.7, 3.3, 3.4, 3.7, 4.2, 4.3 e 6.1; emissões e resgates e fatores de variação da DPF no Tesouro Transparente; histórico de leilões), ANBIMA (taxas indicativas), Ministério da Fazenda (Prisma Fiscal), IFI do Senado (projeções), Receita Federal (Demonstrativo dos Gastos Tributários) e FMI (World Economic Outlook). Metas: LDO. Cálculos em scripts/politica_fiscal.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
+      "Fontes: Banco Central do Brasil (SGS 13762, 4513, 4382 e 432; Focus), Tesouro Nacional (Relatório Mensal da Dívida, anexos 2.4, 2.7, 3.3, 3.4, 3.7, 4.2, 4.3 e 6.1; emissões e resgates e fatores de variação da DPF no Tesouro Transparente; histórico de leilões), ANBIMA (taxas indicativas), Ministério da Fazenda (Prisma Fiscal), IFI do Senado (projeções), Receita Federal (Demonstrativo dos Gastos Tributários) e FMI (World Economic Outlook). Metas: LDO. Cálculos em scripts/contas/politica_fiscal.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   fiscal: {
     titulo: "Fiscal – o Brasil está no bom caminho?",

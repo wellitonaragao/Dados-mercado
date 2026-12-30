@@ -3,7 +3,6 @@ import json
 import re
 import shutil
 import subprocess
-import sys
 
 import numpy as np
 import pandas as pd
@@ -11,7 +10,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import analise_numeros as an  # noqa: E402
 import bolsa_pl  # noqa: E402

@@ -1,12 +1,10 @@
 """Setas dos Números do dia, taxa a termo da Selic, extremos em 5 anos e eventos fixos (pedidos de 23/12/2026)."""
-import sys
 from datetime import date
 
 import pandas as pd
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import mundo_painel  # noqa: E402
 import numeros_vertices as nv  # noqa: E402
 import resumo_diario  # noqa: E402

@@ -1,12 +1,9 @@
-"""Página Índices globais: retornos por prazo e por ano (scripts/indices_globais.py). Dados hipotéticos."""
-import sys
+"""Página Índices globais: retornos por prazo e por ano (scripts/contas/indices_globais.py). Dados hipotéticos."""
 
 import pandas as pd
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import indices_globais as ig  # noqa: E402
 
 

@@ -1,16 +1,13 @@
-"""Global Macro (etapa 07): coletor (scripts/global_macro.py) e cálculos da aba (scripts/global_painel.py)."""
+"""Global Macro (etapa 07): coletor (scripts/coleta/global_macro.py) e cálculos da aba (scripts/contas/global_painel.py)."""
 from __future__ import annotations
 
 import json
-import sys
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import global_macro as gm  # noqa: E402
 import global_painel as gp  # noqa: E402
 

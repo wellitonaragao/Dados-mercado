@@ -1,11 +1,8 @@
 """Coleta do P/L: B3 lenta não segura a coleta inteira e não apaga o cadastro."""
-import sys
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bolsa_pl  # noqa: E402
 
 COLS = ["cod", "raiz", "codigo_cvm", "cnpj", "nome", "setor", "isin", "acoes_por_papel", "peso_pn",

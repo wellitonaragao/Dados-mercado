@@ -1,12 +1,9 @@
-"""Índice 80/20 (scripts/indice_8020.py): contas à mão num caso pequeno, sem ler os arquivos de dados."""
-import sys
+"""Índice 80/20 (scripts/contas/indice_8020.py): contas à mão num caso pequeno, sem ler os arquivos de dados."""
 
 import pandas as pd
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import indice_8020 as ix  # noqa: E402
 
 DIAS = ["2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03"]  # 30/01 é o último dia útil de janeiro

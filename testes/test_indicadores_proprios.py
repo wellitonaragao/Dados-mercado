@@ -1,7 +1,6 @@
 """Etapa 10: indicadores próprios. Os métodos (padronização, composição, sensibilidade, PCA, validação fora da amostra,
 regimes e registro das versões) são testados com dados sintéticos; a configuração é conferida contra o código."""
 import json
-import sys
 
 import numpy as np
 import pandas as pd
@@ -9,7 +8,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import indicadores_proprios as ip  # noqa: E402
 
 CFG = json.loads((RAIZ / "config" / "indicadores_proprios.json").read_text(encoding="utf-8"))

@@ -1,11 +1,8 @@
 """Falhas na coleta: contrato da B3 sem negócio e orçamento de tempo da coleta macro."""
-import sys
 from datetime import date
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import b3_futuros  # noqa: E402
 

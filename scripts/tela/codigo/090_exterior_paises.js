@@ -1,4 +1,4 @@
-// ============================================================ comparação entre países (scripts/mundo_painel.py)
+// ============================================================ comparação entre países (scripts/contas/mundo_painel.py)
 const MUNDO_AV = ["US", "XM", "DE", "FR", "IT", "ES", "GB", "JP", "CA", "AU", "CH", "KR"];
 const MUNDO_EM = ["CN", "IN", "ID", "BR", "MX", "CL", "CO", "PE", "ZA", "TR"];
 const NOME_PAIS = {
@@ -1024,7 +1024,7 @@ function mundoMapas(d, JB) {
     );
   }
 
-  // 5. primário que estabiliza a dívida (scripts/mundo_painel.py: primario_estabiliza)
+  // 5. primário que estabiliza a dívida (scripts/contas/mundo_painel.py: primario_estabiliza)
   const PE = W.estabiliza || {};
   if ((PE.linhas || []).length) {
     const rows = tabObj(PE),

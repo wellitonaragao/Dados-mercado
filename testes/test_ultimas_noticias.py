@@ -1,11 +1,9 @@
-"""Leitura dos feeds e escolha das "Últimas notícias" do Resumo (scripts/ultimas_noticias.py), sem rede."""
-import sys
+"""Leitura dos feeds e escolha das "Últimas notícias" do Resumo (scripts/coleta/ultimas_noticias.py), sem rede."""
 from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import ultimas_noticias as un  # noqa: E402
 
 AGORA = datetime(2026, 12, 15, 14, 0, tzinfo=un.BR)

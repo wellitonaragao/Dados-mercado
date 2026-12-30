@@ -1,11 +1,9 @@
 """O relógio das coletas dispara só o que faltou, uma vez, e tenta de novo a rodada que falhou."""
 import re
-import sys
 from datetime import datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import vigia_coletas as v  # noqa: E402
 
 WF = RAIZ / ".github" / "workflows"

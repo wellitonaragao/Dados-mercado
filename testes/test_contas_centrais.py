@@ -1,14 +1,11 @@
 """Contas centrais com o resultado calculado à mão. Em 22/12/2026, quebrar cada uma delas de propósito passava nos testes."""
 import io
-import sys
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import analises_macro  # noqa: E402
 import b3_futuros  # noqa: E402

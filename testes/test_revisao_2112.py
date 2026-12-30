@@ -1,6 +1,5 @@
 """Revisão de 21/12/2026: erros de cálculo achados na conferência do site, um teste para cada um."""
 import re
-import sys
 from datetime import datetime
 
 import pandas as pd
@@ -8,7 +7,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import bolsa_painel as bp  # noqa: E402
 import calendario_painel as cp  # noqa: E402
 import fiscal  # noqa: E402

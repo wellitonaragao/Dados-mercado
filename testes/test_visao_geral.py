@@ -1,6 +1,5 @@
-"""Visão geral do mercado (scripts/visao_geral.py): cálculos das variações, percentis, regras do "O que mudou?" e configuração."""
+"""Visão geral do mercado (scripts/contas/visao_geral.py): cálculos das variações, percentis, regras do "O que mudou?" e configuração."""
 import json
-import sys
 
 import numpy as np
 import pandas as pd
@@ -8,7 +7,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import visao_geral as vg  # noqa: E402
 
 CONF = json.loads((RAIZ / "config" / "visao_geral.json").read_text(encoding="utf-8"))

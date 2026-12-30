@@ -1,5 +1,5 @@
 // ============================================================ índices globais (indicesglobais.html, pedido de 23/12/2026)
-// O que cada índice é, no que diferem e o que foi melhor e pior, em R$ e US$. A tabela vem pronta de scripts/indices_globais.py
+// O que cada índice é, no que diferem e o que foi melhor e pior, em R$ e US$. A tabela vem pronta de scripts/contas/indices_globais.py
 // (ETFs que seguem os índices); o histórico do gráfico é o mesmo da aba Gráficos (mercados/<id>.json).
 const IG = D.ig || {};
 const IG_PRAZOS = [

@@ -3,14 +3,12 @@
 Os testes de unidade usam dados montados à mão; os de integração rodam sobre os arquivos coletados quando existem.
 """
 import json
-import sys
 
 import pandas as pd
 import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import monetario  # noqa: E402
 import politica_monetaria as pm  # noqa: E402
 from macro_painel import META_INFLACAO  # noqa: E402

@@ -1,11 +1,8 @@
 """Erros achados na revisão completa do site em 25/12/2026: cada um vira teste para não voltar."""
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bolsa_painel  # noqa: E402
 import calendario  # noqa: E402
 import calendario_painel as cp  # noqa: E402

@@ -1,15 +1,12 @@
-"""Dados das páginas em formato menor (scripts/compacta.py): a volta no navegador (expandir, em scripts/tela/codigo) devolve tudo igual."""
+"""Dados das páginas em formato menor (scripts/pagina/compacta.py): a volta no navegador (expandir, em scripts/tela/codigo) devolve tudo igual."""
 import json
 import re
 import shutil
 import subprocess
-import sys
 
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 from compacta import compactar  # noqa: E402
 

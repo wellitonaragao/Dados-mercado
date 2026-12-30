@@ -2,7 +2,6 @@
 e consultas prontas do assistente. Nada aqui acessa a internet: o coletor recebe uma função de download falsa."""
 import json
 import re
-import sys
 from datetime import date
 from pathlib import Path
 
@@ -11,7 +10,6 @@ import pandas as pd
 import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import fomc_textos  # noqa: E402
 import research  # noqa: E402
@@ -350,7 +348,7 @@ def test_divergencia_regra(assistente):
 
 # ------------------------------------------------------------------ segurança e site
 def test_sem_chaves_nem_segredos():
-    for arq in (RAIZ / "scripts" / "research.py", RAIZ / "scripts" / "fomc_textos.py", RAIZ / "config" / "research.json"):
+    for arq in (RAIZ / "scripts" / "contas" / "research.py", RAIZ / "scripts" / "coleta" / "fomc_textos.py", RAIZ / "config" / "research.json"):
         t = arq.read_text(encoding="utf-8")
         assert not re.search(r"(api[_-]?key|secret|token|sk-[A-Za-z0-9]{10,}|ANTHROPIC|OPENAI)", t, flags=re.I), arq.name
 

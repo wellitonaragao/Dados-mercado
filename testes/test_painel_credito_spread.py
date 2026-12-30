@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import io
-import sys
 import zipfile
 from datetime import date
 
@@ -10,9 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import credito_privado_painel as cpp  # noqa: E402
 import fidc  # noqa: E402
 import fluxo_credito as fx  # noqa: E402

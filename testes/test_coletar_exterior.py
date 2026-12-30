@@ -1,12 +1,9 @@
 """Coleta do índice 80/20: SOFR do Fed de Nova York quando o FRED recusa (403 desde 18/12/2026). Sem internet."""
-import sys
 
 import pandas as pd
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import coletar  # noqa: E402
 
 # Formato da API de taxas de referência do Fed de Nova York (markets.newyorkfed.org/api/rates/secured/sofr/search.json)

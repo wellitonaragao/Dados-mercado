@@ -1,5 +1,5 @@
 // ================================================================ Research (etapa 12)
-// Briefing macro diário montado por regras fixas (scripts/research.py, config/research.json), monitor da comunicação do Copom e do Fed
+// Briefing macro diário montado por regras fixas (scripts/contas/research.py, config/research.json), monitor da comunicação do Copom e do Fed
 // e assistente de pesquisa com consultas prontas. Os fatos vêm das séries do site com fonte e data,
 // hipóteses e manchetes de terceiros aparecem marcadas, e cada briefing fica guardado em dados/research/briefings.
 const RS = (D && D.rs) || {};

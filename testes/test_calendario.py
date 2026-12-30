@@ -1,12 +1,9 @@
 """Calendário econômico: a Nasdaq devolve em `date=D` o que sai em D−1, inclusive aos sábados (a sexta-feira do payroll)."""
-import sys
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import calendario  # noqa: E402
 import calendario_painel  # noqa: E402
 

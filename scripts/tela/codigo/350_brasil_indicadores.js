@@ -1,4 +1,4 @@
-// ============================================================ visão Indicadores próprios (scripts/indicadores_proprios.py, etapa 10)
+// ============================================================ visão Indicadores próprios (scripts/contas/indicadores_proprios.py, etapa 10)
 const IPV = D.ip || {};
 const ipD = (d) => pData(d.length === 7 ? d + "-01" : d.slice(0, 10));
 const ipSer = (o) =>

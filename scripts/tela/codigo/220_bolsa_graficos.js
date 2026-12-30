@@ -2,7 +2,7 @@
 const BOL = D.bolsa || {};
 // ============================================================ gráficos de mercado (pedido de 21/12/2026)
 // Um gráfico grande por ativo, com período, moeda, médias e comparação, e a tabela de desempenho de todos. A tabela vem pronta de
-// scripts/graficos_mercado.py; o histórico diário fica em mercados/<id>.json e só é buscado quando o gráfico do ativo abre.
+// scripts/contas/graficos_mercado.py; o histórico diário fica em mercados/<id>.json e só é buscado quando o gráfico do ativo abre.
 const GR = BOL.graficos || {},
   GR_AT = Object.assign(Object.create(null), GR.ativos),
   GR_HIST = {};
@@ -406,7 +406,7 @@ function visaoGraficos() {
       }),
     );
   }
-  // correlação semanal de 12 meses com um representante de cada tipo de investimento (calculada em scripts/graficos_mercado.py)
+  // correlação semanal de 12 meses com um representante de cada tipo de investimento (calculada em scripts/contas/graficos_mercado.py)
   function juntos(a, m) {
     const L = (a[m].co || [])
       .map((v, i) => ({id: GR.refs[i], v}))

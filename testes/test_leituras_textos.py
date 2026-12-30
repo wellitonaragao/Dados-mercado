@@ -1,11 +1,9 @@
-"""Textos das leituras oficiais para a tarefa do resumo (scripts/leituras_textos.py), sem rede."""
+"""Textos das leituras oficiais para a tarefa do resumo (scripts/coleta/leituras_textos.py), sem rede."""
 import json
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import leituras_textos as lt  # noqa: E402
 
 PARAG = "O comitê avaliou que o cenário segue exigindo cautela na condução da política monetária. " * 3

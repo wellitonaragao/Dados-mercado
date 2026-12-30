@@ -5,14 +5,12 @@ ou arquivos que não abrem, para que o problema apareça antes de chegar ao site
 """
 import datetime as dt
 import json
-import sys
 
 import pandas as pd
 import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 from catalogo_series import _data as _data_catalogo  # noqa: E402
 
 CSVS = sorted(

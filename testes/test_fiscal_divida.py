@@ -1,10 +1,9 @@
-"""Etapa 05: coletor da dívida e das expectativas fiscais (scripts/fiscal_divida.py) e cálculos (scripts/politica_fiscal.py).
+"""Etapa 05: coletor da dívida e das expectativas fiscais (scripts/coleta/fiscal_divida.py) e cálculos (scripts/contas/politica_fiscal.py).
 
 Os parsers são testados com planilhas sintéticas no formato das oficiais; os testes de integração só rodam quando os
 arquivos coletados existem em dados/fiscal/.
 """
 import json
-import sys
 from datetime import date, datetime
 
 import numpy as np
@@ -13,7 +12,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import fiscal_divida as fd  # noqa: E402
 import politica_fiscal as pf  # noqa: E402
 

@@ -104,7 +104,7 @@ Testadas de fato por sondas no GitHub Actions em 14 e 15/12/2026. Todas gratuita
 Testadas de fato por sondas no GitHub Actions em 15/12/2026. Todas gratuitas e oficiais ou de entidade do mercado.
 
 - **ANBIMA, taxas de debêntures no mercado secundário** (arquivo diário `db{AAMMDD}.txt`): taxa indicativa, intervalo, PU, % do PU par, duration e NTN-B de referência de cerca de 1.250 debêntures. O site só mantém os últimos dias; o histórico se forma pela coleta diária desde 07/12/2026 no arquivo completo. Uso com citação da fonte, exportação bloqueada como as demais séries ANBIMA.
-- **ANBIMA, IDA e carteira do IDA-GERAL**: já coletados pelo projeto (`scripts/indices_anbima.py`).
+- **ANBIMA, IDA e carteira do IDA-GERAL**: já coletados pelo projeto (`scripts/coleta/indices_anbima.py`).
 - **CVM, ofertas públicas de distribuição** (`oferta_distribuicao.zip`): instruções 400 e 476 até 2022 e Resolução 160 desde 2023. Dados abertos do governo federal.
 - **CVM, cadastro e DFP das companhias abertas**: setor de atividade por CNPJ e demonstrações consolidadas do último exercício. Dados abertos.
 - **Banco Central do Brasil, SGS**: inadimplência das empresas (21083), Selic meta (432) e IBC-Br (24364).
@@ -113,9 +113,9 @@ Testadas de fato por sondas no GitHub Actions em 15/12/2026. Todas gratuitas e o
 
 Acrescentadas em 23/12/2026 (crédito privado). Os três coletores foram escritos a partir da listagem pública e das colunas usadas em código aberto de terceiros, com testes em exemplos hipotéticos; a primeira conferência contra os arquivos reais é a da primeira coleta, que grava só se o total parecer completo.
 
-- **CVM, informe mensal de FIDC** (`dados.cvm.gov.br/dados/FIDC/DOC/INF_MENSAL/DADOS/`, anuais em `HIST/`): `scripts/fidc.py`.
-- **CVM, informe diário e cadastro de fundos**: captação dos fundos de crédito privado e de infraestrutura (`scripts/fluxo_credito.py`).
-- **CVM, Composição e Diversificação das Aplicações** (`dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/`): participação de crédito e ações no patrimônio dos fundos (`scripts/fundos_carteira.py`).
+- **CVM, informe mensal de FIDC** (`dados.cvm.gov.br/dados/FIDC/DOC/INF_MENSAL/DADOS/`, anuais em `HIST/`): `scripts/coleta/fidc.py`.
+- **CVM, informe diário e cadastro de fundos**: captação dos fundos de crédito privado e de infraestrutura (`scripts/coleta/fluxo_credito.py`).
+- **CVM, Composição e Diversificação das Aplicações** (`dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/`): participação de crédito e ações no patrimônio dos fundos (`scripts/coleta/fundos_carteira.py`).
 - **Ainda não integradas**: crédito ampliado do Banco Central (códigos do SGS não conferidos), informes de securitizadoras de CRI e CRA (formato não conferido), taxas de CRI e CRA da ANBIMA (redistribuição não conferida).
 
 ## Indicadores próprios (etapa 10)
@@ -131,7 +131,7 @@ Nenhuma fonte nova: o laboratório usa as mesmas séries do site, com a fonte de
 Desde 15/12/2026 a página Research não existe (parte educativa na Academia, bancos centrais na página Brasil); as fontes abaixo continuam em uso.
 
 
-- **Federal Reserve Board (federalreserve.gov), comunicados e atas do FOMC**: páginas `newsevents/pressreleases/monetaryAAAAMMDDa.htm` e `monetarypolicy/fomcminutesAAAAMMDD.htm`, lidas por `scripts/fomc_textos.py` a partir das datas de decisão já guardadas em `config/fomc.json` e dos links das leituras do dia. Conteúdo do governo dos EUA, de domínio público. **Operacional desde 15/12/2026**: a primeira coleta no GitHub Actions trouxe 40 comunicados. O coletor baixa até 40 documentos por rodada, então as atas entram nas rodadas seguintes. O ambiente de desenvolvimento não alcança o site do Fed; a conferência é feita pelas rodadas do Actions.
+- **Federal Reserve Board (federalreserve.gov), comunicados e atas do FOMC**: páginas `newsevents/pressreleases/monetaryAAAAMMDDa.htm` e `monetarypolicy/fomcminutesAAAAMMDD.htm`, lidas por `scripts/coleta/fomc_textos.py` a partir das datas de decisão já guardadas em `config/fomc.json` e dos links das leituras do dia. Conteúdo do governo dos EUA, de domínio público. **Operacional desde 15/12/2026**: a primeira coleta no GitHub Actions trouxe 40 comunicados. O coletor baixa até 40 documentos por rodada, então as atas entram nas rodadas seguintes. O ambiente de desenvolvimento não alcança o site do Fed; a conferência é feita pelas rodadas do Actions.
 - Todo o resto do Research usa séries e leituras que o site já coleta (Banco Central, IBGE, Tesouro, FRED, BCE, Yahoo marcado como não oficial etc.); a fonte de cada fato aparece ao lado dele.
 
 ## Macro Academy (etapa 14)

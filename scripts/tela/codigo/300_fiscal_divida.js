@@ -1,4 +1,4 @@
-// ---------------- página Fiscal: dívida, leilões, expectativas e guia (etapa 05; dados de scripts/politica_fiscal.py)
+// ---------------- página Fiscal: dívida, leilões, expectativas e guia (etapa 05; dados de scripts/contas/politica_fiscal.py)
 const PF = D.pf || {};
 const pfCol = (t, c) => {
   if (!t || !t.colunas) return [];

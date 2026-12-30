@@ -1,13 +1,10 @@
-"""Coletas de 22/12/2026 (scripts/coleta_extra.py): filtro do Focus, versões do SEP e índice de risco geopolítico."""
+"""Coletas de 22/12/2026 (scripts/coleta/coleta_extra.py): filtro do Focus, versões do SEP e índice de risco geopolítico."""
 import json
-import sys
 
 import pandas as pd
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import coleta_extra  # noqa: E402
 import extra_painel  # noqa: E402
 

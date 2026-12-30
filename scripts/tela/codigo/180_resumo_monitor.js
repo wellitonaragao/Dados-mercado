@@ -1,4 +1,4 @@
-// ============================================================ Visão geral do mercado (etapa 02; dados de scripts/visao_geral.py)
+// ============================================================ Visão geral do mercado (etapa 02; dados de scripts/contas/visao_geral.py)
 const VG = D.visao || {};
 const VG_BLOCOS = [
   ["curvas", "Curvas de juros"],

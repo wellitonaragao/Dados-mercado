@@ -1,10 +1,8 @@
 """Mercado agora – ao vivo (23/12/2026): a carteira que a página usa e as abas pedidas."""
 import json
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import bolsa_painel  # noqa: E402
 

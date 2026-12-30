@@ -1,6 +1,6 @@
 """Testes do Quant Lab (etapa 11).
 
-O núcleo estatístico roda no navegador (scripts/quantlab_nucleo.js). Aqui ele é executado pelo Node e comparado com
+O núcleo estatístico roda no navegador (scripts/tela/avulsos/quantlab_nucleo.js). Aqui ele é executado pelo Node e comparado com
 NumPy e SciPy (calculados na hora) e com valores de referência do statsmodels gravados em
 testes/referencias/quantlab_statsmodels.json (gerados uma vez com statsmodels 0.15, que não é dependência do projeto).
 Sem Node, os testes do núcleo são pulados; os da base de dados e da configuração rodam sempre.
@@ -15,7 +15,7 @@ import pytest
 from scipy import stats
 
 RAIZ = Path(__file__).resolve().parent.parent
-NUCLEO = RAIZ / "scripts" / "quantlab_nucleo.js"
+NUCLEO = RAIZ / "scripts" / "tela" / "avulsos" / "quantlab_nucleo.js"
 MK = RAIZ / "config" / "quantlab_mackinnon.json"
 REF = json.loads((RAIZ / "testes" / "referencias" / "quantlab_statsmodels.json").read_text())
 CONFIG = json.loads((RAIZ / "config" / "quantlab.json").read_text())

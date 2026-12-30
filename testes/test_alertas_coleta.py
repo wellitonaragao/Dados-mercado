@@ -1,12 +1,9 @@
 """Coleta vermelha só quando o dado não chegou, e cada falha diz o motivo."""
 import json
-import sys
 from datetime import date, datetime
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import macro  # noqa: E402
 import rotina  # noqa: E402

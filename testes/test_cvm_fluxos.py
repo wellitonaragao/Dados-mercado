@@ -1,10 +1,7 @@
 """O dia ainda incompleto na CVM não pode entrar como captação zero."""
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cvm_fluxos import sem_dias_parciais  # noqa: E402
 
 
