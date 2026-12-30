@@ -39,6 +39,6 @@ def test_menu_so_aponta_para_paginas_que_existem():
 def test_menu_tem_seis_categorias():
     bloco = MODELO[MODELO.index("const MENU_TOPO = ["):]
     bloco = bloco[:bloco.index("\n];")]
-    assert re.findall(r'\{id: "(\w+)", t: "([^"]+)"', bloco) == [
+    assert re.findall(r'^  \{\s*id: "(\w+)",\s*t: "([^"]+)"', bloco, re.MULTILINE) == [
         ("visao", "Visão geral"), ("estrategia", "Estratégia"), ("mercados", "Mercados"),
         ("macro", "Macroeconomia"), ("research", "Research"), ("dados", "Dados")]  # Estratégia em 2º desde 18/12/2026

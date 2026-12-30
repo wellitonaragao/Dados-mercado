@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: auditoria em três passos
+
+- **Mapa.** Antes: quatro tabelas para cruzar, com os blocos de dados inteiros. **Depois:** uma linha por seção da tela, com link para a função que calcula e para cada arquivo usado. `python scripts/mapa_auditoria.py "título"` mostra o caminho no terminal, até a fonte. Um teste roda contas de verdade e confere que nenhum arquivo lido ficou fora do mapa.
+- **Guia.** `documentacao/COMO_AUDITAR.md` mais curto: três passos para conferir um número. Os documentos de etapas passadas foram para `documentacao/antigos/`.
+- **Código da tela legível.** Antes: mais de 2.600 linhas com mais de 160 letras. **Depois:** formatação padrão (Prettier), um comando por linha. O programa é o mesmo: comparado sem espaços, é idêntico ao anterior.
+- **Commits sem assinatura de IA**, com a regra em `CLAUDE.md` e `.claude/settings.json`.
+
 ## 30/12/2026: a tela dividida por página
 
 - **Arquivos.** Antes: a tela inteira num arquivo de 12.900 linhas (`scripts/painel_modelo.html`). **Depois:** `scripts/tela/`, com 18 arquivos de estilo e 46 de código, um por página ou assunto. `scripts/modelo_tela.py` junta tudo na ordem do número do nome, e o resultado é igual, letra por letra, ao arquivo antigo.

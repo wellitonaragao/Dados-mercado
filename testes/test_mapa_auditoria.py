@@ -1,9 +1,13 @@
 """O mapa de auditoria (documentacao/MAPA.md) acompanha o código e não aponta para nada que não exista."""
 import ast
+import importlib
 import json
 import re
 import sys
 from pathlib import Path
+
+import pandas as pd
+import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
@@ -21,14 +25,33 @@ def test_mapa_em_dia():
 def test_toda_visao_do_menu_entra_no_mapa():
     fs = mapa.funcoes_js(MODELO)
     vs = mapa.visoes(MODELO)
-    assert {v for v, *_ in vs} == set(re.findall(r"^  (\w+): \{titulo:", fs["VISOES"], re.M))
+    assert {v for v, *_ in vs} == set(re.findall(r"^  (\w+): \{\s*titulo:", fs["VISOES"], re.M))
     assert not [v for v, _, _, f in vs if f not in fs]
 
 
-def test_blocos_das_secoes_existem():
-    """Todo bloco citado numa seção é gravado em alguma página (o catálogo vai num arquivo à parte)."""
-    gravados = {b for _, b, _, _ in mapa.blocos()} | {"catalogo", "ticker", "pregao"}
-    assert not {b for _, _, bs in mapa.secoes(MODELO) for b in bs} - gravados
+@pytest.mark.parametrize("bloco, script", [("er", "economia_painel"), ("lq", "liquidez_painel"), ("pf", "politica_fiscal"), ("bolsa", "bolsa_painel")])
+def test_mapa_nao_esconde_arquivo_que_o_programa_le(bloco, script, monkeypatch):
+    """Roda a conta de verdade e anota cada CSV aberto: todos precisam estar no mapa."""
+    c = mapa.Codigo(mapa._series())
+    no_mapa = {a for (b, _), (nos, m) in mapa.blocos(c).items() if b == bloco for a in c.arquivos(m, nos)}
+    do_catalogo, lidos, original = {s["arquivo"] for s in mapa._series()}, set(), pd.read_csv
+
+    def anotando(arq, *a, **k):
+        if isinstance(arq, (str, Path)) and Path(arq).resolve().is_relative_to(RAIZ):
+            lidos.add(Path(arq).resolve().relative_to(RAIZ).as_posix())
+        return original(arq, *a, **k)
+
+    monkeypatch.setattr(pd, "read_csv", anotando)
+    importlib.import_module(script).montar()
+    assert lidos, "nenhum arquivo lido"
+    assert not (lidos & do_catalogo) - no_mapa
+
+
+def test_secoes_tem_origem():
+    """Seção sem conta nem arquivo só se for texto, Academia ou cotação buscada pelo navegador."""
+    soltas = [s["secao"] for s in mapa.secoes() if not s["contas"] and not s["arquivos"] and s["blocos"]
+              and not {b.split(".")[-1] for b in s["blocos"]} <= mapa.TEXTOS]
+    assert not soltas
 
 
 def test_links_e_nomes_do_guia_existem():

@@ -14,7 +14,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "config" / "catalogo"
 
 # Títulos literais das seções no modelo: secao("..." ou secao(`...` (cortados no primeiro ${ de um texto dinâmico).
-_SECAO = re.compile(r'secao\((?:"((?:[^"\\]|\\.)*)"|`([^`]*)`)')
+_SECAO = re.compile(r'secao\(\s*(?:"((?:[^"\\]|\\.)*)"|`([^`]*)`)')
 
 
 def titulos_secoes(modelo: str) -> list[str]:
