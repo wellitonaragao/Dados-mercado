@@ -7,9 +7,10 @@ import json
 import os
 import re
 import time
+import traceback
 import zipfile
 from datetime import date, datetime, timedelta, timezone
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
 
 import pandas as pd
@@ -18,6 +19,7 @@ import requests
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
 BRUTOS = RAIZ / "brutos"
+SITE = RAIZ / "docs"  # onde as páginas são gravadas
 
 
 def fred_serie(cod: str, baixar, desde: str | None = None) -> pd.DataFrame:
@@ -94,6 +96,29 @@ SITUACOES = {"alerta": ("error", "ALERTA: o dado não chegou"), "pendente": ("wa
 def avisar(onde: str, erro, titulo: str = "Bloco fora da página") -> None:
     """Falha que não derruba a página nem segura a publicação, mas aparece no resumo da rodada no GitHub (não só no log)."""
     print(f"::warning title={titulo}::{onde}: {type(erro).__name__}: {erro}".replace("\n", " "))
+
+
+FALHAS_DA_PAGINA: list[str] = []  # blocos que não saíram nesta geração; o gerar_painel.py termina com erro se houver algum
+
+
+def bloco(nome: str, vazio=dict, so_avisa: bool = False):
+    """Decorador dos blocos da página: se a conta falhar, o bloco sai vazio, o resto do site continua e a falha fica registrada.
+    vazio: função que recebe os mesmos argumentos e devolve o que vai no lugar. so_avisa: a falha não segura a publicação."""
+    def decorar(f):
+        """Embrulha a função f com a proteção."""
+        @wraps(f)
+        def protegida(*args, **kw):
+            try:
+                return f(*args, **kw)
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                if so_avisa:
+                    avisar(nome, e)
+                else:
+                    FALHAS_DA_PAGINA.append(f"{nome}: {e}")
+                return vazio(*args, **kw) if vazio is not dict else {}
+        return protegida
+    return decorar
 
 
 def relatar(falhas: list[tuple[str, str, str]]) -> None:

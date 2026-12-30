@@ -40,13 +40,13 @@ def test_historico_dos_contratos_que_nao_venceram(tmp_path):
 
 
 def test_ajustes_recentes_diz_a_data_do_pregao_anterior(tmp_path, monkeypatch):
-    import gerar_painel
+    import pregao_b3
     (tmp_path / "b3").mkdir()
     linhas = "data,contrato,{c}\n2026-12-23,{s},1\n2026-12-28,{s},2\n"
     (tmp_path / "b3" / "ajustes.csv").write_text(linhas.format(c="taxa_ajuste", s="DI1F28"), encoding="utf-8")
     (tmp_path / "b3" / "ajustes_dol.csv").write_text(linhas.format(c="ajuste", s="DOLF27"), encoding="utf-8")
-    monkeypatch.setattr(gerar_painel, "DADOS", tmp_path)
-    r = gerar_painel.ajustes_recentes()
+    monkeypatch.setattr(pregao_b3, "DADOS", tmp_path)
+    r = pregao_b3.ajustes_recentes()
     assert (r["d"], r["d0"], r["prox"], r["a"]["DI1F28"]) == ("2026-12-28", "2026-12-23", "2026-12-29", [2.0, 1.0])
 
 
@@ -56,8 +56,8 @@ def test_depois_do_fechamento_a_variacao_usa_o_ajuste_do_pregao_anterior(tmp_pat
     import subprocess
 
     import pytest
-    import gerar_painel
-    assert gerar_painel.proximo_pregao_b3("2026-12-23") == "2026-12-28"  # 24/12, Natal e fim de semana
+    import pregao_b3
+    assert pregao_b3.proximo_pregao_b3("2026-12-23") == "2026-12-28"  # 24/12, Natal e fim de semana
     if not shutil.which("node"):
         pytest.skip("sem Node")
     funcoes = MODELO[MODELO.index("function ajusteCerto("):MODELO.index("const ddmm = ")]

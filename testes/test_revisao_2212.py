@@ -169,12 +169,12 @@ def test_conferencia_do_resumo_nao_barra_noticia():
 
 
 def test_divulgacao_do_ibge_nao_sai_duas_vezes_na_semana():
-    import gerar_painel
+    import calendario_semana
     hoje = pd.Timestamp.now(tz="America/Sao_Paulo").strftime("%Y-%m-%d")
     cal = {"colunas": ["data", "evento", "pais", "fonte"], "linhas": [[hoje, "Desemprego (PNAD Contínua)", "Brasil", "IBGE"], [hoje, "Serviços (PMS)", "Brasil", "IBGE"]]}
     semana = [[f"{hoje} 09:00", "Brasil", "Taxa de desemprego", "", "", "", "", ""], [f"{hoje} 10:00", "Brasil", "PMI de serviços", "", "", "", "", ""],
               [f"{hoje} 15:00", "Brasil", "Reunião do CMN", "", "", "", "", ""]]
-    r = [x[2] for x in gerar_painel.oficiais_na_semana({"calendario": cal}, semana)]
+    r = [x[2] for x in calendario_semana.oficiais_na_semana({"calendario": cal}, semana)]
     assert "Desemprego (PNAD Contínua)" not in r and "Serviços (PMS)" in r
 
 

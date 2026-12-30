@@ -1,6 +1,6 @@
 """Texto da página Política contra o que andou no Congresso depois dele."""
 
-from gerar_painel import andou_depois  # noqa: E402
+from politica_recente import andou_depois  # noqa: E402
 
 POL = {"propostas": [
     {"id": "1", "item": "PLP 226/2025", "casa": "Câmara", "situacao": "Aguardando Envio ao Senado Federal", "passos": [],

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 import calendario_painel as cp  # noqa: E402
-import gerar_painel as gp  # noqa: E402
+import tabelas_juros as gp  # noqa: E402
 
 
 def _ev(evento, ant, cons, res):

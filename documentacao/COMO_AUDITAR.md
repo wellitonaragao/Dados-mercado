@@ -69,10 +69,15 @@ Convenções: taxas em % ao ano, base 252, salvo aviso; `bps` são pontos-base; 
 | Quero | Mexo em |
 |---|---|
 | Trazer uma série nova | Um programa de `scripts/coleta/` e a ficha em `config/catalogo/series.json` |
-| Fazer uma conta nova | O programa da página em `scripts/contas/`, com um teste em `testes/` |
-| Mostrar um gráfico novo | O arquivo da página em `scripts/tela/codigo/` |
+| Fazer uma conta nova | O programa da página em `scripts/contas/`, com um teste em `testes/`; se for um bloco novo, uma função em `scripts/pagina/blocos.py` e uma linha em `scripts/gerar_painel.py` |
+| Mostrar uma seção nova | Uma função no arquivo do assunto em `scripts/tela/codigo/` e uma linha na função da página (`visao...`), na ordem em que aparece |
 | Mudar um texto | `config/` |
 | Mudar uma cor | `scripts/tela/estilo/` |
+
+Cada página tem um índice em dois lugares, os dois curtos:
+
+- **O que ela leva:** `montar_paginas`, em `scripts/gerar_painel.py`, diz os blocos de dados de cada página.
+- **O que ela mostra:** a função `visao...` lista as seções na ordem da tela. A função que termina em `Comum`, logo acima, tem o que as seções dividem.
 
 Os programas se acham em qualquer pasta (`scripts/caminhos.py`): `import macro_painel` funciona de qualquer um. Um teste barra programa de `contas/` que tente buscar dado na internet.
 

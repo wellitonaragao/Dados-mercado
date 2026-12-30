@@ -28,7 +28,7 @@ SCRIPTS = RAIZ / "scripts"
 SERIES = RAIZ / "config" / "catalogo" / "series.json"
 SAIDA = RAIZ / "documentacao" / "MAPA.md"
 TEXTOS = {"cfg", "entenda", "referencias", "impactos", "transmissao", "ferramentas", "grupos", "regras"}  # partes escritas em config/, sem arquivo de dados
-SEM_CONTA = {"comum", "compacta", "catalogo_series"}  # utilidades: não são a conta de ninguém
+SEM_CONTA = {"comum", "compacta"}  # utilidades: não são a conta de ninguém
 
 
 # ---------------------------------------------------------------- Python: que função monta o bloco e que arquivos ela alcança
@@ -136,7 +136,7 @@ class Codigo:
     def contas(self, m: str, nos: list[ast.AST]) -> list[str]:
         """Funções chamadas no trecho, como "pasta/script.py: função"; as auxiliares (com _ na frente) e as utilidades ficam fora."""
         rs = {r for n in nos for r in self.refs(m, n) if isinstance(self.nos[r], ast.FunctionDef)}
-        for r in [r for r in rs if r[0] == "gerar_painel"]:  # x_seguro só chama o montar de outro script: vale o de lá
+        for r in [r for r in rs if r[0] == "blocos"]:  # a função de blocos.py só chama o montar de outro script: vale o de lá
             if dela := {x for x in self.refs(r[0], self.nos[r]) if x[1] == "montar"}:
                 rs = rs - {r} | dela
         return sorted(f"{self.onde[a]}: {b}" for a, b in rs if a not in SEM_CONTA and not b.startswith(("_", "ler", "com_", "cfg"))
@@ -144,9 +144,8 @@ class Codigo:
 
 
 def blocos(c: Codigo) -> dict[tuple[str, str | None], tuple[list[ast.AST], str]]:
-    """{(bloco da página, parte): (trechos que montam, script)}, a partir do main do gerar_painel."""
+    """{(bloco da página, parte): (trechos que montam, script)}, a partir do gerar_painel."""
     G = "gerar_painel"
-    principal = c.nos[G, "main"]
     saida: dict = {}
 
     def anotar(bloco: str, v: ast.AST):
@@ -156,31 +155,34 @@ def blocos(c: Codigo) -> dict[tuple[str, str | None], tuple[list[ast.AST], str]]
         for r in fs:
             saida.update({(bloco, k): x for k, x in c.partes(*r).items() if k is not None and (bloco, k) not in saida})
 
-    variaveis = {}
-    for n in principal.body:
-        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name):
-            variaveis.setdefault(n.targets[0].id, n.value)
-    for n in ast.walk(principal):
-        if not isinstance(n, ast.Assign):
-            continue
-        alvo = ast.unparse(n.targets[0])
-        if alvo in ("dados", "paginas"):
-            for d in ([n.value] if alvo == "dados" else n.value.values):
-                for k, v in zip(d.keys, d.values):
-                    if k is not None:
-                        anotar(k.value, v)
-                        for x in {x.id for x in ast.walk(v) if isinstance(x, ast.Name)} & variaveis.keys() - {"macro", "dados"}:
-                            anotar(k.value, variaveis[x])
-                        if isinstance(v, ast.Dict):  # "macro": {"indice8020": i8020}: a parte já vem com nome
-                            for k2, v2 in zip(v.keys, v.values):
-                                de = [variaveis[x.id] for x in ast.walk(v2) if isinstance(x, ast.Name) and x.id in variaveis and x.id not in ("macro", "dados")]
-                                if isinstance(k2, ast.Constant) and de:
-                                    saida[k.value, k2.value] = (de, G)
-        elif m := re.fullmatch(r"paginas\[(?:'\w+'|nome)\]\['(\w+)'\]", alvo):
-            v = n.value
-            anotar(m[1], variaveis.get(v.id, v) if isinstance(v, ast.Name) else v)
-    for nome in ("rs", "analises"):
-        anotar(nome, c.nos[G, {"rs": "research_segura", "analises": "analises_seguro"}[nome]])
+    def dicionario(d: ast.Dict):
+        """{"bloco": valor, ...} de uma página: cada valor, com as variáveis que entram nele."""
+        for k, v in zip(d.keys, d.values):
+            if k is None or k.value == "rs":  # **juros; o rs é anotado inteiro, abaixo
+                continue
+            anotar(k.value, v)
+            for x in sorted({x.id for x in ast.walk(v) if isinstance(x, ast.Name)} & variaveis.keys() - {"macro"}):
+                anotar(k.value, variaveis[x])
+            if isinstance(v, ast.Dict):  # "macro": {"indice8020": i8020}: a parte já vem com nome
+                for k2, v2 in zip(v.keys, v.values):
+                    de = [variaveis[x.id] for x in ast.walk(v2) if isinstance(x, ast.Name) and x.id in variaveis and x.id != "macro"]
+                    if not de and isinstance(k2, ast.Constant) and (k.value, k2.value) not in saida and c.refs(G, v2):
+                        de = [v2]
+                    if isinstance(k2, ast.Constant) and de:
+                        saida[k.value, k2.value] = (de, G)
+
+    variaveis: dict = {}
+    anotar("macro", next(n.value for n in c.nos[G, "montar_paginas"].body if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "macro"))
+    for n in c.nos[G, "montar_paginas"].body:
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict) and isinstance(n.targets[0], ast.Subscript):  # paginas["x"] = {...}
+            dicionario(n.value)
+        elif isinstance(n, ast.Assign):
+            for t in n.targets:
+                if isinstance(t, ast.Name):
+                    variaveis.setdefault(t.id, n.value)
+    dicionario(next(n.value for n in c.nos[G, "tabelas_de_juros"].body if isinstance(n, ast.Return)))
+    anotar("rs", variaveis["rs"])
+    anotar("analises", variaveis["an"])
     return saida
 
 
@@ -250,9 +252,21 @@ def usos_por_secao(modelo: str, conhecidos: set[Uso]) -> list[tuple[str, str, se
     def chamadas(cod: str) -> set[str]:
         return {f for f in re.findall(r"(?<![\w.$])(\w+)\(", cod) if f in fs and (fs[f].startswith(("function", "async")) or re.match(r"const \w+ = \([^)]*\) =>", fs[f])) and not f.startswith("visao")} - {"secao"}
 
+    def base(nome: str) -> str:
+        """Código que cria os valores que a seção recebe prontos: em "const comum = pfComum(d); pfCusto(comum);", o de pfComum."""
+        if not re.match(r"function \w+\((?:\{|dados\))", fs[nome]):
+            return ""
+        for cod in fs.values():
+            if (m := re.search(r"const comum = (\w+)\(", cod)) and re.search(rf"\b{nome}\((?:comum|dados)\)", cod):
+                quem = re.match(r"function (\w+)", cod)[1]  # a função que chama as duas também pode receber valores prontos
+                return base(quem) + fs[m[1]]
+        return ""
+
     saida = []
-    for nome, cod in fs.items():
-        cortes = [m for m in re.finditer(r"(?<!function )\bsecao\(\s*(?:\"([^\"]+)\"|`([^`]+)`)", cod)]
+    for nome in fs:
+        antes_dela = base(nome)
+        cod = antes_dela + fs[nome]
+        cortes = [m for m in re.finditer(r"(?<!function )\bsecao\(\s*(?:\"([^\"]+)\"|`([^`]+)`)", cod) if m.start() >= len(antes_dela)]
         if not cortes:
             continue
         # variáveis locais: (posição, nomes, valor). Um nome vale pela declaração mais próxima antes do uso
