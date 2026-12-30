@@ -4,360 +4,360 @@ Gerado por `python scripts/mapa_auditoria.py` a partir do código. Não edite à
 
 ## 1. Visões do menu
 
-O nome da visão é o que aparece no endereço depois do `#`. A função está no JavaScript do modelo (`scripts/painel_modelo.html`).
+O nome da visão é o que aparece no endereço depois do `#`. O arquivo está em `scripts/tela/codigo/`.
 
-| Visão | Página | Título | Função que desenha |
-|---|---|---|---|
-| `bancoscentrais` | brasil.html | Brasil – comunicação dos bancos centrais | `visaoBancosCentrais` |
-| `assistente` | academia.html | Macro Academy – assistente de pesquisa | `visaoAssistente` |
-| `conceitos` | academia.html | Macro Academy – entenda o momento | `visaoConceitos` |
-| `academia` | academia.html | Macro Academy – trilhas e aulas | `visaoAcademia` |
-| `laboratorios` | academia.html | Macro Academy – laboratórios | `visaoLaboratorios` |
-| `casos` | academia.html | Macro Academy – estudos de caso | `visaoCasos` |
-| `progresso` | academia.html | Macro Academy – seu progresso | `visaoProgresso` |
-| `dados` | dados.html | Dados – qualidade, catálogo e explorador | `visaoDados` |
-| `quantlab` | academia.html | Macro Academy – Quant Lab: estudos estatísticos e de risco | `visaoQuantLab` |
-| `monitor` | index.html | Monitor de mercado e mapa de calor | `visaoGeral` |
-| `cenario` | index.html | Cenário – Brasil, EUA, China e resto do mundo | `visaoCenario` |
-| `posicionamento` | posicionamento.html | Posicionamento – cenário e ideias de investimento | `visaoPosicionamento` |
-| `di1` | juros.html | Juros futuros – DI1 (B3) | `visaoDI1` |
-| `ntnb` | juros.html | Juro real – NTN-B (ANBIMA) e DAP (B3) | `visaoNTNB` |
-| `ettj` | juros.html | Curva de juros ANBIMA (ETTJ) | `visaoETTJ` |
-| `curva` | juros.html | Curva e ferramentas de renda fixa | `visaoCurvaRF` |
-| `credito` | juros.html | Curvas de crédito – ANBIMA | `visaoCredito` |
-| `creditoprivado` | juros.html | Crédito privado – spreads, emissões, estoque e vencimentos | `visaoCreditoPrivado` |
-| `brasil` | brasil.html | Brasil – juros e inflação | `visaoMacro` |
-| `indicadores` | brasil.html | Indicadores próprios – condições financeiras, estresse fiscal, surpresas e regimes | `visaoIndicadores` |
-| `monetaria` | brasil.html | Política monetária – Copom, Focus e transmissão | `visaoPoliticaMonetaria` |
-| `atividade` | atividade.html | Brasil – atividade e setor externo | `visaoMacro` |
-| `economia` | atividade.html | Economia real – inflação, atividade e trabalho | `visaoEconomia` |
-| `global` | exterior.html | Global Macro – EUA, fiscal americano e comparações | `visaoGlobal` |
-| `liquidez` | exterior.html | Liquidez global – bancos centrais, condições financeiras, fluxos e commodities | `visaoLiquidez` |
-| `exterior` | exterior.html | Exterior – mercados e economia global | `visaoMacro` |
-| `politica` | politica.html | Política – o que está em jogo e o efeito na economia | `visaoPoliticaAnalise` |
-| `graficos` | bolsa.html | Gráficos de mercado – bolsas, moedas e commodities | `visaoGraficos` |
-| `bolsa` | bolsa.html | Bolsa – fluxo, Ibovespa e fundos de ações | `visaoBolsa` |
-| `aovivo` | aovivo.html | Mercado agora – ao vivo | `visaoAoVivo` |
-| `indicesglobais` | indicesglobais.html | Índices globais – ações e renda fixa do mundo | `visaoIndicesGlobais` |
-| `divida` | fiscal.html | Fiscal – dívida, leilões e expectativas | `visaoPoliticaFiscal` |
-| `fiscal` | fiscal.html | Fiscal – o Brasil está no bom caminho? | `visaoFiscal` |
-| `indices` | juros.html | Índices ANBIMA – IMA e IDA | `visaoIndices` |
+| Visão | Página | Título | Função que desenha | Arquivo |
+|---|---|---|---|---|
+| `bancoscentrais` | brasil.html | Brasil – comunicação dos bancos centrais | `visaoBancosCentrais` | `400_bancos_centrais_e_conceitos.js` |
+| `assistente` | academia.html | Macro Academy – assistente de pesquisa | `visaoAssistente` | `400_bancos_centrais_e_conceitos.js` |
+| `conceitos` | academia.html | Macro Academy – entenda o momento | `visaoConceitos` | `400_bancos_centrais_e_conceitos.js` |
+| `academia` | academia.html | Macro Academy – trilhas e aulas | `visaoAcademia` | `370_academia.js` |
+| `laboratorios` | academia.html | Macro Academy – laboratórios | `visaoLaboratorios` | `380_academia_laboratorios.js` |
+| `casos` | academia.html | Macro Academy – estudos de caso | `visaoCasos` | `390_academia_casos_e_progresso.js` |
+| `progresso` | academia.html | Macro Academy – seu progresso | `visaoProgresso` | `390_academia_casos_e_progresso.js` |
+| `dados` | dados.html | Dados – qualidade, catálogo e explorador | `visaoDados` | `270_dados.js` |
+| `quantlab` | academia.html | Macro Academy – Quant Lab: estudos estatísticos e de risco | `visaoQuantLab` | `360_quant_lab.js` |
+| `monitor` | index.html | Monitor de mercado e mapa de calor | `visaoGeral` | `180_resumo_monitor.js` |
+| `cenario` | index.html | Cenário – Brasil, EUA, China e resto do mundo | `visaoCenario` | `190_resumo_cenario.js` |
+| `posicionamento` | posicionamento.html | Posicionamento – cenário e ideias de investimento | `visaoPosicionamento` | `200_posicionamento.js` |
+| `di1` | juros.html | Juros futuros – DI1 (B3) | `visaoDI1` | `030_juros_di1.js` |
+| `ntnb` | juros.html | Juro real – NTN-B (ANBIMA) e DAP (B3) | `visaoNTNB` | `040_juros_ntnb.js` |
+| `ettj` | juros.html | Curva de juros ANBIMA (ETTJ) | `visaoETTJ` | `050_juros_ettj.js` |
+| `curva` | juros.html | Curva e ferramentas de renda fixa | `visaoCurvaRF` | `280_juros_curva.js` |
+| `credito` | juros.html | Curvas de crédito – ANBIMA | `visaoCredito` | `060_juros_credito.js` |
+| `creditoprivado` | juros.html | Crédito privado – spreads, emissões, estoque e vencimentos | `visaoCreditoPrivado` | `340_juros_credito_privado.js` |
+| `brasil` | brasil.html | Brasil – juros e inflação | `visaoMacro` | `100_brasil_atividade_exterior.js` |
+| `indicadores` | brasil.html | Indicadores próprios – condições financeiras, estresse fiscal, surpresas e regimes | `visaoIndicadores` | `350_brasil_indicadores.js` |
+| `monetaria` | brasil.html | Política monetária – Copom, Focus e transmissão | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` |
+| `atividade` | atividade.html | Brasil – atividade e setor externo | `visaoMacro` | `100_brasil_atividade_exterior.js` |
+| `economia` | atividade.html | Economia real – inflação, atividade e trabalho | `visaoEconomia` | `310_atividade_economia_real.js` |
+| `global` | exterior.html | Global Macro – EUA, fiscal americano e comparações | `visaoGlobal` | `320_exterior_global.js` |
+| `liquidez` | exterior.html | Liquidez global – bancos centrais, condições financeiras, fluxos e commodities | `visaoLiquidez` | `330_exterior_liquidez.js` |
+| `exterior` | exterior.html | Exterior – mercados e economia global | `visaoMacro` | `100_brasil_atividade_exterior.js` |
+| `politica` | politica.html | Política – o que está em jogo e o efeito na economia | `visaoPoliticaAnalise` | `210_politica.js` |
+| `graficos` | bolsa.html | Gráficos de mercado – bolsas, moedas e commodities | `visaoGraficos` | `220_bolsa_graficos.js` |
+| `bolsa` | bolsa.html | Bolsa – fluxo, Ibovespa e fundos de ações | `visaoBolsa` | `240_bolsa.js` |
+| `aovivo` | aovivo.html | Mercado agora – ao vivo | `visaoAoVivo` | `260_ao_vivo.js` |
+| `indicesglobais` | indicesglobais.html | Índices globais – ações e renda fixa do mundo | `visaoIndicesGlobais` | `230_indices_globais.js` |
+| `divida` | fiscal.html | Fiscal – dívida, leilões e expectativas | `visaoPoliticaFiscal` | `300_fiscal_divida.js` |
+| `fiscal` | fiscal.html | Fiscal – o Brasil está no bom caminho? | `visaoFiscal` | `110_fiscal.js` |
+| `indices` | juros.html | Índices ANBIMA – IMA e IDA | `visaoIndices` | `070_juros_indices_anbima.js` |
 
 ## 2. Seções da tela
 
 Procure pelo título que aparece na tela. "…" marca um trecho que muda com os dados. O bloco de dados leva à tabela 3.
 
-| Seção | Função que desenha | Blocos de dados |
-|---|---|---|
-| Curva de DI ao vivo e o ajuste anterior | `diAoVivo` | `credito`, `dap`, `di1`, `ettj`, `ettj12`, `fiscal`, `ida`, `ida_rating`, `ima`, `ima_carteira`, `ntnb` |
-| Curva do dia em cinco momentos | `visaoDI1` | `di1` |
-| Movimento dos vértices | `visaoDI1` | `di1` |
-| Curva de fechamento: comparação entre pregões | `visaoDI1` | `di1` |
-| Quanto cada vencimento andou (bps) | `visaoDI1` | `di1` |
-| Curva DI1 ao longo do tempo | `visaoDI1` | `di1` |
-| Variação diária por vértice (bps) | `visaoDI1` | `di1` |
-| Histórico de um vértice | `visaoDI1` | `di1` |
-| Resumo do pregão por contrato | `visaoDI1` | `di1` |
-| Curva de NTN-B: taxa indicativa ANBIMA | `visaoNTNB` | `dap`, `ntnb` |
-| Curva de NTN-B ao longo do tempo | `visaoNTNB` | `dap`, `ntnb` |
-| Movimento do DAP (cupom de IPCA) | `visaoNTNB` | `dap`, `ntnb` |
-| Variação diária da taxa indicativa (bps) | `visaoNTNB` | `dap`, `ntnb` |
-| Histórico das NTN-B | `visaoNTNB` | `dap`, `ntnb` |
-| NTN-B – taxas ANBIMA | `visaoNTNB` | `dap`, `ntnb` |
-| DAP – resumo do pregão | `visaoNTNB` | `dap`, `ntnb` |
-| Curvas de fechamento… | `visaoETTJ` | `ettj`, `ettj12` |
-| Curva ANBIMA ao longo do tempo | `visaoETTJ` | `ettj`, `ettj12` |
-| Curva das 12h | `visaoETTJ` | `ettj`, `ettj12` |
-| Comparação entre datas | `visaoETTJ` | `ettj`, `ettj12` |
-| Variação diária por vértice (bps) | `visaoETTJ` | `ettj`, `ettj12` |
-| Taxa de fechamento por vértice (% a.a.) | `visaoETTJ` | `ettj`, `ettj12` |
-| Spread de crédito por prazo | `visaoCredito` | `credito`, `ida_cdi` |
-| Histórico do spread | `visaoCredito` | `credito`, `ida_cdi` |
-| Prêmio que o crédito entregou: IDA-DI menos CDI em 12 meses | `visaoCredito` | `credito`, `ida_cdi` |
-| Tabela | `visaoCredito` | `credito`, `ida_cdi` |
-| Desempenho acumulado | `visaoIndices` | `ida`, `ima` |
-| Yield, duration, PMR e convexidade | `visaoIndices` | `ida`, `ima` |
-| Retorno diário (%) | `visaoIndices` | `ida`, `ima` |
-| IMA – quadro resumo… | `visaoIndices` | `ida`, `ima` |
-| IDA e IDA LIQ – quadro resumo… | `visaoIndices` | `ida`, `ima` |
-| IDA por rating… | `visaoIndices` | `ida`, `ima` |
-| Carteira teórica do IMA… | `visaoIndices` | `ida`, `ima` |
-| Mapa da inflação no mundo | `mundoMapas` | `juros_prob`, `macro` |
-| Mapa da atividade no mundo | `mundoMapas` | `juros_prob`, `macro` |
-| Meta de inflação e juro real no mundo | `mundoMapas` | `juros_prob`, `macro` |
-| Bancos centrais contra a regra de Taylor | `mundoMapas` | `juros_prob`, `macro` |
-| Dívida pública no mundo | `mundoMapas` | `juros_prob`, `macro` |
-| Primário que estabiliza a dívida, por país | `mundoMapas` | `juros_prob`, `macro` |
-| Crescimento dos EUA por componente | `mundoEUA` | `macro` |
-| Curva dos Treasuries: hoje contra o fim do ano passado | `mundoEUA` | `macro` |
-| PIB por componente – Brasil | `pibBrasil` | `macro` |
-| Câmbio real efetivo | `cambioReal` | `credito`, `dap`, `di1`, `ettj`, `ettj12`, `ida`, `ida_rating`, `ima`, `ima_carteira`, `macro`, `ntnb` |
-| Agenda – próximas divulgações | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Selic: Copom, Focus e curva de juros | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Selic no fim do ano – curva DI × Focus ao longo do tempo | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Curva de juros: inclinação e taxas a termo | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Surpresas de inflação | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Expectativas de mercado – Focus | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Inflação | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Inflação mensal (%) | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Inflação implícita × Focus | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Juro real – ex-ante e ex-post | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Regra de Taylor | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Condições financeiras no Brasil | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Atividade, emprego e crédito | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Câmbio e reservas | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Cenário externo | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Bolsas e benchmarks globais – em moeda original e em reais | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Juros e inflação no mundo | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Projeções do FMI (World Economic Outlook) | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Risco e condições financeiras | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Commodities | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Fluxo cambial e setor externo | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Fluxo da indústria de fundos (CVM) | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Economia americana | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Fed: probabilidades de corte, manutenção ou alta | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Surpresas econômicas – dados acima ou abaixo do esperado | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Índice 80/20 – referência para investimentos no exterior | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Leilões de NTN-B do Tesouro | `visaoMacro` | `calendario`, `juros_prob`, `macro` |
-| Termômetro fiscal | `visaoFiscal` | `fiscal`, `pf` |
-| Fundamentos × mercado (0 a 100) | `visaoFiscal` | `fiscal`, `pf` |
-| A conta fecha? Dívida, primário e juros | `visaoFiscal` | `fiscal`, `pf` |
-| O que está fazendo a dívida subir | `visaoFiscal` | `fiscal`, `pf` |
-| Qualidade do primário do governo central | `visaoFiscal` | `fiscal`, `pf` |
-| O que o mercado projeta (Focus) | `visaoFiscal` | `fiscal`, `pf` |
-| Para onde vai e de onde vem o dinheiro: séries longas da FGV IBRE | `visaoFiscal` | `fiscal`, `pf` |
-| Brasil e outros emergentes (FMI) | `visaoFiscal` | `fiscal`, `pf` |
-| O mercado acredita? Prêmio nos juros e no câmbio | `visaoFiscal` | `fiscal`, `pf` |
-| Quanto do juro da NTN-B é prêmio fiscal | `visaoFiscal` | `fiscal`, `pf` |
-| O fiscal está mandando no preço? Teste de dominância | `visaoFiscal` | `fiscal`, `pf` |
-| Qualidade da dívida e leilões do Tesouro | `visaoFiscal` | `fiscal`, `pf` |
-| Notícias fiscais e a reação do mercado | `visaoFiscal` | `fiscal`, `pf` |
-| Como o mercado reage a eventos fiscais | `visaoFiscal` | `fiscal`, `pf` |
-| Agenda fiscal | `visaoFiscal` | `fiscal`, `pf` |
-| Simulador da dívida bruta | `visaoFiscal` | `fiscal`, `pf` |
-| Comparação com outros momentos | `visaoFiscal` | `fiscal`, `pf` |
-| Mapa de calor do mercado | `visaoGeral` | `visao` |
-| Monitor de mercado | `visaoGeral` | `visao` |
-| O que mudou? Sinais dos números | `visaoGeral` | `visao` |
-| Curvas de juros: hoje e há um mês | `visaoGeral` | `visao` |
-| Indicadores em extremos históricos | `visaoGeral` | `visao` |
-| Monitores | `visaoGeral` | `visao` |
-| Entenda o cenário | `visaoGeral` | `visao` |
-| Pauta do Congresso – o que mexe com mercado | `visaoPolitica` | `politica` |
-| Votações nominais no Plenário | `visaoPolitica` | `politica` |
-| Andamento das propostas que importam | `visaoPolitica` | `politica` |
-| Atuação dos parlamentares em exercício | `visaoPolitica` | `politica` |
-| Notícias de política | `visaoPolitica` | `politica` |
-| Para acompanhar | `visaoPolitica` | `politica` |
-| Gráficos de mercado | `visaoGraficos` | `bolsa` |
-| Gráficos de mercado | `visaoGraficos` | `bolsa` |
-| Retorno mês a mês | `visaoGraficos` | `bolsa` |
-| Quem andou junto | `visaoGraficos` | `bolsa` |
-| Desempenho de todos os ativos | `visaoGraficos` | `bolsa` |
-| O que está indo melhor e pior | `visaoIndicesGlobais` | `ig` |
-| O que está indo melhor e pior | `visaoIndicesGlobais` | `ig` |
-| Retornos por prazo | `visaoIndicesGlobais` | `ig` |
-| Ano a ano | `visaoIndicesGlobais` | `ig` |
-| Comparar no tempo | `visaoIndicesGlobais` | `ig` |
-| O que é cada índice | `visaoIndicesGlobais` | `ig` |
-| Principais diferenças entre os índices | `visaoIndicesGlobais` | `ig` |
-| Fluxo na bolsa por tipo de investidor | `visaoBolsa` | `bolsa` |
-| Quem compra e quem vende – saldo por mês | `visaoBolsa` | `bolsa` |
-| Ibovespa e fluxo estrangeiro | `visaoBolsa` | `bolsa` |
-| Ibovespa em reais e em dólar, contra emergentes e o mundo | `visaoBolsa` | `bolsa` |
-| Preço/lucro, dividendos e prêmio de risco do Ibovespa | `visaoBolsa` | `bolsa` |
-| Fundos de ações – captação líquida por mês | `visaoBolsa` | `bolsa` |
-| Próximos indicadores desta aba | `visaoBolsa` | `bolsa` |
-| Agregados monetários – M1, M2 e M4 | `visaoAgregados` | `agregados` |
-| Todos agora | `avAtivos` | cotações buscadas pelo navegador |
-| Bolsa brasileira | `avBrasil` | `vivo` |
-| Ações do Ibovespa | `avBrasil` | `vivo` |
-| Maiores altas e baixas do Ibovespa | `avDestaques` | `vivo` |
-| Destaques das bolsas dos EUA | `avDestaques` | `vivo` |
-| Curva dos contratos | `avJuros` | cotações buscadas pelo navegador |
-| Contratos | `avJuros` | cotações buscadas pelo navegador |
-| Dólar agora | `avDolar` | cotações buscadas pelo navegador |
-| Dólar futuro | `avDolar` | cotações buscadas pelo navegador |
-| Mapa de calor | `avCalor` | cotações buscadas pelo navegador |
-| Tabela cruzada | `visaoAoVivo` | `catalogo`, `visao`, `vivo` |
-| Dados | `visaoDados` | `dados` |
-| Qualidade dos dados | `visaoDados` | `dados` |
-| Catálogo das séries | `visaoDados` | `dados` |
-| Explorador de dados | `visaoDados` | `dados` |
-| Curva e ferramentas de renda fixa | `visaoCurvaRF` | `rf` |
-| Curva prefixada (DI1): ajuste, último negócio e modelos – … | `visaoCurvaRF` | `rf` |
-| Contratos de DI1: taxas, liquidez e sensibilidade – … | `visaoCurvaRF` | `rf` |
-| Vértices, taxas a termo e fatores de desconto | `visaoCurvaRF` | `rf` |
-| Movimentos da curva por janela (bps) | `visaoCurvaRF` | `rf` |
-| Inclinações e borboleta da curva de DI | `visaoCurvaRF` | `rf` |
-| Nível e volatilidade por vértice | `visaoCurvaRF` | `rf` |
-| Componentes principais da curva: nível, inclinação e curvatura | `visaoCurvaRF` | `rf` |
-| Selic implícita na curva de DI por reunião do Copom – … | `visaoCurvaRF` | `rf` |
-| Revisões da Selic implícita: … | `visaoCurvaRF` | `rf` |
-| Curva real (NTN-B): títulos e valor relativo – … | `visaoCurvaRF` | `rf` |
-| Vértices reais, taxas a termo reais e histórico | `visaoCurvaRF` | `rf` |
-| Inflação implícita: curva, Focus e prêmio | `visaoCurvaRF` | `rf` |
-| Juro real no Brasil e nos EUA (10 anos) | `visaoCurvaRF` | `rf` |
-| Calculadora de títulos públicos | `visaoCurvaRF` | `rf` |
-| Carry e roll-down na curva de DI | `visaoCurvaRF` | `rf` |
-| Choques na curva: paralelo, inclinação e borboleta | `visaoCurvaRF` | `rf` |
-| Prefixado, pós-fixado ou IPCA+: comparação | `visaoCurvaRF` | `rf` |
-| Entenda a renda fixa | `visaoCurvaRF` | `rf` |
-| Famílias: dívida, parcela da renda e juros do crédito livre | `pmFamilias` | `pm` |
-| Swap cambial e linhas de dólar do Banco Central | `pmSwap` | `pm` |
-| Focus: preços por grupo, desocupação e contas externas | `pmFocusGrupos` | `pm` |
-| Política monetária | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Política monetária hoje: Selic meta, efetiva e CDI | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Juro real ex-ante contra o juro neutro | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Liquidez: base monetária, compulsórios e compromissadas | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Crédito: estoque, concessões, taxas, spread e inadimplência | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Monitor de expectativas (Focus): estatísticas e revisões | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Histórico das expectativas: mediana, média e dispersão | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Desancoragem: expectativas contra a meta | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Focus por reunião do Copom contra a curva de juros | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Calendário e histórico de decisões do Copom | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Ciclos de alta e de corte da Selic | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Tom da comunicação do Copom | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Comunicados do Copom: o que mudou | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Atas do Copom: o que mudou | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Reação do mercado às decisões do Copom | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Regra de Taylor interativa | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Mecanismos de transmissão: diagrama interativo | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Ciclos passados: o que aconteceu depois | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Política monetária e os investimentos | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Entenda a política monetária | `visaoPoliticaMonetaria` | `macro`, `pm`, `rs` |
-| Dívida, leilões e expectativas | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Três medidas da dívida: bruta, líquida e federal | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Custo da dívida: estoque, emissões novas e Selic | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Prazo médio e dívida que vence em 12 meses | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Composição por indexador e quem tem a dívida | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Cronograma de vencimentos | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Emissões, resgates, rolagem e reserva de liquidez | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Monitor de leilões do Tesouro | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Expectativas fiscais: Focus, Prisma Fiscal, IFI, FMI e meta do governo | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Gastos tributários (renúncias de receita) | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Entenda as estatísticas fiscais | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Catálogo das fontes fiscais | `visaoPoliticaFiscal` | `fiscal`, `pf` |
-| Inflação, atividade e trabalho | `visaoEconomia` | `er` |
-| Últimas divulgações: o que saiu e como ler | `visaoEconomia` | `er` |
-| Inflação em 12 meses: IPCA, IPCA-15, INPC, IGP-M, IPP e núcleos | `visaoEconomia` | `er` |
-| Ritmo recente: média de 3 meses dessazonalizada e anualizada | `visaoEconomia` | `er` |
-| Sete dos nove núcleos do Banco Central | `visaoEconomia` | `er` |
-| Serviços, bens industriais, alimentação, monitorados e livres | `visaoEconomia` | `er` |
-| Contribuição de cada grupo para o IPCA do mês | `visaoEconomia` | `er` |
-| Difusão: quantos itens subiram | `visaoEconomia` | `er` |
-| Sazonalidade do IPCA: o que é normal para cada mês | `visaoEconomia` | `er` |
-| PIB por componente: contra o trimestre anterior e contra o mesmo trimestre do ano anterior | `visaoEconomia` | `er` |
-| Indicadores mensais de atividade: IBC-Br, indústria, varejo e serviços | `visaoEconomia` | `er` |
-| Energia e comércio exterior | `visaoEconomia` | `er` |
-| Confiança de famílias e empresas | `visaoEconomia` | `er` |
-| Concessões de crédito com ajuste sazonal | `visaoEconomia` | `er` |
-| Vendas de combustíveis (ANP) | `visaoEconomia` | `er` |
-| Mercado de trabalho: desocupação, subutilização, participação e informalidade | `visaoEconomia` | `er` |
-| Renda e emprego formal | `visaoEconomia` | `er` |
-| Nowcasts: IPCA do mês e PIB do trimestre ainda não divulgados | `visaoEconomia` | `er` |
-| Entenda: inflação, atividade e trabalho | `visaoEconomia` | `er` |
-| Fontes, limitações e referências | `visaoEconomia` | `er` |
-| Projeções do Fed contra o mercado | `gmProjecoesFed` | `gm` |
-| Inflação subjacente e salários nos EUA | `gmNucleos` | `gm` |
-| Risco geopolítico (índice GPR) | `gmRiscoGeopolitico` | `gm` |
-| Global Macro | `visaoGlobal` | `gm` |
-| Fed: decisões do FOMC, Fed funds e SOFR | `visaoGlobal` | `gm` |
-| Curva americana: Treasuries, TIPS e inflação implícita | `visaoGlobal` | `gm` |
-| Inflação americana: CPI contra PCE | `visaoGlobal` | `gm` |
-| Mercado de trabalho: JOLTS, pedidos de demissão e salários | `visaoGlobal` | `gm` |
-| Atividade e crédito: consumo, produção e empréstimos | `visaoGlobal` | `gm` |
-| Caixa do Tesouro no Fed (TGA) | `visaoGlobal` | `gm` |
-| Dívida pública americana | `visaoGlobal` | `gm` |
-| Déficit, receitas e despesas em 12 meses | `visaoGlobal` | `gm` |
-| Juros da dívida e taxa média | `visaoGlobal` | `gm` |
-| Leilões de Treasuries: demanda e emissões | `visaoGlobal` | `gm` |
-| Quem tem Treasuries fora dos EUA | `visaoGlobal` | `gm` |
-| Comparação entre economias | `visaoGlobal` | `gm` |
-| Moedas, câmbio real, juro real e crédito | `visaoGlobal` | `gm` |
-| Entenda: economia global e transmissão ao Brasil | `visaoGlobal` | `gm` |
-| Fontes, limitações e referências da economia global | `visaoGlobal` | `gm` |
-| Liquidez global | `visaoLiquidez` | `lq` |
-| Fed: balanço, TGA, reverse repo e liquidez líquida | `visaoLiquidez` | `lq` |
-| Bancos centrais pelo mundo: balanços somados, em moeda local e em % do PIB | `visaoLiquidez` | `lq` |
-| Condições financeiras globais | `visaoLiquidez` | `lq` |
-| Fluxos de capital para o Brasil | `visaoLiquidez` | `lq` |
-| Posicionamento em futuros nos EUA (CFTC) | `visaoLiquidez` | `lq` |
-| Commodities: preços e posição no histórico | `visaoLiquidez` | `lq` |
-| Estoques de petróleo e gás nos EUA contra os 5 anos anteriores | `visaoLiquidez` | `lq` |
-| Curvas futuras: contango ou backwardation | `visaoLiquidez` | `lq` |
-| Oferta e demanda mundial de grãos e café (USDA) | `visaoLiquidez` | `lq` |
-| Commodities, câmbio e inflação de alimentos: correlações | `visaoLiquidez` | `lq` |
-| Transmissão de choques externos aos ativos brasileiros | `visaoLiquidez` | `lq` |
-| Entenda: liquidez global, fluxos e commodities | `visaoLiquidez` | `lq` |
-| Fontes, limitações e referências da liquidez global | `visaoLiquidez` | `lq` |
-| Crédito privado | `visaoCreditoPrivado` | `cp` |
-| Debêntures em DI+ e incentivadas: spread médio e diferencial | `visaoCreditoPrivado` | `cp` |
-| Índices de debêntures para acompanhar (IDA ANBIMA) | `visaoCreditoPrivado` | `cp` |
-| Spreads no mercado secundário de debêntures | `visaoCreditoPrivado` | `cp` |
-| Histórico dos spreads e prêmio do crédito sobre o título público | `visaoCreditoPrivado` | `cp` |
-| Emissões primárias: debêntures, CRI, CRA e notas comerciais | `visaoCreditoPrivado` | `cp` |
-| Crédito privado e ações na carteira dos fundos | `visaoCreditoPrivado` | `cp` |
-| Captação dos fundos de crédito privado e de infraestrutura | `visaoCreditoPrivado` | `cp` |
-| FIDC: tamanho, atraso e setor dos direitos creditórios | `visaoCreditoPrivado` | `cp` |
-| Estoque, concentração e vencimentos das debêntures do IDA | `visaoCreditoPrivado` | `cp` |
-| Monitor de refinanciamento e de papéis negociados com desconto | `visaoCreditoPrivado` | `cp` |
-| Indicadores financeiros dos emissores do IDA | `visaoCreditoPrivado` | `cp` |
-| Crédito corporativo nos EUA e em emergentes | `visaoCreditoPrivado` | `cp` |
-| Ciclo do crédito no Brasil: inadimplência, juros, atividade e prêmio | `visaoCreditoPrivado` | `cp` |
-| Simulador educacional de perda esperada | `visaoCreditoPrivado` | `cp` |
-| Entenda: crédito privado | `visaoCreditoPrivado` | `cp` |
-| Fontes, limitações e referências do crédito privado | `visaoCreditoPrivado` | `cp` |
-| Indicadores próprios | `visaoIndicadores` | `ip` |
-| Como ler os indicadores próprios | `visaoIndicadores` | `ip` |
-| Índice de condições financeiras do Brasil (ICF-BR) | `visaoIndicadores` | `ip` |
-| Índice de estresse fiscal | `visaoIndicadores` | `ip` |
-| Índices de surpresas econômicas | `visaoIndicadores` | `ip` |
-| Regimes macroeconômicos por país | `visaoIndicadores` | `ip` |
-| Índice de aversão ao risco | `visaoIndicadores` | `ip` |
-| Índice de pressão inflacionária | `visaoIndicadores` | `ip` |
-| Simulador de pesos (experimental) | `visaoIndicadores` | `ip` |
-| Versões, validação, fórmulas e referências | `visaoIndicadores` | `ip` |
-| Quant Lab – estudos estatísticos e de risco | `visaoQuantLab` | `ql` |
-| Estudos prontos do Quant Lab | `visaoQuantLab` | `ql` |
-| Cuidados com estatística em investimentos | `visaoQuantLab` | `ql` |
-| Séries disponíveis no Quant Lab | `visaoQuantLab` | `ql` |
-| Referências do Quant Lab | `visaoQuantLab` | `ql` |
-| Fórmulas –  | `acDesenharAula` | `ac` |
-| Exemplo numérico –  | `acDesenharAula` | `ac` |
-| Laboratório:  | `acDesenharAula` | `ac` |
-| Na prática –  | `acDesenharAula` | `ac` |
-| Limitações –  | `acDesenharAula` | `ac` |
-| Como analisar de verdade –  | `acDesenharAula` | `ac` |
-| Exercícios –  | `acDesenharAula` | `ac` |
-| Macro Academy | `visaoAcademia` | `ac`, `catalogo` |
-| Macro Academy – aprenda economia e investimentos com os dados do site | `visaoAcademia` | `ac`, `catalogo` |
-| Laboratórios interativos da Academia | `visaoAcademia` | `ac`, `catalogo` |
-| Estudos de caso históricos | `visaoAcademia` | `ac`, `catalogo` |
-| Glossário da Academia | `visaoAcademia` | `ac`, `catalogo` |
-| Laboratórios da Academia | `visaoLaboratorios` | `ac` |
-| Laboratórios da Academia | `visaoLaboratorios` | `ac` |
-| Laboratório:  | `visaoLaboratorios` | `ac` |
-| Estudos de caso | `visaoCasos` | `ac` |
-| Estudos de caso históricos | `visaoCasos` | `ac` |
-| Linha do tempo –  | `visaoCasos` | `ac` |
-| O que se esperava –  | `visaoCasos` | `ac` |
-| O que se soube depois –  | `visaoCasos` | `ac` |
-| Lições para análise e investimentos –  | `visaoCasos` | `ac` |
-| Referências –  | `visaoCasos` | `ac` |
-| Seu progresso na Academia | `visaoProgresso` | `ac` |
-| Conceitos para revisar | `visaoProgresso` | `ac` |
-| Guardar ou apagar o progresso | `visaoProgresso` | `ac` |
-| Entenda o impacto | `visaoConceitos` | `rs` |
-| Entenda o impacto | `visaoConceitos` | `rs` |
-| Conceito da semana e indicador em destaque | `visaoConceitos` | `rs` |
-| Comunicação dos bancos centrais | `visaoBancosCentrais` | `rs` |
-| Comunicação dos bancos centrais | `visaoBancosCentrais` | `rs` |
-| Fed (FOMC): tom do comunicado e o que mudou | `visaoBancosCentrais` | `rs` |
-| Fed (FOMC): atas | `visaoBancosCentrais` | `rs` |
-| Índice de tom: método e limitações | `visaoBancosCentrais` | `rs` |
-| Assistente de pesquisa | `visaoAssistente` | `rs` |
-| Assistente de pesquisa | `visaoAssistente` | `rs` |
+| Seção | Função que desenha | Arquivo | Blocos de dados |
+|---|---|---|---|
+| Curva de DI ao vivo e o ajuste anterior | `diAoVivo` | `030_juros_di1.js` | `credito`, `dap`, `di1`, `ettj`, `ettj12`, `fiscal`, `ida`, `ida_rating`, `ima`, `ima_carteira`, `ntnb` |
+| Curva do dia em cinco momentos | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Movimento dos vértices | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Curva de fechamento: comparação entre pregões | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Quanto cada vencimento andou (bps) | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Curva DI1 ao longo do tempo | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Variação diária por vértice (bps) | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Histórico de um vértice | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Resumo do pregão por contrato | `visaoDI1` | `030_juros_di1.js` | `di1` |
+| Curva de NTN-B: taxa indicativa ANBIMA | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| Curva de NTN-B ao longo do tempo | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| Movimento do DAP (cupom de IPCA) | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| Variação diária da taxa indicativa (bps) | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| Histórico das NTN-B | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| NTN-B – taxas ANBIMA | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| DAP – resumo do pregão | `visaoNTNB` | `040_juros_ntnb.js` | `dap`, `ntnb` |
+| Curvas de fechamento… | `visaoETTJ` | `050_juros_ettj.js` | `ettj`, `ettj12` |
+| Curva ANBIMA ao longo do tempo | `visaoETTJ` | `050_juros_ettj.js` | `ettj`, `ettj12` |
+| Curva das 12h | `visaoETTJ` | `050_juros_ettj.js` | `ettj`, `ettj12` |
+| Comparação entre datas | `visaoETTJ` | `050_juros_ettj.js` | `ettj`, `ettj12` |
+| Variação diária por vértice (bps) | `visaoETTJ` | `050_juros_ettj.js` | `ettj`, `ettj12` |
+| Taxa de fechamento por vértice (% a.a.) | `visaoETTJ` | `050_juros_ettj.js` | `ettj`, `ettj12` |
+| Spread de crédito por prazo | `visaoCredito` | `060_juros_credito.js` | `credito`, `ida_cdi` |
+| Histórico do spread | `visaoCredito` | `060_juros_credito.js` | `credito`, `ida_cdi` |
+| Prêmio que o crédito entregou: IDA-DI menos CDI em 12 meses | `visaoCredito` | `060_juros_credito.js` | `credito`, `ida_cdi` |
+| Tabela | `visaoCredito` | `060_juros_credito.js` | `credito`, `ida_cdi` |
+| Desempenho acumulado | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| Yield, duration, PMR e convexidade | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| Retorno diário (%) | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| IMA – quadro resumo… | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| IDA e IDA LIQ – quadro resumo… | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| IDA por rating… | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| Carteira teórica do IMA… | `visaoIndices` | `070_juros_indices_anbima.js` | `ida`, `ima` |
+| Mapa da inflação no mundo | `mundoMapas` | `090_exterior_paises.js` | `juros_prob`, `macro` |
+| Mapa da atividade no mundo | `mundoMapas` | `090_exterior_paises.js` | `juros_prob`, `macro` |
+| Meta de inflação e juro real no mundo | `mundoMapas` | `090_exterior_paises.js` | `juros_prob`, `macro` |
+| Bancos centrais contra a regra de Taylor | `mundoMapas` | `090_exterior_paises.js` | `juros_prob`, `macro` |
+| Dívida pública no mundo | `mundoMapas` | `090_exterior_paises.js` | `juros_prob`, `macro` |
+| Primário que estabiliza a dívida, por país | `mundoMapas` | `090_exterior_paises.js` | `juros_prob`, `macro` |
+| Crescimento dos EUA por componente | `mundoEUA` | `090_exterior_paises.js` | `macro` |
+| Curva dos Treasuries: hoje contra o fim do ano passado | `mundoEUA` | `090_exterior_paises.js` | `macro` |
+| PIB por componente – Brasil | `pibBrasil` | `090_exterior_paises.js` | `macro` |
+| Câmbio real efetivo | `cambioReal` | `090_exterior_paises.js` | `credito`, `dap`, `di1`, `ettj`, `ettj12`, `ida`, `ida_rating`, `ima`, `ima_carteira`, `macro`, `ntnb` |
+| Agenda – próximas divulgações | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Selic: Copom, Focus e curva de juros | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Selic no fim do ano – curva DI × Focus ao longo do tempo | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Curva de juros: inclinação e taxas a termo | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Surpresas de inflação | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Expectativas de mercado – Focus | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Inflação | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Inflação mensal (%) | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Inflação implícita × Focus | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Juro real – ex-ante e ex-post | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Regra de Taylor | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Condições financeiras no Brasil | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Atividade, emprego e crédito | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Câmbio e reservas | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Cenário externo | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Bolsas e benchmarks globais – em moeda original e em reais | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Juros e inflação no mundo | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Projeções do FMI (World Economic Outlook) | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Risco e condições financeiras | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Commodities | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Fluxo cambial e setor externo | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Fluxo da indústria de fundos (CVM) | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Economia americana | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Fed: probabilidades de corte, manutenção ou alta | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Surpresas econômicas – dados acima ou abaixo do esperado | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Índice 80/20 – referência para investimentos no exterior | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Leilões de NTN-B do Tesouro | `visaoMacro` | `100_brasil_atividade_exterior.js` | `calendario`, `juros_prob`, `macro` |
+| Termômetro fiscal | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Fundamentos × mercado (0 a 100) | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| A conta fecha? Dívida, primário e juros | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| O que está fazendo a dívida subir | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Qualidade do primário do governo central | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| O que o mercado projeta (Focus) | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Para onde vai e de onde vem o dinheiro: séries longas da FGV IBRE | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Brasil e outros emergentes (FMI) | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| O mercado acredita? Prêmio nos juros e no câmbio | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Quanto do juro da NTN-B é prêmio fiscal | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| O fiscal está mandando no preço? Teste de dominância | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Qualidade da dívida e leilões do Tesouro | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Notícias fiscais e a reação do mercado | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Como o mercado reage a eventos fiscais | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Agenda fiscal | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Simulador da dívida bruta | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Comparação com outros momentos | `visaoFiscal` | `110_fiscal.js` | `fiscal`, `pf` |
+| Mapa de calor do mercado | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| Monitor de mercado | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| O que mudou? Sinais dos números | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| Curvas de juros: hoje e há um mês | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| Indicadores em extremos históricos | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| Monitores | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| Entenda o cenário | `visaoGeral` | `180_resumo_monitor.js` | `visao` |
+| Pauta do Congresso – o que mexe com mercado | `visaoPolitica` | `210_politica.js` | `politica` |
+| Votações nominais no Plenário | `visaoPolitica` | `210_politica.js` | `politica` |
+| Andamento das propostas que importam | `visaoPolitica` | `210_politica.js` | `politica` |
+| Atuação dos parlamentares em exercício | `visaoPolitica` | `210_politica.js` | `politica` |
+| Notícias de política | `visaoPolitica` | `210_politica.js` | `politica` |
+| Para acompanhar | `visaoPolitica` | `210_politica.js` | `politica` |
+| Gráficos de mercado | `visaoGraficos` | `220_bolsa_graficos.js` | `bolsa` |
+| Gráficos de mercado | `visaoGraficos` | `220_bolsa_graficos.js` | `bolsa` |
+| Retorno mês a mês | `visaoGraficos` | `220_bolsa_graficos.js` | `bolsa` |
+| Quem andou junto | `visaoGraficos` | `220_bolsa_graficos.js` | `bolsa` |
+| Desempenho de todos os ativos | `visaoGraficos` | `220_bolsa_graficos.js` | `bolsa` |
+| O que está indo melhor e pior | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| O que está indo melhor e pior | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| Retornos por prazo | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| Ano a ano | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| Comparar no tempo | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| O que é cada índice | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| Principais diferenças entre os índices | `visaoIndicesGlobais` | `230_indices_globais.js` | `ig` |
+| Fluxo na bolsa por tipo de investidor | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Quem compra e quem vende – saldo por mês | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Ibovespa e fluxo estrangeiro | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Ibovespa em reais e em dólar, contra emergentes e o mundo | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Preço/lucro, dividendos e prêmio de risco do Ibovespa | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Fundos de ações – captação líquida por mês | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Próximos indicadores desta aba | `visaoBolsa` | `240_bolsa.js` | `bolsa` |
+| Agregados monetários – M1, M2 e M4 | `visaoAgregados` | `240_bolsa.js` | `agregados` |
+| Todos agora | `avAtivos` | `260_ao_vivo.js` | cotações buscadas pelo navegador |
+| Bolsa brasileira | `avBrasil` | `260_ao_vivo.js` | `vivo` |
+| Ações do Ibovespa | `avBrasil` | `260_ao_vivo.js` | `vivo` |
+| Maiores altas e baixas do Ibovespa | `avDestaques` | `260_ao_vivo.js` | `vivo` |
+| Destaques das bolsas dos EUA | `avDestaques` | `260_ao_vivo.js` | `vivo` |
+| Curva dos contratos | `avJuros` | `260_ao_vivo.js` | cotações buscadas pelo navegador |
+| Contratos | `avJuros` | `260_ao_vivo.js` | cotações buscadas pelo navegador |
+| Dólar agora | `avDolar` | `260_ao_vivo.js` | cotações buscadas pelo navegador |
+| Dólar futuro | `avDolar` | `260_ao_vivo.js` | cotações buscadas pelo navegador |
+| Mapa de calor | `avCalor` | `260_ao_vivo.js` | cotações buscadas pelo navegador |
+| Tabela cruzada | `visaoAoVivo` | `260_ao_vivo.js` | `catalogo`, `visao`, `vivo` |
+| Dados | `visaoDados` | `270_dados.js` | `dados` |
+| Qualidade dos dados | `visaoDados` | `270_dados.js` | `dados` |
+| Catálogo das séries | `visaoDados` | `270_dados.js` | `dados` |
+| Explorador de dados | `visaoDados` | `270_dados.js` | `dados` |
+| Curva e ferramentas de renda fixa | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Curva prefixada (DI1): ajuste, último negócio e modelos – … | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Contratos de DI1: taxas, liquidez e sensibilidade – … | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Vértices, taxas a termo e fatores de desconto | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Movimentos da curva por janela (bps) | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Inclinações e borboleta da curva de DI | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Nível e volatilidade por vértice | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Componentes principais da curva: nível, inclinação e curvatura | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Selic implícita na curva de DI por reunião do Copom – … | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Revisões da Selic implícita: … | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Curva real (NTN-B): títulos e valor relativo – … | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Vértices reais, taxas a termo reais e histórico | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Inflação implícita: curva, Focus e prêmio | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Juro real no Brasil e nos EUA (10 anos) | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Calculadora de títulos públicos | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Carry e roll-down na curva de DI | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Choques na curva: paralelo, inclinação e borboleta | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Prefixado, pós-fixado ou IPCA+: comparação | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Entenda a renda fixa | `visaoCurvaRF` | `280_juros_curva.js` | `rf` |
+| Famílias: dívida, parcela da renda e juros do crédito livre | `pmFamilias` | `290_brasil_politica_monetaria.js` | `pm` |
+| Swap cambial e linhas de dólar do Banco Central | `pmSwap` | `290_brasil_politica_monetaria.js` | `pm` |
+| Focus: preços por grupo, desocupação e contas externas | `pmFocusGrupos` | `290_brasil_politica_monetaria.js` | `pm` |
+| Política monetária | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Política monetária hoje: Selic meta, efetiva e CDI | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Juro real ex-ante contra o juro neutro | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Liquidez: base monetária, compulsórios e compromissadas | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Crédito: estoque, concessões, taxas, spread e inadimplência | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Monitor de expectativas (Focus): estatísticas e revisões | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Histórico das expectativas: mediana, média e dispersão | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Desancoragem: expectativas contra a meta | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Focus por reunião do Copom contra a curva de juros | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Calendário e histórico de decisões do Copom | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Ciclos de alta e de corte da Selic | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Tom da comunicação do Copom | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Comunicados do Copom: o que mudou | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Atas do Copom: o que mudou | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Reação do mercado às decisões do Copom | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Regra de Taylor interativa | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Mecanismos de transmissão: diagrama interativo | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Ciclos passados: o que aconteceu depois | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Política monetária e os investimentos | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Entenda a política monetária | `visaoPoliticaMonetaria` | `290_brasil_politica_monetaria.js` | `macro`, `pm`, `rs` |
+| Dívida, leilões e expectativas | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Três medidas da dívida: bruta, líquida e federal | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Custo da dívida: estoque, emissões novas e Selic | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Prazo médio e dívida que vence em 12 meses | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Composição por indexador e quem tem a dívida | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Cronograma de vencimentos | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Emissões, resgates, rolagem e reserva de liquidez | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Monitor de leilões do Tesouro | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Expectativas fiscais: Focus, Prisma Fiscal, IFI, FMI e meta do governo | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Gastos tributários (renúncias de receita) | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Entenda as estatísticas fiscais | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Catálogo das fontes fiscais | `visaoPoliticaFiscal` | `300_fiscal_divida.js` | `fiscal`, `pf` |
+| Inflação, atividade e trabalho | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Últimas divulgações: o que saiu e como ler | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Inflação em 12 meses: IPCA, IPCA-15, INPC, IGP-M, IPP e núcleos | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Ritmo recente: média de 3 meses dessazonalizada e anualizada | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Sete dos nove núcleos do Banco Central | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Serviços, bens industriais, alimentação, monitorados e livres | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Contribuição de cada grupo para o IPCA do mês | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Difusão: quantos itens subiram | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Sazonalidade do IPCA: o que é normal para cada mês | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| PIB por componente: contra o trimestre anterior e contra o mesmo trimestre do ano anterior | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Indicadores mensais de atividade: IBC-Br, indústria, varejo e serviços | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Energia e comércio exterior | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Confiança de famílias e empresas | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Concessões de crédito com ajuste sazonal | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Vendas de combustíveis (ANP) | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Mercado de trabalho: desocupação, subutilização, participação e informalidade | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Renda e emprego formal | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Nowcasts: IPCA do mês e PIB do trimestre ainda não divulgados | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Entenda: inflação, atividade e trabalho | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Fontes, limitações e referências | `visaoEconomia` | `310_atividade_economia_real.js` | `er` |
+| Projeções do Fed contra o mercado | `gmProjecoesFed` | `320_exterior_global.js` | `gm` |
+| Inflação subjacente e salários nos EUA | `gmNucleos` | `320_exterior_global.js` | `gm` |
+| Risco geopolítico (índice GPR) | `gmRiscoGeopolitico` | `320_exterior_global.js` | `gm` |
+| Global Macro | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Fed: decisões do FOMC, Fed funds e SOFR | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Curva americana: Treasuries, TIPS e inflação implícita | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Inflação americana: CPI contra PCE | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Mercado de trabalho: JOLTS, pedidos de demissão e salários | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Atividade e crédito: consumo, produção e empréstimos | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Caixa do Tesouro no Fed (TGA) | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Dívida pública americana | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Déficit, receitas e despesas em 12 meses | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Juros da dívida e taxa média | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Leilões de Treasuries: demanda e emissões | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Quem tem Treasuries fora dos EUA | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Comparação entre economias | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Moedas, câmbio real, juro real e crédito | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Entenda: economia global e transmissão ao Brasil | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Fontes, limitações e referências da economia global | `visaoGlobal` | `320_exterior_global.js` | `gm` |
+| Liquidez global | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Fed: balanço, TGA, reverse repo e liquidez líquida | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Bancos centrais pelo mundo: balanços somados, em moeda local e em % do PIB | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Condições financeiras globais | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Fluxos de capital para o Brasil | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Posicionamento em futuros nos EUA (CFTC) | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Commodities: preços e posição no histórico | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Estoques de petróleo e gás nos EUA contra os 5 anos anteriores | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Curvas futuras: contango ou backwardation | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Oferta e demanda mundial de grãos e café (USDA) | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Commodities, câmbio e inflação de alimentos: correlações | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Transmissão de choques externos aos ativos brasileiros | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Entenda: liquidez global, fluxos e commodities | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Fontes, limitações e referências da liquidez global | `visaoLiquidez` | `330_exterior_liquidez.js` | `lq` |
+| Crédito privado | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Debêntures em DI+ e incentivadas: spread médio e diferencial | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Índices de debêntures para acompanhar (IDA ANBIMA) | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Spreads no mercado secundário de debêntures | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Histórico dos spreads e prêmio do crédito sobre o título público | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Emissões primárias: debêntures, CRI, CRA e notas comerciais | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Crédito privado e ações na carteira dos fundos | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Captação dos fundos de crédito privado e de infraestrutura | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| FIDC: tamanho, atraso e setor dos direitos creditórios | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Estoque, concentração e vencimentos das debêntures do IDA | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Monitor de refinanciamento e de papéis negociados com desconto | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Indicadores financeiros dos emissores do IDA | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Crédito corporativo nos EUA e em emergentes | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Ciclo do crédito no Brasil: inadimplência, juros, atividade e prêmio | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Simulador educacional de perda esperada | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Entenda: crédito privado | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Fontes, limitações e referências do crédito privado | `visaoCreditoPrivado` | `340_juros_credito_privado.js` | `cp` |
+| Indicadores próprios | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Como ler os indicadores próprios | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Índice de condições financeiras do Brasil (ICF-BR) | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Índice de estresse fiscal | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Índices de surpresas econômicas | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Regimes macroeconômicos por país | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Índice de aversão ao risco | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Índice de pressão inflacionária | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Simulador de pesos (experimental) | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Versões, validação, fórmulas e referências | `visaoIndicadores` | `350_brasil_indicadores.js` | `ip` |
+| Quant Lab – estudos estatísticos e de risco | `visaoQuantLab` | `360_quant_lab.js` | `ql` |
+| Estudos prontos do Quant Lab | `visaoQuantLab` | `360_quant_lab.js` | `ql` |
+| Cuidados com estatística em investimentos | `visaoQuantLab` | `360_quant_lab.js` | `ql` |
+| Séries disponíveis no Quant Lab | `visaoQuantLab` | `360_quant_lab.js` | `ql` |
+| Referências do Quant Lab | `visaoQuantLab` | `360_quant_lab.js` | `ql` |
+| Fórmulas –  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Exemplo numérico –  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Laboratório:  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Na prática –  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Limitações –  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Como analisar de verdade –  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Exercícios –  | `acDesenharAula` | `370_academia.js` | `ac` |
+| Macro Academy | `visaoAcademia` | `370_academia.js` | `ac`, `catalogo` |
+| Macro Academy – aprenda economia e investimentos com os dados do site | `visaoAcademia` | `370_academia.js` | `ac`, `catalogo` |
+| Laboratórios interativos da Academia | `visaoAcademia` | `370_academia.js` | `ac`, `catalogo` |
+| Estudos de caso históricos | `visaoAcademia` | `370_academia.js` | `ac`, `catalogo` |
+| Glossário da Academia | `visaoAcademia` | `370_academia.js` | `ac`, `catalogo` |
+| Laboratórios da Academia | `visaoLaboratorios` | `380_academia_laboratorios.js` | `ac` |
+| Laboratórios da Academia | `visaoLaboratorios` | `380_academia_laboratorios.js` | `ac` |
+| Laboratório:  | `visaoLaboratorios` | `380_academia_laboratorios.js` | `ac` |
+| Estudos de caso | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| Estudos de caso históricos | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| Linha do tempo –  | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| O que se esperava –  | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| O que se soube depois –  | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| Lições para análise e investimentos –  | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| Referências –  | `visaoCasos` | `390_academia_casos_e_progresso.js` | `ac` |
+| Seu progresso na Academia | `visaoProgresso` | `390_academia_casos_e_progresso.js` | `ac` |
+| Conceitos para revisar | `visaoProgresso` | `390_academia_casos_e_progresso.js` | `ac` |
+| Guardar ou apagar o progresso | `visaoProgresso` | `390_academia_casos_e_progresso.js` | `ac` |
+| Entenda o impacto | `visaoConceitos` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Entenda o impacto | `visaoConceitos` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Conceito da semana e indicador em destaque | `visaoConceitos` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Comunicação dos bancos centrais | `visaoBancosCentrais` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Comunicação dos bancos centrais | `visaoBancosCentrais` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Fed (FOMC): tom do comunicado e o que mudou | `visaoBancosCentrais` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Fed (FOMC): atas | `visaoBancosCentrais` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Índice de tom: método e limitações | `visaoBancosCentrais` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Assistente de pesquisa | `visaoAssistente` | `400_bancos_centrais_e_conceitos.js` | `rs` |
+| Assistente de pesquisa | `visaoAssistente` | `400_bancos_centrais_e_conceitos.js` | `rs` |
 
 ## 3. Blocos de dados de cada página
 

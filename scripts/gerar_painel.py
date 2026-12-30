@@ -20,12 +20,12 @@ import numpy as np
 import pandas as pd
 
 import macro_painel
+import modelo_tela
 from compacta import compactar
 from comum import avisar
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
-MODELO = RAIZ / "scripts" / "painel_modelo.html"
 SAIDA = RAIZ / "docs" / "index.html"
 
 
@@ -811,7 +811,7 @@ def main(n: int) -> None:
         "ida_rating": tabela(A / "ida_rating.csv", ["data", "indice", "rating", "participacao", "valor_mercado_mi", "num_ativos"]),
         "macro": macro_seguro(),
     }
-    modelo = com_analises(MODELO.read_text(encoding="utf-8"))
+    modelo = com_analises(modelo_tela.montar())
     vazio = {"colunas": [], "linhas": [], "grade": []}
     bases = ("di1", "dap", "ntnb", "ettj", "ettj12", "credito", "ima", "ima_carteira", "ida", "ida_rating")
     macro = dados["macro"] or {}

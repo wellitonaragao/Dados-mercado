@@ -14,6 +14,7 @@ import pytest
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import bibliotecas as bib  # noqa: E402
 
 AGORA = datetime(2026, 12, 28, tzinfo=timezone.utc)
@@ -55,7 +56,7 @@ def test_arquivos_guardados_sao_os_das_versoes_anotadas():
 
 
 def test_modelo_carrega_as_bibliotecas_do_proprio_site():
-    modelo = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+    modelo = modelo_tela.montar()
     assert re.findall(r'<script src="([^"]+)"', modelo) == ["vendor/d3.min.js", "vendor/lucide.min.js"]
 
 

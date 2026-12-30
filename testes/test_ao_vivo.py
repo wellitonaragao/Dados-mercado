@@ -5,9 +5,10 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import bolsa_painel  # noqa: E402
 
-MODELO = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+MODELO = modelo_tela.montar()
 
 
 def test_carteira_viva_do_maior_para_o_menor_peso():

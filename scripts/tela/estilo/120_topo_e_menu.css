@@ -1,0 +1,73 @@
+/* ===== cabeçalho institucional (16/12/2026) ===== */
+/* primeira linha: marca, data de referência, atualização, busca e tema; recolhe ao rolar no computador */
+header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:30;background:var(--banda-fundo)}
+.banda-in{max-width:1280px;margin:0 auto;padding:0 24px;min-height:52px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--e-4)}
+.marca{display:flex;align-items:center;gap:12px;min-width:0;color:var(--banda-texto);text-decoration:none}
+.marca:hover{color:var(--banda-texto)}
+.marca-simbolo{width:26px;height:26px;flex:none;color:var(--banda-texto)}
+.marca-nome{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.marca .slogan{font-size:12px;letter-spacing:-.005em;font-weight:400;color:var(--banda-texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;margin-left:2px;border-left:1px solid var(--banda-borda)}
+.banda-ferr{display:flex;align-items:center;gap:var(--e-2);flex:none}
+.banda-ferr .seletores{gap:var(--e-2)}
+.banda .controle{font-size:12.5px;color:var(--banda-texto-2);gap:8px}
+.banda select,.banda #sel-base{background:var(--banda-hover);color:var(--banda-texto);border:1px solid var(--banda-borda);border-radius:var(--raio-2);min-height:32px;padding:0 8px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.banda select option{background:var(--superficie);color:var(--texto)}
+.atualizado{font-size:12.5px;color:var(--banda-texto-2);white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 var(--e-1)}
+#btn-busca,#btn-tema,#btn-menu{min-height:34px;min-width:34px;font-size:13px;padding:0 12px;margin:0}
+#btn-menu{display:none;flex:none;align-items:center;justify-content:center;background:transparent;color:var(--banda-texto);border:1px solid var(--banda-borda);border-radius:var(--raio-2);cursor:pointer}
+#btn-menu:hover{background:var(--banda-hover)}
+#btn-busca svg,#btn-tema svg,#btn-menu svg{width:16px;height:16px}
+/* segunda linha: seis menus com painéis */
+nav.abas{position:relative;z-index:31;background:var(--banda-fundo);border-top:1px solid var(--banda-linha);border-bottom:0}
+nav.abas .nav-in{max-width:1280px;margin:0 auto;padding:0 12px;display:block}
+ul#abas{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow:visible;flex-wrap:nowrap;cursor:auto;-webkit-mask-image:none;mask-image:none}
+#abas .cat{position:relative}
+#abas .cat>button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--banda-texto-2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+#abas .cat>button svg{width:16px;height:16px;stroke-width:2;opacity:.8}
+#abas .cat>button .seta{width:14px;height:14px;opacity:.6;margin-left:-2px;transition:transform var(--transicao)}
+#abas .cat>button:hover,#abas .cat.aberta>button{color:var(--banda-texto);background:var(--banda-hover)}
+#abas .cat.ativa>button{color:var(--banda-texto);border-bottom-color:var(--banda-destaque)}
+#abas .cat.ativa>button svg:first-child{opacity:1;color:var(--banda-destaque)}
+#abas .cat.aberta>button .seta{transform:rotate(180deg)}
+#abas .cat>button:focus-visible{outline:2px solid var(--banda-destaque);outline-offset:-2px}
+#abas .painel{position:absolute;top:100%;left:0;margin-top:4px;min-width:240px;background:var(--superficie);color:var(--texto);border:1px solid var(--linha);border-radius:var(--raio-cartao);box-shadow:var(--sombra-flutua);padding:var(--e-3);display:none;grid-template-columns:repeat(var(--colunas,1),minmax(190px,auto));gap:var(--e-2) var(--e-4);z-index:41}
+#abas .cat.aberta>.painel{display:grid}
+#abas .painel::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+#abas .grupo-tit{font-size:11.5px;font-weight:600;color:var(--texto-2);margin:4px 8px 8px}
+#abas .grupo ul{list-style:none;margin:0;padding:0}
+#abas .painel a{display:block;padding:8px 8px;border-radius:6px;color:var(--texto);text-decoration:none;font-size:14px;line-height:1.3;white-space:nowrap}
+#abas .painel a:hover{background:var(--superficie-2)}
+#abas .painel a:focus-visible{background:var(--superficie-2);outline:2px solid var(--accent);outline-offset:-2px}
+#abas .painel a[aria-current=page]{color:var(--accent);font-weight:600;box-shadow:inset 2px 0 0 var(--accent)}
+/* título da página abre o conteúdo */
+.pagina-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--e-2);flex-wrap:wrap;margin:0 0 var(--e-6)}
+.pagina-cab>div:first-child{flex:1 1 0;min-width:min(100%,360px)}.pagina-cab h1{text-wrap:balance}
+.pagina-cab .sub{margin-top:var(--e-1);color:var(--texto-2);font-size:13px}
+html.apresentacao .pagina-cab{display:none!important}
+@media (max-width:1199.98px){.marca .slogan{display:none}}
+@media (max-width:1023.98px){#btn-busca .txt,#btn-tema .txt{display:none}#btn-busca,#btn-tema{padding:0}#abas .cat>button{padding:0 8px}#abas .cat>button svg:first-child{display:none}}
+@media (max-width:899.98px){.atualizado{display:none}}
+/* celular: menu recolhível em lista, com as seções abrindo uma de cada vez */
+@media (max-width:767.98px){
+  .banda-in{padding:0 12px;min-height:52px;gap:var(--e-2)}
+  .marca-nome{font-size:15px}
+  .banda .controle .rot{display:none}
+  .banda select{max-width:8.5em;padding:0 4px}.banda-ferr{gap:6px}
+  #btn-menu{display:inline-flex}
+  nav.abas{display:none;max-height:calc(100svh - 52px);overflow-y:auto;overscroll-behavior:contain}
+  header.banda.menu-aberto nav.abas{display:block;transform-origin:top right}
+  nav.abas .nav-in{padding:4px 12px 12px}
+  ul#abas{flex-direction:column;gap:0}
+  #abas .cat>button{width:100%;justify-content:flex-start;min-height:48px;padding:0 8px;border-bottom:1px solid var(--banda-linha)}
+  #abas .cat>button svg:first-child{display:inline}
+  #abas .cat>button .seta{margin-left:auto}
+  #abas .cat.ativa>button{border-bottom-color:var(--banda-linha);box-shadow:inset 3px 0 0 var(--banda-destaque)}
+  #abas .painel{position:static;margin:8px 0 12px;box-shadow:none;grid-template-columns:1fr;min-width:0}
+  #abas .painel::before{display:none}
+  #abas .painel a{white-space:normal;min-height:40px;display:flex;align-items:center}
+  .pagina-cab .sub{display:none}
+  .pagina-cab{margin-bottom:var(--e-4)}
+}
+/* celular estreito: o nome em duas linhas, para não ficar atrás do seletor de data */
+@media (max-width:479.98px){.marca{gap:8px}.marca-nome{font-size:13px;line-height:1.15;white-space:normal;width:4.8em}}
+@media print{.banda-ferr,#btn-menu{display:none!important}.marca,.marca-simbolo{color:var(--texto)!important}.marca .slogan{color:var(--texto-2)!important;border-color:var(--linha)!important}}

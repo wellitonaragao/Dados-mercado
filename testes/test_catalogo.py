@@ -7,12 +7,13 @@ import pytest
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import catalogo  # noqa: E402
 
 PASTA = RAIZ / "config" / "catalogo"
 FICHAS = json.loads((PASTA / "indicadores.json").read_text(encoding="utf-8"))["fichas"]
 GLOSSARIO = json.loads((PASTA / "glossario.json").read_text(encoding="utf-8"))
-MODELO = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+MODELO = modelo_tela.montar()
 TITULOS = catalogo.titulos_secoes(MODELO)
 
 # As 18 perguntas do padrão educacional, divididas pelos três níveis.

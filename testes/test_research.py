@@ -12,6 +12,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import fomc_textos  # noqa: E402
 import research  # noqa: E402
 
@@ -368,7 +369,7 @@ def test_sem_chaves_nem_segredos():
 
 def test_visoes_no_site():
     """Research saiu em 15/12/2026: a parte educativa foi para a Academia e os bancos centrais para a página Brasil."""
-    m = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+    m = modelo_tela.montar()
     for v, arq in (("conceitos", "academia.html"), ("assistente", "academia.html"), ("bancoscentrais", "brasil.html")):
         assert re.search(rf"\b{v}: \{{titulo:", m), v
         assert f'{v}: "{arq}"' in m, v

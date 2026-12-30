@@ -1,8 +1,9 @@
 """O menu do topo leva a todas as visões do site, sem link para página que não existe."""
 import re
-from pathlib import Path
 
-MODELO = (Path(__file__).resolve().parents[1] / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+import modelo_tela
+
+MODELO = modelo_tela.montar()
 
 
 def _menu():

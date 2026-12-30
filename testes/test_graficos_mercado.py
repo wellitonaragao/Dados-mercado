@@ -13,6 +13,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import global_dados as gd  # noqa: E402
 import graficos_mercado as gm  # noqa: E402
 import indices_b3 as b3  # noqa: E402
@@ -145,7 +146,7 @@ def test_retorno_mes_a_mes(tmp_path):
     d = pd.bdate_range("2024-11-12", "2026-12-21")
     s = pd.Series(np.linspace(100, 180, len(d)) + 5 * np.sin(np.arange(len(d))), index=d)
     s = s[~((s.index.year == 2025) & (s.index.month == 6))]
-    f = re.search(r"^function grMeses\(sd\) \{.*?^\}", (RAIZ / "scripts/painel_modelo.html").read_text(encoding="utf-8"), re.S | re.M).group(0)
+    f = re.search(r"^function grMeses\(sd\) \{.*?^\}", modelo_tela.montar(), re.S | re.M).group(0)
     (tmp_path / "t.js").write_text("const d3 = {range: (a, b, p = 1) => { if (b === undefined) { b = a; a = 0; } const r = []; for (let i = a; p > 0 ? i < b : i > b; i += p) r.push(i); return r; }};\n" + f
                                    + f"\nconsole.log(JSON.stringify(grMeses({json.dumps([[str(i.date()), v] for i, v in s.items()])}.map(([d, v]) => ({{d: new Date(d), v}})))));", encoding="utf-8")
     r = {x["ano"]: x for x in json.loads(subprocess.run(["node", str(tmp_path / "t.js")], capture_output=True, text=True, check=True).stdout)}
@@ -166,7 +167,7 @@ def test_cadastro_e_links():
             assert cod in b3.CODIGOS, i
         elif origem in ("yahoo", "etf"):
             assert cod in gd.ATIVOS or cod in gd.GRAFICOS or cod in {t for t, _ in gd.CAMBIO.values()}, i
-    textos = [(RAIZ / "config" / "visao_geral.json").read_text(encoding="utf-8"), (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")]
+    textos = [(RAIZ / "config" / "visao_geral.json").read_text(encoding="utf-8"), modelo_tela.montar()]
     assert set(gm.REFS) <= set(itens)
     alvos = {a for t in textos for a in re.findall(r"\?ativo=(\w+)#graficos", t)}
     assert {"sp500", "ibovespa"} <= alvos <= set(itens)
