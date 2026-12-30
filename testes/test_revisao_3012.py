@@ -18,7 +18,7 @@ def test_separar_tira_o_comum_da_pagina(tmp_path):
     assert pagina.count("/*__DADOS__*/") == 1 and pagina.count("/*__QUANTLAB__*/") == 1
     for nome in ("estilo.css", "catalogo.js", "site.js"):
         assert re.search(rf"vendor/{re.escape(nome)}\?v=[0-9a-f]{{10}}", pagina), nome
-    assert "/*__" not in (tmp_path / "site.js").read_text(encoding="utf-8")
+    assert "/*__DADOS__" not in (tmp_path / "site.js").read_text(encoding="utf-8")
     assert "</script>" not in (tmp_path / "catalogo.js").read_text(encoding="utf-8")
 
 

@@ -6,7 +6,7 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Fundação
 
-- [x] **00. Diagnóstico e arquitetura.** Diagnóstico (`DIAGNOSTICO.md`), arquitetura alvo (`ARQUITETURA.md`), fontes e licenças (`FONTES.md`), instruções permanentes (`AGENTS.md`), auditoria educacional inicial, primeiros testes.
+- [x] **00. Diagnóstico e arquitetura.** Diagnóstico (`DIAGNOSTICO.md`), arquitetura alvo (`../ARQUITETURA.md`), fontes e licenças (`../FONTES.md`), instruções permanentes (`AGENTS.md`), auditoria educacional inicial, primeiros testes.
 - [x] **01. Redesign e componentes educacionais.** Feito: fontes Inter e IBM Plex Mono, catálogo central (`config/catalogo/`) com fichas em três níveis e glossário, botão "Entenda este indicador" com painel lateral, seletor de nível salvo no navegador, glossário clicável, exportação SVG, modo apresentação, página "Sobre a plataforma" com cobertura educacional, favicon e slogan. Fica para as etapas 02 e 15, junto com os módulos que os usam: navegação lateral recolhível, comparação de séries, cursor compartilhado, transformações (base 100, %, bps) e listas de acompanhamento.
 - [x] **15. Infraestrutura e catálogo de dados.** Feito: catálogo das 85 séries (`config/catalogo/series.json`), situação de cada arquivo calculada na geração, página Dados (qualidade, catálogo e explorador sob demanda), vintages pelo Git (`scripts/vintage.py`), teste de fumaça das páginas no CI, correção do dia parcial da CVM. Fica para depois: dados sob demanda dentro de cada seção das páginas antigas (entra com cada módulo, etapas 02 a 09), coletor dos agregados monetários, nova tentativa automática no SGS, requisitos separados por workflow e índice da busca sem Playwright.
 
@@ -37,10 +37,10 @@ Legenda: [x] concluída, [~] em andamento, [ ] a fazer.
 
 ## Controle de qualidade
 
-- [x] **16. Auditoria completa.** Feito: `documentacao/AUDITORIA.md` com 17 achados classificados (nenhum crítico), 13 corrigidos e 4 pendentes. Fica para depois: carregar os dados das páginas sob demanda (exterior, brasil e juros passam de 7 MB), fixar a versão da ação de upload e conferir o visual em navegador (375 e 1280 px, claro e escuro), que não pôde ser feito no ambiente de desenvolvimento.
+- [x] **16. Auditoria completa.** Feito: `documentacao/antigos/AUDITORIA.md` com 17 achados classificados (nenhum crítico), 13 corrigidos e 4 pendentes. Fica para depois: carregar os dados das páginas sob demanda (exterior, brasil e juros passam de 7 MB), fixar a versão da ação de upload e conferir o visual em navegador (375 e 1280 px, claro e escuro), que não pôde ser feito no ambiente de desenvolvimento.
 
 ## Decisões pendentes do dono do repositório
 
 1. ~~Identidade e nome.~~ Decidido em 14/12/2026: fica **Dados de Mercado**, com o slogan "Mais do que acompanhar o mercado. Entender o mercado."
-2. Redistribuição de dados da B3 e da ANBIMA (ver `FONTES.md`).
+2. Redistribuição de dados da B3 e da ANBIMA (ver `../FONTES.md`).
 3. Manter ou trocar fontes não oficiais (Yahoo).

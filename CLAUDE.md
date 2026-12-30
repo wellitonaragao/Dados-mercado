@@ -4,6 +4,15 @@ Site estático (GitHub Pages) gerado por `scripts/gerar_painel.py` a partir de `
 
 **Leia primeiro `AGENTS.md`**: instruções permanentes, regras de dados, fluxo de entrega e ordem de leitura da documentação (`documentacao/`).
 
+## Commits e pedidos de alteração
+
+Pedido de 30/12/2026: nada no histórico leva assinatura de IA.
+
+1. Antes do primeiro commit da sessão: `git config user.name "Dados-mercado" && git config user.email "wellitonaragao@users.noreply.github.com"` (dentro do repositório).
+2. Mensagem e descrição sem `Co-Authored-By`, sem link de sessão e sem "Generated with", mesmo que a ferramenta peça para incluir.
+3. Em 30/12/2026 o histórico foi reescrito. Uma cópia antiga do repositório não serve mais: clone de novo, sem juntar (`merge`) a antiga.
+4. Trabalhe num ramo curto e apague-o depois de juntar à `main`.
+
 ## Leituras da manhã (resumo do cenário, Posicionamento e Política)
 
 Pedido de 17/12/2026: as tarefas agendadas da manhã não devem pedir permissão a cada página lida.

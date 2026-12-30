@@ -171,11 +171,11 @@ def analises_seguro() -> dict:
 def com_analises(modelo: str) -> str:
     """Junta o desenho das análises macro (scripts/analises_macro.js) ao modelo, antes do primeiro desenho da página."""
     js = RAIZ / "scripts" / "analises_macro.js"
-    marca = "montarDatas(); render(); Busca.chegada();"
+    marca = "/*__ANALISES__*/"
     if not js.exists() or marca not in modelo:
         FALHAS.append("análises macro: scripts/analises_macro.js ausente ou modelo sem o ponto de entrada")
         return modelo
-    return modelo.replace(marca, js.read_text(encoding="utf-8") + "\n" + marca, 1)
+    return modelo.replace(marca, js.read_text(encoding="utf-8"), 1)
 
 
 def juros_prob_seguro(macro: dict) -> dict:
@@ -598,7 +598,7 @@ def separar(modelo: str, vendor: Path, catalogo: dict) -> str:
     ini, fim = modelo.index("<style>"), modelo.index("</style>")
     css = gravar("estilo.css", modelo[ini + len("<style>"):fim])
     modelo = modelo[:ini] + f'<link rel="stylesheet" href="{css}">\n__ADIANTAR__' + modelo[fim + len("</style>"):]
-    leitura = "expandir(/*__DADOS__*/null)"
+    leitura = "expandir(/*__DADOS__*/ null)"
     meio = modelo.index(leitura)
     ini, fim = modelo.rindex("<script>", 0, meio), modelo.index("</script>", meio)
     app = gravar("site.js", modelo[ini + len("<script>"):fim].replace(

@@ -183,7 +183,7 @@ def test_divulgacao_do_ibge_nao_sai_duas_vezes_na_semana():
 # ---------------------------------------------------------------- eixo dos gráficos
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node não instalado")
 def test_eixo_se_ajusta_quando_a_legenda_esconde_linhas():
-    f = re.search(r"^const zeroNoEixo = .*$", MODELO, re.M).group(0)
+    f = re.search(r"^const zeroNoEixo = .*?;$", MODELO, re.M | re.S).group(0)
     casos = [[1.17, 1.23, "sempre", False], [1.17, 1.23, "sempre", True], [-0.2, 0.3, "sempre", True], [0.05, 0.4, True, True],
              [-5.2, -4.8, True, True], [-5.2, -4.8, True, False], [13, 15, True, False]]
     js = f"{f}\nconsole.log(JSON.stringify({json.dumps(casos)}.map((c) => zeroNoEixo(...c))));"
@@ -193,7 +193,7 @@ def test_eixo_se_ajusta_quando_a_legenda_esconde_linhas():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node não instalado")
 def test_eixo_de_milhares_em_portugues_e_zero_sem_sinal():
-    f = "\n".join(re.search(rf"^const {n} = .*$", MODELO, re.M).group(0) for n in ("fMil", "sinalVar"))
+    f = "\n".join(re.search(rf"^const {n} = .*?;$", MODELO, re.M | re.S).group(0) for n in ("fMil", "sinalVar"))
     fmt = 'const L = {format: (f) => (v) => v.toLocaleString("pt-BR", {maximumFractionDigits: f.includes(".1") ? 1 : 0}).replace("-", "−")};'
     js = f'{fmt}\n{f}\nconsole.log(JSON.stringify([-81465, 50000, 0, 850].map(fMil).concat(["−0,0", "+0", "−0,5 bps", "US$ 0,0 bi"].map(sinalVar))));'
     r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)

@@ -84,12 +84,12 @@ def test_contraste_dos_textos_no_modo_claro():
 
     import re
     m = modelo_tela.montar()
-    assert ".pill.verde{background:var(--pos-suave);color:var(--pos)}" in m
-    assert ".vg-na{color:var(--cinza-600)}" in m and "--cinza-600:var(--texto-2)" in m
+    assert re.search(r"\.pill\.verde \{\s*background: var\(--pos-suave\);\s*color: var\(--pos\);", m)
+    assert re.search(r"\.vg-na \{\s*color: var\(--cinza-600\);", m) and "--cinza-600: var(--texto-2)" in m
     # As cores saem das variáveis da fundação: confere os pares de texto nos dois modos.
-    claro = dict(re.findall(r"--([a-z0-9-]+):(#[0-9A-Fa-f]{6})", m[m.index(":root{"):m.index("html[data-tema=escuro]{")]))
-    i = m.index("html[data-tema=escuro]{")
-    escuro = dict(re.findall(r"--([a-z0-9-]+):(#[0-9A-Fa-f]{6})", m[i:m.index("}", i)]))
+    claro = dict(re.findall(r"--([a-z0-9-]+): (#[0-9A-Fa-f]{6})", m[m.index(":root {"):m.index('html[data-tema="escuro"] {')]))
+    i = m.index('html[data-tema="escuro"] {')
+    escuro = dict(re.findall(r"--([a-z0-9-]+): (#[0-9A-Fa-f]{6})", m[i:m.index("}", i)]))
     pares = [("pos", "pos-suave"), ("neg", "neg-suave"), ("alerta", "alerta-suave"), ("info", "info-suave"),
              ("violeta", "violeta-suave"), ("marca", "marca-suave"), ("texto-2", "superficie"), ("texto-3", "superficie"),
              ("texto-2", "fundo-2"), ("texto", "superficie-2"), ("marca-2", "superficie"), ("sobre-marca", "marca"),
