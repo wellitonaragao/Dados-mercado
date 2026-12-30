@@ -64,6 +64,8 @@ def a_baixar(hoje, gravado: pd.DataFrame) -> list[str]:
 
 
 def atualizar() -> int:
+    """Captação e patrimônio dos fundos de crédito privado e de infraestrutura por mês, a partir do informe diário da CVM. Devolve o número de
+    erros."""
     hoje = hoje_brasilia()
     gravado = pd.read_csv(ARQUIVO, dtype={"mes": str}) if ARQUIVO.exists() else pd.DataFrame(columns=COLUNAS)
     m, erros = mapa(), 0

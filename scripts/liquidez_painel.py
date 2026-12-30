@@ -101,6 +101,7 @@ def liquidez_fed() -> pd.DataFrame:
 
 
 def bancos_centrais() -> dict:
+    """Balanço somado dos bancos centrais em dólar e a câmbio fixo, por país e em % do PIB. Só soma meses em que todos publicaram."""
     bc = _csv(LIQ / "bancos_centrais.csv")
     out: dict = {"areas": {a: AREAS[a] for a in AGREGADO}, "base_cambio": BASE_CAMBIO}
     if bc.empty:
@@ -144,6 +145,7 @@ def bancos_centrais() -> dict:
 
 
 def bloco_bancos_centrais() -> dict:
+    """Liquidez líquida do Fed (ativos − caixa do Tesouro − reverse repo), ritmo do balanço e balanços pelo mundo."""
     out: dict = {}
     f = liquidez_fed()
     if len(f):
@@ -190,6 +192,7 @@ def _series_condicoes() -> dict[str, pd.Series]:
 
 
 def bloco_condicoes() -> dict:
+    """Condições financeiras globais: último valor, variação em 1 e 12 meses e percentil em até 10 anos de cada indicador."""
     ss = _series_condicoes()
     tabela = []
     for k, nome, un, fonte, _ in COND:
@@ -216,6 +219,7 @@ def _sgs(cod: int) -> pd.Series:
 
 
 def bloco_fluxos() -> dict:
+    """Fluxos de capital para o Brasil somados em 12 meses (US$ bilhões), reservas e saldo do estrangeiro na B3 (R$ bilhões)."""
     bp = _csv(LIQ / "bp_brasil.csv")
     idp = _serie(bp[bp.codigo == 22885], "valor") / 1000 if len(bp) else pd.Series(dtype=float)
     cart = _serie(bp[bp.codigo == 22924], "valor") / 1000 if len(bp) else pd.Series(dtype=float)
@@ -251,6 +255,7 @@ def bloco_fluxos() -> dict:
 
 # ---------------------------------------------------------------- posicionamento (CFTC)
 def bloco_cot() -> dict:
+    """Posição líquida (comprado − vendido) da categoria mais especulativa em cada contrato, em % da posição em aberto e com percentil."""
     cot = _csv(LIQ / "cot.csv", dtype={"codigo": str})
     if cot.empty:
         return {}
@@ -286,6 +291,7 @@ def bloco_cot() -> dict:
 
 # ---------------------------------------------------------------- commodities
 def bloco_commodities() -> dict:
+    """Preço, variações e percentil de cada commodity, estoques contra a faixa de 5 anos e curva futura."""
     bm = _csv(LIQ / "commodities_bm.csv")
     out: dict = {}
     if len(bm):
@@ -390,6 +396,7 @@ def curvas_eia() -> dict:
 
 
 def bloco_usda() -> dict:
+    """Estoque final sobre consumo por safra e fatia do Brasil na produção e na exportação, em %."""
     u = _csv(LIQ / "usda_oferta_demanda.csv")
     if u.empty:
         return {}

@@ -32,6 +32,8 @@ def filtro_focus(indicador: str, desde: date) -> str:
 
 
 def focus(desde: date) -> None:
+    """Focus anual dos indicadores extras (preços por grupo, desocupação, contas externas) em focus_extra.csv. Indicador novo entra com o
+    histórico inteiro."""
     caminho = macro.PASTA / "focus_extra.csv"
     ja = set(pd.read_csv(caminho, usecols=["indicador"]).indicador) if caminho.exists() else set()
     for ind in FOCUS:
@@ -62,6 +64,7 @@ def sep_linhas(codigo: str, texto: str) -> pd.DataFrame:
 
 
 def fed_sep() -> None:
+    """Projeções dos dirigentes do Fed (SEP), todas as edições, pela API do FRED. Sem a chave FRED_API_KEY, não faz nada."""
     chave = os.environ.get("FRED_API_KEY", "").strip()
     if not chave:  # só a API oficial entrega as versões anteriores
         print("  SEP: sem FRED_API_KEY, pulado")

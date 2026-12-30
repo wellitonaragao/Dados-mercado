@@ -365,6 +365,7 @@ def historico_amostrado(s: pd.Series, freq: str) -> dict | None:
 # ------------------------------------------------------------------ montagem
 def montar(macro: dict | None = None, calendario: dict | None = None, agenda: list | None = None,
            hoje: date | None = None, pasta: Path = DADOS, conf: dict | None = None) -> dict:
+    """Monta a visão geral: indicadores com variações, percentil e situação do dado, mapa de calor, extremos e o que mudou."""
     c = conf or cfg()
     rg = c["regras"]
     hoje = pd.Timestamp(hoje or datetime.now().date())
@@ -445,6 +446,7 @@ def extremos(itens: list, rg: dict) -> list:
 
 
 def o_que_mudou(itens: list, series: dict, fontes: Fontes, cal: dict, agenda: list, hoje: pd.Timestamp, c: dict) -> dict:
+    """O que mudou, por regras de config/visao_geral.json: maiores movimentos, revisões do Focus, inclinação, divulgações e próximos eventos."""
     rg = c["regras"]
     out = {"movimentos": [], "expectativas": [], "inclinacao": [], "divulgacoes": [], "proximos": [], "cenario": []}
     # 1) maiores movimentos do último pregão, medidos pela oscilação típica da própria série
@@ -531,6 +533,7 @@ def o_que_mudou(itens: list, series: dict, fontes: Fontes, cal: dict, agenda: li
 def curvas(macro: dict, fontes: Fontes) -> dict:
     """Curvas nominal (DI em prazos fixos), real e implícita (NTN-B) e Treasuries: último dia e um mês antes."""
     def par(t: dict, cols: list, prazos: list) -> dict:
+        """Curva de hoje e de um mês atrás nos prazos pedidos (% a.a.)."""
         if not t or not t.get("linhas"):
             return {}
         df = pd.DataFrame(t["linhas"], columns=t["colunas"]).dropna(subset=cols, how="all")

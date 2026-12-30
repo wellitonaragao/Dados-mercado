@@ -82,6 +82,7 @@ def _b64(o: dict) -> str:
 
 
 def _get(url: str, tentativas: int = 3, timeout: int = 120, **kw):
+    """Baixa uma URL com 3 tentativas. None se não existir (404) ou não responder."""
     for i in range(tentativas):
         try:
             r = requests.get(url, headers=CAB, timeout=timeout, **kw)
@@ -110,6 +111,7 @@ def _data_br(s) -> str | None:
 
 # ---------------------------------------------------------------- carteira teórica
 def carteira() -> pd.DataFrame:
+    """Carteira teórica do Ibovespa na B3: quantidade, participação (%) e redutor do dia. Erro se a B3 não devolver a carteira."""
     url = URL_CARTEIRA.format(_b64({"language": "pt-br", "pageNumber": 1, "pageSize": 200, "index": "IBOV", "segment": "1"}))
     for i in range(3):
         r = _get(url)
@@ -178,6 +180,8 @@ def _anterior(antigo: pd.DataFrame, chave: str, valor: str, campo: str) -> float
 
 
 def cadastro_e_proventos(cart: pd.DataFrame, hoje: date, orcamento_min: float = ORCAMENTO_B3_MIN) -> pd.DataFrame:
+    """Cadastro das empresas do índice (código CVM, ações por papel) e proventos da B3, refeito a cada DIAS_CADASTRO dias. O que a B3 não
+    responder a tempo fica com o valor já guardado."""
     antigo = pd.read_csv(ARQ_EMPRESAS, dtype=str) if ARQ_EMPRESAS.exists() else pd.DataFrame()
     refazer = antigo.empty or not set(cart.cod) <= set(antigo.cod) or (
         hoje - date.fromisoformat(antigo.atualizado.max()) > timedelta(days=DIAS_CADASTRO))
@@ -308,6 +312,7 @@ def _lucro_doc(dre: pd.DataFrame, consolidado: bool) -> pd.DataFrame:
 
 
 def lucros_cvm(hoje: date, forcar: bool = False) -> pd.DataFrame:
+    """Lucro de 12 meses e número de ações de cada companhia (ITR e DFP da CVM). Só refaz quando a CVM publica versão nova."""
     vers = _versoes_cvm(hoje)
     if ARQ_LUCROS.exists() and ARQ_VERSOES.exists() and not forcar:
         antes = json.loads(ARQ_VERSOES.read_text())
@@ -399,6 +404,8 @@ def _commodity(setor: str, cod: str) -> bool:
 
 
 def calcular(cart: pd.DataFrame, emp: pd.DataFrame, luc: pd.DataFrame, data_ibov: str | None = None) -> tuple[dict, pd.DataFrame]:
+    """P/L, prêmio de risco e dividend yield do Ibovespa num fechamento. Devolve (linha do dia, detalhe por papel). Fórmulas em METODOLOGIA.md,
+    "P/L, dividend yield e prêmio de risco"."""
     d_ib, ib = _ibov_fechamento(data_ibov)
     red = float(cart.redutor.iloc[0])
     valor_total = ib * red
@@ -457,6 +464,7 @@ def calcular(cart: pd.DataFrame, emp: pd.DataFrame, luc: pd.DataFrame, data_ibov
 
 
 def atualizar(hoje: date | None = None, forcar_cvm: bool = False) -> int:
+    """Rotina do P/L do Ibovespa: carteira, cadastro, lucros e cálculo do dia; grava pl_ibovespa.csv, pl_empresas.csv e pl_proventos_mes.csv."""
     hoje = hoje or date.today()
     PASTA.mkdir(parents=True, exist_ok=True)
     cart = carteira()

@@ -62,6 +62,7 @@ class _Texto(HTMLParser):
         self._no_title = False
 
     def handle_starttag(self, tag, attrs):
+        """Marca onde começam o artigo, os parágrafos e os trechos a ignorar, e guarda os metadados da página."""
         a = dict(attrs)
         if tag == "meta":
             chave = (a.get("property") or a.get("name") or "").lower()
@@ -79,6 +80,7 @@ class _Texto(HTMLParser):
             self.minimo = 15 if tag in {"h2", "h3"} else MIN_PARAG   # intertítulos são curtos
 
     def handle_endtag(self, tag):
+        """Fecha artigo e trechos ignorados e guarda o parágrafo que terminou, se tiver o tamanho mínimo."""
         if tag == "title":
             self._no_title = False
         if tag in IGNORAR and self.pilha_ign:
@@ -99,11 +101,12 @@ class _Texto(HTMLParser):
 
 
 def extrair(pagina: str) -> dict:
+    """Título, resumo, data e texto corrido de uma página HTML. Prefere o que está dentro do artigo; corta em MAX_CHARS."""
     p = _Texto()
     try:
         p.feed(pagina)
-    except Exception:  # HTML quebrado: fica com o que já foi lido
-        pass
+    except Exception as e:  # noqa: BLE001 - HTML quebrado: fica com o que já foi lido
+        print(f"  página com HTML quebrado, texto pode estar incompleto ({type(e).__name__}: {e})")
     no_artigo = [t for dentro, t in p.paragrafos if dentro]
     paragrafos = no_artigo if sum(map(len, no_artigo)) >= 400 else [t for _, t in p.paragrafos]
     vistos, unicos = set(), []
@@ -124,7 +127,8 @@ def _copom() -> dict[str, str]:
         r = requests.get(FEED_COPOM, headers=CAB, timeout=25)
         r.raise_for_status()
         raiz = ET.fromstring(r.content)
-    except Exception:
+    except (requests.RequestException, ET.ParseError) as e:
+        print(f"  feed do Copom não lido ({type(e).__name__}: {e}); as atas ficam sem o texto")
         return {}
     textos = {}
     for it in raiz.iter():
@@ -141,6 +145,7 @@ def _copom() -> dict[str, str]:
 
 
 def baixar(item: dict, copom: dict[str, str] | None = None) -> dict:
+    """Baixa o texto de uma publicação; atas e comunicados do Copom vêm do feed. O campo status diz se deu certo ou por que não."""
     out = dict(item)
     if copom and item["link"] in copom and len(copom[item["link"]]) >= 400:
         t = copom[item["link"]]
@@ -181,6 +186,7 @@ def selecionar(desde: date, maximo: int) -> list[dict]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Baixa os textos das publicações desde a última edição e grava fora do repositório, porque são dos veículos."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--desde", help="AAAA-MM-DD (padrão: atualizado_em de config/cenario.json)")
     ap.add_argument("--max", type=int, default=60)

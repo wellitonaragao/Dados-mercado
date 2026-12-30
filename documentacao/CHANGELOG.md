@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: código mais fácil de auditar
+
+- **Guia e mapa.** Antes: para achar a origem de um número era preciso ler o código. **Depois:** `documentacao/COMO_AUDITAR.md` explica o caminho e `documentacao/MAPA.md` liga cada seção da tela à função que desenha, ao script que calcula, ao arquivo e à fonte. O mapa é gerado do código (`scripts/mapa_auditoria.py`), e um teste avisa quando fica velho.
+- **Explicações.** Antes: cerca de 250 funções grandes sem dizer o que faziam. **Depois:** toda função de 12 linhas ou mais começa dizendo a fonte, o que devolve e a unidade; um teste cobra isso das novas.
+- **Falhas que passavam caladas.** Antes: em 20 pontos um erro era engolido e o dado sumia sem aviso. **Depois:** cada um deixa um aviso no log.
+- **Sobras.** Saíram funções, constantes e regras de estilo que ninguém usava (conferido em computador e celular, nas 34 visões). Os números e o visual do site são os mesmos.
+
 ## 30/12/2026: site mais leve, geração mais rápida e gráficos revistos
 
 - **Peso das páginas.** Antes: cada página trazia de novo o mesmo estilo, código e catálogo (cerca de 1,9 MB). **Depois:** ficam em `docs/vendor/` (`estilo.css`, `site.js`, `catalogo.js`), baixados uma vez; cada página traz só os seus dados. O modelo continua num arquivo só.

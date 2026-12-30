@@ -1,7 +1,6 @@
 """Testes da auditoria final (etapa 16): cada um cobre um problema encontrado e corrigido na revisão."""
 import json
 import sys
-from datetime import date
 
 import pandas as pd
 

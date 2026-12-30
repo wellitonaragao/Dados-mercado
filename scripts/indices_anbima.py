@@ -45,6 +45,7 @@ def _data_iso(s: pd.Series) -> pd.Series:
 
 
 def _tabela(linhas: list[str], colunas: list[str], texto_cols=()) -> pd.DataFrame:
+    """Linhas separadas por ponto e vírgula em tabela, com datas em AAAA-MM-DD e números no padrão brasileiro convertidos."""
     linhas = [x for x in linhas if x.strip() and ";" in x]
     if not linhas:
         return pd.DataFrame(columns=colunas)
@@ -95,6 +96,7 @@ def ima_resumo_lote(datas: list[date], trabalhadores: int = 6) -> int:
 
 
 def ima_carteira(d: date) -> bool:
+    """Carteira teórica de cada IMA no dia, título a título, em ima_carteira/AAAA. False se o dia não saiu."""
     partes = []
     for ind in IMAS:
         texto = _pedir("POST", URL_IMA_CART, data={"Pai": "ima", "escolha": "2", "Idioma": "PT", "saida": "csv",
@@ -127,6 +129,7 @@ def _ida_form(url: str, tipo: str, d: date) -> str:
 
 
 def ida_resumo(d: date) -> bool:
+    """Quadro resumo do IDA e do IDA LIQ no dia (número-índice, retornos, duration e carteira). False se o dia não saiu."""
     partes = []
     for familia, url in (("IDA", URL_IDA), ("IDA LIQ", URL_IDA_LIQ)):
         linhas = [x.strip() for x in _ida_form(url, "qr", d).splitlines() if x.strip().startswith("IDA")]
@@ -146,6 +149,7 @@ def ida_resumo(d: date) -> bool:
 
 
 def ida_rating(d: date) -> bool:
+    """Participação e valor de cada rating em cada IDA no dia. False se o dia não saiu."""
     texto = _ida_form(URL_IDA, "er", d)
     if d.strftime("%d/%m/%Y") not in texto:
         return False
@@ -167,6 +171,7 @@ def ida_rating(d: date) -> bool:
 
 
 def ida_carteira(d: date) -> bool:
+    """Carteira do IDA-GERAL no dia, debênture a debênture, em ida_carteira/AAAA. False se o dia não saiu."""
     texto = _ida_form(URL_IDA, "cd", d)
     for b in _blocos(texto):
         cab = next((k for k, x in enumerate(b) if x.lower().startswith("data;código") or x.lower().startswith("data;codigo")), None)

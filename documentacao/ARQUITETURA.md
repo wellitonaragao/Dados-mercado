@@ -12,7 +12,8 @@ Fontes públicas ──> scripts/*.py (coletores) ──> dados/*.csv, data/*.cs
 - Todo o visual e a interação estão em `scripts/painel_modelo.html` (CSS + JavaScript + D3). Cada seção nasce da função `secao(titulo, sub)`.
 - Os dados de cada página vão dentro do próprio arquivo, em formato menor (`scripts/compacta.py`: datas guardadas uma vez e tabelas por coluna). A função `expandir()` do modelo refaz tudo ao abrir; o resto do código lê `D` como antes.
 - Pontos fortes: zero servidor, zero custo, histórico versionado, fácil de auditar.
-- Pontos fracos: páginas de até 4,9 MB, modelo único muito grande, nenhuma separação entre dado bruto, tratado e validado, ausência de testes.
+- Pontos fracos: modelo único muito grande e nenhuma separação entre dado bruto, tratado e validado.
+- Para achar de onde vem um número: [COMO_AUDITAR.md](COMO_AUDITAR.md) e o [MAPA.md](MAPA.md), gerado por `scripts/mapa_auditoria.py`.
 
 ## Proposta: camadas, sem servidor e sem custo
 

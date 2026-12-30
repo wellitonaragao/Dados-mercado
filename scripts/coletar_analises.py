@@ -32,6 +32,7 @@ FALHAS: list[str] = []
 
 
 def get(url: str, cab: dict | None = None, **kw) -> requests.Response:
+    """Baixa uma URL com 4 tentativas; erro com o último motivo se nenhuma der certo."""
     ult = None
     for t in range(4):
         try:
@@ -64,6 +65,7 @@ def etapa(nome: str, f) -> None:
 
 # ------------------------------------------------------------------ Focus: dispersão das projeções de IPCA
 def focus_dispersao() -> None:
+    """Média, mediana, desvio e extremos das projeções de IPCA do Focus, por data e ano, em focus_dispersao.csv."""
     base = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais"
     linhas, pular = [], 0
     while True:
@@ -105,39 +107,39 @@ def _ler_hlw(conteudo: bytes) -> pd.DataFrame:
 def _ler_hlw_aba(xl: pd.ExcelFile, aba: str) -> pd.DataFrame:
     """A planilha traz, por país, colunas de r*, crescimento tendencial g e z; às vezes o hiato do produto.
     Procura a linha de cabeçalho e as colunas pelo nome, sem depender da posição."""
-    if True:
-        bruto = pd.read_excel(xl, sheet_name=aba, header=None)
-        for i in range(min(15, len(bruto))):
-            linha = [str(x).strip().lower() for x in bruto.iloc[i].values]
-            if any("rstar" in x or x in ("r*", "r-star") for x in linha):
-                pais_linha = [str(x).strip() for x in bruto.iloc[i - 1].values] if i > 0 else [""] * len(linha)
-                pais_atual, colunas = "", []
-                for j, nome in enumerate(linha):
-                    if pais_linha[j] and pais_linha[j].lower() != "nan":
-                        pais_atual = pais_linha[j]
-                    colunas.append((pais_atual.lower(), nome))
-                dados = bruto.iloc[i + 1:].reset_index(drop=True)
-                datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce", format="mixed")
-                out = []
-                for pais_nome, rotulo in (("united states", "EUA"), ("u.s.", "EUA"), ("us", "EUA"), ("canada", "Canadá"), ("euro area", "Zona do Euro")):
-                    jr = [j for j, (p, n) in enumerate(colunas) if pais_nome in p and ("rstar" in n or n == "r*")]
-                    if not jr:
-                        continue
-                    jg = [j for j, (p, n) in enumerate(colunas) if pais_nome in p and "gap" in n]
-                    df = pd.DataFrame({"data": datas, "pais": rotulo, "rstar": pd.to_numeric(dados.iloc[:, jr[0]], errors="coerce"),
-                                       "hiato": pd.to_numeric(dados.iloc[:, jg[0]], errors="coerce") if jg else None})
-                    out.append(df.dropna(subset=["data", "rstar"]))
-                if not out and sum("rstar" in n for n in linha) >= 1:
-                    j = next(j for j, n in enumerate(linha) if "rstar" in n)
-                    out.append(pd.DataFrame({"data": datas, "pais": "EUA", "rstar": pd.to_numeric(dados.iloc[:, j], errors="coerce"), "hiato": None}).dropna(subset=["data", "rstar"]))
-                if out:
-                    r = pd.concat(out).drop_duplicates(["data", "pais"])
-                    r["data"] = r.data.dt.strftime("%Y-%m-%d")
-                    return r
+    bruto = pd.read_excel(xl, sheet_name=aba, header=None)
+    for i in range(min(15, len(bruto))):
+        linha = [str(x).strip().lower() for x in bruto.iloc[i].values]
+        if any("rstar" in x or x in ("r*", "r-star") for x in linha):
+            pais_linha = [str(x).strip() for x in bruto.iloc[i - 1].values] if i > 0 else [""] * len(linha)
+            pais_atual, colunas = "", []
+            for j, nome in enumerate(linha):
+                if pais_linha[j] and pais_linha[j].lower() != "nan":
+                    pais_atual = pais_linha[j]
+                colunas.append((pais_atual.lower(), nome))
+            dados = bruto.iloc[i + 1:].reset_index(drop=True)
+            datas = pd.to_datetime(dados.iloc[:, 0], errors="coerce", format="mixed")
+            out = []
+            for pais_nome, rotulo in (("united states", "EUA"), ("u.s.", "EUA"), ("us", "EUA"), ("canada", "Canadá"), ("euro area", "Zona do Euro")):
+                jr = [j for j, (p, n) in enumerate(colunas) if pais_nome in p and ("rstar" in n or n == "r*")]
+                if not jr:
+                    continue
+                jg = [j for j, (p, n) in enumerate(colunas) if pais_nome in p and "gap" in n]
+                df = pd.DataFrame({"data": datas, "pais": rotulo, "rstar": pd.to_numeric(dados.iloc[:, jr[0]], errors="coerce"),
+                                   "hiato": pd.to_numeric(dados.iloc[:, jg[0]], errors="coerce") if jg else None})
+                out.append(df.dropna(subset=["data", "rstar"]))
+            if not out and sum("rstar" in n for n in linha) >= 1:
+                j = next(j for j, n in enumerate(linha) if "rstar" in n)
+                out.append(pd.DataFrame({"data": datas, "pais": "EUA", "rstar": pd.to_numeric(dados.iloc[:, j], errors="coerce"), "hiato": None}).dropna(subset=["data", "rstar"]))
+            if out:
+                r = pd.concat(out).drop_duplicates(["data", "pais"])
+                r["data"] = r.data.dt.strftime("%Y-%m-%d")
+                return r
     raise ValueError("planilha do HLW sem coluna de r*")
 
 
 def hlw() -> None:
+    """Juro neutro dos EUA, Canadá e Zona do Euro (Holston, Laubach e Williams, Fed de NY) em rstar_hlw.csv."""
     urls = [HLW_XLSX]
     try:
         html = get(HLW_PAGINA).text
@@ -163,6 +165,7 @@ def _fred(cod: str) -> pd.DataFrame:
 
 
 def _gscpi() -> pd.DataFrame:
+    """Índice de pressão nas cadeias de suprimento do Fed de NY (GSCPI), mensal, em desvios-padrão."""
     u = "https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx"
     xl = pd.ExcelFile(io.BytesIO(get(u).content))
     for aba in xl.sheet_names:
@@ -177,6 +180,7 @@ def _gscpi() -> pd.DataFrame:
 
 
 def _ebp() -> list[pd.DataFrame]:
+    """Excess bond premium, spread GZ e probabilidade de recessão do Federal Reserve, mensais."""
     u = "https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv"
     b = pd.read_csv(io.StringIO(get(u).text))
     b.columns = [c.strip().lower() for c in b.columns]
@@ -236,6 +240,7 @@ def _pce_sf() -> list[pd.DataFrame]:
 
 
 def eua() -> None:
+    """Junta GDPNow, GSCPI, EBP e o PCE por oferta e demanda em eua_indicadores.csv. Uma fonte com erro não apaga o que já estava guardado."""
     partes, erros = [], []
     for nome, f in (("GDPNOW", lambda: [_fred("GDPNOW").assign(codigo="GDPNOW")]), ("GSCPI", lambda: [_gscpi().assign(codigo="GSCPI")]),
                     ("EBP", _ebp), ("PCE oferta/demanda", _pce_sf)):
@@ -266,6 +271,7 @@ def bis() -> None:
 
 
 def main() -> int:
+    """Coleta os insumos das análises macro, etapa por etapa. Uma fonte com falha não derruba as outras nem a rotina: a falha sai no log."""
     M.mkdir(parents=True, exist_ok=True)
     etapa("Focus: dispersão do IPCA", focus_dispersao)
     etapa("r* (Holston-Laubach-Williams)", hlw)

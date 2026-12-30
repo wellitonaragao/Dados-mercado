@@ -99,6 +99,7 @@ def decisoes_fed() -> list[list]:
 
 
 def bloco_eua() -> dict:
+    """Fed, SOFR, curva de Treasuries, inflação, emprego e crédito dos EUA, com as contas de 12 meses e de 3 meses anualizados."""
     out: dict = {}
     dec = decisoes_fed()
     out["fed_decisoes"] = dec
@@ -162,6 +163,7 @@ def _pib_para(datas: pd.DatetimeIndex) -> pd.Series:
 
 
 def bloco_fiscal() -> dict:
+    """Dívida, déficit, juros e caixa do Tesouro dos EUA, em US$ trilhões e em % do PIB (média dos 4 últimos trimestres encerrados)."""
     out: dict = {}
     dv = _csv(GLOBAL / "tesouro_divida.csv")
     if not dv.empty:
@@ -256,6 +258,7 @@ def meses_incompletos(datas: pd.Series) -> set:
 
 
 def bloco_leiloes() -> dict:
+    """Leilões de Treasuries: demanda contra a média dos 6 anteriores do mesmo título e emissão mensal por tipo."""
     d = _csv(GLOBAL / "tesouro_leiloes.csv")
     if d.empty:
         return {}
@@ -301,6 +304,7 @@ NOMES_TIC = {"Japan": "Japão", "United Kingdom": "Reino Unido", "China, Mainlan
 
 
 def bloco_estrangeiros(dv: pd.DataFrame) -> dict:
+    """Quem tem Treasuries fora dos EUA (TIC, US$ bilhões), variação em 12 meses e fatia estrangeira da dívida."""
     out: dict = {}
     t = _csv(GLOBAL / "tic_detentores.csv")
     if not t.empty:
@@ -390,6 +394,7 @@ COLUNAS_COMP = [("juro_basico", "Juro básico", "% a.a.", "BIS"), ("inflacao", "
 
 
 def bloco_comparacoes() -> dict:
+    """Tabela e séries que comparam os países: juro, inflação, juro real, atividade, crédito, câmbio, reservas e dívida."""
     pi = _csv(GLOBAL / "paises_indicadores.csv")
     cred = _csv(GLOBAL / "bis_credito_privado.csv")
     fx = _csv(GLOBAL / "bis_cambio.csv")

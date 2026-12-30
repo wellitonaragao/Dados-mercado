@@ -4,6 +4,8 @@ Base diária de dados públicos de mercado, coletada automaticamente pelo GitHub
 
 **Página:** https://wellitonaragao.github.io/Dados-mercado/ (seletor de base no canto superior).
 
+**Quer conferir um número ou achar um erro?** Comece por [documentacao/COMO_AUDITAR.md](documentacao/COMO_AUDITAR.md). O caminho de cada seção da tela até a fonte está em [documentacao/MAPA.md](documentacao/MAPA.md).
+
 | Base | Fonte | Desde | Na página |
 |---|---|---|---|
 | DI1 – juros futuros | B3, negócios intradiários | 06/11/2026 | curva em 5 momentos, movimento intradiário, comparação entre pregões, histórico, resumo |

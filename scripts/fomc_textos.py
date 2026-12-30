@@ -149,6 +149,7 @@ def coletar(hoje: date | None = None, get=None, pausa: float = 0.5, limite: int 
         sess = requests.Session()
 
         def get(url):  # noqa: E306
+            """Texto da página do Fed com 3 tentativas; None se não existir (404)."""
             for k in range(3):
                 try:
                     r = sess.get(url, headers=UA, timeout=40)

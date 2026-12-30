@@ -347,6 +347,7 @@ def lista_series(ip: dict | None) -> list[dict]:
 
 
 def _arr(s: pd.Series, eixo: list[str], nat: str):
+    """Série alinhada ao eixo de datas, com 6 algarismos significativos; falta vira None."""
     s = s[~s.index.duplicated(keep="last")]
     v = s.reindex(eixo)
     if nat == "categoria":
@@ -361,6 +362,7 @@ def _arr(s: pd.Series, eixo: list[str], nat: str):
 
 
 def eventos() -> dict:
+    """Datas de decisões do Copom e do Fed (com a variação) para os estudos de evento do Quant Lab."""
     c = _csv("dados/macro/copom.csv")
     c = c.sort_values("data")
     cop = []
@@ -379,6 +381,7 @@ def eventos() -> dict:
 
 
 def montar(ip: dict | None = None, destino: Path | None = None) -> dict:
+    """Grava docs/quantlab.json com as séries do Quant Lab e devolve o catálogo delas. Série com menos de 24 pontos fica fora, com aviso."""
     FALHAS.clear()
     _cache.clear()
     exp = exportacao_por_arquivo()

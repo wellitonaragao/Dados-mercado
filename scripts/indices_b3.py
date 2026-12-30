@@ -34,6 +34,7 @@ def ler_ano(resposta: dict, ano: int) -> dict[str, float]:
 
 
 def buscar(codigo: str, ano: int) -> dict[str, float]:
+    """Fechamentos de um índice da B3 num ano: {data: pontos}. Erro depois de 3 tentativas."""
     q = base64.b64encode(json.dumps({"index": codigo, "language": "pt-br", "year": str(ano)}).encode()).decode()
     for tentativa in range(3):
         try:

@@ -65,6 +65,7 @@ def bis(base: str, desde: str, **filtros: str) -> pd.DataFrame:
 
 
 def ler_bis(conteudo: bytes, desde: str, **filtros: str) -> pd.DataFrame:
+    """Lê o zip de uma base do BIS e devolve só as séries dos filtros (coluna="A+B") desde a data, uma linha por observação."""
     aceitos = {k: set(v.split("+")) for k, v in filtros.items()}
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z, z.open(z.namelist()[0]) as f:
         linhas = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig"))  # linha a linha: as bases diárias têm milhares de colunas

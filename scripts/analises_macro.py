@@ -358,6 +358,8 @@ def acm(Y: np.ndarray, K: int = 3, mats: np.ndarray | None = None) -> dict:
 
 
 def premio_di() -> dict:
+    """Prêmio de prazo do DI de 2, 5 e 10 anos (modelo ACM, 3 fatores, dados mensais desde 2015) e nível, inclinação e curvatura de Nelson-
+    Siegel. Taxas em % a.a."""
     c = curva_di_mensal()
     c = c[c.index >= "2015-01-01"]
     Y = np.log1p(c.values / 100) / 12                                 # contínuo, por mês

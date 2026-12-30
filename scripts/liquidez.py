@@ -95,6 +95,7 @@ SGS_BP = {22885: "Investimento direto no país – líquido", 22924: "Investimen
 
 
 def _get(url: str, tentativas: int = 4, **kw) -> requests.Response:
+    """Baixa uma URL com 4 tentativas; erro com o motivo se não vier."""
     motivo = "sem resposta"
     for i in range(tentativas):
         try:
@@ -126,6 +127,7 @@ def _bis_periodo(p: str) -> str:
 
 
 def bancos_centrais() -> None:
+    """Ativos dos bancos centrais (BIS), em dólar e moeda local (bilhões) e em % do PIB, em bancos_centrais.csv."""
     areas = "+".join(AREAS)
     partes = []
     for unidade, freq in (("USD+XDC", "M"), ("XDF_R_B1GQ", "Q")):
@@ -170,6 +172,7 @@ def ofr() -> None:
 
 # ---------------------------------------------------------------- CFTC: Commitments of Traders
 def cot() -> None:
+    """Posições em futuros nos EUA por categoria de investidor (CFTC, semanal, contratos) desde 2010, em cot.csv."""
     linhas = []
     for cod, (nome, rel) in COT.items():
         cats = COT_CAT[rel]
@@ -208,6 +211,7 @@ def _eia_xls(caminho: str) -> pd.DataFrame:
 
 
 def eia() -> None:
+    """Estoques semanais de petróleo e gás e histórico de futuros da EIA (este encerrado pela fonte em 04/2024)."""
     est = []
     for caminho, (serie, unidade) in EIA_ESTOQUES.items():
         df = _eia_xls(caminho)
@@ -227,6 +231,7 @@ def eia() -> None:
 
 # ---------------------------------------------------------------- USDA: oferta e demanda mundial
 def usda() -> None:
+    """Produção, consumo e estoque mundial de grãos e café por safra (USDA). O mundo é a soma dos países, como no relatório oficial."""
     partes = []
     for arq, prods in USDA.items():
         z = zipfile.ZipFile(io.BytesIO(_get(f"https://apps.fas.usda.gov/psdonline/downloads/{arq}").content))
@@ -250,6 +255,7 @@ def usda() -> None:
 
 # ---------------------------------------------------------------- Banco Mundial: preços mensais
 def banco_mundial() -> None:
+    """Preços mensais de commodities do Banco Mundial (Pink Sheet) em commodities_bm.csv. Erro se uma coluna esperada sumir."""
     pag = _get("https://www.worldbank.org/en/research/commodity-markets").text
     links = sorted(set(re.findall(r'https?://[^"\']+CMO-Historical-Data-Monthly\.xlsx', pag)))
     if not links:
@@ -313,6 +319,7 @@ def _vencimentos(hoje: date, n: int = N_VENCIMENTOS + 2, inicio: int = 1) -> lis
 
 
 def curvas_yahoo() -> None:
+    """Foto do dia das curvas futuras de petróleo e gás: um preço por vencimento, acrescentado ao histórico."""
     import yfinance as yf
     hoje = date.today()
     linhas = []
@@ -340,6 +347,7 @@ def curvas_yahoo() -> None:
 
 
 def atualizar() -> int:
+    """Coleta todas as fontes da página Liquidez global. Uma com erro não derruba as outras; devolve o número de erros."""
     erros = 0
     for nome, f in [("BIS – balanços dos bancos centrais", bancos_centrais), ("OFR – estresse financeiro", ofr),
                     ("CFTC – Commitments of Traders", cot), ("EIA – estoques e futuros", eia),

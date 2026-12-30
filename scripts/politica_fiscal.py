@@ -120,6 +120,7 @@ def medidas() -> pd.DataFrame:
 
 # ---------------------------------------------------------------- 2. gestão da dívida (RMD, emissões e fatores)
 def gestao(r: pd.DataFrame) -> dict:
+    """Custo, prazo, composição, detentores, vencimentos e reserva de liquidez da dívida federal, do anexo do RMD."""
     out = {}
     if r.empty:
         return out
@@ -189,6 +190,7 @@ GRUPOS = ["LFT", "LTN", "NTN-F", "NTN-B"]
 
 
 def leiloes(dias_recentes: int = 45) -> dict:
+    """Leilões recentes por título (colocação, taxas e distância do secundário em bps) e médias mensais."""
     l = _csv(DADOS / "macro" / "leiloes_tesouro.csv", dtype={"data": str, "vencimento": str})
     if l.empty:
         return {}
@@ -260,6 +262,7 @@ def _prisma_pct(p: pd.DataFrame) -> pd.DataFrame:
 
 
 def expectativas() -> dict:
+    """Projeções de dívida e primário para 3 anos lado a lado: Focus, Prisma, IFI, FMI e meta do governo."""
     hoje = hoje_brasilia()
     ano = hoje.year
     anos = [ano, ano + 1, ano + 2]
@@ -336,6 +339,7 @@ def renuncias() -> dict:
 
 # ---------------------------------------------------------------- montagem
 def montar() -> dict:
+    """Monta a página Dívida, leilões e expectativas."""
     cfg = json.loads(CONF.read_text(encoding="utf-8"))
     r = rmd()
     md = medidas()

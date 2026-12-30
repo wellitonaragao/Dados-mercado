@@ -109,6 +109,7 @@ def b3(testar: bool) -> int:
 
 
 def main() -> int:
+    """Baixa o histórico antigo dos insumos do índice 80/20, confere com o que já existe e grava só o que falta. Com --testar, só confere."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--testar", action="store_true", help="só baixa e confere, sem gravar")
     ap.add_argument("--b3", action="store_true", help="só o cupom cambial e a pré da B3 de 2008 a 2014")

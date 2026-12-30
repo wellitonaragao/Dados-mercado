@@ -72,6 +72,7 @@ STATUS_160_VALIDOS = {"Oferta Encerrada", "Registro Concedido"}  # caducadas, re
 
 
 def _get(url: str, tentativas: int = 4, aceita_404: bool = False) -> requests.Response | None:
+    """Baixa uma URL com 4 tentativas. Com aceita_404, devolve None quando o arquivo não existe; nos outros casos, erro com o motivo."""
     motivo = "sem resposta"
     for i in range(tentativas):
         try:
@@ -280,6 +281,7 @@ def _grava(df: pd.DataFrame, nome: str, minimo: int) -> None:
 
 
 def atualizar() -> int:
+    """Coleta debêntures da ANBIMA, ofertas, setores e balanços da CVM. Uma fonte com erro não derruba as outras; devolve o número de erros."""
     erros = 0
     for nome, f in [("ANBIMA – debêntures no mercado secundário", debentures_anbima),
                     ("CVM – ofertas de crédito privado", lambda: _grava(ofertas_cvm(), "ofertas_cvm.csv", 5000)),

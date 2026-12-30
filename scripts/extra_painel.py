@@ -90,6 +90,7 @@ def doze_de_anualizada(s: pd.Series) -> pd.Series:
 
 
 def nucleos(pasta: Path = DADOS) -> dict:
+    """Medidas de inflação subjacente dos EUA (núcleos, mediana, preços rígidos, média aparada) e salários, em 12 meses (%)."""
     d = _codigos(pasta / "macro" / "externo_fred.csv",
                  {"CPILFESL": "cpi_nucleo", "PCEPILFE": "pce_nucleo", "MEDCPIM158SFRBCLE": "mediana",
                   "CORESTICKM159SFRBATL": "rigidos", "PCETRIM12M159SFRBDAL": "aparada", "ECIWAG": "salarios"})
@@ -142,6 +143,7 @@ def fed_sep(pasta: Path = DADOS) -> dict:
 
 
 def gpr(pasta: Path = DADOS) -> dict:
+    """Índice de risco geopolítico (Caldara e Iacoviello): média de 30 dias, último valor e série mensal do Brasil."""
     out: dict = {}
     d = _csv(pasta / "global" / "gpr_diario.csv", dtype={"data": str})
     if len(d):
