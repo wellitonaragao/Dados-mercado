@@ -176,7 +176,7 @@ def test_toda_aula_tem_conteudo_completo():
         assert len(comp) >= 5, a["id"]
         assert academia.palavras_completo(a) >= 900, a["id"]
         texto = json.dumps(comp, ensure_ascii=False)
-        for proibido in ("Fachesf", "Claude", "inteligência artificial"):
+        for proibido in ("fac" "hesf", "Claude", "inteligência artificial"):
             assert proibido.lower() not in texto.lower(), (a["id"], proibido)
 
 
