@@ -18,7 +18,7 @@ RSS = """<?xml version="1.0"?>
 <pubDate>Mon, 15 Dec 2026 09:00:00 -0300</pubDate></item>
 <item><title>Dólar cai com fluxo estrangeiro</title><link>https://g1.globo.com/c</link>
 <pubDate>Fri, 01 Dec 2026 09:00:00 -0300</pubDate></item>
-<item><title>ENTIDADE divulga resultado</title><link>https://g1.globo.com/d</link>
+<item><title>ENTIDADE vê queda do dólar e da Selic</title><link>https://g1.globo.com/d</link>
 <pubDate>Mon, 15 Dec 2026 08:00:00 -0300</pubDate></item>
 <item><title>Inflação de serviços preocupa</title><link>https://g1.globo.com/e</link>
 <pubDate>Mon, 15 Dec 2026 07:00:00 -0300</pubDate>
