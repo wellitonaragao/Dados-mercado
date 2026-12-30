@@ -19,6 +19,7 @@ import pandas as pd
 
 import macro_painel
 from compacta import compactar
+from comum import avisar
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "dados"
@@ -629,7 +630,7 @@ def noticias_seguras() -> dict:
         itens = sorted({i["link"]: i for i in itens if str(i["link"]).startswith("http")}.values(), key=lambda i: i["quando"], reverse=True)[:18]
         return {"atualizado": None, "itens": itens, "origem": "coleta diária"} if itens else {}
     except Exception as e:  # noqa: BLE001
-        print(f"  aviso: últimas notícias não montadas ({e})")
+        avisar("últimas notícias", e)
         return {}
 
 
