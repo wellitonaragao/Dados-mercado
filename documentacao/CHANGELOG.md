@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: os dados só crescem
+
+- **Trava.** Antes: se uma fonte devolvesse só parte de um histórico, a coleta podia trocar o arquivo por um menor (aconteceu quatro vezes em dezembro e foi corrigido caso a caso). **Depois:** `scripts/trava_dados.py` compara cada arquivo com a versão guardada e devolve as linhas que sumiram, com aviso.
+- **Negócios da B3 num lugar só.** Antes: uma Release por produto e pregão (51), cada uma com dezenas de arquivos. **Depois:** uma por ano, `negocios-b3-AAAA`, com um arquivo por produto e pregão. Se um dia falhar, a rodada seguinte busca de novo enquanto a B3 ainda tiver.
+- **OCDE.** O indicador antecedente voltou a ter os meses anteriores a 1995 (EUA desde 1955, G20 desde 1961): 920 linhas recuperadas.
+
 ## 30/12/2026: auditoria mensal dos dados
 
 - Antes: a comparação de tudo com as fontes só rodava quando alguém pedia. **Depois:** roda todo dia 3 e abre uma issue se um valor guardado for diferente da fonte. Atraso normal, revisão da fonte e mês ainda em curso não geram aviso. Os anos antigos sorteados mudam a cada mês.

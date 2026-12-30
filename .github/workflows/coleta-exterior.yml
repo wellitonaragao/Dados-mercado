@@ -60,6 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          python scripts/trava_dados.py || echo "::error::a trava dos dados não rodou"  # o histórico só cresce: linha que sumiu volta
           git add data
           if git diff --cached --quiet; then
             echo "Nenhuma linha nova."
