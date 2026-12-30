@@ -15,6 +15,7 @@ Tudo é calculado na geração do site a partir de arquivos já coletados; nada 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sys
@@ -172,15 +173,20 @@ def spot_em(g: pd.DataFrame, alvo, extrapola=False) -> np.ndarray:
     return out
 
 
+_VERTICES: dict = {}  # (data, taxas do dia) -> taxas nos vértices: três painéis pedem a mesma conta na mesma geração
+
+
 def vertices_historicos(a: pd.DataFrame) -> pd.DataFrame:
     """Taxa em prazos constantes (dias úteis de VERTICES) em todas as datas, sem extrapolar o último vencimento."""
     linhas = []
     alvo = np.array(VERTICES, float)
     for d, g in a.groupby("data", sort=True):
-        g = g.assign(du=du(d, g.vencimento.values)).query("du > 0").sort_values("du")
-        if len(g) < 4:
-            continue
-        linhas.append([d, *spot_em(g, alvo)])
+        k = (d, len(g), g.taxa_ajuste.values.tobytes())
+        if k not in _VERTICES:
+            g = g.assign(du=du(d, g.vencimento.values)).query("du > 0").sort_values("du")
+            _VERTICES[k] = [d, *spot_em(g, alvo)] if len(g) >= 4 else None
+        if _VERTICES[k]:
+            linhas.append(_VERTICES[k])
     df = pd.DataFrame(linhas, columns=["data", *VERTICES]).set_index("data")
     return df
 
@@ -671,7 +677,34 @@ def taxa_modelo(b, p) -> float:
 ANOS_REAL = [1, 2, 3, 5, 10, 20]
 
 
-def curva_real(a: pd.DataFrame, pasta: Path = DADOS, desde="2015-01-01") -> dict:
+PARAM_NSS = ["b0", "b1", "b2", "b3", "tau1", "tau2"]
+
+
+def _chave_dia(g: pd.DataFrame) -> str:
+    """Muda se a ANBIMA corrigir uma taxa ou incluir um título daquele dia: aí a curva é ajustada de novo."""
+    return hashlib.sha256(repr(sorted(zip(g.vencimento, g.tx_indicativa))).encode()).hexdigest()[:12]
+
+
+def curvas_guardadas(pasta: Path = DADOS) -> dict:
+    """Curvas de NTN-B já ajustadas (dados/anbima/curva_real_ajustes.csv), por data. Gravadas na coleta (rotina.py)."""
+    arq = pasta / "anbima" / "curva_real_ajustes.csv"
+    if not arq.exists():
+        return {}
+    return {r["data"]: r for r in pd.read_csv(arq, dtype={"data": str, "chave": str}, float_precision="round_trip").to_dict("records")}
+
+
+def guardar_curvas(pasta: Path = DADOS) -> int:
+    """Ajusta as datas que faltam e grava; a geração da página só lê. Devolve quantas curvas novas entraram."""
+    novas: list[dict] = []
+    curva_real(ler_ajustes(pasta), pasta, novas=novas)
+    if novas:
+        tudo = {**curvas_guardadas(pasta), **{r["data"]: r for r in novas}}
+        pd.DataFrame([tudo[d] for d in sorted(tudo)])[["data", "chave", "rmse_bps", *PARAM_NSS]].to_csv(
+            pasta / "anbima" / "curva_real_ajustes.csv", index=False)
+    return len(novas)
+
+
+def curva_real(a: pd.DataFrame, pasta: Path = DADOS, desde="2015-01-01", novas: list | None = None) -> dict:
     tp = pasta / "anbima" / "titulos_publicos.csv"
     if not tp.exists():
         return {}
@@ -691,20 +724,30 @@ def curva_real(a: pd.DataFrame, pasta: Path = DADOS, desde="2015-01-01") -> dict
     inicio, ult = None, None
     por_data_a = {k: v for k, v in a[a.data.isin(escolhidas)].groupby("data")}
     por_data_t = {k: v for k, v in t[t.data.isin(escolhidas)].groupby("data")}
+    guardadas = curvas_guardadas(pasta)
     for x in escolhidas:
-        bonds = ntnb_dia(por_data_t[x], x)
-        p = ajustar_real(bonds, inicio)
-        if inicio is not None and (x == d or x[8:] <= "07"):  # recomeça do zero na 1ª semana do mês e na última data
-            p2 = ajustar_real(bonds, None)
-            if p2 and (not p or p2["rmse_bps"] < p["rmse_bps"]):
-                p = p2
+        k, g = _chave_dia(por_data_t[x]), guardadas.get(x)
+        bonds = ntnb_dia(por_data_t[x], x) if x >= um_ano or not g or g["chave"] != k else None
+        if g and g["chave"] == k:
+            p = {c: g[c] for c in ("rmse_bps", *PARAM_NSS)}
+            p["_x"] = np.array([g[c] for c in PARAM_NSS])
+        else:
+            p = ajustar_real(bonds, inicio)
+            if inicio is not None and (x == d or x[8:] <= "07"):  # recomeça do zero na 1ª semana do mês e na última data
+                p2 = ajustar_real(bonds, None)
+                if p2 and (not p or p2["rmse_bps"] < p["rmse_bps"]):
+                    p = p2
+            if p and novas is not None:
+                novas.append({"data": x, "chave": k, "rmse_bps": p["rmse_bps"], **dict(zip(PARAM_NSS, p["_x"]))})
         if not p or p["rmse_bps"] > 60:
             inicio = None
             continue
         inicio = p["_x"]
         g = curva_dia(por_data_a[x], x)
         lin = {"data": x, "rmse_bps": r6(p["rmse_bps"], 1)}
-        tmin, tmax = bonds[0]["du"], bonds[-1]["du"]
+        prazos = du(x, por_data_t[x].vencimento.values)
+        prazos = prazos[prazos >= 63]  # o mesmo corte de ntnb_dia
+        tmin, tmax = prazos.min(), prazos.max()
         for ano in ANOS_REAL:
             alvo = ano * 252
             if not (tmin * 0.8 <= alvo <= tmax):

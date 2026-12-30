@@ -68,23 +68,21 @@ def main() -> int:
             return 0
         pg = nav.new_page(viewport={"width": 1280, "height": 900})
         pg.set_default_timeout(60000)
-        visoes: list[tuple[str, str]] = []
-        for arq in paginas:
-            pg.goto(arq.as_uri())
+        n_visoes = 0
+        for arq in paginas:  # cada página abre uma vez; as outras visões dela são abertas pelo endereço (#visão), sem recarregar
+            pg.goto(arq.as_uri(), wait_until="domcontentloaded")
             pg.wait_for_function("document.getElementById('conteudo').children.length > 0")
-            mapa = pg.evaluate("() => ARQUIVO")
-            visoes += [(arq.name, v) for v, a in mapa.items() if a == arq.name]
-        for arq, v in visoes:
-            try:
-                pg.goto((DOCS / arq).as_uri() + "#" + v)
-                pg.reload()  # o hash sozinho não recarrega quando muda só ele
-                pg.wait_for_function("document.getElementById('conteudo').children.length > 0")
-                pg.wait_for_timeout(300)
-                for it in pg.evaluate(COLETA):
-                    if it["t"]:
-                        itens.append({"a": arq, "v": v, **it})
-            except Exception as e:  # uma visão com problema não derruba o índice
-                print(f"Índice da busca: {arq}#{v} falhou ({str(e).splitlines()[0]})")
+            for v in pg.evaluate("(a) => Object.keys(ARQUIVO).filter((v) => ARQUIVO[v] === a)", arq.name):
+                n_visoes += 1
+                try:
+                    pg.evaluate("(v) => { if (location.hash !== '#' + v) location.hash = v; }", v)
+                    pg.wait_for_timeout(300)
+                    pg.wait_for_function("(v) => base === v && document.getElementById('conteudo').children.length > 0", arg=v)
+                    for it in pg.evaluate(COLETA):
+                        if it["t"]:
+                            itens.append({"a": arq.name, "v": v, **it})
+                except Exception as e:  # uma visão com problema não derruba o índice
+                    print(f"Índice da busca: {arq.name}#{v} falhou ({str(e).splitlines()[0]})")
         nav.close()
     # tira repetidos (mesmo título na mesma visão)
     vistos, unicos = set(), []
@@ -95,7 +93,7 @@ def main() -> int:
             unicos.append(it)
     saida = DOCS / "busca.json"
     saida.write_text(json.dumps(unicos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Índice da busca: {len(unicos)} blocos em {len(visoes)} visões ({saida.stat().st_size / 1e3:.0f} kB)")
+    print(f"Índice da busca: {len(unicos)} blocos em {n_visoes} visões ({saida.stat().st_size / 1e3:.0f} kB)")
     return 0
 
 
