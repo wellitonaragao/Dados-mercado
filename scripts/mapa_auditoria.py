@@ -10,6 +10,8 @@ monta cada bloco (Python) -> arquivos citados nessa função e nas funções que
 """
 from __future__ import annotations
 
+import caminhos  # noqa: F401  (acha os programas das outras pastas)
+
 import ast
 import json
 import re
@@ -39,7 +41,8 @@ class Codigo:
         for s in series:
             self.csvs[Path(s["arquivo"]).name].append(s["arquivo"])
         self.nos, self.mods = {}, {}  # {(script, nome): código}, {script: {apelido: (script, nome ou None)}}
-        arvores = {p.stem: ast.parse(p.read_text(encoding="utf-8")) for p in SCRIPTS.glob("*.py")}
+        self.onde = {p.stem: p.relative_to(SCRIPTS).as_posix() for p in SCRIPTS.rglob("*.py")}  # {programa: caminho dentro de scripts/}
+        arvores = {m: ast.parse((SCRIPTS / p).read_text(encoding="utf-8")) for m, p in self.onde.items()}
         for m, arv in arvores.items():
             self.mods[m] = {}
             for n in ast.walk(arv):
@@ -131,12 +134,12 @@ class Codigo:
         return saida
 
     def contas(self, m: str, nos: list[ast.AST]) -> list[str]:
-        """Funções chamadas no trecho, como "script.py: função"; as auxiliares (com _ na frente) e as utilidades ficam fora."""
+        """Funções chamadas no trecho, como "pasta/script.py: função"; as auxiliares (com _ na frente) e as utilidades ficam fora."""
         rs = {r for n in nos for r in self.refs(m, n) if isinstance(self.nos[r], ast.FunctionDef)}
         for r in [r for r in rs if r[0] == "gerar_painel"]:  # x_seguro só chama o montar de outro script: vale o de lá
             if dela := {x for x in self.refs(r[0], self.nos[r]) if x[1] == "montar"}:
                 rs = rs - {r} | dela
-        return sorted(f"{a}.py: {b}" for a, b in rs if a not in SEM_CONTA and not b.startswith(("_", "ler", "com_", "cfg"))
+        return sorted(f"{self.onde[a]}: {b}" for a, b in rs if a not in SEM_CONTA and not b.startswith(("_", "ler", "com_", "cfg"))
                       and b not in ("limpo", "tab", "serie", "ntnb_por_data", "semanal_antes"))
 
 

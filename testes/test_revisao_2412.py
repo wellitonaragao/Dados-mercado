@@ -1,13 +1,10 @@
 """Erros achados na revisão da página em 24/12/2026: cada um vira teste para não voltar."""
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import calendario_painel as cp  # noqa: E402
 import gerar_painel as gp  # noqa: E402
 

@@ -1,10 +1,8 @@
-"""Sugestão de alocação por classe (scripts/alocacao_sugerida.py)."""
+"""Sugestão de alocação por classe (scripts/contas/alocacao_sugerida.py)."""
 import json
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "scripts"))
 import alocacao_sugerida as al  # noqa: E402
 
 N = {"juro_real_exante": (7.8, 1, "2026-12-11", ""), "impl_3a": (6.07, 2, "2026-12-14", ""), "impl_10a": (6.77, 2, "2026-12-10", ""),

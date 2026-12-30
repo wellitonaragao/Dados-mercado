@@ -1,8 +1,5 @@
 """Texto da página Política contra o que andou no Congresso depois dele."""
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from gerar_painel import andou_depois  # noqa: E402
 
 POL = {"propostas": [

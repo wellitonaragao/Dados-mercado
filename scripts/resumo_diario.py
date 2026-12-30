@@ -11,6 +11,8 @@ dados/cenario/edicoes.json (só acrescenta; a do dia pode ser refeita). A coleta
 """
 from __future__ import annotations
 
+import caminhos  # noqa: F401  (acha os programas das outras pastas)
+
 import json
 import re
 import sys

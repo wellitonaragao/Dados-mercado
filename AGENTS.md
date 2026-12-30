@@ -24,13 +24,14 @@ Vale para qualquer agente (Claude Code, Codex, Copilot etc.) que trabalhe neste 
 
 - **Dados**: não inventar dados, endpoints ou séries. Não usar dados fictícios em produção. Exemplos hipotéticos só em simuladores e sempre rotulados como hipotéticos.
 - **Ausências**: nunca preencher dado ausente com zero, valor anterior ou estimativa sem marcar. Um ponto ausente fica ausente.
-- **Histórico**: preservar todos os arquivos de `dados/` e `data/`. Coletores só acrescentam ou corrigem com registro. Séries sujeitas a revisão guardam a versão (coluna ou arquivo de vintages).
+- **Histórico**: os dados só crescem (pedido de 30/12/2026). Preservar todos os arquivos de `dados/` e `data/` e a Release `negocios-b3-AAAA`. `scripts/coleta/trava_dados.py` devolve a linha que uma coleta perder. Coletores só acrescentam ou corrigem com registro. Séries sujeitas a revisão guardam a versão (coluna ou arquivo de vintages).
 - **Fontes**: priorizar fontes oficiais, gratuitas e automatizáveis. Conferir os termos de uso antes de publicar. Fonte não oficial (ex.: Yahoo) fica marcada como tal.
 - **Realizado × expectativa × estimativa × cenário**: sempre identificados separadamente na página.
 - **Causalidade**: não afirmar causa sem evidência. Usar "pode", "historicamente", "costuma" com o contexto.
 - **Custos**: nenhuma dependência paga, API paga ou serviço com chave sem autorização explícita do dono do repositório.
 - **Segredos**: nunca gravar chave, token ou dado privado no repositório (ele é público) nem no HTML.
-- **Tema do site**: só análise macroeconômica e de mercado (pedido de 24/12/2026). Nada sobre fundo de pensão, plano de benefício, meta atuarial ou qualquer entidade, nem em exemplo de aula. O filtro `BLOQUEIO` de `scripts/ultimas_noticias.py` barra isso nas notícias e acusa nos textos diários.
+- **Lugar do código**: coleta em `scripts/coleta/`, conta em `scripts/contas/`, montagem em `scripts/pagina/`, navegador em `scripts/tela/`. Ver "Onde entra uma coisa nova" em `documentacao/COMO_AUDITAR.md`.
+- **Tema do site**: só análise macroeconômica e de mercado (pedido de 24/12/2026). Nada sobre fundo de pensão, plano de benefício, meta atuarial ou qualquer entidade, nem em exemplo de aula. O filtro `BLOQUEIO` de `scripts/coleta/ultimas_noticias.py` barra isso nas notícias e acusa nos textos diários.
 - **Dados institucionais**: nada de carteiras ou documentos internos de qualquer entidade. Só dados públicos e exemplos hipotéticos.
 - **Visual**: seguir as diretrizes permanentes da seção "Evolução visual" do `CLAUDE.md` (valem para qualquer agente); modo claro e escuro sempre; acessibilidade WCAG 2.1 AA; cor nunca é a única forma de transmitir informação; alta de juros ou inflação não é "verde" por padrão.
 - **Coleta automática**: não quebrar `.github/workflows/coleta-diaria.yml`, `coleta-exterior.yml` e `pagina.yml`. Depois de mexer em `scripts/`, rodar `gerar_painel.py` localmente e conferir que todas as páginas saem.
@@ -68,16 +69,16 @@ O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `teste
 | Caminho | Papel |
 |---|---|
 | `scripts/` | coletores (`rotina.py`, `macro.py`, `anbima.py`, `b3_*.py`...), montadores de página (`*_painel.py`) e o gerador (`gerar_painel.py`) |
-| `scripts/tela/` | a tela: `base.html`, `estilo/*.css` e `codigo/*.js`, um arquivo por página ou assunto, juntados na ordem do número por `scripts/modelo_tela.py` |
+| `scripts/tela/` | a tela: `base.html`, `estilo/*.css` e `codigo/*.js`, um arquivo por página ou assunto, juntados na ordem do número por `scripts/pagina/modelo_tela.py` |
 | `dados/`, `data/` | base histórica em CSV, gravada pelo GitHub Actions |
 | `config/` | parâmetros editáveis à mão (metas, cenário, referências) |
 | `config/catalogo/` | catálogo central: `indicadores.json` e `glossario.json` (etapa 01), `series.json` com um registro por arquivo de dados (etapa 15) |
-| `scripts/catalogo_series.py`, `scripts/vintage.py` | situação de cada arquivo de dados e versão de um arquivo numa data |
-| `config/visao_geral.json`, `scripts/visao_geral.py` | indicadores, regras e cálculos da visão geral do mercado na página inicial (etapa 02) |
-| `config/renda_fixa.json`, `config/copom_calendario.json`, `scripts/renda_fixa.py` | curvas, Selic implícita, curva real, inflação implícita e ferramentas de renda fixa da página Juros (etapa 03) |
-| `config/politica_monetaria.json`, `scripts/politica_monetaria.py`, `scripts/monetario.py` | coleta (SGS monetário e de crédito, Focus completo, textos do Copom) e cálculos da aba de política monetária da página Brasil (etapa 04) |
-| `config/politica_fiscal.json`, `scripts/politica_fiscal.py`, `scripts/fiscal_divida.py` | coleta (anexo do RMD, emissões e resgates, IFI, Prisma Fiscal, gastos tributários) e cálculos da aba de dívida, leilões e expectativas da página Fiscal e do simulador da dívida (etapa 05) |
-| `config/economia_real.json`, `scripts/economia_painel.py`, `scripts/economia_real.py` | coleta (SIDRA, ONS, Comex Stat, SGS extra) e cálculos da aba de inflação, atividade e trabalho da página Atividade, nowcasts e registro de revisões (etapa 06) |
+| `scripts/pagina/catalogo_series.py`, `scripts/contas/vintage.py` | situação de cada arquivo de dados e versão de um arquivo numa data |
+| `config/visao_geral.json`, `scripts/contas/visao_geral.py` | indicadores, regras e cálculos da visão geral do mercado na página inicial (etapa 02) |
+| `config/renda_fixa.json`, `config/copom_calendario.json`, `scripts/contas/renda_fixa.py` | curvas, Selic implícita, curva real, inflação implícita e ferramentas de renda fixa da página Juros (etapa 03) |
+| `config/politica_monetaria.json`, `scripts/contas/politica_monetaria.py`, `scripts/coleta/monetario.py` | coleta (SGS monetário e de crédito, Focus completo, textos do Copom) e cálculos da aba de política monetária da página Brasil (etapa 04) |
+| `config/politica_fiscal.json`, `scripts/contas/politica_fiscal.py`, `scripts/coleta/fiscal_divida.py` | coleta (anexo do RMD, emissões e resgates, IFI, Prisma Fiscal, gastos tributários) e cálculos da aba de dívida, leilões e expectativas da página Fiscal e do simulador da dívida (etapa 05) |
+| `config/economia_real.json`, `scripts/contas/economia_painel.py`, `scripts/coleta/economia_real.py` | coleta (SIDRA, ONS, Comex Stat, SGS extra) e cálculos da aba de inflação, atividade e trabalho da página Atividade, nowcasts e registro de revisões (etapa 06) |
 | `testes/fumaca/` | teste de fumaça das páginas geradas (Node + jsdom); roda no workflow de testes |
 | `documentacao/` | arquitetura, fontes, roadmap, diagnóstico e changelog |
 | `docs/` | saída gerada do site (não versionada; está no `.gitignore`) |

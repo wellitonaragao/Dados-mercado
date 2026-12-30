@@ -11,6 +11,8 @@ Bases: di1, dap, titulos_publicos, ettj, ettj_12h, curvas_credito,
 """
 from __future__ import annotations
 
+import caminhos  # noqa: F401  (acha os programas das outras pastas)
+
 import json
 import os
 import sys

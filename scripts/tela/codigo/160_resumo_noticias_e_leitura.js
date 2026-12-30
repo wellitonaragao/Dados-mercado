@@ -1,5 +1,5 @@
 // ============================================================ Resumo: últimas notícias (carrossel; pedido de 15/12/2026)
-// O arquivo vem do ramo "noticias" do repositório, gravado de hora em hora pelo Actions (scripts/ultimas_noticias.py);
+// O arquivo vem do ramo "noticias" do repositório, gravado de hora em hora pelo Actions (scripts/coleta/ultimas_noticias.py);
 // se não abrir, fica a cópia guardada na geração da página. Cada notícia abre no site do veículo.
 const NT_TEMA = {mercado: ["azul", "Mercado"], politica: ["violeta", "Política"], geopolitica: ["amarelo", "Geopolítica"]};
 function ntURL() {

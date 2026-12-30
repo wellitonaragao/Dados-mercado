@@ -3,14 +3,12 @@ import ast
 import importlib
 import json
 import re
-import sys
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 
 import mapa_auditoria as mapa  # noqa: E402
 import modelo_tela  # noqa: E402
@@ -59,13 +57,13 @@ def test_links_e_nomes_do_guia_existem():
     assert not [a for a in re.findall(r"\]\(([^)#]+)\)", guia) if not (RAIZ / "documentacao" / a).resolve().exists()]
     assert not [a for a in re.findall(r"`(\w+\.py)`", guia) if not (RAIZ / "scripts" / a).exists()]
     series = {Path(s["arquivo"]).name for s in json.loads(mapa.SERIES.read_text(encoding="utf-8"))["series"]}
-    assert {"bcb_sgs.csv", "focus_inflacao_12m.csv"} <= series and "def juro_real" in (RAIZ / "scripts" / "politica_monetaria.py").read_text(encoding="utf-8")
+    assert {"bcb_sgs.csv", "focus_inflacao_12m.csv"} <= series and "def juro_real" in (RAIZ / "scripts" / "contas" / "politica_monetaria.py").read_text(encoding="utf-8")
 
 
 def test_funcoes_grandes_tem_explicacao():
     """Função de 12 linhas ou mais diz, na primeira linha, o que faz."""
     sem = []
-    for p in sorted(mapa.SCRIPTS.glob("*.py")):
+    for p in sorted(mapa.SCRIPTS.rglob("*.py")):
         for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
             if isinstance(n, ast.FunctionDef) and n.end_lineno - n.lineno + 1 >= 12 and not ast.get_docstring(n):
                 sem.append(f"{p.name}: {n.name}")

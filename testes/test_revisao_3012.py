@@ -1,11 +1,8 @@
 """Mudanças de 30/12/2026: código comum fora das páginas, patrimônio dos fundos pela mediana."""
 import re
-import sys
 
 import pandas as pd
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import gerar_painel as gp  # noqa: E402
 import macro_painel as mp  # noqa: E402

@@ -1,4 +1,4 @@
-// ---------------- página Atividade: economia real – inflação, atividade, trabalho e nowcasts (etapa 06; dados de scripts/economia_painel.py)
+// ---------------- página Atividade: economia real – inflação, atividade, trabalho e nowcasts (etapa 06; dados de scripts/contas/economia_painel.py)
 const ER = D.er || {};
 const erSer = (t, c, desde) => {
   if (!t || !t.colunas) return [];

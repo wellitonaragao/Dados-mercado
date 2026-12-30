@@ -1,12 +1,9 @@
 """Coleta do FRED: API oficial com chave, CSV do gráfico sem chave, série com falha não trava as outras. Sem internet."""
-import sys
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import comum  # noqa: E402
 import macro  # noqa: E402

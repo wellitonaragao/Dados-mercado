@@ -1,4 +1,4 @@
-// ============================================================ visão Política monetária (scripts/politica_monetaria.py, etapa 04)
+// ============================================================ visão Política monetária (scripts/contas/politica_monetaria.py, etapa 04)
 const PM = D.pm || {};
 const fPMs = L.format("+.2f"),
   fPM1 = L.format(",.1f"),
@@ -53,7 +53,7 @@ function pmDiff(caixa, cmp) {
     caixa.appendChild(p);
   });
 }
-// Crédito das famílias, swap cambial e Focus por grupo (dados de scripts/extra_painel.py).
+// Crédito das famílias, swap cambial e Focus por grupo (dados de scripts/contas/extra_painel.py).
 function pmFamilias(est) {
   const F = (PM.extra || {}).familias;
   if (!F) return;

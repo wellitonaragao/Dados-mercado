@@ -1,4 +1,4 @@
-// ---------------- página Exterior: Liquidez global – bancos centrais, condições financeiras, fluxos e commodities (etapa 08; dados de scripts/liquidez_painel.py)
+// ---------------- página Exterior: Liquidez global – bancos centrais, condições financeiras, fluxos e commodities (etapa 08; dados de scripts/contas/liquidez_painel.py)
 const LQ = D.lq || {};
 const lqNota = (s, k) => {
   const t = ((LQ.cfg || {}).notas || {})[k];

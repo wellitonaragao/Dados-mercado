@@ -1,10 +1,9 @@
-"""Curva e ferramentas de renda fixa (scripts/renda_fixa.py, etapa 03).
+"""Curva e ferramentas de renda fixa (scripts/contas/renda_fixa.py, etapa 03).
 
 Os testes conferem os cálculos com contas feitas à mão ou com dados sintéticos de resposta conhecida,
 sem depender do próprio código que está sendo testado para gerar a resposta esperada."""
 import json
 import math
-import sys
 
 import numpy as np
 import pandas as pd
@@ -12,7 +11,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import macro_painel  # noqa: E402
 import renda_fixa as rf  # noqa: E402
 

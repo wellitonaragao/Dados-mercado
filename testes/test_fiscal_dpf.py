@@ -1,11 +1,8 @@
 """Estoque da DPF: meses novos vêm do anexo 2.4 do RMD e o histórico guardado não muda."""
-import sys
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import fiscal  # noqa: E402
 
 SERIES = {"Câmbio": 30.0, "Índice Preços": 230.0, "Prefixado": 210.0, "Taxa Flutuante": 520.0, "Demais": 10.0}

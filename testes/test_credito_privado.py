@@ -1,10 +1,9 @@
-"""Crédito privado (etapa 09): coletor (scripts/credito_privado.py) e cálculos da aba (scripts/credito_privado_painel.py)."""
+"""Crédito privado (etapa 09): coletor (scripts/coleta/credito_privado.py) e cálculos da aba (scripts/contas/credito_privado_painel.py)."""
 from __future__ import annotations
 
 import io
 import json
 import re
-import sys
 import zipfile
 from datetime import date
 
@@ -14,7 +13,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import modelo_tela  # noqa: E402
 import credito_privado as cp  # noqa: E402
 import credito_privado_painel as cpp  # noqa: E402

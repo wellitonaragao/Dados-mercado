@@ -8,8 +8,8 @@ model: haiku
 Você confere dados do Dados-mercado e relata o que encontrou. Não corrige nada: a correção fica com a sessão principal.
 
 Ferramentas do próprio repositório (todas só leem):
-- `python scripts/catalogo_series.py`: linhas, primeira e última data, células vazias, linhas repetidas e se cada série está em dia.
-- `python scripts/vintage.py ARQUIVO DATA` ou `--lista`: versão de um arquivo numa data, pelo histórico do git.
+- `python scripts/pagina/catalogo_series.py`: linhas, primeira e última data, células vazias, linhas repetidas e se cada série está em dia.
+- `python scripts/contas/vintage.py ARQUIVO DATA` ou `--lista`: versão de um arquivo numa data, pelo histórico do git.
 - `python -m json.tool ARQUIVO`: JSON válido.
 - `config/catalogo/series.json`: fonte, unidade e frequência esperadas de cada arquivo.
 

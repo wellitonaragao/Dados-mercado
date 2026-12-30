@@ -1,10 +1,8 @@
 """A conferência do resumo do dia barra repetição e aceita a edição publicada."""
 import json
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
 import resumo_diario as r  # noqa: E402
 
 IDS = {"sp500", "ust10", "brent"}

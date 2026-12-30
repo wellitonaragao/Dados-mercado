@@ -1,4 +1,4 @@
-// ---------------- página Juros: crédito privado – spreads, emissões, estoque, vencimentos e exterior (etapa 09; dados de scripts/credito_privado_painel.py)
+// ---------------- página Juros: crédito privado – spreads, emissões, estoque, vencimentos e exterior (etapa 09; dados de scripts/contas/credito_privado_painel.py)
 const CPV = D.cp || {};
 const cpNota = (s, k) => {
   const t = ((CPV.cfg || {}).notas || {})[k];

@@ -1,11 +1,8 @@
-"""Probabilidades de juros (scripts/juros_prob.py): divisão entre múltiplos de 25 pontos e resumo do Copom."""
-import sys
+"""Probabilidades de juros (scripts/contas/juros_prob.py): divisão entre múltiplos de 25 pontos e resumo do Copom."""
 
 import pytest
 
-from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import juros_prob as jp  # noqa: E402
 
 

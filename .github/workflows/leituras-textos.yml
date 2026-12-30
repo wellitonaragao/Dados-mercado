@@ -29,9 +29,9 @@ jobs:
       - name: Instalar dependências
         run: pip install "pandas>=2.2" "requests>=2.31"
       - name: Atualizar a lista de leituras (só nesta rodada, sem commit)
-        run: python scripts/leituras.py || echo "Lista não atualizada; seguem as leituras já gravadas."
+        run: python scripts/coleta/leituras.py || echo "Lista não atualizada; seguem as leituras já gravadas."
       - name: Baixar os textos
-        run: python scripts/leituras_textos.py --saida "$RUNNER_TEMP/textos.json"
+        run: python scripts/coleta/leituras_textos.py --saida "$RUNNER_TEMP/textos.json"
       - name: Gravar no ramo leituras
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

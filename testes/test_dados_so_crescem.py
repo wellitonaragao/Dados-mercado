@@ -81,7 +81,7 @@ def test_pacote_guarda_os_textos_identicos_e_nada_e_substituido(tmp_path):
     sha = arquivo_b3.empacotar(arquivos, tmp_path / "a.zip")
     assert sha == arquivo_b3.empacotar(arquivos, tmp_path / "b.zip")
     assert arquivo_b3.textos([(tmp_path / "a.zip").read_bytes()]) == arquivos
-    codigo = (t.RAIZ / "scripts" / "arquivo_b3.py").read_text(encoding="utf-8")
+    codigo = (t.RAIZ / "scripts" / "coleta" / "arquivo_b3.py").read_text(encoding="utf-8")
     assert "--clobber" not in codigo and '"delete' not in codigo
 
 

@@ -1,10 +1,7 @@
 """Dados que faltavam no site (22/12/2026): EUA depois do BIS e nome único das séries do FRED."""
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import comum  # noqa: E402
 import global_painel as gp  # noqa: E402

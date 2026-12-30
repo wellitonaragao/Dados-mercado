@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: código em pastas por função
+
+- Antes: 66 programas numa pasta só, com nomes de coleta, conta e montagem misturados. **Depois:** `scripts/coleta/`, `scripts/contas/`, `scripts/pagina/`, `scripts/tela/` e `scripts/uma_vez/`; na raiz ficam só os comandos.
+- `COMO_AUDITAR.md` diz onde entra cada coisa nova, e um teste barra conta que busque dado na internet. Nenhuma conta mudou: as páginas saem iguais às de antes.
+
 ## 30/12/2026: os dados só crescem
 
 - **Trava.** Antes: se uma fonte devolvesse só parte de um histórico, a coleta podia trocar o arquivo por um menor (aconteceu quatro vezes em dezembro e foi corrigido caso a caso). **Depois:** `scripts/trava_dados.py` compara cada arquivo com a versão guardada e devolve as linhas que sumiram, com aviso.

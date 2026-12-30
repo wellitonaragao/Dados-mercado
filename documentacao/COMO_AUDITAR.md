@@ -21,8 +21,8 @@ $ python scripts/mapa_auditoria.py "juro neutro"
 
 Juro real ex-ante contra o juro neutro
   desenho: scripts/tela/codigo/290_brasil_politica_monetaria.js, função visaoPoliticaMonetaria
-  conta:   scripts/politica_monetaria.py: indicadores
-  conta:   scripts/politica_monetaria.py: juro_real
+  conta:   scripts/contas/politica_monetaria.py: indicadores
+  conta:   scripts/contas/politica_monetaria.py: juro_real
   dado:    dados/macro/bcb_sgs.csv | Banco Central (SGS) | ...
 ```
 
@@ -53,18 +53,33 @@ A segunda conferência roda sozinha no GitHub todo dia 3 e abre uma issue se ach
 | Pasta ou arquivo | O que tem |
 |---|---|
 | `dados/` e `data/` | Os CSVs, com o histórico no Git |
-| `scripts/` | Coletas e contas. Os que terminam em `_painel` só calculam, sem acessar a internet |
-| `scripts/gerar_painel.py` | Junta os blocos e grava o site |
-| `scripts/tela/` | A tela: `estilo/` (cores) e `codigo/` (gráficos), um arquivo por página ou assunto |
+| `scripts/coleta/` | Busca os dados nas fontes e grava em `dados/`. Só aqui há acesso à internet para dados |
+| `scripts/contas/` | Lê `dados/` e calcula o que aparece em cada página. Não busca dados |
+| `scripts/pagina/` | Peças que montam o site: modelo da tela, busca, catálogo, compactação, bibliotecas |
+| `scripts/tela/` | O que roda no navegador: `estilo/` (cores), `codigo/` (gráficos, um arquivo por página ou assunto) e `avulsos/` |
+| `scripts/uma_vez/` | Cargas de histórico que já rodaram. Mostram de onde veio o dado antigo |
+| `scripts/*.py` | Os comandos: `rotina.py` (coleta), `gerar_painel.py` (site), `resumo_diario.py` (texto do dia), `auditoria.py` e `mapa_auditoria.py` |
 | `config/` | Parâmetros e textos editados à mão |
 | `testes/` | Um arquivo por assunto. Todo erro corrigido vira teste |
 
 Convenções: taxas em % ao ano, base 252, salvo aviso; `bps` são pontos-base; datas em `AAAA-MM-DD`; horários de Brasília. Dado que falta fica vazio: não vira zero nem repete o anterior.
 
+## Onde entra uma coisa nova
+
+| Quero | Mexo em |
+|---|---|
+| Trazer uma série nova | Um programa de `scripts/coleta/` e a ficha em `config/catalogo/series.json` |
+| Fazer uma conta nova | O programa da página em `scripts/contas/`, com um teste em `testes/` |
+| Mostrar um gráfico novo | O arquivo da página em `scripts/tela/codigo/` |
+| Mudar um texto | `config/` |
+| Mudar uma cor | `scripts/tela/estilo/` |
+
+Os programas se acham em qualquer pasta (`scripts/caminhos.py`): `import macro_painel` funciona de qualquer um. Um teste barra programa de `contas/` que tente buscar dado na internet.
+
 ## Os dados só crescem
 
-- `scripts/trava_dados.py` roda depois de cada coleta: linha que existia e sumiu volta para o arquivo, com aviso na execução. Valor revisado pela fonte fica com o novo. As exceções (retratos de um momento, como a agenda por vir) estão no começo do programa, com o motivo.
-- `scripts/arquivo_b3.py` guarda todos os negócios de DI1 e DAP na Release `negocios-b3-AAAA`. A B3 só deixa 20 pregões no ar. O programa não apaga nem substitui arquivo guardado.
+- `scripts/coleta/trava_dados.py` roda depois de cada coleta: linha que existia e sumiu volta para o arquivo, com aviso na execução. Valor revisado pela fonte fica com o novo. As exceções (retratos de um momento, como a agenda por vir) estão no começo do programa, com o motivo.
+- `scripts/coleta/arquivo_b3.py` guarda todos os negócios de DI1 e DAP na Release `negocios-b3-AAAA`. A B3 só deixa 20 pregões no ar. O programa não apaga nem substitui arquivo guardado.
 
 ## Limites do mapa
 

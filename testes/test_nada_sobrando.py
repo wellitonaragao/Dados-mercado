@@ -53,7 +53,7 @@ def test_nenhuma_funcao_da_tela_sem_uso():
 def test_todo_script_e_chamado():
     sem = []
     for a in T:
-        if re.fullmatch(r"scripts/\w+\.py", a):
+        if re.fullmatch(r"scripts/(\w+/)?\w+\.py", a):
             nome = Path(a).stem
             fora = "\n".join(t for b, t in T.items() if b != a and b != "testes/test_nada_sobrando.py" and b != "config/catalogo/series.json")
             if not re.search(rf"\b{nome}\b", fora) and nome not in UMA_VEZ:

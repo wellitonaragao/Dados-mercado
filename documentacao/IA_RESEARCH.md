@@ -4,7 +4,7 @@ Escrito em 15/12/2026, na etapa 12. **Nada de IA foi implementado.** O briefing 
 
 ## O que já funciona sem IA
 
-- **Briefing macro do dia** (`scripts/research.py`, `config/research.json`): 11 áreas, cada uma com fatos tirados das séries do site (valor, data, fonte, variação, z-score do dia e percentil em 10 anos), manchetes das fontes oficiais lidas no dia, agenda da semana e temas "Entenda o impacto" disparados por limites fixos (ex.: dólar sobe 3% em um mês). Cada frase traz um rótulo: fato, contexto, hipótese, manchete, evento ou nota do editor.
+- **Briefing macro do dia** (`scripts/contas/research.py`, `config/research.json`): 11 áreas, cada uma com fatos tirados das séries do site (valor, data, fonte, variação, z-score do dia e percentil em 10 anos), manchetes das fontes oficiais lidas no dia, agenda da semana e temas "Entenda o impacto" disparados por limites fixos (ex.: dólar sobe 3% em um mês). Cada frase traz um rótulo: fato, contexto, hipótese, manchete, evento ou nota do editor.
 - **Histórico**: cada briefing é guardado em `dados/research/briefings/AAAA-MM-DD.json` e nunca é sobrescrito; se o conteúdo mudar no mesmo dia, entra uma nova versão ao lado da anterior.
 - **Revisão humana**: `config/research_revisao.json` permite acrescentar uma nota do editor a um dia ou esconder um tema "Entenda" que não se aplique, sem apagar o que foi publicado.
 - **Bancos centrais**: tom do comunicado por dicionário de palavras (português para o Copom, inglês para o Fed), comparação trecho a trecho com o documento anterior e contagem das mudanças por assunto.

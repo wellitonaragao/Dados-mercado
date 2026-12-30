@@ -1,9 +1,8 @@
-"""Liquidez global (etapa 08): coletor (scripts/liquidez.py) e cálculos da aba (scripts/liquidez_painel.py)."""
+"""Liquidez global (etapa 08): coletor (scripts/coleta/liquidez.py) e cálculos da aba (scripts/contas/liquidez_painel.py)."""
 from __future__ import annotations
 
 import json
 import math
-import sys
 from datetime import date
 
 import pandas as pd
@@ -11,7 +10,6 @@ import pytest
 
 from conftest import RAIZ
 
-sys.path.insert(0, str(RAIZ / "scripts"))
 import liquidez as lq  # noqa: E402
 import liquidez_painel as lp  # noqa: E402
 
@@ -167,7 +165,7 @@ def test_yahoo_fica_marcado_como_nao_oficial():
 
 
 def test_coleta_diaria_inclui_a_liquidez():
-    txt = (RAIZ / "scripts" / "macro.py").read_text(encoding="utf-8")
+    txt = (RAIZ / "scripts" / "coleta" / "macro.py").read_text(encoding="utf-8")
     assert "_liquidez" in txt and "RRPONTSYD" in txt and "WRESBAL" in txt
 
 

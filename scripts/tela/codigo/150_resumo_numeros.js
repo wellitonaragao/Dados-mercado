@@ -300,7 +300,7 @@ function qdHistorico(o, origem) {
   qdMontar(o, ED_CORPO, () => abrirPainel(o.rotulo || "Números do dia", o.nome, origem));
 }
 // Setas do painel (pedido de 23/12/2026): os outros vencimentos ou prazos do mesmo número, cada um com o próprio histórico.
-// Os dados ficam em numeros_vertices.json (scripts/numeros_vertices.py), buscado só quando o painel abre; sem o arquivo,
+// Os dados ficam em numeros_vertices.json (scripts/contas/numeros_vertices.py), buscado só quando o painel abre; sem o arquivo,
 // o painel abre como antes, sem setas.
 let QD_VERT = null;
 const qdVertArquivo = () =>
@@ -461,7 +461,7 @@ function qdMontar(o, corpo, abrir) {
     el("div", {class: "qh-topo"}, el("div", {class: "qh-v", text: o.val()}), el("span", {class: "qd-st " + o.cls(), text: o.sit()})),
   );
   if (o.vr()) partes.push(el("p", {class: "qh-vr", text: o.vr()}));
-  // "Entenda" junto do número (pedido de 22/12/2026): o que o indicador mede e o que o nível de hoje quer dizer, montado em scripts/visao_geral.py
+  // "Entenda" junto do número (pedido de 22/12/2026): o que o indicador mede e o que o nível de hoje quer dizer, montado em scripts/contas/visao_geral.py
   const fichaBtn = () => {
     const b = el("button", {type: "button", class: "opcao", text: "Ver a explicação completa"});
     b.onclick = () => abrirFicha(i.ficha, b);

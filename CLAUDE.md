@@ -1,6 +1,6 @@
 # Dados-mercado
 
-Site estático (GitHub Pages) gerado por `scripts/gerar_painel.py` a partir de `scripts/tela/` (montado por `scripts/modelo_tela.py`) e dos dados em `dados/` e `data/`. Ver README.md e METODOLOGIA.md.
+Site estático (GitHub Pages) gerado por `scripts/gerar_painel.py` a partir de `scripts/tela/` (montado por `scripts/pagina/modelo_tela.py`) e dos dados em `dados/` e `data/`. Ver README.md e METODOLOGIA.md.
 
 **Leia primeiro `AGENTS.md`**: instruções permanentes, regras de dados, fluxo de entrega e ordem de leitura da documentação (`documentacao/`).
 

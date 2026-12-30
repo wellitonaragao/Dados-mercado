@@ -1,4 +1,4 @@
-// refaz os dados guardados em formato menor por scripts/compacta.py
+// refaz os dados guardados em formato menor por scripts/pagina/compacta.py
 function expandir(p) {
   if (!p || !p["§d"]) return p;
   const dia = new Map(),

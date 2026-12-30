@@ -29,7 +29,7 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
       - name: Ler os feeds
-        run: python scripts/ultimas_noticias.py --saida "$RUNNER_TEMP/ultimas.json"
+        run: python scripts/coleta/ultimas_noticias.py --saida "$RUNNER_TEMP/ultimas.json"
       - name: Gravar no ramo noticias
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

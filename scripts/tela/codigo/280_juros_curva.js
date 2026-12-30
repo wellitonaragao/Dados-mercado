@@ -1,4 +1,4 @@
-// ============================================================ visão Curva e ferramentas de renda fixa (scripts/renda_fixa.py)
+// ============================================================ visão Curva e ferramentas de renda fixa (scripts/contas/renda_fixa.py)
 const RF = D.rf || {};
 const f1rf = L.format(".1f");
 const pct = (v, k = 2) => (v == null ? "–" : L.format(`.${k}f`)(v) + "%");

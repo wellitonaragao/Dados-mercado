@@ -22,6 +22,8 @@ Status:
 """
 from __future__ import annotations
 
+import caminhos  # noqa: F401  (acha os programas das outras pastas)
+
 import io
 import random
 import sys
@@ -34,7 +36,6 @@ import numpy as np
 import pandas as pd
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comum import fred_serie
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "dados"

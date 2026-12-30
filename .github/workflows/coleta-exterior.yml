@@ -43,15 +43,15 @@ jobs:
         id: coleta
         run: |
           if [ "${{ github.event.inputs.aceitar_saltos }}" = "true" ]; then
-            python scripts/coletar.py --aceitar-saltos
+            python scripts/coleta/coletar.py --aceitar-saltos
           else
-            python scripts/coletar.py
+            python scripts/coleta/coletar.py
           fi
 
       - name: Calcular o índice 80/20
         shell: bash
         run: |
-          python scripts/indice_8020.py 2>&1 | tee /tmp/indice.log && exit 0
+          python scripts/contas/indice_8020.py 2>&1 | tee /tmp/indice.log && exit 0
           echo "Cálculo do índice 80/20: $(tail -n 1 /tmp/indice.log)" > erro_coleta.txt
           echo "::error title=O índice 80/20 não foi calculado::$(tail -n 1 /tmp/indice.log)"
           exit 1
@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          python scripts/trava_dados.py || echo "::error::a trava dos dados não rodou"  # o histórico só cresce: linha que sumiu volta
+          python scripts/coleta/trava_dados.py || echo "::error::a trava dos dados não rodou"  # o histórico só cresce: linha que sumiu volta
           git add data
           if git diff --cached --quiet; then
             echo "Nenhuma linha nova."

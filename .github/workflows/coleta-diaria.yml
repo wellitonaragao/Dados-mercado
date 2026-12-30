@@ -1,5 +1,5 @@
 name: Coleta diária de dados de mercado
-# o nome da rodada termina com o tipo dela: scripts/vigia_coletas.py lê daí o que já rodou no dia
+# o nome da rodada termina com o tipo dela: scripts/coleta/vigia_coletas.py lê daí o que já rodou no dia
 run-name: "Coleta de mercado: ${{ inputs.data_inicio && 'intervalo' || inputs.modo || github.event.schedule == '0 11 * * 1-5' && 'manha' || github.event.schedule == '10 14 * * 1-5' && 'meio-dia' || (github.event.schedule == '10 21 * * 1-5' || github.event.schedule == '50 21 * * 1-5') && 'fechamento' || 'completa' }}"
 
 on:
@@ -98,7 +98,7 @@ jobs:
         # roda mesmo se uma base da B3 falhou no passo anterior; nas rodadas curtas da tarde fica para a completa
         if: ${{ !cancelled() && (steps.modo.outputs.modo == 'completa' || steps.modo.outputs.modo == 'manha') }}
         continue-on-error: true
-        run: python scripts/coletar_analises.py
+        run: python scripts/coleta/coletar_analises.py
 
       # Crédito privado na CVM (FIDC, captação dos fundos de crédito e carteira dos fundos): arquivos grandes, então passo
       # próprio, com limite de tempo e poucos arquivos por rodada; o histórico se completa em alguns dias.
@@ -107,9 +107,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: |
-          python scripts/fidc.py || echo "::warning::FIDC com falha"
-          python scripts/fluxo_credito.py || echo "::warning::fluxo dos fundos de crédito com falha"
-          python scripts/fundos_carteira.py || echo "::warning::carteira dos fundos com falha"
+          python scripts/coleta/fidc.py || echo "::warning::FIDC com falha"
+          python scripts/coleta/fluxo_credito.py || echo "::warning::fluxo dos fundos de crédito com falha"
+          python scripts/coleta/fundos_carteira.py || echo "::warning::carteira dos fundos com falha"
 
       # Grava os dados antes de gerar a página. Se alguém publicou no main durante a coleta, traz essas mudanças
       # (rebase; em conflito de dados vale o que acabou de ser coletado) e tenta de novo, para não perder a rodada.
@@ -118,7 +118,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python scripts/trava_dados.py || echo "::error::a trava dos dados não rodou"  # o histórico só cresce: linha que sumiu volta
+          python scripts/coleta/trava_dados.py || echo "::error::a trava dos dados não rodou"  # o histórico só cresce: linha que sumiu volta
           git add dados config
           if git diff --cached --quiet; then
             echo "Nada novo para gravar."
@@ -208,7 +208,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/arquivo_b3.py
+        run: python scripts/coleta/arquivo_b3.py
 
   publicar:
     needs: coletar

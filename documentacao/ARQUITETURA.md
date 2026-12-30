@@ -9,8 +9,8 @@ Fontes públicas ──> scripts/*.py (coletores) ──> dados/*.csv, data/*.cs
 ```
 
 - Cada página traz só os próprios dados, num bloco JSON (`dados-da-pagina`). O estilo, o código e o catálogo são iguais em todas e ficam em `docs/vendor/` (`estilo.css`, `site.js`, `catalogo.js`), gravados por `separar()` em `gerar_painel.py`; o `?v=` do endereço muda quando o conteúdo muda. O modelo continua num arquivo só.
-- Todo o visual e a interação estão em `scripts/tela/` (`base.html`, `estilo/*.css` e `codigo/*.js`, com D3), um arquivo por página ou assunto. `scripts/modelo_tela.py` junta tudo na ordem do número do nome. Cada seção nasce da função `secao(titulo, sub)`.
-- Os dados de cada página vão dentro do próprio arquivo, em formato menor (`scripts/compacta.py`: datas guardadas uma vez e tabelas por coluna). A função `expandir()` do modelo refaz tudo ao abrir; o resto do código lê `D` como antes.
+- Todo o visual e a interação estão em `scripts/tela/` (`base.html`, `estilo/*.css` e `codigo/*.js`, com D3), um arquivo por página ou assunto. `scripts/pagina/modelo_tela.py` junta tudo na ordem do número do nome. Cada seção nasce da função `secao(titulo, sub)`.
+- Os dados de cada página vão dentro do próprio arquivo, em formato menor (`scripts/pagina/compacta.py`: datas guardadas uma vez e tabelas por coluna). A função `expandir()` do modelo refaz tudo ao abrir; o resto do código lê `D` como antes.
 - Pontos fortes: zero servidor, zero custo, histórico versionado, fácil de auditar.
 - Pontos fracos: as partes da tela dividem o mesmo escopo (sem módulos) e não há separação entre dado bruto, tratado e validado.
 - Para achar de onde vem um número: [COMO_AUDITAR.md](COMO_AUDITAR.md) e o [MAPA.md](MAPA.md), gerado por `scripts/mapa_auditoria.py`.
@@ -62,16 +62,16 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 ### O que a etapa 15 entregou
 
-- **Catálogo das séries** (`config/catalogo/series.json`, 85 arquivos) e `scripts/catalogo_series.py`, que lê cada CSV sem alterá-lo e calcula linhas, colunas, células vazias, linhas repetidas, primeira e última data e a situação: em dia, atrasada, sem coleta automática, histórico importado, série encerrada pela fonte, sem prazo definido ou arquivo ausente. A tolerância de atraso depende da frequência (6 dias corridos para diária, 11 semanal, 75 mensal, 200 trimestral...). Arquivos com várias frequências ficam "sem prazo definido" em vez de receber um prazo inventado.
+- **Catálogo das séries** (`config/catalogo/series.json`, 85 arquivos) e `scripts/pagina/catalogo_series.py`, que lê cada CSV sem alterá-lo e calcula linhas, colunas, células vazias, linhas repetidas, primeira e última data e a situação: em dia, atrasada, sem coleta automática, histórico importado, série encerrada pela fonte, sem prazo definido ou arquivo ausente. A tolerância de atraso depende da frequência (6 dias corridos para diária, 11 semanal, 75 mensal, 200 trimestral...). Arquivos com várias frequências ficam "sem prazo definido" em vez de receber um prazo inventado.
 - **Página Dados** (`dados.html`): qualidade dos dados, catálogo pesquisável e explorador. O explorador baixa o CSV do repositório só quando a pessoa pede (carregamento sob demanda), desenha a série, mostra células vazias sem preenchê-las e só oferece download quando a fonte libera a redistribuição.
-- **Versões históricas (vintages)**: o Git já guarda cada versão de cada CSV. `scripts/vintage.py ARQUIVO DATA` devolve o arquivo como estava naquela data e `--lista` mostra quando mudou. O histórico do Git começa em 14/12/2026, então versões anteriores não existem; no GitHub Actions é preciso `fetch-depth: 0`. As séries com revisão já registrada pelo coletor continuam em `data/revisoes.csv`.
-- **Teste de fumaça** (`testes/fumaca/`): o workflow de testes gera o site e abre cada página num navegador simulado (jsdom) com o D3 e o Lucide publicados em `docs/vendor/` (atualizados por `scripts/bibliotecas.py` e pelo workflow `bibliotecas.yml`). Falha se aparecer erro de JavaScript, se uma página não desenhar seções, se o glossário vier vazio, se a ficha "Entenda" não abrir ou se o explorador não desenhar o gráfico. Não confere a aparência; isso ainda pede um navegador de verdade.
+- **Versões históricas (vintages)**: o Git já guarda cada versão de cada CSV. `scripts/contas/vintage.py ARQUIVO DATA` devolve o arquivo como estava naquela data e `--lista` mostra quando mudou. O histórico do Git começa em 14/12/2026, então versões anteriores não existem; no GitHub Actions é preciso `fetch-depth: 0`. As séries com revisão já registrada pelo coletor continuam em `data/revisoes.csv`.
+- **Teste de fumaça** (`testes/fumaca/`): o workflow de testes gera o site e abre cada página num navegador simulado (jsdom) com o D3 e o Lucide publicados em `docs/vendor/` (atualizados por `scripts/pagina/bibliotecas.py` e pelo workflow `bibliotecas.yml`). Falha se aparecer erro de JavaScript, se uma página não desenhar seções, se o glossário vier vazio, se a ficha "Entenda" não abrir ou se o explorador não desenhar o gráfico. Não confere a aparência; isso ainda pede um navegador de verdade.
 - **Teste das fontes**: continua com o `auditoria.yml` (manual), que compara o que está gravado com a fonte. A etapa 15 não criou um segundo teste de fontes.
 - **Camadas físicas** (`bruto/`, `validado/`, `analitico/`) não foram criadas: os CSVs continuam onde estão, porque mover arquivos quebraria coletores e endereços usados por terceiros. A validação acontece nos testes e na página Dados.
 
 ### O que a etapa 02 entregou
 
-- **Visão geral do mercado** na página inicial. `scripts/visao_geral.py` lê os CSVs já coletados (`bcb_sgs`, `externo_fred`, `mercados_globais`, Focus anual e 12 meses) e as curvas que o site já monta a partir dos ajustes da B3 e da ANBIMA. Calcula variações, percentis e as regras do "O que mudou?" na geração do site; o navegador só desenha.
+- **Visão geral do mercado** na página inicial. `scripts/contas/visao_geral.py` lê os CSVs já coletados (`bcb_sgs`, `externo_fred`, `mercados_globais`, Focus anual e 12 meses) e as curvas que o site já monta a partir dos ajustes da B3 e da ANBIMA. Calcula variações, percentis e as regras do "O que mudou?" na geração do site; o navegador só desenha.
 - **Configuração em JSON** (`config/visao_geral.json`): lista dos indicadores com fonte, unidade, frequência, tipo de variação (bps para taxas, % para preços, pontos para índices de nível), ficha do catálogo e se é expectativa; limiares das regras; textos de "Entenda o cenário" e das divulgações. Mudar uma regra ou incluir um indicador não exige mexer em código.
 - **Regras** (todas visíveis na página): movimento fora do comum quando a variação do dia passa de 2 desvios-padrão dos últimos 252 pregões; revisão do Focus quando a mediana muda mais que o limiar em 4 semanas; inclinação relevante quando a diferença entre 10 anos e 1 ano (Brasil) ou 10 e 2 anos (EUA) muda 25 ou 15 bps em um mês; extremo quando o percentil em 10 anos passa de 95 ou fica abaixo de 5 (destaque a partir de 90 e 10); séries com menos de 5 anos de histórico e expectativas ficam fora dos extremos.
 - **Variações**: cada janela procura o último dado até a data de referência, com folga (7 dias para dia e semana, 10 para mês, 40 para séries mensais). Sem referência dentro da folga, a célula fica vazia; nunca vira zero nem repete o valor anterior.
@@ -83,57 +83,57 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 ### O que a etapa 03 entregou
 
-- **Módulo de renda fixa** (`scripts/renda_fixa.py`): lê `dados/b3/ajustes.csv` (DI1 e NTN-B), o resumo diário da B3, o Focus, o SGS, o FRED e a ETTJ da ANBIMA já coletados e monta, na geração do site, um único bloco `rf` para a página Juros. Leva cerca de 1 minuto no GitHub Actions; se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração, sem derrubar o resto.
+- **Módulo de renda fixa** (`scripts/contas/renda_fixa.py`): lê `dados/b3/ajustes.csv` (DI1 e NTN-B), o resumo diário da B3, o Focus, o SGS, o FRED e a ETTJ da ANBIMA já coletados e monta, na geração do site, um único bloco `rf` para a página Juros. Leva cerca de 1 minuto no GitHub Actions; se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração, sem derrubar o resto.
 - **Configuração** em `config/renda_fixa.json` (limiares, liquidez mínima, suavização da Selic implícita, choques, horizontes e os 10 temas do "Entenda a renda fixa") e `config/copom_calendario.json` (datas futuras do Copom, com fonte e data da conferência). As reuniões passadas continuam vindo de `dados/macro/copom.csv`.
 - **Cálculos no Python, interação no navegador**: curvas, ajustes NS/NSS e Svensson, PCA, Selic implícita e históricos são calculados na geração. Calculadora, carry, choques, comparação e o prêmio da Selic são recalculados no navegador a partir das curvas já prontas, sem baixar mais nada.
 - **Nada de dado novo inventado**: onde falta histórico (vértices reais curtos antes de 2022 e 2024), a série começa mais tarde e a página diz por quê.
 
 ### O que a etapa 04 entregou
 
-- **Coletor** `scripts/monetario.py`, chamado por `scripts/macro.py atualizar` (coleta diária): SGS monetário e de crédito, estatísticas completas do Focus (anual e por reunião) e textos dos comunicados e atas do Copom pela API pública do site do BC. Regrava só a janela recente; o histórico fica.
-- **Módulo** `scripts/politica_monetaria.py`: monta o bloco `pm` da página Brasil a partir dos arquivos coletados e do bloco de renda fixa da etapa 03 (Selic implícita e inflação implícita), sem baixar nada na geração. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Coletor** `scripts/coleta/monetario.py`, chamado por `scripts/coleta/macro.py atualizar` (coleta diária): SGS monetário e de crédito, estatísticas completas do Focus (anual e por reunião) e textos dos comunicados e atas do Copom pela API pública do site do BC. Regrava só a janela recente; o histórico fica.
+- **Módulo** `scripts/contas/politica_monetaria.py`: monta o bloco `pm` da página Brasil a partir dos arquivos coletados e do bloco de renda fixa da etapa 03 (Selic implícita e inflação implícita), sem baixar nada na geração. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
 - **Configuração** em `config/politica_monetaria.json`: regras (janelas de revisão, limiar de desancoragem, vértices da reação, anos do estudo), lista de palavras do tom, nós e ligações do diagrama de transmissão, quadro de impactos nos investimentos, 10 temas e referências. As metas de inflação continuam só em `config/metas_inflacao.json`.
 - **Cálculos no Python, interação no navegador**: ciclos, tom, comparação de textos, reação e estudo dos ciclos são calculados na geração. A regra de Taylor e o diagrama reagem no navegador.
 
 ### O que a etapa 05 entregou
 
-- **Coletor** `scripts/fiscal_divida.py`, chamado por `scripts/macro.py atualizar` (coleta diária) depois do fiscal antigo: acha o anexo mais recente do Relatório Mensal da Dívida pelas páginas do Tesouro Transparente, lê emissões e resgates e fatores de variação pelo CKAN, e baixa as planilhas da IFI, do Prisma Fiscal e dos gastos tributários. Cada parte falha sozinha e entra na contagem de erros da coleta; uma planilha com formato inesperado levanta erro em vez de gravar dado errado.
-- **Módulo** `scripts/politica_fiscal.py`: monta o bloco `pf` da página Fiscal só com arquivos já coletados. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Coletor** `scripts/coleta/fiscal_divida.py`, chamado por `scripts/coleta/macro.py atualizar` (coleta diária) depois do fiscal antigo: acha o anexo mais recente do Relatório Mensal da Dívida pelas páginas do Tesouro Transparente, lê emissões e resgates e fatores de variação pelo CKAN, e baixa as planilhas da IFI, do Prisma Fiscal e dos gastos tributários. Cada parte falha sozinha e entra na contagem de erros da coleta; uma planilha com formato inesperado levanta erro em vez de gravar dado errado.
+- **Módulo** `scripts/contas/politica_fiscal.py`: monta o bloco `pf` da página Fiscal só com arquivos já coletados. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
 - **Configuração** em `config/politica_fiscal.json`: cenários do simulador, quadro dos conceitos, notas de abrangência, 10 temas, catálogo de fontes e referências.
 - **Simulador no navegador**: a conta da dívida roda na página com a mesma fórmula do Python (`primario_estabilizador`, `decompor`), conferida pelos testes.
 
 ### O que a etapa 06 entregou
 
-- **Coletor** `scripts/economia_real.py`, chamado por `scripts/macro.py atualizar` antes do fluxo da B3: SIDRA (IPCA por grupo, IPP, PIB trimestral, PMC ampliada, PNAD), ONS (carga de energia), Comex Stat (POST na API pública) e SGS (confiança e concessões, em janelas de 10 anos). Cada parte falha sozinha e entra na contagem de erros. A gravação troca as linhas pela chave e manda o valor antigo de qualquer linha revisada para `dados/economia/revisoes.csv`.
-- **Módulo** `scripts/economia_painel.py`: monta o bloco `er` da página Atividade com os arquivos já coletados, calcula os nowcasts e a avaliação fora da amostra e guarda os nowcasts correntes em `dados/economia/nowcasts.csv` só quando mudam. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Coletor** `scripts/coleta/economia_real.py`, chamado por `scripts/coleta/macro.py atualizar` antes do fluxo da B3: SIDRA (IPCA por grupo, IPP, PIB trimestral, PMC ampliada, PNAD), ONS (carga de energia), Comex Stat (POST na API pública) e SGS (confiança e concessões, em janelas de 10 anos). Cada parte falha sozinha e entra na contagem de erros. A gravação troca as linhas pela chave e manda o valor antigo de qualquer linha revisada para `dados/economia/revisoes.csv`.
+- **Módulo** `scripts/contas/economia_painel.py`: monta o bloco `er` da página Atividade com os arquivos já coletados, calcula os nowcasts e a avaliação fora da amostra e guarda os nowcasts correntes em `dados/economia/nowcasts.csv` só quando mudam. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
 - **Configuração** em `config/economia_real.json`: notas, limitações por divulgação, 11 temas, fontes e referências.
 
 
 ### O que a etapa 09 entregou
 
-- **Coletor** `scripts/credito_privado.py`, chamado por `scripts/macro.py atualizar` (tarefa "Crédito privado"): arquivo diário de debêntures da ANBIMA (um `.csv.gz` por dia em `dados/credito/debentures_anbima/AAAA/`, só os dias que faltam), ofertas da CVM, setores do cadastro e indicadores das DFP. Uma fonte com problema mantém o arquivo anterior; um arquivo novo muito menor que o anterior não é gravado.
-- **Módulo** `scripts/credito_privado_painel.py`: monta o bloco `cp` da página Juros só com arquivos já coletados (debêntures, IDA, CVM, SGS e FRED). As séries diárias do FRED vão em frequência semanal para a página, com o último ponto na data real. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Coletor** `scripts/coleta/credito_privado.py`, chamado por `scripts/coleta/macro.py atualizar` (tarefa "Crédito privado"): arquivo diário de debêntures da ANBIMA (um `.csv.gz` por dia em `dados/credito/debentures_anbima/AAAA/`, só os dias que faltam), ofertas da CVM, setores do cadastro e indicadores das DFP. Uma fonte com problema mantém o arquivo anterior; um arquivo novo muito menor que o anterior não é gravado.
+- **Módulo** `scripts/contas/credito_privado_painel.py`: monta o bloco `cp` da página Juros só com arquivos já coletados (debêntures, IDA, CVM, SGS e FRED). As séries diárias do FRED vão em frequência semanal para a página, com o último ponto na data real. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
 - **Configuração** em `config/credito_privado.json`: notas, 10 temas, fontes com a situação de cada uma, limitações e referências.
 - **Simulador no navegador**: perda esperada, spread de equilíbrio e perdas da carteira pelo modelo de Vasicek, com a normal inversa calculada na página.
 
 ### O que a etapa 10 entregou
 
-- **Módulo** `scripts/indicadores_proprios.py`: lê só arquivos já coletados (SGS, Focus, B3, ANBIMA, Tesouro, FRED, OCDE e Yahoo) e monta o bloco `ip` da página Brasil. Não há coletor novo. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
+- **Módulo** `scripts/contas/indicadores_proprios.py`: lê só arquivos já coletados (SGS, Focus, B3, ANBIMA, Tesouro, FRED, OCDE e Yahoo) e monta o bloco `ip` da página Brasil. Não há coletor novo. Se falhar, a página sai sem a aba e a falha entra na lista de falhas da geração.
 - **Configuração** em `config/indicadores_proprios.json`: componentes com fonte, unidade, transformação, sinal e peso; parâmetros; histórico de versões; o que não foi implementado e por quê; conceitos, "Entenda", fórmulas e referências.
 - **Registro**: a geração acrescenta a `dados/indicadores/publicados.csv` os valores novos ou revisados, que a coleta diária seguinte grava no repositório.
 - **Simulador no navegador**: refaz o índice com os z-scores publicados e os pesos do leitor, sem salvar nada.
-- **Retornos mensais** das classes de ativos passaram a ser montados por `retornos_mensais()` em `scripts/analises_macro.py`, usada pelas análises macro e pelos regimes.
+- **Retornos mensais** das classes de ativos passaram a ser montados por `retornos_mensais()` em `scripts/contas/analises_macro.py`, usada pelas análises macro e pelos regimes.
 
 ### O que a etapa 11 entregou
 
-- **Núcleo estatístico** `scripts/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Academia (até 15/12/2026, na página Dados) pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
-- **Base** `docs/quantlab.json`, montada por `scripts/quantlab.py` a partir dos arquivos já coletados (sem coletor novo) e baixada só quando a aba Quant Lab abre. Se a montagem falhar, a página sai sem a aba e a falha entra na lista da geração.
+- **Núcleo estatístico** `scripts/tela/avulsos/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Academia (até 15/12/2026, na página Dados) pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
+- **Base** `docs/quantlab.json`, montada por `scripts/contas/quantlab.py` a partir dos arquivos já coletados (sem coletor novo) e baixada só quando a aba Quant Lab abre. Se a montagem falhar, a página sai sem a aba e a falha entra na lista da geração.
 - **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
 - **Interface** em `scripts/tela/codigo/360_quant_lab.js` (`visaoQuantLab`), aba "Quant Lab" (desde 15/12/2026 no grupo Macro Academy, `academia.html#quantlab`); a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
 
 ### O que a etapa 12 entregou
 
-- **Coletores** `scripts/fomc_textos.py` (textos do FOMC em `dados/macro/fomc_textos.json`, só acrescenta) e o briefing do dia (`scripts/research.py`, grava `dados/research/briefings/AAAA-MM-DD.json` com versões), os dois chamados por `scripts/coletar_analises.py`, etapa que não derruba a coleta se falhar.
+- **Coletores** `scripts/coleta/fomc_textos.py` (textos do FOMC em `dados/macro/fomc_textos.json`, só acrescenta) e o briefing do dia (`scripts/contas/research.py`, grava `dados/research/briefings/AAAA-MM-DD.json` com versões), os dois chamados por `scripts/coleta/coletar_analises.py`, etapa que não derruba a coleta se falhar.
 - **Configuração** `config/research.json` (áreas, indicadores, regras, temas, léxico do Fed) e `config/research_revisao.json` (revisão humana).
 - **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings ficam guardados em `dados/research/briefings/`. Interface em `scripts/tela/codigo/400_bancos_centrais_e_conceitos.js` (funções `rs*`).
 - **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
@@ -141,7 +141,7 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 ### O que a etapa 14 entregou
 
-- **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura. Cada aula tem `introducao` (o resumo à vista) e `completo` (seções `{titulo, paragrafos}` do conteúdo completo, desde 18/12/2026); o completo vai para `docs/academia_completo.json` e a página só o baixa quando a pessoa abre o bloco.
-- **Montagem** `scripts/academia.py` (`carregar`, `validar`, `para_site`, `aulas_por_termo`), chamado por `scripts/gerar_painel.py`, que gera `docs/academia.html` com o núcleo do Quant Lab embutido. Se o conteúdo falhar na validação, a página sai sem a Academia e a falha entra na lista da geração.
+- **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/pagina/academia.py` lista os problemas de estrutura. Cada aula tem `introducao` (o resumo à vista) e `completo` (seções `{titulo, paragrafos}` do conteúdo completo, desde 18/12/2026); o completo vai para `docs/academia_completo.json` e a página só o baixa quando a pessoa abre o bloco.
+- **Montagem** `scripts/pagina/academia.py` (`carregar`, `validar`, `para_site`, `aulas_por_termo`), chamado por `scripts/gerar_painel.py`, que gera `docs/academia.html` com o núcleo do Quant Lab embutido. Se o conteúdo falhar na validação, a página sai sem a Academia e a falha entra na lista da geração.
 - **Interface** em `scripts/tela/codigo/370_academia.js` a `390_academia_casos_e_progresso.js` (funções `ac*` e `AC_LABS`), grupo "Macro Academy" no menu com as abas Academia, Laboratórios, Casos e Progresso. Uma aula abre por `academia.html?aula=<id>#academia`. Os gráficos baixam `docs/quantlab.json` só quando a aba abre.
 - **Testes** `testes/test_academia.py` (estrutura, ligações com o site, glossário e respostas numéricas) e as quatro abas e duas aulas no teste de fumaça.

@@ -1,4 +1,4 @@
-// ---------------- página Exterior: Global Macro – EUA detalhado, fiscal americano e comparação entre economias (etapa 07; dados de scripts/global_painel.py)
+// ---------------- página Exterior: Global Macro – EUA detalhado, fiscal americano e comparação entre economias (etapa 07; dados de scripts/contas/global_painel.py)
 const GM = D.gm || {};
 const gmNota = (s, k) => {
   const t = ((GM.cfg || {}).notas || {})[k];
@@ -44,7 +44,7 @@ function gmCalor(s, CP) {
     ),
   );
 }
-// Projeções do Fed (SEP) contra os futuros, inflação subjacente e risco geopolítico (dados de scripts/extra_painel.py).
+// Projeções do Fed (SEP) contra os futuros, inflação subjacente e risco geopolítico (dados de scripts/contas/extra_painel.py).
 function gmProjecoesFed(est) {
   const P = (GM.extra || {}).sep;
   if (!P || !(P.tabela || []).length) return;

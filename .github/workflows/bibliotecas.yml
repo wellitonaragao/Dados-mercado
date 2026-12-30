@@ -1,6 +1,6 @@
 name: Atualizar bibliotecas do site (D3 e Lucide)
 
-# Uma vez por semana baixa do npm a versão nova do D3 e do Lucide (regras em scripts/bibliotecas.py), testa o site com
+# Uma vez por semana baixa do npm a versão nova do D3 e do Lucide (regras em scripts/pagina/bibliotecas.py), testa o site com
 # ela e só então grava na main e republica. Se algo falhar, o site segue com a versão anterior e a rodada fica vermelha.
 on:
   schedule:
@@ -33,7 +33,7 @@ jobs:
       - name: Procurar versão nova
         id: baixar
         run: |
-          python scripts/bibliotecas.py || echo "erro=1" >> "$GITHUB_OUTPUT"
+          python scripts/pagina/bibliotecas.py || echo "erro=1" >> "$GITHUB_OUTPUT"
           git diff --quiet -- scripts/vendor || echo "mudou=1" >> "$GITHUB_OUTPUT"
 
       - name: Testar o site com a versão nova

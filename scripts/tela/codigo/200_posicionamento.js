@@ -301,7 +301,7 @@ function visaoAnalise() {
     );
     // "Números de hoje" saiu (lista de 15/12): os mesmos números estão na faixa de cotações e no Resumo
   }
-  // retorno esperado por classe (scripts/retorno_esperado.py): só dados de mercado e Focus, sem premissa manual
+  // retorno esperado por classe (scripts/contas/retorno_esperado.py): só dados de mercado e Focus, sem premissa manual
   function abaRetorno() {
     const RE = D.retorno_esperado,
       er = ESTADO.retorno || (ESTADO.retorno = {hip: "carrego", vis: "nominal"});
@@ -456,7 +456,7 @@ function visaoAnalise() {
       }),
     );
   }
-  // sugestão de alocação (scripts/alocacao_sugerida.py): sinal de preço + visão do cenário, por classe
+  // sugestão de alocação (scripts/contas/alocacao_sugerida.py): sinal de preço + visão do cenário, por classe
   function abaAlocacao() {
     const A = D.alocacao,
       LS = A.linhas;
