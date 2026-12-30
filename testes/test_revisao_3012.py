@@ -6,12 +6,13 @@ import pandas as pd
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import gerar_painel as gp  # noqa: E402
 import macro_painel as mp  # noqa: E402
 
 
 def test_separar_tira_o_comum_da_pagina(tmp_path):
-    modelo = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+    modelo = modelo_tela.montar()
     pagina = gp.separar(modelo, tmp_path, {"a": "</script>"})
     assert len(pagina) < 60_000 and "<style>" not in pagina
     assert pagina.count("/*__DADOS__*/") == 1 and pagina.count("/*__QUANTLAB__*/") == 1

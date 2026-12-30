@@ -7,6 +7,7 @@ import pandas as pd
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import catalogo_series as cs  # noqa: E402
 
 
@@ -82,7 +83,7 @@ def test_contraste_dos_textos_no_modo_claro():
         return (x + 0.05) / (y + 0.05)
 
     import re
-    m = (RAIZ / "scripts/painel_modelo.html").read_text(encoding="utf-8")
+    m = modelo_tela.montar()
     assert ".pill.verde{background:var(--pos-suave);color:var(--pos)}" in m
     assert ".vg-na{color:var(--cinza-600)}" in m and "--cinza-600:var(--texto-2)" in m
     # As cores saem das variáveis da fundação: confere os pares de texto nos dois modos.

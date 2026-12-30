@@ -1,4 +1,4 @@
-"""Dados das páginas em formato menor. A função expandir() de scripts/painel_modelo.html refaz tudo no navegador, sem perder nada.
+"""Dados das páginas em formato menor. A função expandir() de scripts/tela/codigo/010_utilidades.js refaz tudo no navegador, sem perder nada.
 
 - Lista de datas: a primeira data e os dias até a seguinte, guardada uma vez só (muitas séries têm as mesmas datas).
 - Tabela (linhas do mesmo tamanho): por coluna; coluna de textos repetidos vira a lista de textos e a posição de cada linha nela.

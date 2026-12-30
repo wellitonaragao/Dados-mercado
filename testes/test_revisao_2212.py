@@ -12,6 +12,7 @@ import pytest
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import analise_numeros as an  # noqa: E402
 import bolsa_pl  # noqa: E402
 import comum  # noqa: E402
@@ -25,7 +26,7 @@ import mundo_painel as mu  # noqa: E402
 import resumo_diario as rd  # noqa: E402
 import retorno_esperado as re_  # noqa: E402
 
-MODELO = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+MODELO = modelo_tela.montar()
 
 
 # ---------------------------------------------------------------- fundos e bolsa

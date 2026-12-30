@@ -1,4 +1,4 @@
-"""Dados das páginas em formato menor (scripts/compacta.py): a volta no navegador (expandir, em painel_modelo.html) devolve tudo igual."""
+"""Dados das páginas em formato menor (scripts/compacta.py): a volta no navegador (expandir, em scripts/tela/codigo) devolve tudo igual."""
 import json
 import re
 import shutil
@@ -10,10 +10,11 @@ import pytest
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 from compacta import compactar  # noqa: E402
 
 NODE = shutil.which("node")
-FUNCAO = re.search(r"^function expandir\(p\) \{.*?^\}", (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8"), re.S | re.M).group(0)
+FUNCAO = re.search(r"^function expandir\(p\) \{.*?^\}", modelo_tela.montar(), re.S | re.M).group(0)
 
 
 def ida_e_volta(d, tmp_path):

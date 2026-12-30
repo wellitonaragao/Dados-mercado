@@ -1,0 +1,74 @@
+/* ===== modo noturno (botão no topo; escolha guardada no navegador) ===== */
+#btn-tema{flex:none;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;justify-content:center;background:transparent;color:var(--banda-texto-2);border:1px solid var(--banda-borda);border-radius:var(--raio-2);padding:0 12px;font-weight:500;font-size:14px;margin-right:8px}
+#btn-tema:hover{color:var(--banda-texto);border-color:var(--banda-borda);background:var(--banda-hover)}
+#btn-tema svg{width:17px;height:17px}
+#btn-tema:focus-visible{outline:2px solid var(--banda-texto);outline-offset:2px}
+@media (max-width:767.98px){#btn-tema .txt{display:none}#btn-tema{padding:0;margin-right:8px}}
+h2.grupo-secoes{font-size:16px;color:var(--texto-2);margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--linha-forte)}
+h2.grupo-secoes:first-child{margin-top:4px}
+abbr.termo{position:relative}abbr.termo:focus::after{content:attr(title);position:absolute;left:0;top:1.6em;z-index:5;width:max-content;max-width:260px;white-space:normal;background:var(--texto);color:var(--sobre-marca);font-size:12.5px;line-height:1.4;padding:8px 8px;border-radius:var(--raio-2)}
+abbr.termo{text-decoration:underline dotted var(--texto-3);text-underline-offset:3px;cursor:help}
+a.pill{text-decoration:none}a.pill:hover{text-decoration:underline}a.pill svg{width:12px;height:12px;vertical-align:-2px;margin-left:4px}
+html[data-tema=escuro]{color-scheme:dark}html[data-tema=escuro] .busca{border-color:var(--linha);box-shadow:none}html[data-tema=escuro] .frase{border-color:var(--linha)}html[data-tema=escuro] .tip{border-color:var(--linha);color:var(--texto)}html[data-tema=escuro] h3{color:var(--texto)}html[data-tema=escuro] input{background:var(--superficie);color:var(--texto);border-color:var(--linha-forte)}html[data-tema=escuro] .busca-item:hover,html[data-tema=escuro] .busca-item:focus-visible{background:var(--superficie-2)}html[data-tema=escuro] .selic-stage{background:var(--banda-palco-escuro)}html[data-tema=escuro] .lista-leituras a,html[data-tema=escuro] .tema .fontes a,html[data-tema=escuro] .evento .ler{color:var(--marca)}html[data-tema=escuro] .tema{color:var(--texto)}html[data-tema=escuro] abbr.termo:focus::after{color:var(--fundo)}
+/* ===== ajustes de design (dez/2026) ===== */
+/* o topo recolhe ao rolar e as abas ficam presas no alto da tela */
+header.banda{position:sticky;top:calc(-1 * var(--recolhe,0px));z-index:20}
+/* barras que rolam para o lado (abas e subabas no celular): somem suave na borda enquanto há mais itens */
+.rola-mais{-webkit-mask-image:linear-gradient(90deg,var(--mascara) calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,var(--mascara) calc(100% - 40px),transparent)}
+@media (max-width:767.98px){
+  .banda .sub{display:none}
+  .subabas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-12px;margin-right:-12px;padding:2px 12px}
+  .subabas::-webkit-scrollbar{display:none}
+  .subabas button{flex:none}
+}
+/* ===== celular (dez/2026) ===== */
+.rola-antes{-webkit-mask-image:linear-gradient(90deg,transparent,var(--mascara) 40px);mask-image:linear-gradient(90deg,transparent,var(--mascara) 40px)}
+.rola-ambos{-webkit-mask-image:linear-gradient(90deg,transparent,var(--mascara) 40px,var(--mascara) calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,var(--mascara) 40px,var(--mascara) calc(100% - 40px),transparent)}
+table.calor td.rot small{font-size:12px}
+@media (max-width:767.98px){
+  /* tabelas largas: a primeira coluna fica parada enquanto o resto rola */
+  .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:not(.dia)>td:first-child,.tabela-wrap>table:not(.calor):not(.texto):not(.termo) thead th:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--linha)}
+  .tabela-wrap>table:not(.calor):not(.texto):not(.termo) tbody tr:not(.dia)>td:first-child{background:var(--superficie)}
+  html[data-tema=escuro] .tabela-wrap>table:not(.calor):not(.texto):not(.termo) thead th:first-child{box-shadow:1px 0 0 var(--linha-forte)}
+  /* nome comprido na primeira coluna quebra em linhas; sem isto ele ocupava a tela toda e nenhum número aparecia */
+  .tabela-wrap>table.nome-largo tr:not(.dia)>:first-child:not([colspan]){width:40vw;min-width:40vw;max-width:40vw;white-space:normal;overflow-wrap:break-word}
+  .tabela-wrap>table tr>td:nth-child(2):last-child{white-space:normal}
+  .tabela-wrap>table.nome-largo thead th:first-child :is(button,span){white-space:normal;text-align:left}
+  /* termômetro fiscal: cada indicador vira um cartão em vez de uma coluna espremida */
+  table.termo{width:100%}
+  table.termo thead{display:none}
+  table.termo tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:12px 0;border-bottom:1px solid var(--linha);background:none!important}
+  table.termo td{display:block;border:0;padding:1px 0;max-width:none!important;text-align:left;white-space:normal}
+  table.termo .t-bloco{order:1;font-size:13px;color:var(--cinza-600)}
+  table.termo .t-dir{order:2;justify-self:end;font-size:13px}
+  table.termo .t-ind{order:3;grid-column:1/-1;font-weight:600;color:var(--texto);font-size:15px;line-height:1.35;margin-top:2px}
+  table.termo .t-val{order:4;grid-column:1/-1;font-size:14px;line-height:1.45}
+  table.termo .t-regra{order:5;grid-column:1/-1;font-size:13px;color:var(--cinza-600);line-height:1.45;margin-top:2px}
+  table.termo .t-regra::before{content:"Regra: ";font-weight:600}
+  table.termo .t-data{order:6;grid-column:1/-1;font-size:13px;color:var(--cinza-600)}
+  table.termo .t-data::before{content:"Dado de ";font-weight:600}
+  /* campos: 16px evita o zoom automático do iPhone ao tocar */
+  input[type=date],input[type=number],select{font-size:16px}
+}
+@media (pointer:coarse){
+  /* alvos de toque de pelo menos 44px */
+  .pick{min-height:44px;padding:0 12px;font-size:14px}
+  .picks{gap:8px}
+  .pick input{width:16px;height:16px}
+  .multisel>summary{min-height:44px;font-size:14px}.ms-item{min-height:40px;font-size:14px}
+  .ms-lista{position:static;width:auto;margin-top:4px;box-shadow:none}.multisel{flex:1 1 100%}
+  input[type=date],input[type=number]{min-height:44px;padding:0 12px}
+  .explica summary{min-height:44px}
+  details:not(.evento):not(.explica)>summary{padding:12px 0}
+  .bloco h2 a.pill{position:relative}
+  .bloco h2 a.pill::after{content:"";position:absolute;inset:-12px -6px}
+  .lista-leituras li{padding:8px 0}
+  .lista-leituras a{display:inline-block;padding:4px 0}
+}
+/* faixa de números: some suave na borda em vez de cortar o número */
+.ticker-in{-webkit-mask-image:linear-gradient(90deg,transparent,var(--mascara) 32px,var(--mascara) calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,var(--mascara) 32px,var(--mascara) calc(100% - 32px),transparent)}
+table.cal{width:100%}
+/* selos sem cor: contorno fino; cor só onde há sinal de bom, ruim ou atenção */
+.pill.azul:not(.cheio),.pill.neutro,.pill.violeta{background:transparent;color:var(--texto-2);box-shadow:inset 0 0 0 1px var(--linha-forte)}
+/* números das regiões: fonte num rodapé só, para a linha de baixo caber */
+.regiao-fontes{font-size:12px;color:var(--texto-2);margin:-2px 0 12px}.tabela-wrap+.regiao-fontes{margin-top:12px;max-width:110ch;line-height:1.5}html[data-tema=escuro] .regiao-fontes{color:var(--texto-2)}

@@ -18,9 +18,10 @@ import re
 import sys
 from pathlib import Path
 
+import modelo_tela
+
 RAIZ = Path(__file__).resolve().parents[1]
 SCRIPTS = RAIZ / "scripts"
-MODELO = SCRIPTS / "painel_modelo.html"
 SERIES = RAIZ / "config" / "catalogo" / "series.json"
 SAIDA = RAIZ / "documentacao" / "MAPA.md"
 
@@ -146,20 +147,21 @@ def _tabela(cab: list[str], linhas) -> str:
 
 def montar() -> str:
     """Texto completo do mapa."""
-    modelo = MODELO.read_text(encoding="utf-8")
+    modelo = modelo_tela.montar()
     series = json.loads(SERIES.read_text(encoding="utf-8"))["series"]
     le = leituras(series)
+    onde = {f: p.name for p in modelo_tela.partes("codigo") for f in funcoes_js(p.read_text(encoding="utf-8"))}
     cod = lambda xs: ", ".join(f"`{x}`" for x in xs) or "–"
     return "\n\n".join([
         "# Mapa do site: da tela até a fonte",
         "Gerado por `python scripts/mapa_auditoria.py` a partir do código. Não edite à mão: um teste avisa quando fica velho. "
         "O passo a passo de uso está em [COMO_AUDITAR.md](COMO_AUDITAR.md).",
         "## 1. Visões do menu",
-        "O nome da visão é o que aparece no endereço depois do `#`. A função está no JavaScript do modelo (`scripts/painel_modelo.html`).",
-        _tabela(["Visão", "Página", "Título", "Função que desenha"], ((f"`{v}`", p, t, f"`{f}`") for v, p, t, f in visoes(modelo))),
+        "O nome da visão é o que aparece no endereço depois do `#`. O arquivo está em `scripts/tela/codigo/`.",
+        _tabela(["Visão", "Página", "Título", "Função que desenha", "Arquivo"], ((f"`{v}`", p, t, f"`{f}`", f"`{onde[f]}`") for v, p, t, f in visoes(modelo))),
         "## 2. Seções da tela",
         "Procure pelo título que aparece na tela. \"…\" marca um trecho que muda com os dados. O bloco de dados leva à tabela 3.",
-        _tabela(["Seção", "Função que desenha", "Blocos de dados"], ((t, f"`{f}`", cod(b) if b else "cotações buscadas pelo navegador") for t, f, b in secoes(modelo))),
+        _tabela(["Seção", "Função que desenha", "Arquivo", "Blocos de dados"], ((t, f"`{f}`", f"`{onde[f]}`", cod(b) if b else "cotações buscadas pelo navegador") for t, f, b in secoes(modelo))),
         "## 3. Blocos de dados de cada página",
         "O bloco é a chave dentro de `dados-da-pagina`, no HTML da página. A função do gerador está em `scripts/gerar_painel.py` e o cálculo, no script da última coluna.",
         _tabela(["Página", "Bloco", "Função do gerador", "Script do cálculo"],

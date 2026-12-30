@@ -15,6 +15,7 @@ import pytest
 from conftest import RAIZ
 
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import credito_privado as cp  # noqa: E402
 import credito_privado_painel as cpp  # noqa: E402
 
@@ -188,7 +189,7 @@ def test_config_tem_os_dez_temas_pedidos_e_enderecos_validos():
 
 
 def test_simulador_nao_apresenta_probabilidade_real():
-    html = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+    html = modelo_tela.montar()
     i = html.index("function cpSimulador")
     trecho = html[i:html.index("function visaoCreditoPrivado")]
     assert "hipotético" in html[html.index("Simulador educacional de perda esperada"):][:400]

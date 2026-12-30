@@ -25,6 +25,8 @@ from pathlib import Path
 
 import requests
 
+import modelo_tela
+
 RAIZ = Path(__file__).resolve().parents[1]
 VENDOR = RAIZ / "scripts" / "vendor"
 VERSOES = VENDOR / "versoes.json"
@@ -70,7 +72,7 @@ def nomes_usados() -> set[str]:
     """Nomes que o site pode pedir como ícone, no formato da biblioteca (arrow-up -> ArrowUp): todo texto entre aspas do
     modelo, do JavaScript e das configurações; no Python, só o valor de "icone" (lá, "chrome" é o navegador)."""
     ler = lambda pasta, padrao: "\n".join(p.read_text(encoding="utf-8") for p in (RAIZ / pasta).glob(padrao))  # noqa: E731
-    paginas = "\n".join((ler("scripts", "*.html"), ler("scripts", "*.js"), ler("config", "**/*.json")))
+    paginas = "\n".join((modelo_tela.montar(), ler("scripts", "*.js"), ler("config", "**/*.json")))
     achados = set(re.findall(r"""["'`]([a-z][a-z0-9]*(?:-[a-z0-9]+)*)["'`]""", paginas))
     achados |= set(re.findall(r'"icone":\s*"([a-z0-9-]+)"', ler("scripts", "*.py")))
     return {"".join(x[:1].upper() + x[1:] for x in n.split("-")) for n in achados}
