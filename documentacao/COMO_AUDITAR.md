@@ -14,7 +14,7 @@ Fonte pública → script que coleta → CSV em dados/ → script que calcula �
 
 ## Conferir um número
 
-1. Copie o título da seção na tela e procure no `MAPA.md`, tabela 2. Ela dá a função que desenha e o bloco de dados.
+1. Copie o título da seção na tela e procure no `MAPA.md`, tabela 2. Ela dá a função que desenha, o arquivo dela e o bloco de dados.
 2. Procure o bloco na tabela 3. Ela dá o script que faz a conta e os arquivos que ele usa.
 3. Abra o CSV em `dados/`. A tabela 4 diz quem grava, a fonte e a unidade.
 4. Compare com a fonte. O botão "CSV" da seção, na tela, baixa os números do gráfico.
@@ -23,7 +23,7 @@ Fonte pública → script que coleta → CSV em dados/ → script que calcula �
 
 | Passo | Onde | O que achei |
 |---|---|---|
-| Seção | tabela 2 | função `visaoPoliticaMonetaria`, bloco `pm` |
+| Seção | tabela 2 | função `visaoPoliticaMonetaria`, em `290_brasil_politica_monetaria.js`, bloco `pm` |
 | Conta | tabela 3 | `politica_monetaria.py`, função `juro_real`: (1 + Selic) ÷ (1 + Focus 12 meses) − 1 |
 | Arquivos | tabela 3 | `bcb_sgs.csv` (código 432, Selic) e `focus_inflacao_12m.csv` (IPCA) |
 | Fonte | tabela 4 | Banco Central, SGS e Focus |
@@ -61,7 +61,8 @@ O último comando demora e depende das fontes. No GitHub, ele é o workflow "Aud
 | `*_painel.py` | Leem os CSVs e fazem as contas da página, sem acessar a internet |
 | `gerar_painel.py` | Junta os blocos e grava o site |
 | `comum.py` | O que todos usam: datas, gravação segura e avisos |
-| `painel_modelo.html` | A tela: estilo, desenho dos gráficos e interação |
+| `tela/` | A tela: `estilo/` (cores e formas) e `codigo/` (gráficos e interação), um arquivo por página ou assunto. O número do nome dá a ordem |
+| `modelo_tela.py` | Junta os arquivos de `tela/` |
 | `config/` | Parâmetros e textos que se editam à mão |
 | `testes/` | Um arquivo por assunto. Todo erro corrigido vira teste |
 

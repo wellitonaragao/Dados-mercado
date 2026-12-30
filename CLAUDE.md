@@ -1,6 +1,6 @@
 # Dados-mercado
 
-Site estático (GitHub Pages) gerado por `scripts/gerar_painel.py` a partir de `scripts/painel_modelo.html` e dos dados em `dados/` e `data/`. Ver README.md e METODOLOGIA.md.
+Site estático (GitHub Pages) gerado por `scripts/gerar_painel.py` a partir de `scripts/tela/` (montado por `scripts/modelo_tela.py`) e dos dados em `dados/` e `data/`. Ver README.md e METODOLOGIA.md.
 
 **Leia primeiro `AGENTS.md`**: instruções permanentes, regras de dados, fluxo de entrega e ordem de leitura da documentação (`documentacao/`).
 
@@ -67,7 +67,7 @@ Valem para toda mudança de layout, CSS, gráfico ou texto de interface, em qual
 
 **Como aplicar**
 
-- Antes de mudar qualquer visual, analisar a arquitetura atual e os componentes compartilhados entre as páginas (todos vivem em `scripts/painel_modelo.html`). Mudar o componente, não a página.
+- Antes de mudar qualquer visual, analisar a arquitetura atual e os componentes compartilhados entre as páginas (todos vivem em `scripts/tela/`). Mudar o componente, não a página.
 - Reestilizar sem renomear classes e ids: o teste de fumaça (`testes/fumaca/`) e o JavaScript dependem deles.
 - Não mudar o formato de `config/analise.json` e `config/analise_politica.json`, gravados todo dia por rotinas automáticas.
 - Nunca escrever no site o nome de entidades ou dizer que o texto foi feito por IA (ver `.ux-profile.md`).
@@ -111,7 +111,7 @@ Vale para escrever, corrigir ou revisar código. Não substitui nada do `AGENTS.
 Antes de escrever, parar no primeiro degrau que resolve por inteiro:
 
 1. Precisa existir? Não acrescentar função, opção ou flexibilidade que ninguém pediu; dizer em uma linha o que ficou de fora.
-2. Já existe no repositório (função de `scripts/comum.py`, componente de `scripts/painel_modelo.html`, padrão de outro coletor ou painel)? Usar do mesmo jeito que o código ao redor.
+2. Já existe no repositório (função de `scripts/comum.py`, componente de `scripts/tela/`, padrão de outro coletor ou painel)? Usar do mesmo jeito que o código ao redor.
 3. A biblioteca padrão do Python ou um recurso do navegador resolve? Usar.
 4. Uma dependência já listada em `requirements*.txt` resolve? Usar; nunca acrescentar dependência por poucas linhas.
 5. Cabe numa linha fácil de ler? Uma linha.

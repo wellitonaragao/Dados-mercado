@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 30/12/2026: a tela dividida por página
+
+- **Arquivos.** Antes: a tela inteira num arquivo de 12.900 linhas (`scripts/painel_modelo.html`). **Depois:** `scripts/tela/`, com 18 arquivos de estilo e 46 de código, um por página ou assunto. `scripts/modelo_tela.py` junta tudo na ordem do número do nome, e o resultado é igual, letra por letra, ao arquivo antigo.
+- **Mapa.** `documentacao/MAPA.md` passa a dizer em qual arquivo está cada seção.
+
 ## 30/12/2026: código mais fácil de auditar
 
 - **Guia e mapa.** Antes: para achar a origem de um número era preciso ler o código. **Depois:** `documentacao/COMO_AUDITAR.md` explica o caminho e `documentacao/MAPA.md` liga cada seção da tela à função que desenha, ao script que calcula, ao arquivo e à fonte. O mapa é gerado do código (`scripts/mapa_auditoria.py`), e um teste avisa quando fica velho.

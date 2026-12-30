@@ -68,7 +68,7 @@ O PR de cada etapa traz essa lista marcada. A partir da etapa 01, o teste `teste
 | Caminho | Papel |
 |---|---|
 | `scripts/` | coletores (`rotina.py`, `macro.py`, `anbima.py`, `b3_*.py`...), montadores de página (`*_painel.py`) e o gerador (`gerar_painel.py`) |
-| `scripts/painel_modelo.html` | modelo único de todas as páginas (CSS + JS com D3) |
+| `scripts/tela/` | a tela: `base.html`, `estilo/*.css` e `codigo/*.js`, um arquivo por página ou assunto, juntados na ordem do número por `scripts/modelo_tela.py` |
 | `dados/`, `data/` | base histórica em CSV, gravada pelo GitHub Actions |
 | `config/` | parâmetros editáveis à mão (metas, cenário, referências) |
 | `config/catalogo/` | catálogo central: `indicadores.json` e `glossario.json` (etapa 01), `series.json` com um registro por arquivo de dados (etapa 15) |

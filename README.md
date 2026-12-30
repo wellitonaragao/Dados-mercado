@@ -59,7 +59,7 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `bolsa.html` | Bolsa | Aba Gráficos (`#graficos`): histórico diário de bolsas, moedas, commodities e renda fixa global, com comparação, moeda e tabela de desempenho; `bolsa.html?ativo=sp500#graficos` abre direto num ativo. Aba Fluxo, Ibovespa e fundos: quem compra e vende na B3, P/L e fundos de ações |
 | `aovivo.html` | Mercado agora – ao vivo | Cotações buscadas pelo navegador: ações do Ibovespa e dos EUA com gráfico de 1 dia a 5 anos, DI, DAP, dólar, moedas, índices, mapas de calor, maiores altas e baixas, commodities e cripto |
 
-Todas saem do mesmo modelo (`scripts/painel_modelo.html`), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` ou `index.html#di1` levam para a página nova.
+Todas saem do mesmo modelo (`scripts/tela/`, um arquivo por página ou assunto), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` ou `index.html#di1` levam para a página nova.
 
 ### Resumo do cenário e teses
 

@@ -9,10 +9,10 @@ Fontes públicas ──> scripts/*.py (coletores) ──> dados/*.csv, data/*.cs
 ```
 
 - Cada página traz só os próprios dados, num bloco JSON (`dados-da-pagina`). O estilo, o código e o catálogo são iguais em todas e ficam em `docs/vendor/` (`estilo.css`, `site.js`, `catalogo.js`), gravados por `separar()` em `gerar_painel.py`; o `?v=` do endereço muda quando o conteúdo muda. O modelo continua num arquivo só.
-- Todo o visual e a interação estão em `scripts/painel_modelo.html` (CSS + JavaScript + D3). Cada seção nasce da função `secao(titulo, sub)`.
+- Todo o visual e a interação estão em `scripts/tela/` (`base.html`, `estilo/*.css` e `codigo/*.js`, com D3), um arquivo por página ou assunto. `scripts/modelo_tela.py` junta tudo na ordem do número do nome. Cada seção nasce da função `secao(titulo, sub)`.
 - Os dados de cada página vão dentro do próprio arquivo, em formato menor (`scripts/compacta.py`: datas guardadas uma vez e tabelas por coluna). A função `expandir()` do modelo refaz tudo ao abrir; o resto do código lê `D` como antes.
 - Pontos fortes: zero servidor, zero custo, histórico versionado, fácil de auditar.
-- Pontos fracos: modelo único muito grande e nenhuma separação entre dado bruto, tratado e validado.
+- Pontos fracos: as partes da tela dividem o mesmo escopo (sem módulos) e não há separação entre dado bruto, tratado e validado.
 - Para achar de onde vem um número: [COMO_AUDITAR.md](COMO_AUDITAR.md) e o [MAPA.md](MAPA.md), gerado por `scripts/mapa_auditoria.py`.
 
 ## Proposta: camadas, sem servidor e sem custo
@@ -27,7 +27,7 @@ A proposta mantém o GitHub Pages e o GitHub Actions e evolui por etapas, sem re
 | 4. Validado (validated) | `dados/` + `dados/qualidade/` | CSV + relatório JSON | Passa nos testes de consistência (duplicidade, salto, unidade, atraso). O que falha fica fora da página e aparece na página de qualidade |
 | 5. Analítico (analytics) | `dados/analitico/` | Parquet ou JSON pequeno | Indicadores calculados (vértices constantes, NS/NSS, índices próprios), com versão do modelo |
 | 6. Educacional | `config/catalogo/` | JSON | Fichas de indicadores, glossário, relações, episódios históricos, trilhas da Academia |
-| 7. Visualização | `scripts/painel_modelo.html` → `site/` (componentes) | HTML, CSS, JS | Design system, componentes reutilizáveis, páginas |
+| 7. Visualização | `scripts/tela/` | HTML, CSS, JS | Design system, componentes reutilizáveis, páginas |
 
 ### Formato dos dados
 
@@ -129,13 +129,13 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 - **Núcleo estatístico** `scripts/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Academia (até 15/12/2026, na página Dados) pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
 - **Base** `docs/quantlab.json`, montada por `scripts/quantlab.py` a partir dos arquivos já coletados (sem coletor novo) e baixada só quando a aba Quant Lab abre. Se a montagem falhar, a página sai sem a aba e a falha entra na lista da geração.
 - **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
-- **Interface** em `scripts/painel_modelo.html` (`visaoQuantLab`), aba "Quant Lab" (desde 15/12/2026 no grupo Macro Academy, `academia.html#quantlab`); a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
+- **Interface** em `scripts/tela/codigo/360_quant_lab.js` (`visaoQuantLab`), aba "Quant Lab" (desde 15/12/2026 no grupo Macro Academy, `academia.html#quantlab`); a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.
 
 ### O que a etapa 12 entregou
 
 - **Coletores** `scripts/fomc_textos.py` (textos do FOMC em `dados/macro/fomc_textos.json`, só acrescenta) e o briefing do dia (`scripts/research.py`, grava `dados/research/briefings/AAAA-MM-DD.json` com versões), os dois chamados por `scripts/coletar_analises.py`, etapa que não derruba a coleta se falhar.
 - **Configuração** `config/research.json` (áreas, indicadores, regras, temas, léxico do Fed) e `config/research_revisao.json` (revisão humana).
-- **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings antigos vão para `docs/research/AAAA-MM-DD.json` e são baixados só quando escolhidos no seletor. Interface em `scripts/painel_modelo.html` (funções `rs*`).
+- **Página** `research.html`, gerada por `scripts/gerar_painel.py` (`research_segura`); os briefings antigos vão para `docs/research/AAAA-MM-DD.json` e são baixados só quando escolhidos no seletor. Interface em `scripts/tela/codigo/400_bancos_centrais_e_conceitos.js` (funções `rs*`).
 - **IA**: nenhuma; avaliação em `documentacao/IA_RESEARCH.md`.
 - **Mudança de 15/12/2026**: a página `research.html` saiu. O guia de impacto, o conceito da semana e o indicador em destaque vão para `academia.html#conceitos` (`visaoConceitos`), o assistente para `academia.html#assistente` e o tom dos bancos centrais para `brasil.html#bancoscentrais`. A coleta do briefing continua.
 
@@ -143,5 +143,5 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 - **Conteúdo** em `config/academia/`: `academia.json` (trilhas, níveis, laboratórios, estudos de caso) e `aulas/<trilha>.json` (uma lista de aulas por trilha). Para mudar uma aula, basta editar o JSON; `python scripts/academia.py` lista os problemas de estrutura. Cada aula tem `introducao` (o resumo à vista) e `completo` (seções `{titulo, paragrafos}` do conteúdo completo, desde 18/12/2026); o completo vai para `docs/academia_completo.json` e a página só o baixa quando a pessoa abre o bloco.
 - **Montagem** `scripts/academia.py` (`carregar`, `validar`, `para_site`, `aulas_por_termo`), chamado por `scripts/gerar_painel.py`, que gera `docs/academia.html` com o núcleo do Quant Lab embutido. Se o conteúdo falhar na validação, a página sai sem a Academia e a falha entra na lista da geração.
-- **Interface** em `scripts/painel_modelo.html` (funções `ac*` e `AC_LABS`), grupo "Macro Academy" no menu com as abas Academia, Laboratórios, Casos e Progresso. Uma aula abre por `academia.html?aula=<id>#academia`. Os gráficos baixam `docs/quantlab.json` só quando a aba abre.
+- **Interface** em `scripts/tela/codigo/370_academia.js` a `390_academia_casos_e_progresso.js` (funções `ac*` e `AC_LABS`), grupo "Macro Academy" no menu com as abas Academia, Laboratórios, Casos e Progresso. Uma aula abre por `academia.html?aula=<id>#academia`. Os gráficos baixam `docs/quantlab.json` só quando a aba abre.
 - **Testes** `testes/test_academia.py` (estrutura, ligações com o site, glossário e respostas numéricas) e as quatro abas e duas aulas no teste de fumaça.

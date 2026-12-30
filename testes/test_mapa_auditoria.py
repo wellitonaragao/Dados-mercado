@@ -9,8 +9,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
 import mapa_auditoria as mapa  # noqa: E402
+import modelo_tela  # noqa: E402
 
-MODELO = mapa.MODELO.read_text(encoding="utf-8")
+MODELO = modelo_tela.montar()
 
 
 def test_mapa_em_dia():

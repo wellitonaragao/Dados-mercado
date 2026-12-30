@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados de Mercado</title>
+<meta name="description" content="Dados de Mercado: mais do que acompanhar o mercado, entender o mercado. Dados públicos, análise e educação econômica.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2300345B%27/%3E%3Cpath d=%27M6 22 L12 16 L17 19 L26 9%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- bibliotecas guardadas no próprio site (scripts/vendor/, atualizadas por scripts/bibliotecas.py) -->
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/lucide.min.js"></script>
+<style>/*__ESTILO__*/
+</style>
+<script>(function(){try{var tema=localStorage.getItem('tema');if(tema==='escuro'||(!tema&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.tema='escuro'}catch(e){}})();</script>
+</head>
+<body>
+<header class="banda">
+  <div class="banda-in">
+    <a class="marca" href="index.html#cenario" aria-label="Dados de Mercado, página inicial">
+      <svg class="marca-simbolo" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".32"/><path d="M6 20.5h16" stroke="currentColor" stroke-opacity=".32" stroke-linecap="round"/><polyline points="6,17 10.5,12.5 14,14.5 18.5,8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.5" cy="10" r="2.4" fill="var(--banda-destaque)"/></svg>
+      <span class="marca-nome">Dados de Mercado</span>
+      <span class="slogan">Mais do que acompanhar o mercado. Entender o mercado.</span>
+    </a>
+    <div class="banda-ferr">
+      <div class="seletores">
+      <label class="controle" id="ctl-base">Ver
+        <select id="sel-base">
+          <optgroup label="Resumo">
+          <option value="cenario">Cenário – Brasil, EUA, China e mundo</option>
+          <option value="monitor">Monitor de mercado e mapa de calor</option>
+          <option value="posicionamento">Posicionamento – análise e ideias</option>
+          <option value="politica">Política – o que está em jogo</option>
+          </optgroup>
+          <optgroup label="Juros e títulos">
+          <option value="di1">Juros futuros – DI1</option>
+          <option value="ntnb">Juro real – NTN-B e DAP</option>
+          <option value="ettj">Curva de juros ANBIMA (ETTJ)</option>
+          <option value="curva">Curva e ferramentas de renda fixa</option>
+          <option value="credito">Curvas de crédito ANBIMA</option>
+          <option value="creditoprivado">Crédito privado – spreads, emissões e vencimentos</option>
+          <option value="indices">Índices ANBIMA – IMA e IDA</option>
+          </optgroup>
+          <optgroup label="Cenário">
+          <option value="brasil">Brasil – juros e inflação</option>
+          <option value="monetaria">Política monetária – Copom, Focus e transmissão</option>
+          <option value="bancoscentrais">Comunicação dos bancos centrais – Fed e método do índice de tom</option>
+          <option value="indicadores">Indicadores próprios – condições financeiras, fiscal, surpresas e regimes</option>
+          <option value="atividade">Brasil – atividade e setor externo</option>
+          <option value="economia">Economia real – inflação, atividade e trabalho</option>
+          <option value="fiscal">Fiscal – o Brasil está no bom caminho?</option>
+          <option value="divida">Fiscal – dívida, leilões e expectativas</option>
+          <option value="exterior">Exterior – mercados e economia global</option>
+          <option value="global">Global Macro – EUA, fiscal americano e comparações</option>
+          <option value="liquidez">Liquidez global – bancos centrais, condições financeiras, fluxos e commodities</option>
+          <option value="graficos">Gráficos – índices de bolsa, moedas e commodities</option>
+          <option value="bolsa">Bolsa – fluxo, Ibovespa e fundos</option>
+          <option value="aovivo">Mercado agora – Ao vivo</option>
+          <option value="indicesglobais">Índices globais – ações e renda fixa do mundo</option>
+          </optgroup>
+          <optgroup label="Macro Academy">
+          <option value="academia">Trilhas e aulas</option>
+          <option value="laboratorios">Laboratórios</option>
+          <option value="casos">Estudos de caso</option>
+          <option value="conceitos">Entenda o momento</option>
+          <option value="quantlab">Quant Lab – estudos estatísticos e de risco</option>
+          <option value="assistente">Assistente de pesquisa</option>
+          <option value="progresso">Seu progresso</option>
+          </optgroup>
+          <optgroup label="Plataforma">
+          <option value="dados">Dados – qualidade, catálogo e explorador</option>
+          </optgroup>
+        </select>
+      </label>
+      <label class="controle"><span class="rot">Data de referência</span> <select id="sel-data" aria-label="Data de referência"></select></label>
+    </div>
+    <span class="atualizado" id="atualizado"></span>
+    <button type="button" id="btn-busca" aria-label="Buscar no site" aria-expanded="false" aria-controls="busca" title="Buscar (atalho: / ou Ctrl+K)"><i data-lucide="search"></i><span class="txt">Buscar</span></button>
+    <button type="button" id="btn-tema" aria-pressed="false" title="Alternar modo noturno"><i data-lucide="moon"></i><span class="txt">Modo noturno</span></button>
+    <button type="button" id="btn-menu" aria-expanded="false" aria-controls="abas" aria-label="Abrir o menu"><i data-lucide="menu"></i></button>
+    </div>
+  </div>
+  <nav class="abas" aria-label="Páginas"><div class="nav-in"><ul class="in" id="abas"></ul></div></nav>
+    <div class="busca" id="busca" role="dialog" aria-label="Buscar no site" hidden>
+      <div class="busca-cab"><i data-lucide="search"></i><input type="search" id="busca-q" aria-label="Buscar no site" placeholder="Buscar: Selic, petróleo, NTN-B, Irã…" autocomplete="off" spellcheck="false" aria-describedby="busca-dica" aria-controls="busca-res">
+        <button type="button" id="busca-fechar" aria-label="Fechar busca"><i data-lucide="x"></i></button></div>
+      <p class="busca-dica" id="busca-dica">Digite pelo menos 2 letras. Procura nesta página, inclusive nos blocos fechados, e nas outras páginas do site.</p>
+      <div class="busca-res" id="busca-res" aria-live="polite"></div>
+    </div>
+</header>
+<div class="faixa"></div>
+<div class="pagina">
+  <div class="pagina-cab"><div><h1 id="titulo">Dados de Mercado</h1><p class="sub" id="cobertura"></p></div></div>
+  <div class="corpo" id="corpo"><aside class="indice" id="indice" aria-label="Nesta página"></aside>
+  <main><div class="subabas" id="subabas" role="tablist" aria-label="Ver"></div><div id="conteudo"></div></main></div>
+  <p class="rodape" id="rodape"></p>
+</div>
+<button type="button" id="btn-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i data-lucide="arrow-up"></i></button>
+<div class="ferr-pag" id="ferr-pag"><button type="button" id="btn-glossario" aria-haspopup="dialog" title="Glossário de termos"><i data-lucide="book-open"></i><span class="txt">Glossário</span></button>
+  <button type="button" id="btn-apresentar" aria-pressed="false" title="Modo apresentação: uma seção por vez, setas para navegar"><i data-lucide="presentation"></i><span class="txt">Apresentar</span></button></div>
+<button type="button" id="btn-secoes" aria-haspopup="dialog" aria-controls="secoes-dlg"><i data-lucide="list"></i><span>Seções</span></button>
+<dialog id="painel-ed" class="painel-lateral" aria-labelledby="ed-tit"><div class="ed-cab"><div><p class="ed-rotulo" id="ed-rotulo">Entenda este indicador</p><h2 id="ed-tit"></h2></div><button type="button" class="fechar" aria-label="Fechar o painel"><i data-lucide="x"></i></button></div><div class="ed-corpo" id="ed-corpo"></div></dialog>
+<button type="button" id="sair-apresentacao" hidden><i data-lucide="x"></i><span>Sair da apresentação</span></button>
+<dialog id="secoes-dlg" aria-labelledby="secoes-tit"><div class="cab"><h2 id="secoes-tit">Nesta página</h2><button type="button" class="fechar" aria-label="Fechar a lista de seções"><i data-lucide="x"></i></button></div><nav class="lista" aria-label="Seções desta página"></nav></dialog>
+
+<script>
+/*__CODIGO__*/
+</script>
+</body>
+</html>

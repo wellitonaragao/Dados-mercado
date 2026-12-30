@@ -11,10 +11,11 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
+import modelo_tela  # noqa: E402
 import academia  # noqa: E402
 import quantlab  # noqa: E402
 
-MODELO = (RAIZ / "scripts" / "painel_modelo.html").read_text(encoding="utf-8")
+MODELO = modelo_tela.montar()
 AC = academia.carregar()
 SERIES = {s["id"] for s in quantlab.lista_series(None)}
 VISOES = set(re.findall(r"(\w+): \"[\w]+\.html\"", MODELO[MODELO.index("const ARQUIVO = {"):MODELO.index("};", MODELO.index("const ARQUIVO = {"))]))

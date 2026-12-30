@@ -1,0 +1,24 @@
+/* ajustes de layout de 17/12/2026: seletores que passavam da caixa, menus do topo e números dos cartões */
+select{max-width:100%;text-overflow:ellipsis}
+.controle{min-width:0;max-width:100%}
+.controle select{min-width:0;flex:1 1 auto}
+.atalhos{min-width:0;max-width:100%}
+.cat-filtros select{flex:1 1 220px;max-width:min(100%,360px)}
+#abas .painel .grupo{display:block;align-self:start;gap:0}
+#abas .painel{align-items:start;grid-template-columns:repeat(var(--colunas,1),max-content);max-width:calc(100vw - 24px)}
+#abas .painel a{max-width:280px;white-space:normal}
+@media (min-width:768px) and (max-width:1100px){#abas .painel{grid-template-columns:repeat(var(--colunas,1),minmax(0,1fr));width:min(calc(var(--colunas,1) * 210px + 48px),calc(100vw - 24px))}}
+@media (max-width:767.98px){#abas .painel{grid-template-columns:1fr;max-width:none}}
+.cartoes>.cartao{min-width:0;container-type:inline-size}
+.cartao .texto{min-width:0;max-width:100%}
+.cartao .val{font-size:min(28px,max(19px,16cqi));white-space:nowrap}
+@media (max-width:767.98px){.cartao .val{font-size:min(24px,max(18px,14cqi))}}
+@media (max-width:767.98px){
+  /* opções numa linha só, que rola para o lado; a escolhida fica à vista */
+  .atalhos .grupo{flex:1 1 180px;min-width:0;max-width:max-content;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.atalhos .grupo::-webkit-scrollbar{display:none}.atalhos .grupo button.opcao{flex:none}
+  .atalhos.pm-escolha .grupo{flex-wrap:wrap;overflow:visible}.atalhos.pm-escolha .grupo button.opcao{white-space:normal;max-width:100%}
+  /* números do dia: nome e valor na mesma linha, para caber o quadro inteiro em pouco mais de uma tela */
+  .qr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm vl" "vr sp" "st id" "fn fn";padding:10px var(--e-4)}.qr .nm{font-size:14px;color:var(--texto)}.qr .vl{justify-self:end;font-size:20px}.qr .qd-sp{width:96px;max-height:24px}
+}
+/* toque: vem por último para valer sobre as alturas de cada componente */
+@media (pointer:coarse){.atalhos .grupo button.opcao,.rn-abas button,.ld-idx button,.nt-fl button,.qh-per button,button.pick,.link-botao,.tema-cab .link-botao,.cat-filtros select,.cat-filtros .gl-busca,.rn-ir,.resumo-link{min-height:44px}.vg-info{position:relative}.vg-info::after{content:"";position:absolute;inset:-10px}.atalhos .grupo button.opcao{padding:4px 12px}.resumo-link{padding:12px 0}}
