@@ -169,6 +169,14 @@ def juntar_proventos(antigo: pd.DataFrame | None, novo: pd.DataFrame) -> pd.Data
     return novo.dropna(subset=["isin", "data_com"]).drop_duplicates(["isin", "data_com", "pagamento", "tipo", "valor"])
 
 
+def _anterior(antigo: pd.DataFrame, chave: str, valor: str, campo: str) -> float | None:
+    """Valor já guardado no cadastro, para quando a resposta de hoje não permite refazer a conta."""
+    if antigo.empty:
+        return None
+    v = pd.to_numeric(antigo.loc[antigo[chave] == valor, campo], errors="coerce").dropna()
+    return float(v.iloc[0]) if len(v) else None
+
+
 def cadastro_e_proventos(cart: pd.DataFrame, hoje: date, orcamento_min: float = ORCAMENTO_B3_MIN) -> pd.DataFrame:
     antigo = pd.read_csv(ARQ_EMPRESAS, dtype=str) if ARQ_EMPRESAS.exists() else pd.DataFrame()
     refazer = antigo.empty or not set(cart.cod) <= set(antigo.cod) or (
@@ -206,12 +214,15 @@ def cadastro_e_proventos(cart: pd.DataFrame, hoje: date, orcamento_min: float = 
         # direito econômico da preferencial em ações ordinárias: só conta quando é múltiplo (ex.: Iguatemi, PN = 3 ON);
         # o prêmio de 10% no dividendo da PN não muda a divisão do lucro
         r_pn = _razao(prov, pn, on)
-        peso_pn = round(r_pn, 2) if r_pn and r_pn >= 1.5 else 1.0
+        peso_pn = (round(r_pn, 2) if r_pn >= 1.5 else 1.0) if r_pn else _anterior(antigo, "raiz", raiz, "peso_pn") or 1.0
         for cod in cart.cod[cart.cod.str[:4] == raiz]:
             isin = isins.get(cod)
             if cod.endswith("11"):
                 r = _razao(prov, isin, on)
-                k = round(r) if r else None  # ações ordinárias equivalentes por unit
+                # ações ordinárias equivalentes por unit; sem provento em comum na resposta de hoje, vale a composição já guardada
+                k = round(r) if r else _anterior(antigo, "cod", cod, "acoes_por_papel")
+                if k is None:
+                    print(f"  aviso: composição da unit {cod} não encontrada; o papel fica fora do P/L")
             elif cod[4:] in ("4", "5", "6"):
                 k = peso_pn
             else:
