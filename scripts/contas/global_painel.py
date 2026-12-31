@@ -142,9 +142,6 @@ def bloco_eua() -> dict:
     out["atividade_12m"] = quadro({"consumo_real": yoy(fred("PCEC96")), "producao": yoy(fred("INDPRO")),
                                    "credito_empresas": yoy(fred("BUSLOANS")), "credito_consumidor": yoy(fred("TOTALSL"))}, "2008-01-01", 2)
     out["capacidade"] = quadro({"tcu": fred("TCU")}, "2000-01-01", 1)
-
-    # conta do Tesouro no Fed (TGA), semanal, US$ bilhões
-    out["tga"] = quadro({"tga": fred("WTREGEN") / 1e3}, "2015-01-01", 1)
     return out
 
 
@@ -463,13 +460,22 @@ def bloco_comparacoes() -> dict:
         linhas.append({"pais": cod, "nome": nome, "celulas": cel})
     # série por indicador e país (para o gráfico "compare um indicador")
     por_ind = {}
-    for ind in ("desemprego", "pib_aa", "producao_industrial", "juro_10a", "juro_3m"):
+    for ind in ("desemprego", "pib_aa", "pib_tt", "producao_industrial", "juro_10a", "juro_3m"):
         ser = {}
         for cod in PAISES:
             s = {"desemprego": _desemprego_brasil, "producao_industrial": _producao_brasil}.get(ind if cod == "BRA" else "", lambda: _indicador(pi, cod, ind))()
             if len(s) and (cod, ind) != ("BRA", "juro_10a"):  # a série da OCDE para o Brasil é a TJLP
                 ser[cod] = s
         por_ind[ind] = quadro(ser, "2005-01-01", 2)
+    # números anuais do FMI, com as projeções; a Zona do Euro vem de outra coleta porque o arquivo dos pares só tem países
+    for ind, no_par in (("inflacao_media", "inflacao"), ("resultado_nominal", "nominal")):
+        ser = {}
+        for cod, (_, _, cod_fmi) in PAISES.items():
+            f = pares[(pares.pais == cod_fmi) & (pares.indicador == no_par)] if cod_fmi else fmi[(fmi.pais == cod) & (fmi.indicador == ind)]
+            if len(f):
+                f = f.drop_duplicates("ano", keep="last")
+                ser[cod] = pd.Series(f.valor.astype(float).values, index=pd.to_datetime(f.ano.astype(int).astype(str) + "-12-31"))
+        por_ind[ind] = quadro(ser, "2005-01-01", 1)
     return {"paises": {k: v[0] for k, v in PAISES.items()}, "colunas": [{"id": i, "nome": n, "unidade": u, "fonte": f} for i, n, u, f in COLUNAS_COMP],
             "tabela": linhas, "moedas": quadro(series_moeda, "2015-01-01", 1), "cambio_real": quadro(series_reer, "2010-01-01", 1),
             "credito": quadro(series_cred, "2000-01-01", 1), "juro_real": quadro(series_jreal, "2010-01-01", 2), "por_indicador": por_ind, "ano_fmi": ano}

@@ -14,7 +14,6 @@ const MACRO = {
   focusReun: tabObj(MC.focus_reunioes),
   copom: tabObj(MC.copom),
   pib: tabObj(MC.pib),
-  leiloes: tabObj(MC.leiloes_ntnb),
   caminho: tabObj(MC.selic_caminho),
   selicAnos: tabObj(MC.selic_anos),
   infl12: tabObj(MC.infl_12m),

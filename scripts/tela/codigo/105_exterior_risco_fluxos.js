@@ -21,11 +21,11 @@ function riscoComum({d}) {
 function spreadsDeCredito({d, sx, xt}) {
   const sR = secao(
     "Risco e condições financeiras",
-    "Spreads de crédito (ICE BofA), condições financeiras do Fed de Chicago (NFCI), prêmio de prazo do Treasury (modelo ACM do Fed de Nova York), inflação implícita americana, inclinação da curva dos EUA e balanço do Fed (FRED).",
+    "Condições financeiras do Fed de Chicago (NFCI), prêmio de prazo do Treasury (modelo ACM do Fed de Nova York) e inclinação da curva dos EUA (FRED). Os spreads de crédito dos EUA e de emergentes ficam em Crédito privado, e o balanço do Fed, em Liquidez global.",
   );
   explica(
     sR,
-    "spreads de crédito são o juro extra que empresas pagam acima do governo americano: subindo, o mercado está com medo. O NFCI acima de zero indica condições financeiras mais apertadas que a média. O prêmio de prazo é a parte do Treasury de 10 anos que paga o risco de prazo, além do juro esperado. Curva americana 10 − 2 anos negativa historicamente antecede recessões.",
+    "o NFCI acima de zero indica condições financeiras mais apertadas que a média. O prêmio de prazo é a parte do Treasury de 10 anos que paga o risco de prazo, além do juro esperado. Curva americana 10 − 2 anos negativa historicamente antecede recessões.",
     "aperto financeiro lá fora costuma tirar dinheiro de emergentes, pressionando câmbio e juros longos no Brasil. Para o risco-país atual não há fonte pública gratuita (CDS e EMBI+ são pagos); o diferencial real na seção de cenário externo é a melhor aproximação.",
   );
   {
@@ -45,16 +45,6 @@ function spreadsDeCredito({d, sx, xt}) {
     sR,
     ESTADO.macro.risco || (ESTADO.macro.risco = {}),
     [
-      [
-        "spreads",
-        "Spreads de crédito",
-        () => [
-          {nome: "High yield EUA", rows: sx("BAMLH0A0HYM2")},
-          {nome: "Grau de investimento EUA", rows: sx("BAMLC0A0CM")},
-          {nome: "Corporativo emergentes", rows: sx("BAMLEMCBPIOAS")},
-          {nome: "Corporativo América Latina", rows: sx("BAMLEMRLCRPILAOAS")},
-        ],
-      ],
       ["nfci", "Condições financeiras", () => [{nome: "NFCI – Fed de Chicago", rows: sx("NFCI")}]],
       [
         "premio",
@@ -65,46 +55,11 @@ function spreadsDeCredito({d, sx, xt}) {
           {nome: "Prêmio de prazo 10 anos (ACM)", rows: xt("acm_premio")},
         ],
       ],
-      [
-        "breakeven",
-        "Inflação implícita EUA",
-        () => [
-          {nome: "10 anos", rows: sx("T10YIE")},
-          {nome: "5 anos daqui a 5 anos", rows: sx("T5YIFR")},
-        ],
-      ],
+
       ["curva", "Curva EUA 10 − 2 anos", () => [{nome: "Treasury 10 anos − 2 anos (p.p.)", rows: sx("T10Y2Y")}]],
-      ["balanco", "Balanço do Fed", () => [{nome: "Ativos do Fed (US$ trilhões)", rows: xt("us_balanco_fed")}]],
     ],
     d,
     {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f2(v), zero: true, H: 300, aria: "Risco e condições financeiras"},
-  );
-}
-
-// Commodities.
-function commodities({d, sx}) {
-  // ---------------- Commodities
-  const sK = secao(
-    "Commodities",
-    "Índice de Commodities – Brasil (IC-Br, Banco Central, em reais), minério de ferro, cobre e soja (FMI, mensais, via FRED) e petróleo Brent (EIA, diário).",
-  );
-  explica(
-    sK,
-    "o IC-Br mede, em reais, os preços das commodities que o Brasil produz. Minério e cobre refletem principalmente a demanda da China; soja e petróleo pesam na balança comercial e na inflação.",
-    "commodities em alta melhoram as contas externas e tendem a valorizar o real, mas pressionam a inflação de alimentos e combustíveis.",
-  );
-  blocoSeries(
-    sK,
-    ESTADO.macro.commod || (ESTADO.macro.commod = {}),
-    [
-      ["icbr", "IC-Br", () => [{nome: "IC-Br (índice)", rows: serieSG("27574")}]],
-      ["minerio", "Minério de ferro", () => [{nome: "Minério de ferro (US$/t)", rows: sx("PIORECRUSDM")}]],
-      ["cobre", "Cobre", () => [{nome: "Cobre (US$/t)", rows: sx("PCOPPUSDM")}]],
-      ["soja", "Soja", () => [{nome: "Soja (US$/t)", rows: sx("PSOYBUSDM")}]],
-      ["brent", "Petróleo Brent", () => [{nome: "Brent (US$/barril)", rows: sx("DCOILBRENTEU")}]],
-    ],
-    d,
-    {preset: "5 anos", fy: (v) => L.format(",.0f")(v), fTip: (v) => f2(v), H: 260, aria: "Commodities"},
   );
 }
 
@@ -298,45 +253,28 @@ function fluxoDosFundos({d}) {
   );
 }
 
-// Economia americana: inflação, emprego e atividade.
+// Emprego nos EUA (a inflação americana fica em 321_gm_eua.js). Usada pela página Global Macro.
 function economiaAmericana({d, sx, xt}) {
-  // ---------------- Economia americana
+  // ---------------- Emprego nos EUA
   const sU = secao(
-    "Economia americana",
-    "Inflação ao consumidor (CPI) e núcleo em 12 meses, desemprego, vagas criadas no mês (payroll) e pedidos semanais de seguro-desemprego (média de 4 semanas). Fonte: BLS e Departamento do Trabalho, via FRED.",
+    "Emprego nos EUA: desemprego, payroll e seguro-desemprego",
+    "Desemprego, vagas criadas no mês (payroll) e pedidos semanais de seguro-desemprego (média de 4 semanas). Fonte: BLS e Departamento do Trabalho, via FRED.",
   );
   explica(
     sU,
-    "inflação e emprego são o duplo mandato do Fed. Inflação acima de 2% e mercado de trabalho apertado (desemprego baixo, muitas vagas) levam o Fed a manter juros altos; pedidos de seguro-desemprego subindo são o primeiro sinal de enfraquecimento.",
+    "emprego e inflação são o duplo mandato do Fed. Mercado de trabalho apertado (desemprego baixo, muitas vagas) leva o Fed a manter juros altos; pedidos de seguro-desemprego subindo são o primeiro sinal de enfraquecimento.",
     "juros altos nos EUA por mais tempo encarecem o dólar e limitam o espaço para o Copom cortar a Selic.",
   );
   blocoSeries(
     sU,
     ESTADO.macro.eua || (ESTADO.macro.eua = {}),
     [
-      [
-        "infl",
-        "Inflação",
-        () => [
-          {nome: "CPI – 12 meses", rows: xt("us_CPIAUCSL_12m")},
-          {nome: "Núcleo do CPI – 12 meses", rows: xt("us_CPILFESL_12m")},
-          {nome: "Núcleo do PCE – 12 meses (medida do Fed)", rows: xt("us_PCEPILFE_12m")},
-          {nome: "PCE – 12 meses", tracejada: true, rows: xt("us_PCEPI_12m")},
-          {
-            nome: "Meta do Fed (2%)",
-            cor: CINZA,
-            tracejada: true,
-            referencia: true,
-            rows: xt("us_CPIAUCSL_12m").map((o) => ({data: o.data, v: 2})),
-          },
-        ],
-      ],
       ["desemprego", "Desemprego", () => [{nome: "Taxa de desemprego (%)", rows: sx("UNRATE")}]],
       ["payroll", "Payroll", () => [{nome: "Vagas criadas no mês (mil)", tipo: "colunas", rows: xt("us_payroll")}]],
       ["claims", "Seguro-desemprego", () => [{nome: "Pedidos semanais – média de 4 semanas (mil)", rows: xt("us_claims_4s")}]],
     ],
     d,
-    {preset: "5 anos", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f2(v), zero: true, H: 260, aria: "Economia americana"},
+    {preset: "5 anos", mensal: true, fy: (v) => L.format(",.1f")(v), fTip: (v) => f2(v), zero: true, H: 260, aria: "Emprego nos EUA"},
   );
 }
 
@@ -344,8 +282,6 @@ function economiaAmericana({d, sx, xt}) {
 function exteriorRisco(dados) {
   const comum = riscoComum(dados);
   spreadsDeCredito(comum);
-  commodities(comum);
   fluxoCambial(comum);
   fluxoDosFundos(comum);
-  economiaAmericana(comum);
 }

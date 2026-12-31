@@ -191,14 +191,14 @@ function rsTom(s, serie, mm, rotulo) {
 function visaoBancosCentrais() {
   const BC = RS.bc || {};
   if (!BC.copom && !BC.fed) {
-    secao("Comunicação dos bancos centrais", "").appendChild(
+    secao("Comunicação do Fed: como ler", "").appendChild(
       el("p", {class: "nota", text: "O monitor não foi montado nesta geração do site."}),
     );
     return;
   }
   // 18/12/2026: o Copom (tom, comunicados, atas, resumo por tema) fica só em Política monetária; aqui ficam o Fed e o método do índice
   const s0 = secao(
-    "Comunicação dos bancos centrais",
+    "Comunicação do Fed: como ler",
     "Monitor do Fed (FOMC): guarda comunicados e atas oficiais, compara cada documento com o anterior frase a frase e classifica as mudanças por tema (inflação, atividade e emprego, sinalização de política, balanço de riscos). O mesmo monitor para o Copom fica em Política monetária.",
   );
   s0.appendChild(

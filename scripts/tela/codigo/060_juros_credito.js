@@ -141,7 +141,7 @@ function visaoCredito(d) {
     });
   }
 
-  const s3 = secao("Tabela", `Spreads em % a.a. Var. = spread − spread de ${dAnt ? fd(dAnt) : "–"}.`);
+  const s3 = secao("Spreads por prazo e rating", `Spreads em % a.a. Var. = spread − spread de ${dAnt ? fd(dAnt) : "–"}.`);
   if (rows.length)
     tabela(
       s3,

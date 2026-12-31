@@ -101,7 +101,7 @@ function cenarioRegioes({R, N, LT}) {
               "a",
               {
                 class: "pill " + (+sn.val[0] >= 3 ? "amarelo" : "verde"),
-                href: id === "eua" ? "exterior.html?sec=termometro-eua#exterior" : "atividade.html?sec=termometro-brasil#atividade",
+                href: id === "eua" ? "exterior.html?sec=termometro-eua#global" : "atividade.html?sec=termometro-brasil#economia",
                 title: "Ver todos os sinais do termômetro de recessão",
               },
               `recessão: ${sn.val} sinais`,

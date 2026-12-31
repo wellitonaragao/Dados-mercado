@@ -200,14 +200,7 @@ function brasilCurva({d}) {
             ["di10", "DI 10 anos"],
           ].map(([k, n], i) => ({nome: n, cor: COR[i], rows: CD.map((r) => ({data: r.data, v: r[k]}))})),
       ],
-      [
-        "inclinacao",
-        "Inclinação",
-        () => [
-          {nome: "10 anos − 1 ano (p.p.)", cor: COR[0], rows: CD.map((r) => ({data: r.data, v: r.di10 != null ? r.di10 - r.di1 : null}))},
-          {nome: "5 anos − 2 anos (p.p.)", cor: COR[2], rows: CD.map((r) => ({data: r.data, v: r.di5 != null ? r.di5 - r.di2 : null}))},
-        ],
-      ],
+
       [
         "termo",
         "Termo 2 → 5 anos",
@@ -281,77 +274,6 @@ function brasilJuroReal({d, EM}) {
   }
 }
 
-// Regra de Taylor.
-function brasilTaylor({d, EM}) {
-  // ---------------- 5b. Regra de Taylor
-  const TY = tabObj(MC.taylor),
-    PT = (MC.taylor || {}).parametros || {};
-  if (!TY.length) return;
-  const s5b = secao(
-    "Regra de Taylor",
-    `Selic \"recomendada\" = (1 + juro neutro real) × (1 + inflação esperada) − 1 + ${f1(PT.peso_inflacao || 0.5)} × (inflação esperada − meta) + ${f1(PT.peso_hiato || 0.5)} × hiato do produto. Juro neutro = o que o Banco Central usava nos modelos em cada época (hoje ${f1(PT.juro_neutro_real || 5)}%; 3,0% antes de dez/21, valor que tende a ser baixo para os anos mais antigos). Inflação esperada = Focus para 12 meses. Hiato = desvio do IBC-Br em relação à tendência (filtro HP). Como adicional, a mesma regra com o hiato estimado pelo Banco Central no Relatório de Política Monetária (vale o do último relatório, trimestral, desde jun/25).`,
-  );
-  explica(
-    s5b,
-    'a regra de Taylor é uma conta simples de quanto a Selic "deveria" estar, dados a inflação esperada e o ritmo da economia. Selic acima da linha da regra = Banco Central mais duro do que a regra pede; abaixo = mais leve. Em "Hiato", acima de zero a economia roda acima do potencial (pressiona a inflação).',
-    "ajuda a julgar se há espaço para cortes de juros (bom para prefixados e NTN-B longas) ou risco de alta. É uma referência, não uma previsão: o hiato do filtro HP é revisado quando saem novos dados, e o juro neutro é incerto.",
-  );
-  const tU = TY.filter((r) => r.data <= d && r.taylor != null).pop();
-  if (tU) {
-    const gap = tU.selic - tU.taylor;
-    leitura(
-      s5b,
-      `Em ${mesAno(tU.data)}, a regra indica Selic de ${f2(tU.taylor)}% (${f2(tU.taylor_sem_hiato)}% sem o hiato), contra ${f2(tU.selic)}% praticados: o Banco Central está ${Math.abs(gap) < 0.5 ? "alinhado com a regra" : gap > 0 ? `${f1(gap)} p.p. acima da regra (mais duro), o que abre espaço para cortes se as expectativas cederem` : `${f1(-gap)} p.p. abaixo da regra (mais leve)`}.` +
-        (tU.taylor_bc != null
-          ? ` Com o hiato do Banco Central (${L.format("+.1f")(tU.hiato_bc)}% no último Relatório de Política Monetária, contra ${L.format("+.1f")(tU.hiato)}% no filtro HP), a regra dá ${f2(tU.taylor_bc)}%.`
-          : ""),
-    );
-  }
-  blocoSeries(
-    s5b,
-    EM.taylor || (EM.taylor = {}),
-    [
-      [
-        "regra",
-        "Selic × regra",
-        () => [
-          {nome: "Selic meta", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.selic}))},
-          {nome: "Regra de Taylor", cor: COR[1], rows: TY.map((r) => ({data: r.data, v: r.taylor}))},
-          {nome: "Regra de Taylor sem hiato", cor: COR[2], tracejada: true, rows: TY.map((r) => ({data: r.data, v: r.taylor_sem_hiato}))},
-          ...(TY.some((r) => r.taylor_bc != null)
-            ? [
-                {
-                  nome: "Regra de Taylor com o hiato do BC (RPM)",
-                  cor: COR[3],
-                  rows: TY.filter((r) => r.taylor_bc != null).map((r) => ({data: r.data, v: r.taylor_bc})),
-                },
-              ]
-            : []),
-        ],
-      ],
-      [
-        "hiato",
-        "Hiato do produto",
-        () => [
-          {nome: "Hiato do IBC-Br (% da tendência, filtro HP)", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.hiato}))},
-          ...(TY.some((r) => r.hiato_bc != null)
-            ? [
-                {
-                  nome: "Hiato estimado pelo BC (RPM)",
-                  cor: COR[3],
-                  pontos: true,
-                  rows: TY.filter((r) => r.hiato_bc != null).map((r) => ({data: r.data, v: r.hiato_bc})),
-                },
-              ]
-            : []),
-        ],
-      ],
-    ],
-    d,
-    {preset: "10 anos", mensal: true, fy: f1, fTip: (v) => f2(v) + "%", zero: true, H: 300, aria: "Regra de Taylor"},
-  );
-}
-
 // Condições financeiras no Brasil.
 function brasilCondicoes({d, EM}) {
   // ---------------- 5c. Condições financeiras no Brasil (scripts/contas/macro_painel.py: condicoes_financeiras)
@@ -416,94 +338,4 @@ function brasilCondicoes({d, EM}) {
     d,
     {preset: "5 anos", fy: f1, fTip: f2, zero: true, H: 300, aria: "Condições financeiras no Brasil"},
   );
-}
-
-// Leilões de NTN-B do Tesouro.
-function leiloesNtnb({d, ano, EM}) {
-  // ---------------- 9. Leilões de NTN-B
-  const s9 = secao(
-    "Leilões de NTN-B do Tesouro",
-    "Leilões de venda. Vendido e financeiro somam as duas voltas; % da oferta é só a primeira, e a segunda, em que apenas os dealers compram à taxa média da primeira, tem coluna à parte. Taxas em % a.a. Corte − ANBIMA = taxa de corte − taxa indicativa da ANBIMA no dia do leilão; negativo = Tesouro vendeu mais caro que o mercado secundário.",
-  );
-  explica(
-    s9,
-    "cada linha é uma NTN-B vendida pelo Tesouro em leilão. Taxa de corte acima da taxa da ANBIMA no dia = o Tesouro precisou pagar mais para vender (demanda fraca); abaixo = demanda forte.",
-    "os leilões mostram o apetite do mercado por NTN-B e a oferta de novos títulos, que influencia as taxas de mercado e a marcação das carteiras.",
-  );
-  const lei = MACRO.leiloes.filter((r) => r.data <= d);
-  if (lei.length) {
-    const ultData = lei[lei.length - 1].data;
-    const somaFin = (f) => d3.sum(lei.filter(f), (r) => r.financeiro) / 1e9;
-    s9.appendChild(
-      el(
-        "div",
-        {class: "mini"},
-        [
-          ["Último leilão", fd(ultData), `${lei.filter((r) => r.data === ultData).length} vencimento(s)`],
-          [`Vendido em ${mesAno(d)}`, "R$ " + f1(somaFin((r) => r.data.slice(0, 7) === d.slice(0, 7))) + " bi", "financeiro de NTN-B"],
-          [`Vendido em ${ano}`, "R$ " + f1(somaFin((r) => r.data.slice(0, 4) === d.slice(0, 4))) + " bi", "financeiro de NTN-B"],
-        ].map(([a, b, c]) =>
-          el("div", {}, el("span", {class: "rot", text: a}), el("strong", {text: b}), el("span", {class: "var", text: c})),
-        ),
-      ),
-    );
-    if (!EM.leiloes.n) EM.leiloes.n = "20";
-    const box = el("div");
-    const desenhaLei = () => {
-      box.replaceChildren();
-      tabela(
-        box,
-        [
-          "Data",
-          "Vencimento",
-          "Oferta",
-          "Vendido",
-          "% da oferta",
-          "2ª volta",
-          "Taxa média",
-          "Taxa de corte",
-          "ANBIMA no dia",
-          "Corte − ANBIMA (bps)",
-          "Financeiro (R$ mi)",
-        ],
-        lei
-          .slice(-+EM.leiloes.n)
-          .reverse()
-          .map((r) => [
-            fd(r.data),
-            rotNTNB(r.vencimento).replace("NTN-B ", ""),
-            fInt(r.oferta),
-            fInt(r.vendido),
-            r.pct1 != null ? L.format(".0f")(r.pct1) + "%" : "–",
-            r.pct2 != null ? L.format(".0f")(r.pct2) + "%" : "–",
-            r.taxa_media != null ? f4(r.taxa_media) : "–",
-            r.taxa_corte != null ? f4(r.taxa_corte) : "–",
-            r.anbima != null ? f4(r.anbima) : "–",
-            fmtBps(r.dif_bps),
-            fInt(Math.round(r.financeiro / 1e6)),
-          ]),
-      );
-    };
-    s9.appendChild(
-      el(
-        "div",
-        {class: "atalhos"},
-        el("span", {text: "Mostrar:"}),
-        grupoOpcoes(
-          [
-            ["20", "Últimos 20"],
-            ["50", "Últimos 50"],
-            ["150", "Últimos 150"],
-          ],
-          EM.leiloes.n,
-          (v) => {
-            EM.leiloes.n = v;
-            desenhaLei();
-          },
-        ),
-      ),
-    );
-    s9.appendChild(box);
-    desenhaLei();
-  } else s9.appendChild(el("div", {class: "vazio", text: "Sem leilões de NTN-B até esta data."}));
 }

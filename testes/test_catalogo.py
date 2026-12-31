@@ -1,5 +1,6 @@
 """Catálogo educacional (config/catalogo/): toda ficha responde ao padrão educacional do projeto (AGENTS.md)."""
 import json
+import re
 
 import pytest
 
@@ -12,7 +13,9 @@ PASTA = RAIZ / "config" / "catalogo"
 FICHAS = json.loads((PASTA / "indicadores.json").read_text(encoding="utf-8"))["fichas"]
 GLOSSARIO = json.loads((PASTA / "glossario.json").read_text(encoding="utf-8"))
 MODELO = modelo_tela.montar()
-TITULOS = catalogo.titulos_secoes(MODELO)
+TITULOS = [*catalogo.titulos_secoes(MODELO)]
+# as análises ficam em arquivos próprios, que a página carrega à parte
+TITULOS_DAS_ANALISES = re.findall(r'^\s+"([^"]+)",$', "".join(f.read_text(encoding="utf-8") for f in sorted((RAIZ / "scripts" / "tela" / "analises").glob("*.js"))), re.MULTILINE)
 
 # As 18 perguntas do padrão educacional, divididas pelos três níveis.
 NIVEIS = {
@@ -53,7 +56,7 @@ def test_relacionados_existem(ficha):
 
 @pytest.mark.parametrize("ficha", FICHAS, ids=lambda f: f["id"])
 def test_ficha_aparece_em_alguma_secao(ficha):
-    assert any(t == p or t.startswith(p) for p in ficha["secoes"] for t in TITULOS), f"{ficha['id']}: nenhum título de seção bate"
+    assert any(t == p or t.startswith(p) for p in ficha["secoes"] for t in [*TITULOS, *TITULOS_DAS_ANALISES]), f"{ficha['id']}: nenhum título de seção bate"
 
 
 def test_glossario():

@@ -238,6 +238,15 @@ function gmComum(d) {
   return {est, EU, FI, CP, CF, fe, CU, cn, pn, dp, df};
 }
 
+// Comparações entre países: ficam na página Exterior.
+function globalPaises() {
+  const est = ESTADO.gm || (ESTADO.gm = {}),
+    CP = GM.comparacoes || {};
+  gmComparacao({est, CP});
+  gmRiscoGeopolitico(est);
+  gmMoedas({est, CP});
+}
+
 function visaoGlobal(d) {
   const comum = gmComum(d);
   if (!comum) return;
@@ -247,6 +256,12 @@ function visaoGlobal(d) {
   gmInflacao(comum);
 
   gmNucleos(est);
+  // da coleta de mercado externo, que também serve a página Exterior
+  const mc = macroComum(d);
+  fedProbabilidades(mc);
+  mundoEUA(d);
+  economiaAmericana(riscoComum(mc));
+  termometrosRecessao(mc, "eua");
   gmTrabalho(comum);
   gmAtividade(comum);
   relacoesAntecedencia(
@@ -254,17 +269,12 @@ function visaoGlobal(d) {
     "do emprego, dos salários e da inflação nos EUA",
     "Os ciclos americanos são poucos: uma relação pode falhar aqui só porque a segunda metade teve uma recessão fora do comum.",
   );
-  gmCaixaTesouro(comum);
   gmDivida(comum);
   gmDeficit(comum);
   gmJurosDivida(comum);
   gmLeiloes(comum);
   gmDetentores(comum);
 
-  // ---------------------------------------------------------- 10. comparação entre economias
-  gmRiscoGeopolitico(est);
-  gmComparacao(comum);
-  gmMoedas(comum);
   gmEntenda(comum);
   gmFontes(comum);
 }

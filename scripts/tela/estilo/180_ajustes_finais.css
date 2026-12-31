@@ -140,3 +140,36 @@ select {
 #conteudo[data-aba]:not([data-aba="cenarios"], [data-aba="alocacao"]) .regimes-pos {
   display: none;
 }
+/* partes das páginas longas (405_partes_das_paginas.js): só a parte escolhida aparece */
+.fora-da-parte {
+  display: none !important;
+}
+#subabas:has(+ * .partes),
+#subabas:has(+ .partes) {
+  margin-bottom: 8px;
+}
+.subabas.partes {
+  box-shadow: none;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.subabas.partes button {
+  border: 1px solid var(--linha-forte);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.subabas.partes button[aria-pressed="true"] {
+  border-color: var(--marca-2);
+  background: var(--superficie, #fff);
+}
+@media (max-width: 767.98px) {
+  .subabas.partes {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subabas.partes button {
+    flex: none;
+  }
+}

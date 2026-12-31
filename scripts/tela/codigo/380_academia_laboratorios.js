@@ -189,6 +189,24 @@ function visaoLaboratorios() {
   sel.value = atual.id;
   sel.onchange = () => acIr("laboratorios", {lab: sel.value});
   s0.appendChild(el("div", {class: "atalhos"}, el("label", {class: "controle"}, "Laboratório", sel)));
+  s0.appendChild(
+    recolhe(
+      "Ver todos, com a descrição de cada um",
+      el(
+        "div",
+        {class: "ql-estudos"},
+        labs.map((l) =>
+          el(
+            "div",
+            {class: "ql-estudo"},
+            el("h3", {text: l.nome}),
+            el("p", {text: l.descricao}),
+            acLink("Abrir", "laboratorios", {lab: l.id}, "opcao"),
+          ),
+        ),
+      ),
+    ),
+  );
   const s = secao("Laboratório: " + atual.nome, atual.descricao);
   acDesenharLab(s, atual.id, false);
 }

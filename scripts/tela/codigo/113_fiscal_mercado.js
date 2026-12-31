@@ -193,8 +193,8 @@ function fiscalDivida({d, EF, ultM, umAnoAntes, fpp}) {
   // ---------------- qualidade da dívida e leilões
   if (!fM("pct_lft").length) return;
   const s = secao(
-    "Qualidade da dívida e leilões do Tesouro",
-    "Estoque da Dívida Pública Federal em mercado (Tesouro Transparente, por título): composição por indexador; prazo médio e parcela que vence em 12 meses pelos números oficiais do Relatório Mensal da Dívida (RMD). Leilões: resultado de todos os leilões de venda do Tesouro.",
+    "Quanto a dívida depende da Selic",
+    "Parcela de LFT, o título que paga a Selic do dia, nas vendas do Tesouro, quanto da oferta foi aceito e quanto custa cada ponto a mais de Selic. Composição, prazo e cada leilão estão em Dívida, leilões e expectativas.",
   );
   explica(
     s,
@@ -230,35 +230,6 @@ function fiscalDivida({d, EF, ultM, umAnoAntes, fpp}) {
     s,
     EF.div,
     [
-      [
-        "comp",
-        "Composição (%)",
-        () => [
-          {nome: "Selic (LFT)", cor: COR[0], tipo: "colunas", rows: fM("pct_lft")},
-          {nome: "Inflação (NTN-B)", cor: COR[1], tipo: "colunas", rows: fM("pct_ntnb")},
-          {nome: "Prefixado", cor: COR[2], tipo: "colunas", rows: fM("pct_pre")},
-          {nome: "Câmbio", cor: COR[5], tipo: "colunas", rows: fM("pct_cambio")},
-        ],
-        {empilha: "area", yDom: [0, 100], marcos: false},
-      ],
-      [
-        "prazo",
-        "Prazo e vencimentos",
-        () => [
-          {nome: "Prazo médio (anos, Tesouro)", cor: COR[0], rows: fM("prazo_medio_anos")},
-          {nome: "Vence em 12 meses (%)", cor: COR[1], rows: fM("vence_12m_pct")},
-        ],
-      ],
-      [
-        "leil",
-        "Leilões: vendas por mês (R$ bi)",
-        () => [
-          {nome: "LFT", cor: COR[0], tipo: "colunas", rows: lsr("lft")},
-          {nome: "NTN-B", cor: COR[1], tipo: "colunas", rows: lsr("ntnb")},
-          {nome: "Prefixados", cor: COR[2], tipo: "colunas", rows: lsr("pre")},
-        ],
-        {empilha: "colunas"},
-      ],
       [
         "leilp",
         "Leilões: LFT e aceite",

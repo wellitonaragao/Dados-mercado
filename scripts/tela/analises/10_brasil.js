@@ -20,7 +20,7 @@ function brasil(d) {
       '"Não se confirmou" não quer dizer que a Selic não segure os preços: o Banco Central sobe o juro quando a inflação já está subindo, e isso esconde o efeito numa comparação simples.',
     ),
   );
-  depois("Regra de Taylor", out);
+  depois("Juro real", out);
 }
 
 // Juro neutro: faixa de estimativas.
@@ -83,7 +83,7 @@ function juroNeutro({d, A, out}) {
     ["Estimativa", "% a.a.", "Data", "Fonte"],
     R.map((r) => [r.nome, r.v == null ? "–" : f2(r.v), r.data ? fd(r.data) : "–", r.fonte || ""]),
   );
-  // regra de Taylor com o neutro em faixa (a regra é linear no neutro: desloca a linha do site)
+  // quanto a regra de Taylor muda com o neutro na faixa (a regra é linear no neutro); o gráfico da regra fica em Política monetária
   const TY = tabObj(MC.taylor);
   if (TY.length) {
     const bmap = new Map(banda().map((b) => [b.data.slice(0, 7), b]));
@@ -92,38 +92,6 @@ function juroNeutro({d, A, out}) {
       const e = 1 + r.focus12 / 100;
       return {data: r.data, lo: r.taylor + (b.lo - r.neutro) * e, hi: r.taylor + (b.hi - r.neutro) * e};
     });
-    const sT = el("div");
-    s.appendChild(el("h3", {text: "Regra de Taylor com o juro neutro em faixa"}));
-    s.appendChild(sT);
-    blocoSeries(
-      sT,
-      est("taylorFaixa"),
-      [
-        [
-          "t",
-          "Selic × regra",
-          () => [
-            {nome: "Selic meta", cor: COR[0], rows: TY.map((r) => ({data: r.data, v: r.selic}))},
-            {
-              nome: "Regra de Taylor (neutro do Banco Central em cada época)",
-              cor: COR[1],
-              rows: TY.map((r) => ({data: r.data, v: r.taylor})),
-            },
-          ],
-        ],
-      ],
-      d,
-      {
-        preset: "10 anos",
-        mensal: true,
-        fy: f1,
-        fTip: (v) => f2(v) + "%",
-        H: 280,
-        banda: () => faixaT,
-        rotBanda: "Regra com o neutro na faixa",
-        aria: "Regra de Taylor com faixa de juro neutro",
-      },
-    );
     const tu = TY.filter((r) => r.taylor != null).pop(),
       fu = faixaT[faixaT.length - 1];
     if (tu && fu)

@@ -1,6 +1,6 @@
-// ============================================================ índices globais (indicesglobais.html, pedido de 23/12/2026)
+// ============================================================ índices globais, parte da página Gráficos (pedido de 23/12/2026)
 // O que cada índice é, no que diferem e o que foi melhor e pior, em R$ e US$. A tabela vem pronta de scripts/contas/indices_globais.py
-// (ETFs que seguem os índices); o histórico do gráfico é o mesmo da aba Gráficos (mercados/<id>.json).
+// (ETFs que seguem os índices); clicar num índice abre o histórico dele em Gráficos, onde também dá para comparar vários.
 const IG = D.ig || {};
 const IG_PRAZOS = [
   ["m", "1 mês", "Em 1 mês"],
@@ -108,7 +108,7 @@ function igComum() {
     vazio(areaGrafico(secao("O que está indo melhor e pior")), "Os dados dos índices não foram gerados nesta atualização.");
     return null;
   }
-  const E = ESTADO.ig || (ESTADO.ig = {m: "brl", p: "a", g: "1A", sel: new Set(["acwi", "world", "emergentes", "rfeua", "rfglobalhedge"])});
+  const E = ESTADO.ig || (ESTADO.ig = {m: "brl", p: "a"});
   const chips = (rot, op, atual, acao) =>
     el(
       "div",
@@ -193,7 +193,6 @@ function visaoIndicesGlobais() {
   igRanking(comum);
   igTabela(comum);
   igAnos(comum);
-  igComparar(comum);
   igGuia(comum);
   igDiferencas(comum);
 }
@@ -304,101 +303,6 @@ function igAnos({E, moeda, emMoeda, tabelaRet, anos, atual}) {
     "leia cada coluna de cima para baixo para ver quem ganhou e quem perdeu naquele ano. Azul é alta e laranja é queda, mais forte quando o movimento foi grande.",
     "a liderança troca de um ano para o outro. É o argumento mais simples para não escolher um índice só pelo último resultado.",
   );
-}
-
-// Comparar índices num gráfico só.
-function igComparar({E, chips, moeda, emMoeda, linhasM}) {
-  // gráfico de comparação
-  const c = secao("Comparar no tempo", `Quanto rendeu cada um desde o começo do período, ${emMoeda}. Escolha os índices.`);
-  const comGraf = linhasM;
-  const esc = el(
-    "div",
-    {class: "picks"},
-    comGraf.map((x) => {
-      const b = el("button", {type: "button", class: "alternar", text: x.n, "aria-pressed": String(E.sel.has(x.id))});
-      b.onclick = () => {
-        E.sel.has(x.id) ? E.sel.delete(x.id) : E.sel.add(x.id);
-        b.setAttribute("aria-pressed", String(E.sel.has(x.id)));
-        desenhar();
-      };
-      return b;
-    }),
-  );
-  const per = el("div");
-  c.appendChild(el("div", {class: "controles"}, moeda(), per));
-  c.appendChild(esc);
-  const g = areaGrafico(c),
-    leg = el("div"),
-    nota = el("p", {class: "nota"});
-  c.append(leg, nota);
-  let vez = 0;
-  function desenhar() {
-    const n = ++vez,
-      ids = comGraf.filter((x) => E.sel.has(x.id));
-    per.replaceChildren(
-      chips(
-        "Período do gráfico",
-        ["1A", "3A", "5A", "10A", "Máx."].map((p) => [p, p]),
-        E.g,
-        (p) => {
-          E.g = p;
-          desenhar();
-        },
-      ),
-    );
-    leg.replaceChildren();
-    nota.textContent = "";
-    if (!ids.length) {
-      vazio(g, "Escolha ao menos um índice acima.");
-      return;
-    }
-    if (!g.querySelector("svg")) g.replaceChildren(el("p", {class: "nota", text: "Carregando o histórico…"}));
-    Promise.all(ids.map((x) => grBuscar(x.id))).then((hs) => {
-      if (n !== vez || !g.isConnected) return;
-      const sds = hs.map((h) => h && qdSerieDatada({...h, v: h[E.m] || (E.m === "usd" ? h.v : null)}));
-      const vivos = ids.map((x, i) => ({x, sd: sds[i] && sds[i].filter((q) => q.v != null)})).filter((q) => q.sd && q.sd.length > 1);
-      if (!vivos.length) {
-        vazio(g, "Não foi possível carregar o histórico. Confira a conexão e escolha de novo.");
-        return;
-      }
-      // todos partem de zero na mesma data: o começo do período ou, se algum for mais novo, a data em que ele começa
-      const ini = d3.max(vivos, (q) => (qdJanela(q.sd, E.g) || q.sd)[0].d),
-        fim = d3.max(vivos, (q) => q.sd[q.sd.length - 1].d);
-      const series = vivos.map((q, i) => ({nome: q.x.n, ...estilo(i), largura: 1.8, pts: grDesde(q.sd, ini)})).filter((s) => s.pts.length);
-      const anosG = (fim - ini) / (365.25 * 864e5);
-      linhas(g, {
-        series,
-        zero: true,
-        variacao: false,
-        H: CELULAR() ? 300 : 400,
-        fy: (v) => grPct(v, 0),
-        fTip: (v) => grPct(v),
-        nx: (W) => (W < 600 ? 4 : 9),
-        fx: anosG > 3 ? d3.utcFormat("%Y") : (d) => MESC[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2),
-        aria: `Retorno de ${series.map((s) => s.nome).join(", ")} desde ${fData(ini)}`,
-      });
-      if (series.length > 1)
-        legenda(
-          leg,
-          series.map((s) => [s.nome, s]),
-        );
-      nota.textContent =
-        `Desde ${fData(ini)}: ` +
-        series
-          .map((s) => [s.nome, s.pts[s.pts.length - 1].y])
-          .sort((p, q) => q[1] - p[1])
-          .map(([s, v]) => `${s} ${grPct(v)}`)
-          .join("; ") +
-        "." +
-        (ids.length > vivos.length
-          ? ` Sem histórico nesta moeda ou ainda não coletado: ${ids
-              .filter((x) => !vivos.some((q) => q.x === x))
-              .map((x) => x.n)
-              .join(", ")}.`
-          : "");
-    });
-  }
-  desenhar();
 }
 
 // O que é cada índice.

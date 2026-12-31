@@ -26,26 +26,18 @@ function visaoMacro(d, parte = null) {
   brasilSelicFimDeAno(comum);
   brasilCurva(comum);
   brasilSurpresas(comum);
-  brasilFocus(comum);
   brasilInflacao(comum);
   brasilInflacaoMensal(comum);
   brasilImplicita(comum);
   brasilJuroReal(comum);
-  brasilTaylor(comum);
   brasilCondicoes(comum);
-  brasilAtividade(comum);
-  pibBrasil(d);
   brasilCambio(comum);
   cambioReal(d);
   exteriorJurosDolar(comum);
   exteriorMercados(comum);
   exteriorRisco(comum);
-  mundoEUA(d);
-  termometrosRecessao(comum);
-  fedProbabilidades(comum);
   surpresasMundo(comum);
   exterior8020(comum);
-  leiloesNtnb(comum);
 }
 
 // Cartões do alto da página Brasil: Selic, IPCA, Focus, juro real, dólar e PIB.

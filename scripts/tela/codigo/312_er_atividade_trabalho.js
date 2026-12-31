@@ -74,6 +74,28 @@ function erMensais({est, AT}) {
       AT.resumo.colunas,
       AT.resumo.linhas.map((r) => [r[0], mesAno(r[1]), ...r.slice(2).map((v) => erN(v, 1))]),
     );
+  const ext = (k) =>
+    (MC.extras || {})[k] ? MC.extras[k].d.map((dd, i) => ({x: pData(dd), y: MC.extras[k].v[i]})).filter((o) => o.y != null) : [];
+  s.appendChild(el("h3", {class: "resumo-tit", text: "Variação em 12 meses, com o PIB em 4 trimestres (%)"}));
+  erGrafico(
+    s,
+    est,
+    "mens12",
+    [
+      {nome: "IBC-Br", cor: COR[0], largura: 2.5, pts: serieSG("24364_12m").map((o) => ({x: pData(o.data), y: o.v}))},
+      {nome: "Indústria (PIM)", cor: COR[1], pts: ext("ibge_PIM_12m")},
+      {nome: "Varejo (PMC)", cor: COR[2], pts: ext("ibge_PMC_12m")},
+      {nome: "Serviços (PMS)", cor: COR[4], pts: ext("ibge_PMS_12m")},
+      {
+        nome: "PIB em 4 trimestres",
+        cor: CINZA,
+        tracejada: true,
+        pts: MACRO.pib.map((r) => ({x: pData(r.data), y: r.pib_4tri})).filter((o) => o.y != null),
+      },
+    ],
+    {aria: "Atividade em 12 meses", fTip: (v) => f1(v) + "%", zero: true},
+    "10",
+  );
   const ib = (AT.resumo || {linhas: []}).linhas.find((r) => r[0] === "IBC-Br");
   if (ib)
     leitura(
@@ -231,6 +253,7 @@ function erCombustiveis({est, AT}) {
     etanol_hidratado: "Etanol hidratado",
     glp: "GLP (gás de cozinha)",
     qav: "Querosene de aviação",
+    oleo_combustivel: "Óleo combustível",
   };
   const y = AT.combustiveis_yoy,
     cols = y.colunas.slice(1);
@@ -332,6 +355,22 @@ function erRendaEmprego({TR}) {
       {aria: "Saldo do Novo Caged", H: 240, fTip: (v) => f1(v) + " mil", zero: true},
     );
   }
+  const ext = (k) =>
+    (MC.extras || {})[k] ? MC.extras[k].d.map((dd, i) => ({x: pData(dd), y: MC.extras[k].v[i]})).filter((o) => o.y != null) : [];
+  s.appendChild(el("p", {class: "sub", text: "Rendimento médio real, variação em 12 meses (%)"}));
+  pmLinhas(areaGrafico(s), [{nome: "Rendimento médio real", cor: COR[0], pts: ext("renda_real_12m")}], {
+    aria: "Rendimento médio real em 12 meses",
+    H: 200,
+    fTip: (v) => f1(v) + "%",
+    zero: true,
+  });
+  s.appendChild(el("p", {class: "sub", text: "Vagas formais criadas em 12 meses (mil)"}));
+  pmLinhas(areaGrafico(s), [{nome: "Vagas em 12 meses", cor: COR[1], pts: ext("caged_12m")}], {
+    aria: "Vagas formais em 12 meses",
+    H: 200,
+    fTip: (v) => fPMi(v) + " mil",
+    zero: true,
+  });
   const rd = erUlt(erPar(TR.rendimento)),
     cg = erUlt(erPar(TR.caged_mm3));
   if (rd)

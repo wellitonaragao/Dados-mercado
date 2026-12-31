@@ -517,7 +517,7 @@ def bloco_combustiveis() -> dict:
         lg["ciclo_otto"] = lg.gasolina_c + lg.etanol_hidratado  # soma simples de volumes (m³), sem equivalência energética
     tri = lg.rolling(3).sum()
     yoy = (tri / tri.shift(12) - 1) * 100  # 3 meses contra os mesmos 3 meses do ano anterior: tira a sazonalidade
-    cols = [c for c in ["diesel", "ciclo_otto", "gasolina_c", "etanol_hidratado", "glp", "qav"] if c in lg.columns]
+    cols = [c for c in ["diesel", "ciclo_otto", "gasolina_c", "etanol_hidratado", "glp", "qav", "oleo_combustivel"] if c in lg.columns]
     y = yoy[cols].loc["2014-01-01":].reset_index(names="data")
     y["data"] = y.data.dt.strftime("%Y-%m-%d")
     m = (lg[cols] / 1e3).loc["2019-01-01":].reset_index(names="data")  # mil m³

@@ -31,52 +31,6 @@ function pmHoje({IND, U}) {
   );
 }
 
-// Juro real ex-ante contra o juro neutro.
-function pmJuroNeutro({JR}) {
-  // ---------------------------------------------------------- 2. juro real × neutro
-  if (!(JR.exante || []).length) return;
-  const s2 = secao(
-    "Juro real ex-ante contra o juro neutro",
-    `Juro real ex-ante = (1 + Selic meta) ÷ (1 + IPCA esperado pelo Focus nos 12 meses seguintes) − 1. Como medida de mercado do juro neutro, a Selic real esperada pelo Focus para daqui a três anos (Selic ÷ IPCA do mesmo ano). Estimativas publicadas do juro neutro aparecem como pontos de referência. O juro ex-post e a comparação com outras estimativas estão na aba Brasil – juros e inflação. O ano-alvo do Focus avança em cada 1º de janeiro, e essa medida pode saltar na virada sem notícia nova.`,
-  );
-  const refs = JR.referencias || [];
-  const ser2 = [
-    {nome: "Juro real ex-ante", cor: COR[0], largura: 2.5, pts: pmSer(JR.exante)},
-    {nome: "Juro real de longo prazo no Focus (aproximação do neutro)", cor: COR[1], tracejada: true, pts: pmSer(JR.neutro_focus)},
-    ...refs
-      .filter((r) => r.valor != null && r.data)
-      .map((r, i) => ({nome: r.nome, cor: COR[2 + (i % 5)], soPontos: true, pts: [{x: pData(r.data), y: r.valor}]})),
-  ];
-  legenda(
-    s2,
-    ser2.map((o) => [o.nome, o]),
-  );
-  pmLinhas(areaGrafico(s2), ser2, {aria: "Juro real ex-ante e juro neutro", fTip: (v) => f2(v) + "%", zero: true});
-  if (JR.ultimo_exante != null && JR.ultimo_neutro_focus != null) {
-    const gap = JR.ultimo_exante - JR.ultimo_neutro_focus;
-    leitura(
-      s2,
-      `Em ${fd(JR.data)}, o juro real ex-ante é ${pmPct(JR.ultimo_exante)}, ${pmPP(gap)} contra o juro real de longo prazo esperado pelo Focus (${pmPct(JR.ultimo_neutro_focus)}). ${gap > 1 ? "Pela régua do próprio mercado, a política está claramente restritiva." : gap > 0 ? "Política levemente restritiva por essa régua." : "Por essa régua, a política não está restritiva."} A conclusão depende da estimativa de neutro escolhida.`,
-    );
-  }
-  s2.appendChild(
-    el("p", {
-      class: "nota",
-      text:
-        "Referências: " +
-        (refs.length
-          ? refs.map((r) => `${r.nome}: ${pmPct(r.valor, 1)} (${r.fonte})`).join("; ")
-          : "nenhuma estimativa publicada cadastrada") +
-        ". O juro neutro não é observado: cada método dá um número, e a diferença entre eles costuma passar de 1 ponto.",
-    }),
-  );
-  explica(
-    s2,
-    "linha do ex-ante acima da linha do neutro = juro real acima do nível que não estimula nem freia a economia (política contracionista); abaixo = estimulativa. A distância é mais informativa que o nível.",
-    "é a medida do aperto monetário que gestores usam para calibrar quanto espaço há para cortes. Juro real muito acima do neutro tende a esfriar a atividade e o crédito e a favorecer títulos longos quando os cortes chegam.",
-  );
-}
-
 // Liquidez: base monetária, compulsórios e compromissadas.
 function pmLiquidez({est, IND}) {
   // ---------------------------------------------------------- 3. liquidez

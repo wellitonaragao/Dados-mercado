@@ -6,7 +6,7 @@ function lqCommodities({est, CM}) {
   if (!(CM.tabela || []).length) return;
   const s = secao(
     "Commodities: preços e posição no histórico",
-    "Preços médios mensais (Banco Mundial, Pink Sheet) e, para petróleo e gás americano, o último preço diário à vista (EIA, via FRED). Variações e percentil calculados pelo site.",
+    "Preços médios mensais (Banco Mundial, Pink Sheet) e, para petróleo e gás americano, o último preço diário à vista (EIA, via FRED). O IC-Br mede, em reais, as commodities que o Brasil produz. Variações e percentil calculados pelo site.",
   );
   tabela(
     s,
@@ -48,6 +48,15 @@ function lqCommodities({est, CM}) {
   );
   s.appendChild(box);
   des();
+  s.appendChild(el("h3", {class: "resumo-tit", text: "Commodities em reais: IC-Br, do Banco Central"}));
+  erGrafico(
+    s,
+    est,
+    "icbr",
+    [{nome: "IC-Br", cor: COR[0], largura: 2, pts: serieSG("27574").map((o) => ({x: pData(o.data), y: o.v}))}],
+    {aria: "Índice de commodities em reais", fTip: (v) => f1(v)},
+    "10",
+  );
   const alt = CM.tabela.filter((r) => r.percentil_10a >= 85).map((r) => r.nome),
     bai = CM.tabela.filter((r) => r.percentil_10a <= 15).map((r) => r.nome);
   leitura(

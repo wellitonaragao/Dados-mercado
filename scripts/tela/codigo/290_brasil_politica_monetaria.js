@@ -234,7 +234,6 @@ function visaoPoliticaMonetaria(d) {
   const {est} = comum;
   pmCartoes(comum);
   pmHoje(comum);
-  pmJuroNeutro(comum);
   pmLiquidez(comum);
   pmCredito(comum);
 

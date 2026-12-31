@@ -192,7 +192,7 @@ def gestao(r: pd.DataFrame) -> dict:
 GRUPOS = ["LFT", "LTN", "NTN-F", "NTN-B"]
 
 
-def leiloes(dias_recentes: int = 45) -> dict:
+def leiloes(dias_recentes: int = 365) -> dict:
     """Leilões recentes por título (colocação, taxas e distância do secundário em bps) e médias mensais."""
     l = _csv(DADOS / "macro" / "leiloes_tesouro.csv", dtype={"data": str, "vencimento": str})
     if l.empty:

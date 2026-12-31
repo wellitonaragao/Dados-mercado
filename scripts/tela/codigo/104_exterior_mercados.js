@@ -19,36 +19,17 @@ function exteriorJurosDolar({d, EM}) {
   };
   const s8b = secao(
     "Cenário externo",
-    "Juros americanos, Fed Funds, dólar global, VIX e petróleo Brent. Fonte: FRED (Fed de St. Louis), com dados do Tesouro americano, do Fed, da Cboe e da EIA. O Brent é publicado com cerca de uma semana de atraso.",
+    "Diferença de juros entre Brasil e EUA, dólar global e VIX. Fontes: FRED (Fed de St. Louis, com dados do Tesouro americano, do Fed e da Cboe), ANBIMA e Banco Central. Os juros americanos ficam em Global Macro e o petróleo, em Liquidez global.",
   );
   explica(
     s8b,
-    'o Treasury de 10 anos é o juro de referência do mundo; o Fed Funds é a "Selic" dos EUA (as linhas cinza tracejadas são os limites da meta do Fed). O dólar global é um índice do dólar contra as principais moedas (substitui o DXY, que não tem fonte pública gratuita). O VIX mede o medo no mercado americano: acima de 30 é estresse. O Brent é a referência do petróleo. O diferencial real compara a NTN-B de cerca de 10 anos com o título americano indexado à inflação (TIPS) do mesmo prazo: é o prêmio que o investidor ganha para ficar no Brasil.',
-    "juros americanos subindo, dólar forte e VIX alto costumam tirar dinheiro de emergentes como o Brasil, o que pressiona o câmbio e as NTN-B longas. O petróleo mexe na inflação via combustíveis.",
+    'o diferencial é a Selic menos o Fed Funds, a "Selic" dos EUA. O dólar global é um índice do dólar contra as principais moedas (substitui o DXY, que não tem fonte pública gratuita). O VIX mede o medo no mercado americano: acima de 30 é estresse. O diferencial real compara a NTN-B de cerca de 10 anos com o título americano indexado à inflação (TIPS) do mesmo prazo: é o prêmio que o investidor ganha para ficar no Brasil.',
+    "juros americanos subindo, dólar forte e VIX alto costumam tirar dinheiro de emergentes como o Brasil, o que pressiona o câmbio e as NTN-B longas.",
   );
   blocoSeries(
     s8b,
     EM.externo || (EM.externo = {}),
     [
-      [
-        "juros",
-        "Juros dos EUA",
-        () => [
-          {nome: "Treasury 10 anos", cor: COR[0], rows: serieEX("DGS10")},
-          {nome: "Treasury 2 anos", cor: COR[2], rows: serieEX("DGS2")},
-          {nome: "Treasury 10 anos real (TIPS)", cor: COR[1], rows: serieEX("DFII10")},
-          {nome: "Fed Funds efetiva", cor: COR[5], rows: serieEX("DFF")},
-          {
-            nome: "Meta do Fed – limite superior",
-            cor: CINZA,
-            tracejada: true,
-            largura: 1.2,
-            referencia: true,
-            rows: [...degrausEX("DFEDTAR"), ...degrausEX("DFEDTARU")],
-          },
-          {nome: "Meta do Fed – limite inferior", cor: CINZA, tracejada: true, largura: 1.2, referencia: true, rows: degrausEX("DFEDTARL")},
-        ],
-      ],
       [
         "diferencial",
         "Diferencial Brasil – EUA",
@@ -93,7 +74,6 @@ function exteriorJurosDolar({d, EM}) {
           },
         ],
       ],
-      ["brent", "Brent", () => [{nome: "Brent (US$/barril)", cor: COR[0], rows: serieEX("DCOILBRENTEU")}]],
     ],
     d,
     {preset: "5 anos", fy: (v) => f2(v), fTip: (v) => f2(v), H: 300, zero: false, aria: "Cenário externo"},
@@ -312,12 +292,12 @@ function jurosInflacaoMundo({d, EM, JB, EU, EXG, ateD}) {
   if (!Object.keys(JB).length) return;
   const sJ = secao(
     "Juros e inflação no mundo",
-    "Juros básicos dos bancos centrais (BIS – Banco de Compensações Internacionais, mensal, último dia do mês). Zona do Euro: taxa de depósito e juros de 2 e 10 anos da curva AAA (BCE); inflação HICP (Eurostat). Curva de juros dos EUA (Tesouro americano via FRED)." +
+    "Juros básicos dos bancos centrais (BIS – Banco de Compensações Internacionais, mensal, último dia do mês). Zona do Euro: taxa de depósito e juros de 2 e 10 anos da curva AAA (BCE); inflação HICP (Eurostat)." +
       (J10.length ? " Juros de 10 anos por país: títulos do governo, média do mês (OCDE, via FRED)." : ""),
   );
   explica(
     sJ,
-    'a taxa de depósito é a "Selic" do Banco Central Europeu. A curva AAA da Zona do Euro é feita só com títulos dos países de melhor nota (Alemanha, Holanda e outros). A curva dos EUA mostra juros de 3 meses a 30 anos: quando os prazos curtos ficam acima dos longos (curva invertida), o mercado espera corte de juros.',
+    'a taxa de depósito é a "Selic" do Banco Central Europeu. A curva AAA da Zona do Euro é feita só com títulos dos países de melhor nota (Alemanha, Holanda e outros).',
     "o ciclo de juros lá fora define o diferencial que atrai ou afasta capital do Brasil, e o retorno esperado da renda fixa global. Bancos centrais cortando juros juntos costumam favorecer emergentes.",
   );
   {
@@ -404,18 +384,7 @@ function jurosInflacaoMundo({d, EM, JB, EU, EXG, ateD}) {
           },
         ],
       ],
-      [
-        "curvaUS",
-        "Curva dos EUA",
-        () =>
-          [
-            ["DGS3MO", "3 meses"],
-            ["DGS2", "2 anos"],
-            ["DGS5", "5 anos"],
-            ["DGS10", "10 anos"],
-            ["DGS30", "30 anos"],
-          ].map(([c, n]) => ({nome: "Treasury " + n, rows: ex(c)})),
-      ],
+
       ...(J10.length
         ? [
             ["j10", "Juros de 10 anos", () => J10.map(([c, n], i) => ({nome: n, ...estilo(i), rows: ex(c)}))],

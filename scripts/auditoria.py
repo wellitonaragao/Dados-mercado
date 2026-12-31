@@ -643,8 +643,33 @@ def g_macro_outros():
     ], "Tesouro Nacional")
 
 
+def g_cruzados():
+    """Mesma informação em duas fontes já coletadas: se uma quebrar, a outra acusa. Não vai à internet."""
+    fr = ler(DADOS / "macro" / "externo_fred.csv", dtype={"data": str})
+    bm = ler(DADOS / "liquidez" / "commodities_bm.csv", dtype={"data": str})
+    for cod, nome in (("PCOPPUSDM", "Cobre"), ("PSOYBUSDM", "Soja"), ("PIORECRUSDM", "Minério de ferro")):
+        a = fr[fr.codigo == cod].set_index("data").valor
+        b = bm[bm.commodity == nome].set_index("data").preco
+        v = pd.concat([a, b], axis=1).dropna().iloc[-60:].pct_change().dropna()
+        c = v.iloc[:, 0].corr(v.iloc[:, 1])
+        reg("FMI x Banco Mundial (independente)", nome, "dados/liquidez/commodities_bm.csv", "ok" if c > 0.5 else "diferente",
+            f"correlação de {c:.2f} entre as variações mensais dos últimos 5 anos (os dois medem cotações parecidas, não iguais)", comparados=len(v))
+    a = fr[fr.codigo == "GFDEBTN"].set_index("data").valor / 1000  # US$ bilhões; o FRED data o trimestre pelo primeiro dia
+    t = ler(DADOS / "global" / "tesouro_divida.csv", dtype={"data": str}).set_index("data").divida_total
+    dif = [abs(v / t[t.index <= f"{pd.Period(d, 'Q').end_time:%Y-%m-%d}"].iloc[-1] - 1) for d, v in a.iloc[-20:].items()]
+    reg("FRED x Tesouro dos EUA", "dívida federal no fim do trimestre", "dados/global/tesouro_divida.csv", "ok" if max(dif) < 0.005 else "diferente",
+        f"diferença máxima de {max(dif) * 100:.2f}% nos últimos {len(dif)} trimestres", comparados=len(dif))
+    g = ler(DADOS / "global" / "fmi_global.csv")
+    w = ler(DADOS / "macro" / "fmi_weo.csv")
+    a = g[(g.pais == "EA20") & (g.indicador == "pib_real") & (g.versao == g.versao.max())].set_index("ano").valor
+    b = w[(w.pais == "EURO") & (w.indicador == "NGDP_RPCH") & (w.versao == w.versao.max())].set_index("ano").valor
+    d = (a - b).dropna().abs()
+    reg("FMI: duas coletas", "PIB da Zona do Euro", "dados/global/fmi_global.csv", "ok" if len(d) and d.max() < 0.11 else "diferente",
+        f"diferença máxima de {d.max():.2f} p.p. em {len(d)} anos", comparados=len(d))
+
+
 GRUPOS = {"sgs": g_sgs, "focus": g_focus, "fred": g_fred, "yahoo": g_yahoo,
-          "anbima": g_anbima, "b3": g_b3, "outros": g_macro_outros}
+          "anbima": g_anbima, "b3": g_b3, "outros": g_macro_outros, "cruzados": g_cruzados}
 
 
 def alertas(res: list[dict]) -> list[str]:

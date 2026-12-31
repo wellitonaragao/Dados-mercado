@@ -57,7 +57,7 @@ ATIVOS = {
     "BZ=F": ("Petróleo Brent – futuro mais próximo (US$/barril)", "Outros", "USD", "preco"),  # ICE; troca de vencimento todo mês
     "IVVB11.SA": ("IVVB11 – S&P 500 em reais na B3", "Outros", "BRL", "preco"),
 }
-# só para a aba Gráficos (scripts/contas/graficos_mercado.py, pedido de 21/12/2026) e a página Índices globais; os nomes e grupos ficam lá
+# só para a aba Gráficos (scripts/contas/graficos_mercado.py, pedido de 21/12/2026) e a parte Índices globais; os nomes e grupos ficam lá
 GRAFICOS = ["^DJI", "^IXIC", "^RUT", "^SOX", "^STOXX", "^FCHI", "^IBEX", "FTSEMIB.MI", "^SSMI", "^KS11", "^TWII",
             "^NSEI", "^AXJO", "^GSPTSE", "^MXX", "EWZ", "DX-Y.NYB", "CL=F", "SI=F", "HG=F", "ZS=F", "ZC=F",
             # página Índices globais (scripts/contas/indices_globais.py, pedido de 23/12/2026)

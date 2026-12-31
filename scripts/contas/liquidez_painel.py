@@ -42,6 +42,9 @@ AREAS = {"US": "Fed (EUA)", "XM": "BCE", "JP": "Banco do Japão", "CN": "Banco d
          "GB": "Banco da Inglaterra", "CH": "Banco Nacional Suíço"}
 AGREGADO = ["US", "XM", "JP", "CN", "GB", "CH"]  # o Brasil fica fora da soma e aparece à parte
 BASE_CAMBIO = "2019-12-01"  # câmbio fixo do agregado: dezembro de 2019, antes da pandemia
+COT_NOMES = {"gestores": "Gestores de recursos", "produtores": "Produtores e comerciantes", "swap": "Bancos de swap",
+             "alavancados": "Fundos alavancados", "gestores_ativos": "Gestores de ativos", "dealers": "Bancos intermediários",
+             "outros": "Outros grandes", "nao_reportaveis": "Investidores pequenos"}
 # categoria do COT usada como "especulativa" em cada relatório, e o nome na página
 COT_ESPEC = {"desagregado": ("gestores", "Gestores de recursos (managed money)"),
              "tff": ("alavancados", "Fundos alavancados (leveraged funds)")}
@@ -288,8 +291,11 @@ def bloco_cot() -> dict:
             if len(ga):
                 linha["gestores_ativos"] = int((ga.comprado - ga.vendido).iloc[-1])
         tabela.append(linha)
-        series[cod] = quadro({"liquido": liq, "pct_oi": pct_oi}, "2010-01-01", 1)
-    return {"tabela": tabela, "series": series}
+        # quem está do outro lado: a posição líquida de cada categoria, em % da posição em aberto (a soma de todas é zero)
+        todos = {c: x.set_index("data").sort_index() for c, x in g.groupby("categoria")}
+        partes = {c: (x.comprado - x.vendido).astype(float) / x.contratos_em_aberto.astype(float) * 100 for c, x in todos.items()}
+        series[cod] = quadro({"liquido": liq, **partes}, "2010-01-01", 1)
+    return {"tabela": tabela, "series": series, "nomes": COT_NOMES}
 
 
 # ---------------------------------------------------------------- commodities

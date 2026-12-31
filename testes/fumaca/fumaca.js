@@ -39,6 +39,9 @@ function abrir(arquivo, hash) {
     setTimeout(() => {
       const consulta = hash && hash.startsWith("?") ? hash.split("#")[0] : ""; if (consulta) hash = hash.split("#")[1] || "";  // ?aula=... (etapa 14)
       const d = dom.window.document, r = {pagina: path.basename(arquivo) + consulta + (hash ? "#" + hash : ""), secoes: d.querySelectorAll("section.bloco").length, entenda: d.querySelectorAll("button.entenda").length, erros, ticker: d.querySelectorAll(".ticker .it").length, noticias: !!d.getElementById("ultimas-noticias")};
+      // página dividida em partes: toda seção tem de estar na lista de 405_partes_das_paginas.js
+      r.semParte = dom.window.eval(`(() => { const ts = (PARTES[paginaDaAba(base)] || []).filter((x) => x[1] === base && x[2]).flatMap((x) => x[2]);
+        return ts.length ? [...conteudo.children].map(tituloDaSecao).filter((t) => t && !ts.some((c) => t.startsWith(c))) : []; })()`);
       if ((d.getElementById("conteudo") || d.body).textContent.includes("[object ")) erros.push("texto \"[object …]\" na página: elemento passado como texto");
       if (r.pagina === "aovivo.html") {  // Mercado agora – ao vivo: cada aba abre sem erro e mostra o que promete
         const abrir = (k) => d.querySelector(`.av-abas button[data-v=${k}]`).click(), q = (s) => d.querySelectorAll(s).length, av = {abas: q(".av-abas button")};
@@ -81,7 +84,7 @@ function abrir(arquivo, hash) {
           meses: d.querySelectorAll(".gr-meses tbody tr").length, juntos: d.querySelectorAll(".gr-co > div").length};
         sec?.querySelector(".gr-cab button[data-v=varios]")?.click(); r.gr.lado = d.querySelectorAll(".gr-grade .gr-mini").length;
       }
-      if (r.pagina === "indicesglobais.html") {  // índices globais (23/12/2026): ranking, tabelas, gráfico e guia
+      if (hash === "indicesglobais") {  // índices globais (23/12/2026): ranking, tabelas, gráfico e guia
         r.ig = {ranking: d.querySelectorAll(".ig-rank > div").length, linhas: d.querySelectorAll(".ig-tab tbody tr:not(.vg-grupo)").length, guia: d.querySelectorAll(".ig-guia h4").length,
           grafico: !!d.querySelector("section.bloco .grafico svg path")};
         const usd = d.querySelector('.qh-per[aria-label="Moeda"] button[data-v=usd]'); if (usd) { const n = r.ig.ranking; usd.click(); r.ig.usd = d.querySelectorAll(".ig-rank > div").length; r.ig.semHedge = r.ig.usd < n; }
@@ -113,7 +116,7 @@ function abrir(arquivo, hash) {
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
         r.rs = {conceito: tem("Conceito da semana"), mudou: tem("O que mudou"), entenda: tem("Entenda o impacto"), panorama: tem("Panorama por área"),
           eventos: tem("Eventos monetários e fiscais"), regras: tem("Regras e limitações do briefing"), fatos: d.querySelectorAll(".rs-fato").length,
-          selos: d.querySelectorAll(".rs-selo").length, bc: tem("Comunicação dos bancos centrais"), copom: tem("Copom: tom do comunicado"), fed: tem("Fed (FOMC): tom do comunicado"),
+          selos: d.querySelectorAll(".rs-selo").length, bc: tem("Comunicação do Fed: como ler"), fed: tem("Fed (FOMC): tom do comunicado"),
           metodo: tem("Índice de tom: método e limitações"), assistente: tem("Assistente de pesquisa"), consultas: d.querySelectorAll(".rs-consulta").length,
           tabelas: d.querySelectorAll("section.bloco table").length, graficos: d.querySelectorAll("section.bloco svg").length};
       }
@@ -138,8 +141,8 @@ function abrir(arquivo, hash) {
       if (hash === "monetaria") {  // política monetária (etapa 04)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
         const tem = (t) => tits.some((x) => x.startsWith(t));
-        r.pm = {painel: tem("Política monetária hoje"), expect: tem("Monitor de expectativas"), desanc: tem("Desancoragem"), copom: tem("Calendário e histórico de decisões do Copom"),
-          ciclos: tem("Ciclos de alta e de corte"), tom: tem("Tom da comunicação"), com: tem("Comunicados do Copom"), reacao: tem("Reação do mercado"), taylor: tem("Regra de Taylor interativa"),
+        r.pm = {painel: tem("Política monetária hoje"), expect: tem("Monitor de expectativas"), copom: tem("Calendário e histórico de decisões do Copom"),
+          ciclos: tem("Ciclos de alta e de corte"), tom: tem("Tom da comunicação"), com: tem("Comunicados do Copom"), reacao: tem("Reação do mercado"), taylor: tem("Regra de Taylor: a Selic"),
           transm: tem("Mecanismos de transmissão"), estudo: tem("Ciclos passados"), entenda: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length,
           diff: d.querySelectorAll(".pm-diff p").length};
         const nt = d.getElementById("pm-neutro");
@@ -163,13 +166,17 @@ function abrir(arquivo, hash) {
           energia: tem("Energia e comércio exterior"), conf: tem("Confiança de famílias e empresas"), credito: tem("Concessões de crédito com ajuste sazonal"), anp: tem("Vendas de combustíveis (ANP)"), trab: tem("Mercado de trabalho"), renda: tem("Renda e emprego formal"), nowcast: tem("Nowcasts"),
           entenda: tem("Entenda: inflação"), fontes: tem("Fontes, limitações"), temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
+      if (hash === "exterior") {  // comparações entre países (vieram do Global Macro em 31/12/2026)
+        const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent), tem = (t) => tits.some((x) => x.startsWith(t));
+        r.ex = {comparacao: tem("Comparação entre economias"), moedas: tem("Moedas, câmbio real"), risco: tem("Risco geopolítico"), calor: d.querySelectorAll("table.calor td[title]").length};
+      }
       if (hash === "global") {  // Global Macro: EUA detalhado, fiscal americano e comparações (etapa 07)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
         const tem = (t) => tits.some((x) => x.startsWith(t));
         r.gm = {fed: tem("Fed: decisões do FOMC"), curva: tem("Curva americana"), inflacao: tem("Inflação americana"), trabalho: tem("Mercado de trabalho: JOLTS"), atividade: tem("Atividade e crédito"),
-          tga: tem("Caixa do Tesouro"), divida: tem("Dívida pública americana"), deficit: tem("Déficit, receitas"), juros: tem("Juros da dívida"), leiloes: tem("Leilões de Treasuries"),
-          estrangeiros: tem("Quem tem Treasuries"), comparacao: tem("Comparação entre economias"), moedas: tem("Moedas, câmbio real"), entenda: tem("Entenda: economia global"), fontes: tem("Fontes, limitações e referências da economia global"),
-          calor: d.querySelectorAll("table.calor td[title]").length, temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
+          divida: tem("Dívida pública americana"), deficit: tem("Déficit, receitas"), juros: tem("Juros da dívida"), leiloes: tem("Leilões de Treasuries"),
+          estrangeiros: tem("Quem tem Treasuries"), entenda: tem("Entenda: economia global"), fontes: tem("Fontes, limitações e referências da economia global"),
+          temas: d.querySelectorAll("section.bloco details.explica summary").length, graficos: d.querySelectorAll("section.bloco .grafico svg").length};
       }
       if (hash === "liquidez") {  // liquidez global, condições financeiras, fluxos e commodities (etapa 08)
         const tits = [...d.querySelectorAll("section.bloco h2")].map((h) => h.textContent);
@@ -211,15 +218,15 @@ const {execFileSync} = require("child_process");
 if (process.argv[2] === "--pagina") {
   abrir(process.argv[3], process.argv[4]).then((r) => { process.stdout.write(JSON.stringify(r)); process.exit(0); });
 } else {
-  const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
+  const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html") && !fs.readFileSync(path.join(pasta, f), "utf8").includes("http-equiv=\"refresh\"")).sort();  // sem os endereços antigos, que só redirecionam
   if (paginas.includes("academia.html")) paginas.push("academia.html#laboratorios", "academia.html#casos", "academia.html#progresso", "academia.html?aula=rf-duration#academia", "academia.html?aula=m-taylor#academia");  // Macro Academy (etapa 14)
   if (paginas.includes("index.html")) paginas.push("index.html#monitor");  // monitor de mercado e mapa de calor (aba própria desde 15/12/2026)
-  if (paginas.includes("bolsa.html")) paginas.push("bolsa.html?ativo=sp500#graficos");  // gráficos de mercado (21/12/2026)
+  if (paginas.includes("bolsa.html")) paginas.push("bolsa.html?ativo=sp500#graficos", "bolsa.html#indicesglobais");  // gráficos de mercado (21/12/2026)
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#indicadores");  // aba Indicadores próprios (etapa 10)
   if (paginas.includes("academia.html")) paginas.push("academia.html#quantlab", "academia.html#conceitos", "academia.html#assistente", "academia.html?q=ntn-b#assistente");  // Quant Lab e partes do Research (Academia desde 15/12/2026)
-  if (paginas.includes("brasil.html")) paginas.push("brasil.html#bancoscentrais");  // bancos centrais (página Brasil desde 15/12/2026)
+  if (paginas.includes("exterior.html")) paginas.push("exterior.html#bancoscentrais", "exterior.html#exterior");  // comunicação do Fed e comparações entre países (31/12/2026)
   if (paginas.includes("fiscal.html")) paginas.push("fiscal.html#divida");  // aba Dívida, leilões e expectativas (etapa 05)
   if (paginas.includes("atividade.html")) paginas.push("atividade.html#economia");  // aba Economia real (etapa 06)
   if (paginas.includes("exterior.html")) paginas.push("exterior.html#global");  // aba Global Macro (etapa 07)
@@ -233,6 +240,7 @@ if (process.argv[2] === "--pagina") {
     catch (e) { r = {pagina: p, secoes: 0, entenda: 0, glossario: 0, erros: ["a página não terminou de abrir: " + String(e.message).slice(0, 200)]}; }
     const problemas = [...r.erros];
     if (!r.secoes) problemas.push("nenhuma seção desenhada");
+    if ((r.semParte || []).length) problemas.push("seção fora das partes da página: " + r.semParte.join("; "));
     if (!r.glossario) problemas.push("glossário vazio");
     if (!(r.ticker >= 5)) problemas.push("faixa de números ausente");  // em todas as páginas desde 15/12/2026
     if (COM_FICHA.has(p) && (!r.entenda || !r.ficha)) problemas.push("sem botão Entenda ou ficha não abriu");
@@ -311,7 +319,7 @@ if (process.argv[2] === "--pagina") {
     }
     if (p === "brasil.html#monetaria") {
       const v = r.pm || {};
-      ["painel", "expect", "desanc", "copom", "ciclos", "tom", "com", "reacao", "taylor", "transm", "estudo"].forEach((k) => { if (!v[k]) problemas.push(`política monetária: seção ${k} ausente`); });
+      ["painel", "expect", "copom", "ciclos", "tom", "com", "reacao", "taylor", "transm", "estudo"].forEach((k) => { if (!v[k]) problemas.push(`política monetária: seção ${k} ausente`); });
       if (!(v.entenda >= 18)) problemas.push(`política monetária: ${v.entenda || 0} explicações`);
       if (!(v.graficos >= 10)) problemas.push(`política monetária: ${v.graficos || 0} gráficos`);
       if (!(v.diff >= 3)) problemas.push("política monetária: comparação de comunicados vazia");
@@ -324,10 +332,14 @@ if (process.argv[2] === "--pagina") {
       if (!(v.temas >= 30)) problemas.push(`economia real: ${v.temas || 0} explicações`);
       if (!(v.graficos >= 17)) problemas.push(`economia real: ${v.graficos || 0} gráficos`);
     }
+    if (p === "exterior.html#exterior") {
+      const v = r.ex || {};
+      ["comparacao", "moedas", "risco"].forEach((k) => { if (!v[k]) problemas.push(`exterior: seção ${k} ausente`); });
+      if (!(v.calor >= 60)) problemas.push(`exterior: mapa de calor com ${v.calor || 0} células`);
+    }
     if (p === "exterior.html#global") {
       const v = r.gm || {};
-      ["fed", "curva", "inflacao", "trabalho", "atividade", "tga", "divida", "deficit", "juros", "leiloes", "estrangeiros", "comparacao", "moedas", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`global macro: seção ${k} ausente`); });
-      if (!(v.calor >= 60)) problemas.push(`global macro: mapa de calor com ${v.calor || 0} células`);
+      ["fed", "curva", "inflacao", "trabalho", "atividade", "divida", "deficit", "juros", "leiloes", "estrangeiros", "entenda", "fontes"].forEach((k) => { if (!v[k]) problemas.push(`global macro: seção ${k} ausente`); });
       if (!(v.temas >= 20)) problemas.push(`global macro: ${v.temas || 0} explicações`);
       if (!(v.graficos >= 15)) problemas.push(`global macro: ${v.graficos || 0} gráficos`);
     }

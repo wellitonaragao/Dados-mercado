@@ -220,6 +220,21 @@ function erCategorias({est, IN}) {
     {aria: "Categorias do IPCA em 12 meses", fTip: (v) => f2(v) + "%", zero: true},
     "5",
   );
+  s.appendChild(el("h3", {class: "resumo-tit", text: "Outro corte: durabilidade dos bens e exposição ao câmbio"}));
+  erGrafico(
+    s,
+    est,
+    "dura",
+    [
+      ["10841_12m", "Bens não duráveis"],
+      ["10842_12m", "Bens semiduráveis"],
+      ["10843_12m", "Bens duráveis"],
+      ["4447_12m", "Comercializáveis"],
+      ["4448_12m", "Não comercializáveis"],
+    ].map(([k, n], i) => ({nome: n, cor: COR[i], tracejada: i > 2, pts: serieSG(k).map((o) => ({x: pData(o.data), y: o.v}))})),
+    {aria: "Bens por durabilidade e exposição ao câmbio, em 12 meses", fTip: (v) => f2(v) + "%", zero: true},
+    "5",
+  );
   const sv = erUlt(erSer(IN.categorias, "servicos")),
     mo = erUlt(erSer(IN.categorias, "monitorados")),
     li = erUlt(erSer(IN.categorias, "livres"));

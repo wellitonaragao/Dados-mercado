@@ -5,7 +5,7 @@ function exterior(d) {
     out = [];
   if (E.juro_real_fed) {
     const s = nova(
-      "EUA: juro neutro (r*) e regra de Taylor do Fed",
+      "Juro neutro (r*) e regra de Taylor do Fed",
       "r*: juro real neutro dos EUA estimado pelo modelo de Holston, Laubach e Williams (Fed de Nova York, trimestral). Juro real do Fed: Fed Funds efetivo menos o núcleo do PCE em 12 meses. Regra de Taylor com o r* do modelo: r* + núcleo do PCE + 0,5 × (núcleo − 2%) + 0,5 × hiato, com hiato pela lei de Okun (2 × (4,2% − desemprego)).",
     );
     explica(
@@ -55,7 +55,7 @@ function exterior(d) {
   const temPCE = E.pce_oferta && E.pce_demanda;
   if (temPCE || E.gscpi || E.ebp || E.gdpnow) {
     const s = nova(
-      "EUA: inflação por oferta e demanda, cadeias de suprimento, crédito e GDPNow",
+      "Inflação dos EUA por oferta e demanda, cadeias de suprimento, crédito e GDPNow",
       "Inflação do PCE em 12 meses dividida entre o que vem de oferta e de demanda (Shapiro, Fed de São Francisco). Pressão nas cadeias globais de suprimento (GSCPI, Fed de Nova York; zero = média, em desvios-padrão). Excess bond premium (Gilchrist e Zakrajšek, Fed): a parte do spread das empresas que não é risco de calote, um termômetro do apetite por risco. GDPNow: estimativa do PIB do trimestre do Fed de Atlanta (% anualizado).",
     );
     explica(
@@ -109,6 +109,21 @@ function exterior(d) {
               ],
             ]
           : []),
+        ...(E.ebp_prob_recessao
+          ? [
+              [
+                "pr",
+                "Chance de recessão pelo crédito (%)",
+                () => [
+                  {
+                    nome: "Chance de recessão em 12 meses, pelo EBP (%)",
+                    cor: COR[0],
+                    rows: serie(E.ebp_prob_recessao).map((r) => ({data: r.data, v: r.v * 100})),
+                  },
+                ],
+              ],
+            ]
+          : []),
         ...(E.gdpnow ? [["n", "GDPNow", () => [{nome: "GDPNow (% anualizado)", cor: COR[0], pontos: true, rows: serie(E.gdpnow)}]]] : []),
       ],
       d,
@@ -116,9 +131,4 @@ function exterior(d) {
     );
     out.push(s);
   }
-  const g = (ORDEM_SECOES.exterior || []).find((x) => x[0] === "Estados Unidos");
-  if (g)
-    ["EUA: juro neutro", "EUA: inflação por oferta"].forEach((t) => {
-      if (!g[1].includes(t)) g[1].push(t);
-    });
 }

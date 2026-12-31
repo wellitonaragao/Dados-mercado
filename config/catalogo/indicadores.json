@@ -126,7 +126,6 @@
     "NTN-B – taxas ANBIMA",
     "Variação diária da taxa indicativa",
     "Quanto do juro da NTN-B",
-    "Leilões de NTN-B",
     "Curva real (NTN-B)"
    ],
    "fonte": "ANBIMA (taxas indicativas do mercado secundário) e Tesouro Nacional (leilões)",
@@ -431,19 +430,18 @@
    "id": "focus",
    "nome": "Relatório Focus",
    "visoes": [
-    "brasil",
-    "fiscal",
-    "cenario",
     "monetaria",
-    "divida"
+    "brasil",
+    "divida",
+    "cenario"
    ],
    "secoes": [
-    "Expectativas de mercado – Focus",
-    "O que o mercado projeta (Focus)",
     "Monitor de expectativas (Focus)",
     "Histórico das expectativas",
     "Focus por reunião do Copom",
-    "Focus: preços por grupo, desocupação e contas externas"
+    "Focus: preços por grupo, desocupação e contas externas",
+    "Selic no fim do ano",
+    "Expectativas fiscais: Focus"
    ],
    "fonte": "Banco Central do Brasil, Sistema de Expectativas de Mercado (API Olinda)",
    "unidade": "Mediana das projeções, nas unidades de cada variável",
@@ -589,14 +587,12 @@
    "id": "regra_taylor",
    "nome": "Regra de Taylor",
    "visoes": [
-    "brasil",
-    "exterior",
-    "monetaria"
+    "monetaria",
+    "exterior"
    ],
    "secoes": [
     "Regra de Taylor",
-    "Bancos centrais contra a regra de Taylor",
-    "Regra de Taylor interativa"
+    "Bancos centrais contra a regra de Taylor"
    ],
    "fonte": "Cálculo do site com dados do Banco Central, IBGE e bancos centrais estrangeiros",
    "unidade": "% ao ano",
@@ -640,10 +636,11 @@
    "nome": "Inclinação da curva e taxas a termo",
    "visoes": [
     "brasil",
-    "di1"
+    "curva"
    ],
    "secoes": [
-    "Curva de juros: inclinação e taxas a termo"
+    "Curva de juros: inclinação e taxas a termo",
+    "Inclinações"
    ],
    "fonte": "Cálculo do site a partir do DI futuro (B3)",
    "unidade": "Pontos-base (bps) e % ao ano",
@@ -787,8 +784,7 @@
    "id": "cambio",
    "nome": "Câmbio (real e reservas)",
    "visoes": [
-    "brasil",
-    "exterior",
+    "atividade",
     "cenario"
    ],
    "secoes": [
@@ -1030,11 +1026,12 @@
    "nome": "Dólar global (índice amplo do Fed)",
    "visoes": [
     "cenario",
-    "brasil",
+    "atividade",
     "exterior"
    ],
    "secoes": [
-    "Câmbio e reservas"
+    "Câmbio e reservas",
+    "Cenário externo"
    ],
    "fonte": "Federal Reserve (série H.10) via FRED, código DTWEXBGS",
    "unidade": "Índice (jan/2006 = 100)",
@@ -1078,8 +1075,8 @@
    "id": "commodities",
    "nome": "Commodities (petróleo, minério e ouro)",
    "visoes": [
-    "cenario",
-    "exterior"
+    "liquidez",
+    "cenario"
    ],
    "secoes": [
     "Commodities"
@@ -1126,8 +1123,8 @@
    "id": "fed_funds",
    "nome": "Fed Funds",
    "visoes": [
-    "cenario",
-    "exterior"
+    "global",
+    "cenario"
    ],
    "secoes": [
     "Fed: probabilidades"
@@ -1174,8 +1171,8 @@
    "id": "treasury",
    "nome": "Treasuries (juros dos EUA)",
    "visoes": [
-    "cenario",
-    "exterior"
+    "global",
+    "cenario"
    ],
    "secoes": [
     "Curva dos Treasuries"
@@ -1566,10 +1563,10 @@
    "id": "juro_neutro",
    "nome": "Juro neutro e juro real ex-ante",
    "visoes": [
-    "monetaria"
+    "brasil"
    ],
    "secoes": [
-    "Juro real ex-ante contra o juro neutro"
+    "Juro neutro"
    ],
    "fonte": "Banco Central (SGS 432) e Focus (API Olinda); estimativas publicadas em config/juro_neutro.json",
    "unidade": "% ao ano, em termos reais",
@@ -1709,10 +1706,10 @@
    "id": "desancoragem",
    "nome": "Desancoragem das expectativas de inflação",
    "visoes": [
-    "monetaria"
+    "brasil"
    ],
    "secoes": [
-    "Desancoragem: expectativas contra a meta"
+    "Ancoragem das expectativas"
    ],
    "fonte": "Focus (API Olinda, ExpectativasMercadoAnuais) e metas do CMN",
    "unidade": "Pontos percentuais (mediana − centro da meta)",
@@ -1995,12 +1992,10 @@
    "id": "leiloes_tesouro",
    "nome": "Leilões de títulos do Tesouro Nacional",
    "visoes": [
-    "divida",
-    "fiscal"
+    "divida"
    ],
    "secoes": [
-    "Monitor de leilões do Tesouro",
-    "Qualidade da dívida e leilões do Tesouro"
+    "Monitor de leilões do Tesouro"
    ],
    "fonte": "Tesouro Nacional, histórico de leilões; ANBIMA, taxas indicativas (secundário)",
    "unidade": "Quantidade de títulos, % de colocação, taxas em % a.a., diferença em pontos-base, R$ milhões",
@@ -2635,7 +2630,7 @@
     "por_que_acompanham": "Ajudam o Fed a avaliar o lado do emprego do mandato duplo.",
     "historico": "A razão passou de 2 vagas por desempregado em 2022, recorde da série iniciada em 2000, e caiu depois.",
     "influencias": "Demanda das empresas, imigração, participação na força de trabalho.",
-    "analisar_junto": "Desemprego e payroll (seção Economia americana), CPI e PCE de serviços.",
+    "analisar_junto": "Desemprego e payroll (seção Emprego nos EUA), CPI e PCE de serviços.",
     "impactos_economia": "Mercado de trabalho apertado sustenta consumo e salários.",
     "impactos_mercados": "Dados fortes de emprego tendem a subir os juros dos Treasuries.",
     "aplicacoes": "Avaliar se a desaceleração do emprego é suave ou brusca."
@@ -2699,10 +2694,10 @@
    "id": "tga",
    "nome": "Conta do Tesouro no Fed (TGA)",
    "visoes": [
-    "global"
+    "liquidez"
    ],
    "secoes": [
-    "Caixa do Tesouro no Fed"
+    "Fed: balanço"
    ],
    "fonte": "Fed (WTREGEN), via FRED",
    "unidade": "US$ bilhões",
@@ -2975,7 +2970,7 @@
    "id": "comparacao_paises",
    "nome": "Comparação entre economias",
    "visoes": [
-    "global"
+    "exterior"
    ],
    "secoes": [
     "Comparação entre economias"
@@ -3022,10 +3017,10 @@
    "id": "moedas_juro_real",
    "nome": "Moedas, câmbio real, juro real e crédito entre países",
    "visoes": [
-    "global"
+    "exterior"
    ],
    "secoes": [
-    "Moedas, câmbio real, juro real"
+    "Moedas, câmbio real"
    ],
    "fonte": "BIS (câmbio contra o dólar, câmbio real efetivo amplo, juros básicos, inflação e crédito ao setor privado)",
    "unidade": "índice (jan/2020 = 100 e 2020 = 100); % ao ano; % do PIB",
@@ -4373,7 +4368,6 @@
     "laboratorios"
    ],
    "secoes": [
-    "Laboratórios interativos da Academia",
     "Laboratórios da Academia",
     "Laboratório:"
    ],
@@ -4524,15 +4518,17 @@
    "id": "research_bancos_centrais",
    "nome": "Research: comunicação dos bancos centrais (índice de tom)",
    "visoes": [
-    "bancoscentrais"
+    "bancoscentrais",
+    "monetaria"
    ],
    "secoes": [
-    "Comunicação dos bancos centrais",
-    "Copom: tom do comunicado e o que mudou",
-    "Copom: última ata",
+    "Comunicação do Fed: como ler",
     "Fed (FOMC): tom do comunicado e o que mudou",
     "Fed (FOMC): atas",
-    "Índice de tom: método e limitações"
+    "Índice de tom: método e limitações",
+    "Comunicados do Copom",
+    "Atas do Copom",
+    "Tom da comunicação"
    ],
    "fonte": "Banco Central do Brasil (comunicados e atas do Copom, pela API do site do BC) e Federal Reserve (comunicados e atas do FOMC, site federalreserve.gov)",
    "unidade": "Índice de tom de −1 a +1; contagem de frases novas, removidas e alteradas por tema",
@@ -4816,7 +4812,7 @@
    "id": "risco_geopolitico",
    "nome": "Risco geopolítico (índice GPR)",
    "visoes": [
-    "global"
+    "exterior"
    ],
    "secoes": [
     "Risco geopolítico (índice GPR)"

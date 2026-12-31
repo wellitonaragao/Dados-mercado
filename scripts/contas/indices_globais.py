@@ -1,4 +1,4 @@
-"""Página Índices globais (indicesglobais.html, pedido de 23/12/2026): o que vai melhor e pior entre os índices globais, em US$ e R$.
+"""Parte Índices globais da aba Gráficos (bolsa.html#indicesglobais, pedido de 23/12/2026): o que vai melhor e pior entre os índices globais, em US$ e R$.
 
 Cada índice é acompanhado por um ETF que o segue (os índices são licenciados). As séries, com dividendos e juros reinvestidos, são as
 mesmas da aba Gráficos (scripts/contas/graficos_mercado.py, dados/macro/mercados_globais.csv). Aqui só se calcula a tabela por prazo e por
