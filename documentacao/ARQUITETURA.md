@@ -126,7 +126,7 @@ O gerador valida o catálogo (testes) e injeta só o necessário em cada página
 
 ### O que a etapa 11 entregou
 
-- **Núcleo estatístico** `scripts/tela/avulsos/quantlab_nucleo.js`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Academia (até 15/12/2026, na página Dados) pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
+- **Núcleo estatístico** `scripts/tela/nucleo_estatistico/`: funções puras (regressão, testes, PCA, risco, simulação, otimização), embutidas só na página Academia (até 15/12/2026, na página Dados) pelo marcador `/*__QUANTLAB__*/` do modelo. O mesmo arquivo roda no Node para os testes.
 - **Base** `docs/quantlab.json`, montada por `scripts/contas/quantlab.py` a partir dos arquivos já coletados (sem coletor novo) e baixada só quando a aba Quant Lab abre. Se a montagem falhar, a página sai sem a aba e a falha entra na lista da geração.
 - **Configuração** `config/quantlab.json`: ferramentas, tutoriais, temas de cuidado, estudos prontos, episódios de estresse, avisos e referências; `config/quantlab_mackinnon.json` guarda as tabelas de MacKinnon.
 - **Interface** em `scripts/tela/codigo/360_quant_lab.js` (`visaoQuantLab`), aba "Quant Lab" (desde 15/12/2026 no grupo Macro Academy, `academia.html#quantlab`); a configuração de um estudo pode ir no endereço (`?ql=`), sempre conferida contra a lista de ferramentas e séries conhecidas.

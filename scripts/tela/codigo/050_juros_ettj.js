@@ -1,5 +1,7 @@
 // ============================================================ visão ETTJ
-function visaoETTJ(d) {
+
+// O que mais de uma seção desta aba usa.
+function ettjComum(d) {
   const e = B.ettj,
     h = B.ettj12;
   const dRef = e.datas.filter((x) => x <= d).pop() || null; // último fechamento publicado até a data
@@ -17,6 +19,24 @@ function visaoETTJ(d) {
     ["Nominal 5 anos", 1260, "nominal"],
     ["Implícita 5 anos", 1260, "implicita"],
   ];
+
+  const anos = (du) => du / 252,
+    semRuido = (k, pts) => (k === "nominal" ? pts : semCurto(pts));
+  return {d, e, h, dRef, curva, dAnt, aviso, ant, ponto, itens, anos, semRuido};
+}
+
+function visaoETTJ(d) {
+  const comum = ettjComum(d);
+  ettjCartoes(comum);
+  ettjFechamento(comum);
+  ettjNoTempo(comum);
+  ettj12h(comum);
+  ettjComparacao(comum);
+  ettjVertices(comum);
+}
+
+// Cartões do alto da aba.
+function ettjCartoes({e, dRef, curva, dAnt, ant, ponto, itens}) {
   if (curva.length)
     cartoes(
       itens
@@ -37,9 +57,10 @@ function visaoETTJ(d) {
         })
         .filter(Boolean),
     );
+}
 
-  const anos = (du) => du / 252,
-    semRuido = (k, pts) => (k === "nominal" ? pts : semCurto(pts));
+// Curvas de fechamento: real, nominal e implícita.
+function ettjFechamento({dRef, curva, aviso, anos, semRuido}) {
   const s1 = secao(
     `Curvas de fechamento${dRef ? " – " + fd(dRef) : ""}`,
     "Taxas zero-cupom (% a.a., base 252) por prazo em anos. A ANBIMA publica a curva nominal e a inflação implícita até 10 anos; quando ela para antes, por falta de título prefixado desse prazo, o ponto de 10 anos sai dos parâmetros da própria curva." +
@@ -72,7 +93,10 @@ function visaoETTJ(d) {
     series: ser1,
     tituloTip: (xv) => `${fAnos(xv)} anos (${fInt(Math.round(xv * 252))} d.u.)`,
   });
+}
 
+// Curva ao longo do tempo (animação).
+function ettjNoTempo({d, e, anos, semRuido}) {
   // curva ao longo do tempo
   const sAn = secao(
     "Curva ANBIMA ao longo do tempo",
@@ -122,7 +146,10 @@ function visaoETTJ(d) {
   );
   sAn.appendChild(boxAn);
   montaAn();
+}
 
+// Curva das 12h.
+function ettj12h({d, h, dRef, curva, anos, semRuido}) {
   // 12h
   const s2 = secao(
     "Curva das 12h",
@@ -176,7 +203,10 @@ function visaoETTJ(d) {
   );
   s2.append(leg2, g2);
   des12("ipca");
+}
 
+// Comparação entre datas.
+function ettjComparacao({e, dRef, aviso, anos, semRuido}) {
   // comparação entre datas
   const s3 = secao(
     "Comparação entre datas",
@@ -245,7 +275,10 @@ function visaoETTJ(d) {
   if (ctlE) s3.appendChild(ctlE);
   s3.append(leg3, g3, rDif, gDif);
   comp(estE.k);
+}
 
+// Taxa e variação por vértice.
+function ettjVertices({d, e, dRef}) {
   // mapa de calor
   const sCal = secao("Variação diária por vértice (bps)", "Fechamento do dia menos o do dia anterior.");
   const sNiv = secao(
@@ -286,6 +319,4 @@ function visaoETTJ(d) {
     fmt: (v) => f2(v),
     legenda: "Azul: a taxa subiu no dia. Laranja: caiu.",
   });
-
-  // a tabela "Vértices" saiu em 15/12/2026 (pedido): as mesmas taxas estão nos gráficos e mapas de calor acima
 }

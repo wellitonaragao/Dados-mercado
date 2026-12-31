@@ -22,14 +22,12 @@ def test_nome_de_programa_nao_se_repete():
 
 
 def test_nenhuma_funcao_longa_demais():
-    """Função que não cabe na cabeça não se audita: até 120 linhas em Python e 400 na tela. As exceções têm motivo."""
+    """Função que não cabe na cabeça não se audita: até 120 linhas em Python e 400 na tela."""
     import ast
-    motivo = {"visaoGraficos": "tela de um gráfico só, já dividida em funções internas",
-              "visaoAnalise": "uma função interna por aba"}
     longas = [f"{p.name}: {n.name}" for p in SCRIPTS.rglob("*.py") for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
               if isinstance(n, ast.FunctionDef) and n.end_lineno - n.lineno + 1 > 120]
     for p in (SCRIPTS / "tela" / "codigo").glob("*.js"):
         for m in re.finditer(r"^(?:async )?function (\w+)\(.*?^\}", p.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL):
-            if m[0].count("\n") >= 400 and m[1] not in motivo:
+            if m[0].count("\n") >= 400:
                 longas.append(f"{p.name}: {m[1]}")
     assert not longas

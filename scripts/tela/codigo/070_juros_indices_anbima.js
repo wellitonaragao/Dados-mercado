@@ -14,13 +14,33 @@ function serieIndice(nome) {
 const SERIES_IDX = new Map();
 const ultimoAte = (b, d) => b.datas.filter((x) => x <= d).pop() || null;
 
-function visaoIndices(d) {
+// O que mais de uma seção desta aba usa.
+function indicesComum(d) {
   const dI = ultimoAte(B.ima, d),
     dD = ultimoAte(B.ida, d);
   const nomesIMA = Array.from(new Set(doDia(B.ima, dI).map((r) => r.indice)));
   const nomesIDA = Array.from(new Set(doDia(B.ida, dD).map((r) => r.indice)));
   const linha = (nome) => [...doDia(B.ima, dI), ...doDia(B.ida, dD)].find((r) => r.indice === nome);
 
+  // período compartilhado pelos gráficos
+  const est = ESTADO.idx;
+  const todasDatas = Array.from(new Set([...B.ima.datas, ...B.ida.datas])).sort();
+  return {d, dI, dD, nomesIMA, nomesIDA, linha, est, todasDatas};
+}
+
+function visaoIndices(d) {
+  const comum = indicesComum(d);
+  indicesCartoes(comum);
+  indicesDesempenho(comum);
+  indicesMapaDeCalor(comum);
+  indicesQuadroIma(comum);
+  indicesQuadroIda(comum);
+  indicesRating(comum);
+  indicesCarteira(comum);
+}
+
+// Cartões do alto da aba.
+function indicesCartoes({d, linha}) {
   cartoes(
     ["IMA-B", "IMA-B 5", "IMA-B 5+", "IRF-M", "IMA-S", "IDA - DI", "IDA - IPCA Infraestrutura"]
       .map((nome) => {
@@ -40,11 +60,11 @@ function visaoIndices(d) {
       })
       .filter(Boolean),
   );
+}
 
-  // período compartilhado pelos gráficos
-  const est = ESTADO.idx;
+// Desempenho, risco e duration no período escolhido.
+function indicesDesempenho({d, nomesIMA, nomesIDA, est, todasDatas}) {
   if (!est.sel) est.sel = new Set(["IMA-B", "IMA-B 5", "IMA-B 5+", "IRF-M", "IMA-S", "IDA - DI"]);
-  const todasDatas = Array.from(new Set([...B.ima.datas, ...B.ida.datas])).sort();
   const menos = (anos, meses = 0) => {
     const t = pData(d);
     t.setUTCFullYear(t.getUTCFullYear() - anos);
@@ -212,7 +232,10 @@ function visaoIndices(d) {
     });
   };
   redesenhar();
+}
 
+// Variação diária por índice.
+function indicesMapaDeCalor({d, nomesIMA, nomesIDA, todasDatas}) {
   // mapa de calor
   const sCal = secao("Retorno diário (%)", "Variação diária do número-índice nos últimos pregões.");
   const diasCal = todasDatas.filter((z) => z <= d).slice(-15);
@@ -230,7 +253,10 @@ function visaoIndices(d) {
     diasCal,
     {altaBoa: true, fimVisivel: true, fmt: (v) => L.format("+.2f")(v), legenda: "Verde: alta do índice. Vermelho: queda."},
   );
+}
 
+// IMA: quadro resumo.
+function indicesQuadroIma({dI}) {
   // quadros resumo
   const s3 = secao(
     `IMA – quadro resumo${dI ? " – " + fd(dI) : ""}`,
@@ -258,7 +284,10 @@ function visaoIndices(d) {
       r.carteira_mercado_mil != null ? fBi(r.carteira_mercado_mil / 1e6) : "–",
     ]),
   );
+}
 
+// IDA: quadro resumo.
+function indicesQuadroIda({dD}) {
   const s4 = secao(
     `IDA e IDA LIQ – quadro resumo${dD ? " – " + fd(dD) : ""}`,
     "Variações em %. Duration em dias úteis; valor de mercado em R$ bilhões.",
@@ -282,7 +311,10 @@ function visaoIndices(d) {
       ]),
     );
   else s4.appendChild(el("div", {class: "vazio", text: "Sem dados do IDA para esta data."}));
+}
 
+// IDA por rating.
+function indicesRating({d}) {
   const dR = ultimoAte(B.idaRat, d);
   const s5 = secao(
     `IDA por rating${dR ? " – " + fd(dR) : ""}`,
@@ -301,7 +333,10 @@ function visaoIndices(d) {
       }),
     );
   else s5.appendChild(el("div", {class: "vazio", text: "Sem dados de rating para esta data."}));
+}
 
+// Carteira teórica do IMA.
+function indicesCarteira({d, est}) {
   const dC = ultimoAte(B.imaCart, d);
   const s6 = secao(
     `Carteira teórica do IMA${dC ? " – " + fd(dC) : ""}`,

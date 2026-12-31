@@ -1,4 +1,5 @@
-function visaoCenario() {
+// O que mais de uma seção desta aba usa.
+function cenarioComum() {
   const R = CEN.resumo || {},
     N = CEN.numeros || {},
     LT = CEN.leituras || [];
@@ -12,6 +13,20 @@ function visaoCenario() {
   const g2 = el("div", {class: "ini-grade", id: "ini-grade-b"});
   conteudo.appendChild(g2);
   visaoGeral();
+  return {R, N, LT};
+}
+
+function visaoCenario() {
+  const comum = cenarioComum();
+  cenarioProximaReuniao(comum);
+  cenarioRegioes(comum);
+  cenarioCalendario(comum);
+  cenarioRiscos(comum);
+  cenarioLeituras(comum);
+}
+
+// Próxima reunião do Fed e do Copom: o que o mercado precifica.
+function cenarioProximaReuniao({R}) {
   if ((JP.fed || []).length || (JP.copom || []).length) {
     const sj = el("section", {class: "bloco"});
     conteudo.appendChild(sj);
@@ -40,6 +55,10 @@ function visaoCenario() {
     if (MC.copom_prob) copomOpcoes(sj, HOJE_PAG, false);
   }
   desenharEventos(R);
+}
+
+// Cada região: números, texto e notícias.
+function cenarioRegioes({R, N, LT}) {
   conteudo.appendChild(
     el(
       "div",
@@ -193,146 +212,155 @@ function visaoCenario() {
       );
   });
   conteudo.appendChild(el("div", {style: "height:18px"}));
-  if ((CALE.semana || []).length) {
-    const sc = el("section", {class: "bloco", id: "calendario-da-semana"});
-    conteudo.appendChild(sc);
-    sc.appendChild(el("h2", {text: "Calendário da semana"}));
+}
+
+// Calendário econômico da semana.
+function cenarioCalendario({}) {
+  if (!(CALE.semana || []).length) return;
+  const sc = el("section", {class: "bloco", id: "calendario-da-semana"});
+  conteudo.appendChild(sc);
+  sc.appendChild(el("h2", {text: "Calendário da semana"}));
+  sc.appendChild(
+    el("p", {
+      class: "sub",
+      text: `Principais divulgações de EUA, Europa, China, Japão e Brasil: dos últimos 3 dias úteis aos próximos 7 dias. Consenso = mediana das previsões do mercado (no IPCA, a mediana do Focus para o mês). ${FUSO_NOTA} Fontes: ${CALE.fonte}; datas oficiais do IBGE, do Banco Central e do Fed.`,
+    }),
+  );
+  explica(
+    sc,
+    "compare o resultado com o consenso. A surpresa é resultado menos consenso; verde quando é boa notícia para a economia (atividade mais forte, inflação ou desemprego menores) e vermelho quando é má.",
+    "surpresas mexem com juros, dólar e bolsa no mesmo dia; uma sequência delas muda as apostas sobre os próximos passos dos bancos centrais.",
+  );
+  const est = ESTADO.calsem || (ESTADO.calsem = {f: "Todos"});
+  const box = el("div");
+  const PAISES_CAL = ["Todos", "EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"].filter(
+    (p) => p === "Todos" || CALE.semana.some((r) => r[1] === p),
+  );
+  // abre com 3 dias (o último dia útil antes de hoje, hoje e o seguinte); "Ver todos os dias" mostra a janela inteira
+  const pinta = () => {
+    box.replaceChildren();
+    const rows = CALE.semana.filter((r) => est.f === "Todos" || r[1] === est.f);
+    const dias = [...new Set(rows.map((r) => r[0].slice(0, 10)))].sort();
+    let ix = dias.findIndex((d) => d >= HOJE_PAG);
+    if (ix < 0) ix = Math.max(0, dias.length - 2);
+    const vis = new Set(dias.slice(Math.max(0, ix - 1), Math.max(0, ix - 1) + 3));
+    tabelaCalendario(box, est.todos ? rows : rows.filter((r) => vis.has(r[0].slice(0, 10))));
+    if (dias.length > vis.size) {
+      const bt = el(
+        "button",
+        {type: "button", class: "opcao", "aria-expanded": est.todos ? "true" : "false"},
+        el("i", {"data-lucide": est.todos ? "chevron-up" : "chevron-down", "aria-hidden": "true"}),
+        est.todos ? "Mostrar só os dias próximos" : `Ver todos os dias (${dias.length})`,
+      );
+      bt.onclick = () => {
+        est.todos = !est.todos;
+        pinta();
+        icones();
+      };
+      box.appendChild(el("div", {class: "atalhos", style: "margin-top:8px"}, bt));
+    }
+  };
+  sc.appendChild(
+    el(
+      "div",
+      {class: "atalhos"},
+      el("span", {text: "Mostrar:"}),
+      grupoOpcoes(
+        PAISES_CAL.map((p) => [p, p]),
+        est.f,
+        (v) => {
+          est.f = v;
+          pinta();
+        },
+      ),
+    ),
+  );
+  sc.appendChild(box);
+  pinta();
+  if ((CALE.agenda || []).length) {
+    sc.appendChild(el("h3", {class: "resumo-tit", text: "Próximas datas oficiais"}));
     sc.appendChild(
       el("p", {
         class: "sub",
-        text: `Principais divulgações de EUA, Europa, China, Japão e Brasil: dos últimos 3 dias úteis aos próximos 7 dias. Consenso = mediana das previsões do mercado (no IPCA, a mediana do Focus para o mês). ${FUSO_NOTA} Fontes: ${CALE.fonte}; datas oficiais do IBGE, do Banco Central e do Fed.`,
+        text: "Reuniões do Copom e do Fed e divulgações do IBGE. As datas do Copom marcadas como estimadas seguem o calendário do ano anterior até o Banco Central publicar o novo.",
       }),
     );
-    explica(
+    tabela(
       sc,
-      "compare o resultado com o consenso. A surpresa é resultado menos consenso; verde quando é boa notícia para a economia (atividade mais forte, inflação ou desemprego menores) e vermelho quando é má.",
-      "surpresas mexem com juros, dólar e bolsa no mesmo dia; uma sequência delas muda as apostas sobre os próximos passos dos bancos centrais.",
+      ["Data", "Evento", "País"],
+      CALE.agenda.map((r) => [fd(r[0]), r[1], r[2]]),
     );
-    const est = ESTADO.calsem || (ESTADO.calsem = {f: "Todos"});
-    const box = el("div");
-    const PAISES_CAL = ["Todos", "EUA", "Zona do Euro", "Alemanha", "China", "Brasil", "Reino Unido", "Japão"].filter(
-      (p) => p === "Todos" || CALE.semana.some((r) => r[1] === p),
-    );
-    // abre com 3 dias (o último dia útil antes de hoje, hoje e o seguinte); "Ver todos os dias" mostra a janela inteira
-    const pinta = () => {
-      box.replaceChildren();
-      const rows = CALE.semana.filter((r) => est.f === "Todos" || r[1] === est.f);
-      const dias = [...new Set(rows.map((r) => r[0].slice(0, 10)))].sort();
-      let ix = dias.findIndex((d) => d >= HOJE_PAG);
-      if (ix < 0) ix = Math.max(0, dias.length - 2);
-      const vis = new Set(dias.slice(Math.max(0, ix - 1), Math.max(0, ix - 1) + 3));
-      tabelaCalendario(box, est.todos ? rows : rows.filter((r) => vis.has(r[0].slice(0, 10))));
-      if (dias.length > vis.size) {
-        const bt = el(
-          "button",
-          {type: "button", class: "opcao", "aria-expanded": est.todos ? "true" : "false"},
-          el("i", {"data-lucide": est.todos ? "chevron-up" : "chevron-down", "aria-hidden": "true"}),
-          est.todos ? "Mostrar só os dias próximos" : `Ver todos os dias (${dias.length})`,
-        );
-        bt.onclick = () => {
-          est.todos = !est.todos;
-          pinta();
-          icones();
-        };
-        box.appendChild(el("div", {class: "atalhos", style: "margin-top:8px"}, bt));
-      }
-    };
-    sc.appendChild(
-      el(
-        "div",
-        {class: "atalhos"},
-        el("span", {text: "Mostrar:"}),
-        grupoOpcoes(
-          PAISES_CAL.map((p) => [p, p]),
-          est.f,
-          (v) => {
-            est.f = v;
-            pinta();
-          },
-        ),
-      ),
-    );
-    sc.appendChild(box);
-    pinta();
-    if ((CALE.agenda || []).length) {
-      sc.appendChild(el("h3", {class: "resumo-tit", text: "Próximas datas oficiais"}));
-      sc.appendChild(
-        el("p", {
-          class: "sub",
-          text: "Reuniões do Copom e do Fed e divulgações do IBGE. As datas do Copom marcadas como estimadas seguem o calendário do ano anterior até o Banco Central publicar o novo.",
-        }),
-      );
-      tabela(
-        sc,
-        ["Data", "Evento", "País"],
-        CALE.agenda.map((r) => [fd(r[0]), r[1], r[2]]),
-      );
-    }
   }
+}
+
+// Riscos para acompanhar.
+function cenarioRiscos({R}) {
+  if (!(R.riscos || []).length) return;
+  const sec = el("section", {class: "bloco"});
+  conteudo.appendChild(sec);
   if ((R.riscos || []).length) {
-    const sec = el("section", {class: "bloco"});
-    conteudo.appendChild(sec);
-    if ((R.riscos || []).length) {
-      sec.appendChild(el("h2", {text: "Riscos a acompanhar"}));
-      sec.appendChild(
-        el(
-          "ul",
-          {},
-          R.riscos.map((r) =>
-            el(
-              "li",
-              {style: "margin:4px 0"},
-              typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null],
-            ),
+    sec.appendChild(el("h2", {text: "Riscos a acompanhar"}));
+    sec.appendChild(
+      el(
+        "ul",
+        {},
+        R.riscos.map((r) =>
+          el(
+            "li",
+            {style: "margin:4px 0"},
+            typeof r === "string" ? r : [r.texto, r.link ? " " : null, r.link ? linkExt(r.link, "(fonte)") : null],
           ),
         ),
-      );
-    }
-  }
-  if (LT.length) {
-    const sec = el("section", {class: "bloco"});
-    conteudo.appendChild(sec);
-    const det = el("details", {});
-    sec.appendChild(det);
-    det.appendChild(
-      el(
-        "summary",
-        {style: "list-style:none"},
-        el("h2", {style: "display:inline", text: `Tudo o que foi publicado nos últimos 30 dias (${LT.length})`}),
-        el("span", {class: "sub", style: "margin-left:10px", text: "clique para abrir"}),
       ),
     );
-    det.appendChild(
-      el("p", {
-        class: "sub",
-        text: "Lista montada todo dia pelo robô da página: Blog do IBRE (FGV), Carta de Conjuntura do Ipea, atas e comunicados do Copom, Fed (decisões e discursos), Liberty Street Economics (Fed de Nova York), BCE, discursos de bancos centrais reunidos pelo BIS e as manchetes de macro de Valor, Folha, Estadão, InfoMoney e g1.",
+  }
+}
+
+// Leituras recentes.
+function cenarioLeituras({LT}) {
+  if (!LT.length) return;
+  const sec = el("section", {class: "bloco"});
+  conteudo.appendChild(sec);
+  const det = el("details", {});
+  sec.appendChild(det);
+  det.appendChild(
+    el(
+      "summary",
+      {style: "list-style:none"},
+      el("h2", {style: "display:inline", text: `Tudo o que foi publicado nos últimos 30 dias (${LT.length})`}),
+      el("span", {class: "sub", style: "margin-left:10px", text: "clique para abrir"}),
+    ),
+  );
+  det.appendChild(
+    el("p", {
+      class: "sub",
+      text: "Lista montada todo dia pelo robô da página: Blog do IBRE (FGV), Carta de Conjuntura do Ipea, atas e comunicados do Copom, Fed (decisões e discursos), Liberty Street Economics (Fed de Nova York), BCE, discursos de bancos centrais reunidos pelo BIS e as manchetes de macro de Valor, Folha, Estadão, InfoMoney e g1.",
+    }),
+  );
+  const est = ESTADO.cen || (ESTADO.cen = {f: "Todos"});
+  const box = el("div");
+  const desenha = () => {
+    box.replaceChildren(
+      el(
+        "ul",
+        {class: "lista-leituras"},
+        LT.filter((r) => est.f === "Todos" || r[2] === est.f)
+          .slice(0, 60)
+          .map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]} · ${r[2]}`}), linkExt(r[4], r[3]))),
+      ),
+    );
+  };
+  det.appendChild(
+    el(
+      "div",
+      {class: "atalhos"},
+      el("span", {text: "Mostrar:"}),
+      grupoOpcoes([["Todos", "Todos"], ...Object.values(FOCO_LEIT).map((x) => [x, x])], est.f, (v) => {
+        est.f = v;
+        desenha();
       }),
-    );
-    const est = ESTADO.cen || (ESTADO.cen = {f: "Todos"});
-    const box = el("div");
-    const desenha = () => {
-      box.replaceChildren(
-        el(
-          "ul",
-          {class: "lista-leituras"},
-          LT.filter((r) => est.f === "Todos" || r[2] === est.f)
-            .slice(0, 60)
-            .map((r) => el("li", {}, el("span", {class: "q", text: `${fd(r[0])} · ${r[1]} · ${r[2]}`}), linkExt(r[4], r[3]))),
-        ),
-      );
-    };
-    det.appendChild(
-      el(
-        "div",
-        {class: "atalhos"},
-        el("span", {text: "Mostrar:"}),
-        grupoOpcoes([["Todos", "Todos"], ...Object.values(FOCO_LEIT).map((x) => [x, x])], est.f, (v) => {
-          est.f = v;
-          desenha();
-        }),
-      ),
-    );
-    det.appendChild(box);
-    desenha();
-  }
+    ),
+  );
+  det.appendChild(box);
+  desenha();
 }

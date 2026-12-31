@@ -46,7 +46,7 @@ def test_nenhuma_funcao_python_sem_uso():
 
 
 def test_nenhuma_funcao_da_tela_sem_uso():
-    nomes = [n for a, t in T.items() if a.startswith("scripts/tela/codigo/") for n in re.findall(r"^(?:(?:async )?function|const|let) ([\w$]+)", t, re.MULTILINE)]
+    nomes = [n for a, t in T.items() if re.match(r"scripts/tela/\w+/", a) and a.endswith(".js") for n in re.findall(r"^(?:(?:async )?function|const|let) ([\w$]+)", t, re.MULTILINE)]
     assert not [n for n in nomes if PALAVRAS[n] == 1]
 
 

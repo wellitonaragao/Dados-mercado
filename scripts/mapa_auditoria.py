@@ -269,13 +269,15 @@ def usos_por_secao(modelo: str, conhecidos: set[Uso]) -> list[tuple[str, str, se
         cortes = [m for m in re.finditer(r"(?<!function )\bsecao\(\s*(?:\"([^\"]+)\"|`([^`]+)`)", cod) if m.start() >= len(antes_dela)]
         if not cortes:
             continue
+        assinatura = re.match(r"function \w+\(\{([^}]*)\}", fs[nome])
+        prontos = set(re.findall(r"[\w$]+", assinatura[1])) if assinatura and antes_dela else set()  # nomes que a base entrega
         # variáveis locais: (posição, nomes, valor). Um nome vale pela declaração mais próxima antes do uso
         decl = [(m.start(), re.findall(r"[\w$]+", m[1]), m[2]) for m in re.finditer(
             r"(?:\b(?:const|let|var)\s+|,\s*)(\{[^}=]*\}|\[[^\]=]*\]|[\w$]+)\s*=\s*(?![=>])([^;]*?)(?=;|,\s*[\w$]+\s*=\s*[^=>])", cod)]
 
         proprios = {n for d in decl for n in d[1]}  # nome declarado aqui dentro esconde o de fora
 
-        def usa(texto: str, pos: int, vistos: frozenset = frozenset(), decl=decl, proprios=proprios) -> set[Uso]:
+        def usa(texto: str, pos: int, vistos: frozenset = frozenset(), decl=decl, proprios=proprios, prontos=prontos) -> set[Uso]:
             """Blocos usados num trecho que começa em pos, seguindo as variáveis locais até a origem."""
             fim = pos + len(texto)
             parametros = {n for g in re.findall(r"\(([\w$\s,{}\[\]]*)\)\s*=>|\b([\w$]+)\s*=>", texto) for n in re.findall(r"[\w$]+", " ".join(g))}
@@ -287,7 +289,7 @@ def usos_por_secao(modelo: str, conhecidos: set[Uso]) -> list[tuple[str, str, se
                 if nome_local in parametros or nome_local in apelido and nome_local not in proprios:
                     continue
                 antes = [d for d in decl if nome_local in d[1] and d[0] < pos + m.start() and d[0] not in vistos]
-                if not antes or (len(nome_local) == 1 and nome_local.islower() and not pos <= antes[-1][0] < fim):
+                if not antes or (len(nome_local) == 1 and nome_local.islower() and nome_local not in prontos and not pos <= antes[-1][0] < fim):
                     continue
                 d = antes[-1]
                 if not pos <= d[0] < fim:  # declarada fora do trecho: vale o que ela carrega
@@ -298,7 +300,8 @@ def usos_por_secao(modelo: str, conhecidos: set[Uso]) -> list[tuple[str, str, se
         for i, m in enumerate(cortes):
             trecho = cod[m.start(): cortes[i + 1].start() if i + 1 < len(cortes) else len(cod)]
             u = usa(trecho, m.start())
-            u = u or de_funcao(nome, 1)
+            for f in (nome, *re.findall(r"^function (\w+)", antes_dela, re.MULTILINE)):  # nada no trecho: vale a função, e depois a base dela
+                u = u or set(de_funcao(f, 1))
             com_parte = {b for b, p in u if p}
             saida.append((re.sub(r"\$\{.*?\}+", "…", m[1] or m[2]), nome, {(b, p) for b, p in u if p or b not in com_parte}))
     return saida

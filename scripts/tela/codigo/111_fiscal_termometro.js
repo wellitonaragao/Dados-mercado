@@ -1,7 +1,9 @@
 // ---------------- página Fiscal: termômetro e fundamentos contra mercado
 
 // Termômetro fiscal: verde, amarelo ou vermelho por indicador, com regras fixas.
-function fiscalTermometro({d, ultM, fpp, IFI, domEm}) {
+
+// As regras: valor de cada indicador, cor e comparação com três meses antes.
+function termometroComum({d, ultM, fpp, IFI, domEm}) {
   // ---------------- termômetro
   // regras avaliadas numa data qualquer (para comparar com 3 meses antes e mostrar a direção)
   const sem = (v, verde, amarelo, maiorMelhor = false) =>
@@ -209,92 +211,101 @@ function fiscalTermometro({d, ultM, fpp, IFI, domEm}) {
     const delta = (r.num - a.num) * (r.maiorMelhor ? 1 : -1);
     r.dir = Math.abs(delta) < 0.05 ? "→ estável" : delta > 0 ? "↑ melhorando" : "↓ piorando";
   });
-  if (regras.length) {
-    const s = secao(
-      "Termômetro fiscal",
-      "Cada indicador recebe verde, amarelo ou vermelho por regras fixas (coluna Regra). Fundamentos vêm do Banco Central e do Tesouro (mensais); mercado vem das curvas de juros, do dólar e dos títulos americanos (diários).",
-    );
-    explica(
-      s,
-      'verde = no bom caminho; amarelo = atenção; vermelho = em zona de risco. A coluna "Em 3 meses" mostra se o indicador melhorou ou piorou desde 3 meses antes, mesmo que a cor não tenha mudado. Os indicadores de mercado são comparados com o próprio histórico, porque o Brasil sempre paga algum prêmio.',
-      "resume numa olhada se as contas públicas estão melhorando e se o mercado está cobrando mais ou menos por isso. É o que pesa nos juros longos e nas NTN-B.",
-    );
-    const cont = (g) => {
-      const x = regras.filter((r) => r.grupo === g);
-      return {
-        v: x.filter((r) => r.cor === "verde").length,
-        a: x.filter((r) => r.cor === "amarelo").length,
-        r: x.filter((r) => r.cor === "vermelho").length,
-        n: x.length,
-      };
+  return {regras};
+}
+
+function fiscalTermometro(dados) {
+  const comum = termometroComum(dados);
+  termometroDesenho(comum);
+}
+
+// O quadro com as cores e o resumo.
+function termometroDesenho({regras}) {
+  if (!regras.length) return;
+  const s = secao(
+    "Termômetro fiscal",
+    "Cada indicador recebe verde, amarelo ou vermelho por regras fixas (coluna Regra). Fundamentos vêm do Banco Central e do Tesouro (mensais); mercado vem das curvas de juros, do dólar e dos títulos americanos (diários).",
+  );
+  explica(
+    s,
+    'verde = no bom caminho; amarelo = atenção; vermelho = em zona de risco. A coluna "Em 3 meses" mostra se o indicador melhorou ou piorou desde 3 meses antes, mesmo que a cor não tenha mudado. Os indicadores de mercado são comparados com o próprio histórico, porque o Brasil sempre paga algum prêmio.',
+    "resume numa olhada se as contas públicas estão melhorando e se o mercado está cobrando mais ou menos por isso. É o que pesa nos juros longos e nas NTN-B.",
+  );
+  const cont = (g) => {
+    const x = regras.filter((r) => r.grupo === g);
+    return {
+      v: x.filter((r) => r.cor === "verde").length,
+      a: x.filter((r) => r.cor === "amarelo").length,
+      r: x.filter((r) => r.cor === "vermelho").length,
+      n: x.length,
     };
-    const cf = cont("Fundamentos"),
-      cm = cont("Mercado");
-    const tom = (c) => (c.r * 2 + c.a >= c.n ? "piorando" : c.v * 2 + c.a >= c.n * 1.5 ? "no bom caminho" : "mistos");
-    const tf = tom(cf),
-      tm = tom(cm);
-    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-    const contaCores = (c) =>
-      [plural(c.v, "verde", "verdes"), plural(c.a, "amarelo", "amarelos"), plural(c.r, "vermelho", "vermelhos")].join(", ");
-    leitura(
-      s,
-      `Fundamentos ${tf} (${contaCores(cf)}); mercado ${tm === "piorando" ? "cobrando mais prêmio" : tm === "no bom caminho" ? "tranquilo" : "dividido"} (${contaCores(cm)}).` +
-        (tf === "piorando" && tm !== "piorando"
-          ? " Os fundamentos pioram mais do que o mercado cobra: risco de alta nos juros longos se a percepção mudar."
-          : tf !== "piorando" && tm === "piorando"
-            ? " O mercado cobra mais do que os fundamentos justificam: as NTN-B longas podem estar baratas."
-            : "") +
-        ` Em relação a 3 meses atrás: ${regras.filter((r) => r.dir.startsWith("↑")).length} melhorando, ${regras.filter((r) => r.dir.startsWith("↓")).length} piorando e ${plural(regras.filter((r) => r.dir.startsWith("→")).length, "estável", "estáveis")}.`,
-    );
-    const COR_S = {verde: "#137E4B", amarelo: "#E29B03", vermelho: "#B43938"};
-    const tb = el("tbody");
-    regras.forEach((r) => {
-      const bola = el("span", {
-        style: `display:inline-block;width:12px;height:12px;border-radius:50%;background:${COR_S[r.cor] || "#AEBDCB"};vertical-align:-1px;margin-right:6px`,
-      });
-      const txt = "text-align:left;white-space:normal";
-      const corDir = r.dir.startsWith("↑") ? "#137E4B" : r.dir.startsWith("↓") ? "#B43938" : "#586D81";
-      tb.appendChild(
-        el(
-          "tr",
-          {},
-          el("td", {class: "t-bloco"}, bola, r.grupo),
-          el("td", {class: "t-ind", text: r.nome + (r.comoLer ? " *" : ""), title: r.comoLer || "", style: txt + ";max-width:330px"}),
-          el("td", {class: "t-val", text: r.val, style: txt + ";max-width:260px"}),
-          el("td", {class: "t-dir", text: r.dir, style: `color:${corDir};font-weight:600`}),
-          el("td", {
-            class: "t-data",
-            text: r.data.endsWith("-01") && FIS.mensal.some((m) => m.mes === r.data) ? mesAno(r.data) : fd(r.data),
-          }),
-          el("td", {class: "t-regra", text: r.ref, style: txt + ";max-width:240px"}),
-        ),
-      );
+  };
+  const cf = cont("Fundamentos"),
+    cm = cont("Mercado");
+  const tom = (c) => (c.r * 2 + c.a >= c.n ? "piorando" : c.v * 2 + c.a >= c.n * 1.5 ? "no bom caminho" : "mistos");
+  const tf = tom(cf),
+    tm = tom(cm);
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const contaCores = (c) =>
+    [plural(c.v, "verde", "verdes"), plural(c.a, "amarelo", "amarelos"), plural(c.r, "vermelho", "vermelhos")].join(", ");
+  leitura(
+    s,
+    `Fundamentos ${tf} (${contaCores(cf)}); mercado ${tm === "piorando" ? "cobrando mais prêmio" : tm === "no bom caminho" ? "tranquilo" : "dividido"} (${contaCores(cm)}).` +
+      (tf === "piorando" && tm !== "piorando"
+        ? " Os fundamentos pioram mais do que o mercado cobra: risco de alta nos juros longos se a percepção mudar."
+        : tf !== "piorando" && tm === "piorando"
+          ? " O mercado cobra mais do que os fundamentos justificam: as NTN-B longas podem estar baratas."
+          : "") +
+      ` Em relação a 3 meses atrás: ${regras.filter((r) => r.dir.startsWith("↑")).length} melhorando, ${regras.filter((r) => r.dir.startsWith("↓")).length} piorando e ${plural(regras.filter((r) => r.dir.startsWith("→")).length, "estável", "estáveis")}.`,
+  );
+  const COR_S = {verde: "#137E4B", amarelo: "#E29B03", vermelho: "#B43938"};
+  const tb = el("tbody");
+  regras.forEach((r) => {
+    const bola = el("span", {
+      style: `display:inline-block;width:12px;height:12px;border-radius:50%;background:${COR_S[r.cor] || "#AEBDCB"};vertical-align:-1px;margin-right:6px`,
     });
-    s.appendChild(
+    const txt = "text-align:left;white-space:normal";
+    const corDir = r.dir.startsWith("↑") ? "#137E4B" : r.dir.startsWith("↓") ? "#B43938" : "#586D81";
+    tb.appendChild(
       el(
-        "div",
-        {class: "tabela-wrap"},
-        el(
-          "table",
-          {class: "termo"},
-          el(
-            "thead",
-            {},
-            el(
-              "tr",
-              {},
-              ["Bloco", "Indicador", "Valor", "Em 3 meses", "Dado de", "Regra"].map((c, i) =>
-                el("th", [1, 2, 5].includes(i) ? {text: c, style: "text-align:left"} : {text: c}),
-              ),
-            ),
-          ),
-          tb,
-        ),
+        "tr",
+        {},
+        el("td", {class: "t-bloco"}, bola, r.grupo),
+        el("td", {class: "t-ind", text: r.nome + (r.comoLer ? " *" : ""), title: r.comoLer || "", style: txt + ";max-width:330px"}),
+        el("td", {class: "t-val", text: r.val, style: txt + ";max-width:260px"}),
+        el("td", {class: "t-dir", text: r.dir, style: `color:${corDir};font-weight:600`}),
+        el("td", {
+          class: "t-data",
+          text: r.data.endsWith("-01") && FIS.mensal.some((m) => m.mes === r.data) ? mesAno(r.data) : fd(r.data),
+        }),
+        el("td", {class: "t-regra", text: r.ref, style: txt + ";max-width:240px"}),
       ),
     );
-    const notas = regras.filter((r) => r.comoLer);
-    if (notas.length) s.appendChild(el("p", {class: "sub nota", text: notas.map((r) => `* ${r.nome}: ${r.comoLer}`).join(" ")}));
-  }
+  });
+  s.appendChild(
+    el(
+      "div",
+      {class: "tabela-wrap"},
+      el(
+        "table",
+        {class: "termo"},
+        el(
+          "thead",
+          {},
+          el(
+            "tr",
+            {},
+            ["Bloco", "Indicador", "Valor", "Em 3 meses", "Dado de", "Regra"].map((c, i) =>
+              el("th", [1, 2, 5].includes(i) ? {text: c, style: "text-align:left"} : {text: c}),
+            ),
+          ),
+        ),
+        tb,
+      ),
+    ),
+  );
+  const notas = regras.filter((r) => r.comoLer);
+  if (notas.length) s.appendChild(el("p", {class: "sub nota", text: notas.map((r) => `* ${r.nome}: ${r.comoLer}`).join(" ")}));
 }
 
 // Fundamentos contra mercado: dois índices de 0 a 100.

@@ -1,5 +1,7 @@
 // ============================================================ visão NTN-B e DAP
-function visaoNTNB(d) {
+
+// O que mais de uma seção desta aba usa.
+function ntnbComum(d) {
   const n = B.ntnb,
     p = B.dap;
   const tit = doDia(n, d)
@@ -10,26 +12,44 @@ function visaoNTNB(d) {
   const dap = futDia(p, d),
     dapV = new Map(dap.map((x) => [x.vencimento, x]));
   const ano = +d.slice(0, 4);
+  return {d, n, p, tit, dAntN, antN, dap, dapV, ano};
+}
 
-  if (tit.length) {
-    const escolhidos = [3, 5, 10, 20, 30]
-      .map((k) => d3.least(tit, (x) => Math.abs(+x.vencimento.slice(0, 4) - (ano + k))))
-      .filter((x, i, a) => x && a.indexOf(x) === i);
-    cartoes(
-      escolhidos.map((x) => ({
-        rot: rotNTNB(x.vencimento),
-        val: f2(x.tx_indicativa) + "%",
-        var: antN.get(x.vencimento)
-          ? `${fBps(bps(x.tx_indicativa, antN.get(x.vencimento).tx_indicativa))} bps vs. ${fdc(dAntN)}`
-          : "taxa indicativa ANBIMA",
-        serie: n.rows
-          .filter((o) => o.vencimento === x.vencimento && o.data <= d)
-          .map((o) => o.tx_indicativa)
-          .slice(-20),
-      })),
-    );
-  }
+function visaoNTNB(d) {
+  const comum = ntnbComum(d);
+  ntnbCartoes(comum);
+  ntnbCurva(comum);
+  ntnbNoTempo(comum);
+  ntnbDap(comum);
+  ntnbMapaDeCalor(comum);
+  ntnbHistorico(comum);
+  ntnbTabela(comum);
+  ntnbTabelaDap(comum);
+}
 
+// Cartões do alto da aba.
+function ntnbCartoes({d, n, tit, dAntN, antN, ano}) {
+  if (!tit.length) return;
+  const escolhidos = [3, 5, 10, 20, 30]
+    .map((k) => d3.least(tit, (x) => Math.abs(+x.vencimento.slice(0, 4) - (ano + k))))
+    .filter((x, i, a) => x && a.indexOf(x) === i);
+  cartoes(
+    escolhidos.map((x) => ({
+      rot: rotNTNB(x.vencimento),
+      val: f2(x.tx_indicativa) + "%",
+      var: antN.get(x.vencimento)
+        ? `${fBps(bps(x.tx_indicativa, antN.get(x.vencimento).tx_indicativa))} bps vs. ${fdc(dAntN)}`
+        : "taxa indicativa ANBIMA",
+      serie: n.rows
+        .filter((o) => o.vencimento === x.vencimento && o.data <= d)
+        .map((o) => o.tx_indicativa)
+        .slice(-20),
+    })),
+  );
+}
+
+// Curva de NTN-B: taxa indicativa e comparação entre datas.
+function ntnbCurva({d, n, tit, dAntN, dapV}) {
   // curva NTN-B
   const s1 = secao(
     "Curva de NTN-B: taxa indicativa ANBIMA",
@@ -120,7 +140,10 @@ function visaoNTNB(d) {
     }
   };
   desN();
+}
 
+// Curva de NTN-B ao longo do tempo (animação).
+function ntnbNoTempo({d, n}) {
   // curva ao longo do tempo
   const sAn = secao(
     "Curva de NTN-B ao longo do tempo",
@@ -145,7 +168,10 @@ function visaoNTNB(d) {
       },
     },
   );
+}
 
+// Movimento do DAP (cupom de IPCA).
+function ntnbDap({d, p, dap}) {
   // DAP intradiário
   const s2 = secao(
     "Movimento do DAP (cupom de IPCA)",
@@ -172,7 +198,10 @@ function visaoNTNB(d) {
     const g2 = areaGrafico(s2);
     vazio(g2, "Sem negócios de DAP nesta data.");
   }
+}
 
+// Variação diária por título.
+function ntnbMapaDeCalor({d, n, tit}) {
   // mapa de calor NTN-B
   const sCal = secao("Variação diária da taxa indicativa (bps)", "Taxa indicativa ANBIMA do dia menos a do dia anterior, por vencimento.");
   const diasN = n.datas.filter((z) => z <= d).slice(-16);
@@ -191,7 +220,10 @@ function visaoNTNB(d) {
     diasN.slice(1),
     {taxa: true, fimVisivel: true, legenda: LEG_TAXA},
   );
+}
 
+// Histórico das NTN-B.
+function ntnbHistorico({d, n, tit, ano}) {
   // histórico das NTN-B
   const s3 = secao(
     "Histórico das NTN-B",
@@ -280,7 +312,10 @@ function visaoNTNB(d) {
     });
   };
   redesH();
+}
 
+// Taxas indicativas da ANBIMA.
+function ntnbTabela({tit, dAntN, antN, dapV}) {
   // tabelas
   const s4 = secao(
     "NTN-B – taxas ANBIMA",
@@ -323,7 +358,10 @@ function visaoNTNB(d) {
       {base: [0, 3, 8, 5, 10], est: (ESTADO.tabNTNB ||= {})},
     );
   else s4.appendChild(el("div", {class: "vazio", text: "Sem taxas da ANBIMA para esta data."}));
+}
 
+// DAP: resumo do pregão.
+function ntnbTabelaDap({dap}) {
   const s5 = secao(
     "DAP – resumo do pregão",
     "Taxas em % a.a. Abre com último negócio, variação no dia e negócios dos contratos com 10 negócios ou mais. Var. no dia = último − primeiro negócio.",

@@ -100,11 +100,13 @@ const IG_DIFERENCAS = [
     "A coluna em R$ é o resultado em dólar mais a variação do dólar, sem proteção. As linhas “protegido em R$” estimam o que daria travar o dólar, em duas contas. “CDI − juro dos EUA” é a diferença de juros no papel. “Custo da B3” usa o que o mercado de fato cobrava (juro prefixado menos cupom cambial de 30 dias) e costuma render menos; é a mais próxima de um fundo. Nenhuma inclui corretagem nem impostos.",
   ],
 ];
-function visaoIndicesGlobais() {
+
+// O que mais de uma seção desta aba usa.
+function igComum() {
   const L = IG.linhas || [];
   if (!L.length) {
     vazio(areaGrafico(secao("O que está indo melhor e pior")), "Os dados dos índices não foram gerados nesta atualização.");
-    return;
+    return null;
   }
   const E = ESTADO.ig || (ESTADO.ig = {m: "brl", p: "a", g: "1A", sel: new Set(["acwi", "world", "emergentes", "rfeua", "rfglobalhedge"])});
   const chips = (rot, op, atual, acao) =>
@@ -134,6 +136,70 @@ function visaoIndicesGlobais() {
   const linhasM = L.filter((x) => x[E.m]);
   const nome = (x) => (x.prot ? el("span", {text: x.n}) : el("a", {href: GR_LINK(x.id), text: x.n, title: `${x.desc}. Abrir o gráfico`}));
 
+  // tabelas: por prazo e ano a ano
+  const tabelaRet = (s, colunas, valor, escala) => {
+    const tb = el("tbody");
+    ["Ações", "Renda fixa"].forEach((c) => {
+      tb.appendChild(el("tr", {class: "vg-grupo"}, el("th", {colspan: colunas.length + 1, scope: "colgroup", text: c})));
+      linhasM
+        .filter((x) => x.classe === c)
+        .forEach((x) =>
+          tb.appendChild(
+            el(
+              "tr",
+              {},
+              el("td", {class: "vg-nome"}, nome(x), el("small", {class: "vg-data", text: " " + x.etf})),
+              colunas.map(([k]) => {
+                const v = valor(x, k);
+                return el("td", {class: "num vg-var", style: v == null ? "" : `--vg:${vgCor(v / escala(k))}`, text: grPct(v)});
+              }),
+            ),
+          ),
+        );
+    });
+    s.appendChild(
+      el(
+        "div",
+        {class: "tabela-wrap"},
+        el(
+          "table",
+          {class: "vg-tab ig-tab", "data-compacta": "0", "data-ordem": "0"},
+          el(
+            "thead",
+            {},
+            el(
+              "tr",
+              {},
+              el("th", {scope: "col", text: "Índice"}),
+              colunas.map(([, t]) => el("th", {scope: "col", class: "num", text: t})),
+            ),
+          ),
+          tb,
+        ),
+      ),
+    );
+  };
+
+  const anos = Array.from(new Set(linhasM.flatMap((x) => Object.keys(x[E.m].anos))))
+      .sort()
+      .reverse(),
+    atual = anos[0];
+  return {L, E, chips, moeda, emMoeda, linhasM, nome, tabelaRet, anos, atual};
+}
+
+function visaoIndicesGlobais() {
+  const comum = igComum();
+  if (!comum) return;
+  igRanking(comum);
+  igTabela(comum);
+  igAnos(comum);
+  igComparar(comum);
+  igGuia(comum);
+  igDiferencas(comum);
+}
+
+// O que está indo melhor e pior.
+function igRanking({L, E, chips, moeda, emMoeda, linhasM, nome}) {
   // ranking do prazo escolhido
   const r = secao(
     "O que está indo melhor e pior",
@@ -209,50 +275,10 @@ function visaoIndicesGlobais() {
     "cada barra é o retorno acumulado no prazo; à direita é alta, à esquerda é queda. Os números são do ETF que segue o índice, já com a taxa do fundo, então ficam um pouco abaixo do índice puro. VWRA e AGGG negociam em Londres, que fecha antes de Nova York: em prazos curtos, parte da diferença para os outros vem do horário do fechamento, e não do índice.",
     "mostra qual mercado puxou o resultado e quanto disso veio do câmbio: compare a mesma lista em R$ e em US$. Retorno passado não indica o que vem pela frente.",
   );
+}
 
-  // tabelas: por prazo e ano a ano
-  const tabelaRet = (s, colunas, valor, escala) => {
-    const tb = el("tbody");
-    ["Ações", "Renda fixa"].forEach((c) => {
-      tb.appendChild(el("tr", {class: "vg-grupo"}, el("th", {colspan: colunas.length + 1, scope: "colgroup", text: c})));
-      linhasM
-        .filter((x) => x.classe === c)
-        .forEach((x) =>
-          tb.appendChild(
-            el(
-              "tr",
-              {},
-              el("td", {class: "vg-nome"}, nome(x), el("small", {class: "vg-data", text: " " + x.etf})),
-              colunas.map(([k]) => {
-                const v = valor(x, k);
-                return el("td", {class: "num vg-var", style: v == null ? "" : `--vg:${vgCor(v / escala(k))}`, text: grPct(v)});
-              }),
-            ),
-          ),
-        );
-    });
-    s.appendChild(
-      el(
-        "div",
-        {class: "tabela-wrap"},
-        el(
-          "table",
-          {class: "vg-tab ig-tab", "data-compacta": "0", "data-ordem": "0"},
-          el(
-            "thead",
-            {},
-            el(
-              "tr",
-              {},
-              el("th", {scope: "col", text: "Índice"}),
-              colunas.map(([, t]) => el("th", {scope: "col", class: "num", text: t})),
-            ),
-          ),
-          tb,
-        ),
-      ),
-    );
-  };
+// Retorno por prazo.
+function igTabela({E, moeda, emMoeda, tabelaRet}) {
   const t = secao("Retornos por prazo", `Retorno acumulado, ${emMoeda}. Traço: o ETF ainda não existia no começo do prazo.`);
   t.appendChild(el("div", {class: "controles"}, moeda()));
   tabelaRet(
@@ -261,11 +287,10 @@ function visaoIndicesGlobais() {
     (x, k) => x[E.m][k],
     (k) => ({m: 2, a: 5, a1: 6, a3: 15, a5: 20, a10: 40})[k],
   );
+}
 
-  const anos = Array.from(new Set(linhasM.flatMap((x) => Object.keys(x[E.m].anos))))
-      .sort()
-      .reverse(),
-    atual = anos[0];
+// Retorno ano a ano.
+function igAnos({E, moeda, emMoeda, tabelaRet, anos, atual}) {
   const a = secao("Ano a ano", `Retorno de cada ano, ${emMoeda}. ${atual} vai até o último fechamento.`);
   a.appendChild(el("div", {class: "controles"}, moeda()));
   tabelaRet(
@@ -279,7 +304,10 @@ function visaoIndicesGlobais() {
     "leia cada coluna de cima para baixo para ver quem ganhou e quem perdeu naquele ano. Azul é alta e laranja é queda, mais forte quando o movimento foi grande.",
     "a liderança troca de um ano para o outro. É o argumento mais simples para não escolher um índice só pelo último resultado.",
   );
+}
 
+// Comparar índices num gráfico só.
+function igComparar({E, chips, moeda, emMoeda, linhasM}) {
   // gráfico de comparação
   const c = secao("Comparar no tempo", `Quanto rendeu cada um desde o começo do período, ${emMoeda}. Escolha os índices.`);
   const comGraf = linhasM;
@@ -371,7 +399,10 @@ function visaoIndicesGlobais() {
     });
   }
   desenhar();
+}
 
+// O que é cada índice.
+function igGuia({}) {
   // o que é cada índice e no que diferem
   const q = secao(
     "O que é cada índice",
@@ -400,6 +431,10 @@ function visaoIndicesGlobais() {
       ),
     ),
   );
+}
+
+// Diferenças entre índices parecidos.
+function igDiferencas({}) {
   const dif = secao("Principais diferenças entre os índices");
   dif.appendChild(
     el(

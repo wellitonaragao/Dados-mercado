@@ -54,11 +54,35 @@ function diAoVivo() {
   });
   PARAR_VIVO.push(sair);
 }
-function visaoDI1(d) {
+
+// O que mais de uma seção desta aba usa.
+function di1Comum(d) {
   const b = B.di1,
     r = futDia(b, d),
     ant = new Map(futDia(b, anteriorEm(b.datas, d)).map((x) => [x.contrato, x]));
   const ano = +d.slice(0, 4);
+  const cs = r.filter((x) => x.negocios >= 100);
+  return {d, b, r, ant, ano, cs};
+}
+
+function visaoDI1(d) {
+  const comum = di1Comum(d);
+  const {b} = comum;
+  di1Cartoes(comum);
+
+  if (d === b.datas[b.datas.length - 1]) diAoVivo();
+  di1CurvaDoDia(comum);
+  di1Movimento(comum);
+  di1Comparacao(comum);
+  di1Variacao(comum);
+  di1NoTempo(comum);
+  di1MapaDeCalor(comum);
+  di1Historico(comum);
+  di1Tabela(comum);
+}
+
+// Cartões do alto da aba.
+function di1Cartoes({d, b, r, ant, ano}) {
   cartoes(
     [1, 2, 3, 5, 10]
       .map((k) => r.find((x) => x.contrato === `DI1F${String((ano + k) % 100).padStart(2, "0")}`))
@@ -75,8 +99,10 @@ function visaoDI1(d) {
           .map((z) => (doDia(b, z).find((o) => o.contrato === x.contrato) || {}).ultimo),
       })),
   );
+}
 
-  if (d === b.datas[b.datas.length - 1]) diAoVivo();
+// Curva do dia em cinco momentos.
+function di1CurvaDoDia({d, b, r}) {
   // curva em cinco momentos
   const s1 = secao(
     "Curva do dia em cinco momentos",
@@ -120,13 +146,15 @@ function visaoDI1(d) {
       return x ? rotFut(x.contrato, x.vencimento) : "";
     },
   });
+}
 
+// Movimento dos vértices no período.
+function di1Movimento({d, b, cs}) {
   // movimento intradiário
   const s2 = secao(
     "Movimento dos vértices",
     "Escolha os contratos e o período. Num único pregão, um ponto a cada 5 minutos; em períodos maiores, a página reduz a quantidade de pontos. Contratos com 100 negócios ou mais na data escolhida.",
   );
-  const cs = r.filter((x) => x.negocios >= 100);
   const ultAno = () => {
     const m = new Map();
     cs.forEach((x) => m.set(x.vencimento.slice(0, 4), x.contrato));
@@ -157,7 +185,10 @@ function visaoDI1(d) {
   );
   redesenhar = movimentoPeriodo(s2, b, "DI1", est, d, cs);
   redesenhar();
+}
 
+// Curva de fechamento: comparação entre pregões.
+function di1Comparacao({d, b}) {
   // comparação entre pregões
   // o mesmo conjunto de contratos nas quatro datas: entra quem teve 500 negócios ou mais em alguma delas;
   // em cada data o ponto só aparece com 20 negócios ou mais (com menos, o último negócio pode estar velho)
@@ -238,77 +269,82 @@ function visaoDI1(d) {
   if (ctl3) s3.appendChild(ctl3);
   s3.append(leg3, g3);
   des3();
+}
 
+// Quanto cada vencimento andou, em bps.
+function di1Variacao({d, b, r}) {
   // quanto cada vencimento andou (estação de trabalho, 16/12/2026): barras em bps e tabela ordenável, só com taxas negociadas nas duas datas, sem interpolar
-  {
-    const sV = secao(
-      "Quanto cada vencimento andou (bps)",
-      "Último negócio na data escolhida menos o da data de comparação, para os mesmos contratos. Entram só os contratos com 20 negócios ou mais nas duas datas; nada é interpolado.",
-    );
-    const estV = (ESTADO.di1var ||= {});
-    if (!(estV.d < d && b.datas.includes(estV.d))) estV.d = anteriorEm(b.datas, d) || "";
-    const ctlV = compararCom(b.datas, d, estV.d, (v) => {
-      estV.d = v;
-      desenhaV();
-    });
-    if (ctlV) sV.appendChild(ctlV);
-    const corpo = el("div");
-    sV.appendChild(corpo);
-    const desenhaV = () => {
-      corpo.replaceChildren();
-      const dc = estV.d;
-      if (!dc) {
-        corpo.appendChild(el("p", {class: "nota", text: "Sem pregão anterior para comparar."}));
-        return;
-      }
-      const antes = new Map(
-        futDia(b, dc)
-          .filter((o) => o.negocios >= 20)
-          .map((o) => [o.contrato, o]),
-      );
-      const L = r
-        .filter((o) => o.negocios >= 20 && antes.has(o.contrato) && o.ultimo != null && antes.get(o.contrato).ultimo != null)
-        .sort((x, y) => x.vencimento.localeCompare(y.vencimento))
-        .map((o) => {
-          const p = antes.get(o.contrato);
-          return {o, p, dv: bps(o.ultimo, p.ultimo)};
-        });
-      if (!L.length) {
-        corpo.appendChild(el("p", {class: "nota", text: "Nenhum contrato teve 20 negócios ou mais nas duas datas."}));
-        return;
-      }
-      corpo.appendChild(
-        el("p", {
-          class: "sub",
-          text: `${fd(d)} contra ${fd(dc)}. Azul: a taxa subiu; laranja: a taxa caiu. A cor indica só a direção, não se o movimento é bom ou ruim.`,
-        }),
-      );
-      barrasDesvio(
-        corpo,
-        L.map(({o, p, dv}) => ({
-          rot: rotFut(o.contrato, o.vencimento),
-          v: dv,
-          cor: dv >= 0 ? SOBE : DESCE,
-          txt: fBps(dv) + " bps",
-          titulo: `${rotFut(o.contrato, o.vencimento)}: ${f3(p.ultimo)}% em ${fd(dc)} e ${f3(o.ultimo)}% em ${fd(d)}`,
-        })),
-        {fx: (v) => fBps(v), aria: `Variação em bps de cada vencimento do DI1 entre ${fd(dc)} e ${fd(d)}`},
-      );
-      tabela(
-        corpo,
-        ["Contrato", "Vencimento", `Taxa em ${fdc(d)} (% a.a.)`, `Taxa em ${fdc(dc)} (% a.a.)`, "Diferença (bps)", "Negócios no dia"],
-        L.map(({o, p, dv}) => [rotFut(o.contrato, o.vencimento), fd(o.vencimento), f3(o.ultimo), f3(p.ultimo), fBps(dv), fInt(o.negocios)]),
-      );
-      tabelasOrdenaveis();
-    };
-    desenhaV();
-    explica(
-      sV,
-      "cada barra é um vencimento do DI1, do mais curto (em cima) ao mais longo. O tamanho é quanto a taxa do último negócio mudou entre as duas datas, em pontos-base (100 bps = 1 ponto percentual). A tabela tem os mesmos números e ordena por qualquer coluna; o menu da seção baixa a tabela em CSV e abre a tela cheia.",
-      "mostra que parte da curva mais se mexeu: quando os curtos andam mais, o mercado está revendo a Selic dos próximos meses; quando os longos andam mais, pesam o risco fiscal e os juros lá fora.",
-    );
-  }
 
+  const sV = secao(
+    "Quanto cada vencimento andou (bps)",
+    "Último negócio na data escolhida menos o da data de comparação, para os mesmos contratos. Entram só os contratos com 20 negócios ou mais nas duas datas; nada é interpolado.",
+  );
+  const estV = (ESTADO.di1var ||= {});
+  if (!(estV.d < d && b.datas.includes(estV.d))) estV.d = anteriorEm(b.datas, d) || "";
+  const ctlV = compararCom(b.datas, d, estV.d, (v) => {
+    estV.d = v;
+    desenhaV();
+  });
+  if (ctlV) sV.appendChild(ctlV);
+  const corpo = el("div");
+  sV.appendChild(corpo);
+  const desenhaV = () => {
+    corpo.replaceChildren();
+    const dc = estV.d;
+    if (!dc) {
+      corpo.appendChild(el("p", {class: "nota", text: "Sem pregão anterior para comparar."}));
+      return;
+    }
+    const antes = new Map(
+      futDia(b, dc)
+        .filter((o) => o.negocios >= 20)
+        .map((o) => [o.contrato, o]),
+    );
+    const L = r
+      .filter((o) => o.negocios >= 20 && antes.has(o.contrato) && o.ultimo != null && antes.get(o.contrato).ultimo != null)
+      .sort((x, y) => x.vencimento.localeCompare(y.vencimento))
+      .map((o) => {
+        const p = antes.get(o.contrato);
+        return {o, p, dv: bps(o.ultimo, p.ultimo)};
+      });
+    if (!L.length) {
+      corpo.appendChild(el("p", {class: "nota", text: "Nenhum contrato teve 20 negócios ou mais nas duas datas."}));
+      return;
+    }
+    corpo.appendChild(
+      el("p", {
+        class: "sub",
+        text: `${fd(d)} contra ${fd(dc)}. Azul: a taxa subiu; laranja: a taxa caiu. A cor indica só a direção, não se o movimento é bom ou ruim.`,
+      }),
+    );
+    barrasDesvio(
+      corpo,
+      L.map(({o, p, dv}) => ({
+        rot: rotFut(o.contrato, o.vencimento),
+        v: dv,
+        cor: dv >= 0 ? SOBE : DESCE,
+        txt: fBps(dv) + " bps",
+        titulo: `${rotFut(o.contrato, o.vencimento)}: ${f3(p.ultimo)}% em ${fd(dc)} e ${f3(o.ultimo)}% em ${fd(d)}`,
+      })),
+      {fx: (v) => fBps(v), aria: `Variação em bps de cada vencimento do DI1 entre ${fd(dc)} e ${fd(d)}`},
+    );
+    tabela(
+      corpo,
+      ["Contrato", "Vencimento", `Taxa em ${fdc(d)} (% a.a.)`, `Taxa em ${fdc(dc)} (% a.a.)`, "Diferença (bps)", "Negócios no dia"],
+      L.map(({o, p, dv}) => [rotFut(o.contrato, o.vencimento), fd(o.vencimento), f3(o.ultimo), f3(p.ultimo), fBps(dv), fInt(o.negocios)]),
+    );
+    tabelasOrdenaveis();
+  };
+  desenhaV();
+  explica(
+    sV,
+    "cada barra é um vencimento do DI1, do mais curto (em cima) ao mais longo. O tamanho é quanto a taxa do último negócio mudou entre as duas datas, em pontos-base (100 bps = 1 ponto percentual). A tabela tem os mesmos números e ordena por qualquer coluna; o menu da seção baixa a tabela em CSV e abre a tela cheia.",
+    "mostra que parte da curva mais se mexeu: quando os curtos andam mais, o mercado está revendo a Selic dos próximos meses; quando os longos andam mais, pesam o risco fiscal e os juros lá fora.",
+  );
+}
+
+// Curva DI1 ao longo do tempo (animação).
+function di1NoTempo({d, b}) {
   // curva ao longo do tempo
   const sAn = secao(
     "Curva DI1 ao longo do tempo",
@@ -344,7 +380,10 @@ function visaoDI1(d) {
       tituloTip: (xv) => "Vencimento " + d3.utcFormat("%m/%Y")(new Date(xv)),
     },
   });
+}
 
+// Variação diária por vértice.
+function di1MapaDeCalor({d, b, cs}) {
   // mapa de calor
   const sCal = secao(
     "Variação diária por vértice (bps)",
@@ -367,7 +406,10 @@ function visaoDI1(d) {
     diasCal.slice(1),
     {taxa: true, fimVisivel: true, legenda: LEG_TAXA},
   );
+}
 
+// Histórico de um contrato.
+function di1Historico({d, b, ano, cs}) {
   // histórico
   const s4 = secao("Histórico de um vértice", "Último negócio de cada pregão (linha) e faixa entre a mínima e a máxima do dia.");
   const padrao = `DI1F${String((ano + 3) % 100).padStart(2, "0")}`;
@@ -403,7 +445,10 @@ function visaoDI1(d) {
   selectEm(s4, "Contrato", ops, ops.some(([c]) => c === padrao) ? padrao : (ops[0] || [""])[0], hist);
   s4.appendChild(g4);
   if (ops.length) hist(ops.some(([c]) => c === padrao) ? padrao : ops[0][0]);
+}
 
+// Resumo do pregão por contrato.
+function di1Tabela({r, ant}) {
   // tabela
   const s5 = secao(
     "Resumo do pregão por contrato",

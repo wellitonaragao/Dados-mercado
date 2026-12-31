@@ -56,7 +56,7 @@ A segunda conferência roda sozinha no GitHub todo dia 3 e abre uma issue se ach
 | `scripts/coleta/` | Busca os dados nas fontes e grava em `dados/`. Só aqui há acesso à internet para dados |
 | `scripts/contas/` | Lê `dados/` e calcula o que aparece em cada página. Não busca dados |
 | `scripts/pagina/` | Peças que montam o site: modelo da tela, busca, catálogo, compactação, bibliotecas |
-| `scripts/tela/` | O que roda no navegador: `estilo/` (cores), `codigo/` (gráficos, um arquivo por página ou assunto) e `avulsos/` |
+| `scripts/tela/` | O que roda no navegador: `estilo/` (cores), `codigo/` (telas e gráficos, um arquivo por página ou assunto), `analises/` (análises macro) e `nucleo_estatistico/` (contas do Quant Lab, testadas contra NumPy, SciPy e statsmodels) |
 | `scripts/uma_vez/` | Cargas de histórico que já rodaram. Mostram de onde veio o dado antigo |
 | `scripts/*.py` | Os comandos: `rotina.py` (coleta), `gerar_painel.py` (site), `resumo_diario.py` (texto do dia), `auditoria.py` e `mapa_auditoria.py` |
 | `config/` | Parâmetros e textos editados à mão |

@@ -6,27 +6,24 @@ import json
 import shutil
 from pathlib import Path
 
+import modelo_tela
 from comum import FALHAS_DA_PAGINA, RAIZ, SITE, bloco
 from compacta import compactar
 
 
 def com_analises(modelo: str) -> str:
-    """Junta o desenho das análises macro (scripts/tela/avulsos/analises_macro.js) ao modelo, antes do primeiro desenho da página."""
-    js = RAIZ / "scripts" / "tela" / "avulsos" / "analises_macro.js"
+    """Junta as análises macro (scripts/tela/analises/) ao modelo, antes do primeiro desenho da página."""
     marca = "/*__ANALISES__*/"
-    if not js.exists() or marca not in modelo:
-        FALHAS_DA_PAGINA.append("análises macro: scripts/tela/avulsos/analises_macro.js ausente ou modelo sem o ponto de entrada")
-        return modelo
-    return modelo.replace(marca, js.read_text(encoding="utf-8"), 1)
+    if marca not in modelo:
+        FALHAS_DA_PAGINA.append("análises macro: o modelo não tem o ponto de entrada")
+    return modelo.replace(marca, modelo_tela.analises(), 1)
 
 
 @bloco("quant lab (núcleo)", vazio=lambda: "")
 def nucleo_quantlab() -> str:
-    """Núcleo estatístico do Quant Lab (scripts/tela/avulsos/quantlab_nucleo.js) com as tabelas de MacKinnon, só para a página Academia."""
-    js = (RAIZ / "scripts" / "tela" / "avulsos" / "quantlab_nucleo.js").read_text(encoding="utf-8").replace(
-        'if (typeof module !== "undefined") module.exports = QL;', "")
+    """Núcleo estatístico do Quant Lab (scripts/tela/nucleo_estatistico/) com as tabelas de MacKinnon, só para a página Academia."""
     mk = (RAIZ / "config" / "quantlab_mackinnon.json").read_text(encoding="utf-8")
-    return js + "\nQL.tabelasMacKinnon(" + mk + ");\n"
+    return modelo_tela.nucleo_estatistico() + "\nQL.tabelasMacKinnon(" + mk + ");\n"
 
 
 def separar(modelo: str, vendor: Path, catalogo: dict) -> str:
