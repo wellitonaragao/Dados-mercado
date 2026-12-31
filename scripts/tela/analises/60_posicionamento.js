@@ -135,6 +135,13 @@ function relogio(g, R) {
   });
 }
 function posicionamento() {
+  regimesDeMercado();
+  const s = relacoesPioresMeses();
+  if (s) s.classList.add("regimes-pos");
+}
+
+// O que rendeu em cada regime de crescimento e inflação.
+function regimesDeMercado() {
   const R = (AM.posicionamento || {}).regimes || {};
   if (!R.tabela) return;
   const a = R.atual;

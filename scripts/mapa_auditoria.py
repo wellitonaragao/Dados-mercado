@@ -183,6 +183,7 @@ def blocos(c: Codigo) -> dict[tuple[str, str | None], tuple[list[ast.AST], str]]
     dicionario(next(n.value for n in c.nos[G, "tabelas_de_juros"].body if isinstance(n, ast.Return)))
     anotar("rs", variaveis["rs"])
     anotar("analises", variaveis["an"])
+    anotar("relacoes", variaveis["rel"])
     return saida
 
 

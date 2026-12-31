@@ -218,12 +218,13 @@ function visaoGraficos() {
     corpoCo = el("div");
   cal.appendChild(corpoCal);
   co.appendChild(corpoCo);
+  const bj = relacoesBolsaJuros(HOJE_PAG);
 
   function trocar() {
     // um gráfico grande ou o grupo inteiro
     marcar(modo, E.varios ? "varios" : "um");
     grade.hidden = !E.varios;
-    [lista, topo, medias, comparar, g, leg, nums, cal, co].forEach((x) => {
+    [lista, topo, medias, comparar, g, leg, nums, cal, co, bj].filter(Boolean).forEach((x) => {
       x.hidden = !!E.varios;
     });
     E.varios ? paineis() : ativo();

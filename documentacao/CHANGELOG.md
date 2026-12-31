@@ -2,11 +2,14 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
-## 31/12/2026: aba Relações entre os dados
+## 31/12/2026: relações entre os dados, cada uma na página do seu assunto
 
-- **Nova aba na Visão geral**, com três perguntas: o dólar e a bolsa se mexeram pelo exterior ou pelo Brasil; que indicador costuma vir antes de qual; o que protegeu nos piores meses da bolsa.
-- Só usa dados que o site já coletava. As relações que falharam no teste também aparecem.
-- Arquivos: `scripts/contas/relacoes.py`, `scripts/tela/codigo/191_resumo_relacoes.js` e `testes/test_relacoes.py` (9 testes).
+- **Dólar: o que veio do exterior e o que veio do Brasil** (Atividade e setor externo, depois do câmbio real). A mesma conta para o **Ibovespa**, em Fluxo, Ibovespa e fundos.
+- **O que costuma vir antes**: 20 relações testadas, também as que falharam. Inflação em Juros e inflação; atividade e crédito em Atividade e setor externo; EUA em Global Macro.
+- **Quando a bolsa cai, o que protege?** em Posicionamento. **Bolsa e juros: caem juntos?** em Gráficos.
+- Saiu a aba própria, que ficou no ar por algumas horas; o link antigo leva ao Resumo.
+- **Correção no Posicionamento.** Antes: "Regimes de crescimento e inflação" repetia nas sete abas, porque uma limpeza do estilo tirou a regra que o limitava. **Depois:** só em Visão e cenários e em Sugestão de alocação.
+- Arquivos: `scripts/contas/relacoes.py`, `scripts/tela/codigo/191_relacoes_entre_dados.js` e `testes/test_relacoes.py`.
 
 ## 31/12/2026: laboratórios, contas estatísticas e abas de Juros divididos
 

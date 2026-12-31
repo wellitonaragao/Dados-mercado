@@ -229,11 +229,11 @@ def analises() -> dict:
 
 @bloco("relações entre os dados")
 def relacoes_entre_dados() -> dict:
-    """Aba Relações entre os dados (scripts/contas/relacoes.py): exterior ou Brasil, o que vem antes do quê e o que protege."""
+    """Relações entre os dados (scripts/contas/relacoes.py), já separadas pela página em que cada uma aparece."""
     import relacoes
     r = relacoes.montar()
     FALHAS_DA_PAGINA.extend(f"relações entre os dados – {f}" for f in relacoes.FALHAS)
-    return r
+    return relacoes.por_pagina(r)
 
 
 @bloco("página Bolsa")

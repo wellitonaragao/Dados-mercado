@@ -249,6 +249,11 @@ function visaoGlobal(d) {
   gmNucleos(est);
   gmTrabalho(comum);
   gmAtividade(comum);
+  relacoesAntecedencia(
+    "eua",
+    "do emprego, dos salários e da inflação nos EUA",
+    "Os ciclos americanos são poucos: uma relação pode falhar aqui só porque a segunda metade teve uma recessão fora do comum.",
+  );
   gmCaixaTesouro(comum);
   gmDivida(comum);
   gmDeficit(comum);

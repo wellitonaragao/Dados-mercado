@@ -360,16 +360,16 @@ Regra = juro neutro real + inflação em 12 meses + 0,5 × (inflação − meta)
 
 p* = d × (r − g) ÷ (1 + g), com d = dívida bruta do governo geral no ano corrente, r = juro nominal implícito e g = crescimento nominal do PIB, ambos pela média dos 5 anos seguintes projetados pelo FMI (WEO e Fiscal Monitor, via DataMapper). Juro implícito do ano t = (primário − nominal)ₜ ÷ dívidaₜ₋₁ × (1 + gₜ). Crescimento nominal = (1 + PIB real) × (1 + inflação média ao consumidor) − 1, porque o DataMapper não publica o deflator do PIB. Folga = primário projetado (média dos mesmos 5 anos) − p*; positiva = dívida cai. Conceito de dívida do FMI: no Brasil inclui os títulos na carteira do Banco Central.
 
-## Relações entre os dados (Visão geral)
+## Relações entre os dados
 
-Contas em `scripts/contas/relacoes.py`, tela em `scripts/tela/codigo/191_resumo_relacoes.js`, testes em `testes/test_relacoes.py`.
+Contas em `scripts/contas/relacoes.py`, tela em `scripts/tela/codigo/191_relacoes_entre_dados.js`, testes em `testes/test_relacoes.py`.
 
-- **Exterior ou Brasil.** Regressão móvel de 156 semanas da variação do dólar (PTAX), do Ibovespa e do DI de 5 anos contra: média de seis moedas
+- **Exterior ou Brasil.** Regressão móvel de 156 semanas da variação do dólar (PTAX) e do Ibovespa contra: média de seis moedas
   por dólar (México, Coreia, Índia, Canadá, Austrália, Taiwan), S&P 500, Treasury de 10 anos, Brent e cobre. Usa médias semanais, porque a PTAX é do
   meio do dia e as bolsas são do fechamento. Os coeficientes de cada semana vêm só das 156 anteriores. Parte do exterior = coeficientes × variações;
   resto = total − exterior (inclui a constante, os fatores daqui e o erro do modelo). "Resto comum" = desvio-padrão semanal do resto nas últimas
   156 semanas × raiz do número de semanas. Parcela explicada = 1 − soma dos quadrados do resto ÷ soma dos quadrados da variação.
-  Ideia: decomposições do câmbio publicadas pela FGV IBRE e pelo Banco Central, com outras variáveis.
+  O DI de 5 anos foi testado e ficou de fora: o exterior explicava 1% da variação semanal. Ideia: decomposições do câmbio publicadas pela FGV IBRE e pelo Banco Central, com outras variáveis.
 - **O que vem antes do quê.** 20 relações escolhidas pela teoria, dados mensais desde 2003 (ou do início da série). A defasagem (0 a 24 meses) é a de
   maior correlação, no sentido esperado, na primeira metade; a correlação é recalculada na segunda. Teste de previsão, só na segunda metade e com
   janela crescente: o indicador 6 meses à frente, previsto com o valor atual dele, contra a mesma conta com o outro indicador junto. "Costuma vir

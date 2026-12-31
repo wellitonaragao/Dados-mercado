@@ -12,7 +12,15 @@ function atividade(d) {
   const {out} = comum;
   nowcastPib(comum);
   hiatoDeCredito(comum);
+  out.push(
+    relacoesAntecedencia(
+      "atividade",
+      "da atividade e do crédito",
+      '"Não se confirmou" não quer dizer que a Selic não afete a atividade: o Banco Central sobe o juro quando a economia está aquecida, e isso esconde o efeito numa comparação simples.',
+    ),
+  );
   depois("Atividade", out);
+  depois("Câmbio real efetivo", [relacoesForaOuAqui("dolar")]);
 }
 
 // Nowcast do PIB.
@@ -74,7 +82,7 @@ function hiatoDeCredito({d, A, out}) {
   );
   explica(
     s,
-    "hiato acima de 2 p.p. é o sinal que Basileia usa para acender o alerta de crédito excessivo (risco de crise bancária à frente); muito negativo = crédito encolhendo em relação à economia. O impulso antecipa a atividade: quando o crédito novo acelera, consumo e investimento costumam vir atrás.",
+    "hiato acima de 2 p.p. é o sinal que Basileia usa para acender o alerta de crédito excessivo (risco de crise bancária à frente); muito negativo = crédito encolhendo em relação à economia. A teoria espera que o impulso venha antes da atividade: crédito novo acelerando puxa consumo e investimento. A seção seguinte testa se isso aparece nos dados daqui.",
     "crédito acelerando sustenta lucros de bancos e varejo e o spread de crédito privado; crédito travando antecede inadimplência maior e é sinal para encurtar o risco em debêntures.",
   );
   leitura(

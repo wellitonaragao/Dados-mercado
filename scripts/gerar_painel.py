@@ -89,6 +89,7 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
     recente = politica_recente(pol, an_pol)
     pm = b.politica_monetaria_aba()
     ip = b.indicadores_proprios_aba(macro)
+    rel = b.relacoes_entre_dados()
     rs = b.briefing(pm, ip, visao or None)
     paginas = {}
 
@@ -99,7 +100,6 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
         "visao": visao,
         "juros_prob": {"fed": ultimo_dia(jp.get("fed", [])), "copom": ultimo_dia(jp.get("copom", []))},
         "selic_traj": b.trajetoria_selic(),
-        "relacoes": b.relacoes_entre_dados(),
         "noticias": noticias(),
         "pol_recente": recente,
         "pos_recente": {"texto_em": analise.get("atualizado_em"), "sintese": analise.get("sintese")},
@@ -150,6 +150,8 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
     an = b.analises()
     for nome in ("brasil", "juros", "atividade", "fiscal", "exterior", "posicionamento"):
         paginas[nome]["analises"] = {nome: an.get(nome, {})}
+    for nome in ("brasil", "atividade", "exterior", "bolsa", "posicionamento"):
+        paginas[nome]["relacoes"] = rel.get(nome, {})
     # faixa de números e pregão, em todas as páginas; vai o indicador inteiro porque clicar nele abre o gráfico (pedido de 21/12/2026)
     faixa, pregao = [i for i in visao.get("indicadores", []) if i.get("id") in FAIXA], ajustes_recentes()
     for conteudo in paginas.values():
