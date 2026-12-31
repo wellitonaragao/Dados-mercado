@@ -13,6 +13,13 @@ function brasil(d) {
   juroNeutro(comum);
   ancoragem(comum);
   phillips(comum);
+  out.push(
+    relacoesAntecedencia(
+      "inflacao",
+      "da inflação",
+      '"Não se confirmou" não quer dizer que a Selic não segure os preços: o Banco Central sobe o juro quando a inflação já está subindo, e isso esconde o efeito numa comparação simples.',
+    ),
+  );
   depois("Regra de Taylor", out);
 }
 

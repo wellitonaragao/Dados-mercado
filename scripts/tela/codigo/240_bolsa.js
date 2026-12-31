@@ -43,6 +43,7 @@ function visaoBolsa(d) {
   bolsaCompradores(comum);
   bolsaIbovFluxo(comum);
   bolsaComparada(comum);
+  relacoesForaOuAqui("ibov");
   bolsaPrecoLucro(comum);
   bolsaFundos(comum);
   bolsaProximos(comum);

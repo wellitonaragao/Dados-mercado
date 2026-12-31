@@ -94,6 +94,19 @@ def test_todas_as_relacoes_aparecem(saida):
             assert q["sinal"] * q["r2"] >= rl.CORR_MINIMA
 
 
+def test_cada_relacao_aparece_em_uma_pagina_so(saida):
+    p = rl.por_pagina(saida)
+    nas_paginas = [(q["a"], q["b"]) for x in p.values() for q in x.get("antes", {}).get("linhas", [])]
+    assert sorted(nas_paginas) == sorted((q["a"], q["b"]) for q in saida["antes"]["linhas"])
+    assert list(p["atividade"]["fora"]["ativos"]) == ["dolar"] and list(p["bolsa"]["fora"]["ativos"]) == ["ibov"]
+    assert p["posicionamento"]["protege"]["classes"] and p["bolsa"]["protege"]["br"]["v"]
+
+
+def test_uma_conta_com_falha_nao_derruba_as_paginas():
+    p = rl.por_pagina({"fora": {}, "antes": {}, "protege": {}})
+    assert p["bolsa"] == {"fora": {}, "protege": {}}
+
+
 def test_piores_meses(saida):
     p = saida["protege"]
     por = {c["nome"]: c for c in p["classes"]}

@@ -1,6 +1,7 @@
-"""Relações entre os dados do site (aba "Relações entre os dados", na Visão geral): três contas, cada uma independente das outras.
+"""Relações entre os dados do site: três contas, cada uma independente das outras. Cada resultado aparece na página do assunto dele
+(por_pagina, no fim deste arquivo).
 
-1. fora_ou_aqui: quanto do movimento do dólar, do Ibovespa e do DI de 5 anos acompanhou o exterior;
+1. fora_ou_aqui: quanto do movimento do dólar e do Ibovespa acompanhou o exterior;
 2. antecedencia: que indicador costuma vir antes de qual, com a defasagem escolhida na primeira metade e conferida na segunda;
 3. protecao: o que as classes de ativos renderam nos piores meses da bolsa, e a bolsa contra os juros no tempo.
 Só numpy e pandas, com os dados já gravados. Métodos em METODOLOGIA.md ("Relações entre os dados"). Rodar sozinho imprime um resumo.
@@ -75,7 +76,7 @@ def decompor(y: pd.Series, X: pd.DataFrame, janela: int = JANELA) -> pd.DataFram
 
 
 def fora_ou_aqui() -> dict:
-    """Dólar, Ibovespa e DI de 5 anos contra o exterior, em médias semanais (a PTAX é do meio do dia e as bolsas são do fechamento;
+    """Dólar e Ibovespa contra o exterior, em médias semanais (a PTAX é do meio do dia e as bolsas são do fechamento;
     a média da semana reduz essa diferença de horário)."""
     x = precos_diarios()
     fim = x[["dolar", "ibov"]].dropna().index[-1]
@@ -84,8 +85,8 @@ def fora_ou_aqui() -> dict:
     L = np.log(w.drop(columns=["di5", "ust10"])).diff() * 100
     X = pd.DataFrame({"moedas": L[PARES].mean(axis=1), "bolsa": L.spx, "juro": w.ust10.diff() * 100, "petroleo": L.brent, "cobre": L.cobre})
     out = {}
-    for chave, nome, un, y in (("dolar", "Dólar", "%", L.dolar), ("ibov", "Ibovespa", "%", L.ibov), ("di5", "DI de 5 anos", "bps", w.di5.diff() * 100)):
-        p = decompor(y[y.index >= "2010"], X)
+    for chave, nome in (("dolar", "Dólar"), ("ibov", "Ibovespa")):
+        p = decompor(L[chave][L.index >= "2010"], X)
         p["commodities"] = p.pop("petroleo") + p.pop("cobre")
         r2 = 1 - (p.resto ** 2).sum() / (p.y ** 2).sum()
         ruido = p.resto.iloc[-JANELA:].std()
@@ -96,16 +97,15 @@ def fora_ou_aqui() -> dict:
                 continue
             t = p.iloc[-n:].sum()
             # de variação em log para %: cada parte leva a mesma proporção
-            f = (np.exp(t.y / 100) - 1) * 100 / t.y if un == "%" and abs(t.y) > 1e-9 else 1.0
+            f = (np.exp(t.y / 100) - 1) * 100 / t.y if abs(t.y) > 1e-9 else 1.0
             banda = ruido * np.sqrt(n)
             janelas.append({"rotulo": rot, "total": _r(t.y * f, 1), "fora": _r((t.y - t.resto) * f, 1), "resto": _r(t.resto * f, 1),
                             "banda": _r(banda * abs(f), 1), "fora_do_comum": bool(abs(t.resto) > banda),
                             "partes": {g: _r(t[g] * f, 1) for g in GRUPOS}})
         u = p.iloc[-104:]
         ac = pd.DataFrame({"obs": u.y.cumsum(), "fora": (u.y - u.resto).cumsum()})
-        if un == "%":
-            ac = (np.exp(ac / 100) - 1) * 100
-        out[chave] = {"nome": nome, "unidade": un, "r2": _r(r2 * 100, 0), "desde": str(p.index[0])[:10], "janelas": janelas,
+        ac = (np.exp(ac / 100) - 1) * 100
+        out[chave] = {"nome": nome, "r2": _r(r2 * 100, 0), "desde": str(p.index[0])[:10], "janelas": janelas,
                       "obs": sd(ac.obs, 2), "fora": sd(ac.fora, 2)}
     return {"ativos": out, "grupos": GRUPOS, "data": str(fim)[:10]}
 
@@ -269,6 +269,19 @@ def montar() -> dict:
             FALHAS.append(f"{f.__name__}: {type(e).__name__}: {e}")
             out[nome] = {}
     return out
+
+
+def por_pagina(r: dict) -> dict:
+    """Separa o resultado de montar() pela página em que cada parte aparece, para nenhuma página baixar o que não mostra."""
+    fora, antes, protege = r.get("fora") or {}, r.get("antes") or {}, r.get("protege") or {}
+    ativo = lambda k: {**fora, "ativos": {k: fora["ativos"][k]}} if fora else {}  # noqa: E731
+    grupos = lambda *g: {**antes, "total": len(antes["linhas"]), "linhas": [q for q in antes["linhas"] if q["grupo"] in g]} if antes else {}  # noqa: E731
+    series = ("br", "eua", "dolar", "br_percentil")
+    return {"brasil": {"antes": grupos("Inflação")},
+            "atividade": {"fora": ativo("dolar"), "antes": grupos("Atividade", "Crédito")},
+            "exterior": {"antes": grupos("Estados Unidos")},
+            "bolsa": {"fora": ativo("ibov"), "protege": {k: protege[k] for k in series} if protege else {}},
+            "posicionamento": {"protege": {k: v for k, v in protege.items() if k not in series}}}
 
 
 if __name__ == "__main__":

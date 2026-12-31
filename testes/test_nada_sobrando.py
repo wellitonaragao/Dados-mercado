@@ -65,3 +65,8 @@ def test_toda_configuracao_e_lida():
     pastas = {"config/academia/aulas"}  # lidas de uma vez, a pasta inteira
     sem = [a for a in T if a.startswith("config/") and str(Path(a).parent) not in pastas and Path(a).name not in CODIGO and f'"{Path(a).stem}"' not in CODIGO]
     assert not sem
+
+
+def test_secoes_do_posicionamento_nao_repetem_em_todas_as_abas():
+    """A regra que esconde estas seções fora de duas abas já se perdeu uma vez numa limpeza do estilo (corrigido em 31/12/2026)."""
+    assert any(".regimes-pos" in a.read_text(encoding="utf-8") for a in (RAIZ / "scripts" / "tela" / "estilo").glob("*.css"))
