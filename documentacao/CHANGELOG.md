@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 31/12/2026: aba Relações entre os dados
+
+- **Nova aba na Visão geral**, com três perguntas: o dólar e a bolsa se mexeram pelo exterior ou pelo Brasil; que indicador costuma vir antes de qual; o que protegeu nos piores meses da bolsa.
+- Só usa dados que o site já coletava. As relações que falharam no teste também aparecem.
+- Arquivos: `scripts/contas/relacoes.py`, `scripts/tela/codigo/191_resumo_relacoes.js` e `testes/test_relacoes.py` (9 testes).
+
 ## 31/12/2026: laboratórios, contas estatísticas e abas de Juros divididos
 
 - **Laboratórios da Academia e Quant Lab.** Antes: dois objetos de 1.514 e 918 linhas. **Depois:** um índice curto (nome do laboratório → função) e as funções em arquivos por tema: títulos, economia, crédito e empresas, carteira; correlação, séries, carteira e risco.

@@ -99,6 +99,7 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
         "visao": visao,
         "juros_prob": {"fed": ultimo_dia(jp.get("fed", [])), "copom": ultimo_dia(jp.get("copom", []))},
         "selic_traj": b.trajetoria_selic(),
+        "relacoes": b.relacoes_entre_dados(),
         "noticias": noticias(),
         "pol_recente": recente,
         "pos_recente": {"texto_em": analise.get("atualizado_em"), "sintese": analise.get("sintese")},

@@ -1271,6 +1271,8 @@ const VISAO_PAGINA = {
     "O Resumo junta, numa leitura só, o que está acontecendo com juros, inflação, atividade, contas públicas e mercados no Brasil, nos EUA, na China e no resto do mundo. Comece pelos números do dia e pelo texto do resumo; depois veja o que o mercado aposta para as próximas decisões de juros, a agenda da semana e os temas de cada região.",
   monitor:
     "O Monitor mostra o último valor de cada indicador acompanhado no site e quanto ele variou no dia, na semana, no mês e no ano. O mapa de calor pinta essas variações: quanto mais forte a cor, mais fora do normal foi o movimento para aquela série.",
+  relacoes:
+    "As relações cruzam os dados do site para responder três perguntas: se o dólar e a bolsa se mexeram por causa do exterior ou do Brasil, que indicador costuma vir antes de qual, e o que protegeu nos meses em que a bolsa mais caiu. As que falharam no teste também aparecem.",
   posicionamento:
     "O Posicionamento parte do cenário (com probabilidades) e traduz o que ele implica para cada classe de ativo: o que o mercado já precifica, o retorno esperado de cada classe e uma sugestão de inclinação (acima, neutro ou abaixo do neutro). É leitura de cenário, não recomendação individual.",
   di1: "Juros futuros (DI1) da B3: a curva de juros prefixada negociada todo dia, com o histórico de cada vencimento, o movimento intradiário e o que a curva embute para a Selic.",

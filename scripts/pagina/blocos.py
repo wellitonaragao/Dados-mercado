@@ -227,6 +227,15 @@ def analises() -> dict:
     return r
 
 
+@bloco("relações entre os dados")
+def relacoes_entre_dados() -> dict:
+    """Aba Relações entre os dados (scripts/contas/relacoes.py): exterior ou Brasil, o que vem antes do quê e o que protege."""
+    import relacoes
+    r = relacoes.montar()
+    FALHAS_DA_PAGINA.extend(f"relações entre os dados – {f}" for f in relacoes.FALHAS)
+    return r
+
+
 @bloco("página Bolsa")
 def bolsa() -> dict:
     """Página Bolsa: Ibovespa, preço e lucro, fluxo e as listas de ativos."""

@@ -205,6 +205,14 @@ Gerado do código por `python scripts/mapa_auditoria.py`: não edite à mão. Co
 | Monitores | [visao_geral.py: leitura](../scripts/contas/visao_geral.py)<br>[visao_geral.py: meta_br](../scripts/contas/visao_geral.py)<br>[visao_geral.py: monitores](../scripts/contas/visao_geral.py) | [fed_funds.csv](../data/fed_funds.csv) |
 | Entenda o cenário | só texto (config/) | – |
 
+### Resumo relacoes ([191_resumo_relacoes.js](../scripts/tela/codigo/191_resumo_relacoes.js))
+
+| Seção | Conta | Dados |
+|---|---|---|
+| O que moveu o dólar e a bolsa: o exterior ou o Brasil? | [relacoes.py: montar](../scripts/contas/relacoes.py) | [ida_resumo.csv](../dados/anbima/ida_resumo.csv)<br>[ima_resumo.csv](../dados/anbima/ima_resumo.csv)<br>[ajustes.csv](../dados/b3/ajustes.csv)<br>[confianca.csv](../dados/economia/confianca.csv)<br>[sgs_extra.csv](../dados/economia/sgs_extra.csv)<br>[bcb_sgs.csv](../dados/macro/bcb_sgs.csv)<br>[externo_fred.csv](../dados/macro/externo_fred.csv)<br>[mercados_globais.csv](../dados/macro/mercados_globais.csv)<br>[etf_acwi_ajustado.csv](../data/etf_acwi_ajustado.csv)<br>[etf_agg_ajustado.csv](../data/etf_agg_ajustado.csv)<br>[indice_8020_a.csv](../data/indice_8020_a.csv) |
+| O que costuma vir antes do quê | [relacoes.py: montar](../scripts/contas/relacoes.py) | [ida_resumo.csv](../dados/anbima/ida_resumo.csv)<br>[ima_resumo.csv](../dados/anbima/ima_resumo.csv)<br>[ajustes.csv](../dados/b3/ajustes.csv)<br>[confianca.csv](../dados/economia/confianca.csv)<br>[sgs_extra.csv](../dados/economia/sgs_extra.csv)<br>[bcb_sgs.csv](../dados/macro/bcb_sgs.csv)<br>[externo_fred.csv](../dados/macro/externo_fred.csv)<br>[mercados_globais.csv](../dados/macro/mercados_globais.csv)<br>[etf_acwi_ajustado.csv](../data/etf_acwi_ajustado.csv)<br>[etf_agg_ajustado.csv](../data/etf_agg_ajustado.csv)<br>[indice_8020_a.csv](../data/indice_8020_a.csv) |
+| Quando a bolsa cai, o que protege? | [relacoes.py: montar](../scripts/contas/relacoes.py) | [ida_resumo.csv](../dados/anbima/ida_resumo.csv)<br>[ima_resumo.csv](../dados/anbima/ima_resumo.csv)<br>[ajustes.csv](../dados/b3/ajustes.csv)<br>[confianca.csv](../dados/economia/confianca.csv)<br>[sgs_extra.csv](../dados/economia/sgs_extra.csv)<br>[bcb_sgs.csv](../dados/macro/bcb_sgs.csv)<br>[externo_fred.csv](../dados/macro/externo_fred.csv)<br>[mercados_globais.csv](../dados/macro/mercados_globais.csv)<br>[etf_acwi_ajustado.csv](../data/etf_acwi_ajustado.csv)<br>[etf_agg_ajustado.csv](../data/etf_agg_ajustado.csv)<br>[indice_8020_a.csv](../data/indice_8020_a.csv) |
+
 ### Politica ([210_politica.js](../scripts/tela/codigo/210_politica.js))
 
 | Seção | Conta | Dados |
@@ -621,6 +629,7 @@ O nome da visão é o que aparece no endereço depois do `#`.
 | `dados` | dados.html | Dados – qualidade, catálogo e explorador | `visaoDados` |
 | `quantlab` | academia.html | Macro Academy – Quant Lab: estudos estatísticos e de risco | `visaoQuantLab` |
 | `monitor` | index.html | Monitor de mercado e mapa de calor | `visaoGeral` |
+| `relacoes` | index.html | Relações entre os dados | `visaoRelacoes` |
 | `cenario` | index.html | Cenário – Brasil, EUA, China e resto do mundo | `visaoCenario` |
 | `posicionamento` | posicionamento.html | Posicionamento – cenário e ideias de investimento | `visaoPosicionamento` |
 | `di1` | juros.html | Juros futuros – DI1 (B3) | `visaoDI1` |
