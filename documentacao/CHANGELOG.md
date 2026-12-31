@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 31/12/2026: gráfico de linhas em etapas
+
+- Antes: uma função de 558 linhas desenhava todo gráfico de linha do site. **Depois:** `scripts/tela/codigo/011_grafico_de_linhas.js`, com 20 funções curtas em quatro etapas (o que entra, medidas e eixos, desenho, leitura com o mouse) e a explicação de cada opção no começo. A função principal tem 64 linhas.
+- Conferido: as 34 telas iguais, depois de cada clique e com o mouse em quatro pontos de cada gráfico, no computador e no celular.
+
 ## 30/12/2026: programas grandes divididos
 
 - **Gerador.** Antes: `gerar_painel.py` com 1.234 linhas, que calculava, montava e gravava. **Depois:** 180 linhas que dizem o que cada página leva; as contas foram para `scripts/contas/`, os blocos para `scripts/pagina/blocos.py` e a gravação para `scripts/pagina/gravacao.py`. A proteção contra falha, repetida 40 vezes, virou uma só (`@bloco`, em `comum.py`).
