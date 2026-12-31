@@ -11,39 +11,63 @@ function pfLeiloes({est, LE}) {
   const R = LE.recentes,
     ix = (c) => R.colunas.indexOf(c);
   const fT = (v, k = 4) => (v == null ? "–" : L.format(`.${k}f`)(v));
-  tabela(
-    s,
-    [
-      "Data",
-      "Título",
-      "Vencimento",
-      "Ofertado (mil)",
-      "Vendido (mil)",
-      "Colocação",
-      "2ª volta",
-      "Taxa média",
-      "Taxa de corte",
-      "Secundário",
-      "Diferença (bps)",
-      "Financeiro (R$ mi)",
-    ],
-    R.linhas
-      .slice(0, 40)
-      .map((r) => [
-        fd(r[0]),
-        r[1],
-        mesAno(r[2]),
-        r[ix("oferta")] == null ? "–" : fPMi(r[ix("oferta")] / 1000),
-        r[ix("aceita")] == null ? "–" : fPMi(r[ix("aceita")] / 1000),
-        r[ix("colocacao")] == null ? "–" : f1(r[ix("colocacao")]) + "%",
-        r[ix("colocacao2")] == null ? "–" : f1(r[ix("colocacao2")]) + "%",
-        fT(r[ix("taxa_media")]),
-        fT(r[ix("taxa_corte")]),
-        fT(r[ix("secundario")]),
-        r[ix("dif_bps")] == null ? "–" : L.format("+.1f")(r[ix("dif_bps")]),
-        r[ix("financeiro")] == null ? "–" : fPMi(r[ix("financeiro")]),
-      ]),
+  const TIT = ["Todos", ...new Set(R.linhas.map((r) => r[1]))],
+    boxT = el("div");
+  if (!TIT.includes(est.leilTit)) est.leilTit = "Todos";
+  s.appendChild(
+    el(
+      "div",
+      {class: "atalhos"},
+      el("span", {text: "Título:"}),
+      grupoOpcoes(
+        TIT.map((t) => [t, t]),
+        est.leilTit,
+        (t) => {
+          est.leilTit = t;
+          desT();
+        },
+      ),
+    ),
   );
+  s.appendChild(boxT);
+  const desT = () => {
+    boxT.replaceChildren();
+    tabela(
+      boxT,
+      [
+        "Data",
+        "Título",
+        "Vencimento",
+        "Ofertado (mil)",
+        "Vendido (mil)",
+        "Colocação",
+        "2ª volta",
+        "Taxa média",
+        "Taxa de corte",
+        "Secundário",
+        "Diferença (bps)",
+        "Financeiro (R$ mi)",
+      ],
+      R.linhas
+        .filter((r) => est.leilTit === "Todos" || r[1] === est.leilTit)
+        .slice(0, 150)
+        .map((r) => [
+          fd(r[0]),
+          r[1],
+          mesAno(r[2]),
+          r[ix("oferta")] == null ? "–" : fPMi(r[ix("oferta")] / 1000),
+          r[ix("aceita")] == null ? "–" : fPMi(r[ix("aceita")] / 1000),
+          r[ix("colocacao")] == null ? "–" : f1(r[ix("colocacao")]) + "%",
+          r[ix("colocacao2")] == null ? "–" : f1(r[ix("colocacao2")]) + "%",
+          fT(r[ix("taxa_media")]),
+          fT(r[ix("taxa_corte")]),
+          fT(r[ix("secundario")]),
+          r[ix("dif_bps")] == null ? "–" : L.format("+.1f")(r[ix("dif_bps")]),
+          r[ix("financeiro")] == null ? "–" : fPMi(r[ix("financeiro")]),
+        ]),
+    );
+  };
+  desT();
   if (LE.mensal) {
     const M = LE.mensal;
     s.appendChild(

@@ -30,6 +30,7 @@ try {
   const sec = new URLSearchParams(location.search).get("sec"),
     alvo =
       sec && (document.getElementById(sec) || [...conteudo.querySelectorAll("h2, h3")].find((h) => h.textContent.trim().startsWith(sec)));
+  abrirParteDe(alvo);
   if (alvo) setTimeout(() => alvo.scrollIntoView({block: "start"}), 60);
 } catch (e) {
   /* segue */

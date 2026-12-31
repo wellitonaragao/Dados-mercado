@@ -48,6 +48,10 @@ def separar(modelo: str, vendor: Path, catalogo: dict) -> str:
             + f'<script src="{cat}"></script>\n/*__QUANTLAB__*/<script src="{app}">' + modelo[fim:]).replace("__ADIANTAR__", adiantar, 1)
 
 
+# páginas que mudaram de endereço: o link antigo leva ao lugar novo
+ENDERECOS_ANTIGOS = {"indicesglobais": "bolsa.html#indicesglobais"}
+
+
 def gravar(modelo: str, catalogo: dict, paginas: dict[str, dict], comum: dict) -> None:
     """Grava docs/vendor/ e um HTML por página. `comum` são os campos que toda página tem (data da geração e tabelas vazias)."""
     SITE.mkdir(exist_ok=True)
@@ -62,3 +66,6 @@ def gravar(modelo: str, catalogo: dict, paginas: dict[str, dict], comum: dict) -
         saida = SITE / f"{nome}.html"
         saida.write_text(html.replace("/*__DADOS__*/", texto), encoding="utf-8")
         print(f"Página gerada: {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
+    for antigo, novo in ENDERECOS_ANTIGOS.items():
+        (SITE / f"{antigo}.html").write_text(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Dados de Mercado</title>'
+                                             f'<meta http-equiv="refresh" content="0; url={novo}"><a href="{novo}">Esta página mudou de lugar</a></html>\n', encoding="utf-8")

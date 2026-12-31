@@ -27,15 +27,15 @@ const Busca = (() => {
     ntnb: "Juros – NTN-B e DAP",
     ettj: "Juros – curva ANBIMA",
     curva: "Juros – curva e ferramentas",
-    credito: "Juros – crédito",
+    credito: "Crédito privado – spread por rating",
     creditoprivado: "Juros – crédito privado",
     indices: "Juros – IMA e IDA",
     brasil: "Brasil",
     monetaria: "Brasil – política monetária",
     indicadores: "Brasil – indicadores próprios",
-    atividade: "Atividade",
-    economia: "Economia real – inflação, atividade e trabalho",
-    global: "Global Macro – EUA, fiscal americano e comparações",
+    atividade: "Atividade – câmbio, fluxos e setor externo",
+    economia: "Atividade – inflação, atividade e emprego",
+    global: "Global Macro – Estados Unidos",
     liquidez: "Liquidez global – bancos centrais, condições financeiras, fluxos e commodities",
     fiscal: "Fiscal",
     divida: "Fiscal – dívida, leilões e expectativas",
@@ -43,7 +43,7 @@ const Busca = (() => {
     bolsa: "Bolsa",
     graficos: "Bolsa – gráficos de mercado",
     aovivo: "Mercado agora – ao vivo",
-    indicesglobais: "Índices globais",
+    indicesglobais: "Bolsa – índices globais",
     politica: "Política",
   };
   // tira acentos sem mudar o tamanho do texto (para achar a posição do termo no original)
@@ -278,6 +278,7 @@ const Busca = (() => {
   function ir(u, ts) {
     for (let p = u; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
     const alvo = u;
+    abrirParteDe(alvo);
     const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches,
       topo = topoFixo() + 24;
     scrollTo({top: alvo.getBoundingClientRect().top + scrollY - topo, behavior: reduz ? "auto" : "smooth"});

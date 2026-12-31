@@ -114,100 +114,16 @@ function brasilSurpresas({d}) {
   );
 }
 
-// Expectativas de mercado: mediana do Focus por indicador e ano.
-function brasilFocus({d, ano, EM, focusAte}) {
-  // ---------------- 2. Focus
-  const s2 = secao(
-    "Expectativas de mercado – Focus",
-    "Mediana das projeções das instituições que respondem à pesquisa semanal do Banco Central, para o ano escolhido.",
-  );
-  explica(
-    s2,
-    "cada ponto é a mediana das projeções de cerca de 100 bancos, gestoras e consultorias naquela semana. Linha subindo = o mercado está revisando a projeção para cima. Escolha o indicador e o ano; o Top 5 (tracejado) é a mediana das 5 instituições que mais acertaram, e pode ser ligado ou desligado.",
-    "é o consenso do mercado: serve de base para projeções de inflação, juros e retorno real.",
-  );
-  const IND = [
-    ["IPCA", "IPCA (%)"],
-    ["Selic", "Selic (% a.a.)"],
-    ["Câmbio", "Câmbio (R$/US$)"],
-    ["PIB Total", "PIB (%)"],
-    ["IGP-M", "IGP-M (%)"],
-  ];
-  const EF = EM.focus;
-  if (EF.ano == null || EF.ano < ano || EF.ano > ano + 3) EF.ano = ano + 1;
-  if (EF.top5 == null) EF.top5 = true;
-  const ctl2 = el("div", {class: "atalhos"});
-  s2.appendChild(ctl2);
-  const g2 = blocoSeries(
-    s2,
-    EF,
-    IND.map(([ind, rot]) => [
-      ind,
-      rot,
-      () => {
-        const out = [];
-        for (let a = ano; a <= ano + 3; a++) {
-          if (EF.ano !== "todos" && a !== EF.ano) continue;
-          const rows = (FOCUS_G.get(ind) || new Map()).get(a) || [];
-          if (!rows.length) continue;
-          const cor = EF.ano === "todos" ? COR[(a - ano) % COR.length] : COR[0];
-          out.push({nome: `${a} – mediana`, cor, rows: rows.map((r) => ({data: r.data, v: r.mediana}))});
-          if (EF.top5 && rows.some((r) => r.top5 != null))
-            out.push({
-              nome: `${a} – Top 5`,
-              cor: EF.ano === "todos" ? cor : COR[1],
-              tracejada: true,
-              largura: 1.5,
-              rows: rows.map((r) => ({data: r.data, v: r.top5})),
-            });
-        }
-        return out;
-      },
-    ]),
-    d,
-    {preset: "24 meses", fy: (v) => f2(v), fTip: (v) => f2(v), H: 300, aria: "Expectativas Focus ao longo do tempo"},
-  );
-  const bTop5 = el("button", {class: "alternar", text: "Top 5", title: "Mostra a mediana do Top 5 (as instituições que mais acertam)"});
-  bTop5.setAttribute("aria-pressed", EF.top5 ? "true" : "false");
-  bTop5.onclick = () => {
-    EF.top5 = !EF.top5;
-    bTop5.setAttribute("aria-pressed", EF.top5 ? "true" : "false");
-    g2.redesenhar();
-  };
-  ctl2.append(
-    el("span", {text: "Ano:"}),
-    grupoOpcoes([...[0, 1, 2, 3].map((k) => [String(ano + k), String(ano + k)]), ["todos", "Todos"]], String(EF.ano), (v) => {
-      EF.ano = v === "todos" ? "todos" : +v;
-      g2.redesenhar();
-    }),
-    bTop5,
-  );
-  const dF = (FOCUS_G.get("IPCA") && ateData(FOCUS_G.get("IPCA").get(ano) || [], d)) || null;
-  if (dF) {
-    const d4 = menosDias(dF.data, 28);
-    s2.appendChild(el("h3", {class: "resumo-tit", text: `Focus de ${fd(dF.data)} – mediana e, entre parênteses, a mudança em 4 semanas`}));
-    tabela(
-      s2,
-      ["Indicador", ...[0, 1, 2, 3, 4].map((k) => String(ano + k))],
-      IND.map(([ind, rot]) => [
-        rot,
-        ...[0, 1, 2, 3, 4].map((k) => {
-          const a = focusAte(ind, ano + k),
-            b = focusAte(ind, ano + k, d4);
-          return a ? `${f2(a.mediana)}${b ? " (" + fPP(a.mediana - b.mediana) + ")" : ""}` : "–";
-        }),
-      ]),
-    );
-  }
-}
-
 // Inflação em 12 meses: IPCA, núcleos e grupos, contra a meta.
 function brasilInflacao({d, EM, ipca12, ult}) {
   // ---------------- 3. Inflação
-  const s3 = secao("Inflação", "Variação acumulada em 12 meses (%), com a meta de inflação (centro e intervalo de tolerância).");
+  const s3 = secao(
+    "Inflação: IPCA, expectativas e meta",
+    "Variação acumulada em 12 meses (%), contra o que o mercado espera e a meta de inflação (centro e intervalo de tolerância). Os outros índices, os núcleos e os grupos do IPCA ficam em Inflação, atividade e emprego.",
+  );
   explica(
     s3,
-    'a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); se a inflação de 12 meses ficar fora dela por seis meses seguidos, o Banco Central descumpre a meta e precisa explicar por carta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Serviços mostra a inflação mais "teimosa" (ligada a salários); monitorados são preços definidos pelo governo (energia, combustíveis, planos de saúde). Em "Credibilidade", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.',
+    'a faixa azul clara é o intervalo de tolerância da meta definida pelo CMN (hoje 3%, entre 1,5% e 4,5%); se a inflação de 12 meses ficar fora dela por seis meses seguidos, o Banco Central descumpre a meta e precisa explicar por carta. Os núcleos tiram ou suavizam os preços mais voláteis (alimentos, energia) e mostram a tendência da inflação. Em "Credibilidade", as expectativas do Focus para os próximos anos: quanto mais perto de 3%, mais o mercado confia que o Banco Central vai cumprir a meta.',
     "é o que o Copom olha para decidir a Selic. Inflação alta também corrói o ganho real de quem está em renda fixa prefixada ou em CDI e corrige contratos, salários e aluguéis.",
   );
   {
@@ -228,24 +144,7 @@ function brasilInflacao({d, EM, ipca12, ult}) {
     });
   const MEDIDAS = [
     ["ipca", "IPCA", () => serieSG("13522")],
-    ["ipca15", "IPCA-15", () => serieSG("7478_12m")],
-    ["inpc", "INPC", () => serieSG("188_12m")],
-    ["igpm", "IGP-M", () => serieSG("189_12m")],
     ["nucleos", "Média dos sete núcleos", () => serieSG("nucleos_media_12m")],
-    ["ex0", "Núcleo EX0", () => serieSG("11427_12m")],
-    ["ex3", "Núcleo EX3", () => serieSG("27839_12m")],
-    ["ms", "Núcleo MS", () => serieSG("4466_12m")],
-    ["dp", "Núcleo DP", () => serieSG("16122_12m")],
-    ["servicos", "Serviços", () => serieSG("10844_12m")],
-    ["livres", "Preços livres", () => serieSG("11428_12m")],
-    ["monitorados", "Monitorados", () => serieSG("4449_12m")],
-    ["comerc", "Comercializáveis", () => serieSG("4447_12m")],
-    ["naocomerc", "Não comercializáveis", () => serieSG("4448_12m")],
-    ["industriais", "Bens industriais", () => serieSG("27863_12m")],
-    ["alimdom", "Alimentação no domicílio", () => serieSG("27864_12m")],
-    ["naodur", "Bens não duráveis", () => serieSG("10841_12m")],
-    ["semidur", "Bens semiduráveis", () => serieSG("10842_12m")],
-    ["dur", "Bens duráveis", () => serieSG("10843_12m")],
     ["focus12", "Focus 12 meses à frente", () => MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))],
     ["focusA1", "Focus – ano seguinte", () => serieSG("focus_ipca_a1")],
     ["focusA2", "Focus – 2 anos à frente", () => serieSG("focus_ipca_a2")],
@@ -259,37 +158,11 @@ function brasilInflacao({d, EM, ipca12, ult}) {
     EI,
     [
       ["Padrão", () => new Set(["ipca", "nucleos", "focus12"])],
-      ["Índices cheios", () => new Set(["ipca", "ipca15", "inpc", "igpm"])],
-      ["Núcleos", () => new Set(["ipca", "nucleos", "ex0", "ex3", "ms", "dp"])],
-      ["Grupos", () => new Set(["ipca", "servicos", "industriais", "alimdom", "monitorados"])],
-      ["Bens por durabilidade", () => new Set(["ipca", "naodur", "semidur", "dur", "servicos"])],
       ["Credibilidade", () => new Set(["ipca", "focus12", "focusA1", "focusA2"])],
       ["Limpar", () => new Set()],
     ],
     () => g3 && g3.redesenhar(),
   );
-  // no celular não há mouse, e tocar no nome do gráfico o esconde: os botões abaixo mostram a explicação
-  {
-    const txt = el("p", {class: "nucleo-txt", "aria-live": "polite"});
-    const mostrar = (k) => {
-      txt.textContent = `${k}: ${NUCLEO_DICA[k]}`;
-      caixa.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === k)));
-    };
-    const caixa = el(
-      "div",
-      {class: "nucleo-dicas"},
-      el("span", {text: "O que é cada núcleo:"}),
-      Object.keys(NUCLEO_DICA).map((k) => {
-        const b = el("button", {type: "button", class: "opcao", text: k, title: `${k}: ${NUCLEO_DICA[k]}`, "aria-pressed": "false"});
-        b.onclick = () => mostrar(k);
-        b.onpointerenter = (e) => {
-          if (e.pointerType === "mouse") mostrar(k);
-        };
-        return b;
-      }),
-    );
-    s3.append(caixa, txt);
-  }
   g3 = blocoSeries(
     s3,
     EI,
@@ -404,31 +277,6 @@ function brasilInflacaoMensal({d}) {
       legenda: `Vermelho: inflação mais alta; verde: mais baixa ou deflação. * Projeção: mediana do Focus mensal de ${dFM ? fd(dFM) : "–"}.`,
     },
   );
-  s3b.appendChild(el("h3", {class: "resumo-tit", text: "Difusão do IPCA: % dos itens com alta no mês"}));
-  blocoSeries(
-    s3b,
-    ESTADO.macro.difusao || (ESTADO.macro.difusao = {}),
-    [
-      [
-        "dif",
-        "Difusão",
-        () => [
-          {nome: "Índice de difusão (%)", tipo: "colunas", cor: COR[2], rows: serieSG("21379")},
-          {
-            nome: "Média em 12 meses",
-            cor: COR[0],
-            largura: 2.5,
-            rows: (() => {
-              const r = serieSG("21379");
-              return r.map((o, i) => ({data: o.data, v: i >= 11 ? d3.mean(r.slice(i - 11, i + 1), (z) => z.v) : null}));
-            })(),
-          },
-        ],
-      ],
-    ],
-    d,
-    {preset: "5 anos", mensal: true, fy: f1, fTip: (v) => f1(v) + "%", H: 220, aria: "Difusão do IPCA"},
-  );
 }
 
 // Inflação implícita nos títulos contra o Focus.
@@ -459,15 +307,7 @@ function brasilImplicita({d, EM}) {
           {nome: "Focus – IPCA dos próximos 12 meses", tracejada: true, rows: MACRO.ipca12f.map((r) => ({data: r.data, v: r.mediana}))},
         ],
       ],
-      [
-        "real",
-        "Juro real NTN-B: 2, 5 e 10 anos",
-        () => [
-          {nome: "NTN-B 2 anos", rows: BE.map((r) => ({data: r.data, v: r.real2}))},
-          {nome: "NTN-B 5 anos", rows: BE.map((r) => ({data: r.data, v: r.real5}))},
-          {nome: "NTN-B 10 anos", rows: BE.map((r) => ({data: r.data, v: r.real10}))},
-        ],
-      ],
+
       [
         "um",
         "ETTJ 1 ano (ponta curta)",

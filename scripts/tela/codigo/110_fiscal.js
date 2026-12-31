@@ -82,7 +82,6 @@ function visaoFiscal(d) {
   fiscalConta(comum);
   fiscalDecomposicao(comum);
   fiscalPrimario(comum);
-  fiscalFocus(comum);
   fiscalGastos(comum);
   fiscalEmergentes(comum);
   fiscalPremio(comum);

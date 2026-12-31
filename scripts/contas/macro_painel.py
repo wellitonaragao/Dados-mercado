@@ -226,35 +226,6 @@ def copom_tabelas(s: pd.DataFrame) -> tuple[dict, dict]:
     return tab(c, ["reuniao", "data", "decisao", "selic", "var_bps"]), fr
 
 
-def leiloes_ntnb() -> dict:
-    """Leilões de NTN-B desde 2012 por vencimento: oferta, venda nas duas voltas (%), taxas e distância da taxa ANBIMA do dia (bps)."""
-    l = ler("leiloes_tesouro.csv")
-    cols = ["data", "vencimento", "oferta", "vendido", "pct1", "pct2", "taxa_media", "taxa_corte", "financeiro", "voltas", "anbima", "dif_bps"]
-    if l.empty:
-        return {"colunas": cols, "linhas": []}
-    l = l[(l.titulo == "NTN-B") & (l.tipo == "Venda") & (l.data >= "2012-01-01")].copy()
-    l["primeira"] = l.volta.str.startswith("1")
-    g = l.groupby(["data", "vencimento"])
-    r = pd.DataFrame({
-        "oferta": g.apply(lambda x: x.loc[x.primeira, "oferta"].sum(), include_groups=False),
-        "vendido": g.quantidade_aceita.sum(),
-        "taxa_media": g.apply(lambda x: x.loc[x.primeira, "taxa_media"].max(), include_groups=False),
-        "taxa_corte": g.apply(lambda x: x.loc[x.primeira, "taxa_corte"].max(), include_groups=False),
-        "financeiro": g.financeiro.sum(),
-        "voltas": g.size(),
-    }).reset_index()
-    for c in ("taxa_media", "taxa_corte"):  # sem venda, o Tesouro publica taxa zero
-        r.loc[(r[c] <= 0) | (r.vendido <= 0), c] = np.nan
-    t = pd.read_csv(DADOS / "anbima" / "titulos_publicos.csv", dtype={"data": str}, usecols=["data", "titulo", "vencimento", "tx_indicativa"])
-    t = t[t.titulo == "NTN-B"].drop(columns="titulo").rename(columns={"tx_indicativa": "anbima"})
-    r = r.merge(t, on=["data", "vencimento"], how="left")
-    r["dif_bps"] = (r.taxa_corte - r.anbima) * 100
-    for c, volta in (("pct1", l.primeira), ("pct2", ~l.primeira)):  # vendido ÷ ofertado em cada volta
-        v = l[volta].groupby(["data", "vencimento"])[["quantidade_aceita", "oferta"]].sum()
-        r = r.merge((v.quantidade_aceita / v.oferta.where(v.oferta > 0) * 100).rename(c).reset_index(), on=["data", "vencimento"], how="left")
-    return tab(r.sort_values(["data", "vencimento"]), cols)
-
-
 # ------------------------------------------------------------------ cruzamentos
 def _fator(r, dias):
     return (1 + np.asarray(r, float) / 100) ** (np.asarray(dias, float) / 252)
@@ -1008,7 +979,6 @@ def montar() -> dict:
         "focus_reunioes": focus_reun,
         "copom": copom,
         "pib": tab(pib, ["data", "rotulo", "pib_4tri"]) if len(pib) else {"colunas": [], "linhas": []},
-        "leiloes_ntnb": leiloes_ntnb(),
         "selic_caminho": cam,
         "selic_anos": sel_anos,
         "infl_12m": i12,

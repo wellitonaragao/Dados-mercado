@@ -68,7 +68,7 @@ function pmFocusHistorico({est, EX, NOMEI}) {
   // histórico com faixa mínimo–máximo
   const s6 = secao(
     "Histórico das expectativas: mediana, média e dispersão",
-    "Evolução semanal da projeção para um ano escolhido (horizonte fixo): mediana, média e a faixa entre a menor e a maior projeção. Embaixo, o desvio-padrão; o quadro de cada ponto traz o número de respondentes.",
+    "Evolução semanal da projeção para um ano escolhido (horizonte fixo): mediana, média, mediana do Top 5 (as cinco instituições que mais acertam) e a faixa entre a menor e a maior projeção. Embaixo, o desvio-padrão; o quadro de cada ponto traz o número de respondentes.",
   );
   const inds = Array.from(new Set(EX.tabela.map((r) => r.indicador)));
   if (!est.ano || !(EX.anos || []).includes(est.ano)) est.ano = (EX.anos || [])[1] || (EX.anos || [])[0];
@@ -102,6 +102,13 @@ function pmFocusHistorico({est, EX, NOMEI}) {
       {nome: "Mediana", cor: COR[0], largura: 2.5, pts: H.map((r) => ({x: pData(r[0]), y: r[1]}))},
       {nome: "Média", cor: COR[1], tracejada: true, pts: H.map((r) => ({x: pData(r[0]), y: r[2]}))},
     ];
+    // mediana das cinco instituições que mais acertam, quando o Focus publica
+    const semanas = H.map((r) => r[0]),
+      top = ((FOCUS_G.get(est.ind) || new Map()).get(+est.ano) || []).filter(
+        (r) => r.top5 != null && semanas.length && r.data >= semanas[0],
+      );
+    if (top.length)
+      ser.push({nome: "Top 5 (mediana)", cor: COR[2], pontilhada: true, pts: top.map((r) => ({x: pData(r.data), y: r.top5}))});
     const ehIPCA = est.ind === "IPCA",
       meta = ehIPCA && PM.metas ? (PM.metas[String(est.ano)] || [])[0] : null;
     if (meta != null && H.length)
@@ -146,86 +153,6 @@ function pmFocusHistorico({est, EX, NOMEI}) {
     s6,
     "cada ponto é a última projeção da semana para o mesmo ano-calendário. Conforme o ano se aproxima, a faixa entre mínimo e máximo estreita, porque parte da inflação ou do PIB já é conhecida.",
     "ver a dispersão evita ler a mediana como certeza. Uma faixa que abre de repente indica choque ou dúvida sobre a política econômica, o que costuma vir junto com mais prêmio na curva de juros.",
-  );
-}
-
-// Desancoragem: expectativas contra a meta.
-function pmDesancoragem({est, EX}) {
-  // desancoragem
-  const s7 = secao(
-    "Desancoragem: expectativas contra a meta",
-    `IPCA esperado pelo Focus para o ano seguinte e para dois anos à frente, menos o centro da meta de cada ano. Faixas de leitura: até ${f2(EX.limiar_desancoragem)} ponto = expectativas próximas da meta; acima disso = desancoragem (regra didática deste site, não do Banco Central). O botão "12 meses à frente" usa o IPCA esperado nos 12 meses seguintes (horizonte móvel).`,
-  );
-  selectEm(
-    s7,
-    "Horizonte",
-    [
-      ["1", "Ano seguinte"],
-      ["2", "Dois anos à frente"],
-      ["movel", "12 meses à frente (móvel)"],
-    ],
-    est.h,
-    (v) => {
-      est.h = v;
-      des7();
-    },
-  );
-  const leg7 = el("div"),
-    g7 = el("div", {class: "grafico"});
-  s7.append(leg7, g7);
-  const des7 = () => {
-    let ser;
-    if (est.h === "movel") ser = [{nome: "IPCA esperado nos 12 meses seguintes", cor: COR[0], pts: pmSer(EX.movel_ipca12m)}];
-    else {
-      const R = (EX.desancoragem || {})[est.h] || [];
-      ser = [
-        {
-          nome: "Mediana − centro da meta (p.p.)",
-          cor: COR[0],
-          largura: 2.5,
-          pts: R.filter((r) => r[4] != null).map((r) => ({x: pData(r[0]), y: r[4], ano: r[1], med: r[2], meta: r[3]})),
-        },
-        {
-          nome: "Limite didático de desancoragem",
-          cor: CINZA,
-          pontilhada: true,
-          pts: R.length
-            ? [
-                {x: pData(R[0][0]), y: EX.limiar_desancoragem},
-                {x: pData(R[R.length - 1][0]), y: EX.limiar_desancoragem},
-              ]
-            : [],
-        },
-      ];
-    }
-    leg7.replaceChildren();
-    legenda(
-      leg7,
-      ser.map((o) => [o.nome, o]),
-    );
-    linhas(g7, {
-      fx: d3.utcFormat("%Y"),
-      fy: f1,
-      aria: "Desancoragem das expectativas",
-      series: ser,
-      H: 280,
-      zero: est.h !== "movel",
-      tituloTip: (xv) => "Semana de " + fData(new Date(xv)),
-      fTip: (v, p) => (p && p.ano ? `${fPMs(v)} p.p. (IPCA ${p.ano}: ${f2(p.med)}% contra meta de ${f2(p.meta)}%)` : f2(v)),
-    });
-  };
-  des7();
-  const D1 = ((EX.desancoragem || {})["1"] || []).slice(-1)[0],
-    D2 = ((EX.desancoragem || {})["2"] || []).slice(-1)[0];
-  if (D1 && D2)
-    leitura(
-      s7,
-      `IPCA esperado para ${D1[1]} está ${pmPP(D1[4])} da meta e para ${D2[1]}, ${pmPP(D2[4])}. ${Math.max(D1[4], D2[4]) > EX.limiar_desancoragem ? "Pela régua deste site, as expectativas estão desancoradas também no horizonte mais longo, o que costuma manter o Copom mais duro." : "As expectativas de prazo mais longo estão perto da meta."}`,
-    );
-  explica(
-    s7,
-    "acima de zero, o mercado espera inflação acima da meta naquele ano. O horizonte de dois anos pesa mais, porque é onde a política monetária atual ainda consegue agir e onde o Copom diz mirar (horizonte relevante).",
-    "expectativas desancoradas tornam a inflação mais difícil de baixar (reajustes de preços e salários passam a embutir a inflação esperada) e exigem juro real mais alto por mais tempo.",
   );
 }
 
@@ -280,6 +207,5 @@ function pmExpectativas(dados) {
 
   pmFocusGrupos(est);
   pmFocusHistorico(comum);
-  pmDesancoragem(comum);
   pmFocusReunioes(comum);
 }

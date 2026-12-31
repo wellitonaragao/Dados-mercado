@@ -17,8 +17,11 @@ const embrulhar = (chave, f) => {
   };
 };
 if (AM.brasil) embrulhar("brasil", brasil);
-if (AM.atividade) embrulhar("atividade", atividade);
+if (AM.atividade) {
+  embrulhar("economia", economia);
+  embrulhar("atividade", cambio);
+}
 if (AM.juros) embrulhar("di1", juros);
 if (AM.fiscal) embrulhar("fiscal", fiscal);
-if (AM.exterior) embrulhar("exterior", exterior);
+if (AM.exterior) embrulhar("global", exterior);
 if (AM.posicionamento) embrulhar("posicionamento", posicionamento);

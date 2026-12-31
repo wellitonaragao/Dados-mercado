@@ -201,7 +201,9 @@ function visaoEconomia(d) {
   erDifusao(comum);
   erSazonalidade(comum);
   erPib(comum);
+  pibBrasil(d);
   erMensais(comum);
+  termometrosRecessao(macroComum(d), "brasil");
   erEnergiaComercio(comum);
   erConfianca(comum);
   erConcessoes(comum);

@@ -58,14 +58,7 @@ function fiscalConta({d, EF, ultM, umAnoAntes, db, pr, pe, IFI}) {
             : []),
         ],
       ],
-      [
-        "divida",
-        "Dívida (% PIB)",
-        () => [
-          {nome: "Dívida bruta do governo geral", tipo: "area", cor: COR[0], rows: fM("dbgg")},
-          {nome: "Dívida líquida do setor público", cor: COR[1], rows: fM("dlsp")},
-        ],
-      ],
+
       [
         "juros",
         "Juros × crescimento",
@@ -83,6 +76,8 @@ function fiscalConta({d, EF, ultM, umAnoAntes, db, pr, pe, IFI}) {
         () => [
           {nome: "Despesa total – crescimento real 12 meses", cor: COR[0], rows: fM("real12_despesa_total")},
           {nome: "Receita líquida – crescimento real 12 meses", cor: COR[1], rows: fM("real12_receita_liquida")},
+          {nome: "Receita total, antes dos repasses", cor: COR[3], rows: fM("real12_receita_total")},
+          {nome: "Repasses a estados e municípios", cor: COR[4], pontilhada: true, rows: fM("real12_transferencias")},
           {nome: "Benefícios da Previdência", cor: COR[2], rows: fM("real12_beneficios_previdencia")},
           {
             nome: `Teto do arcabouço (${f1(lim[1])}%)`,
@@ -222,64 +217,6 @@ function fiscalPrimario({d, EF, ultM}) {
   );
 }
 
-// O que o mercado projeta (Focus).
-function fiscalFocus({d, ano, EF, focusUlt, fdb0, fdb3}) {
-  // ---------------- expectativas (Focus)
-  if (!FIS.focus.length) return;
-  const s = secao(
-    "O que o mercado projeta (Focus)",
-    "Mediana do Relatório Focus (Banco Central) para o setor público consolidado, em % do PIB. Primário e nominal: positivo = superávit (convenção do Focus).",
-  );
-  explica(
-    s,
-    "compara o que os economistas esperam com as metas do governo. Projeção de dívida subindo ano após ano é o sinal mais claro de que o mercado não vê estabilização.",
-    "as expectativas mudam antes dos dados: piora das projeções costuma vir junto com abertura dos juros longos.",
-  );
-  const anos = [ano, ano + 1, ano + 2, ano + 3];
-  const linhaF = (ind, nome) => [
-    nome,
-    ...anos.map((a) => {
-      const r = focusUlt(ind, a);
-      return r ? f2(r.v) : "–";
-    }),
-  ];
-  const metas = FCFG.metas_primario_governo_central || {};
-  tabela(
-    s,
-    ["Indicador (% PIB)", ...anos.map(String)],
-    [
-      linhaF("Resultado primário", "Primário – setor público"),
-      ["Meta do governo central (centro)", ...anos.map((a) => (metas[a] != null ? f2(metas[a]) : "–"))],
-      linhaF("Resultado nominal", "Nominal (com juros)"),
-      linhaF("Dívida bruta do governo geral", "Dívida bruta"),
-      linhaF("Dívida líquida do setor público", "Dívida líquida"),
-      linhaF("PIB Total", "PIB – crescimento real (%)"),
-      linhaF("Selic", "Selic no fim do ano (%)"),
-    ],
-  );
-  const p1 = focusUlt("Resultado primário", ano + 1);
-  if (fdb0 && fdb3 && p1)
-    leitura(
-      s,
-      `O Focus projeta dívida bruta de ${f1(fdb0.v)}% do PIB em ${ano} e ${f1(fdb3.v)}% em ${ano + 3}, com primário de ${f2(p1.v)}% em ${ano + 1}` +
-        (metas[ano + 1] != null ? ` (meta do governo central: ${f2(metas[ano + 1])}%).` : "."),
-    );
-  blocoSeries(
-    s,
-    EF.focus,
-    [
-      [
-        "db",
-        "Dívida bruta projetada",
-        () => anos.map((a, i) => ({nome: String(a), cor: COR[i], rows: fFocus("Dívida bruta do governo geral", a)})),
-      ],
-      ["pr", "Primário projetado", () => anos.map((a, i) => ({nome: String(a), cor: COR[i], rows: fFocus("Resultado primário", a)}))],
-    ],
-    d,
-    {preset: "24 meses", fy: (v) => f1(v), fTip: (v) => f2(v) + "%", zero: true, H: 280, aria: "Projeções fiscais do Focus"},
-  );
-}
-
 // Para onde vai e de onde vem o dinheiro.
 function fiscalGastos({d, EF}) {
   // ---------------- Séries longas da FGV IBRE
@@ -334,6 +271,8 @@ function fiscalGastos({d, EF}) {
           {nome: "Total", cor: COR[0], largura: 2.5, rows: anual("desp_total")},
           {nome: "Previdência", cor: COR[1], rows: anual("desp_previdencia")},
           {nome: "Custeio e investimento", cor: COR[2], rows: anual("desp_custeio_invest")},
+          {nome: "Só investimento", cor: COR[2], pontilhada: true, rows: anual("desp_investimento")},
+          {nome: "Benefício assistencial (BPC/LOAS)", cor: COR[3], rows: anual("desp_loas")},
           {nome: "Pessoal", cor: CINZA, tracejada: true, rows: anual("desp_pessoal")},
         ],
       ],
@@ -344,6 +283,8 @@ function fiscalGastos({d, EF}) {
           {nome: "Setor público (governo + estatais)", cor: COR[0], largura: 2.5, rows: anual("inv_setor_publico")},
           {nome: "Governo geral", cor: COR[1], rows: anual("inv_governo_geral")},
           {nome: "Governo federal", cor: COR[2], rows: anual("inv_federal")},
+          {nome: "Estados", cor: COR[3], rows: anual("inv_estados")},
+          {nome: "Municípios", cor: COR[4], rows: anual("inv_municipios")},
           {nome: "Estatais federais", cor: CINZA, tracejada: true, rows: anual("inv_estatais")},
         ],
       ],

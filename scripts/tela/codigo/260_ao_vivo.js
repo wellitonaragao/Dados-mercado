@@ -1277,21 +1277,23 @@ const VISAO_PAGINA = {
   ntnb: "Juro real: as taxas das NTN-B (ANBIMA) e dos contratos de DAP (B3), que mostram quanto o mercado cobra acima da inflação em cada prazo.",
   ettj: "Curva de juros ANBIMA (ETTJ): as curvas real, nominal e a inflação implícita em prazos fixos, calculadas pela ANBIMA a partir dos títulos públicos.",
   curva: "Ferramentas de renda fixa: Selic implícita na curva, prêmio de prazo, curva real ajustada e comparações entre títulos.",
-  credito: "Curvas de crédito ANBIMA: quanto as debêntures pagam acima do título público, por rating e prazo.",
+  credito: "Spread por rating: quanto as debêntures pagam acima do título público, por rating e prazo.",
   creditoprivado: "Crédito privado: spreads, emissões e vencimentos do mercado de dívida corporativa.",
   indices: "Índices ANBIMA (IMA e IDA): o desempenho das carteiras de títulos públicos e de debêntures, com taxa e duração.",
   brasil:
-    "Juros e inflação no Brasil: Selic, Copom, Focus, inflação por grupos, juro real, regra de Taylor, condições financeiras e agregados monetários.",
-  monetaria: "Política monetária: comunicação do Copom, expectativas do Focus e como os juros chegam à economia.",
+    "Juros e inflação no Brasil: Selic, Copom, Focus, inflação por grupos, juro real e neutro, condições financeiras e agregados monetários.",
+  monetaria:
+    "Política monetária: decisões e comunicação do Copom, expectativas do Focus, crédito, regra de Taylor e como os juros chegam à economia.",
   indicadores:
     "Indicadores próprios do site: condições financeiras, fiscal, surpresas econômicas e regimes de mercado, montados com dados públicos.",
-  atividade:
-    "Atividade e setor externo: PIB, indústria, varejo, serviços, emprego, câmbio, reservas, fluxo cambial e fluxo da indústria de fundos.",
-  economia: "Economia real: inflação, atividade e mercado de trabalho em detalhe.",
+  atividade: "Câmbio, fluxos e setor externo: dólar, câmbio real, reservas, fluxo cambial, contas externas e fluxo da indústria de fundos.",
+  economia:
+    "Inflação, atividade e emprego em detalhe: índices e núcleos, PIB, indústria, varejo, serviços, renda, crédito e as previsões do mês.",
   fiscal: "Fiscal: resultado primário, dívida pública e sinais de que as contas estão (ou não) no bom caminho.",
   divida: "Dívida pública: composição, leilões do Tesouro e expectativas para a trajetória da dívida.",
-  exterior: "Exterior: bolsas, juros e inflação no mundo, bancos centrais, commodities, economia americana e o índice 80/20 em reais.",
-  global: "Global Macro: EUA, fiscal americano e comparações entre países.",
+  exterior: "Exterior: comparação entre países (juros, inflação, atividade, dívida e moedas), bolsas do mundo e o índice 80/20 em reais.",
+  global: "Global Macro: os Estados Unidos por dentro: Fed e juros, inflação, emprego, atividade e dívida.",
+  bancoscentrais: "Comunicação do Fed: o tom de cada comunicado e ata, o que mudou de uma reunião para outra e como o índice é feito.",
   liquidez: "Liquidez global: balanço dos bancos centrais, condições financeiras, fluxos e commodities.",
   graficos:
     "Gráficos de mercado: o histórico diário das principais bolsas do mundo, dos índices da B3, de moedas, commodities e renda fixa global, com comparação e desempenho por prazo.",

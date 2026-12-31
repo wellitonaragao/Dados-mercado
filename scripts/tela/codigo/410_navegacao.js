@@ -1,12 +1,11 @@
 const VISOES = {
   bancoscentrais: {
-    titulo: "Brasil – comunicação dos bancos centrais",
+    titulo: "Global Macro – comunicação do Fed",
     datas: () => [HOJE_PAG],
     desenhar: visaoBancosCentrais,
-    cobertura: () =>
-      `${(((RS.bc || {}).copom || {}).tom || []).length} comunicados do Copom · ${(((RS.bc || {}).fed || {}).tom || []).length} comunicados do Fed · página gerada em ${D.gerado}`,
+    cobertura: () => `${(((RS.bc || {}).fed || {}).tom || []).length} comunicados do Fed · página gerada em ${D.gerado}`,
     rodape:
-      "Textos oficiais do Banco Central do Brasil e do Federal Reserve, guardados sem alteração. Índice de tom experimental, feito por contagem de palavras de listas públicas.",
+      "Textos oficiais do Federal Reserve, guardados sem alteração. Índice de tom experimental, feito por contagem de palavras de listas públicas.",
   },
   assistente: {
     titulo: "Macro Academy – assistente de pesquisa",
@@ -149,7 +148,7 @@ const VISOES = {
       "Fontes: B3 (taxas de ajuste, contratos em aberto, negócios e último preço do DI1, arquivos públicos), ANBIMA (taxas indicativas das NTN-B e ETTJ, para conferência), Banco Central (Focus, Selic, CDI e calendário do Copom) e FRED (TIPS). Histórico das NTN-B antes de 26/11/2026 importado de planilha. Curvas, modelos e ferramentas calculados em scripts/contas/renda_fixa.py; fórmulas em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   credito: {
-    titulo: "Curvas de crédito – ANBIMA",
+    titulo: "Crédito privado – spread por rating (ANBIMA)",
     datas: () => B.credito.datas,
     desenhar: visaoCredito,
     rodape:
@@ -234,7 +233,7 @@ const VISOES = {
       "Fontes: Banco Central do Brasil – SGS (Selic meta 432, Selic efetiva 1178, CDI 4389, base monetária 1788, compulsórios 17633, compromissadas nos agregados 1839, crédito 20539, concessões 20631, taxa média 20714, spread 20783, inadimplência 21082 a 21084, IPCA 13522, IBC-Br 24364, PTAX 1), Focus – Relatório de Mercado com estatísticas (API Olinda), comunicados e atas do Copom (API do site do BCB), calendário oficial do Copom; B3 (taxas de ajuste do DI1). Metas de inflação: Resoluções do CMN e Decreto 12.079/2024. Cálculos em scripts/contas/politica_monetaria.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   atividade: {
-    titulo: "Brasil – atividade e setor externo",
+    titulo: "Brasil – câmbio, fluxos e setor externo",
     datas: () => (SG["1"] || SG["432"] || {d: []}).d,
     maxDatas: 260,
     desenhar: (d) => visaoMacro(d, "atividade"),
@@ -255,7 +254,7 @@ const VISOES = {
       "Fontes: Banco Central – SGS (Selic, CDI, IPCA, IPCA-15, INPC, IGP-M, núcleos, IBC-Br, dívida, resultado primário, PTAX e reservas), Focus – Relatório de Mercado (API Olinda) e comunicados do Copom; IBGE (PIB, SIDRA 5932); Tesouro Nacional (histórico de leilões); B3 (DI1) e ANBIMA (ETTJ, IMA e taxas indicativas). Cruzamentos calculados na geração da página: Selic implícita = taxa a termo do DI1 + 0,10 p.p.; inflação implícita = pré ÷ real da ETTJ; juro real ex-ante = Selic ÷ Focus IPCA 12 meses. Séries diárias antigas aparecem semanais.",
   },
   economia: {
-    titulo: "Economia real – inflação, atividade e trabalho",
+    titulo: "Brasil – inflação, atividade e emprego",
     datas: () => [ER.gerado_com || HOJE_PAG],
     desenhar: visaoEconomia,
     cobertura: () => {
@@ -276,7 +275,7 @@ const VISOES = {
       "Fontes: IBGE (IPCA por grupo, IPP, Contas Nacionais Trimestrais, PIM, PMC, PMS e PNAD Contínua, via SIDRA), Banco Central do Brasil (SGS: IPCA, IPCA-15, INPC, IGP-M da FGV, núcleos, difusão, categorias, IBC-Br, desocupação, rendimento, estoque do Novo Caged, confiança do consumidor da Fecomercio SP e concessões; Focus), Ipeadata (confiança da CNI, da CNC e da construção da FGV IBRE, republicada com crédito a cada instituição), ANP (vendas de combustíveis), ONS (carga de energia) e MDIC (Comex Stat). Ajuste sazonal da inflação, contribuições, subutilização, saldo do Caged e nowcasts calculados em scripts/contas/economia_painel.py; métodos em METODOLOGIA.md. Conteúdo educacional e analítico: não é recomendação de investimento.",
   },
   global: {
-    titulo: "Global Macro – EUA, fiscal americano e comparações",
+    titulo: "Global Macro – Estados Unidos: Fed, inflação, emprego e dívida",
     datas: () => [GM.gerado_com || HOJE_PAG],
     desenhar: visaoGlobal,
     cobertura: () => {
@@ -324,7 +323,11 @@ const VISOES = {
     titulo: "Exterior – mercados e economia global",
     datas: () => (SG["1"] || SG["432"] || {d: []}).d,
     maxDatas: 260,
-    desenhar: (d) => visaoMacro(d, "exterior"),
+    desenhar: (d) => {
+      visaoMacro(d, "exterior");
+      PARTE = null;
+      globalPaises();
+    },
     cobertura: () => {
       const ultI = (SG["433"] || {d: []}).d.slice(-1)[0],
         ultP = (SG["1"] || {d: []}).d.slice(-1)[0],
@@ -433,10 +436,7 @@ const VISOES = {
     titulo: "Fiscal – o Brasil está no bom caminho?",
     datas: () => (FIS.diario.length ? FIS.diario.map((r) => r.data) : FIS.mensal.map((r) => r.mes)),
     maxDatas: 260,
-    desenhar: (d) => {
-      visaoFiscal(d);
-      if (MC.leiloes_ntnb) visaoMacro(d, "fiscal");
-    },
+    desenhar: visaoFiscal,
     cobertura: () => {
       const m = [...FIS.mensal].reverse().find((r) => r.dbgg != null),
         n = (FI.noticias || []).length;
@@ -490,7 +490,7 @@ const ARQUIVO = {
   graficos: "bolsa.html",
   bolsa: "bolsa.html",
   aovivo: "aovivo.html",
-  indicesglobais: "indicesglobais.html",
+  indicesglobais: "bolsa.html",
   politica: "politica.html",
   dados: "dados.html",
   academia: "academia.html",
@@ -500,7 +500,7 @@ const ARQUIVO = {
   conceitos: "academia.html",
   quantlab: "academia.html",
   assistente: "academia.html",
-  bancoscentrais: "brasil.html",
+  bancoscentrais: "exterior.html",
 };
 const ALIAS = {
   macro: "brasil",
@@ -535,55 +535,6 @@ function montarDatas() {
   document.getElementById("cobertura").textContent = ds.length
     ? `${ds.length} datas gravadas, de ${fd(ds[0])} a ${fd(ds[ds.length - 1])} · página gerada em ${D.gerado}`
     : "Sem dados ainda.";
-}
-// Ordem das seções do Exterior por tema (o desenho segue a ordem do código; aqui só reorganiza na tela).
-const ORDEM_SECOES = {
-  exterior: [
-    ["Visão geral", ["Cenário externo", "Surpresas econômicas"]],
-    [
-      "Juros e inflação",
-      [
-        "Juros e inflação no mundo",
-        "Mapa da inflação no mundo",
-        "Meta de inflação e juro real no mundo",
-        "Bancos centrais contra a regra de Taylor",
-      ],
-    ],
-    [
-      "Atividade e dívida",
-      ["Mapa da atividade no mundo", "Projeções do FMI", "Dívida pública no mundo", "Primário que estabiliza a dívida"],
-    ],
-    [
-      "Estados Unidos",
-      [
-        "Economia americana",
-        "Crescimento dos EUA por componente",
-        "Termômetro de recessão – EUA",
-        "Fed: probabilidades",
-        "Curva dos Treasuries",
-      ],
-    ],
-    ["Mercados e benchmarks", ["Bolsas e benchmarks", "Índice 80/20", "Risco e condições", "Commodities"]],
-  ],
-};
-function ordenarSecoes() {
-  const ordem = ORDEM_SECOES[base];
-  if (!ordem) return;
-  const secs = [...conteudo.querySelectorAll(":scope > section.bloco")],
-    usados = new Set(),
-    frag = document.createDocumentFragment();
-  if (!secs.length) return;
-  const marca = document.createComment("secoes");
-  secs[0].before(marca); // lugar das seções, marcado antes de movê-las
-  const tit = (x) => (x.querySelector("h2")?.textContent || "").trim();
-  ordem.forEach(([grupo, prefixos]) => {
-    const doGrupo = prefixos.flatMap((pf) => secs.filter((x) => !usados.has(x) && tit(x).startsWith(pf)).map((x) => (usados.add(x), x)));
-    if (!doGrupo.length) return;
-    frag.append(el("h2", {class: "grupo-secoes", text: grupo}), ...doGrupo);
-  });
-  const resto = secs.filter((x) => !usados.has(x));
-  marca.replaceWith(frag);
-  if (resto.length) conteudo.append(...resto);
 }
 // Primeira frase de um texto e o resto; não corta em sigla (S.A.), abreviação (Res., art.) nem dentro de parênteses.
 function primeiraFrase(t) {
@@ -706,12 +657,12 @@ function render() {
   PARAR_VIVO.splice(0).forEach((f) => f());
   if (dataSel) {
     v.desenhar(dataSel);
-    ordenarSecoes();
     arrumarSecoes();
     glossario();
   }
+  montarPartes();
   montarAbas();
-  montarIndice();
+  montarIndice(PARTES[paginaDaAba(base)] ? 1 : undefined);
   // os gráficos medem a largura ao serem desenhados: se o índice lateral apareceu ou sumiu, desenha de novo
   if (dataSel && antes !== corpo.classList.contains("com-indice")) {
     PARTE = null;
@@ -720,10 +671,10 @@ function render() {
     pararPalco = null;
     PARAR_VIVO.splice(0).forEach((f) => f());
     v.desenhar(dataSel);
-    ordenarSecoes();
     arrumarSecoes();
     glossario();
-    montarIndice();
+    montarPartes();
+    montarIndice(PARTES[paginaDaAba(base)] ? 1 : undefined);
   }
   enfeitar();
   icones();
@@ -774,22 +725,19 @@ const MENU_TOPO = [
         itens: [
           ["di1", "Juros futuros – DI1"],
           ["ntnb", "Juro real – NTN-B e DAP"],
-          ["ettj", "Curva de juros ANBIMA"],
           ["curva", "Curva e ferramentas de renda fixa"],
-          ["credito", "Curvas de crédito ANBIMA"],
           ["indices", "Índices ANBIMA – IMA e IDA"],
         ],
       },
       {
         t: "Bolsa e mercados",
         itens: [
-          ["graficos", "Gráficos: índices, moedas e commodities"],
+          ["graficos", "Gráficos e índices globais"],
           ["bolsa", "Fluxo, Ibovespa e fundos"],
           ["aovivo", "Mercado agora – Ao vivo"],
-          ["indicesglobais", "Índices globais"],
         ],
       },
-      {t: "Crédito privado", itens: [["creditoprivado", "Spreads, emissões e vencimentos"]]},
+      {t: "Crédito privado", itens: [["creditoprivado", "Crédito privado"]]},
     ],
   },
   {
@@ -802,15 +750,14 @@ const MENU_TOPO = [
         itens: [
           ["brasil", "Juros e inflação"],
           ["monetaria", "Política monetária"],
-          ["bancoscentrais", "Comunicação dos bancos centrais"],
           ["indicadores", "Indicadores próprios"],
         ],
       },
       {
         t: "Atividade",
         itens: [
-          ["atividade", "Atividade e setor externo"],
-          ["economia", "Economia real"],
+          ["atividade", "Câmbio, fluxos e setor externo"],
+          ["economia", "Inflação, atividade e emprego"],
         ],
       },
       {
@@ -823,8 +770,8 @@ const MENU_TOPO = [
       {
         t: "Exterior",
         itens: [
-          ["exterior", "Mercados e economia global"],
-          ["global", "Global Macro – EUA"],
+          ["exterior", "Mercados e comparação entre países"],
+          ["global", "Global Macro – Estados Unidos"],
           ["liquidez", "Liquidez global"],
         ],
       },
@@ -838,12 +785,8 @@ const MENU_TOPO = [
       {
         t: "Academia",
         itens: [
-          ["academia", "Trilhas e aulas"],
-          ["laboratorios", "Laboratórios"],
-          ["casos", "Estudos de caso"],
-          ["conceitos", "Entenda o momento"],
+          ["academia", "Academia"],
           ["assistente", "Assistente de pesquisa"],
-          ["progresso", "Seu progresso"],
         ],
       },
       {t: "Estudos e publicações", itens: [["quantlab", "Quant Lab – estudos estatísticos e de risco"]]},
@@ -1005,7 +948,8 @@ function abrirMenuTopo(li) {
 function montarAbas() {
   const box = document.getElementById("abas"),
     hdr = document.querySelector("header.banda");
-  const catAtiva = MENU_TOPO.findIndex((c) => c.grupos.some((g) => g.itens.some(([v]) => v === base)));
+  const pagina = paginaDaAba(base),
+    catAtiva = MENU_TOPO.findIndex((c) => c.grupos.some((g) => g.itens.some(([v]) => v === pagina)));
   box.replaceChildren(
     ...MENU_TOPO.map((c, i) => {
       const pid = "menu-" + c.id;
@@ -1029,7 +973,7 @@ function montarAbas() {
               {},
               ...g.itens.map(([v, t]) => {
                 const a = el("a", {href: ARQUIVO[v] + "#" + v, text: t});
-                if (v === base) a.setAttribute("aria-current", "page");
+                if (v === pagina) a.setAttribute("aria-current", "page");
                 if (ARQUIVO[v] === arquivoAtual)
                   a.onclick = (e) => {
                     e.preventDefault();
@@ -1149,7 +1093,7 @@ function montarAbas() {
     document.fonts?.ready.then(ajustarTopo);
   }
   ajustarTopo();
-  const opcoes = [...selBase.options].filter((o) => ARQUIVO[o.value] === arquivoAtual);
+  const opcoes = [...selBase.options].filter((o) => ARQUIVO[o.value] === arquivoAtual && paginaDaAba(o.value) === o.value);
   document.getElementById("ctl-base").style.display = "none";
   const sub = document.getElementById("subabas");
   sub.style.display = opcoes.length > 1 ? "" : "none";
@@ -1158,9 +1102,7 @@ function montarAbas() {
     ...MENU_TOPO.flatMap((c) => c.grupos.flatMap((g) => g.itens)),
     ["di1", "Juros futuros"],
     ["ntnb", "Juro real"],
-    ["ettj", "Curva ANBIMA"],
     ["curva", "Curva e ferramentas"],
-    ["credito", "Crédito ANBIMA"],
     ["indices", "Índices ANBIMA"],
     ["creditoprivado", "Crédito privado"],
   ]);
@@ -1168,7 +1110,7 @@ function montarAbas() {
     ...(opcoes.length > 1
       ? opcoes.map((o) => {
           const b = el("button", {text: curto.get(o.value) || o.textContent});
-          b.setAttribute("aria-pressed", o.value === base ? "true" : "false");
+          b.setAttribute("aria-pressed", o.value === pagina ? "true" : "false");
           b.onclick = () => {
             if (o.value === base) return;
             base = o.value;

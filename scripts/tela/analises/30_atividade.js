@@ -7,7 +7,8 @@ function atividadeComum(d) {
   return {d, A, out};
 }
 
-function atividade(d) {
+// Entram na aba Inflação, atividade e emprego.
+function economia(d) {
   const comum = atividadeComum(d);
   const {out} = comum;
   nowcastPib(comum);
@@ -19,7 +20,10 @@ function atividade(d) {
       '"Não se confirmou" não quer dizer que a Selic não afete a atividade: o Banco Central sobe o juro quando a economia está aquecida, e isso esconde o efeito numa comparação simples.',
     ),
   );
-  depois("Atividade", out);
+}
+
+// Entra na aba Câmbio, fluxos e setor externo.
+function cambio() {
   depois("Câmbio real efetivo", [relacoesForaOuAqui("dolar")]);
 }
 

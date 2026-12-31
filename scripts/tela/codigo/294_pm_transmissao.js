@@ -1,14 +1,14 @@
 // ---------------- aba Política monetária: regra de Taylor, transmissão e estudos
 
-// Regra de Taylor interativa.
+// Regra de Taylor, com pesos que o leitor muda.
 function pmTaylorInterativa({est}) {
   // ---------------------------------------------------------- 7. Taylor interativa
   const TY = tabObj(MC.taylor),
     PT = (MC.taylor || {}).parametros || {};
   if (!TY.length) return;
   const s15 = secao(
-    "Regra de Taylor interativa",
-    "Escolha o juro neutro, o peso da inflação, o peso do hiato e a fonte do hiato. Selic pela regra = (1 + neutro) × (1 + inflação esperada) − 1 + peso da inflação × (inflação esperada − meta) + peso do hiato × hiato. Inflação esperada = Focus 12 meses; meta = centro do ano; hiato pelo filtro HP do IBC-Br ou o do último Relatório de Política Monetária. Os mesmos dados da Regra de Taylor da aba Brasil – juros e inflação.",
+    "Regra de Taylor: a Selic contra o que a regra pede",
+    "Escolha o juro neutro, o peso da inflação, o peso do hiato e a fonte do hiato. Selic pela regra = (1 + neutro) × (1 + inflação esperada) − 1 + peso da inflação × (inflação esperada − meta) + peso do hiato × hiato. Inflação esperada = Focus 12 meses; meta = centro do ano; hiato pelo filtro HP do IBC-Br ou o do último Relatório de Política Monetária.",
   );
   if (est.neutro == null) {
     est.neutro = PT.juro_neutro_real || 5;
@@ -76,7 +76,7 @@ function pmTaylorInterativa({est}) {
       fx: d3.utcFormat("%Y"),
       fy: f1,
       fTip: (v) => f2(v) + "%",
-      aria: "Regra de Taylor interativa",
+      aria: "Regra de Taylor",
       series: ser,
       H: 300,
       ticks: ticksAnos(TY[0].data, TY[TY.length - 1].data),
@@ -95,6 +95,16 @@ function pmTaylorInterativa({est}) {
     );
   };
   des15();
+  s15.appendChild(el("h3", {class: "resumo-tit", text: "Hiato do produto usado na regra (% do potencial)"}));
+  const hiatos = [
+    {nome: "Filtro HP do IBC-Br", cor: COR[0], pts: TY.filter((r) => r.hiato != null).map((r) => ({x: pData(r.data), y: r.hiato}))},
+    {nome: "Banco Central (RPM)", cor: COR[3], pts: TY.filter((r) => r.hiato_bc != null).map((r) => ({x: pData(r.data), y: r.hiato_bc}))},
+  ];
+  legenda(
+    s15,
+    hiatos.map((o) => [o.nome, o]),
+  );
+  pmLinhas(areaGrafico(s15), hiatos, {aria: "Hiato do produto", H: 200, fTip: (v) => f1(v) + "%", zero: true});
   s15.appendChild(
     el("p", {
       class: "nota",

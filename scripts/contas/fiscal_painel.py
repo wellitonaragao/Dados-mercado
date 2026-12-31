@@ -123,7 +123,7 @@ def fundamentos() -> pd.DataFrame:
     d = d.rename(columns=ren)
     # meses que só o Tesouro já publicou (mais recentes que o BCB) entram também
     f = f.reindex(sorted(set(f.index) | set(d.index) | set(r.index[r.index >= "2002-01-01"])))
-    for k in ("despesa_total", "receita_liquida", "beneficios_previdencia", "pessoal", "discricionarias", "outras_obrigatorias"):
+    for k in ("despesa_total", "receita_total", "transferencias", "receita_liquida", "beneficios_previdencia", "pessoal", "discricionarias", "outras_obrigatorias"):
         if k in cres:
             f[f"real12_{k}"] = cres[k].reindex(f.index)
     f["despesa12_bi"] = (s12["despesa_total"] / 1000).reindex(f.index)

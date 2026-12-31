@@ -2,6 +2,15 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 31/12/2026: menos páginas e nenhum gráfico repetido
+
+- O menu passou de 34 para 26 itens. Viraram parte de outra página: curvas de crédito (em Crédito privado), curva ANBIMA (em Curva e ferramentas), comunicação do Fed (em Global Macro), índices globais (em Gráficos) e laboratórios, casos, conceitos e progresso (em Academia). Os endereços antigos continuam abrindo.
+- Doze páginas ganharam partes no topo, listadas em `scripts/tela/codigo/405_partes_das_paginas.js`. Seção nova sem parte faz o teste de fumaça falhar.
+- Saíram os gráficos repetidos: Regra de Taylor, Focus e atividade em Juros e inflação; juro neutro e desancoragem em Política monetária; juros dos EUA, crédito, balanço do Fed e commodities em Exterior; TGA em Global Macro; Focus, dívida e leilões repetidos no Fiscal; comparação em Índices globais. O que só existia neles foi para o gráfico que ficou.
+- Mudaram de página: comparação entre países, moedas e risco geopolítico (para Exterior); emprego e recessão dos EUA (para Global Macro); PIB, nowcast, hiato de crédito e recessão do Brasil (para Inflação, atividade e emprego).
+- **Todo dado coletado tem uso.** Conferidos os arquivos e as séries, uma a uma. O que era guardado e não aparecia entrou no site: investimento de estados e municípios, investimento e BPC na despesa federal, receita total e repasses, óleo combustível, S&P 500 na B3 (IVVB11), chance de recessão pelo crédito nos EUA, PIB trimestral, inflação média e resultado nominal por país e as posições de todos os grupos do COT. Cobre, soja e minério do FMI e a dívida americana do FRED passaram a conferir as outras fontes na auditoria mensal. `testes/test_dados_em_uso.py` falha se entrar série sem uso.
+- Nenhum arquivo de dados foi apagado. Cada página leva só as séries que a tela mostra, por isso Brasil, Atividade e Exterior ficaram mais leves.
+
 ## 31/12/2026: relações entre os dados, cada uma na página do seu assunto
 
 - **Dólar: o que veio do exterior e o que veio do Brasil** (Atividade e setor externo, depois do câmbio real). A mesma conta para o **Ibovespa**, em Fluxo, Ibovespa e fundos.

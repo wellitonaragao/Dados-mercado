@@ -32,6 +32,7 @@ GRUPOS = {
         "dividendos": ("Dividendos (IDIV)", "BRL", "b3", "IDIV", "ações da B3 que mais pagam dividendos, com dividendos reinvestidos"),
         "ise": ("Sustentabilidade (ISE)", "BRL", "b3", "ISEE", "empresas da B3 selecionadas por sustentabilidade, com dividendos reinvestidos"),
         "bdrx": ("BDRs (BDRX)", "BRL", "b3", "BDRX", "recibos de ações estrangeiras negociados na B3, em reais"),
+        "ivvb11": ("S&P 500 na B3 (IVVB11)", "BRL", "yahoo", "IVVB11.SA", "ETF da B3 que segue o S&P 500 em reais, sem proteção cambial"),
         "ifix": ("Fundos imobiliários (IFIX)", "BRL", "b3", "IFIX", "fundos imobiliários da B3, com rendimentos reinvestidos"),
     },
     "Setores da B3": {
@@ -114,7 +115,7 @@ GRUPOS = {
     },
 }
 # o que vem junto do número: "pontos" nos índices, "US$" nos preços, nada nas outras moedas
-UNIDADES = {"Mundo": "US$", "Renda fixa global": "US$", "Commodities": "US$", "Moedas": "", "dolar": "R$", "euro": "US$", "libra": "US$"}
+UNIDADES = {"Mundo": "US$", "Renda fixa global": "US$", "Commodities": "US$", "Moedas": "", "dolar": "R$", "euro": "US$", "libra": "US$", "ivvb11": "R$"}
 # com quem cada ativo é comparado em "Quem andou junto": um representante de cada tipo de investimento
 REFS = ["ibovespa", "sp500", "stoxx600", "xangai", "emergentes", "treasury20", "highyield", "dolar", "ouro", "brent"]
 CENTAVOS = {"ZS=F", "ZC=F"}  # Chicago cota em centavos de dólar

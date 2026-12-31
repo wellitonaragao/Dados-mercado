@@ -724,27 +724,6 @@ function visaoAcademia() {
     icones();
   }
   pintar();
-  const sl = secao(
-    "Laboratórios interativos da Academia",
-    "Simuladores para testar os conceitos mudando os números. Abra um para ver as fórmulas em ação.",
-  );
-  sl.appendChild(
-    el(
-      "div",
-      {class: "ql-estudos"},
-      (ACC.laboratorios || []).map((l) =>
-        el(
-          "div",
-          {class: "ql-estudo"},
-          el("h3", {text: l.nome}),
-          el("p", {text: l.descricao}),
-          acLink("Abrir", "laboratorios", {lab: l.id}, "opcao"),
-        ),
-      ),
-    ),
-  );
-  const sc = secao("Estudos de caso históricos", "Episódios reais contados com o que se sabia em cada data e com os dados do site.");
-  acGradeCasos(sc, ACC.casos || []);
   const sg = secao(
     "Glossário da Academia",
     "Os termos sublinhados nos textos do site abrem o glossário sem sair da página. Aqui, cada termo aponta para a aula que o explica.",

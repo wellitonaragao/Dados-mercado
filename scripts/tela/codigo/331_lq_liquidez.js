@@ -386,13 +386,20 @@ function lqPosicoes({est, CT}) {
       {aria: `Posição líquida em ${r.contrato}`, fTip: (v) => erN(v, 0) + " contratos", fy: fMil, zero: "sempre"},
       "10",
     );
-    box.appendChild(el("p", {class: "sub", text: "Posição líquida em % da posição em aberto"}));
+    box.appendChild(el("p", {class: "sub", text: "Quem está do outro lado: posição líquida de cada grupo, em % da posição em aberto"}));
     erGrafico(
       box,
       est,
       "cotP2",
-      [{nome: "% da posição em aberto", cor: COR[2], pts: erSer(t, "pct_oi")}],
-      {aria: `Posição líquida em % da posição em aberto em ${r.contrato}`, fTip: (v) => erPct(v, 1), zero: "sempre"},
+      Object.entries(CT.nomes || {})
+        .filter(([k]) => t && t.colunas.includes(k))
+        .map(([k, nome], i) => ({
+          nome,
+          cor: COR[i % COR.length],
+          largura: ["gestores", "alavancados"].includes(k) ? 2.5 : 1.4,
+          pts: erSer(t, k),
+        })),
+      {aria: `Posição líquida de cada grupo, em % da posição em aberto, em ${r.contrato}`, fTip: (v) => erPct(v, 1), zero: "sempre"},
       "10",
     );
   };

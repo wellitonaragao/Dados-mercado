@@ -1,26 +1,5 @@
 // ---------------- aba Global Macro: fiscal americano e comparações
 
-// Caixa do Tesouro no Fed.
-function gmCaixaTesouro({est, EU}) {
-  // ---------------------------------------------------------- 6. TGA
-  if (!EU.tga) return;
-  const s = secao(
-    "Caixa do Tesouro no Fed (TGA)",
-    "Saldo da conta geral do Tesouro no Fed, em US$ bilhões, média de cada semana encerrada na quarta-feira (WTREGEN, FRED).",
-  );
-  erGrafico(
-    s,
-    est,
-    "tga",
-    [{nome: "TGA", cor: COR[0], pts: erSer(EU.tga, "tga")}],
-    {aria: "Conta do Tesouro no Fed", fTip: (v) => erN(v, 0) + " bi"},
-    "5",
-  );
-  const t = erUlt(erSer(EU.tga, "tga"));
-  if (t) leitura(s, `Em ${fd(t.d)}, o Tesouro tinha US$ ${erN(t.y, 0)} bilhões no Fed.`);
-  gmNota(s, "tga");
-}
-
 // Dívida pública americana.
 function gmDivida({est, FI, dp}) {
   // ---------------------------------------------------------- 7. dívida
@@ -299,7 +278,10 @@ function gmComparacao({est, CP}) {
       juro_3m: "Juro de 3 meses (%)",
       desemprego: "Desemprego (%)",
       pib_aa: "PIB contra um ano antes (%)",
+      pib_tt: "PIB contra o trimestre anterior (%)",
       producao_industrial: "Produção industrial em 12 meses (%)",
+      inflacao_media: "Inflação média do ano, com projeção do FMI (%)",
+      resultado_nominal: "Resultado do governo com juros, com projeção do FMI (% do PIB)",
     };
   const ops = Object.keys(NOMES_I)
     .filter((k) => PI[k])
@@ -311,7 +293,7 @@ function gmComparacao({est, CP}) {
       box.replaceChildren();
       graficoPaises(box, est, "indP", PI[est.ind], CP.paises || {}, {aria: NOMES_I[est.ind], fTip: (v) => f2(v), zero: true}, "10");
     };
-    s.appendChild(el("p", {class: "sub", text: "Um indicador, vários países (OCDE e Eurostat)"}));
+    s.appendChild(el("p", {class: "sub", text: "Um indicador, vários países (OCDE, Eurostat e FMI)"}));
     selectEm(s, "Indicador", ops, est.ind, (k) => {
       est.ind = k;
       des();
@@ -328,14 +310,14 @@ function gmComparacao({est, CP}) {
 
 // Moedas, câmbio real, juro real e crédito.
 function gmMoedas({est, CP}) {
-  if (!(CP.moedas || CP.juro_real)) return;
+  if (!CP.moedas) return;
   const s = secao(
-    "Moedas, câmbio real, juro real e crédito",
-    "Moedas contra o dólar (jan/2020 = 100, subindo = moeda local mais forte) e câmbio real efetivo amplo (2020 = 100, subindo = moeda mais cara contra a cesta de parceiros), do BIS. Juro real ex-post = (1 + juro básico) ÷ (1 + inflação em 12 meses) − 1 (BIS, cálculo do site). Crédito ao setor privado em % do PIB (BIS, trimestral).",
+    "Moedas, câmbio real e crédito",
+    "Moedas contra o dólar (jan/2020 = 100, subindo = moeda local mais forte) e câmbio real efetivo amplo (2020 = 100, subindo = moeda mais cara contra a cesta de parceiros), do BIS. Crédito ao setor privado em % do PIB (BIS, trimestral).",
   );
   est.mc = est.mc || "moedas";
   const box = el("div");
-  const T = {moedas: CP.moedas, cambio_real: CP.cambio_real, juro_real: CP.juro_real, credito: CP.credito};
+  const T = {moedas: CP.moedas, cambio_real: CP.cambio_real, credito: CP.credito};
   const des = () => {
     box.replaceChildren();
     const X = T[est.mc];
@@ -346,7 +328,7 @@ function gmMoedas({est, CP}) {
       "mcP",
       X,
       CP.paises || {},
-      {aria: "Comparação entre países", fTip: (v) => f1(v), zero: est.mc === "juro_real"},
+      {aria: "Comparação entre países", fTip: (v) => f1(v)},
       est.mc === "credito" ? "99" : "10",
     );
   };
@@ -356,7 +338,6 @@ function gmMoedas({est, CP}) {
     [
       ["moedas", "Moedas contra o dólar"],
       ["cambio_real", "Câmbio real efetivo"],
-      ["juro_real", "Juro real"],
       ["credito", "Crédito / PIB"],
     ],
     est.mc,

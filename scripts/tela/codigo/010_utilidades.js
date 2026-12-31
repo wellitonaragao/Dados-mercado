@@ -259,26 +259,13 @@ const SECOES_PAGINA = [
       "Selic",
       "Curva de juros: inclinação",
       "Surpresas de inflação",
-      "Expectativas de mercado",
       "Inflação",
       "Juro real",
-      "Regra de Taylor",
       "Condições financeiras no Brasil",
       "Agregados monetários",
     ],
   ],
-  [
-    "atividade",
-    [
-      "Termômetro de recessão – Brasil",
-      "Atividade",
-      "PIB por componente",
-      "Câmbio e reservas",
-      "Câmbio real efetivo",
-      "Fluxo cambial",
-      "Fluxo da indústria de fundos",
-    ],
-  ],
+  ["atividade", ["Câmbio e reservas", "Câmbio real efetivo", "Fluxo cambial", "Fluxo da indústria de fundos"]],
   [
     "exterior",
     [
@@ -293,17 +280,10 @@ const SECOES_PAGINA = [
       "Primário que estabiliza a dívida",
       "Projeções do FMI",
       "Risco e condições",
-      "Commodities",
-      "Economia americana",
-      "Crescimento dos EUA por componente",
-      "Curva dos Treasuries",
-      "Termômetro de recessão – EUA",
-      "Fed: probabilidades",
       "Surpresas econômicas",
       "Índice 80/20",
     ],
   ],
-  ["fiscal", ["Leilões de NTN-B"]],
 ];
 let PARTE = null; // página da aba Macro sendo desenhada (null = todas)
 const daParte = (titulo) => {

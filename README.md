@@ -50,16 +50,15 @@ A B3 guarda só os ~20 pregões mais recentes e a ANBIMA só os ~5 dias mais rec
 | `index.html` | Cenário (página principal) | Resumo escrito do cenário em quatro blocos (Brasil, EUA, China e resto do mundo: juros, inflação, política monetária, fiscal e dólar), números-chave, riscos e lista de publicações dos últimos 30 dias (recolhida). |
 | `posicionamento.html` | Posicionamento | Análise do cenário e ideias de investimento (`config/analise.json`); opcionalmente, teses com indicadores e limites em `config/posicionamento.json` |
 | `politica.html` | Política (terceira aba) | Resumos do que está em evidência no Senado, na Câmara, no Congresso, na Presidência e no Judiciário, opinião sobre as propostas em tramitação (impacto em contas públicas, juros, câmbio, inflação, bolsa, crédito e atividade) e, em abas, pauta, votações, andamento, atuação dos parlamentares e notícias; texto em `config/analise_politica.json` |
-| `juros.html` | Juros e títulos | DI1, juro real (NTN-B e DAP), curva de juros ANBIMA (ETTJ), curvas de crédito, índices ANBIMA (IMA e IDA) |
-| `brasil.html` | Brasil – juros e inflação | Agenda, Selic e Copom, probabilidades do Copom, Focus, inflação e surpresas, implícita, juro real, Regra de Taylor |
-| `atividade.html` | Brasil – atividade e setor externo | Atividade, emprego e crédito; câmbio e reservas; fluxo cambial; fluxo de fundos (CVM); termômetro de recessão do Brasil |
-| `fiscal.html` | Fiscal | ver abaixo; inclui os leilões de NTN-B |
-| `exterior.html` | Exterior | Cenário externo, bolsas e benchmarks em R$, juros e inflação no mundo, FMI, economia americana, termômetro de recessão dos EUA, risco, commodities, índice 80/20 com o custo real do hedge (cupom cambial da B3) |
-| `indicesglobais.html` | Índices globais | MSCI ACWI, MSCI World, FTSE All-World, Global e US Aggregate: o que cada um tem, no que diferem e o que foi melhor, em R$ e US$, por prazo e ano a ano |
-| `bolsa.html` | Bolsa | Aba Gráficos (`#graficos`): histórico diário de bolsas, moedas, commodities e renda fixa global, com comparação, moeda e tabela de desempenho; `bolsa.html?ativo=sp500#graficos` abre direto num ativo. Aba Fluxo, Ibovespa e fundos: quem compra e vende na B3, P/L e fundos de ações |
+| `juros.html` | Juros e títulos | DI1; juro real (NTN-B e DAP); curva e ferramentas, com a curva ANBIMA; crédito privado, com o spread por rating; índices ANBIMA (IMA e IDA) |
+| `brasil.html` | Brasil – juros e inflação | Inflação e expectativas; Selic, juro real e neutro; política monetária (Copom, Focus, crédito, regra de Taylor); indicadores próprios |
+| `atividade.html` | Brasil – atividade | Inflação, atividade e emprego (índices, núcleos, PIB, renda, crédito e previsões); câmbio, reservas, fluxo cambial e fluxo de fundos (CVM) |
+| `fiscal.html` | Fiscal | ver abaixo; os leilões do Tesouro ficam na aba Dívida |
+| `exterior.html` | Exterior | Comparação entre países, bolsas e benchmarks em R$ e índice 80/20 com o custo do hedge; Global Macro (Estados Unidos: Fed, inflação, emprego e dívida); liquidez global e commodities |
+| `bolsa.html` | Bolsa | Aba Gráficos (`#graficos`): histórico diário de bolsas, moedas, commodities e renda fixa global, com comparação, moeda e tabela de desempenho; `bolsa.html?ativo=sp500#graficos` abre direto num ativo. A parte Índices globais (`#indicesglobais`) compara MSCI ACWI, World, FTSE All-World e renda fixa global. Aba Fluxo, Ibovespa e fundos: quem compra e vende na B3, P/L e fundos de ações |
 | `aovivo.html` | Mercado agora – ao vivo | Cotações buscadas pelo navegador: ações do Ibovespa e dos EUA com gráfico de 1 dia a 5 anos, DI, DAP, dólar, moedas, índices, mapas de calor, maiores altas e baixas, commodities e cripto |
 
-Todas saem do mesmo modelo (`scripts/tela/`, um arquivo por página ou assunto), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; links antigos como `index.html#macro` ou `index.html#di1` levam para a página nova.
+Todas saem do mesmo modelo (`scripts/tela/`, um arquivo por página ou assunto), cada uma só com os dados que usa. O seletor "Página" troca de arquivo; as páginas longas são divididas em partes, listadas em `scripts/tela/codigo/405_partes_das_paginas.js`; links antigos como `indicesglobais.html`, `index.html#macro` ou `index.html#di1` levam para a página nova.
 
 ### Resumo do cenário e teses
 

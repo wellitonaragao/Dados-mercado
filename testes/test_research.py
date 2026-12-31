@@ -356,7 +356,7 @@ def test_sem_chaves_nem_segredos():
 def test_visoes_no_site():
     """Research saiu em 15/12/2026: a parte educativa foi para a Academia e os bancos centrais para a página Brasil."""
     m = modelo_tela.montar()
-    for v, arq in (("conceitos", "academia.html"), ("assistente", "academia.html"), ("bancoscentrais", "brasil.html")):
+    for v, arq in (("conceitos", "academia.html"), ("assistente", "academia.html"), ("bancoscentrais", "exterior.html")):
         assert re.search(rf"\b{v}: \{{\s*titulo:", m), v
         assert f'{v}: "{arq}"' in m, v
         assert f'<option value="{v}">' in m, v

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import caminhos  # noqa: F401  (acha os programas das outras pastas)
 
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -31,7 +32,7 @@ from tabelas_juros import COLS_IDA, carteiras_ima, futuro, ida_menos_cdi, ima_co
 
 VAZIO = {"colunas": [], "linhas": [], "grade": []}
 # partes do bloco macro que só a página Brasil usa
-SO_BRASIL = ("selic_anos", "copom_prob", "selic_caminho", "focus_mensal", "implicita_quadro", "surpresas", "focus_reunioes", "taylor", "leiloes_ntnb",
+SO_BRASIL = ("selic_anos", "copom_prob", "selic_caminho", "focus_mensal", "implicita_quadro", "surpresas", "focus_reunioes", "taylor",
              "projecoes_anbima", "juro_real", "implicita_di", "curva_di", "condicoes_br", "infl_anos", "infl_12m", "copom")
 # indicadores da faixa de números que aparece em todas as páginas (pedido de 15/12/2026)
 FAIXA = ("ibov", "ptax", "di2", "di5", "di10", "real10", "selic", "cdi", "ipca12", "be5", "focus_ipca_prox", "sp500", "vix", "fed_funds", "ust10",
@@ -58,6 +59,12 @@ def tabelas_de_juros(n: int) -> dict:
 def sem(macro: dict, *chaves: str) -> dict:
     """O bloco macro sem as partes que a página não usa."""
     return {k: v for k, v in macro.items() if k not in chaves}
+
+
+def so_o_que_a_tela_mostra(macro: dict, tela: str) -> dict:
+    """O bloco macro com apenas as séries que o código da tela cita pelo nome: as outras seguem nos arquivos e nas contas, sem pesar na página."""
+    citadas = set(re.findall(r"\w+", tela))
+    return {k: {s: x for s, x in v.items() if s in citadas} if k in ("sgs", "externo", "extras") else v for k, v in macro.items()}
 
 
 def ultimo_dia(linhas: list) -> list:
@@ -91,6 +98,7 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
     ip = b.indicadores_proprios_aba(macro)
     rel = b.relacoes_entre_dados()
     rs = b.briefing(pm, ip, visao or None)
+    bc = rs.get("bc") or {}
     paginas = {}
 
     paginas["index"] = {  # Resumo
@@ -119,7 +127,7 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
         "agregados": b.agregados(),
         "pm": pm,
         "ip": ip,
-        "rs": {"bc": rs.get("bc") or {}},
+        "rs": {"bc": {"copom": bc.get("copom") or {}}},
     }
     paginas["atividade"] = {
         "macro": {**sem(macro, "global", *SO_BRASIL), "mundo": {"pib_br": mundo.get("pib_br", []), "reservas": mundo.get("reservas", [])}},
@@ -131,11 +139,11 @@ def montar_paginas(juros: dict) -> dict[str, dict]:
         "juros_prob": {"fed": jp.get("fed", [])},
         "gm": b.global_macro_aba(),
         "lq": b.liquidez_aba(),
+        "rs": {"bc": sem(bc, "copom")},  # comunicação do Fed
     }
-    paginas["fiscal"] = {"macro": {"leiloes_ntnb": macro.get("leiloes_ntnb", VAZIO)}, "fiscal": fis, "pf": b.politica_fiscal_aba()}
-    paginas["bolsa"] = {"macro": {}, "bolsa": {**b.bolsa(), "graficos": b.graficos()}}
+    paginas["fiscal"] = {"macro": {}, "fiscal": fis, "pf": b.politica_fiscal_aba()}
+    paginas["bolsa"] = {"macro": {}, "bolsa": {**b.bolsa(), "graficos": b.graficos()}, "ig": b.indices_globais_pagina()}
     paginas["aovivo"] = {"macro": {}, "vivo": {"acoes": b.acoes_ao_vivo()}}
-    paginas["indicesglobais"] = {"macro": {}, "ig": b.indices_globais_pagina()}
     paginas["politica"] = {"macro": {}, "politica": {**pol, "analise": an_pol}, "pol_recente": recente}
     paginas["dados"] = {"macro": {}, "dados": b.catalogo_dos_dados()}
     brf = rs.get("briefing") or {}
@@ -165,6 +173,8 @@ def main(n: int) -> None:
     modelo = gravacao.com_analises(modelo_tela.montar())
     juros = tabelas_de_juros(n)
     paginas = montar_paginas(juros)
+    for nome in ("brasil", "atividade", "exterior"):
+        paginas[nome]["macro"] = so_o_que_a_tela_mostra(paginas[nome]["macro"], modelo)
     b.historico_dos_futuros()
     b.outros_vencimentos()
     gravacao.gravar(modelo, b.catalogo_educacional(modelo, paginas["academia"]["ac"]), paginas, {"gerado": gerado, **{k: VAZIO for k in juros}})
