@@ -17,7 +17,7 @@ MODELO = modelo_tela.montar()
 AC = academia.carregar()
 SERIES = {s["id"] for s in quantlab.lista_series(None)}
 VISOES = set(re.findall(r"(\w+): \"[\w]+\.html\"", MODELO[MODELO.index("const ARQUIVO = {"):MODELO.index("};", MODELO.index("const ARQUIVO = {"))]))
-LABS_JS = set(re.findall(r"^  (\w+)\(", MODELO[MODELO.index("const AC_LABS = {"):MODELO.index("\n};", MODELO.index("const AC_LABS = {"))], re.M))
+LABS_JS = set(re.findall(r"^  (\w+): lab", MODELO[MODELO.index("const AC_LABS = {"):MODELO.index("\n};", MODELO.index("const AC_LABS = {"))], re.M))
 GLOSSARIO = json.loads((RAIZ / "config" / "catalogo" / "glossario.json").read_text(encoding="utf-8"))
 
 

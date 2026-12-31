@@ -362,7 +362,7 @@ p* = d × (r − g) ÷ (1 + g), com d = dívida bruta do governo geral no ano co
 
 ## Análises macro (Brasil, Atividade, Fiscal, Exterior, Juros e Posicionamento)
 
-Cálculos em `scripts/contas/analises_macro.py` (só numpy e pandas, com os dados já gravados), gráficos e textos em `scripts/tela/avulsos/analises_macro.js`
+Cálculos em `scripts/contas/analises_macro.py` (só numpy e pandas, com os dados já gravados), gráficos e textos em `scripts/tela/analises/`
 (juntado ao modelo pelo `gerar_painel.py` antes do primeiro desenho) e coleta das fontes de fora em `scripts/coleta/coletar_analises.py`
 (passo da coleta diária; se uma fonte falha, fica o arquivo anterior e a página sai sem aquela linha). Cada análise que falha
 vai para a lista de falhas da geração e some da página, sem derrubar o resto.
@@ -650,7 +650,7 @@ Cálculos em `scripts/contas/indicadores_proprios.py` (só numpy e pandas), par�
 
 ## Quant Lab (página Academia, etapa 11)
 
-Contas em `scripts/tela/avulsos/quantlab_nucleo.js` (JavaScript puro, roda no navegador), base de séries montada por `scripts/contas/quantlab.py` em `docs/quantlab.json` (baixada só quando a aba abre), ferramentas, tutoriais, estudos prontos, episódios de estresse e referências em `config/quantlab.json`, tabelas de MacKinnon em `config/quantlab_mackinnon.json` e testes em `testes/test_quantlab.py`, que comparam cada função com NumPy, SciPy e statsmodels (valores de referência em `testes/referencias/quantlab_statsmodels.json`).
+Contas em `scripts/tela/nucleo_estatistico/` (JavaScript puro, roda no navegador), base de séries montada por `scripts/contas/quantlab.py` em `docs/quantlab.json` (baixada só quando a aba abre), ferramentas, tutoriais, estudos prontos, episódios de estresse e referências em `config/quantlab.json`, tabelas de MacKinnon em `config/quantlab_mackinnon.json` e testes em `testes/test_quantlab.py`, que comparam cada função com NumPy, SciPy e statsmodels (valores de referência em `testes/referencias/quantlab_statsmodels.json`).
 
 **Preparação dos dados.** Cada série é reamostrada para a frequência escolhida pelo último valor válido do período (semana termina na sexta), transformada (nível, logaritmo × 100, variação %, diferença, diferença em pontos-base, variação ou diferença em 12 meses e z-score) e alinhada por data. Nenhum valor ausente é preenchido: cada conta usa só as datas em que todas as séries têm dado. Os 12 meses são contados pela data, não pelo número de observações, e a variação não atravessa meses sem dado. Séries mensais obrigam a frequência mensal. A transformação automática usa logaritmo para preços e índices, diferença em pontos-base para taxas em % a.a. e diferença para os demais níveis.
 

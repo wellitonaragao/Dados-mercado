@@ -2,6 +2,16 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 31/12/2026: laboratórios, contas estatísticas e abas de Juros divididos
+
+- **Laboratórios da Academia e Quant Lab.** Antes: dois objetos de 1.514 e 918 linhas. **Depois:** um índice curto (nome do laboratório → função) e as funções em arquivos por tema: títulos, economia, crédito e empresas, carteira; correlação, séries, carteira e risco.
+- **Contas estatísticas do Quant Lab.** Antes: um arquivo de 1.220 linhas. **Depois:** `scripts/tela/nucleo_estatistico/`, um arquivo por tema (básica, distribuições, regressão, risco...). Continuam testadas contra NumPy, SciPy e statsmodels.
+- **Análises macro.** Antes: um arquivo de 973 linhas. **Depois:** `scripts/tela/analises/`, um por página.
+- **Abas.** DI1, NTN-B, ETTJ, Índices, Indicadores próprios, Resumo e Índices globais: uma função por seção.
+- **Posicionamento, Gráficos da Bolsa e a história da Selic.** O conteúdo de cada aba ou quadro saiu da função da página e foi para um arquivo próprio.
+- **Correção na aba Gráficos.** Antes: trocar de "lado a lado" para um gráfico só, com os quadros ainda carregando, podia deixar a frase dos quadros embaixo do gráfico. **Depois:** o pedido antigo é descartado.
+- Conferido: telas iguais, depois de cada clique e com o mouse nos gráficos, nos 20 laboratórios e nas 21 ferramentas do Quant Lab.
+
 ## 31/12/2026: gráfico de linhas em etapas
 
 - Antes: uma função de 558 linhas desenhava todo gráfico de linha do site. **Depois:** `scripts/tela/codigo/011_grafico_de_linhas.js`, com 20 funções curtas em quatro etapas (o que entra, medidas e eixos, desenho, leitura com o mouse) e a explicação de cada opção no começo. A função principal tem 64 linhas.

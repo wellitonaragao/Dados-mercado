@@ -4,7 +4,7 @@ Nada é coletado aqui: todas as séries vêm de arquivos que o site já guarda e
 arquivo de origem, unidade, natureza (preço, taxa, índice, variação ou categoria), frequência, se a fonte é oficial e se
 a exportação dos dados brutos é permitida (o mesmo critério de config/catalogo/series.json).
 Dados ausentes ficam ausentes (null): nada é preenchido com zero, com o valor anterior ou com estimativa.
-As contas estatísticas rodam no navegador (scripts/tela/avulsos/quantlab_nucleo.js), sobre esta base.
+As contas estatísticas rodam no navegador (scripts/tela/nucleo_estatistico/), sobre esta base.
 """
 from __future__ import annotations
 

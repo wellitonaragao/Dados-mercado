@@ -1,6 +1,6 @@
 """Testes do Quant Lab (etapa 11).
 
-O núcleo estatístico roda no navegador (scripts/tela/avulsos/quantlab_nucleo.js). Aqui ele é executado pelo Node e comparado com
+O núcleo estatístico roda no navegador (scripts/tela/nucleo_estatistico/). Aqui ele é executado pelo Node e comparado com
 NumPy e SciPy (calculados na hora) e com valores de referência do statsmodels gravados em
 testes/referencias/quantlab_statsmodels.json (gerados uma vez com statsmodels 0.15, que não é dependência do projeto).
 Sem Node, os testes do núcleo são pulados; os da base de dados e da configuração rodam sempre.
@@ -14,8 +14,10 @@ import numpy as np
 import pytest
 from scipy import stats
 
+import modelo_tela
+
 RAIZ = Path(__file__).resolve().parent.parent
-NUCLEO = RAIZ / "scripts" / "tela" / "avulsos" / "quantlab_nucleo.js"
+NUCLEO = modelo_tela.nucleo_estatistico() + "const Q = QL;"
 MK = RAIZ / "config" / "quantlab_mackinnon.json"
 REF = json.loads((RAIZ / "testes" / "referencias" / "quantlab_statsmodels.json").read_text())
 CONFIG = json.loads((RAIZ / "config" / "quantlab.json").read_text())
@@ -27,7 +29,7 @@ precisa_node = pytest.mark.skipif(NODE is None, reason="Node não instalado")
 def js(codigo: str, dados=None):
     """Roda `codigo` (que deve terminar com `return ...`) com Q = núcleo e D = dados; devolve o JSON."""
     prog = (
-        f"const Q=require({json.dumps(str(NUCLEO))});Q.tabelasMacKinnon(require({json.dumps(str(MK))}));"
+        NUCLEO + f"Q.tabelasMacKinnon(require({json.dumps(str(MK))}));"
         "const D=JSON.parse(require('fs').readFileSync(0,'utf8'));"
         f"const f=()=>{{{codigo}}};process.stdout.write(JSON.stringify(f()));"
     )

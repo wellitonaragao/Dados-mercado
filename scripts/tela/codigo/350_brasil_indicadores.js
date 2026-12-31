@@ -233,7 +233,8 @@ function ipSimulador(s, est) {
   desenha();
 }
 
-function visaoIndicadores(d) {
+// O que mais de uma seção desta aba usa.
+function ipComum(d) {
   const est = ESTADO.ip || (ESTADO.ip = {});
   const CF = IPV.cfg || {},
     IC = IPV.icf || {},
@@ -245,391 +246,429 @@ function visaoIndicadores(d) {
   if (!IC.indice && !FI.indice && !RG.paises) {
     const s0 = secao("Indicadores próprios", "Os dados desta aba ainda não foram gerados.");
     vazio(areaGrafico(s0), "Sem indicadores próprios nesta versão da página.");
-    return;
+    return null;
   }
+  return {est, CF, IC, FI, SU, RG, AV, PR};
+}
+
+function visaoIndicadores(d) {
+  const comum = ipComum(d);
+  if (!comum) return;
+  ipCartoes(comum);
+  ipComoLer(comum);
+  ipCondicoes(comum);
+  ipEstresseFiscal(comum);
+  ipSurpresas(comum);
+  ipRegimes(comum);
+  ipAversao(comum);
+  ipPressao(comum);
+  ipPesos(comum);
+  ipVersoes(comum);
+  icones();
+}
+
+// Cartões do alto da aba.
+function ipCartoes({IC, FI, AV, PR}) {
   cartoes([
     ipCartao("Condições financeiras (ICF-BR)", IC),
     ipCartao("Estresse fiscal", FI),
     ipCartao("Pressão inflacionária", PR),
     ipCartao("Aversão ao risco", AV),
   ]);
+}
 
+// Como ler os indicadores próprios.
+function ipComoLer({CF}) {
   // ---------------------------------------------------------- 0. como ler
-  {
-    const s = secao(
-      "Como ler os indicadores próprios",
-      `Índices compostos calculados pelo site com dados públicos, versão ${CF.versao_biblioteca || "1.0"}. Todos estão em desvios-padrão: zero é a média histórica até a data, +1 é um desvio-padrão acima. Cada componente é padronizado só com o passado, para o índice de uma data não depender do que aconteceu depois. São ferramentas de contexto, não recomendação de investimento.`,
+
+  const s = secao(
+    "Como ler os indicadores próprios",
+    `Índices compostos calculados pelo site com dados públicos, versão ${CF.versao_biblioteca || "1.0"}. Todos estão em desvios-padrão: zero é a média histórica até a data, +1 é um desvio-padrão acima. Cada componente é padronizado só com o passado, para o índice de uma data não depender do que aconteceu depois. São ferramentas de contexto, não recomendação de investimento.`,
+  );
+  (CF.conceitos || []).forEach((t) =>
+    s.appendChild(
+      el(
+        "details",
+        {class: "explica", id: "ip-" + t.id},
+        el("summary", {}, el("i", {"data-lucide": "book-open"}), t.titulo),
+        el("p", {text: t.texto}),
+        t.exemplo ? el("p", {}, el("b", {text: "Exemplo: "}), t.exemplo) : null,
+      ),
+    ),
+  );
+}
+
+// Condições financeiras do Brasil (ICF-BR).
+function ipCondicoes({est, CF, IC}) {
+  // ---------------------------------------------------------- 1. ICF-BR
+  if (!IC.indice) return;
+  const s = secao(
+    "Índice de condições financeiras do Brasil (ICF-BR)",
+    `Mensal, desde ${ipMes(IC.desde)}. ${(CF.indicadores || {}).icf ? CF.indicadores.icf.leitura : ""} Faixa azul-clara atrás das linhas: onde ficam 80% dos ${IC.sorteios || 1000} índices com pesos sorteados. Cálculo do site, versão ${IC.versao}${IC.pca && IC.pca.versao && IC.pca.versao !== IC.versao ? ` (variante por componentes principais: versão ${IC.pca.versao})` : ""}.`,
+  );
+  const series = [{nome: "ICF-BR (pesos iguais)", cor: COR[0], largura: 2, pts: ipSer(IC.indice)}];
+  if (IC.pca && IC.pca.indice && IC.pca.indice.d.length)
+    series.push({nome: "Variante por componentes principais", cor: COR[2], largura: 1.5, tracejada: true, pts: ipSer(IC.pca.indice)});
+  ipGrafico(
+    s,
+    est,
+    "icfP",
+    series,
+    {aria: "Índice de condições financeiras do Brasil", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
+    "10",
+    ipFaixa(IC),
+  );
+  const U = IC.ultimo || {};
+  leitura(
+    s,
+    `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso, com os dados disponíveis até agora)" : ""}, o ICF-BR estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, ${U.variacao_3m == null ? "" : `${U.variacao_3m > 0 ? "mais apertado" : "mais folgado"} que 3 meses antes (mudança de ${gmSinal(U.variacao_3m, 2)}, com os mesmos componentes nos dois meses)`}. Calculado com ${U.n} dos ${(IC.componentes || []).length} componentes. ${IC.mesmo_sinal_pct != null ? `${erN(IC.mesmo_sinal_pct, 0)}% dos pesos sorteados dão o mesmo sinal no último mês completo.` : ""}`,
+  );
+  ipComponentes(s, IC);
+  const P = (IC.pca || {}).atual || {};
+  if (P.cargas)
+    s.appendChild(
+      el("p", {
+        class: "nota",
+        text: `Componentes principais: o 1º componente explica ${erN(P.explicada, 0)}% da variação comum (${P.meses} meses completos desde ${ipMes(P.desde)}). Cargas atuais: ${Object.entries(
+          P.cargas,
+        )
+          .map(([k, v]) => `${((IC.componentes || []).find((c) => c.chave === k) || {}).nome || k} ${erN(v, 2)}`)
+          .join("; ")}. Correlação com o índice de pesos iguais: ${erN(IC.pca.correlacao_com_pesos_iguais, 2)}.`,
+      }),
     );
-    (CF.conceitos || []).forEach((t) =>
-      s.appendChild(
-        el(
-          "details",
-          {class: "explica", id: "ip-" + t.id},
-          el("summary", {}, el("i", {"data-lucide": "book-open"}), t.titulo),
-          el("p", {text: t.texto}),
-          t.exemplo ? el("p", {}, el("b", {text: "Exemplo: "}), t.exemplo) : null,
-        ),
+  ipComparacoes(s, IC);
+  ipValidacao(s, IC.validacao, {pesos_iguais: "Pesos iguais", pca: "Componentes principais"});
+  ipEntenda(s, "icf", IC);
+  explica(
+    s,
+    "acima de zero, ficou mais caro ou mais difícil se financiar do que na média; abaixo, mais fácil. A contribuição de cada componente mostra de onde vem o movimento. A faixa mostra quanto a conclusão depende dos pesos.",
+    "condições financeiras afetam a atividade e o crédito com alguns meses de atraso. Ajuda a situar a política monetária: a Selic pode estar parada e as condições apertando por câmbio, bolsa ou crédito.",
+  );
+}
+
+// Estresse fiscal.
+function ipEstresseFiscal({est, CF, FI}) {
+  // ---------------------------------------------------------- 2. estresse fiscal
+  if (!FI.indice) return;
+  const s = secao(
+    "Índice de estresse fiscal",
+    `Mensal, desde ${ipMes(FI.desde)}. ${(CF.indicadores || {}).fiscal ? CF.indicadores.fiscal.leitura : ""} Cálculo do site, versão ${FI.versao}.`,
+  );
+  ipGrafico(
+    s,
+    est,
+    "fiP",
+    [{nome: "Estresse fiscal (pesos iguais)", cor: COR[1], largura: 2, pts: ipSer(FI.indice)}],
+    {aria: "Índice de estresse fiscal", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
+    "10",
+    ipFaixa(FI),
+  );
+  const U = FI.ultimo || {};
+  leitura(
+    s,
+    `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso)" : ""}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, com ${U.n} dos ${(FI.componentes || []).length} componentes${U.variacao_3m == null ? "" : ` (mudança de ${gmSinal(U.variacao_3m, 2)} em 3 meses, com os mesmos componentes nos dois meses)`}. O número resume sinais de expectativas e de preços; não diz se a dívida é ou não sustentável.`,
+  );
+  ipComponentes(s, FI);
+  ipComparacoes(s, FI);
+  ipValidacao(s, FI.validacao, {pesos_iguais: "Pesos iguais"});
+  ipEntenda(s, "fiscal", FI);
+  explica(
+    s,
+    "positivo indica mais sinais de estresse do que a média: expectativas de dívida sendo revistas para cima, Tesouro pagando mais caro acima da Selic, juro real longo alto e curva inclinada. Juros longos também sobem por motivos externos e monetários; por isso a tabela mostra cada componente.",
+    "o risco fiscal aparece primeiro no preço dos títulos longos e no câmbio. Ajuda a decidir quanto prêmio de prazo vale a pena carregar.",
+  );
+}
+
+// Surpresas econômicas.
+function ipSurpresas({est, CF, SU}) {
+  // ---------------------------------------------------------- 3. surpresas
+  if (!SU.categorias) return;
+  const s = secao(
+    "Índices de surpresas econômicas",
+    `${(CF.indicadores || {}).surpresas ? CF.indicadores.surpresas.leitura : ""} Média móvel exponencial com meia-vida de ${SU.meia_vida_meses} meses, por mês de referência do dado. Cálculo do site, versão ${SU.versao}.`,
+  );
+  const nomes = {
+    inflacao: "Inflação (contra o Focus)",
+    atividade: "Atividade (contra modelo)",
+    emprego: "Emprego (contra modelo)",
+    fiscal: "Fiscal (contra modelo)",
+  };
+  const ks = Object.keys(SU.categorias);
+  ipGrafico(
+    s,
+    est,
+    "suP",
+    ks.map((k, i) => ({
+      nome: nomes[k] || k,
+      cor: COR[i % COR.length],
+      largura: 2,
+      tracejada: k !== "inflacao",
+      pts: ipSer(SU.categorias[k].indice),
+    })),
+    {aria: "Índices de surpresas econômicas", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
+    "5",
+  );
+  tabela(
+    s,
+    ["Série", "Categoria", "Mês", "Realizado − esperado", "Padronizada", "Expectativa"],
+    (SU.ultimas || []).map((r) => [
+      r.serie,
+      (nomes[r.categoria] || r.categoria).split(" (")[0],
+      ipMes(r.mes),
+      gmSinal(r.erro, Math.abs(r.erro) >= 100 ? 0 : 2),
+      gmSinal(r.padronizada, 2),
+      r.fonte === "consenso" ? "Focus (consenso)" : "modelo autorregressivo",
+    ]),
+  );
+  const C = SU.checagem_ipca_modelo_vs_focus;
+  leitura(
+    s,
+    `${ks.map((k) => `${(nomes[k] || k).split(" (")[0]}: ${gmSinal(SU.categorias[k].ultimo, 2)} (${ipMes(SU.categorias[k].mes)})`).join("; ")}. ${C ? `Para conferir a qualidade do modelo, a surpresa do IPCA contra o modelo teve correlação de ${erN(C.correlacao, 2)} com a surpresa contra o Focus em ${C.meses} meses: o modelo é uma aproximação grosseira da expectativa do mercado.` : ""}`,
+  );
+  ipEntenda(s, "surpresas");
+  explica(
+    s,
+    "acima de zero, os dados vieram mais fortes (ou a inflação mais alta) do que o esperado nos últimos meses. As linhas tracejadas usam a previsão de um modelo, não o consenso do mercado, e devem ser lidas com mais cuidado.",
+    "juros e bolsa reagem à diferença entre o dado e a expectativa. Uma sequência de surpresas para cima na inflação costuma levar a revisões da Selic esperada.",
+  );
+}
+
+// Regimes macroeconômicos por país.
+function ipRegimes({est, CF, RG}) {
+  // ---------------------------------------------------------- 4. regimes
+  if (!(RG.paises || []).length) return;
+  const P = RG.parametros || {};
+  const s = secao(
+    "Regimes macroeconômicos por país",
+    `${(CF.indicadores || {}).regimes ? CF.indicadores.regimes.leitura : ""} Indicador antecedente: OCDE (CLI); inflação: fontes oficiais de cada país compiladas pelo site. Regime muda só após ${P.persistencia_meses} meses seguidos no novo quadrante; variações menores que ${erN(P.limiar_atividade, 1)} ficam marcadas como incertas. Cálculo do site, versão ${RG.versao}.`,
+  );
+  tabela(
+    s,
+    [
+      "País",
+      "Mês",
+      "Variação do CLI em 3 meses",
+      "Inflação em 12 meses",
+      "Variação da inflação em 3 meses",
+      "Quadrante do mês",
+      "Regime (com filtro)",
+      "Meses no regime",
+    ],
+    RG.paises.map((p) => [
+      p.pais,
+      ipMes(p.mes),
+      gmSinal(p.dcli, 2),
+      erPct(p.inflacao, 1),
+      gmSinal(p.dinf, 2, " p.p."),
+      p.bruto + (p.incerto ? " (incerto)" : ""),
+      p.regime,
+      String(p.meses_no_regime),
+    ]),
+  );
+  est.rgP = est.rgP || "Brasil";
+  const box = el("div");
+  const des = () => {
+    box.replaceChildren();
+    const T = (RG.transicoes || {})[est.rgP];
+    if (!T) return;
+    box.appendChild(
+      el("p", {
+        class: "sub",
+        text: `${est.rgP}: probabilidade de, estando num regime (linha), estar em cada regime no mês seguinte, em %. ${T.meses} meses desde ${P.desde ? ipMes(P.desde) : ""}.`,
+      }),
+    );
+    tabela(
+      box,
+      ["De \\ Para", ...T.regimes, "Duração média (meses)"],
+      T.regimes.map((r, i) => [r, ...T.prob[i].map((v) => (v == null ? "–" : erN(v, 0))), erN(T.duracao_media[r], 1)]),
+    );
+    const H = (RG.historico || {})[est.rgP];
+    if (H) {
+      const ult = H.d.slice(-24).map((d, i, a) => `${ipMes(d)}: ${H.reg[H.reg.length - a.length + i]}`);
+      box.appendChild(el("p", {class: "nota", text: "Últimos 24 meses: " + ult.join(" · ")}));
+    }
+  };
+  selectEm(
+    s,
+    "País",
+    RG.paises.map((p) => [p.pais, p.pais]),
+    est.rgP,
+    (k) => {
+      est.rgP = k;
+      des();
+    },
+  );
+  s.appendChild(box);
+  des();
+  const RT = RG.retornos || {};
+  if ((RT.tabela || []).length) {
+    s.appendChild(
+      el("p", {
+        class: "sub",
+        text: `Brasil: retorno anualizado de cada classe de ativo nos meses em cada regime, usando o regime que se conhecia na época (${P.defasagem_publicacao_meses} meses de defasagem). Entre parênteses, acima ou abaixo do CDI. Mínimo de 12 meses.`,
+      }),
+    );
+    tabela(
+      s,
+      ["Regime", "Meses", ...RT.ativos],
+      RT.tabela.map((l) => [
+        l.regime,
+        String(l.meses),
+        ...RT.ativos.map((a) => {
+          const v = l.ativos[a];
+          return v ? `${erN(v.anual, 1)}% (${gmSinal(v.sobre_cdi, 1)})` : "–";
+        }),
+      ]),
+    );
+  }
+  ipEntenda(s, "regimes");
+  explica(
+    s,
+    "cada país cai num quadrante conforme a atividade antecedente e a inflação estão acelerando ou desacelerando. 'Incerto' indica que uma das variações está perto de zero e o quadrante pode virar com a próxima revisão. A matriz de transição mostra quanto cada regime costuma durar. A página Posicionamento classifica o Brasil com outros dados: o IBC-Br (atividade já realizada) no lugar do indicador antecedente da OCDE, e a média dos núcleos no lugar do IPCA cheio. Por isso o regime do Brasil pode ser diferente nas duas páginas no mesmo mês; em geral isso acontece perto da virada de um regime para outro.",
+    "classes de ativos tendem a render diferente em cada fase do ciclo. O histórico é curto e cada regime tem poucos episódios, então os retornos médios servem de contexto, não de regra.",
+  );
+}
+
+// Aversão ao risco.
+function ipAversao({est, CF, AV}) {
+  // ---------------------------------------------------------- 5. aversão ao risco
+  if (!AV.indice) return;
+  const s = secao(
+    "Índice de aversão ao risco",
+    `Semanal, desde ${fd(AV.desde)}. ${(CF.indicadores || {}).aversao ? CF.indicadores.aversao.leitura : ""} Cálculo do site, versão ${AV.versao}.`,
+  );
+  ipGrafico(
+    s,
+    est,
+    "avP",
+    [{nome: "Aversão ao risco", cor: COR[3], largura: 1.5, pts: ipSer(AV.indice)}],
+    {aria: "Índice de aversão ao risco", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
+    "5",
+  );
+  tabela(
+    s,
+    ["Componente", "Fonte", "Último valor", "Z-score", "Contribuição"],
+    (AV.componentes || []).map((c) => [
+      c.nome,
+      c.fonte,
+      `${erN(c.ultimo_valor, 2)} ${c.unidade}`,
+      gmSinal(c.z, 2),
+      gmSinal(c.contribuicao, 2),
+    ]),
+  );
+  ipComparacoes(s, {comparacoes: (AV.comparacoes || []).map((c) => ({...c, meses: c.semanas}))});
+  const U = AV.ultimo || {};
+  leitura(
+    s,
+    `Na semana de ${fd(U.data)}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} desde ${fd(AV.desde)}${U.variacao_4s == null ? "" : `, ${gmSinal(U.variacao_4s, 2)} em 4 semanas`}. Maiores picos: ${(AV.picos || []).map(([dd, v]) => `${fd(dd)} (${gmSinal(v, 1)})`).join("; ")}.`,
+  );
+  ipEntenda(s, "aversao");
+  explica(
+    s,
+    "sobe quando a volatilidade e o prêmio do crédito sobem juntos, típico de fuga de risco. Picos costumam ser curtos.",
+    "momentos de aversão alta encarecem a proteção e costumam coincidir com saída de capital de emergentes e real mais fraco.",
+  );
+}
+
+// Pressão inflacionária.
+function ipPressao({est, CF, PR}) {
+  // ---------------------------------------------------------- 6. pressão inflacionária
+  if (!PR.indice) return;
+  const s = secao(
+    "Índice de pressão inflacionária",
+    `Mensal, desde ${ipMes(PR.desde)}. ${(CF.indicadores || {}).pressao ? CF.indicadores.pressao.leitura : ""} Cálculo do site, versão ${PR.versao}.`,
+  );
+  ipGrafico(
+    s,
+    est,
+    "prP",
+    [{nome: "Pressão inflacionária (pesos iguais)", cor: COR[4 % COR.length], largura: 2, pts: ipSer(PR.indice)}],
+    {aria: "Índice de pressão inflacionária", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
+    "10",
+    ipFaixa(PR),
+  );
+  const U = PR.ultimo || {};
+  leitura(
+    s,
+    `Em ${ipMes(U.mes)}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico${U.variacao_3m == null ? "" : `, ${gmSinal(U.variacao_3m, 2)} em 3 meses`}.`,
+  );
+  ipComponentes(s, PR);
+  ipValidacao(s, PR.validacao, {pesos_iguais: "Pesos iguais"});
+  ipEntenda(s, "pressao", PR);
+  explica(
+    s,
+    "positivo indica núcleos, serviços, difusão, commodities, câmbio e expectativas pressionando mais que a média. Os componentes medidos contra a meta mudam de nível quando a meta muda.",
+    "é o tipo de leitura que orienta o Copom. Pressão alta e subindo costuma vir com Selic esperada mais alta e inflação implícita maior.",
+  );
+}
+
+// Simulador de pesos.
+function ipPesos({est}) {
+  // ---------------------------------------------------------- 7. simulador
+
+  const s = secao(
+    "Simulador de pesos (experimental)",
+    "Mude os pesos dos componentes e veja como o índice mudaria. Peso zero tira o componente. É uma configuração experimental: não é salva e não altera os índices oficiais da página.",
+  );
+  ipSimulador(s, est);
+  ipNota(s, "simulador");
+  explica(
+    s,
+    "se o índice com os seus pesos fica parecido com o oficial, a conclusão não depende da escolha dos pesos. Se muda de sinal, a leitura do momento é frágil.",
+    "pesos são uma escolha do analista. Mostrar o efeito deles é parte de um indicador transparente.",
+  );
+}
+
+// Versões, validação, fórmulas e referências.
+function ipVersoes({CF}) {
+  // ---------------------------------------------------------- 8. versões, fórmulas, referências
+
+  const s = secao(
+    "Versões, validação, fórmulas e referências",
+    `Registro das versões dos modelos, do que não foi implementado e por quê, e das fórmulas. ${CF.codigo || ""}`,
+  );
+  if ((CF.historico_versoes || []).length)
+    tabela(
+      s,
+      ["Indicador", "Versão", "Data", "Mudança"],
+      CF.historico_versoes.map((v) => [v.indicador, v.versao, fd(v.data), v.mudanca]),
+    );
+  const PB = IPV.publicados || {};
+  if (PB.linhas)
+    s.appendChild(
+      el("p", {
+        class: "nota",
+        text: `Valores publicados guardados desde ${fd(PB.desde)}: ${PB.linhas} registros, ${PB.revisoes} revisões de valores já publicados.`,
+      }),
+    );
+  if ((CF.nao_implementados || []).length) {
+    s.appendChild(el("p", {}, el("b", {text: "Avaliados e não implementados nesta etapa"})));
+    tabela(
+      s,
+      ["Indicador", "Motivo"],
+      CF.nao_implementados.map((n) => [n.nome, n.motivo]),
+    );
+  }
+  if ((CF.formulas || []).length) {
+    s.appendChild(el("p", {}, el("b", {text: "Fórmulas"})));
+    s.appendChild(el("ul", {}, ...CF.formulas.map((f) => el("li", {}, el("code", {text: f})))));
+  }
+  if ((CF.limitacoes || []).length) {
+    s.appendChild(el("p", {}, el("b", {text: "Limitações"})));
+    s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t}))));
+  }
+  if ((CF.referencias || []).length) {
+    s.appendChild(el("p", {}, el("b", {text: "Referências"})));
+    s.appendChild(
+      el(
+        "ul",
+        {},
+        ...CF.referencias.map((r) => {
+          const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r);
+          return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null);
+        }),
       ),
     );
   }
-
-  // ---------------------------------------------------------- 1. ICF-BR
-  if (IC.indice) {
-    const s = secao(
-      "Índice de condições financeiras do Brasil (ICF-BR)",
-      `Mensal, desde ${ipMes(IC.desde)}. ${(CF.indicadores || {}).icf ? CF.indicadores.icf.leitura : ""} Faixa azul-clara atrás das linhas: onde ficam 80% dos ${IC.sorteios || 1000} índices com pesos sorteados. Cálculo do site, versão ${IC.versao}${IC.pca && IC.pca.versao && IC.pca.versao !== IC.versao ? ` (variante por componentes principais: versão ${IC.pca.versao})` : ""}.`,
-    );
-    const series = [{nome: "ICF-BR (pesos iguais)", cor: COR[0], largura: 2, pts: ipSer(IC.indice)}];
-    if (IC.pca && IC.pca.indice && IC.pca.indice.d.length)
-      series.push({nome: "Variante por componentes principais", cor: COR[2], largura: 1.5, tracejada: true, pts: ipSer(IC.pca.indice)});
-    ipGrafico(
-      s,
-      est,
-      "icfP",
-      series,
-      {aria: "Índice de condições financeiras do Brasil", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
-      "10",
-      ipFaixa(IC),
-    );
-    const U = IC.ultimo || {};
-    leitura(
-      s,
-      `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso, com os dados disponíveis até agora)" : ""}, o ICF-BR estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, ${U.variacao_3m == null ? "" : `${U.variacao_3m > 0 ? "mais apertado" : "mais folgado"} que 3 meses antes (mudança de ${gmSinal(U.variacao_3m, 2)}, com os mesmos componentes nos dois meses)`}. Calculado com ${U.n} dos ${(IC.componentes || []).length} componentes. ${IC.mesmo_sinal_pct != null ? `${erN(IC.mesmo_sinal_pct, 0)}% dos pesos sorteados dão o mesmo sinal no último mês completo.` : ""}`,
-    );
-    ipComponentes(s, IC);
-    const P = (IC.pca || {}).atual || {};
-    if (P.cargas)
-      s.appendChild(
-        el("p", {
-          class: "nota",
-          text: `Componentes principais: o 1º componente explica ${erN(P.explicada, 0)}% da variação comum (${P.meses} meses completos desde ${ipMes(P.desde)}). Cargas atuais: ${Object.entries(
-            P.cargas,
-          )
-            .map(([k, v]) => `${((IC.componentes || []).find((c) => c.chave === k) || {}).nome || k} ${erN(v, 2)}`)
-            .join("; ")}. Correlação com o índice de pesos iguais: ${erN(IC.pca.correlacao_com_pesos_iguais, 2)}.`,
-        }),
-      );
-    ipComparacoes(s, IC);
-    ipValidacao(s, IC.validacao, {pesos_iguais: "Pesos iguais", pca: "Componentes principais"});
-    ipEntenda(s, "icf", IC);
-    explica(
-      s,
-      "acima de zero, ficou mais caro ou mais difícil se financiar do que na média; abaixo, mais fácil. A contribuição de cada componente mostra de onde vem o movimento. A faixa mostra quanto a conclusão depende dos pesos.",
-      "condições financeiras afetam a atividade e o crédito com alguns meses de atraso. Ajuda a situar a política monetária: a Selic pode estar parada e as condições apertando por câmbio, bolsa ou crédito.",
-    );
-  }
-
-  // ---------------------------------------------------------- 2. estresse fiscal
-  if (FI.indice) {
-    const s = secao(
-      "Índice de estresse fiscal",
-      `Mensal, desde ${ipMes(FI.desde)}. ${(CF.indicadores || {}).fiscal ? CF.indicadores.fiscal.leitura : ""} Cálculo do site, versão ${FI.versao}.`,
-    );
-    ipGrafico(
-      s,
-      est,
-      "fiP",
-      [{nome: "Estresse fiscal (pesos iguais)", cor: COR[1], largura: 2, pts: ipSer(FI.indice)}],
-      {aria: "Índice de estresse fiscal", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
-      "10",
-      ipFaixa(FI),
-    );
-    const U = FI.ultimo || {};
-    leitura(
-      s,
-      `Em ${ipMes(U.mes)}${U.mes_em_curso ? " (mês em curso)" : ""}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico, com ${U.n} dos ${(FI.componentes || []).length} componentes${U.variacao_3m == null ? "" : ` (mudança de ${gmSinal(U.variacao_3m, 2)} em 3 meses, com os mesmos componentes nos dois meses)`}. O número resume sinais de expectativas e de preços; não diz se a dívida é ou não sustentável.`,
-    );
-    ipComponentes(s, FI);
-    ipComparacoes(s, FI);
-    ipValidacao(s, FI.validacao, {pesos_iguais: "Pesos iguais"});
-    ipEntenda(s, "fiscal", FI);
-    explica(
-      s,
-      "positivo indica mais sinais de estresse do que a média: expectativas de dívida sendo revistas para cima, Tesouro pagando mais caro acima da Selic, juro real longo alto e curva inclinada. Juros longos também sobem por motivos externos e monetários; por isso a tabela mostra cada componente.",
-      "o risco fiscal aparece primeiro no preço dos títulos longos e no câmbio. Ajuda a decidir quanto prêmio de prazo vale a pena carregar.",
-    );
-  }
-
-  // ---------------------------------------------------------- 3. surpresas
-  if (SU.categorias) {
-    const s = secao(
-      "Índices de surpresas econômicas",
-      `${(CF.indicadores || {}).surpresas ? CF.indicadores.surpresas.leitura : ""} Média móvel exponencial com meia-vida de ${SU.meia_vida_meses} meses, por mês de referência do dado. Cálculo do site, versão ${SU.versao}.`,
-    );
-    const nomes = {
-      inflacao: "Inflação (contra o Focus)",
-      atividade: "Atividade (contra modelo)",
-      emprego: "Emprego (contra modelo)",
-      fiscal: "Fiscal (contra modelo)",
-    };
-    const ks = Object.keys(SU.categorias);
-    ipGrafico(
-      s,
-      est,
-      "suP",
-      ks.map((k, i) => ({
-        nome: nomes[k] || k,
-        cor: COR[i % COR.length],
-        largura: 2,
-        tracejada: k !== "inflacao",
-        pts: ipSer(SU.categorias[k].indice),
-      })),
-      {aria: "Índices de surpresas econômicas", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
-      "5",
-    );
-    tabela(
-      s,
-      ["Série", "Categoria", "Mês", "Realizado − esperado", "Padronizada", "Expectativa"],
-      (SU.ultimas || []).map((r) => [
-        r.serie,
-        (nomes[r.categoria] || r.categoria).split(" (")[0],
-        ipMes(r.mes),
-        gmSinal(r.erro, Math.abs(r.erro) >= 100 ? 0 : 2),
-        gmSinal(r.padronizada, 2),
-        r.fonte === "consenso" ? "Focus (consenso)" : "modelo autorregressivo",
-      ]),
-    );
-    const C = SU.checagem_ipca_modelo_vs_focus;
-    leitura(
-      s,
-      `${ks.map((k) => `${(nomes[k] || k).split(" (")[0]}: ${gmSinal(SU.categorias[k].ultimo, 2)} (${ipMes(SU.categorias[k].mes)})`).join("; ")}. ${C ? `Para conferir a qualidade do modelo, a surpresa do IPCA contra o modelo teve correlação de ${erN(C.correlacao, 2)} com a surpresa contra o Focus em ${C.meses} meses: o modelo é uma aproximação grosseira da expectativa do mercado.` : ""}`,
-    );
-    ipEntenda(s, "surpresas");
-    explica(
-      s,
-      "acima de zero, os dados vieram mais fortes (ou a inflação mais alta) do que o esperado nos últimos meses. As linhas tracejadas usam a previsão de um modelo, não o consenso do mercado, e devem ser lidas com mais cuidado.",
-      "juros e bolsa reagem à diferença entre o dado e a expectativa. Uma sequência de surpresas para cima na inflação costuma levar a revisões da Selic esperada.",
-    );
-  }
-
-  // ---------------------------------------------------------- 4. regimes
-  if ((RG.paises || []).length) {
-    const P = RG.parametros || {};
-    const s = secao(
-      "Regimes macroeconômicos por país",
-      `${(CF.indicadores || {}).regimes ? CF.indicadores.regimes.leitura : ""} Indicador antecedente: OCDE (CLI); inflação: fontes oficiais de cada país compiladas pelo site. Regime muda só após ${P.persistencia_meses} meses seguidos no novo quadrante; variações menores que ${erN(P.limiar_atividade, 1)} ficam marcadas como incertas. Cálculo do site, versão ${RG.versao}.`,
-    );
-    tabela(
-      s,
-      [
-        "País",
-        "Mês",
-        "Variação do CLI em 3 meses",
-        "Inflação em 12 meses",
-        "Variação da inflação em 3 meses",
-        "Quadrante do mês",
-        "Regime (com filtro)",
-        "Meses no regime",
-      ],
-      RG.paises.map((p) => [
-        p.pais,
-        ipMes(p.mes),
-        gmSinal(p.dcli, 2),
-        erPct(p.inflacao, 1),
-        gmSinal(p.dinf, 2, " p.p."),
-        p.bruto + (p.incerto ? " (incerto)" : ""),
-        p.regime,
-        String(p.meses_no_regime),
-      ]),
-    );
-    est.rgP = est.rgP || "Brasil";
-    const box = el("div");
-    const des = () => {
-      box.replaceChildren();
-      const T = (RG.transicoes || {})[est.rgP];
-      if (!T) return;
-      box.appendChild(
-        el("p", {
-          class: "sub",
-          text: `${est.rgP}: probabilidade de, estando num regime (linha), estar em cada regime no mês seguinte, em %. ${T.meses} meses desde ${P.desde ? ipMes(P.desde) : ""}.`,
-        }),
-      );
-      tabela(
-        box,
-        ["De \\ Para", ...T.regimes, "Duração média (meses)"],
-        T.regimes.map((r, i) => [r, ...T.prob[i].map((v) => (v == null ? "–" : erN(v, 0))), erN(T.duracao_media[r], 1)]),
-      );
-      const H = (RG.historico || {})[est.rgP];
-      if (H) {
-        const ult = H.d.slice(-24).map((d, i, a) => `${ipMes(d)}: ${H.reg[H.reg.length - a.length + i]}`);
-        box.appendChild(el("p", {class: "nota", text: "Últimos 24 meses: " + ult.join(" · ")}));
-      }
-    };
-    selectEm(
-      s,
-      "País",
-      RG.paises.map((p) => [p.pais, p.pais]),
-      est.rgP,
-      (k) => {
-        est.rgP = k;
-        des();
-      },
-    );
-    s.appendChild(box);
-    des();
-    const RT = RG.retornos || {};
-    if ((RT.tabela || []).length) {
-      s.appendChild(
-        el("p", {
-          class: "sub",
-          text: `Brasil: retorno anualizado de cada classe de ativo nos meses em cada regime, usando o regime que se conhecia na época (${P.defasagem_publicacao_meses} meses de defasagem). Entre parênteses, acima ou abaixo do CDI. Mínimo de 12 meses.`,
-        }),
-      );
-      tabela(
-        s,
-        ["Regime", "Meses", ...RT.ativos],
-        RT.tabela.map((l) => [
-          l.regime,
-          String(l.meses),
-          ...RT.ativos.map((a) => {
-            const v = l.ativos[a];
-            return v ? `${erN(v.anual, 1)}% (${gmSinal(v.sobre_cdi, 1)})` : "–";
-          }),
-        ]),
-      );
-    }
-    ipEntenda(s, "regimes");
-    explica(
-      s,
-      "cada país cai num quadrante conforme a atividade antecedente e a inflação estão acelerando ou desacelerando. 'Incerto' indica que uma das variações está perto de zero e o quadrante pode virar com a próxima revisão. A matriz de transição mostra quanto cada regime costuma durar. A página Posicionamento classifica o Brasil com outros dados: o IBC-Br (atividade já realizada) no lugar do indicador antecedente da OCDE, e a média dos núcleos no lugar do IPCA cheio. Por isso o regime do Brasil pode ser diferente nas duas páginas no mesmo mês; em geral isso acontece perto da virada de um regime para outro.",
-      "classes de ativos tendem a render diferente em cada fase do ciclo. O histórico é curto e cada regime tem poucos episódios, então os retornos médios servem de contexto, não de regra.",
-    );
-  }
-
-  // ---------------------------------------------------------- 5. aversão ao risco
-  if (AV.indice) {
-    const s = secao(
-      "Índice de aversão ao risco",
-      `Semanal, desde ${fd(AV.desde)}. ${(CF.indicadores || {}).aversao ? CF.indicadores.aversao.leitura : ""} Cálculo do site, versão ${AV.versao}.`,
-    );
-    ipGrafico(
-      s,
-      est,
-      "avP",
-      [{nome: "Aversão ao risco", cor: COR[3], largura: 1.5, pts: ipSer(AV.indice)}],
-      {aria: "Índice de aversão ao risco", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
-      "5",
-    );
-    tabela(
-      s,
-      ["Componente", "Fonte", "Último valor", "Z-score", "Contribuição"],
-      (AV.componentes || []).map((c) => [
-        c.nome,
-        c.fonte,
-        `${erN(c.ultimo_valor, 2)} ${c.unidade}`,
-        gmSinal(c.z, 2),
-        gmSinal(c.contribuicao, 2),
-      ]),
-    );
-    ipComparacoes(s, {comparacoes: (AV.comparacoes || []).map((c) => ({...c, meses: c.semanas}))});
-    const U = AV.ultimo || {};
-    leitura(
-      s,
-      `Na semana de ${fd(U.data)}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} desde ${fd(AV.desde)}${U.variacao_4s == null ? "" : `, ${gmSinal(U.variacao_4s, 2)} em 4 semanas`}. Maiores picos: ${(AV.picos || []).map(([dd, v]) => `${fd(dd)} (${gmSinal(v, 1)})`).join("; ")}.`,
-    );
-    ipEntenda(s, "aversao");
-    explica(
-      s,
-      "sobe quando a volatilidade e o prêmio do crédito sobem juntos, típico de fuga de risco. Picos costumam ser curtos.",
-      "momentos de aversão alta encarecem a proteção e costumam coincidir com saída de capital de emergentes e real mais fraco.",
-    );
-  }
-
-  // ---------------------------------------------------------- 6. pressão inflacionária
-  if (PR.indice) {
-    const s = secao(
-      "Índice de pressão inflacionária",
-      `Mensal, desde ${ipMes(PR.desde)}. ${(CF.indicadores || {}).pressao ? CF.indicadores.pressao.leitura : ""} Cálculo do site, versão ${PR.versao}.`,
-    );
-    ipGrafico(
-      s,
-      est,
-      "prP",
-      [{nome: "Pressão inflacionária (pesos iguais)", cor: COR[4 % COR.length], largura: 2, pts: ipSer(PR.indice)}],
-      {aria: "Índice de pressão inflacionária", fTip: (v) => gmSinal(v, 2), zero: "sempre"},
-      "10",
-      ipFaixa(PR),
-    );
-    const U = PR.ultimo || {};
-    leitura(
-      s,
-      `Em ${ipMes(U.mes)}, o índice estava em ${gmSinal(U.valor, 2)} desvio-padrão, percentil ${cpPerc(U.percentil)} do histórico${U.variacao_3m == null ? "" : `, ${gmSinal(U.variacao_3m, 2)} em 3 meses`}.`,
-    );
-    ipComponentes(s, PR);
-    ipValidacao(s, PR.validacao, {pesos_iguais: "Pesos iguais"});
-    ipEntenda(s, "pressao", PR);
-    explica(
-      s,
-      "positivo indica núcleos, serviços, difusão, commodities, câmbio e expectativas pressionando mais que a média. Os componentes medidos contra a meta mudam de nível quando a meta muda.",
-      "é o tipo de leitura que orienta o Copom. Pressão alta e subindo costuma vir com Selic esperada mais alta e inflação implícita maior.",
-    );
-  }
-
-  // ---------------------------------------------------------- 7. simulador
-  {
-    const s = secao(
-      "Simulador de pesos (experimental)",
-      "Mude os pesos dos componentes e veja como o índice mudaria. Peso zero tira o componente. É uma configuração experimental: não é salva e não altera os índices oficiais da página.",
-    );
-    ipSimulador(s, est);
-    ipNota(s, "simulador");
-    explica(
-      s,
-      "se o índice com os seus pesos fica parecido com o oficial, a conclusão não depende da escolha dos pesos. Se muda de sinal, a leitura do momento é frágil.",
-      "pesos são uma escolha do analista. Mostrar o efeito deles é parte de um indicador transparente.",
-    );
-  }
-
-  // ---------------------------------------------------------- 8. versões, fórmulas, referências
-  {
-    const s = secao(
-      "Versões, validação, fórmulas e referências",
-      `Registro das versões dos modelos, do que não foi implementado e por quê, e das fórmulas. ${CF.codigo || ""}`,
-    );
-    if ((CF.historico_versoes || []).length)
-      tabela(
-        s,
-        ["Indicador", "Versão", "Data", "Mudança"],
-        CF.historico_versoes.map((v) => [v.indicador, v.versao, fd(v.data), v.mudanca]),
-      );
-    const PB = IPV.publicados || {};
-    if (PB.linhas)
-      s.appendChild(
-        el("p", {
-          class: "nota",
-          text: `Valores publicados guardados desde ${fd(PB.desde)}: ${PB.linhas} registros, ${PB.revisoes} revisões de valores já publicados.`,
-        }),
-      );
-    if ((CF.nao_implementados || []).length) {
-      s.appendChild(el("p", {}, el("b", {text: "Avaliados e não implementados nesta etapa"})));
-      tabela(
-        s,
-        ["Indicador", "Motivo"],
-        CF.nao_implementados.map((n) => [n.nome, n.motivo]),
-      );
-    }
-    if ((CF.formulas || []).length) {
-      s.appendChild(el("p", {}, el("b", {text: "Fórmulas"})));
-      s.appendChild(el("ul", {}, ...CF.formulas.map((f) => el("li", {}, el("code", {text: f})))));
-    }
-    if ((CF.limitacoes || []).length) {
-      s.appendChild(el("p", {}, el("b", {text: "Limitações"})));
-      s.appendChild(el("ul", {}, ...CF.limitacoes.map((t) => el("li", {text: t}))));
-    }
-    if ((CF.referencias || []).length) {
-      s.appendChild(el("p", {}, el("b", {text: "Referências"})));
-      s.appendChild(
-        el(
-          "ul",
-          {},
-          ...CF.referencias.map((r) => {
-            const m = /^(.*?)\s*(https:\/\/\S+)$/.exec(r);
-            return el("li", {}, m ? m[1] + " " : r, m ? el("a", {href: m[2], target: "_blank", rel: "noopener", text: m[2]}) : null);
-          }),
-        ),
-      );
-    }
-    recolherSecao(s, "Ver versões, validação, fórmulas e referências");
-  }
-  icones();
+  recolherSecao(s, "Ver versões, validação, fórmulas e referências");
 }
