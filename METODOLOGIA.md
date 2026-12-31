@@ -360,6 +360,24 @@ Regra = juro neutro real + inflação em 12 meses + 0,5 × (inflação − meta)
 
 p* = d × (r − g) ÷ (1 + g), com d = dívida bruta do governo geral no ano corrente, r = juro nominal implícito e g = crescimento nominal do PIB, ambos pela média dos 5 anos seguintes projetados pelo FMI (WEO e Fiscal Monitor, via DataMapper). Juro implícito do ano t = (primário − nominal)ₜ ÷ dívidaₜ₋₁ × (1 + gₜ). Crescimento nominal = (1 + PIB real) × (1 + inflação média ao consumidor) − 1, porque o DataMapper não publica o deflator do PIB. Folga = primário projetado (média dos mesmos 5 anos) − p*; positiva = dívida cai. Conceito de dívida do FMI: no Brasil inclui os títulos na carteira do Banco Central.
 
+## Relações entre os dados (Visão geral)
+
+Contas em `scripts/contas/relacoes.py`, tela em `scripts/tela/codigo/191_resumo_relacoes.js`, testes em `testes/test_relacoes.py`.
+
+- **Exterior ou Brasil.** Regressão móvel de 156 semanas da variação do dólar (PTAX), do Ibovespa e do DI de 5 anos contra: média de seis moedas
+  por dólar (México, Coreia, Índia, Canadá, Austrália, Taiwan), S&P 500, Treasury de 10 anos, Brent e cobre. Usa médias semanais, porque a PTAX é do
+  meio do dia e as bolsas são do fechamento. Os coeficientes de cada semana vêm só das 156 anteriores. Parte do exterior = coeficientes × variações;
+  resto = total − exterior (inclui a constante, os fatores daqui e o erro do modelo). "Resto comum" = desvio-padrão semanal do resto nas últimas
+  156 semanas × raiz do número de semanas. Parcela explicada = 1 − soma dos quadrados do resto ÷ soma dos quadrados da variação.
+  Ideia: decomposições do câmbio publicadas pela FGV IBRE e pelo Banco Central, com outras variáveis.
+- **O que vem antes do quê.** 20 relações escolhidas pela teoria, dados mensais desde 2003 (ou do início da série). A defasagem (0 a 24 meses) é a de
+  maior correlação, no sentido esperado, na primeira metade; a correlação é recalculada na segunda. Teste de previsão, só na segunda metade e com
+  janela crescente: o indicador 6 meses à frente, previsto com o valor atual dele, contra a mesma conta com o outro indicador junto. "Costuma vir
+  antes": correlação de pelo menos 0,3 no sentido esperado, defasagem maior que zero e erro (raiz do erro quadrático médio) pelo menos 3% menor.
+  "Andam juntas": só a correlação. Limites: séries revisadas, atraso de publicação não descontado, 20 testes ao mesmo tempo, peso da pandemia.
+- **O que protege.** Retorno de cada classe, em reais, nos 10% piores meses do Ibovespa em que todas têm dado. ACWI, AGG e ouro convertidos pela
+  PTAX do fim do mês, sem hedge. Correlação móvel de 52 semanas entre a variação da bolsa e a queda da taxa (DI de 5 anos; Treasury de 10 anos).
+
 ## Análises macro (Brasil, Atividade, Fiscal, Exterior, Juros e Posicionamento)
 
 Cálculos em `scripts/contas/analises_macro.py` (só numpy e pandas, com os dados já gravados), gráficos e textos em `scripts/tela/analises/`

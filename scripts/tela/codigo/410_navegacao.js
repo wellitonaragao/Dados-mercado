@@ -81,6 +81,15 @@ const VISOES = {
     cobertura: () => `números de ${/^\d{4}-/.test(VG.gerado || "") ? fd(VG.gerado) : VG.gerado || D.gerado}`,
     rodape: "Números da coleta diária (BCB, B3, ANBIMA, FRED, Yahoo Finance e outras fontes citadas em cada indicador).",
   },
+  relacoes: {
+    titulo: "Relações entre os dados",
+    datas: () => [HOJE_PAG],
+    desenhar: visaoRelacoes,
+    cobertura: () =>
+      [RL.fora && RL.fora.data ? `mercado até ${fd(RL.fora.data)}` : null, `página gerada em ${D.gerado}`].filter(Boolean).join(" · "),
+    rodape:
+      "Fontes: Banco Central (SGS), IBGE, B3, ANBIMA, CNI, FRED (Fed de St. Louis) e Yahoo Finance (fonte não oficial). Contas em scripts/contas/relacoes.py; método em METODOLOGIA.md. Resultados descrevem o passado e não são recomendação de investimento.",
+  },
   cenario: {
     titulo: "Cenário – Brasil, EUA, China e resto do mundo",
     datas: () => [HOJE_PAG],
@@ -469,6 +478,7 @@ const selBase = document.getElementById("sel-base"),
 const ARQUIVO = {
   cenario: "index.html",
   monitor: "index.html",
+  relacoes: "index.html",
   posicionamento: "posicionamento.html",
   di1: "juros.html",
   ntnb: "juros.html",
@@ -746,6 +756,7 @@ const MENU_TOPO = [
         itens: [
           ["cenario", "Resumo"],
           ["monitor", "Monitor de mercado e mapa de calor"],
+          ["relacoes", "Relações entre os dados"],
         ],
       },
     ],

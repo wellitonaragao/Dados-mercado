@@ -213,7 +213,7 @@ if (process.argv[2] === "--pagina") {
 } else {
   const paginas = fs.readdirSync(pasta).filter((f) => f.endsWith(".html")).sort();
   if (paginas.includes("academia.html")) paginas.push("academia.html#laboratorios", "academia.html#casos", "academia.html#progresso", "academia.html?aula=rf-duration#academia", "academia.html?aula=m-taylor#academia");  // Macro Academy (etapa 14)
-  if (paginas.includes("index.html")) paginas.push("index.html#monitor");  // monitor de mercado e mapa de calor (aba própria desde 15/12/2026)
+  if (paginas.includes("index.html")) paginas.push("index.html#monitor", "index.html#relacoes");  // monitor de mercado e mapa de calor (aba própria desde 15/12/2026)
   if (paginas.includes("bolsa.html")) paginas.push("bolsa.html?ativo=sp500#graficos");  // gráficos de mercado (21/12/2026)
   if (paginas.includes("juros.html")) paginas.push("juros.html#curva");  // aba extra da página Juros
   if (paginas.includes("brasil.html")) paginas.push("brasil.html#monetaria");  // aba Política monetária (etapa 04)

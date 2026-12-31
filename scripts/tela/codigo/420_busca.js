@@ -14,6 +14,7 @@ const Busca = (() => {
   const NOMES = {
     cenario: "Resumo",
     monitor: "Resumo – monitor de mercado",
+    relacoes: "Relações entre os dados",
     quantlab: "Macro Academy – Quant Lab",
     conceitos: "Macro Academy – entenda o momento",
     bancoscentrais: "Brasil – bancos centrais",
