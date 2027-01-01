@@ -1,3 +1,8 @@
+// P/L calculado com a carteira de um pregão já passado (a B3 não publicou a do dia): data_carteira até a data do fechamento.
+function bolsaCarteiraAntiga(P) {
+  return !!(P && P.data_carteira && P.data_carteira <= P.data);
+}
+
 // O que mais de uma seção desta aba usa.
 function bolsaComum(d) {
   const FL = BOL.fluxo || {},
@@ -82,7 +87,9 @@ function bolsaCartoes({d, FL, PL, PLu, fX, bi, dF, soma, dU, anoIni, mesIni, ibI
           {
             rot: "P/L do Ibovespa",
             val: fX(PLu.pl),
-            var: `12 meses; sem extremos ${fX(PLu.pl_sem_extremos)}; sem commodities ${fX(PLu.pl_sem_commodities)}`,
+            var: bolsaCarteiraAntiga(PLu)
+              ? `12 meses; carteira da B3 de ${fd(PLu.data_carteira)}`
+              : `12 meses; sem extremos ${fX(PLu.pl_sem_extremos)}; sem commodities ${fX(PLu.pl_sem_commodities)}`,
             serie: (PL.serie || {}).pl,
           },
           {
@@ -359,8 +366,14 @@ function bolsaPrecoLucro({d, PL, PLu, fX, EB}) {
           : "") +
         `; sem esse mês, ${f1(PLu.dy - DM.dy[iMax])}%`
       : "";
+  const antiga = bolsaCarteiraAntiga(PLu);
   leitura(
     s,
+    (antiga
+      ? `Em ${fd(PLu.data)}, com o Ibovespa a ${L.format(",.0f")(PLu.ibov)} pontos, o P/L de 12 meses é ${fX(PLu.pl)}. A B3 não publicou a carteira teórica desse dia, e a conta usa a de ${fd(PLu.data_carteira)}, da mesma vigência: as quantidades de ações valem até a troca da carteira, e o P/L do índice inteiro depende delas e do fechamento. As divisões que dependem do peso de cada papel (sem extremos, sem commodities e mediana) ficam de fora, e as tabelas por setor e por empresa são da última carteira lida. ` +
+        `O lucro sobre o preço, de ${f1(PLu.lucro_preco)}%, fica ${f1(Math.abs(PLu.premio))} p.p. ${PLu.premio >= 0 ? "acima" : "abaixo"} do juro real de 10 anos (${f1(PLu.juro_real_10a)}% em ${fd(PLu.data_juro)}). ` +
+        `O dividend yield de 12 meses é de ${f1(PLu.dy)}%${concentra}. ${PLu.papeis_prejuizo} papéis com prejuízo em 12 meses.`
+      : "") ||
     `Em ${fd(PLu.data)}, com o Ibovespa a ${L.format(",.0f")(PLu.ibov)} pontos, o P/L de 12 meses é ${fX(PLu.pl)}; sem os extremos (papéis com prejuízo ou P/L acima de 50x, que somam ${f1(PLu.peso_extremos)}% do índice), ${fX(PLu.pl_sem_extremos)}. Sem commodities, ${fX(PLu.pl_sem_commodities)}; nas commodities, que pesam ${f1(PLu.peso_commodities)}% do índice, ${fX(PLu.pl_commodities)}. ` +
       (PLu.pl_sem_vale_petro != null
         ? `Sem Vale e Petrobras (${f1(PLu.peso_vale_petro)}% do índice), ${fX(PLu.pl_sem_vale_petro)}. `

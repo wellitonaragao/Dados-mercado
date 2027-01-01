@@ -2,6 +2,12 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 01/01/2027: P/L do Ibovespa sem a carteira do dia e SGS na virada do ano
+
+- **P/L do Ibovespa.** Antes: quando a B3 recusava a carteira teórica do dia (403 desde a noite de 31/12/2026), o P/L inteiro parava. **Depois:** usa a última carteira guardada, se for da mesma vigência e de até 3 pregões antes; as divisões por peso de cada papel ficam ausentes e a página diz de que dia é a carteira. Detalhes em METODOLOGIA.md. Nenhum dia se perdeu: 31/12 e 01/01 não tiveram pregão, e o fechamento de 30/12 já estava calculado.
+- A carteira nova do Ibovespa entra em 11/01/2027: desde 2027 a B3 usa a segunda segunda-feira de janeiro, maio e setembro.
+- **SGS.** Antes: em 01/01, as linhas de dólar e o swap cambial pediam ao BCB só o dia 01/01/2027, intervalo vazio que volta erro, e o SGS acusava falha. **Depois:** enquanto o ano novo não tem dado, o pedido começa no ano anterior.
+
 ## 01/01/2027: reserva para os índices da B3
 
 - Quando a B3 recusa a consulta do histórico dos índices (403, desde a noite de 31/12/2026), os dias que faltam vêm do boletim diário de índices, arquivo aberto da própria B3. No boletim de 29/12/2026, os 16 fechamentos são iguais aos já guardados.
