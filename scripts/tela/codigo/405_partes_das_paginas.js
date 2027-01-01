@@ -110,15 +110,35 @@ const PARTES = {
     [
       "Fed e juros",
       "global",
-      ["Fed: decisões", "Fed: probabilidades", "Projeções do Fed", "Curva americana", "Curva dos Treasuries", "Juro neutro (r*)"],
+      [
+        "Fed: decisões",
+        "Fed: probabilidades",
+        "Projeções do Fed",
+        "Curva americana",
+        "Curva dos Treasuries",
+        "Juro neutro (r*)",
+        "Pesquisa do Fed",
+        "Juro do Fed com",
+      ],
     ],
     ["Comunicação do Fed", "bancoscentrais"],
-    ["Inflação", "global", ["Inflação americana", "Inflação subjacente", "Inflação dos EUA por oferta"]],
+    [
+      "Inflação",
+      "global",
+      [
+        "Inflação americana",
+        "Inflação subjacente",
+        "Inflação dos EUA por oferta",
+        "Estimativa da inflação",
+        "Inflação esperada pelas famílias",
+      ],
+    ],
     [
       "Atividade e emprego",
       "global",
       [
         "Crescimento dos EUA",
+        "Atividade americana",
         "Atividade e crédito",
         "Emprego nos EUA",
         "Mercado de trabalho",
@@ -129,7 +149,7 @@ const PARTES = {
     [
       "Dívida americana",
       "global",
-      ["Dívida pública americana", "Déficit", "Juros da dívida", "Leilões de Treasuries", "Quem tem Treasuries"],
+      ["Dívida pública americana", "Déficit", "Juros da dívida", "Leilões de Treasuries", "Quem tem Treasuries", "Treasuries na carteira"],
     ],
     ["Aprender", "global", ["Entenda", "Fontes"]],
   ],
@@ -190,6 +210,7 @@ const PARTES = {
       "curva",
       [
         "Curva prefixada",
+        "Swaps de juros em reais",
         "Contratos de DI1",
         "Vértices, taxas a termo e fatores",
         "Movimentos da curva",

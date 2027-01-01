@@ -64,7 +64,8 @@ function exteriorJurosDolar({d, EM}) {
         "vix",
         "VIX",
         () => [
-          {nome: "VIX", cor: COR[0], rows: serieEX("VIXCLS")},
+          {nome: "VIX (30 dias)", cor: COR[0], rows: serieEX("VIXCLS")},
+          {nome: "VIX de três meses (abaixo do VIX = estresse)", cor: COR[1], rows: serieEX("VXVCLS")},
           {
             nome: "Nível de estresse (30)",
             cor: CINZA,

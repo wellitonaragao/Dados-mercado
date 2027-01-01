@@ -423,6 +423,13 @@ vai para a lista de falhas da geração e some da página, sem derrubar o resto.
   em 12 meses; regra de Taylor com esse r* e hiato pela lei de Okun (desemprego natural de 4,2%). GDPNow (Fed de Atlanta, via
   FRED), GSCPI (Fed de Nova York), excess bond premium e spread GZ (Gilchrist e Zakrajšek, 2012; atualização do Fed) e
   inflação do PCE por oferta e demanda (Shapiro, Fed de São Francisco).
+- **Feds regionais e swaps em reais (Global Macro e Juros).** Coleta em `scripts/coleta/openbb_eua.py`, contas em
+  `scripts/contas/feds_painel.py`. Estimativa da inflação: a última do mês guardada, contra o número divulgado; o erro é a média
+  absoluta dos últimos 24 meses em 12 meses. Dealers: posição líquida somada por faixa; semana sem uma das parcelas fica sem soma,
+  por isso o total começa em 2022. Noticiário: média de quatro semanas do índice diário. Pesquisa do Fed de Nova York: mediana e
+  quartis do painel conjunto (dealers e demais participantes). Swaps: taxa mediana dos negócios do dia em cada prazo, contra a curva
+  de ajustes do DI1 do mesmo dia no mesmo vencimento, interpolada em dias úteis; diferença acima de 0,5 ponto é tratada como negócio
+  fora de preço, sai da comparação e a página diz quantas foram.
 - **Regimes de crescimento e inflação (Posicionamento).** Crescimento: IBC-Br (média de 3 meses sobre 1 ano antes) contra 3
   meses atrás. Inflação: média dos 7 núcleos do IPCA em 12 meses contra 3 meses atrás. Quatro quadrantes (relógio de
   investimento, Merrill Lynch 2004). Retornos mensais com o regime de 3 meses antes: o IBC-Br do mês m sai em meados de m+2, então m+3 é o primeiro mês

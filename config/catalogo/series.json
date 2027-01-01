@@ -1609,6 +1609,39 @@
    "frequencia": "mensal",
    "revisoes": "sim",
    "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/swaps_brl.csv",
+   "nome": "Swaps de juros em reais por prazo: taxa, negócios e volume",
+   "fonte": "DTCC (repositório de negócios, regras da CFTC), pelo cliente do OpenBB",
+   "tipo": "realizado",
+   "unidade": "% a.a.; volume em R$",
+   "frequencia": "diária, nos dias com negócio",
+   "revisoes": "sim (correções e cancelamentos)",
+   "coletor": "scripts/coleta/openbb_eua.py",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/eua_feds.csv",
+   "nome": "Séries dos Feds regionais: inflação do mês, expectativas das famílias, dealers, proxy funds rate, WEI e tom do noticiário",
+   "fonte": "Feds de Cleveland, Nova York, São Francisco e Dallas, pelo cliente do OpenBB",
+   "tipo": "estimativa",
+   "unidade": "varia por série (ver coluna codigo)",
+   "frequencia": "diária, semanal e mensal, conforme a série",
+   "revisoes": "sim",
+   "coletor": "scripts/coleta/openbb_eua.py",
+   "exportacao_liberada": true
+  },
+  {
+   "arquivo": "dados/macro/pesquisa_mercado_fed.csv",
+   "nome": "Pesquisa do Fed de Nova York com o mercado: juro, Treasury de 10 anos, recessão e inflação",
+   "fonte": "Fed de Nova York, pelo cliente do OpenBB",
+   "tipo": "expectativa",
+   "unidade": "%",
+   "frequencia": "antes de cada reunião do Fed",
+   "revisoes": "não",
+   "coletor": "scripts/coleta/openbb_eua.py",
+   "exportacao_liberada": true
   }
  ]
 }

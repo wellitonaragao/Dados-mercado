@@ -2,6 +2,13 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 01/01/2027: dados dos Feds regionais e swaps em reais
+
+- **Global Macro** ganhou seis seções: pesquisa do Fed de Nova York com o mercado, juro do Fed com o efeito da comunicação e do balanço, estimativa da inflação do mês, inflação esperada pelas famílias, atividade semana a semana e Treasuries na carteira dos dealers.
+- **Juros** ganhou os swaps em reais registrados nos EUA comparados com o DI da B3, prazo a prazo. O repositório só guarda um ano; o histórico passa a crescer aqui.
+- **Exterior:** o gráfico do VIX ganhou o VIX de três meses (FRED). O SKEW ficou de fora: os termos da Cboe não permitem guardar nem publicar.
+- Coleta diária em `scripts/coleta/openbb_eua.py`, sem chave, por acréscimo. Método em METODOLOGIA.md.
+
 ## 01/01/2027: P/L do Ibovespa sem a carteira do dia e SGS na virada do ano
 
 - **P/L do Ibovespa.** Antes: quando a B3 recusava a carteira teórica do dia (403 desde a noite de 31/12/2026), o P/L inteiro parava. **Depois:** usa a última carteira guardada, se for da mesma vigência e de até 3 pregões antes; as divisões por peso de cada papel ficam ausentes e a página diz de que dia é a carteira. Detalhes em METODOLOGIA.md. Nenhum dia se perdeu: 31/12 e 01/01 não tiveram pregão, e o fechamento de 30/12 já estava calculado.
