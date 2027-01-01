@@ -48,10 +48,35 @@ def test_falha_da_b3_nao_apaga_o_que_estava_guardado(tmp_path, monkeypatch):
             raise RuntimeError("fora do ar")
         return {"2026-12-18": 2.5, "2026-12-21": 3.0}
     monkeypatch.setattr(b3, "buscar", buscar)
+    monkeypatch.setattr(b3.b3_ajustes, "_xml", lambda d, url: (_ for _ in ()).throw(RuntimeError("fora do ar")))
     assert b3.atualizar(date(2026, 12, 21)) == 1
     x = pd.read_csv(b3.ARQ, index_col="data")
     assert x.IBOV.to_dict() == {"2025-12-30": 1.0, "2026-12-18": 2.5, "2026-12-21": 3.0}
     assert x.SMLL.dropna().to_dict() == {"2025-12-30": 10.0, "2026-12-18": 20.0}
+
+
+def _boletim(**indices):
+    return "<Document>" + "".join(f'<IndxInf><SctyInf><SctyId><TckrSymb>{c}</TckrSymb></SctyId><PrvsDayClsgPric Ccy="BRL">1.0</PrvsDayClsgPric>'
+                                  f'<ClsgPric Ccy="BRL">{v}</ClsgPric></SctyInf></IndxInf>' for c, v in indices.items()) + "</Document>"
+
+
+def test_acesso_recusado_usa_o_boletim_diario_sem_insistir(tmp_path, monkeypatch):
+    monkeypatch.setattr(b3, "ARQ", tmp_path / "indices.csv")
+    pd.DataFrame({"data": ["2026-12-30"], **{c: [10.0] for c in b3.CODIGOS}}).to_csv(b3.ARQ, index=False)
+    pedidos = []
+
+    def recusa(url, **k):
+        pedidos.append(url)
+        return type("R", (), {"status_code": 403})()
+    monkeypatch.setattr(b3.requests, "get", recusa)
+    dias = {"2027-01-04": _boletim(**{c: 11.5 for c in b3.CODIGOS}, OUTRO=9)}  # 31/12 e 01/01 não têm boletim
+    monkeypatch.setattr(b3.b3_ajustes, "_xml", lambda d, url: dias.get(d.isoformat()))
+    assert b3.atualizar(date(2027, 1, 4)) == 0
+    x = pd.read_csv(b3.ARQ, index_col="data")
+    assert list(x.index) == ["2026-12-30", "2027-01-04"] and (x.loc["2027-01-04"] == 11.5).all()
+    assert len(pedidos) <= 4  # no máximo um por consulta simultânea
+    dias["2027-01-05"] = _boletim(IBOV=12)  # índice que falta no boletim continua acusado
+    assert b3.atualizar(date(2027, 1, 5)) == len(b3.CODIGOS) - 1
 
 
 def test_ano_vazio_no_meio_da_serie_e_pedido_de_novo(tmp_path, monkeypatch):

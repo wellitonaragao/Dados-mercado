@@ -48,24 +48,24 @@ CAMPOS_DOL = {"AdjstdQt": "ajuste", "PrvsAdjstdQt": "ajuste_anterior", "OpnIntrs
               "MinPric": "minima", "MaxPric": "maxima", "TradAvrgPric": "media", "LastPric": "ultimo"}
 
 
-def _baixar(d: date) -> bytes | None:
-    """Baixa o arquivo de preços de referência (SPRD) do dia. None quando não houve pregão; erro depois de 4 tentativas."""
+def _baixar(d: date, url: str = URL) -> bytes | None:
+    """Baixa o arquivo diário da B3 (preços de referência, SPRD, se não for pedido outro). None quando não houve pregão; erro depois de 4 tentativas."""
     ultimo = ""
     for tentativa in range(4):
         try:
-            r = requests.get(URL.format(aammdd=d.strftime("%y%m%d")), timeout=120)
+            r = requests.get(url.format(aammdd=d.strftime("%y%m%d")), timeout=120)
             if r.status_code == 200:
                 return r.content if len(r.content) > 1000 else None  # arquivo vazio = sem pregão
             ultimo = f"HTTP {r.status_code}"
         except requests.RequestException as e:
             ultimo = type(e).__name__
         time.sleep(3 * (tentativa + 1))
-    raise RuntimeError(f"falha ao baixar ajustes da B3 de {d} depois de 4 tentativas ({ultimo})")
+    raise RuntimeError(f"falha ao baixar o arquivo da B3 de {d} depois de 4 tentativas ({ultimo})")
 
 
-def _xml(d: date) -> str | None:
+def _xml(d: date, url: str = URL) -> str | None:
     """Texto do XML do dia, tirado do zip dentro do zip; se houver mais de uma versão, vale a última."""
-    conteudo = _baixar(d)
+    conteudo = _baixar(d, url)
     if not conteudo:
         return None
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z:
