@@ -1,70 +1,70 @@
 {
   "_comentario": "Resumo do cenário da página principal. Atualizado em dias úteis a partir de dados/cenario/leituras.csv, das fontes citadas e dos números do site. Cada tema tem 'direcao' (alta, baixa, estavel, misto) e 'avaliacao' (bom, ruim, atencao, neutro: se o movimento é bom ou ruim para a economia e os mercados). 'eventos' traz o contexto dos acontecimentos que mais pesam no cenário (some da página se a lista estiver vazia). O site é só de análise econômica (pedido de 24/12/2026): não citar entidade, fundo de pensão, plano de benefício ou meta atuarial, nem escrever o que isso significa para eles; o conferir acusa. Cada região fala dos próprios mercados (pedido de 17/12/2026): as bolsas americanas (S&P 500, Nasdaq, Dow) ficam em EUA, num tema 'Bolsa'; o Ibovespa fica em Brasil, num tema 'Bolsa'; o tema 'Mercados' de Mundo trata de Europa, Ásia, emergentes e índices globais (ACWI), sem repetir os EUA. 'resumo_geral' é o corpo da leitura do dia e 'edicao' é o que muda de um dia para o outro (título, formato, abertura, notas, número do dia e \"Fique atento\"); as regras estão em '_estilo' e são conferidas por scripts/resumo_diario.py. Se 'edicao.data' for diferente de 'atualizado_em', a página mostra só o texto. Os eventos com 'id' (juros-altos e investimento-ia, pedido de 23/12/2026) são fixos: atualize o texto deles como o dos outros, sem tirar nem trocar o 'id'. Se sumirem daqui, a página mostra a cópia guardada em config/eventos_fixos.json.",
   "_estilo": "Leitura do dia (pedidos de 21/12/2026: não pode ficar repetitiva e deve ter o jeito de uma newsletter de colunista, humana e gostosa de ler). ANTES de escrever, rode 'python scripts/resumo_diario.py pauta': mostra os formatos livres, os assuntos gastos, o que venceu do 'Fique atento' e o que saiu do normal. DEPOIS, rode 'python scripts/resumo_diario.py conferir' e ajuste até passar; ele registra a edição em dados/cenario/edicoes.json, que vai no mesmo commit. 1) VOZ. Escreva como quem entende do assunto e conta o dia a um amigo: frase curta depois de frase longa, nomes de pessoas no lugar de 'o mercado', uma imagem do cotidiano no lugar do jargão, ironia leve quando couber. Cada trecho defende uma ideia, e não só lista o que houve: diga o que o fato revela, quem ganha, quem fica apertado, o que quase ninguém notou, e feche com uma frase que fique. A opinião é sobre o que os fatos mostram e vem sempre apoiada neles; nunca é conselho de compra ou venda, nem torcida por político ou partido. Sem piada com perda ou tragédia. Explique cada sigla em meia frase. Causa só com fonte; sem ela, 'pode' ou 'costuma'. Frase entre aspas só se estiver na fonte, com o nome de quem disse. Nada de 'eu', de assinatura nem de bastidor inventado (não houve almoço, viagem nem conversa com fonte). Sem travessão e sem citar entidade, fundo de pensão nem plano de benefício. 2) UMA HISTÓRIA por dia, a que mais mudou desde a última edição. 'edicao.formato' alterna entre historia (um fato só: de onde veio e até onde pode chegar), contraste (dois mercados que contam histórias diferentes), pergunta (a dúvida do dia, com o que pesa de cada lado), numero (parte de um número pouco comum) e semana (segunda ou sexta), sem repetir os das duas últimas edições. 'edicao.titulo': até 90 letras, diz a conclusão, sem data e sem ponto final. 3) 'edicao.abertura': a carta que abre a edição, em 2 parágrafos (\\n\\n), de 40 a 100 palavras, sem números e sem cumprimento (a página põe 'Bom dia', 'Boa tarde' ou 'Boa noite' e fecha com 'Boa leitura'). O primeiro liga o momento (a semana, a data, o clima) à história do dia e já diz a tese. O segundo começa com 'Nesta edição' e adianta as notas como quem dá vontade de ler. 4) 'resumo_geral': a história, em 3 a 5 parágrafos separados por linha em branco, de 150 a 290 palavras e até 8 números. O que aconteceu, o que está por trás, o que contraria essa leitura e o que isso tem a ver com o Brasil, com um fecho que toma posição sobre o que está em jogo. Não percorra Brasil, exterior e agenda. Não comece parágrafo com 'No Brasil', 'Lá fora' ou 'Para acompanhar'. 5) 'edicao.notas': de 3 a 5 notas {'titulo', 'texto'}, cada uma com um só fato e um ponto de vista. Título de até 45 letras que atiça sem enganar, se entende sozinho (sem imagem que só o texto explica; 'mudou de sala' confundiu em 23/12/2026) e não se repete em 5 edições. Texto de 12 a 90 palavras, e tamanhos diferentes: uma delas pode ter só duas frases. É aqui que voltam os assuntos gastos e os das edições anteriores, só se andaram e dizendo o que mudou. Prefira o detalhe revelador (uma empresa, um preço, um nome) à cotação, que já está no quadro Números do dia. 6) 'edicao.atento': 'Fique atento', de 2 a 5 itens {'texto', 'quando': 'AAAA-MM-DD'}, em ordem de data; 'quando' só falta no que não tem dia marcado. Diga o que esperar e por que importa. O que venceu volta na edição seguinte, com a resposta. 7) 'edicao.numero': {'indicador': id de config/visao_geral.json, 'valor': como aparece na página, 'texto': uma frase}. Traga um número que não está na história; o indicador não se repete em 5 edições. 8) O MESMO TOM NOS OUTROS NÍVEIS (pedido de 22/12/2026): 'Em 30 segundos' e 'Análise completa' não podem parecer escritos por outra pessoa. 'mudancas' é o 'Em 30 segundos': de 4 a 6 frases que se leem em meio minuto, até 115 palavras e 8 números no total. Cada uma diz o fato e o que ele significa, sem sequência de percentuais; a última aponta o que vem a seguir. 'focos[].titulo' (até 60 letras, em minúscula depois de 'Brasil:', com a ideia e não o assunto) e 'focos[].leitura' (1 ou 2 parágrafos, de 60 a 120 palavras, até 6 números) são a 'Análise completa': uma pequena história por região, com ponto de vista e fecho, sem repetir as frases da leitura do dia nem das notas. Os dados detalhados continuam em 'temas', e 'manchete' segue curta e direta. 'riscos' em duas frases: o que pode dar errado e quem sente. 9) As aberturas de Política (config/analise_politica.json) e de Posicionamento (config/analise.json) seguem a mesma VOZ; as medidas de cada uma estão no '_comentario' do arquivo.",
-  "atualizado_em": "2026-12-31",
-  "resumo_geral": "Quase 41 mil pontos separam o recorde da bolsa, em outubro, do fechamento de ontem. O Ibovespa terminou 2026 em 168.104 pontos, com alta de 4,33%. Parece um ganho modesto. Para quem trouxe dinheiro de fora, nem isso: o dólar subiu 4,39% no mesmo período, e uma coisa comeu a outra.\n\nO roteiro teve dois atos. De janeiro a abril, o investidor estrangeiro pôs R$ 56 bilhões na bolsa brasileira, pelos dados da B3. Depois foi tirando, com idas e vindas, e só em novembro e dezembro saíram R$ 29 bilhões. Até segunda-feira, sobravam menos de R$ 7 bilhões. Quem veio cedo e partiu no recorde tem uma boa história para contar. Quem chegou no auge da festa ficou com a louça.\n\nParte da despedida se explica longe daqui, com o juro americano no alto. Outra parte é nossa. Leonardo Mendes, da Manchester Investimentos, junta à lista matérias-primas em queda e contas públicas piores. Fábio Murad, da Wiser, resume a cobrança: o país \"tem que provar que merece o capital estrangeiro\".\n\nExiste um argumento contra o pessimismo, e ele se chama preço. As ações custam menos do que a média histórica em relação ao lucro esperado, e as pessoas físicas compraram bem mais do que venderam no ano. O defeito é que barato pode continuar barato por muito tempo.\n\nA conta interessa também a quem nunca teve uma ação. Dinheiro de fora ajuda a segurar a moeda, e moeda fraca aparece no pão e no remédio. Empatar não é perder. Só que o visitante olha o placar antes de decidir se volta.",
+  "atualizado_em": "2027-01-01",
+  "resumo_geral": "A bolsa brasileira fechou as portas na quarta-feira com o barril a US$ 84. Um dia depois, ele valia US$ 90. O Brent, referência mundial do petróleo, subiu 7% na última sessão do ano, e o juro americano de 10 anos saltou para 5,2%, o maior desde outubro. Nenhum preço daqui teve a chance de responder.\n\nO empurrão veio do New York Times, que descreveu um Trump que avalia a sério voltar a bombardear o Irã. Na virada do ano, a ameaça ganhou companhia. Um projétil de origem desconhecida acertou o Al Faya, petroleiro gigante que navegava na costa de Omã. Três tripulantes estão desaparecidos, segundo o governo da Índia. Na mesma noite, houve relatos de explosões no sul do Irã. Os militares americanos negaram qualquer ataque, e a causa continua sem explicação.\n\nConvém não ler o salto como sentença. Véspera de feriado tem pouca gente negociando, e pouca gente exagera tudo. O próprio Trump, ao chegar para a festa em Mar-a-Lago, disse que não há \"nada iminente\". E a Agência Internacional de Energia ainda espera sobra de petróleo em 2027.\n\nDos dois choques, o do juro merece mais atenção do que recebe. Petróleo caro aparece no posto, e todo mundo reclama. Juro alto em Washington trabalha calado: encarece a dívida de quem toma emprestado, segura o dinheiro por lá e tira espaço do Banco Central para aliviar por aqui.\n\nNa segunda-feira, os preços brasileiros terão de engolir em minutos o que os outros mastigaram em um dia. O primeiro pregão costuma ser tratado como página em branco. Este já chega rabiscado.",
   "edicao": {
-    "data": "2026-12-31",
-    "formato": "numero",
-    "titulo": "A bolsa subiu em 2026, mas o dólar subiu igual e o estrangeiro saiu no zero a zero",
-    "abertura": "Último dia do ano é dia de abrir a gaveta e somar os recibos. A bolsa brasileira tem um para mostrar, e à primeira vista ele agrada. Basta trocar a moeda da conta para o sorriso murchar, e essa troca explica boa parte do segundo semestre.\n\nNesta edição, há também um banco central que só discute o tamanho da próxima dose, uma vaga de emprego que sumiu antes do Natal, um susto no petróleo durante a madrugada e um ministério que recebeu a cobrança junto com o convite.",
+    "data": "2027-01-01",
+    "formato": "historia",
+    "titulo": "O mundo ficou mais caro nas horas em que a bolsa brasileira estava fechada",
+    "abertura": "Feriado tem dessas coisas: a porta está trancada, as luzes estão apagadas, e o telefone da loja não para de tocar. O mercado brasileiro foi descansar na quarta-feira e deixou o resto do mundo trabalhando mais um dia. Foi um dia ruim para se ausentar.\n\nNesta edição, há também um metal que mudou de preço por decreto, uma bolsa americana que terminou o ano mancando, uma resposta chinesa que promete vir em voz baixa e um imposto que começa a valer enquanto todos dormem até mais tarde.",
     "notas": [
       {
-        "titulo": "O Fed discute quanto subir, e não se sobe",
-        "texto": "A ata do banco central americano saiu ontem sem voto contrário. Quase todos os dirigentes consideram prováveis novas altas de juros, e um pequeno grupo admite até doses maiores que a habitual se a inflação empacar. A frase que pesa é outra: ninguém que comentou o assunto acha o crédito apertado demais. Quem não vê aperto não tem pressa de aliviar."
+        "titulo": "Uma assinatura encareceu o cobre",
+        "texto": "Trump criou uma tarifa de 15% sobre o cobre refinado importado, válida a partir de hoje, e ela dobra em 2028. Em Nova York, o preço chegou a saltar 19% antes de devolver parte da alta. O curioso é que os Estados Unidos já têm em estoque quase um ano de consumo. Ewa Manthey, do banco ING, resumiu o limite da ideia: as tarifas \"não vão criar mais cobre\". Vão só decidir quem paga por ele, e a fatura costuma chegar a quem compra fio, carro e geladeira."
       },
       {
-        "titulo": "A carteira assinada encolheu em novembro",
-        "texto": "Um dia depois do desemprego mais baixo da série, veio o avesso. O país fechou 12.751 vagas formais no mês, quando os economistas ouvidos pela Reuters esperavam a criação de 20 mil. É o pior novembro da série iniciada em 2020. Construção e indústria cortaram; o comércio contratou para o Natal. Vendedor temporário não costuma sustentar estatística em janeiro."
+        "titulo": "Nova York encerra o ano em marcha a ré",
+        "texto": "O S&P 500 caiu nas quatro últimas sessões e terminou 2026 com alta de 6,14%, a menor desde 2022. Ganho é ganho. Mas o índice recuou nos quatro últimos meses, e quem só olha o número do ano perde o sentido da estrada."
       },
       {
-        "titulo": "Trump volta a pensar em bombardear o Irã",
-        "texto": "O New York Times contou que o presidente avalia seriamente novos ataques, e o Axios ouviu que nada foi decidido. O barril, que tinha fechado a US$ 84,32, passou de US$ 87 na madrugada. Na segunda-feira, Trump dizia que os dois países não estavam em combate. Durou dois dias."
+        "titulo": "Pequim deve responder em voz baixa",
+        "texto": "A lei americana que restringe a venda de chips à China entra em vigor hoje, segundo a Associated Press, ou amanhã, segundo a Bloomberg. Wu Xinbo, que aconselha a chancelaria chinesa, fala em um \"alerta antecipado\" e deixa as medidas pesadas para depois. O gesto a observar tem data: no dia 10 vence a suspensão dos controles chineses sobre terras raras, conta a Reuters. Não renovar já seria uma resposta, e nem exigiria discurso."
       },
       {
-        "titulo": "Lula completa a equipe e cobra os votos",
-        "texto": "São 41 ministros, com João Campos na Ciência e Tecnologia e Bruno Moretti mantido no Planejamento. Na transmissão, Lula pediu que as bancadas inteiras votem com o governo: \"Aquele que não botar, está rompido\". O convite chegou com a fatura. Falta combinar com quem paga."
+        "titulo": "LCI e LCA novas já pagam imposto de renda",
+        "texto": "Desde hoje, novas aplicações em LCI, LCA, CRI e CRA pagam 5% de imposto sobre o rendimento. Quem já tinha os papéis continua isento, e é por isso que a mudança passa despercebida na maioria dos extratos."
       },
       {
-        "titulo": "A fábrica chinesa melhora, mas não cresce",
-        "texto": "O índice oficial da indústria chinesa subiu de 49,4 para 49,5 em dezembro. Abaixo de 50, ainda é queda, a terceira seguida. A produção avança, as encomendas não. Produzir sem ter para quem vender é estoque com outro nome."
+        "titulo": "O veto do Irã a navios começa hoje",
+        "texto": "É a data marcada por Teerã para barrar em Ormuz quem passar por portos de Israel, por até 24 meses. Nas notícias lidas até o começo da manhã, nenhum navio tinha sido barrado. A ameaça, porém, trabalha sozinha: armador e seguradora fazem a conta antes de a patrulha aparecer."
       }
     ],
     "numero": {
-      "indicador": "cdi",
-      "valor": "13,65%",
-      "texto": "é a taxa anual do CDI, o rendimento básico da renda fixa: mais de três vezes o que a bolsa entregou no ano, sem o susto de outubro para cá."
+      "indicador": "ouro",
+      "valor": "US$ 3.596,7",
+      "texto": "é o preço da onça de ouro no fim do ano, depois de subir 1,8% num dia em que o juro americano também disparou: os dois juntos costumam ser sinal de cautela."
     },
     "atento": [
       {
-        "quando": "2027-01-01",
-        "texto": "Data que o Irã marcou para barrar em Ormuz os navios que passarem por portos de Israel. Com Washington discutindo um novo ataque, qualquer incidente pesa mais."
-      },
-      {
         "quando": "2027-01-03",
-        "texto": "O novo Congresso americano toma posse, com maioria democrata. Cuba e Irã devem ser as primeiras cobranças a Trump."
+        "texto": "Toma posse o novo Congresso americano, de maioria democrata. Com um ataque ao Irã em discussão, a briga sobre quem autoriza guerra deixa de ser teórica."
       },
       {
         "quando": "2027-01-04",
-        "texto": "A B3 reabre. Será a primeira chance de a bolsa daqui reagir ao petróleo e ao que acontecer no feriado."
+        "texto": "A B3 reabre e recebe de uma vez o petróleo a US$ 90 e o juro americano acima de 5%. Os juros futuros devem dizer mais do que a bolsa."
       },
       {
         "quando": "2027-01-05",
-        "texto": "Posse de Lula e dos 41 ministros. O discurso de Trabuco interessa mais do que a fotografia: é a hora de dizer o que será cortado."
+        "texto": "Posse de Lula e dos 41 ministros. Combustível mais caro tornaria o primeiro mês de Trabuco menos confortável."
       },
       {
         "quando": "2027-01-08",
-        "texto": "Emprego de dezembro nos Estados Unidos. Se vier forte, a alta de juros do dia 27 vira quase formalidade."
+        "texto": "Emprego de dezembro nos Estados Unidos, o último antes da decisão do Fed no dia 27."
+      },
+      {
+        "quando": "2027-01-10",
+        "texto": "Vence a suspensão dos controles chineses sobre terras raras. Se não for renovada, a trégua comercial entra em teste."
       }
     ]
   },
   "mudancas": [
-    "A bolsa fechou o ano com alta de 4,33%, e o dólar subiu quase o mesmo. Em moeda forte, o ano empatou.",
-    "O país perdeu 12.751 vagas formais em novembro. É o sinal mais claro de que o emprego começou a sentir os juros.",
-    "Os juros futuros caíram com esse dado, mesmo com a dívida pública em 83,6% do PIB.",
-    "A ata do Fed mostrou quase todos os dirigentes prontos para subir mais, e Nova York caiu pela terceira vez seguida.",
-    "O petróleo saltou na madrugada com a notícia de que Trump avalia atacar o Irã.",
-    "A B3 só reabre na segunda-feira, e a posse do governo é na terça."
+    "O petróleo subiu 7% no último dia do ano, para US$ 90, com a chance de um novo ataque americano ao Irã.",
+    "O juro americano de 10 anos foi a 5,2%, o maior desde outubro. Para países como o Brasil, é dinheiro mais difícil de atrair.",
+    "Um petroleiro foi atingido na costa de Omã e três tripulantes sumiram. Ninguém assumiu o ataque.",
+    "Trump taxou o cobre importado em 15%, e o metal disparou.",
+    "Nova York caiu pela quarta vez seguida e teve o ano mais fraco desde 2022.",
+    "Nada disso está nos preços daqui: a bolsa reabre na segunda-feira."
   ],
   "focos": [
     {
@@ -415,9 +415,9 @@
     {
       "id": "eua",
       "nome": "EUA",
-      "manchete": "A ata do Fed mostrou quase todos os dirigentes a favor de novas altas de juros. O S&P 500 caiu 0,84% em 30/12, para 7.331 pontos, na terceira queda seguida. O juro de 10 anos fechou em 5,06%.",
-      "titulo": "ninguém no Fed acha que já apertou demais",
-      "leitura": "Trump pede juros menores há meses. A resposta veio em papel timbrado: decisão unânime, inflação que parou de cair e mais altas pela frente. Oito dos 18 dirigentes já projetam três delas em 2027, uma a mais do que a mediana do grupo.\n\nHá uma ressalva no texto, e ela é importante. Alguns participantes avisaram que levar a inflação à meta pode custar empregos. O país perdeu 6 mil vagas em novembro, embora o desemprego siga perto de 4%. O Fed escolheu qual risco prefere correr. A bolsa entendeu e recuou, com as empresas de tecnologia no centro das dúvidas. Curioso foi o juro longo, que quase não se mexeu: para quem empresta a Washington, a ata só confirmou o que o preço já dizia.",
+      "manchete": "O juro de 10 anos subiu de 5,06% para 5,20% em 31/12, o maior nível desde 14 de outubro. O S&P 500 caiu 0,90%, para 7.266 pontos, na quarta queda seguida, e fechou 2026 com alta de 6,14%. O cobre refinado importado passa a pagar tarifa de 15%.",
+      "titulo": "o juro longo finalmente acordou",
+      "leitura": "Na quarta-feira, a ata do Fed saiu dura e o juro longo mal se mexeu. Bastou um dia, e uma reportagem sobre o Irã, para ele ir a 5,20%. A inflação americana já não cedia; petróleo mais caro é a última coisa de que ela precisava.\n\nA Casa Branca ajudou a complicar. No mesmo dia, Trump pôs uma tarifa de 15% sobre o cobre refinado, metal que entra em quase tudo que tem fio. É difícil pedir juro menor com uma mão e encarecer insumo com a outra. A bolsa percebeu a contradição e terminou o ano em queda, embora ainda no lucro. Os futuros dão como provável outra alta do Fed no fim do mês. Falta o emprego de dezembro, no dia 8.",
       "temas": [
         {
           "tema": "Política monetária",
@@ -491,8 +491,16 @@
           "tema": "Juros",
           "direcao": "alta",
           "avaliacao": "ruim",
-          "texto": "O juro de 10 anos fechou 30/12 em 5,06%, quase estável mesmo com a ata dura do Fed. Na véspera, tinha ido a 5,07%, o maior nível desde 4 de dezembro, segundo o InfoMoney, com o de 2 anos em 4,85% e o de 30 anos em 5,46%. O leilão de títulos de sete anos teve procura fraca. Pelos dados do site até 29/12, o juro de 10 anos está acima de 99% das leituras dos últimos dez anos. Juros longos altos nos EUA pesam sobre títulos e moedas de países emergentes.",
+          "texto": "O juro de 10 anos subiu para 5,20% em 31/12, cerca de 0,14 ponto em um dia, o maior nível desde 14 de outubro. O movimento veio com a alta do petróleo e com pouca gente operando. O de 2 anos foi a 4,98%, e o de 30 anos, a 5,58%. Em 30/12, tinha fechado em 5,06%, quase estável mesmo com a ata dura do Fed, e em 29/12, a 5,07%, até então o maior desde 4 de dezembro, segundo o InfoMoney, com o de 2 anos em 4,85% e o de 30 anos em 5,46%. O leilão de títulos de sete anos teve procura fraca. Pelos dados do site até 29/12, o juro de 10 anos está acima de 99% das leituras dos últimos dez anos. Juros longos altos nos EUA pesam sobre títulos e moedas de países emergentes.",
           "fontes": [
+            {
+              "nome": "Yahoo Finance – fechamento do ano em Nova York (31/12)",
+              "link": "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-notch-single-digit-gains-in-2026-despite-late-year-slump-210149147.html"
+            },
+            {
+              "nome": "TLDR Daily News – juro de 10 anos e Brent (31/12)",
+              "link": "https://tldrdailynews.com/news/top-news/economy/us-10-year-treasury-yield-surges-toward-52percent-on-iran-strike-fears-and-copper-tariffs-nbbfvguybl"
+            },
             {
               "nome": "Yahoo Finance – fechamento de Nova York (30/12)",
               "link": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-30-dow-sp-500-nasdaq-123530806.html"
@@ -571,8 +579,12 @@
           "tema": "Dólar",
           "direcao": "alta",
           "avaliacao": "atencao",
-          "texto": "O índice do dólar subiu 0,33% em 29/12, para 106,79, junto com os juros americanos. O ouro caiu 1,46%, para US$ 3.554,60 por onça. O índice amplo do Fed estava em 125,4 em 24/12. Um dólar global forte costuma pesar sobre os emergentes, embora o real tenha resistido nos últimos dias.",
+          "texto": "O índice do dólar fechou o ano em 107,49, com alta de 9% em 2026, a maior desde 2015. O ouro futuro subiu 1,8% em 31/12, para US$ 3.596,70 por onça. O índice amplo do Fed estava em 125,4 em 24/12. Um dólar global forte costuma pesar sobre os emergentes, embora o real tenha resistido nos últimos dias.",
           "fontes": [
+            {
+              "nome": "Yahoo Finance – fechamento do ano em Nova York (31/12)",
+              "link": "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-notch-single-digit-gains-in-2026-despite-late-year-slump-210149147.html"
+            },
             {
               "nome": "Dave Weisberger – fechamento de Nova York (29/12)",
               "link": "https://daveweisberger.substack.com/p/the-fed-up-report-closing-recap-tuesday-c84"
@@ -603,8 +615,16 @@
           "tema": "Bolsa",
           "direcao": "baixa",
           "avaliacao": "atencao",
-          "texto": "O S&P 500 caiu 0,84% em 30/12, para 7.331 pontos, na terceira queda seguida. O Nasdaq perdeu 0,83%, e o Dow, 0,98%. A SpaceX recuou mais de 3%, enquanto empresas de segurança digital subiram. A ata do Fed e as dúvidas sobre a inteligência artificial pesaram. A média de 50 dias do S&P 500 ficou abaixo da de 200 dias, sinal que parte dos analistas lê como perda de força. As bolsas americanas não abrem em 1º de janeiro.",
+          "texto": "O S&P 500 caiu 0,90% em 31/12, para 7.266 pontos, na quarta queda seguida, e terminou 2026 com alta de 6,14%. O Nasdaq ganhou 5,38% no ano, e o Dow, 3,03%; foram os menores ganhos desde 2022. Nas quatro últimas sessões, o S&P 500 perdeu 2,2%. Pesaram a alta do petróleo e do juro longo, a ata do Fed e as dúvidas sobre o gasto com inteligência artificial: o setor de tecnologia caiu 16,5% no 4º trimestre. As bolsas americanas não abrem em 1º de janeiro.",
           "fontes": [
+            {
+              "nome": "Yahoo Finance – fechamento do ano em Nova York (31/12)",
+              "link": "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-notch-single-digit-gains-in-2026-despite-late-year-slump-210149147.html"
+            },
+            {
+              "nome": "Unbiased Headlines – S&P 500, juro e petróleo no fim de 2026 (31/12)",
+              "link": "https://unbiasedheadlines.com/article/sp-500-closes-2026-up-614-after-four-straight-daily-losses-weakest-year-since"
+            },
             {
               "nome": "Yahoo Finance – fechamento de Nova York (30/12)",
               "link": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-30-dow-sp-500-nasdaq-123530806.html"
@@ -664,7 +684,7 @@
     {
       "id": "china",
       "nome": "China",
-      "manchete": "O índice oficial da indústria subiu de 49,4 para 49,5 em dezembro e segue em contração pelo terceiro mês. A lei americana dos chips deve valer no início de janeiro, e Pequim promete contramedidas.",
+      "manchete": "O índice oficial da indústria subiu de 49,4 para 49,5 em dezembro e segue em contração pelo terceiro mês. A lei americana dos chips começa a valer em 1º ou 2/1, e conselheiros de Pequim falam numa primeira resposta contida.",
       "titulo": "a produção anda, e as encomendas não",
       "leitura": "A pesquisa oficial com gerentes de compras traz duas Chinas na mesma folha. Numa, as máquinas trabalham no melhor ritmo em três meses. Na outra, os novos pedidos continuam encolhendo. Quem dá a direção costuma ser a segunda.\n\nO governo sabe disso. Estendeu para 2027 o subsídio à troca de bens de consumo e promete estabilizar os imóveis, sem sinal claro de virada até aqui. O que sustenta o crescimento são as exportações ligadas à inteligência artificial, justamente o setor que Washington quer limitar. Depender do cliente que ameaça fechar a porta é uma posição desconfortável. Para o Brasil, que vende minério para prédios que não estão sendo erguidos, o desconforto chega de navio.",
       "temas": [
@@ -752,8 +772,12 @@
           "tema": "Para o Brasil",
           "direcao": "misto",
           "avaliacao": "atencao",
-          "texto": "EUA e China estenderam a trégua comercial até 10 de julho de 2027, com tarifas baixas e alívio nas restrições a exportações, inclusive de terras raras; o Ministério do Comércio chinês confirmou. A lei americana que limita a venda de chips à China deve entrar em vigor no início de janeiro: Trump disse em 27/12 que não vai assiná-la, mas não falou em veto. Ele afirmou que as compras agrícolas prometidas pela China estão mortas, o que Pequim não confirmou nas notícias lidas; se ocorrer, a demanda pode vir para o Brasil. A China promete \"contramedidas resolutas\", e novos controles sobre a exportação de alguns robôs avançados valem desde 29/12. O g1 mostrou como uma cidade de Goiás rica em terras raras entrou na disputa. O minério de ferro estava perto de US$ 85 em 22/12, o menor nível desde 2022, segundo o InfoMoney.",
+          "texto": "EUA e China estenderam a trégua comercial até 10 de julho de 2027, com tarifas baixas e alívio nas restrições a exportações, inclusive de terras raras; o Ministério do Comércio chinês confirmou. A lei americana que limita a venda de chips à China entra em vigor em 1º/1, segundo a Associated Press, ou em 2/1, segundo a Bloomberg: Trump disse em 27/12 que não vai assiná-la, mas não falou em veto. Ele afirmou que as compras agrícolas prometidas pela China estão mortas, o que Pequim não confirmou nas notícias lidas; se ocorrer, a demanda pode vir para o Brasil. A China promete \"contramedidas resolutas\", mas conselheiros do governo ouvidos pela Bloomberg esperam passos pequenos no começo; em 10/1 vence a suspensão dos controles chineses sobre terras raras, segundo a Reuters, e novos controles sobre a exportação de alguns robôs avançados valem desde 29/12. O g1 mostrou como uma cidade de Goiás rica em terras raras entrou na disputa. O minério de ferro estava perto de US$ 85 em 22/12, o menor nível desde 2022, segundo o InfoMoney.",
           "fontes": [
+            {
+              "nome": "Storm Media/Bloomberg – a resposta chinesa à lei dos chips (31/12)",
+              "link": "https://world.storm.mg/articles/1196227"
+            },
             {
               "nome": "Seoul Economic Daily – opções da China contra a lei dos chips (30/12)",
               "link": "https://en.sedaily.com/world/2026/12/30/china-weighs-rare-earths-robots-law-to-counter-us-chip-act"
@@ -809,9 +833,9 @@
     {
       "id": "mundo",
       "nome": "Mundo",
-      "manchete": "O petróleo subiu cerca de 4% na madrugada de 31/12, com o relato de que Trump avalia novos ataques ao Irã. Começou a segunda trégua entre Rússia e Ucrânia.",
-      "titulo": "uma guerra faz pausa, a outra ameaça voltar",
-      "leitura": "Na mesma noite em que russos e ucranianos baixaram as armas por dois dias, os assessores de Trump discutiam na Flórida se era hora de bombardear o Irã. A ideia, contou um funcionário ao Axios, seria empurrar Teerã de volta à mesa. É um convite para conversar de um tipo peculiar.\n\nO barril vinha de cinco quedas seguidas e recuperou boa parte do terreno em poucas horas. Isso mostra quanto o preço dependia da calma. No mar Vermelho, um petroleiro foi atingido perto de Jazan, na Arábia Saudita. Já na Ucrânia, a pausa vem com troca de prisioneiros e a promessa vaga de conversas em janeiro. Trégua curta não resolve guerra, mas quem está na frente de batalha não reclama do tamanho.",
+      "manchete": "O Brent subiu 7% em 31/12, para US$ 90,33, com o relato de que Trump avalia novos ataques ao Irã. Na mesma noite, um projétil atingiu um petroleiro perto de Sohar, em Omã; três tripulantes estão desaparecidos.",
+      "titulo": "um navio atingido e ninguém que assuma",
+      "leitura": "O Al Faya ia para Fujairah quando algo explodiu no seu lado esquerdo. A agência marítima britânica não diz o que foi nem de quem partiu, e a Índia procura dois dos seus marinheiros. Na mesma noite, surgiram relatos de explosões no sul do Irã, e Washington negou ter atacado.\n\nÉ esse o incômodo de agora: uma guerra em que os fatos aparecem antes dos autores. Trump diz que nada é iminente, mas que o Irã está se comportando mal. O chanceler Abbas Araghchi responde que suas forças estão prontas. Entre uma frase e outra passam os navios, e dezembro já teve 22 atingidos na região. O petróleo terminou o ano quase 50% mais caro. Boa parte disso é o preço de não saber.",
       "temas": [
         {
           "tema": "Política monetária",
@@ -873,8 +897,24 @@
           "tema": "Petróleo",
           "direcao": "alta",
           "avaliacao": "atencao",
-          "texto": "O Brent fechou 30/12 a US$ 84,32, na quinta queda seguida, com estoques maiores nos EUA. Na madrugada de 31/12, subiu cerca de 4%, para perto de US$ 88, depois que o New York Times informou que Trump avalia seriamente novos ataques ao Irã; o Axios ouviu de um funcionário que não há decisão. Os Houthis disseram ter atacado instalações de energia sauditas, e um petroleiro foi atingido perto de Jazan. Os ataques a navios continuam: um drone matou um marinheiro indiano no cargueiro Ocean Freedom em 28/12; a agência marítima britânica relatou casos em Ormuz em 25 e 27/12, e o Irã disse que quatro petroleiros pegaram fogo no sábado. Uma autoridade iraniana contou à Reuters que o vice-presidente JD Vance propôs conversas diretas neste mês, ainda sem resposta. Sugandha Sachdeva, analista ouvida pela agência, espera o Brent entre US$ 84 e US$ 102 até a negociação ficar mais clara. A Agência Internacional de Energia ainda prevê sobra de 2,5 milhões de barris por dia em 2027.",
+          "texto": "O Brent fechou 31/12 a US$ 90,33, com alta de 7% no dia e de quase 50% em 2026. Em 30/12, tinha fechado a US$ 84,32, na quinta queda seguida. A virada veio depois que o New York Times informou que Trump avalia seriamente novos ataques ao Irã; o Axios ouviu de um funcionário que não há decisão. Os Houthis disseram ter atacado instalações de energia sauditas, e um petroleiro foi atingido perto de Jazan. Na noite de 31/12, um projétil de origem desconhecida atingiu o petroleiro Al Faya perto de Sohar, em Omã, e três tripulantes estão desaparecidos, segundo o ministro da Navegação da Índia. Os ataques a navios continuam: um drone matou um marinheiro indiano no cargueiro Ocean Freedom em 28/12; a agência marítima britânica relatou casos em Ormuz em 25 e 27/12, e o Irã disse que quatro petroleiros pegaram fogo no sábado. Uma autoridade iraniana contou à Reuters que o vice-presidente JD Vance propôs conversas diretas neste mês, ainda sem resposta. Sugandha Sachdeva, analista ouvida pela agência, espera o Brent entre US$ 84 e US$ 102 até a negociação ficar mais clara. A Agência Internacional de Energia ainda prevê sobra de 2,5 milhões de barris por dia em 2027.",
           "fontes": [
+            {
+              "nome": "Express Tribune/Anadolu – petroleiro Al Faya (1º/1)",
+              "link": "https://tribune.com.pk/story/2648403/2-indian-seafarers-missing-after-liberia-flagged-tanker-attacked-near-strait-of-hormuz"
+            },
+            {
+              "nome": "TLDR Daily News – juro de 10 anos e Brent (31/12)",
+              "link": "https://tldrdailynews.com/news/top-news/economy/us-10-year-treasury-yield-surges-toward-52percent-on-iran-strike-fears-and-copper-tariffs-nbbfvguybl"
+            },
+            {
+              "nome": "Forbes – petróleo no fim de 2026 (31/12)",
+              "link": "https://www.forbes.com/sites/gauravsharma/2026/12/31/oil-futures-end-2026-up-47-in-london-whats-in-store-for-2027/"
+            },
+            {
+              "nome": "The Defense Post – Trump, Araghchi e as explosões no Irã (31/12)",
+              "link": "https://thedefensepost.com/2026/12/31/trump-says-no-new-iran-strike-is-imminent/"
+            },
             {
               "nome": "OilPrice – petróleo e possível ataque ao Irã (31/12)",
               "link": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html"
@@ -1014,23 +1054,23 @@
       "link": "https://www.inquisitr.com/trump-sends-rubio-terms-cuba-strike/"
     },
     {
-      "texto": "Trump avalia seriamente novos ataques ao Irã, segundo o New York Times. Se a oferta de petróleo cair de fato, o combustível volta a pressionar a inflação e a adiar os cortes da Selic.",
-      "link": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html"
+      "texto": "Trump avalia novos ataques ao Irã, e mais um petroleiro foi atingido perto de Ormuz. Se a oferta de petróleo cair de fato, o combustível volta a pressionar a inflação e a adiar os cortes da Selic.",
+      "link": "https://tribune.com.pk/story/2648403/2-indian-seafarers-missing-after-liberia-flagged-tanker-attacked-near-strait-of-hormuz"
     },
     {
       "texto": "O emprego formal encolheu em novembro. Se a perda de vagas se espalhar, a economia pode esfriar mais do que o Banco Central espera, e as famílias endividadas sentem primeiro.",
       "link": "https://www.metropoles.com/brasil/brasil-fecha-127-mil-vagas-em-novembro-pior-resultado-do-mes-desde-2020"
     },
     {
-      "texto": "O Fed pode apertar mais, e alguns dirigentes já falam em altas maiores. Com o juro americano de 10 anos acima de 5%, sobra menos fôlego para o real e para os juros longos daqui.",
-      "link": "https://www.bloomberglinea.com.br/mercados/ata-do-fed-mostra-apoio-unanime-ao-aumento-da-taxa-de-juros-em-dezembro/"
+      "texto": "O juro americano de 10 anos foi a 5,2%, e o Fed pode apertar mais. Se ele continuar nesse nível, sobra menos fôlego para o real e para os juros longos daqui.",
+      "link": "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-notch-single-digit-gains-in-2026-despite-late-year-slump-210149147.html"
     },
     {
       "texto": "A dívida pública não para de crescer. Um ajuste mais fraco pode aumentar o juro que o investidor cobra nas NTN-B longas.",
       "link": "https://www.infomoney.com.br/economia/divida-publica-pode-chegar-a-1097-do-pib-em-2037-projeta-ifi/"
     },
     {
-      "texto": "A lei americana dos chips deve valer no início de janeiro, e Pequim promete responder. A trégua comercial, recém-estendida até julho, seria a primeira a sentir.",
+      "texto": "A lei americana dos chips começa a valer agora, e Pequim promete responder. A trégua comercial, recém-estendida até julho, seria a primeira a sentir.",
       "link": "https://www.aljazeera.com/news/2026/12/28/trump-refuses-to-sign-us-congresss-effort-to-restrict-chip-sales-to-china"
     },
     {
@@ -1131,8 +1171,8 @@
     },
     {
       "titulo": "Guerra de EUA e Israel contra o Irã e o Estreito de Ormuz",
-      "atualizado_em": "2026-12-31",
-      "resumo": "Desde 28 de fevereiro de 2026, EUA e Israel estão em guerra com o Irã, e o Irã restringe a passagem pelo Estreito de Ormuz, rota de cerca de um quinto do petróleo e do gás do mundo. Segundo uma autoridade iraniana ouvida pela Reuters, o vice-presidente JD Vance propôs conversas diretas em dezembro, e Teerã ainda não respondeu. Os ataques a navios continuam. Em 30 e 31/12, o New York Times e o Axios relataram que Trump avalia seriamente novos bombardeios, sem decisão tomada, e o Brent subiu cerca de 4%, para perto de US$ 88.",
+      "atualizado_em": "2027-01-01",
+      "resumo": "Desde 28 de fevereiro de 2026, EUA e Israel estão em guerra com o Irã, e o Irã restringe a passagem pelo Estreito de Ormuz, rota de cerca de um quinto do petróleo e do gás do mundo. Segundo uma autoridade iraniana ouvida pela Reuters, o vice-presidente JD Vance propôs conversas diretas em dezembro, e Teerã ainda não respondeu. Os ataques a navios continuam. Em 30 e 31/12, o New York Times e o Axios relataram que Trump avalia seriamente novos bombardeios, sem decisão tomada, e o Brent subiu 7%, para US$ 90,33. Na noite de 31/12, um petroleiro foi atingido perto de Sohar, em Omã, e os EUA negaram ter atacado o Irã depois de relatos de explosões no sul do país.",
       "secoes": [
         {
           "titulo": "Por que existe o conflito",
@@ -1171,7 +1211,8 @@
             "22 de dezembro de 2026: Trump recebeu Eisenkot em Mar-a-Lago, na Flórida, e disse que não procura nada imediato contra o Irã, segundo o Times of Israel. Afirmou que decidirá sobre um ataque se Teerã não praticamente se render e que prefere, por ora, o bloqueio e as sanções. No mesmo dia, a Guarda Revolucionária disse que quatro petroleiros pegaram fogo perto de Ormuz, a Nakilat, do Catar, confirmou que um navio de gás foi atingido, e os EUA inutilizaram um navio que, segundo o comando militar, tentava furar o bloqueio no Golfo de Omã. O Brent fechou a US$ 93,90.",
             "23 de dezembro de 2026: o Brent caiu 3,5%, para US$ 90,65, com a sinalização de Trump de que não há ataque imediato e com a alta dos estoques americanos. Os ataques a navios continuaram perto de Ormuz e ao sul de Basra, onde o Iraque relatou três petroleiros atingidos.",
             "25 a 28 de dezembro de 2026: a agência marítima britânica relatou ataques a navios em Ormuz em 25 e 27 de dezembro, um deles perto de Khasab, em Omã. No sábado, 26, os militares iranianos disseram que quatro petroleiros pegaram fogo ao bater em minas perto do estreito. Uma autoridade iraniana contou à Reuters que JD Vance propôs conversas diretas no início do mês. O Brent era negociado a US$ 90,70 na manhã de 28 de dezembro.",
-            "30 e 31 de dezembro de 2026: o New York Times informou que Trump avalia seriamente novos ataques de grande escala ao Irã, entre eles contra a montanha Pickaxe, perto de Natanz. Segundo o Axios, ele discutiria com a equipe de segurança, em Mar-a-Lago, se uma ação militar levaria Teerã de volta à negociação; um funcionário disse que não há decisão. O Brent, que tinha fechado 30 de dezembro a US$ 84,32, subiu para perto de US$ 88 na madrugada do dia 31. Os Houthis disseram ter atacado instalações de energia sauditas, o que Riad não confirmou de imediato, e um petroleiro foi atingido perto de Jazan, com a tripulação a salvo, segundo a agência marítima britânica."
+            "30 e 31 de dezembro de 2026: o New York Times informou que Trump avalia seriamente novos ataques de grande escala ao Irã, entre eles contra a montanha Pickaxe, perto de Natanz. Segundo o Axios, ele discutiria com a equipe de segurança, em Mar-a-Lago, se uma ação militar levaria Teerã de volta à negociação; um funcionário disse que não há decisão. O Brent, que tinha fechado 30 de dezembro a US$ 84,32, subiu para perto de US$ 88 na madrugada do dia 31. Os Houthis disseram ter atacado instalações de energia sauditas, o que Riad não confirmou de imediato, e um petroleiro foi atingido perto de Jazan, com a tripulação a salvo, segundo a agência marítima britânica.",
+            "31 de dezembro de 2026 e 1º de janeiro de 2027: o Brent fechou o ano a US$ 90,33. Às 22h56 de Londres, a agência marítima britânica registrou uma explosão num petroleiro a 9 milhas náuticas de Sohar, em Omã, causada por um projétil de origem desconhecida. O governo da Índia identificou o navio como o Al Faya, de bandeira da Libéria, e informou três desaparecidos, dois deles indianos. Na mesma noite, houve relatos de explosões em Bandar Abbas e na ilha de Qeshm. O Comando Central dos EUA disse ao Jerusalem Post que não atacou, e o governo da província de Hormozgan negou que o aeroporto de Bandar Abbas tenha sido atingido. Trump afirmou que não há \"nada iminente\", mas que o Irã está \"se comportando mal\"; Araghchi disse que as forças do país estão prontas. Em 1º de janeiro começa a valer a proibição do Irã, em Ormuz, a navios que passem por portos de Israel."
           ]
         },
         {
@@ -1214,6 +1255,22 @@
         }
       ],
       "fontes": [
+        {
+          "nome": "Express Tribune/Anadolu – petroleiro Al Faya (1º/1)",
+          "link": "https://tribune.com.pk/story/2648403/2-indian-seafarers-missing-after-liberia-flagged-tanker-attacked-near-strait-of-hormuz"
+        },
+        {
+          "nome": "The Defense Post – Trump, Araghchi e as explosões no Irã (31/12)",
+          "link": "https://thedefensepost.com/2026/12/31/trump-says-no-new-iran-strike-is-imminent/"
+        },
+        {
+          "nome": "Horseed Media – EUA e Irã negam ataque (1º/1)",
+          "link": "https://horseedmedia.net/en/us-iran-deny-strikes-bandar-abbas/429900/"
+        },
+        {
+          "nome": "TLDR Daily News – juro de 10 anos e Brent (31/12)",
+          "link": "https://tldrdailynews.com/news/top-news/economy/us-10-year-treasury-yield-surges-toward-52percent-on-iran-strike-fears-and-copper-tariffs-nbbfvguybl"
+        },
         {
           "nome": "OilPrice – petróleo e possível ataque ao Irã (31/12)",
           "link": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html"
@@ -1825,8 +1882,8 @@
     },
     {
       "titulo": "Nova rodada de tarifas dos EUA: China, 14 economias e Brasil",
-      "atualizado_em": "2026-12-30",
-      "resumo": "A lei americana que restringe a venda de chips avançados à China deve entrar em vigor no início de janeiro: Trump disse em 27 de dezembro que não vai assiná-la, mas a deixará seguir. Pequim promete retaliar. A trégua comercial entre os dois países vale até 10 de julho de 2027, e o Brasil aguarda a audiência de 14 de janeiro.",
+      "atualizado_em": "2027-01-01",
+      "resumo": "A lei americana que restringe a venda de chips avançados à China entra em vigor em 1º ou 2 de janeiro, conforme a fonte, sem a assinatura de Trump. Pequim promete retaliar. A trégua comercial entre os dois países vale até 10 de julho de 2027, e o Brasil aguarda a audiência de 14 de janeiro. Em 1º de janeiro também começa a tarifa americana de 15% sobre o cobre refinado, que sobe para 30% em 2028.",
       "secoes": [
         {
           "titulo": "Por que isso importa",
@@ -1859,7 +1916,8 @@
             "20 e 21 de dezembro de 2026: o Senado americano aprovou, sem oposição, um projeto que endurece o controle da exportação de chips avançados para a China e prevê o rastreamento dos produtos. A votação na Câmara era esperada para 21 de dezembro. No mesmo dia, o porta-voz da chancelaria chinesa, Guo Jiakun, acusou os EUA de exagerar no conceito de segurança nacional e prometeu proteger as empresas do país, sem dizer como. A China também prorrogou por cinco anos taxas contra uma borracha sintética vendida por EUA, Coreia do Sul e União Europeia.",
             "21 e 22 de dezembro de 2026: a Câmara dos EUA aprovou o projeto dos chips por 331 a 0. No dia seguinte, Trump disse que ainda está avaliando o texto e, ao Wall Street Journal, que ele pode derrubar as ações do setor, segundo a ABC News. O Ministério do Comércio da China prometeu contramedidas se a lei entrar em vigor.",
             "23 e 24 de dezembro de 2026: EUA e China estenderam a trégua por seis meses, até 10 de julho de 2027. O secretário do Tesouro, Scott Bessent, e Jamieson Greer disseram que a extensão evita perturbações desnecessárias à economia, e o Ministério do Comércio chinês confirmou o acordo. Trump disse ao Wall Street Journal que a lei dos chips provavelmente causaria uma guerra comercial de grandes proporções.",
-            "27 e 28 de dezembro de 2026: Trump disse que não vai assinar a lei dos chips, dias depois de afirmar que assinaria, e não falou em veto. Com isso, o texto deve virar lei no início de janeiro. Ele exige um mecanismo de segurança que permita checar o destino dos chips e aumenta multas. Trump afirmou que a lei acabou com as compras agrícolas planejadas pela China. O porta-voz da chancelaria chinesa, Guo Jiakun, pediu que os EUA parem de usar tecnologia como arma."
+            "27 e 28 de dezembro de 2026: Trump disse que não vai assinar a lei dos chips, dias depois de afirmar que assinaria, e não falou em veto. Com isso, o texto deve virar lei no início de janeiro. Ele exige um mecanismo de segurança que permita checar o destino dos chips e aumenta multas. Trump afirmou que a lei acabou com as compras agrícolas planejadas pela China. O porta-voz da chancelaria chinesa, Guo Jiakun, pediu que os EUA parem de usar tecnologia como arma.",
+            "31 de dezembro de 2026: Trump impôs tarifa de 15% sobre o cobre refinado importado, a partir de 1º de janeiro de 2027, com aumento para 30% um ano depois. O Chile fornece 46% dessas importações. O cobre negociado nos EUA chegou a subir 19% no dia e reduziu a alta para cerca de 10%, segundo a Reuters. Sobre a lei dos chips, conselheiros do governo chinês disseram à Bloomberg que a primeira resposta deve ser contida."
           ]
         },
         {
@@ -1899,6 +1957,14 @@
         }
       ],
       "fontes": [
+        {
+          "nome": "Yahoo Finance/Reuters – tarifa de 15% sobre o cobre refinado (31/12)",
+          "link": "https://finance.yahoo.com/economy/policy/articles/trump-signs-proclamation-imposing-15-025544416.html"
+        },
+        {
+          "nome": "Storm Media/Bloomberg – a resposta chinesa à lei dos chips (31/12)",
+          "link": "https://world.storm.mg/articles/1196227"
+        },
         {
           "nome": "Seoul Economic Daily – opções da China contra a lei dos chips (30/12)",
           "link": "https://en.sedaily.com/world/2026/12/30/china-weighs-rare-earths-robots-law-to-counter-us-chip-act"
