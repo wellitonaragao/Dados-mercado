@@ -158,6 +158,33 @@ def test_grava_recusa_resultado_incompleto(tmp_path, monkeypatch):
     assert len(pd.read_csv(tmp_path / "x.csv")) == 100
 
 
+def _zip_dfp(ano, n):
+    """Arquivo da CVM com n empresas, cada uma com uma conta por demonstração."""
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for parte in ("BPA_con", "BPP_con", "DRE_con"):
+            conta = next(c for p, c in cp.CONTAS_DFP if p == parte)
+            linhas = [[f"{i:014d}", f"EMPRESA {i}", f"{ano}-12-31", str(i), "1", "ÚLTIMO", conta, "100", "MIL"] for i in range(n)]
+            d = pd.DataFrame(linhas, columns=["CNPJ_CIA", "DENOM_CIA", "DT_REFER", "CD_CVM", "VERSAO", "ORDEM_EXERC", "CD_CONTA", "VL_CONTA", "ESCALA_MOEDA"])
+            z.writestr(f"dfp_cia_aberta_{parte}_{ano}.csv", d.to_csv(index=False, sep=";").encode("latin1"))
+    return type("R", (), {"content": b.getvalue()})()
+
+
+def test_balancos_na_virada_do_ano(tmp_path, monkeypatch):
+    """Em janeiro quase ninguém entregou: fica o exercício anterior, sem erro. Quando entregam, o novo soma e o antigo continua."""
+    monkeypatch.setattr(cp, "PASTA", tmp_path)
+    arq = tmp_path / "emissores_cvm.csv"
+    pd.DataFrame({"ano": [2025] * 300, "cnpj": [f"{i:014d}" for i in range(300)]}).to_csv(arq, index=False)
+    original = arq.read_bytes()
+    for n in (10, 250):  # 250 passa do mínimo absoluto, mas ainda faltam empresas
+        monkeypatch.setattr(cp, "_get", lambda url, n=n, **k: _zip_dfp(2026, n))
+        cp.emissores_cvm(date(2027, 1, 1))
+        assert arq.read_bytes() == original
+    monkeypatch.setattr(cp, "_get", lambda url, **k: _zip_dfp(2026, 290))
+    cp.emissores_cvm(date(2027, 4, 1))
+    assert pd.read_csv(arq).ano.value_counts().to_dict() == {2025: 300, 2026: 290}
+
+
 def test_painel_monta_sem_erro_e_sem_numeros_inventados():
     d = cpp.montar()
     assert d["cfg"]["entenda"]

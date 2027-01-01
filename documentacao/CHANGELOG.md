@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 31/12/2026: balanços da CVM na virada do ano
+
+- A coleta dos balanços (DFP) pedia o exercício novo já em 1º de janeiro, quando quase nenhuma empresa entregou, e acusava erro. Agora segue com o exercício anterior até 90% das empresas entregarem.
+- O exercício novo é somado ao arquivo, e os anteriores continuam guardados. A página usa o mais recente de cada empresa.
+
 ## 31/12/2026: menos páginas e nenhum gráfico repetido
 
 - O menu passou de 34 para 26 itens. Viraram parte de outra página: curvas de crédito (em Crédito privado), curva ANBIMA (em Curva e ferramentas), comunicação do Fed (em Global Macro), índices globais (em Gráficos) e laboratórios, casos, conceitos e progresso (em Academia). Os endereços antigos continuam abrindo.
