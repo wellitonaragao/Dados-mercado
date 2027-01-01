@@ -75,6 +75,13 @@ PL_TETO = 50               # "sem extremos": tira papéis com prejuízo ou P/L a
 PAUSA = 0.3                 # segundos entre chamadas à B3
 TIMEOUT_B3 = 30             # segundos por chamada à B3 (respostas pequenas em JSON; os zips da CVM usam 120)
 ORCAMENTO_B3_MIN = 8        # tempo máximo para passar pelas empresas na B3; o que faltar fica para a próxima rodada
+# B3 sem a carteira do dia: a última guardada vale por até este número de pregões depois da data dela, na mesma vigência.
+# atalho: o redutor muda com os proventos de cada dia (até 0,32% num dia em dez/2026) e a conta não repete esse ajuste;
+# melhorar se a B3 ficar fora por mais tempo, refazendo o redutor pelos proventos guardados.
+MAX_DIAS_CARTEIRA = 3
+# com a carteira de outro dia, a participação de cada papel é a de preços antigos: o que depende dela fica ausente
+DEPENDEM_DO_PESO = ("pl_sem_commodities", "pl_commodities", "pl_mediana", "pl_sem_extremos", "peso_extremos",
+                    "peso_com_balanco", "peso_prejuizo", "peso_commodities")
 
 
 def _b64(o: dict) -> str:
@@ -133,6 +140,34 @@ def carteira() -> pd.DataFrame:
     antigo = pd.read_csv(ARQ_CARTEIRA, dtype={"data": str}) if ARQ_CARTEIRA.exists() else pd.DataFrame(columns=c.columns)
     pd.concat([antigo[antigo.data != d], c]).sort_values(["data", "cod"]).to_csv(ARQ_CARTEIRA, index=False)
     return c
+
+
+def inicio_vigencia(d: date) -> date:
+    """Início da carteira quadrimestral do Ibovespa que vale em d: primeira segunda-feira de janeiro, maio e setembro até 2026;
+    segunda segunda-feira a partir de 2027 (aviso da B3 sobre o calendário de vigência; em jan/2027, 11/01)."""
+    def inicio(ano: int, mes: int) -> date:
+        seg = date(ano, mes, 1) + timedelta(days=(7 - date(ano, mes, 1).weekday()) % 7)
+        return seg + timedelta(days=7) if ano >= 2027 else seg
+    return max(i for i in (inicio(a, m) for a in (d.year - 1, d.year) for m in (1, 5, 9)) if i <= d)
+
+
+def carteira_guardada(fechamento: str) -> tuple[pd.DataFrame, bool]:
+    """Última carteira guardada, para quando a B3 não devolve a do dia. Devolve (carteira, exata).
+    exata: é a do pregão seguinte ao fechamento, a mesma da conta de sempre. Senão, é de um pregão até o fechamento, na mesma vigência e com
+    até MAX_DIAS_CARTEIRA pregões de atraso: as quantidades e o redutor seguem valendo (salvo evento da empresa e o ajuste de proventos).
+    Erro quando nem isso vale: melhor um dia sem P/L do que um P/L errado."""
+    c = pd.read_csv(ARQ_CARTEIRA, dtype={"data": str})
+    d = c.data.max()
+    cart = c[c.data == d].reset_index(drop=True)
+    if d > fechamento:
+        return cart, True
+    dc, df = date.fromisoformat(d), date.fromisoformat(fechamento)
+    atraso = int(np.busday_count(dc + timedelta(days=1), df + timedelta(days=1)))  # pregões depois da carteira (feriado conta)
+    if inicio_vigencia(dc) != inicio_vigencia(df):
+        raise RuntimeError(f"carteira do Ibovespa não lida na B3, e a guardada ({d}) é de antes da troca de {inicio_vigencia(df)}")
+    if atraso > MAX_DIAS_CARTEIRA:
+        raise RuntimeError(f"carteira do Ibovespa não lida na B3, e a guardada ({d}) tem {atraso} pregões de atraso (máximo {MAX_DIAS_CARTEIRA})")
+    return cart, False
 
 
 # ---------------------------------------------------------------- cadastro e proventos (B3)
@@ -467,11 +502,20 @@ def atualizar(hoje: date | None = None, forcar_cvm: bool = False) -> int:
     """Rotina do P/L do Ibovespa: carteira, cadastro, lucros e cálculo do dia; grava pl_ibovespa.csv, pl_empresas.csv e pl_proventos_mes.csv."""
     hoje = hoje or date.today()
     PASTA.mkdir(parents=True, exist_ok=True)
-    cart = carteira()
-    emp = cadastro_e_proventos(cart, hoje)
+    try:
+        cart, exata = carteira(), True
+        emp = cadastro_e_proventos(cart, hoje)
+    except RuntimeError as e:  # B3 fora ou recusando (403 desde 31/12/2026): sem insistir no cadastro, que é do mesmo endereço
+        cart, exata = carteira_guardada(_ibov_fechamento()[0])
+        print(f"  aviso: {e}; uso a carteira guardada de {cart.data.iloc[0]} e o cadastro guardado")
+        emp = pd.read_csv(ARQ_EMPRESAS, dtype={"codigo_cvm": str, "acoes_por_papel": float})
     luc = lucros_cvm(hoje, forcar_cvm)
-    # a participação de cada papel na carteira de um dia usa os preços do fechamento anterior: o Ibovespa tem de ser o desse fechamento
-    res, det = calcular(cart, emp, luc, (date.fromisoformat(cart.data.iloc[0]) - timedelta(days=1)).isoformat())
+    # a participação de cada papel na carteira de um dia usa os preços do fechamento anterior: o Ibovespa tem de ser o desse fechamento;
+    # com a carteira de um pregão já passado, vale o último fechamento
+    res, det = calcular(cart, emp, luc, (date.fromisoformat(cart.data.iloc[0]) - timedelta(days=1)).isoformat() if exata else None)
+    if not exata:  # data_carteira <= data marca a linha para a página
+        res.update(dict.fromkeys(DEPENDEM_DO_PESO))
+        print(f"  aviso: P/L de {res['data']} com a carteira de {res['data_carteira']}; divisões por peso ficam ausentes")
     sem = det[det.lpa.isna()].cod.tolist()
     if sem:
         print(f"  aviso: sem lucro da CVM para {', '.join(sem)} (ficam fora do P/L)")
@@ -482,8 +526,9 @@ def atualizar(hoje: date | None = None, forcar_cvm: bool = False) -> int:
         antigo = pd.read_csv(ARQ_PL, dtype={"data": str})
         novo = pd.concat([antigo[antigo.data != res["data"]], novo])
     novo.sort_values("data").to_csv(ARQ_PL, index=False)
-    det.round({"preco": 2, "lpa": 4, "pl": 2, "dy": 2}).to_csv(ARQ_DETALHE, index=False)
-    print(f"  P/L do Ibovespa em {res['data']}: {res['pl']:.1f}x (sem commodities {res['pl_sem_commodities']:.1f}x), "
+    if exata:  # o detalhe por papel depende dos preços de cada um: fica o da última carteira lida
+        det.round({"preco": 2, "lpa": 4, "pl": 2, "dy": 2}).to_csv(ARQ_DETALHE, index=False)
+    print(f"  P/L do Ibovespa em {res['data']}: {res['pl']:.1f}x (sem commodities {res['pl_sem_commodities']}), "
           f"DY {res['dy']:.1f}%, prêmio {res['premio']} p.p.")
     return 0
 

@@ -74,3 +74,12 @@ def test_mediana_do_cpi_nao_preenche_mes_ausente():
     r = extra_painel.doze_de_anualizada(s)
     assert r.loc["2024-12-01"] == pytest.approx(12.682503, abs=1e-6)
     assert pd.Timestamp("2025-03-01") not in r.index and pd.Timestamp("2026-01-01") not in r.index
+
+
+def test_swap_no_ano_novo_sem_dado_pede_desde_o_ano_anterior():
+    """01/01/2027: a janela 01/01 a 01/01 voltou erro do BCB (intervalo vazio) e o SGS acusou falha."""
+    import macro
+    from datetime import date
+    cheio = [f"2026-{m:02d}-{d:02d}" for m in range(1, 13) for d in range(1, 29)][:300] + ["2026-12-31"]
+    assert macro.anos_a_pedir(2026, date(2027, 1, 1), cheio) == [(date(2026, 1, 1), date(2027, 1, 1))]
+    assert macro.anos_a_pedir(2026, date(2027, 1, 6), cheio + ["2027-01-04"]) == [(date(2027, 1, 1), date(2027, 1, 6))]

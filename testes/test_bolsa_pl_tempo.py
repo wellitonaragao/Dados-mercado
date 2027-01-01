@@ -53,3 +53,62 @@ def test_cadastro_do_ibovespa_tem_composicao_de_todos():
     """Papel sem composição sai do P/L do índice sem que o número pareça errado."""
     e = pd.read_csv(bolsa_pl.ARQ_EMPRESAS)
     assert e.cod[e.acoes_por_papel.isna()].tolist() == []
+
+
+def test_vigencia_da_carteira_muda_para_a_segunda_segunda_em_2027():
+    """Aviso da B3: a partir de jan/2027 a carteira nova entra na segunda segunda-feira (11/01/2027), não mais na primeira."""
+    assert bolsa_pl.inicio_vigencia(date(2027, 1, 8)) == date(2026, 9, 7)
+    assert bolsa_pl.inicio_vigencia(date(2027, 1, 11)) == date(2027, 1, 11)
+    assert bolsa_pl.inicio_vigencia(date(2026, 5, 4)) == date(2026, 5, 4)
+
+
+def _carteira(tmp_path, monkeypatch, data):
+    pd.DataFrame({"data": [data], "cod": ["AAAA3"], "nome": ["A"], "tipo": ["ON"], "part": [100.0], "qtd": [1.0], "redutor": [1.0]}).to_csv(
+        tmp_path / "cart.csv", index=False)
+    monkeypatch.setattr(bolsa_pl, "ARQ_CARTEIRA", tmp_path / "cart.csv")
+
+
+def test_carteira_guardada_so_vale_na_mesma_vigencia_e_por_poucos_pregoes(tmp_path, monkeypatch):
+    import pytest
+    _carteira(tmp_path, monkeypatch, "2027-01-04")
+    assert bolsa_pl.carteira_guardada("2026-12-30")[1] is True     # é a do pregão seguinte: conta de sempre
+    assert bolsa_pl.carteira_guardada("2027-01-06")[1] is False    # 2 pregões depois, mesma vigência
+    with pytest.raises(RuntimeError, match="atraso"):
+        bolsa_pl.carteira_guardada("2027-01-08")                    # 4 pregões
+    _carteira(tmp_path, monkeypatch, "2027-01-08")
+    with pytest.raises(RuntimeError, match="troca"):
+        bolsa_pl.carteira_guardada("2027-01-11")                    # carteira nova em 11/01
+
+
+def test_b3_recusando_a_carteira_o_pl_segue_com_a_guardada(tmp_path, monkeypatch):
+    """01/01/2027: a B3 passou a responder 403 à carteira do dia. Com a guardada (mesma vigência), o P/L do índice inteiro sai igual à
+    conta de sempre na proporção do Ibovespa, e o que depende do peso de cada papel fica ausente."""
+    real = bolsa_pl.ARQ_CARTEIRA
+    c = pd.read_csv(real, dtype={"data": str})
+    ult = c.data.max()
+    c[c.data == ult].to_csv(tmp_path / "cart.csv", index=False)
+    ib = pd.read_csv(bolsa_pl.ARQ_IBOV, index_col="data")[["^BVSP"]].dropna()
+    ib = ib[ib.index < ult]
+    fech = ib.index[-1]
+    ib.to_csv(tmp_path / "ibov.csv")
+    for nome in ("ARQ_PL", "ARQ_DETALHE", "ARQ_DY_MES"):
+        monkeypatch.setattr(bolsa_pl, nome, tmp_path / f"{nome}.csv")
+    monkeypatch.setattr(bolsa_pl, "ARQ_CARTEIRA", tmp_path / "cart.csv")
+    monkeypatch.setattr(bolsa_pl, "ARQ_IBOV", tmp_path / "ibov.csv")
+    monkeypatch.setattr(bolsa_pl, "carteira", lambda: (_ for _ in ()).throw(RuntimeError("carteira do Ibovespa não lida na B3")))
+    monkeypatch.setattr(bolsa_pl, "cadastro_e_proventos", lambda *a: (_ for _ in ()).throw(AssertionError("não consulta a B3")))
+    monkeypatch.setattr(bolsa_pl, "lucros_cvm", lambda *a: pd.read_csv(bolsa_pl.ARQ_LUCROS, dtype={"codigo_cvm": str}))
+    # conta de sempre no fechamento anterior, com a mesma carteira
+    bolsa_pl.atualizar(date.fromisoformat(ult))
+    base = pd.read_csv(tmp_path / "ARQ_PL.csv", dtype={"data": str}).set_index("data")
+    assert fech in base.index and (tmp_path / "ARQ_DETALHE.csv").exists()
+    # agora com o fechamento do próprio dia da carteira
+    (tmp_path / "ARQ_DETALHE.csv").unlink()
+    ib.loc[ult] = float(ib.loc[fech, "^BVSP"]) * 1.01                # pregão novo: Ibovespa 1% acima
+    ib.to_csv(tmp_path / "ibov.csv")
+    bolsa_pl.atualizar(date.fromisoformat(ult))
+    s = pd.read_csv(tmp_path / "ARQ_PL.csv", dtype={"data": str}).set_index("data")
+    assert s.loc[ult, "data_carteira"] == ult                        # marca para a página: carteira até a data
+    assert abs(s.loc[ult, "pl"] / s.loc[fech, "pl"] - 1.01) < 0.002  # mesmo lucro, valor 1% maior
+    assert s.loc[ult, ["pl_sem_commodities", "pl_mediana", "peso_extremos"]].isna().all()
+    assert not (tmp_path / "ARQ_DETALHE.csv").exists()               # detalhe por papel fica o da última carteira lida

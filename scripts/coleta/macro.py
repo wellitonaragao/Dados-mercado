@@ -239,7 +239,11 @@ def anos_a_pedir(inicio: int, hoje: date, datas: list[str]) -> list[tuple[date, 
     """Janelas de um ano: o ano corrente sempre; os anteriores só enquanto não estiverem guardados até o fim."""
     completos = {a for a in range(inicio, hoje.year)
                  if len(d := [x for x in datas if x.startswith(f"{a}-")]) >= 240 and max(d) >= f"{a}-12-28"}
-    return [(date(a, 1, 1), min(hoje, date(a, 12, 31))) for a in range(inicio, hoje.year + 1) if a not in completos]
+    janelas = [(date(a, 1, 1), min(hoje, date(a, 12, 31))) for a in range(inicio, hoje.year + 1) if a not in completos]
+    # ano novo ainda sem dado: o BCB responde erro a um intervalo vazio (01/01/2027); a janela começa no ano anterior até chegar o 1º dado
+    if hoje.year - 1 in completos and not any(x.startswith(f"{hoje.year}-") for x in datas):
+        janelas[-1] = (date(hoje.year - 1, 1, 1), hoje)
+    return janelas
 
 
 def sgs(desde: date) -> None:
