@@ -2,6 +2,11 @@
 
 Formato: data, etapa, o que mudou. Mais recente no topo.
 
+## 01/01/2027: reserva para os índices da B3
+
+- Quando a B3 recusa a consulta do histórico dos índices (403, desde a noite de 31/12/2026), os dias que faltam vêm do boletim diário de índices, arquivo aberto da própria B3. No boletim de 29/12/2026, os 16 fechamentos são iguais aos já guardados.
+- Com acesso recusado, a coleta para de pedir em vez de repetir a consulta.
+
 ## 31/12/2026: balanços da CVM na virada do ano
 
 - A coleta dos balanços (DFP) pedia o exercício novo já em 1º de janeiro, quando quase nenhuma empresa entregou, e acusava erro. Agora segue com o exercício anterior até 90% das empresas entregarem.
