@@ -52,3 +52,10 @@ def test_dados_guardados_geram_as_secoes():
     f, s = feds_painel.montar_feds(), feds_painel.swaps()
     assert len(f["inflacao"]["quadro"]) == 8 and f["pesquisa"]["juro"] and f["dealers"]["total"]["d"][0] >= "2022-01-01"
     assert s["curva"] and all(abs(r[4]) <= 50 for r in s["curva"])
+
+
+def test_dealers_acha_o_comando_nas_duas_areas_do_openbb():
+    from types import SimpleNamespace as N
+    com_economia = N(economy=N(primary_dealer_positioning=lambda provider: provider), federal_reserve=N(ny=N()))
+    sem_economia = N(federal_reserve=N(ny=N(primary_dealer_positioning=lambda: "ny")))
+    assert (openbb_eua._posicao_dos_dealers(com_economia), openbb_eua._posicao_dos_dealers(sem_economia)) == ("federal_reserve", "ny")
