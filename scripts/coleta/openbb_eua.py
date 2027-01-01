@@ -90,14 +90,23 @@ def ler_dealers(t: pd.DataFrame) -> list[pd.DataFrame]:
     return [_serie(cod, t["data"], t[cols].astype(float).sum(axis=1, skipna=False)) for cod, cols in DEALERS.items()]
 
 
+def _posicao_dos_dealers(obb):
+    """Com a extensão openbb-economy instalada (é o caso da coleta diária), o OpenBB tira este comando da área do Fed de Nova York e o põe em economy."""
+    economia = getattr(obb, "economy", None)
+    if hasattr(economia, "primary_dealer_positioning"):
+        return economia.primary_dealer_positioning(provider="federal_reserve")
+    return obb.federal_reserve.ny.primary_dealer_positioning()
+
+
 def feds() -> None:
     """Séries dos Feds regionais em eua_feds.csv. Fonte com erro não impede as outras; no fim, avisa qual falhou."""
-    f = _obb().federal_reserve
+    obb = _obb()
+    f = obb.federal_reserve
     fontes = {
         "inflação do mês em curso (Cleveland)": lambda: ler_nowcast(_tabela(f.cleveland.inflation_nowcast(frequency="year")), "12M")
         + ler_nowcast(_tabela(f.cleveland.inflation_nowcast(frequency="month")), "MES"),
         "expectativas das famílias (Nova York)": lambda: [_serie(c, t["data"], t[n]) for t in [_tabela(f.ny.consumer_expectations())] for n, c in FAMILIAS.items()],
-        "posição dos dealers (Nova York)": lambda: ler_dealers(_tabela(f.ny.primary_dealer_positioning())),
+        "posição dos dealers (Nova York)": lambda: ler_dealers(_tabela(_posicao_dos_dealers(obb))),
         "juro com comunicação e balanço (São Francisco)": lambda: [_serie("PROXY_FUNDS", t["data"].str[:7] + "-01", t["proxy_funds_rate"]) for t in [_tabela(f.sf.proxy_funds_rate())]],
         "tom do noticiário (São Francisco)": lambda: [_serie("NOTICIAS", t["data"], t["news_sentiment"]) for t in [_tabela(f.sf.news_sentiment())]],
         "índice semanal de atividade (Dallas)": lambda: [_serie("WEI", t["data"], t["wei"]) for t in [_tabela(f.dallas.weekly_economic_index())]],
