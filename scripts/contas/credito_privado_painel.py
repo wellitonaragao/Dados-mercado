@@ -352,7 +352,7 @@ def emissores(ida: pd.DataFrame) -> dict:
     e = pd.read_csv(p, dtype={"cnpj": str})
     c = _cadastro(ida[ida.data == ida.data.max()].copy()).drop(columns="setor")
     v = c.groupby(["cnpj", "emissor"], dropna=False).valor_mercado_mi.sum().reset_index().sort_values("valor_mercado_mi", ascending=False)
-    m = v.dropna(subset=["cnpj"]).merge(e.drop_duplicates("cnpj"), on="cnpj", how="inner")
+    m = v.dropna(subset=["cnpj"]).merge(e.sort_values("ano", kind="stable").drop_duplicates("cnpj", keep="last"), on="cnpj", how="inner")
     if m.empty:
         return {}
     num = lambda k: m[k] if k in m else pd.Series(np.nan, index=m.index)

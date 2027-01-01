@@ -230,10 +230,13 @@ def setores_cvm() -> pd.DataFrame:
 
 def emissores_cvm(hoje: date | None = None) -> None:
     """Indicadores financeiros do último exercício completo (DFP consolidada) das companhias abertas não financeiras.
-    Só baixa de novo quando há exercício mais recente que o gravado (a DFP é anual)."""
+    Só baixa de novo quando há exercício mais recente que o gravado (a DFP é anual). O exercício novo entra quando quase todas as
+    empresas já entregaram (em geral, no fim de março) e é somado aos anteriores, que continuam no arquivo."""
     hoje = hoje or date.today()
     destino = PASTA / "emissores_cvm.csv"
-    gravado = int(pd.read_csv(destino, usecols=["ano"]).ano.max()) if destino.exists() else 0
+    antes = pd.read_csv(destino, dtype=str) if destino.exists() else pd.DataFrame({"ano": []}, dtype=str)
+    gravado = int(antes.ano.astype(int).max()) if len(antes) else 0
+    minimo = max(200, int(0.9 * (antes.ano == str(gravado)).sum()))
     for ano in (hoje.year - 1, hoje.year - 2):
         if ano <= gravado:
             return
@@ -262,8 +265,13 @@ def emissores_cvm(hoje: date | None = None) -> None:
         if set_ is not None:
             x = x.merge(set_, on="cnpj", how="left")
             x = x[~x.setor.fillna("").str.startswith(SETORES_FINANCEIROS)]
-        _grava(x, "emissores_cvm.csv", 200)
+        if len(x) < minimo:
+            print(f"  DFP {ano}: só {len(x)} empresas entregaram (mínimo {minimo}); segue o exercício anterior")
+            continue
+        _grava(pd.concat([antes, x]), "emissores_cvm.csv", 200)
         return
+    if not gravado:
+        raise RuntimeError("nenhum exercício com empresas suficientes")
 
 
 def _grava(df: pd.DataFrame, nome: str, minimo: int) -> None:
