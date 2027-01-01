@@ -23,7 +23,8 @@ SO_NA_COLETA = {
 SERIES = [("dados/macro/externo_fred.csv", "codigo"), ("dados/macro/bcb_sgs.csv", "codigo"), ("dados/economia/sgs_extra.csv", "codigo"), ("dados/macro/monetario_sgs.csv", "codigo"),
           ("dados/global/fmi_global.csv", "indicador"), ("dados/global/paises_indicadores.csv", "indicador"), ("dados/liquidez/cot.csv", "categoria"),
           ("dados/economia/anp_vendas.csv", "produto"), ("dados/fiscal/fgv_series.csv", "serie"), ("dados/fiscal/rtn.csv", "item"), ("dados/liquidez/bp_brasil.csv", "codigo"),
-          ("dados/fiscal/fmi_pares.csv", "indicador"), ("dados/economia/pnad.csv", "indicador")]
+          ("dados/fiscal/fmi_pares.csv", "indicador"), ("dados/economia/pnad.csv", "indicador"),
+          ("dados/macro/pesquisa_mercado_fed.csv", "medida")]
 
 
 def _usada(nome: str) -> bool:

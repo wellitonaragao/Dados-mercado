@@ -125,6 +125,7 @@ FRED = {
     "DFEDTAR": "Fed Funds – meta única, até 12/2008 (% a.a.)",
     "DTWEXBGS": "Dólar global – índice amplo do Fed (jan/2006 = 100)",
     "VIXCLS": "VIX (volatilidade implícita do S&P 500)",
+    "VXVCLS": "VIX de três meses (volatilidade implícita do S&P 500)",
     "DCOILBRENTEU": "Petróleo Brent (US$/barril)",
     "T10Y2Y": "Treasury 10 anos − 2 anos (p.p.)",
     "T10YIE": "Inflação implícita EUA 10 anos (%)",
@@ -677,6 +678,11 @@ def _calendario() -> None:
     calendario.atualizar()
 
 
+def _feds_e_swaps() -> None:
+    import openbb_eua
+    openbb_eua.atualizar()
+
+
 def _mundo() -> None:
     import mundo
     mundo.atualizar()
@@ -786,6 +792,7 @@ def atualizar(historico: bool = False) -> int:
         ("Economia real: inflação por grupo, PIB, PNAD, energia, comércio exterior e nowcasts", _economia_real),
         ("Global Macro: Tesouro americano, TIC, OCDE, BIS, FMI e Banco Mundial", _global_macro),
         ("Liquidez global: BIS, OFR, CFTC, EIA, USDA, Banco Mundial e balanço de pagamentos", _liquidez),
+        ("Feds regionais e swaps em reais (OpenBB)", _feds_e_swaps),
         ("Crédito privado: debêntures ANBIMA, ofertas e setores da CVM", _credito_privado),
         ("Fluxo por investidor (B3)", _b3_participacao),
         ("P/L do Ibovespa (B3 e CVM)", _bolsa_pl),

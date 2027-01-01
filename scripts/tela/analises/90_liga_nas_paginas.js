@@ -22,6 +22,8 @@ if (AM.atividade) {
   embrulhar("atividade", cambio);
 }
 if (AM.juros) embrulhar("di1", juros);
+if ((AM.juros || {}).swaps) embrulhar("curva", swapsEmReais);
 if (AM.fiscal) embrulhar("fiscal", fiscal);
 if (AM.exterior) embrulhar("global", exterior);
+if ((AM.exterior || {}).feds) embrulhar("global", feds);
 if (AM.posicionamento) embrulhar("posicionamento", posicionamento);

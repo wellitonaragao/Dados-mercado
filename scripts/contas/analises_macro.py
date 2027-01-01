@@ -19,6 +19,7 @@ import traceback
 import numpy as np
 import pandas as pd
 
+import feds_painel  # noqa: E402
 from comum import DADOS, RAIZ, juro_neutro_bc  # noqa: E402
 from macro_painel import META_INFLACAO, NUCLEOS, acum12, du  # noqa: E402
 
@@ -695,10 +696,10 @@ def montar() -> dict:
     return {
         "brasil": {"neutro": seguro("juro neutro", juro_neutro), "ancoragem": seguro("ancoragem", ancoragem),
                    "phillips": seguro("curva de Phillips", phillips)},
-        "juros": {"premio_di": seguro("prêmio de prazo do DI", premio_di)},
+        "juros": {"premio_di": seguro("prêmio de prazo do DI", premio_di), "swaps": seguro("swaps em reais", feds_painel.swaps)},
         "atividade": {"nowcast": seguro("nowcast do PIB", nowcast_pib), "credito": seguro("hiato de crédito", hiato_credito)},
         "fiscal": {"leque": seguro("leque da dívida", leque_divida)},
-        "exterior": {"eua": seguro("painel dos EUA", painel_eua)},
+        "exterior": {"eua": seguro("painel dos EUA", painel_eua), "feds": seguro("Feds regionais", feds_painel.montar_feds)},
         "posicionamento": {"regimes": seguro("regimes macro", regimes)},
     }
 
