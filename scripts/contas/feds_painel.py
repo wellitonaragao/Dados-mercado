@@ -94,6 +94,7 @@ def comparar_swaps(sw: pd.DataFrame, aj: pd.DataFrame) -> pd.DataFrame:
 
 
 def swaps(pasta: Path = DADOS) -> dict:
+    """Último negócio de cada prazo contra o DI, diferença no tempo (bps) e mediana de cada prazo, sem os negócios fora de preço."""
     sw = pd.read_csv(pasta / "macro" / "swaps_brl.csv", dtype={"data": str})
     aj = pd.read_csv(pasta / "b3" / "ajustes.csv", usecols=["data", "contrato", "vencimento", "taxa_ajuste"], dtype={"data": str})
     aj = aj[aj.contrato.str.startswith("DI1") & (aj.data >= sw.data.min())].dropna(subset=["taxa_ajuste"])
